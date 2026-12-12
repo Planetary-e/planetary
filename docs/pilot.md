@@ -1,4 +1,6 @@
-# El primer producto
+# Ensayo técnico de software
+
+> Ensayo técnico opcional. La prioridad de producto es N-000 según la decisión 005.
 
 **Piloto propuesto para un equipo pequeño de software.** Una persona quiere saber si una versión de su aplicación está lista para probarse fuera del laboratorio. Necesita la experiencia de otra persona que haya operado la aplicación en condiciones de conectividad irregular.
 

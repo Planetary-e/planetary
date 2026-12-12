@@ -3,8 +3,8 @@
 ## Antes de cambiar el proyecto
 
 1. Lee [misión](MISSION.md), [principios](PRINCIPLES.md), [arquitectura](ARCHITECTURE.md), [privacidad](PRIVACY.md) y [decisiones](docs/decisions/README.md). Identifica la tarea solicitada y revisa el estado de Git. Respeta cambios ajenos.
-2. Si el encargo es empezar el desarrollo sin otra prioridad, consulta [P-001](docs/P-001.md) y comprueba primero si ya está resuelta. Para otros encargos, sigue el objetivo explícito.
-3. Ejecuta `python3 scripts/check.py` desde la raíz y registra los fallos preexistentes. Para la primera tarea basta Python 3.10+ y la biblioteca estándar. La elección del lenguaje de producción sigue abierta.
+2. Si el encargo es empezar el desarrollo sin otra prioridad, consulta [N-000](ROADMAP.md) y la [decisión 005](docs/decisions/005-network-first.md). Prioriza la experiencia de ambas personas. P-001 es una prueba técnica opcional. Para otros encargos, sigue el objetivo explícito.
+3. Ejecuta `python3 scripts/check.py` desde la raíz y registra los fallos preexistentes. Para esta comprobación basta Python 3.10+ y la biblioteca estándar. La elección del lenguaje de producción sigue abierta.
 
 ## Criterios de diseño
 

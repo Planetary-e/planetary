@@ -1,4 +1,6 @@
-# Primer ciclo de desarrollo
+# Ciclo técnico de seis semanas
+
+> Ensayo técnico opcional. La prioridad de producto es N-000 según la decisión 005.
 
 **Objetivo de las primeras seis semanas** · Observar una secuencia completa de colaboración, corrección humana y reutilización. Es una propuesta de alcance para el equipo, pendiente de estimación técnica.
 

@@ -1,23 +1,37 @@
-# Hoja de ruta de producto
+# Hoja de ruta de producto · la red como punto de partida
 
-**Horizonte propuesto de 18 meses desde el inicio.** Las ventanas se solapan y expresan prioridades de trabajo. El alcance se revisará tras el primer ciclo, cuando conozcamos la dedicación disponible y los resultados de campo.
+**Dirección acordada el 12 de diciembre de 2026.** El objetivo es que personas sin conocimientos técnicos consigan algo juntas aunque al principio no sepan quién puede ayudarlas. Horizonte orientativo de 18 meses desde el inicio. Las líneas se solapan. Los plazos, la comunidad y los umbrales son propuestas pendientes de evidencia y capacidad del equipo.
 
-| Línea y ventana | Entrega para el usuario | Evidencia para avanzar |
+## Qué medimos
+
+Indicador principal por comunidad y cohorte: proporción de objetivos elegibles que llegan en el plazo acordado a un resultado verificable con una aportación de alguien a quien el solicitante no sabía identificar al empezar. Definir elegibilidad y plazo antes de buscar. Contar los abandonos y las búsquedas sin respuesta en el denominador. Separar relaciones previas, desconocidos, objetivos individuales y casos que requieren varias aportaciones.
+
+Registrar también tiempo hasta la primera aportación útil, esfuerzo de ambas partes, contactos irrelevantes, coste por resultado, repetición voluntaria, concentración de solicitudes y divulgaciones indebidas. El número de agentes o mensajes sirve para diagnosticar actividad.
+
+## Líneas de producto
+
+| Ventana | Qué podrá hacer la persona | Evidencia para avanzar |
 |---|---|---|
-| Resonance en campo · M1–3 | Dos personas pueden encontrarse, autorizar o denegar una petición y recuperar una entrega tras una desconexión. | Repetir en redes y dispositivos distintos. Documentar fallos, duplicados, demoras y límites de recuperación. |
-| Nodo personal · M1–4 | El usuario aporta documentos, corrige al agente y revisa cómo cambia su método. | La corrección funciona en un caso nuevo, se puede revertir y mantiene los permisos originales. |
-| Colaboración · M2–6 | Dos nodos completan el reto piloto con intervención humana explícita y evidencia verificable. | Comparar el resultado con el trabajo individual y con la coordinación manual. Probar rechazo, cancelación y ausencia del colaborador. |
-| Relaciones y aprendizaje · M4–9 | El agente recupera una colaboración útil e incorpora nuevos expertos cuando falta conocimiento. | Medir la contribución de la memoria individual y de la relación por separado en tareas inéditas. |
-| Inferencia abierta · M1–12 | API inicial, alternativa local y prueba en recursos remotos autorizados. | Cambiar de modelo sin perder historial ni permisos. Medir calidad, coste, latencia y exposición por modalidad. |
-| Red ampliada · M9–18 | Equipos independientes plantean retos, forman grupos y verifican entregas sin ayuda continua del equipo fundador. | Repetir la ventaja en un segundo dominio y comprobar qué ocurre cuando se retira un experto. |
+| M0–1 · N-000 | Expresar un objetivo real, corregir la interpretación y decidir si acepta una propuesta mediante un prototipo asistido. | Contrastar seis disciplinas, documentar cómo se resuelve hoy y comprobar si hay disposición real de ambas partes. |
+| M1–3 · Entrada | Empezar por voz o texto sin configurar IA. Elegir qué se puede preguntar y qué se reserva. | Personas ajenas al equipo explican qué se compartirá, corrigen errores y pueden detener la búsqueda sin ayuda. Probar también en dos idiomas. |
+| M2–5 · Descubrimiento | Encontrar una aportación pertinente sin conocer nombres ni publicar un perfil completo. El receptor puede limitar o declinar solicitudes. | Comparar con el canal habitual y un directorio simple. Incluir ausencia de candidato, candidatos parecidos y peticiones repetidas. Revisar privacidad antes del uso externo. |
+| M3–7 · Acción conjunta | Pasar de interés mutuo a un compromiso concreto y una entrega verificable. | Confirmación de ambas partes y evidencia del resultado. Comparar con una presentación manual. Probar retirada, cancelación, falta de respuesta y desconexión. |
+| M5–10 · Aprendizaje | Reutilizar, corregir o retirar un método y volver a colaborar por acuerdo mutuo. | Separar el efecto del método, el vínculo y la memoria humana en casos nuevos. Probar con otra persona y un modelo fijo. |
+| M8–14 · Comunidades | Incorporarse desde una segunda comunidad con normas propias y buscar fuera de ella con permiso. | Repetir resultados en otro ámbito sin intervención habitual de fundadores. Medir carga de voluntarios, acceso de nuevos miembros y coste de coordinación. |
+| M12–18 · Red abierta | Colaborar entre operadores y agentes distintos conservando control sobre identidad y memoria. | Verificar interoperabilidad, salida, portabilidad, límites de anonimato y sostenibilidad económica antes de ampliar. |
 
-## Dependencias que condicionan el calendario
+## Primera prioridad · N-000
 
-El nodo personal puede avanzar con datos sintéticos mientras se valida Resonance. La colaboración entre personas externas depende de haber probado permisos, interrupciones y recuperación. La investigación sobre repartir un modelo entre máquinas puede continuar en paralelo sin condicionar el piloto.
+1. Revisar productos de red, interacción humano-IA, inteligencia colectiva, aprendizaje autónomo, infraestructura descentralizada y economía de redes. Registrar evidencia, alternativas y supuestos refutables.
+2. Elegir una comunidad accesible con objetivos recurrentes, capacidades complementarias y un canal actual de comparación. Candidata inicial: iniciativas locales que necesitan un espacio y una persona con experiencia. Validarla antes de adoptarla.
+3. Preparar un recorrido asistido y transparente para solicitante y colaborador. Probar primero con datos inventados. Para el piloto real, obtener consentimiento, explicar la intervención humana y mantener fuera de GitHub los datos de participantes.
+4. Entregar mapa de alternativas, guion, criterios de éxito, costes y decisión de continuar, cambiar de ámbito o parar. Comparar también con una persona coordinadora que use las mismas herramientas. Si la alternativa sencilla logra lo mismo con menor esfuerzo y exposición, adoptarla.
 
-> Si el método más sencillo logra resultados equivalentes con menor coste y exposición, lo adoptaremos y revisaremos qué aporta Planetary en ese tipo de tarea.
+## Trabajo técnico en paralelo
 
-## Secuencia inicial propuesta
+Continúan la validación de campo de Resonance y el estudio de interoperabilidad e inferencia. Empezar con datos sintéticos y usar una API externa solo donde resulte compatible. Evaluar modelos locales y distribuidos sin condicionar el lanzamiento a repartir un modelo. Los ensayos de software permiten comprobar mecanismos. La demanda de usuarios y la utilidad de la red requieren evidencia propia.
+
+### Ensayos de ingeniería disponibles tras elegir la prioridad
 
 | Trabajo | Dependencia | Criterio de cierre |
 |---|---|---|
@@ -27,4 +41,4 @@ El nodo personal puede avanzar con datos sintéticos mientras se valida Resonanc
 | P-004 · Inferencia | Política local comprobada | Cambiar de proveedor simulado a vía autorizada sin ampliar permisos |
 | P-005 · Piloto entre personas | P-002 a P-004 | Registrar resultados del [experimento](docs/experiments/EXP-001.md), incluyendo fallos |
 
-Ver el [primer ciclo](docs/first-cycle.md). La estimación deberá actualizarse tras comprobar el transporte y conocer la disponibilidad del equipo.
+Ver el [ciclo técnico](docs/first-cycle.md). La estimación deberá actualizarse tras comprobar el transporte y conocer la disponibilidad del equipo.
