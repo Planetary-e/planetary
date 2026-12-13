@@ -1,27 +1,27 @@
-# Seis principios de diseño
+# Six design principles
 
-Estos principios recogen la visión de Planetary. Las decisiones de implementación que siguen son propuestas revisables. Cada principio debe poder reconocerse en algo que el usuario experimenta.
+These principles express Planetary's vision. The implementation choices below are proposals we can revise. People should experience each principle directly when using the product.
 
-## 01 · El agente evoluciona con su propietario
+## 01 · The agent evolves with its owner
 
-Aprende de conversaciones, documentos propios, correcciones, acciones y colaboraciones. Construye y modifica su propio *harness*, el conjunto de herramientas, instrucciones y procesos que emplea para alcanzar objetivos. El propietario puede inspeccionar, probar y revertir cambios. El agente no puede concederse permisos nuevos.
+An agent learns from conversations, personal documents, corrections, actions and collaborations. It builds and revises its own *harness*, the tools, instructions and processes it uses to achieve goals. The owner can inspect, test and reverse changes. An agent cannot grant itself new permissions.
 
-## 02 · El conocimiento adopta múltiples formas
+## 02 · Knowledge takes many forms
 
-Un recuerdo puede vivir en memoria semántica, una relación en un grafo y un método en un programa ejecutable. El nodo elige la representación útil para cada caso. Conserva el origen, los permisos, la vigencia y la evidencia que respalda lo aprendido.
+An agent might store a recollection in semantic memory, a relationship in a graph and a method in executable software. The node chooses the representation that suits each case. It retains provenance, permissions, validity and evidence for what it has learned.
 
-## 03 · Se busca a la persona detrás del agente
+## 03 · Find the person behind the agent
 
-La idea de *Mixture of Experts* inspira la elección de colaboradores. Cada persona puede colaborar directamente o delegar parte del trabajo en su agente, según el principio de [participación universal](MISSION.md#participación-universal). Puede aportar criterio, acceso, experiencia o una acción en el mundo. La red debe reconocer cuándo basta una capacidad delegada y cuándo necesita la intervención de la persona.
+Mixture of Experts inspires how we select collaborators. Under [universal participation](MISSION.md#universal-participation), people can contribute directly or delegate part of the work to an agent. They may offer judgment, access, experience or real-world action. The network must recognize when a delegated capability suffices and when the person needs to intervene.
 
-## 04 · Las relaciones también aprenden
+## 04 · Relationships learn too
 
-Cada nodo puede recordar en qué circunstancias una colaboración dio resultado, cómo repartir el trabajo y cuándo volver a consultar. Dos personas pueden valorar de forma distinta la misma experiencia. Conviene conservar ambas perspectivas y seguir explorando colaboradores nuevos.
+Each node can remember when a collaboration succeeded, how to divide the work and when to ask again. Two people may value the same experience differently. Preserve both perspectives and keep exploring new collaborators.
 
-## 05 · La inteligencia se demuestra con resultados
+## 05 · Intelligence shows up in results
 
-Usaremos pruebas comparables con modelos de frontera y retos más complejos que admitan intervención humana, experimentación y trabajo prolongado. En ambos casos se registrarán recursos, grado de autonomía y calidad del resultado.
+Use benchmarks comparable to those used for frontier models and more complex challenges that allow human participation, experimentation and sustained work. Record resources, autonomy and outcome quality for both.
 
-## 06 · Cada nodo elige su tecnología
+## 06 · Each node chooses its technology
 
-Empezaremos con modelos de frontera vía API para tareas compatibles con las reglas de privacidad y anonimato. Incorporaremos modelos locales y computación distribuida de forma progresiva. La memoria, las relaciones y los métodos deben poder sobrevivir a un cambio de modelo.
+Start with frontier models via API for tasks compatible with privacy and anonymity requirements. Gradually introduce local models and distributed computation. Memory, relationships and methods must survive a change of model.

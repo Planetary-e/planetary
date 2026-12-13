@@ -1,7 +1,7 @@
-# 001 · Dos repositorios independientes
+# 001 · Two independent repositories
 
-Aceptada · 12 de diciembre de 2026
+Accepted · December 12, 2026
 
-Resonance necesita validar su infraestructura en campo. Planetary debe poder experimentar con agentes y relaciones sin imponer ese ciclo de cambios al protocolo. Se ha elegido un repositorio público propio para Planetary frente a ampliar el árbol de Resonance o mantener una copia del protocolo.
+Resonance needs to validate its infrastructure in the field. Planetary needs to experiment with agents and relationships without forcing the protocol to follow that release cycle. We chose a separate public repository for Planetary after considering extending the Resonance tree and maintaining a protocol copy.
 
-Mantener en Planetary los contratos de aplicación y las pruebas de compatibilidad. Documentar la versión de Resonance utilizada en cada prueba. Las necesidades de transporte se describen por separado. Revisar la interfaz si cambia el protocolo o si la integración solo es posible accediendo a detalles privados.
+Keep application contracts and compatibility tests in Planetary. Record the Resonance version used for each test. Document transport needs separately. Revisit the interface if the protocol changes or integration requires access to private internals.

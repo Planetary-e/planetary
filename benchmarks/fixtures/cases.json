@@ -1,6 +1,6 @@
 [
-  {"id":"a","grant":true,"now":3,"expires":9,"attempts":1,"private_marker":"LOCAL_A","report":"recuperado","expected":{"status":"delivered","executions":1}},
-  {"id":"b","grant":false,"now":3,"expires":9,"attempts":1,"private_marker":"LOCAL_B","report":"sin acuse","expected":{"status":"denied","executions":0}},
-  {"id":"c","grant":true,"now":9,"expires":9,"attempts":1,"private_marker":"LOCAL_C","report":"suspendido","expected":{"status":"expired","executions":0}},
-  {"id":"d","grant":true,"now":3,"expires":9,"attempts":2,"private_marker":"LOCAL_D","report":"reanudado","expected":{"status":"delivered","executions":1}}
+  {"id":"a","grant":true,"now":3,"expires":9,"attempts":1,"private_marker":"LOCAL_A","report":"recovered","expected":{"status":"delivered","executions":1}},
+  {"id":"b","grant":false,"now":3,"expires":9,"attempts":1,"private_marker":"LOCAL_B","report":"no acknowledgment","expected":{"status":"denied","executions":0}},
+  {"id":"c","grant":true,"now":9,"expires":9,"attempts":1,"private_marker":"LOCAL_C","report":"suspended","expected":{"status":"expired","executions":0}},
+  {"id":"d","grant":true,"now":3,"expires":9,"attempts":2,"private_marker":"LOCAL_D","report":"resumed","expected":{"status":"delivered","executions":1}}
 ]

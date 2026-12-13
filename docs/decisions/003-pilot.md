@@ -1,9 +1,9 @@
-# 003 · Ensayo sobre recuperación tras cortes
+# 003 · Recovery after disconnection
 
-> Ensayo técnico opcional. La prioridad de producto es N-000 según la decisión 005.
+> Optional engineering exercise. [Decision 005](005-network-first.md) makes N-000 the product priority.
 
-Propuesta · 12 de diciembre de 2026
+Proposed · December 12, 2026
 
-El equipo puede controlar el resultado esperado de una prueba de software. Frente a empezar con retos multidisciplinares de larga duración, proponemos dos nodos y un caso sintético de reconexión. Permite controlar qué sabía cada participante y observar una corrección concreta.
+The team can control the expected result of a software test. Before tackling long multidisciplinary challenges, we propose two nodes and a synthetic reconnection case. This lets us control what each participant knew and observe a specific correction.
 
-El dominio favorece la verificación automática y puede ocultar dificultades de colaboración humana. Contrastarlo después con una tarea de otro dominio. Abandonar el piloto si la solución puede deducirse por completo de los datos iniciales del solicitante. La simulación solo prepara el experimento.
+The domain favors automated verification and may conceal difficulties in human collaboration. Follow up with a task in a different domain. Abandon the pilot if the requester can deduce the entire solution from their initial data. Simulation only prepares the experiment.

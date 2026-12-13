@@ -1,16 +1,16 @@
-# Contribuir a Planetary
+# Contributing to Planetary
 
-Puedes abrir una incidencia o una propuesta de cambio en español o inglés. Para empezar, revisa los [principios](PRINCIPLES.md), el [plan](ROADMAP.md) y las [reglas de privacidad](PRIVACY.md). Las tareas de transporte propias de Resonance se mantienen en [su repositorio](https://github.com/Planetary-e/resonance).
+Write issues, pull requests and project documentation in English. Start with the [principles](PRINCIPLES.md), [roadmap](ROADMAP.md) and [privacy rules](PRIVACY.md). Work on Resonance transport belongs in [its own repository](https://github.com/Planetary-e/resonance).
 
-## Primera contribución
+## Your first contribution
 
-1. Crea una rama a partir de main en tu copia. Ejecuta `python3 scripts/check.py` desde la raíz con Python 3.10 o posterior. No hace falta una clave de API para esta comprobación.
-2. Elige un cambio concreto. Puedes implementar [P-001](docs/P-001.md), proponer otro caso sintético o revisar el [diseño del experimento](docs/experiments/EXP-001.md).
-3. Añade pruebas o evidencia reproducible. Separa resultados observados, simulaciones e hipótesis. Si cambias una decisión de arquitectura, explica las alternativas y consecuencias.
-4. Repite la comprobación, ejecuta las pruebas aplicables y revisa `git diff --check`. En la propuesta incluye objetivo, pasos para reproducir, resultado esperado y limitaciones.
+1. Create a branch from main in your fork. Run `python3 scripts/check.py` from the root with Python 3.10 or later. The check needs no API key.
+2. Pick a specific change. You could implement [P-001](docs/P-001.md), propose a synthetic case or review the [experimental design](docs/experiments/EXP-001.md).
+3. Add tests or reproducible evidence. Distinguish observations, simulations and hypotheses. Explain alternatives and consequences for architectural changes.
+4. Repeat the check and run applicable tests and `git diff --check`. Include reproduction steps, the goal, the expected result and limitations in your proposal.
 
-## Antes de publicar
+## Before publishing
 
-Revisa también el historial de los commits que envías. Excluye secretos, identidades, conversaciones, registros reales y documentos privados. Si observas una posible filtración, evita publicar detalles sensibles en una incidencia. Usa el canal privado de avisos de seguridad de GitHub si está habilitado o contacta en privado con los responsables del proyecto.
+Review the history of the commits you submit. Exclude secrets, identities, real conversations, logs and private documents. If you discover a possible leak, keep sensitive details private. Use GitHub's private security reporting channel if enabled or contact maintainers privately.
 
-Comparte únicamente material que tengas derecho a aportar bajo la [licencia MIT](LICENSE). Identifica el origen y las condiciones de componentes de terceros.
+Only share material you have the right to contribute under the [MIT license](LICENSE). Identify the origin and terms of third-party components.

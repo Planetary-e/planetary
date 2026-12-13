@@ -1,24 +1,24 @@
-# Integración de Planetary con Resonance
+# Integrating Planetary with Resonance
 
-Referencia de lectura · [revisión 8e38db6](https://github.com/Planetary-e/resonance/tree/8e38db6007361dcbb5224b7464337174ec36b72e) de development. Consultar el [README](https://github.com/Planetary-e/resonance/blob/8e38db6007361dcbb5224b7464337174ec36b72e/README.md) y la [evidencia de escritorio](https://github.com/Planetary-e/resonance/blob/8e38db6007361dcbb5224b7464337174ec36b72e/docs/evals/v04-client-held-application-integration-2026-12-03.md). Es una referencia documental, pendiente de pruebas desde Planetary.
+The reference is [revision 8e38db6](https://github.com/Planetary-e/resonance/tree/8e38db6007361dcbb5224b7464337174ec36b72e) on `development`. See the [README](https://github.com/Planetary-e/resonance/blob/8e38db6007361dcbb5224b7464337174ec36b72e/README.md) and [desktop evidence](https://github.com/Planetary-e/resonance/blob/8e38db6007361dcbb5224b7464337174ec36b72e/docs/evals/v04-client-held-application-integration-2026-12-03.md). This is a documentation review awaiting tests from Planetary.
 
-## Contrato de aplicación propuesto
+## Proposed application contract
 
-Los nombres siguientes pertenecen al futuro adaptador de Planetary. No se presupone que existan funciones con esos nombres en Resonance.
+These names describe a future Planetary adapter. Whether Resonance exposes corresponding functions remains to be verified.
 
-| Operación lógica | Base documentada | Qué verificar |
+| Logical operation | Documented basis | What to verify |
 |---|---|---|
-| publishCapability | Publicación firmada con caducidad y original en el dispositivo | Si el formato permite anunciar una aportación sin identificar al titular |
-| discoverCollaborators | Búsqueda y ordenación local en escritorio | Compatibilidad semántica entre necesidad y capacidad, falsos positivos, información visible |
-| requestDisclosure / decideDisclosure | Solicitud, concesión o rechazo de acceso al original | Separar la lectura de la oferta del permiso para realizar trabajo |
-| exchangeTask / receiveResult | Canal privado y acuse asociado al flujo de contenido | Si admite mensajes arbitrarios de aplicación, correlación, límites y reanudación. Es una incógnita |
-| withdrawCapability / closeRelation | Retirada de publicación y gestión de canales | Distinguir retirada, fin del vínculo y cancelación de un encargo |
+| publishCapability | Signed expiring publication with original on device | Can the format advertise a contribution without identifying the owner? |
+| discoverCollaborators | Local desktop search and ranking | Semantic match between need and capability, false positives and visible information |
+| requestDisclosure / decideDisclosure | Request, grant or deny access to the original | Separate reading the offer from permission to perform work |
+| exchangeTask / receiveResult | Private channel and acknowledgment tied to content delivery | Support for arbitrary application messages, correlation, limits and resumption remains unknown |
+| withdrawCapability / closeRelation | Publication withdrawal and channel management | Distinguish withdrawal, ending a relationship and canceling a task |
 
-## Prueba de viabilidad antes de elegir SDK o proceso local
+## Feasibility test before choosing an SDK or local process
 
-1. Reproducir la revisión indicada o documentar el cambio. Identificar los puntos de entrada públicos del escritorio. Evaluar por separado la CLI, que conserva su flujo de protocolo v2.
-2. En dos perfiles de prueba aislados publicar una oferta sintética, encontrarla, denegar la primera petición y conceder otra. Registrar solo eventos y tamaños permitidos.
-3. Probar ida y vuelta de un encargo sintético tras consentimiento, con identificador limitado al vínculo, vencimiento, operación y artefacto autorizado. Simular corte antes del acuse y reinicio. Verificar una sola ejecución o reconciliación explícita de estado incierto.
-4. Si el canal solo permite entregar el original, documentar la brecha como requisito de transporte. Mantener el simulador mientras se resuelve. No introducir el contenido privado del encargo en el índice de descubrimiento.
+1. Reproduce the stated revision or document the change. Identify public desktop entry points. Evaluate the CLI separately because it retains its v2 protocol flow.
+2. Using two isolated test profiles, publish a synthetic offer, find it, deny the first request and grant another. Record only permitted events and sizes.
+3. After consent, test a synthetic task round trip with a relationship-scoped identifier, expiry, operation and authorized artifact. Simulate disconnection before acknowledgment and restart. Verify a single execution or explicit reconciliation of uncertain state.
+4. If the channel can deliver only the original, record the gap as a transport requirement. Keep the simulator while resolving it. Keep private task content out of the discovery index.
 
-Separar los estados de transporte, aceptación del encargo, ejecución y verificación. Ante rechazo o expiración no continuar. Si el resultado es incierto, consultar antes de repetir. La recuperación de notificaciones sigue bajo evaluación. Las pruebas locales no sustituyen al trabajo de campo.
+Track transport, task acceptance, execution and verification separately. Stop on refusal or expiry. Check uncertain outcomes before retrying. Notification recovery remains under evaluation. Local tests still require field follow-up.

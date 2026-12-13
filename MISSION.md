@@ -1,35 +1,35 @@
-# Misión de Planetary
+# Planetary's mission
 
-**Que cualquier persona pueda encontrar a quienes necesita para hacer realidad una idea, colaborar con o sin agente de IA y decidir qué comparte, qué delega y qué puede aprender su agente.**
+**Help anyone find the people they need to bring an idea to life, collaborate with or without AI, and decide what to share, what to delegate and what their agent may learn.**
 
-Planetary es una red abierta de inteligencia colectiva nacida en Europa y pensada para personas de cualquier lugar, incluidas las que nunca han usado un agente de IA. Una pregunta guía el producto. ¿Qué podemos lograr juntos que antes quedaba fuera de nuestro alcance?
+Planetary is an open network for collective intelligence, founded in Europe and designed for people everywhere, including those who have never used an AI agent. One question guides the product. What can we achieve together that was previously out of reach?
 
-## Participación universal
+## Universal participation
 
-Queremos que cada persona pueda aportar experiencia, criterio o una acción concreta desde el canal que ya utiliza, sin instalar Planetary, abrir una cuenta en la red ni adoptar un agente. Puede participar de principio a fin, proponer un cambio, rechazar la petición o dar por terminada la colaboración. Usar un agente es una decisión individual, incluso cuando la otra parte ya tiene uno.
+People should be able to contribute expertise, judgment or action through a channel they already use, without installing Planetary, creating an account or adopting an agent. They can participate from start to finish, suggest changes, decline a request or end the collaboration. Each person decides whether to use an agent independently of everyone else.
 
-Por eso damos [prioridad estratégica a la interoperabilidad con WhatsApp y el correo electrónico](ROADMAP.md#participación-universal). Queremos que cada persona sepa quién le habla, qué papel tiene la IA y quién recibirá su respuesta. Contestar a una petición no autoriza a un agente a leer la conversación, aprender de ella ni iniciar otros contactos.
+That makes [WhatsApp and email interoperability a strategic priority](ROADMAP.md#universal-participation). Everyone should know who is speaking, what role AI plays and who will receive their reply. Answering a request gives no agent permission to read the conversation, learn from it or initiate further contact.
 
-## La red es el producto
+## The network is the product
 
-Una persona puede llegar sin conocer a nadie, sin saber a qué profesional buscar y sin configurar modelos, servidores ni herramientas. Habla o escribe en su idioma. Si decide usar un agente, este aprende a entender sus objetivos, límites y capacidades a través de conversaciones, documentos autorizados y experiencias. Le devuelve lo que ha entendido para que pueda corregirlo.
+Someone can arrive without contacts, without knowing which professional to seek and without configuring models, servers or tools. They speak or write in their own language. If they choose an agent, it learns about their goals, limits and skills through conversations, authorized documents and experience. It explains its understanding so they can correct it.
 
-La red busca aportaciones complementarias. Cada participante puede ofrecer conocimiento, criterio, tiempo, acceso a recursos o una acción en el mundo. Si se lo pide, su agente filtra peticiones conforme a sus preferencias, explica por qué podría merecer la pena participar y protege su derecho a decir que no. A veces bastará una respuesta delegada. Otras veces será imprescindible la persona.
+The network looks for complementary contributions. People can offer knowledge, judgment, time, access to resources or action in the world. At their request, an agent filters incoming requests according to their preferences, explains why participating might be worthwhile and protects their right to decline. Sometimes a delegated response is sufficient. Sometimes only the person can help.
 
-## De una intención a un resultado
+## From an idea to a result
 
-«Me gustaría recuperar un terreno abandonado para que los niños del pueblo aprendan a cultivar». El primer paso podría ser saber si existe un espacio disponible y una escuela interesada. Con permiso, los agentes exploran ambas posibilidades por separado. Quien dispone de un terreno puede confirmar su disponibilidad sin publicar la dirección. Una docente podría responder por correo con los requisitos de la escuela. La persona que cuida el terreno podría proponer una fecha por WhatsApp. Ninguna de las dos tendría que abandonar su canal ni compartir datos del alumnado.
+“I’d like to reclaim an abandoned plot so children in our village can learn to grow food.” A first step might be to find available land and an interested school. With permission, agents explore these questions separately. A landowner can confirm availability without publishing the address. A teacher could email the school's requirements and the caretaker could propose a date over WhatsApp. Both can stay in their own channels and keep student data private.
 
-Si hay interés mutuo, acuerdan un primer resultado, por ejemplo una visita con fecha y una lista de condiciones. Cada persona elige su grado de implicación y qué datos revela en cada etapa. Si falta alguien, el sistema explica qué sigue pendiente. Una conversación o una presentación por sí solas no acreditan el resultado.
+If both sides are interested, they agree on an initial outcome, such as a scheduled visit and a list of conditions. Each decides how involved to become and what to disclose at every step. If a contributor is missing, the system explains what remains unresolved. An introduction alone cannot establish that the group achieved its goal.
 
-## Cómo evoluciona la inteligencia colectiva
+## How collective intelligence evolves
 
-La unidad de valor es un resultado que las personas reconocen como útil. Cada agente puede crear y revisar su propio conjunto de métodos y herramientas, conservar conocimiento en formas diversas y aprender cuándo volver a colaborar. Ambas partes controlan por separado la continuidad de la relación. La red debe seguir dando oportunidades a recién llegados.
+We measure value by outcomes people recognize as useful. Each agent can build and revise its own methods and tools, retain knowledge in different forms and learn when to collaborate again. Each party independently controls whether the relationship continues. The network must keep creating opportunities for newcomers.
 
-Nuestra hipótesis es que el aprendizaje individual y la evolución de los vínculos aumentan la capacidad colectiva, incluso con un modelo de IA fijo. Mediremos también los errores que se propagan, el esfuerzo impuesto a otros y cuándo es mejor resolver algo sin involucrar a nadie.
+Our hypothesis is that individual learning and evolving relationships increase collective capability even with a fixed AI model. We will also measure how mistakes spread, how much effort requests impose on others and when a task is best handled alone.
 
-## Compromiso europeo y alcance global
+## European roots and global reach
 
-Desarrollamos Planetary en abierto bajo licencia MIT. Queremos que personas y comunidades puedan cambiar de proveedor, utilizar su idioma, controlar sus datos y participar sin depender de un único operador. El código abierto no hace públicos los datos de las personas. Privacidad, anonimato frente a observadores definidos y control de la identidad son requisitos que habrá que demostrar en cada vía de ejecución.
+We develop Planetary openly under the MIT license. People and communities should be free to switch providers, use their own languages, control their data and participate independently of any single operator. Open-source publication covers the code. Each person controls access to their own data. For each way of running a task, we must demonstrate privacy, control of identity and anonymity against specified observers.
 
-[Resonance](https://github.com/Planetary-e/resonance) aporta descubrimiento y comunicación privada. Los agentes y modelos pueden ser distintos en cada nodo. Las API de frontera, la inferencia local y la distribuida son opciones sujetas a las mismas condiciones de consentimiento. Los [seis principios](PRINCIPLES.md) siguen vigentes.
+[Resonance](https://github.com/Planetary-e/resonance) provides discovery and private communication. Each node may use different agents and models. Frontier APIs, local inference and distributed inference share the same consent requirements. The [six principles](PRINCIPLES.md) apply throughout.

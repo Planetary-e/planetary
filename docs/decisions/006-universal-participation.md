@@ -1,17 +1,17 @@
-# 006 · Participación universal
+# 006 · Universal participation
 
-Aceptada · 13 de diciembre de 2026
+Accepted · December 13, 2026
 
-## Contexto y alternativas
+## Context and alternatives
 
-La [decisión 005](005-network-first.md) prioriza encontrar a quien puede aportar algo y conseguir un resultado conjunto. Exigir que esa persona adopte un agente o se registre antes de responder excluiría a parte de los colaboradores. Una invitación a una sala web permite ofrecer más herramientas, pero obliga a cambiar de aplicación.
+[Decision 005](005-network-first.md) prioritizes finding someone who can contribute and achieving a joint result. Requiring an agent or registration before replying would exclude potential collaborators. A web room offers additional tools but requires people to switch applications.
 
-## Decisión
+## Decision
 
-Cualquier persona debe poder completar su parte desde su canal habitual, aunque solo la otra parte utilice Planetary. Priorizamos WhatsApp y correo electrónico de forma independiente desde [N-000](../../ROADMAP.md#participación-universal). Entrar en una sala de Planetary o incorporar un agente será opcional.
+Anyone should be able to complete their part through their usual channel, even if only the other person uses Planetary. WhatsApp and email are independent priorities from [N-000](../../ROADMAP.md#universal-participation) onward. Joining a Planetary room or adopting an agent will be optional.
 
-## Consecuencias y revisión
+## Consequences and review
 
-Separaremos la comunicación entre personas de los permisos para que un agente intervenga o aprenda. Cada canal deberá demostrar utilidad, control de identidad, privacidad y compatibilidad con el desarrollo abierto antes de ampliarse. La elección de proveedores y adaptadores queda abierta.
+Keep human communication separate from permission for agents to intervene or learn. Before expanding either channel, verify usefulness, control of identity, privacy and compatibility with open development. Provider and adapter selection remains open.
 
-Revisaremos la inversión en cada vía si la activación impide participar, la coordinación manual resulta igual de eficaz con menos esfuerzo o las condiciones del canal comprometen la privacidad o la apertura del proyecto.
+Reconsider investment in each channel if activation prevents participation, manual coordination is equally effective with less effort or channel terms undermine project privacy or openness.

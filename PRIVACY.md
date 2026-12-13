@@ -1,27 +1,27 @@
-# Privacidad, anonimato y control del propietario
+# Privacy, anonymity and owner control
 
-**Objetivo de diseño pendiente de verificación.** La privacidad limita el contenido visible. El anonimato protege la identidad frente a un observador determinado. La desvinculación limita la posibilidad de relacionar acciones. Cada afirmación debe indicar observador, datos, duración y evidencia. El piloto no acredita anonimato de red.
+**Design goal awaiting verification.** Privacy limits visible content. Anonymity protects identity against a specified observer. Unlinkability limits the ability to connect actions. State the observer, data, duration and evidence for each claim. Network anonymity remains unproven in the pilot.
 
-## Qué puede observar cada parte
+## What each party can observe
 
-| Observador | Riesgo | Medida propuesta y prueba |
+| Observer | Risk | Proposed safeguard and test |
 |---|---|---|
-| Relay o intermediario | Correlación por tiempos, conexión, frecuencia o descriptor | Reducir publicaciones, caducar registros y comparar dos sesiones desde la vista del relay |
-| Colaborador | Reidentificación por detalles del caso, retención de copias | Mostrar la entrega exacta, limitar la finalidad y comprobar que el informe excluye marcadores privados |
-| Proveedor de IA | Contenido enviado y vínculo con cuenta o dirección de red | Evaluar por separado metadatos y contenido. Bloquear la API si el requisito de anonimato resulta incompatible |
-| Herramienta generada | Lectura, escritura o comunicación fuera del encargo | Ejecutar aislada y ensayar solicitudes de acceso no concedido |
-| Operador del propio nodo | Exposición de copias, índices, trazas o historial | Inventariar derivados y comprobar borrado y restauración en el entorno de prueba |
+| Relay or intermediary | Correlation by timing, connection, frequency or descriptor | Minimize publications, expire records and compare two sessions from the relay's perspective |
+| Collaborator | Reidentification from case details, retention of copies | Preview the exact delivery, restrict purpose and verify the report excludes private markers |
+| AI provider | Submitted content linked to account or network address | Evaluate metadata and content separately. Block the API when anonymity requirements conflict |
+| Generated tool | Reading, writing or communicating beyond task scope | Run in isolation and test attempts to use ungranted access |
+| Node operator | Exposure of copies, indexes, traces or history | Inventory derivatives and verify deletion and restoration in the test environment |
 
-## Decidir antes de compartir
+## Decide before sharing
 
-La política local vincula persona autorizante, operación, destinatario, finalidad, campos permitidos, retención y vencimiento. Escuchar una consulta, revelar un dato, ejecutar una herramienta, reutilizar un resultado, aprender de él y mantener un vínculo futuro son permisos independientes. La ausencia de una concesión válida bloquea el efecto correspondiente. Una autorización de un participante no sustituye a la del otro.
+Local policy binds the authorizing person, operation, recipient, purpose, permitted fields, retention and expiration. Receiving a request, disclosing information, running a tool, reusing a result, learning from it and maintaining a future relationship each require separate permission. Without a valid grant, block the corresponding effect. One participant cannot authorize on behalf of another.
 
-En P-001 solo se admiten ejemplos sintéticos sin conexiones externas. En una prueba posterior con API, verificar también si el proveedor puede vincular la llamada con una identidad. Si el requisito no se cumple, usar una alternativa compatible o aplazar la operación. Evitar enviar a un modelo externo contenido privado para que lo anonimice.
+P-001 permits synthetic examples only, with no external connections. A later API test must also check whether the provider can link a call to an identity. If the requirement fails, choose a compatible alternative or defer. Never send private content to an external model for anonymization.
 
-## Retención y revocación
+## Retention and revocation
 
-Antes de reanudar tras una desconexión, comprobar caducidad y revocaciones. Cancelar efectos pendientes no autorizados. Mantener el vínculo entre fuente y derivados para identificar qué memorias, índices o métodos deben retirarse o reevaluarse. Distinguir retirada futura de datos de una eliminación confirmada por el receptor. No prometer que una contraparte olvidará una copia ya entregada.
+Check expiry and revocation before resuming after disconnection. Cancel unauthorized pending effects. Link sources to derivatives to identify memories, indexes or methods requiring removal or review. Distinguish withdrawal of future access from confirmed deletion by a recipient. A delivered copy may remain with the other party.
 
-## Pruebas que bloquean la ampliación
+## Tests required before expansion
 
-Ensayar rechazo, expiración, revocación durante espera, reintento posterior, solicitud excesiva y reutilización sin permiso. Introducir marcadores sintéticos distintos por nodo y comprobar salidas, errores y registros. Si hay exposición inesperada, detener la vía, aislar el caso y repetir la prueba tras corregirlo. Un resultado limpio solo cubre los escenarios observados.
+Test refusal, expiry, revocation while waiting, delayed retries, excessive requests and unauthorized reuse. Use distinct synthetic markers on each node and inspect outputs, errors and logs. If unexpected exposure occurs, stop that route, isolate the case and retest after correction. A clean result covers only the scenarios observed.

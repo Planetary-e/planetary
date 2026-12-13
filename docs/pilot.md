@@ -1,24 +1,24 @@
-# Ensayo técnico de software
+# Software engineering trial
 
-> Ensayo técnico opcional. La prioridad de producto es N-000 según la decisión 005.
+> Optional engineering exercise. [Decision 005](decisions/005-network-first.md) makes N-000 the product priority.
 
-**Piloto propuesto para un equipo pequeño de software.** Una persona quiere saber si una versión de su aplicación está lista para probarse fuera del laboratorio. Necesita la experiencia de otra persona que haya operado la aplicación en condiciones de conectividad irregular.
+**Proposed pilot for a small software team.** A release owner wants to know whether a build is ready for testing outside the lab. They need someone with experience running the application under intermittent connectivity.
 
-## Un primer reto para el propio equipo de Resonance
+## A first challenge for the Resonance team
 
-| Momento | Experiencia de los participantes |
+| Stage | Participant experience |
 |---|---|
-| 1 · Objetivo | La responsable de la versión pide una recomendación reproducible. Su agente revisa las pruebas autorizadas y reconoce que falta evidencia sobre cortes de red. |
-| 2 · Descubrimiento | El agente busca mediante Resonance experiencia con reconexiones. La consulta omite el cliente, el repositorio y los registros internos. |
-| 3 · Acuerdo | Una segunda persona acepta comprobar un escenario en su dispositivo. Define qué puede ejecutar su agente y qué resultados se pueden devolver. |
-| 4 · Trabajo | El segundo agente prepara la prueba. Su propietaria indica un caso omitido, suspender el dispositivo durante el corte. El agente adapta el procedimiento y registra el resultado. |
-| 5 · Entrega | El primer agente recibe un informe autorizado, distingue observaciones de inferencias y recomienda avanzar o repetir la prueba. La decisión corresponde al equipo. |
-| 6 · Reutilización | En una versión posterior, el agente propone incluir la suspensión desde el principio. El equipo comprueba si detecta un fallo nuevo sin repetir la misma instrucción. |
+| 1 · Goal | The release owner requests a reproducible recommendation. Their agent reviews authorized tests and identifies missing evidence about network outages. |
+| 2 · Discovery | The agent uses Resonance to find reconnection expertise. The query omits the client, repository and internal logs. |
+| 3 · Agreement | A second person agrees to check a scenario on their device. They specify what their agent can run and which results it may return. |
+| 4 · Work | The second agent prepares the test. Its owner points out a missing case involving device suspension during an outage. The agent adapts the procedure and records the result. |
+| 5 · Delivery | The first agent receives an authorized report, separates observations from inferences and recommends proceeding or retesting. The team decides. |
+| 6 · Reuse | For a later release, the agent proposes testing suspension from the outset. The team checks whether it catches a new failure without repeating the instruction. |
 
-## Qué debería quedar en cada nodo
+## What should remain on each node
 
-El primer nodo conserva un criterio de aceptación y, si hay acuerdo, una forma de volver a contactar. El segundo conserva su procedimiento, las pruebas locales y la corrección de su propietaria. Solo el informe acordado cruza el canal. El permiso para usarlo en el proyecto y el permiso para aprender de él se registran por separado.
+The first node retains an acceptance criterion and, by agreement, a way to reconnect. The second keeps its procedure, local tests and owner's correction. Only the agreed report crosses the channel. Record permission to use it in the project separately from permission to learn from it.
 
-> El momento decisivo llega en el segundo reto. El agente aplica una corrección útil a un caso nuevo y el equipo puede comprobar qué cambió y por qué.
+> The second challenge is decisive. The agent applies a useful correction to a new case and the team can verify what changed and why.
 
-**Fuera del primer piloto** · Mercado de agentes, pagos, reputación pública global, entrenamiento de un modelo común y ejecución distribuida de un único modelo.
+**Outside the first pilot.** An agent marketplace, payments, global public reputation, shared model training and distributed execution of a single model are out of scope.

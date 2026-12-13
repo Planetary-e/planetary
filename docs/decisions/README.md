@@ -1,14 +1,14 @@
-# Registro de decisiones
+# Decision log
 
-| ID | Estado | Alcance |
+| ID | Status | Scope |
 |---|---|---|
-| [001](001-repositories.md) | Aceptada | Independencia de Planetary y Resonance |
-| [002](002-models.md) | Aceptada | Autonomía tecnológica y privacidad del nodo |
-| [003](003-pilot.md) | Opcional | Ensayo de software y simulación local |
-| [004](004-open-source.md) | Aceptada | Desarrollo abierto bajo MIT |
-| [005](005-network-first.md) | Aceptada | La red como producto y prioridad N-000 |
-| [006](006-universal-participation.md) | Aceptada | Participación universal e interoperabilidad con WhatsApp y correo electrónico |
+| [001](001-repositories.md) | Accepted | Independent Planetary and Resonance repositories |
+| [002](002-models.md) | Accepted | Technology choice and privacy for each node |
+| [003](003-pilot.md) | Optional | Software trial and local simulation |
+| [004](004-open-source.md) | Accepted | Open development under MIT |
+| [005](005-network-first.md) | Accepted | The network as the product and N-000 as the priority |
+| [006](006-universal-participation.md) | Accepted | Universal participation and interoperability with WhatsApp and email |
 
-Para cambios transversales añadir un archivo numerado con fecha, contexto, alternativas, decisión, consecuencias y motivo de revisión. Si sustituye a otra decisión, enlazar ambas y conservar el historial. Quedan abiertos el lenguaje de producción, el adaptador concreto, el modelo de permisos persistentes y la topología de coordinación.
+For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 
-La [decisión 004](004-open-source.md) establece el desarrollo público de Planetary bajo licencia MIT.
+[Decision 004](004-open-source.md) establishes public development under the MIT license. Keep decision records in English.

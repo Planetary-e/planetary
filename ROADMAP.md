@@ -1,68 +1,68 @@
-# Hoja de ruta de producto · la red como punto de partida
+# Product roadmap · Network first
 
-**Dirección acordada el 12 de diciembre de 2026 y ampliada el 13.** El objetivo es que personas sin conocimientos técnicos consigan algo juntas aunque al principio no sepan quién puede ayudarlas. Horizonte orientativo de 18 meses desde el inicio. Las líneas se solapan. Los plazos, la comunidad y los umbrales son propuestas pendientes de evidencia y capacidad del equipo.
+**Agreed December 12, 2026 and expanded December 13.** Help people without technical expertise achieve something together, even when they start without knowing who can help. The planning horizon is approximately 18 months from kickoff. Workstreams overlap. Timing, community selection and thresholds depend on evidence and team capacity.
 
-## Qué medimos
+## What we measure
 
-Indicador principal por comunidad y cohorte: proporción de objetivos elegibles que llegan en el plazo acordado a un resultado verificable con una aportación de alguien a quien el solicitante no sabía identificar al empezar. Definir elegibilidad y plazo antes de buscar. Contar los abandonos y las búsquedas sin respuesta en el denominador. Separar relaciones previas, desconocidos, objetivos individuales y casos que requieren varias aportaciones.
+For each community and cohort, measure the share of eligible goals that reach a verifiable outcome by the agreed deadline with a contribution from someone the requester could not identify at the outset. Define eligibility and deadlines before searching. Include abandoned searches and unanswered requests in the denominator. Report existing relationships, strangers, individual goals and tasks requiring multiple contributions separately.
 
-Registrar también tiempo hasta la primera aportación útil, esfuerzo de ambas partes, contactos irrelevantes, coste por resultado, repetición voluntaria, concentración de solicitudes y divulgaciones indebidas. El número de agentes o mensajes sirve para diagnosticar actividad.
+Also track time to first useful contribution, effort on both sides, irrelevant contacts, cost per outcome, voluntary repeat participation, concentration of requests and improper disclosures. Agent and message counts help diagnose activity.
 
-## Líneas de producto
+## Product workstreams
 
-| Ventana | Qué podrá hacer la persona | Evidencia para avanzar |
+| Window | What people can do | Evidence needed to proceed |
 |---|---|---|
-| M0–1 · N-000 | Expresar un objetivo real, corregir la interpretación y decidir si acepta una propuesta mediante un prototipo asistido. | Contrastar seis disciplinas, documentar cómo se resuelve hoy y comprobar si hay disposición real de ambas partes. |
-| M1–3 · Entrada | Empezar por voz o texto sin configurar IA. Elegir qué se puede preguntar y qué se reserva. | Personas ajenas al equipo explican qué se compartirá, corrigen errores y pueden detener la búsqueda sin ayuda. Probar también en dos idiomas. |
-| M2–5 · Descubrimiento | Encontrar una aportación pertinente sin conocer nombres ni publicar un perfil completo. El receptor puede limitar o declinar solicitudes. | Comparar con el canal habitual y un directorio simple. Incluir ausencia de candidato, candidatos parecidos y peticiones repetidas. Revisar privacidad antes del uso externo. |
-| M3–7 · Acción conjunta | Pasar de interés mutuo a un compromiso concreto y una entrega verificable. | Confirmación de ambas partes y evidencia del resultado. Comparar con una presentación manual. Probar retirada, cancelación, falta de respuesta y desconexión. |
-| M5–10 · Aprendizaje | Reutilizar, corregir o retirar un método y volver a colaborar por acuerdo mutuo. | Separar el efecto del método, el vínculo y la memoria humana en casos nuevos. Probar con otra persona y un modelo fijo. |
-| M8–14 · Comunidades | Incorporarse desde una segunda comunidad con normas propias y buscar fuera de ella con permiso. | Repetir resultados en otro ámbito sin intervención habitual de fundadores. Medir carga de voluntarios, acceso de nuevos miembros y coste de coordinación. |
-| M12–18 · Red abierta | Colaborar entre operadores y agentes distintos conservando control sobre identidad y memoria. | Verificar interoperabilidad, salida, portabilidad, límites de anonimato y sostenibilidad económica antes de ampliar. |
+| M0–1 · N-000 | Express a real goal, correct its interpretation and accept or decline a proposal in an assisted prototype. | Review six disciplines, document existing practice and establish willingness on both sides. |
+| M1–3 · Getting started | Start by voice or text without configuring AI. Choose what to ask and what to withhold. | People outside the team explain what will be shared, correct errors and stop the search unaided. Test in two languages. |
+| M2–5 · Discovery | Find a relevant contribution without names or a complete public profile. Recipients can limit or decline requests. | Compare with the usual channel and a simple directory. Test missing and similar candidates and repeated requests. Review privacy before external use. |
+| M3–7 · Joint action | Turn mutual interest into a concrete commitment and verifiable delivery. | Obtain confirmation from both sides and evidence of the outcome. Compare with a manual introduction. Test withdrawal, cancellation, silence and disconnection. |
+| M5–10 · Learning | Reuse, correct or withdraw a method and collaborate again by mutual agreement. | Separate method, relationship and human memory effects on new cases. Test with another person and a fixed model. |
+| M8–14 · Communities | Join from a second community with its own rules and search outside it with permission. | Replicate outcomes elsewhere without routine founder involvement. Measure volunteer workload, newcomer access and coordination costs. |
+| M12–18 · Open network | Work across operators and agents while controlling identity and memory. | Verify interoperability, exit, portability, limits of anonymity and economic sustainability before expanding. |
 
-## Participación universal
+## Universal participation
 
-**WhatsApp y correo electrónico son prioridades estratégicas desde N-000.** Las dos vías se exploran en paralelo. El objetivo es que una persona use Planetary y la otra complete su parte desde su aplicación habitual, sin cuenta de Planetary, instalación adicional ni agente. Son capacidades previstas y pendientes de validación.
+**WhatsApp and email interoperability are strategic priorities from N-000 onward.** Explore both in parallel. One person uses Planetary while the other completes their part in their usual app without a Planetary account, extra installation or agent. Both capabilities await validation.
 
-### Prueba común a ambos canales
+### A common test for both channels
 
-Una persona propone desde Planetary una visita al terreno. La otra responde desde su canal con una fecha distinta. La primera la acepta y la segunda recibe la confirmación en el mismo hilo. Ambas pueden corregir el acuerdo o cancelar. El resultado verificable es una visita acordada por las dos personas. Compartir un enlace a una sala opcional se evalúa por separado.
+A Planetary user suggests a site visit. The other person replies through their usual channel with a different date. The requester accepts and the other person receives confirmation in the same thread. Both can amend or cancel the agreement. The verifiable outcome is a visit both people agreed to. Evaluate invitations to an optional web room separately.
 
-| Ventana propuesta | Trabajo | Evidencia para avanzar |
+| Proposed window | Work | Evidence needed to proceed |
 |---|---|---|
-| M0–1 · N-000 | Ensayar el caso con datos sintéticos, primero sin agentes y después con un agente que solo ayuda al solicitante a redactar a partir de sus propias instrucciones. | La persona destinataria identifica al remitente, entiende qué se le pide y puede responder o declinar sin salir de su canal. Distinguir simulación, intervención manual e integración real. |
-| M1–3 · Correo electrónico | Probar envío, respuesta y confirmación entre Planetary y dos proveedores de correo distintos. Limitar el intercambio al hilo elegido, sin importar el buzón ni la agenda. | Cada respuesta llega al objetivo correcto. Probar hilos con el mismo asunto, copias, duplicados, rebotes y respuestas automáticas. Ante una atribución dudosa, detener la entrega y pedir revisión. |
-| M1–3 · WhatsApp | Evaluar la vía de interoperabilidad del Reglamento de Mercados Digitales (DMA). Verificar elegibilidad, condiciones de acceso, identidad, cifrado, privacidad y compatibilidad con el desarrollo abierto. Medir el esfuerzo de activar los chats de terceros. | Documentar requisitos, costes, límites y decisión de continuar. Si falta acceso, registrar el bloqueo y mantener el piloto de correo independiente. |
-| M3–7 · Acción conjunta | Con acceso autorizado, probar conversaciones individuales reales de ida y vuelta por WhatsApp. Repetir el mismo caso por correo. | Verificar el acuerdo por separado en cada canal. Ensayar rechazo, bloqueo, retirada, falta de respuesta y entrega fallida. Ningún fallo autoriza cambiar de canal ni duplicar el contacto. |
+| M0–1 · N-000 | Rehearse with synthetic data, first without agents and then with an agent drafting solely from the requester's instructions. | The recipient recognizes the sender, understands the request and can respond or decline within their channel. Distinguish simulations, manual intervention and live integration. |
+| M1–3 · Email | Test sending, receiving replies and confirming across Planetary and two email providers. Limit access to the chosen thread. Leave the inbox and address book untouched. | Route every reply to the correct goal. Test matching subjects, copied recipients, duplicates, bounces and automated replies. Pause for review when attribution is uncertain. |
+| M1–3 · WhatsApp | Assess Digital Markets Act (DMA) interoperability. Verify eligibility, access terms, identity, encryption, privacy and open-source compatibility. Measure the effort of enabling third-party chats. | Document requirements, costs, limits and a decision on whether to proceed. Record any access blocker and keep the email pilot independent. |
+| M3–7 · Joint action | With authorized access, test live one-to-one WhatsApp exchanges. Repeat the same task by email. | Verify the agreement separately for each channel. Test refusal, blocking, withdrawal, silence and delivery failure. A failed delivery never authorizes switching channels or duplicate outreach. |
 
-### Condiciones de salida y medición
+### Release criteria and measurement
 
-- Antes de enviar, mostrar al remitente el contenido, los destinatarios y los datos de identidad expuestos por el canal. Mantener el envío bajo control humano en el primer piloto. Explicar los límites de confidencialidad y qué copias pueden permanecer fuera de Planetary.
-- Mantener las respuestas y sus metadatos fuera de modelos, memoria, grafos y aprendizaje por defecto. Evaluar por separado cualquier acceso de agentes, con permisos específicos de las partes pertinentes y revisión de las condiciones del canal y de la normativa aplicable.
-- Medir por canal la proporción de solicitudes elegibles que terminan con un resultado confirmado sin que la persona externa tenga que registrarse. Incluir abandonos, fallos de activación y silencios. Comparar tiempo, esfuerzo y contactos no deseados con la coordinación manual por ese mismo canal.
-- Separar contactos conocidos y personas descubiertas por la red. Solo estas últimas pueden contar para el indicador principal de descubrimiento. Recoger evidencia con pruebas consentidas y sin conservar conversaciones privadas como telemetría.
+- Before sending, show the sender the content, recipients and identity information exposed by the channel. Keep humans in control of sending in the first pilot. Explain confidentiality limits and which copies may remain outside Planetary.
+- By default, exclude replies and metadata from models, memory, graphs and learning. Evaluate any agent access separately with specific permissions from the relevant parties and review of channel terms and applicable law.
+- For each channel, measure the share of eligible requests that reach a confirmed outcome without external participants registering. Include dropouts, activation failures and unanswered requests. Compare time, effort and unwanted contact with manual coordination on the same channel.
+- Separate existing contacts from people discovered through the network. Only the latter qualify for the main discovery metric. Collect evidence through consented tests. Keep private conversations out of telemetry.
 
-Ver la [decisión 006](docs/decisions/006-universal-participation.md) y las [reglas de privacidad](PRIVACY.md).
+See [Decision 006](docs/decisions/006-universal-participation.md) and the [privacy rules](PRIVACY.md).
 
-## Primera prioridad · N-000
+## First priority N-000
 
-1. Revisar productos de red, interacción humano-IA, inteligencia colectiva, aprendizaje autónomo, infraestructura descentralizada y economía de redes. Registrar evidencia, alternativas y supuestos refutables.
-2. Elegir una comunidad accesible con objetivos recurrentes, capacidades complementarias y un canal actual de comparación. Candidata inicial: iniciativas locales que necesitan un espacio y una persona con experiencia. Validarla antes de adoptarla.
-3. Preparar un recorrido asistido y transparente para solicitante y colaborador, incluida la [prueba de participación universal](#participación-universal). Probar primero con datos inventados. Para el piloto real, obtener consentimiento, explicar la intervención humana y mantener fuera de GitHub los datos de participantes.
-4. Entregar mapa de alternativas, guion, criterios de éxito, costes y decisión de continuar, cambiar de ámbito o parar. Comparar también con una persona coordinadora que use las mismas herramientas. Si la alternativa sencilla logra lo mismo con menor esfuerzo y exposición, adoptarla.
+1. Review network products, human–AI interaction, collective intelligence, autonomous learning, decentralized infrastructure and network economics. Record evidence, alternatives and falsifiable assumptions.
+2. Select an accessible community with recurring goals, complementary skills and an existing channel for comparison. Validate the initial candidate, local initiatives seeking space and someone with relevant experience, before adopting it.
+3. Prepare a transparent assisted experience for requester and contributor, including the [universal participation test](#universal-participation). Start with synthetic data. For a live pilot, obtain consent, explain human involvement and keep participant data out of GitHub.
+4. Deliver a map of alternatives, a test script, success criteria, costs and a decision to proceed, change domains or stop. Compare with a human coordinator using the same tools. Adopt a simpler option if it achieves the same outcome with less effort and exposure.
 
-## Trabajo técnico en paralelo
+## Parallel engineering work
 
-Continúan la validación de campo de Resonance y el estudio de interoperabilidad e inferencia. Empezar con datos sintéticos y usar una API externa solo donde resulte compatible. Evaluar modelos locales y distribuidos sin condicionar el lanzamiento a repartir un modelo. Los ensayos de software permiten comprobar mecanismos. La demanda de usuarios y la utilidad de la red requieren evidencia propia.
+Continue Resonance field validation and research on interoperability and inference. Start with synthetic data and use external APIs only where compatible. Evaluate local and distributed models while keeping launch independent of splitting a model across devices. Software trials test mechanisms. User demand and network value require their own evidence.
 
-### Ensayos de ingeniería disponibles tras elegir la prioridad
+### Engineering trials available after prioritization
 
-| Trabajo | Dependencia | Criterio de cierre |
+| Work | Dependency | Completion criteria |
 |---|---|---|
-| [P-001](docs/P-001.md) · Contrato local | Ninguna | Rechazo, consentimiento, entrega y reintento reproducibles |
-| P-002 · Transporte | En paralelo a P-001 | Ejecutar la [prueba de viabilidad](docs/resonance-integration.md) y registrar API real o brecha |
-| P-003 · Adaptación del método | P-001 | Aceptar una corrección, probarla en un caso distinto y restaurar el método anterior |
-| P-004 · Inferencia | Política local comprobada | Cambiar de proveedor simulado a vía autorizada sin ampliar permisos |
-| P-005 · Piloto entre personas | P-002 a P-004 | Registrar resultados del [experimento](docs/experiments/EXP-001.md), incluyendo fallos |
+| [P-001](docs/P-001.md) · Local contract | None | Reproducible refusal, consent, delivery and retry |
+| P-002 · Transport | In parallel with P-001 | Run the [feasibility test](docs/resonance-integration.md) and document the actual API or gap |
+| P-003 · Method adaptation | P-001 | Accept a correction, test it on a different case and restore the previous method |
+| P-004 · Inference | Verified local policy | Switch from a simulated provider to an authorized route without expanding permissions |
+| P-005 · Pilot with people | P-002 through P-004 | Record [experiment](docs/experiments/EXP-001.md) results, including failures |
 
-Ver el [ciclo técnico](docs/first-cycle.md). La estimación deberá actualizarse tras comprobar el transporte y conocer la disponibilidad del equipo.
+See the [technical cycle](docs/first-cycle.md). Update estimates once transport and team availability are known.

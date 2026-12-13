@@ -1,5 +1,5 @@
-# Experimentos
+# Experiments
 
-[EXP-001](EXP-001.md) · Protocolo propuesto, sin ejecutar.
+[EXP-001](EXP-001.md) is a proposed protocol awaiting execution.
 
-Antes de evaluar, registrar hipótesis, casos reservados, comparadores, recursos, criterios de exclusión y regla de decisión. Tras ejecutar, añadir un informe fechado con revisiones del software, versiones de modelos, recuentos, fallos, incertidumbre, desviaciones y conclusión. Publicar aquí únicamente material sintético o agregado autorizado. Mantener separados protocolo y resultados.
+Before evaluation, record hypotheses, held-out cases, comparisons, resources, exclusion criteria and the decision rule. After execution, add a dated report with software revisions, model versions, counts, failures, uncertainty, deviations and conclusions. Publish only synthetic material or authorized aggregates here. Separate protocols from results.

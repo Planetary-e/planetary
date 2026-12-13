@@ -1,35 +1,35 @@
-# Cómo sabremos si aprende la red
+# How we will tell whether the network learns
 
-**Pregunta principal** · Con el mismo modelo y recursos comparables, ¿resuelve mejor la red un reto nuevo gracias a lo que sus integrantes y sus relaciones aprendieron en retos anteriores?
+**Main question.** With the same model and comparable resources, does the network solve a new challenge better because of what its members and their relationships learned from earlier challenges?
 
-## Dos familias de pruebas
+## Two kinds of evaluation
 
-**Pruebas existentes.** Seleccionar tareas de programación y razonamiento con evaluación reproducible. Respetar las reglas de cada prueba. Publicar por separado los resultados con ayuda humana y las ejecuciones autónomas.
+**Existing benchmarks.** Select coding and reasoning tasks with reproducible evaluation. Follow each benchmark's rules. Report human-assisted results separately from autonomous runs.
 
-**Retos de campo.** Empezar por una decisión de lanzamiento respaldada por pruebas. Ampliar después a objetivos de varias semanas que exijan conocimiento situado y acciones humanas. Fijar antes de empezar el resultado esperado, quién lo verifica y qué recursos están disponibles.
+**Field challenges.** Start with an evidence-backed release decision. Expand to goals spanning several weeks that require local knowledge and human action. Specify the expected outcome, verifier and resources before starting.
 
-## Comparaciones mínimas
+## Minimum comparisons
 
-| Comparación | Qué permite estimar |
+| Comparison | What it estimates |
 |---|---|
-| Modelo de frontera frente a agente personal con el mismo modelo | Valor de la memoria, los métodos y las herramientas del nodo. |
-| Agente personal frente a varios agentes autónomos | Valor de acceder a capacidades complementarias. |
-| Equipo humano, equipo con IA y coordinación manual, equipo con Planetary | Aportación de la IA y valor adicional de coordinarse mediante Planetary. |
-| Misma red con memoria individual y relaciones activadas o desactivadas por separado | Qué mejora procede de cada nodo, de los vínculos previos o de su combinación. |
+| Frontier model versus personal agent using the same model | Value of node memory, methods and tools |
+| Personal agent versus several autonomous agents | Value of access to complementary capabilities |
+| Human team, manually coordinated AI-assisted team and team using Planetary | Contribution of AI and additional value of Planetary coordination |
+| Same network with individual memory and relationships independently enabled or disabled | Gains from nodes, prior relationships or their combination |
 
-## Método y decisión
+## Method and decision
 
-Reservar casos inéditos, alternar qué equipo empieza y mantener versiones y presupuestos comparables. Evaluar a ciegas cuando sea posible. Registrar también intentos fallidos y separar la experiencia que adquieren las personas de la que conservan sus agentes.
+Hold back unseen cases, alternate which team starts and keep versions and budgets comparable. Use blind assessment where possible. Record failed attempts and distinguish human experience from what agents retain.
 
-**Indicador principal** · Proporción de retos nuevos que cumplen los criterios predefinidos dentro del presupuesto. Acompañarla de horas humanas, tiempo total, coste de inferencia, errores, diversidad de colaboradores y divulgaciones no autorizadas.
+**Primary metric.** Proportion of new challenges meeting predefined criteria within budget. Report human hours, elapsed time, inference cost, errors, collaborator diversity and unauthorized disclosures alongside it.
 
-**Regla de avance propuesta** · Fijar el umbral de mejora antes de la prueba reservada, usando el primer ciclo para estimar la variabilidad. Ampliar si la mejora se reproduce o si se mantiene la calidad con menos esfuerzo. Una divulgación no autorizada suspende la vía afectada hasta corregirla y repetir la prueba.
+**Proposed decision rule.** Use the first cycle to estimate variability. Set an improvement threshold before testing held-out cases. Expand if gains replicate or quality holds with less effort. An unauthorized disclosure suspends the affected route pending correction and retesting.
 
-## Hipótesis que podemos refutar
+## Falsifiable hypotheses
 
-1. Una corrección modifica el método y mejora el desempeño en casos distintos. Si solo se repite el ejemplo original, investigar memorización.
-2. Una relación previa reduce el coste de coordinación manteniendo la calidad. Si desaparece la mejora al igualar los minutos de intervención humana, revisar la atribución.
-3. Retos más frecuentes y ambiciosos pueden acelerar la adquisición de capacidades. Comparar grupos con igual tiempo total y medir dificultad inicial, diversidad y abandonos. Una correlación con frecuencia por sí sola no prueba causalidad.
-4. Un equipo puede conseguir resultados que ninguno de sus integrantes alcanzó individualmente. Comparar también con la mejor combinación simple de respuestas independientes antes de atribuir la mejora a la interacción.
+1. A correction changes the method and improves performance on different cases. Investigate memorization if gains occur only on the original example.
+2. A prior relationship lowers coordination costs while maintaining quality. Reconsider attribution if gains disappear after matching human minutes.
+3. More frequent and ambitious challenges may accelerate skill acquisition. Compare groups with equal total time and measure initial difficulty, diversity and attrition. Frequency alone cannot establish causation.
+4. A team can achieve outcomes beyond what any member achieved individually. Compare with the best simple combination of independent responses before attributing gains to interaction.
 
-Comenzar por [EXP-001](docs/experiments/EXP-001.md). La investigación de inferencia distribuida puede avanzar de forma independiente.
+Start with [EXP-001](docs/experiments/EXP-001.md). Distributed inference research can proceed independently.

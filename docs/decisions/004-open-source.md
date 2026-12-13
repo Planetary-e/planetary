@@ -1,9 +1,9 @@
-# 004 · Desarrollo abierto de Planetary
+# 004 · Open development of Planetary
 
-Aceptada · 12 de diciembre de 2026
+Accepted · December 12, 2026
 
-La propuesta inicial contemplaba un repositorio privado. El fundador ha decidido desarrollar Planetary en abierto desde el principio. El repositorio público conserva la [licencia MIT](../../LICENSE) elegida en GitHub.
+The initial proposal considered a private repository. The founder chose open development from the start. The public repository retains the [MIT license](../../LICENSE) selected on GitHub.
 
-El objetivo abarca el nodo, el harness común, la coordinación, los adaptadores, las herramientas de evaluación, la documentación y los experimentos reproducibles. La comunidad debe poder inspeccionar los mecanismos, reproducir los resultados publicados y proponer mejoras.
+The scope includes the node, shared harness, coordination, adapters, evaluation tools, documentation and reproducible experiments. The community should be able to inspect mechanisms, reproduce published results and propose improvements.
 
-Cada persona decide qué experiencias, datos y métodos propios comparte. El código publicado no concede acceso a las memorias de los participantes. Para reproducir un experimento, ofrecer casos sintéticos y separar las dependencias externas con sus condiciones de uso. Revisar cualquier dependencia que impida ejecutar las pruebas básicas de forma independiente.
+Each person decides which experiences, data and methods to share. Publishing code grants no access to participants' memories. Provide synthetic cases for reproduction and identify external dependencies and their terms separately. Revisit any dependency that prevents independent execution of basic tests.

@@ -1,24 +1,24 @@
-# Instrucciones de trabajo para Codex
+# Working on Planetary with Codex
 
-## Antes de cambiar el proyecto
+## Before changing the project
 
-1. Lee [misión](MISSION.md), [principios](PRINCIPLES.md), [arquitectura](ARCHITECTURE.md), [privacidad](PRIVACY.md) y [decisiones](docs/decisions/README.md). Identifica la tarea solicitada y revisa el estado de Git. Respeta cambios ajenos.
-2. Si el encargo es empezar el desarrollo sin otra prioridad, consulta [N-000](ROADMAP.md) y la [decisión 005](docs/decisions/005-network-first.md). Prioriza la experiencia de ambas personas. P-001 es una prueba técnica opcional. Para otros encargos, sigue el objetivo explícito.
-3. Ejecuta `python3 scripts/check.py` desde la raíz y registra los fallos preexistentes. Para esta comprobación basta Python 3.10+ y la biblioteca estándar. La elección del lenguaje de producción sigue abierta.
+1. Read the [mission](MISSION.md), [principles](PRINCIPLES.md), [architecture](ARCHITECTURE.md), [privacy requirements](PRIVACY.md) and [decisions](docs/decisions/README.md). Identify the requested task, inspect Git status and preserve other people's changes.
+2. When asked to start development without a specific priority, consult [N-000](ROADMAP.md#first-priority-n-000) and [Decision 005](docs/decisions/005-network-first.md). Prioritize both participants' experiences. P-001 is an optional engineering exercise. For other tasks, follow the explicit request.
+3. Run `python3 scripts/check.py` from the root and record pre-existing failures. The check requires only Python 3.10+ and the standard library. The production language remains open.
 
-## Criterios de diseño
+## Design criteria
 
-- La protagonista es la persona, con o sin agente. En los flujos de colaboración, prueba también el caso de quien responde desde su canal sin cuenta de Planetary. Explica qué capacidad humana aporta cada participante, qué delega y qué conserva al terminar. Mantén separadas corrección humana, inferencia del modelo y observación verificable.
-- El agente puede cambiar sus métodos. Guarda la versión anterior, la evidencia y el ámbito. Ningún cambio del harness amplía por sí mismo permisos o acceso a datos.
-- Mantén el estado duradero fuera del proveedor de IA. Evita acoplar la lógica de colaboración al SDK de un modelo o a estructuras internas de Resonance.
-- Usa el [contrato propuesto](docs/resonance-integration.md) para aislar el transporte. No copies el código ni abras el almacén de otro nodo. Si falta una primitiva, describe el caso reproducible y la brecha.
-- Usa datos sintéticos en tests, ejemplos y trazas. No subas conversaciones, documentos personales, claves, archivos de entorno ni volcados de ejecución. Para tareas locales no contactes proveedores o relays reales. Ante duda sobre un permiso, bloquea la operación afectada y explica qué falta.
-- Distingue propuesta, implementación, prueba local y resultado de campo. Un ejemplo determinista valida comportamiento de software. No demuestra inteligencia colectiva ni anonimato.
+- Start with the person, with or without an agent. Test collaboration with someone replying through their own channel without a Planetary account. Explain each participant's human contribution, what they delegate and what they retain. Distinguish human corrections, model inferences and verifiable observations.
+- An agent may change its methods. Preserve the previous version, supporting evidence and scope. Harness changes never expand permissions or data access on their own.
+- Keep durable state independent of the AI provider. Avoid coupling collaboration logic to a model SDK or Resonance internals.
+- Isolate transport through the [proposed contract](docs/resonance-integration.md). Never copy another node's code or open its data store. If an operation is missing, document a reproducible case and the gap.
+- Use synthetic data for tests, examples and traces. Keep conversations, personal documents, credentials, environment files and execution dumps out of Git. Avoid live providers and relays for local tasks. If permission is unclear, block the affected operation and explain what is missing.
+- Distinguish proposals, implementations, local tests and field results. Deterministic examples validate software behavior. Claims about collective intelligence or anonymity require separate evidence.
 
-## Entrega
+## Delivery
 
-El repositorio es público y usa la [licencia MIT](LICENSE). Revisa la [guía de contribución](CONTRIBUTING.md) y comprueba el contenido completo del cambio antes de publicarlo.
+This public repository uses the [MIT license](LICENSE). Review the [contribution guide](CONTRIBUTING.md) and the entire change before publishing.
 
-Actualiza el documento correspondiente cuando cambie el comportamiento. Registra decisiones transversales en [decisiones](docs/decisions/README.md) y resultados empíricos en [experimentos](docs/experiments/README.md). Escribe documentación en español y mantén nombres de interfaces consistentes.
+Write all repository documentation, instructions, examples and decision records in English. Keep interface names consistent. Update documentation when behavior changes. Record cross-cutting decisions in the [decision log](docs/decisions/README.md) and empirical results in [experiments](docs/experiments/README.md).
 
-Ejecuta `python3 scripts/check.py`, las pruebas específicas y `git diff --check`. Revisa archivos nuevos con `git status --short`. Resume cambios, comandos, resultados, límites y siguiente incertidumbre. No marques un hito como cumplido basándote únicamente en la documentación.
+Run `python3 scripts/check.py`, task-specific tests and `git diff --check`. Inspect new files with `git status --short`. Summarize changes, commands, results, limitations and the next open question. Documentation alone cannot establish that a milestone is complete.

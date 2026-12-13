@@ -1,9 +1,9 @@
-# 005 · La red como producto
+# 005 · The network is the product
 
-Aceptada · 12 de diciembre de 2026
+Accepted · December 12, 2026
 
-Frente a empezar construyendo un asistente personal generalista, priorizamos la capacidad de encontrar a otra persona, acordar cómo participar y obtener un resultado conjunto verificable. La persona puede llegar sin contactos, sin agente y sin conocimientos técnicos. El diseño debe justificar el beneficio y el coste para quien recibe la petición.
+We considered starting with a general-purpose personal assistant. Our first priority is helping people find a collaborator, agree on participation and achieve a verifiable joint result. People can arrive without contacts, agents or technical knowledge. The design must justify the benefit and cost for the person receiving the request.
 
-La [misión](../../MISSION.md) y [N-000](../../ROADMAP.md) guían las primeras decisiones. El [piloto 003](003-pilot.md) queda como ensayo técnico opcional. Se conservan las pruebas y los seis principios. La adopción de un agente existente o el desarrollo de uno propio dependen de la evidencia. La apertura del código y la independencia de Resonance se mantienen.
+The [mission](../../MISSION.md) and [N-000](../../ROADMAP.md#first-priority-n-000) guide initial decisions. [Pilot 003](003-pilot.md) remains an optional technical exercise. Keep the tests and six principles. Evidence will guide whether to adopt an existing agent or build our own. Open development and Resonance's independence continue.
 
-Revisar el enfoque si las personas solo obtienen valor con contactos previos, el esfuerzo recae en unos pocos o una presentación convencional basta.
+Revisit this approach if people benefit only from existing contacts, a few participants carry most of the burden or a conventional introduction suffices.
