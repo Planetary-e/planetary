@@ -2,7 +2,9 @@
 
 Planetary es una red abierta para que cualquier persona pueda encontrar a quienes necesita para hacer realidad una idea, aunque no los conozca ni sepa configurar un agente. Cada persona conserva el control sobre su conocimiento, su participación y las capacidades que delega. La hipótesis es que la inteligencia colectiva puede crecer a medida que evolucionan los nodos y sus relaciones, incluso si se mantiene fijo el modelo de IA.
 
-**Estado · fundación de producto, 12 de diciembre de 2026.** Contiene decisiones de alcance, propuestas de arquitectura y material para el primer experimento. Aún no incluye un agente ejecutable ni una integración operativa. El proyecto se desarrolla en abierto bajo la [licencia MIT](LICENSE).
+La [participación universal](MISSION.md#participación-universal) implica que alguien pueda completar una colaboración desde WhatsApp o el correo electrónico sin abrir una cuenta en Planetary ni usar IA. Ambas vías son [prioridades de producto](ROADMAP.md#participación-universal).
+
+**Estado · fundación de producto, 13 de diciembre de 2026.** Contiene decisiones de alcance, propuestas de arquitectura y material para el primer experimento. Aún no incluye un agente ejecutable ni una integración operativa. El proyecto se desarrolla en abierto bajo la [licencia MIT](LICENSE).
 
 ## Empezar con Codex
 

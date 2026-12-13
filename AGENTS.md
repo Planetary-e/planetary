@@ -8,7 +8,7 @@
 
 ## Criterios de diseño
 
-- El protagonista es la persona con su agente. Explica qué capacidad humana aporta cada participante, qué delega y qué conserva al terminar. Mantén separadas corrección humana, inferencia del modelo y observación verificable.
+- La protagonista es la persona, con o sin agente. En los flujos de colaboración, prueba también el caso de quien responde desde su canal sin cuenta de Planetary. Explica qué capacidad humana aporta cada participante, qué delega y qué conserva al terminar. Mantén separadas corrección humana, inferencia del modelo y observación verificable.
 - El agente puede cambiar sus métodos. Guarda la versión anterior, la evidencia y el ámbito. Ningún cambio del harness amplía por sí mismo permisos o acceso a datos.
 - Mantén el estado duradero fuera del proveedor de IA. Evita acoplar la lógica de colaboración al SDK de un modelo o a estructuras internas de Resonance.
 - Usa el [contrato propuesto](docs/resonance-integration.md) para aislar el transporte. No copies el código ni abras el almacén de otro nodo. Si falta una primitiva, describe el caso reproducible y la brecha.

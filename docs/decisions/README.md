@@ -7,6 +7,7 @@
 | [003](003-pilot.md) | Opcional | Ensayo de software y simulación local |
 | [004](004-open-source.md) | Aceptada | Desarrollo abierto bajo MIT |
 | [005](005-network-first.md) | Aceptada | La red como producto y prioridad N-000 |
+| [006](006-universal-participation.md) | Aceptada | Participación universal e interoperabilidad con WhatsApp y correo electrónico |
 
 Para cambios transversales añadir un archivo numerado con fecha, contexto, alternativas, decisión, consecuencias y motivo de revisión. Si sustituye a otra decisión, enlazar ambas y conservar el historial. Quedan abiertos el lenguaje de producción, el adaptador concreto, el modelo de permisos persistentes y la topología de coordinación.
 

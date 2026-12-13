@@ -12,7 +12,7 @@ Un recuerdo puede vivir en memoria semántica, una relación en un grafo y un m�
 
 ## 03 · Se busca a la persona detrás del agente
 
-La idea de *Mixture of Experts* inspira la elección de colaboradores. Cada experto combina una persona con su agente. Puede aportar criterio, acceso, experiencia o una acción en el mundo. La red debe reconocer cuándo basta una capacidad delegada y cuándo necesita la intervención de la persona.
+La idea de *Mixture of Experts* inspira la elección de colaboradores. Cada persona puede colaborar directamente o delegar parte del trabajo en su agente, según el principio de [participación universal](MISSION.md#participación-universal). Puede aportar criterio, acceso, experiencia o una acción en el mundo. La red debe reconocer cuándo basta una capacidad delegada y cuándo necesita la intervención de la persona.
 
 ## 04 · Las relaciones también aprenden
 
