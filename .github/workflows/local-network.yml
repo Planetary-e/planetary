@@ -1,0 +1,22 @@
+name: Local network
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: python3 scripts/check.py
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm test
+      - run: npm run integration
+      - run: npm run benchmark
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e

@@ -16,6 +16,7 @@
     "integration": "node --test tests/*.integration.ts",
     "e2e": "vite build web && node --test tests/*.e2e.ts",
     "benchmark": "node scripts/benchmark.ts",
+    "demo:resonance": "vite build web && node --experimental-transform-types scripts/demo.ts",
     "resonance": "node --experimental-transform-types scripts/resonance-probe.mjs"
   },
   "dependencies": {
@@ -34,6 +35,6 @@
     "@types/smtp-server": "3.5.13",
     "playwright": "1.66.0",
     "typescript": "5.9.3",
-    "vite": "7.3.6"
+    "vite": "7.3.8"
   }
 }
