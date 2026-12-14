@@ -28,7 +28,9 @@
     "identity": "node scripts/identity.ts",
     "node": "vite build web && node --experimental-transform-types scripts/demo.ts --node",
     "test:interop": "node --test tests/interop.local.ts",
-    "test:tpm": "node --test tests/tpm.local.ts"
+    "test:tpm": "node --test tests/tpm.local.ts",
+    "test:visit": "node --test tests/visit.local.ts",
+    "test:network": "node --test tests/netem.local.ts"
   },
   "dependencies": {
     "nodemailer": "10.6.7",

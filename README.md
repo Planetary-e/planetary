@@ -4,7 +4,7 @@ Planetary is an open network where people can find the collaborators they need t
 
 [Universal participation](MISSION.md#universal-participation) means someone should be able to complete a collaboration entirely through WhatsApp or email without creating a Planetary account or using AI. Both channels are [strategic product priorities](ROADMAP.md#universal-participation).
 
-The [private-machine rehearsal](docs/machine-trial.md) covers opt-in private routing, outage recovery and lost keys. Every peer route requires [hybrid key exchange and ML-DSA-65 identity proofs](docs/post-quantum.md) alongside classical certificate pins. Independent nodes default to Apple Secure Enclave on macOS and TPM 2.0 protection at rest on Linux. Linux currently supports loopback trials only. The combined loopback demo stores software keys for synthetic testing only. [Local testing](docs/experiments/EXP-011.md) covers one Mac and an isolated Linux container with an emulated TPM.
+The [private-machine rehearsal](docs/machine-trial.md) covers opt-in private routing, outage recovery and lost keys. Every peer route requires [hybrid key exchange and ML-DSA-65 identity proofs](docs/post-quantum.md) alongside classical certificate pins. Independent nodes default to Apple Secure Enclave on macOS and TPM 2.0 protection at rest on Linux. Linux currently supports loopback trials only. The combined loopback demo stores software keys for synthetic testing only. The [complete collaboration test](docs/experiments/EXP-012.md) covers both peer roles on one Mac and an isolated Linux container with an emulated TPM.
 
 ## Try the local network
 

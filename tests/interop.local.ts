@@ -7,18 +7,9 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createInterface } from 'node:readline'
 import { exchange, provision } from './interop-peer.ts'
+import { docker, fixture } from './linux-fixture.ts'
 
-// Transfer only the required tracked source files. No shared volume,
-// published ports, shell environment, project runtime or name resolution.
-const archive = execFileSync('/usr/bin/tar', ['--format=ustar', '-cf', '-', 'package.json',
-  ...['identity', 'signer', 'tpm', 'runtime', 'policy', 'venue', 'connection', 'relevance',
-    'peer-route', 'peer-tls', 'channel-proof'].map(name => 'src/' + name + '.ts'),
-  'scripts/tpm.py', 'tests/simulator.ts', 'tests/interop-peer.ts', 'tests/tpm.local.ts',
-  'tests/auth.integration.ts', 'tests/channel.integration.ts'], { env: { COPYFILE_DISABLE: '1' } })
-const docker = ['--context', 'desktop-linux', 'run', '--pull=never', '--rm', '--network=none',
-  '--read-only', '--tmpfs', '/tmp:rw,noexec,nosuid,nodev,size=96m', '--cap-drop=ALL',
-  '--security-opt=no-new-privileges', '-i', 'planetary-local:tpm-esapi', '-ec']
-const unpack = 'mkdir /tmp/run && cd /tmp/run && head -c ' + archive.length + ' | tar -xf -\n'
+const { archive, unpack } = fixture()
 
 test('Linux emulator and authentication regression suite', { timeout: 60000 }, () => {
   execFileSync('docker', [...docker, unpack +
