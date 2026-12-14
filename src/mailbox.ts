@@ -5,10 +5,9 @@ import PostalMime, { addressParser } from 'postal-mime';
 import { SMTPServer } from 'smtp-server';
 import {
   alexAddress, isChannel, isMailOperation, isMailRef, isMessage, isMessageBody, isMessageId, samAddress,
-  sendLoopbackEmail, wireMessageId,
+  mailboxWindow, sendLoopbackEmail, wireMessageId,
 } from './mail.ts';
 import type { Channel, MailLink, MailOperation, MailRef, Message } from './mail.ts';
-import { hour } from './policy.ts';
 
 type StoredMessage = Omit<Message, 'reviewedReply'> & { wireId: string; reviewedReply: string | null };
 const maxWireBytes = 16_384;
@@ -168,7 +167,7 @@ export async function mailbox(
     return transaction(() => {
       const now = Date.now();
       const link = currentLink(thread, channel, now);
-      if ((link && link.expires !== expires) || (!link && expires > now + hour)) {
+      if ((link && link.expires !== expires) || (!link && expires > now + mailboxWindow)) {
         throw new Error('Invalid mailbox connection expiry');
       }
       if (link) {
@@ -178,6 +177,9 @@ export async function mailbox(
         }
         return link;
       }
+      // A thread delivered before the consent migration has no matching
+      // receipt. Never attach a new link to that old conversation.
+      if (hasInvitation(thread, channel)) return { channel, thread, expires, status: 'withdrawn' };
       const status = expires <= now ? 'expired' : operation === 'invite' ? 'pending' : 'withdrawn';
       // Remember closes even if the invitation has not arrived yet.
       if (operation !== 'check') insertLink.run(channel, thread, expires, status);

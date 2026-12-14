@@ -1,4 +1,7 @@
 import nodemailer from 'nodemailer';
+import { hour } from './policy.ts';
+
+export const mailboxWindow = hour / 2;
 
 export type Channel = 'email' | 'whatsapp';
 export type MailRef = { thread: string; channel: Channel; expires: number };

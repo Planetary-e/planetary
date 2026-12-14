@@ -244,7 +244,7 @@ test('mail consent and terminal states survive restart without reopening a threa
       box.decide(declined.thread, declined.channel, 'decline');
       assert.throws(() => box.connection('invite', { ...activeRef, expires: activeRef.expires + 1 }), /expiry/);
       assert.throws(() => box.connection('invite', { ...reordered, note: 'Task text' } as MailRef), /Invalid mailbox/);
-      assert.throws(() => box.connection('invite', { ...pending, thread: randomUUID(), expires: now + 3_600_001 }), /expiry/);
+      assert.throws(() => box.connection('invite', { ...pending, thread: randomUUID(), expires: now + 1_800_001 }), /expiry/);
     } finally { await box.close(); db.close(); }
   }
   const db = new DatabaseSync(path);
@@ -268,4 +268,22 @@ test('mail consent and terminal states survive restart without reopening a threa
   assert.deepEqual(box.connections(), []);
   assert.deepEqual(box.replies(activeRef.thread, activeRef.channel), []);
   assert.equal(box.inbox()[1].body, 'A saved reply');
+});
+
+test('pre-consent mail stays local and cannot be reopened by reusing its thread ID', async t => {
+  const db = new DatabaseSync(':memory:');
+  db.exec(`CREATE TABLE c_channel_messages (
+    message_id TEXT, wire_id TEXT, thread_id TEXT, channel TEXT, sender TEXT, recipient TEXT, body TEXT
+  )`);
+  const root = invitation('email');
+  const insert = db.prepare('INSERT INTO c_channel_messages VALUES (?,?,?,?,?,?,?)');
+  insert.run(root.id, wireMessageId(root.id), root.id, 'email', alexAddress, samAddress, root.body);
+  const reply = randomUUID();
+  insert.run(reply, wireMessageId(reply), root.id, 'email', samAddress, alexAddress, 'Legacy reply');
+  const box = await mailbox(db, 0, alexSecret, samSecret);
+  t.after(async () => { await box.close(); db.close(); });
+  assert.equal(box.connection('invite', connectionFor(root)).status, 'withdrawn');
+  assert.deepEqual(box.connections(), []);
+  assert.deepEqual(box.replies(root.thread, root.channel), []);
+  assert.equal(box.inbox()[1].body, 'Legacy reply');
 });

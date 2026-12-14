@@ -215,3 +215,18 @@ test('legacy snapshots never imply mutual consent', async () => {
   assert.equal(b.draft, undefined)
   assert.equal(p.result?.status, 'withdrawn')
 })
+
+test('the mailbox grant can expire before the venue grant and cannot be silently extended', async () => {
+  const { p, act, draft, control } = fixture()
+  await draft()
+  await act({ action: 'checkMail' })
+  assert.equal(p.mailLink!.expires, control.now + hour / 2)
+  control.now = p.mailLink!.expires
+  expireProject(p, control.now)
+  assert.equal(p.mailLink!.status, 'expired')
+  assert.equal(p.connection!.status, 'connected')
+  await assert.rejects(act({ action: 'send' }))
+  await assert.rejects(act({ action: 'connectMail' }))
+  await act({ action: 'end' })
+  assert.equal(p.connection!.status, 'withdrawn')
+})

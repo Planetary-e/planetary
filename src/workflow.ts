@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { baseline, correction, evaluate, localPlanner } from './agent.ts'
 import type { Advisor, Command, Organizer, Project } from './contracts.ts'
-import { alexAddress, isChannel, samAddress, type mailClient, type Message } from './mail.ts'
+import { alexAddress, isChannel, mailboxWindow, samAddress, type mailClient, type Message } from './mail.ts'
 import { authorize, hour, line, requireThat } from './policy.ts'
 import { suitableForVisit, venueOffers } from './venue.ts'
 import { checkedConnection, disconnect, expire, reference } from './connection.ts'
@@ -283,7 +283,7 @@ export async function organize(a: Organizer, command: Command, peer: Collaborati
       }
       // A shorter independent lease avoids routinely repeating the offer's
       // exact expiry in an unrelated mailbox.
-      p.mailLink ??= { thread, channel, expires: Math.min(ref.expires, clock() + hour / 2), status: 'pending' }
+      p.mailLink ??= { thread, channel, expires: Math.min(ref.expires, clock() + mailboxWindow), status: 'pending' }
       p.invitingMail = true
       checkpoint()
     }
@@ -297,6 +297,9 @@ export async function organize(a: Organizer, command: Command, peer: Collaborati
     return
   }
   if (command.action === 'draft' || command.action === 'prepareConfirmation') {
+    if (command.action === 'prepareConfirmation') {
+      requireThat(p.mailLink?.status === 'connected' && p.mailLink.expires > clock())
+    }
     const current = await peer.receiveResult(ref, p.ask.id) ?? { status: 'withdrawn' as const }
     if (current.status !== 'shared' || clock() >= p.ask.expires) {
       p.result = current.status === 'shared' ? { status: 'expired' } : current
