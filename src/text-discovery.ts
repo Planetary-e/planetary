@@ -1,3 +1,4 @@
+import { clarification } from './clarification.ts'
 import { hour, line, requireThat } from './policy.ts'
 
 type Hit = { publicationId: string, similarity: number }
@@ -162,20 +163,24 @@ export function textDiscovery(index: Index, encode: Encoder, clock = Date.now) {
       return id
     } finally { vector?.fill(0) }
   }
-  async function search(permission: Permit, signal?: AbortSignal) {
-    const permit = reviewedPermit(permission)
-    requireThat(!closed && !signal?.aborted && valid(permit, clock(), 'search-and-review'))
-    const reviewed = line(permit.text, 500)
-    const hits = await index.retrieveCandidates(reviewed)
-    requireThat(!closed && !signal?.aborted && valid(permit, clock(), 'search-and-review'))
+  const dialog = clarification(clock)
+  function eligible(id: string) {
+    const offer = live.get(id)
+    return !!offer && !closed && offer.expires > clock()
+  }
+
+  // This function has no search side effects. In particular a reply only
+  // reaches the offline encoder, never the desktop or a second index query.
+  async function rank(reviewed: string, hits: { publicationId: string }[], check: () => void) {
+    check()
     const query = normalize(reviewed)
     const requested = mode(query)
     const words = terms(query)
     const doc = await embed(reviewed, 'search_document')
-    requireThat(!closed && !signal?.aborted && valid(permit, clock(), 'search-and-review'))
+    check()
     const question = await embed(reviewed, 'search_query')
     const now = clock()
-    requireThat(!closed && !signal?.aborted && valid(permit, now, 'search-and-review'))
+    check()
     const ranked = []
     for (const { publicationId } of hits) {
       const offer = live.get(publicationId)
@@ -184,16 +189,53 @@ export function textDiscovery(index: Index, encode: Encoder, clock = Date.now) {
       if (requested && offer.mode && requested !== offer.mode) continue
       if ([...offer.veto].some(word => words.has(word))) continue
       const score = (cosine(doc, offer.vector) + cosine(question, offer.vector)) / 2
-      if (score >= 0.64) ranked.push({ publicationId, score })
+      ranked.push({ publicationId, score })
     }
     ranked.sort((a, b) => b.score - a.score)
-    if (!ranked.length || ranked[0].score === ranked[1]?.score) return []
+    return ranked
+  }
+
+  async function begin(permission: Permit, signal?: AbortSignal) {
+    const permit = reviewedPermit(permission)
+    const current = dialog.start(signal)
+    const check = () => requireThat(!closed && current() && valid(permit, clock(), 'search-and-review'))
+    check()
+    const reviewed = line(permit.text, 500)
+    const hits = await index.retrieveCandidates(reviewed)
+    const ranked = await rank(reviewed, hits, check)
+    check()
+    return { reviewed, current, until: permit.expires, ranked }
+  }
+
+  // EXP-005 control retained for reproducibility. Never call it as fallback.
+  async function search(permission: Permit, signal?: AbortSignal) {
+    const { ranked, current, until } = await begin(permission, signal)
+    if (!current() || clock() >= until || !ranked.length || ranked[0].score < 0.64 ||
+      ranked[0].score === ranked[1]?.score || !eligible(ranked[0].publicationId)) return []
     return [suggestion(ranked[0].publicationId)]
+  }
+
+  async function review(permission: Permit, signal?: AbortSignal) {
+    const { reviewed, current, until, ranked } = await begin(permission, signal)
+    const candidates = ranked.filter(hit => eligible(hit.publicationId))
+    if (clock() >= until) return { status: 'abstained' as const }
+    const specific = terms(normalize(reviewed)).size >= 5
+    return dialog.decide(candidates, specific, until, current, async (reply, check) => {
+      const detail = normalize(reply)
+      if (!terms(detail).size || detail === normalize(reviewed)) return []
+      const required = mode(detail)
+      const remaining = candidates.filter(hit => {
+        const offered = live.get(hit.publicationId)?.mode
+        return eligible(hit.publicationId) && (!required || !offered || offered === required)
+      })
+      if (!remaining.length) return []
+      return rank(reviewed + ' ' + reply, remaining, check)
+    }, eligible, signal)
   }
   return {
     // Keep acknowledged IDs available to the owner for withdrawal retries.
     owner: { publish, revoke, withdraw, publications: () => [...published] },
-    requester: { search },
-    close() { closed = true; for (const id of live.keys()) revoke(id); used.clear() }
+    requester: { search, review },
+    close() { closed = true; dialog.cancel(); for (const id of live.keys()) revoke(id); used.clear() }
   }
 }

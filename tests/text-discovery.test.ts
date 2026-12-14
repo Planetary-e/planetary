@@ -47,7 +47,7 @@ test('a local suggestion needs a current receipt, omits originals and cannot dis
   const request = query('I need remote help')
   assert.deepEqual(await pair.requester.search(request), [{ publicationId: id, status: 'unverified' }])
   assert.deepEqual(calls, [offer.text, request.text])
-  assert.deepEqual(Object.keys(pair.requester), ['search'])
+  assert.deepEqual(Object.keys(pair.requester), ['search', 'review'])
   assert.deepEqual(await pair.requester.search(query('I need printing')), [])
   assert.deepEqual(await pair.requester.search(query('Help in person')), [])
   const other = textDiscovery(index, vector, () => 1)
