@@ -174,3 +174,28 @@ test('a replaced or narrowed offer prevents sending group details and cannot acc
   }, { send: async () => assert.fail(), delivered: async () => false, replies: async () => [] }, () => 3)
   assert.equal(a.project?.offer, undefined)
 })
+
+test('retry reconciles an accepted request without sending group details twice', async () => {
+  const b = newAdvisor()
+  advise(b, { action: 'publish', scope: 'full' }, 0)
+  const a: Organizer = { role: 'a', project: { id: randomUUID(), goal: 'workshop', question: 'where?',
+    size: 12, district: 'Old Town', offer: b.offer } }
+  let sends = 0
+  const peer: Collaboration = {
+    discoverCollaborators: async () => b.offer,
+    exchangeTask: async ask => {
+      sends++
+      incoming(b, { operation: 'exchange', ask }, 1)
+      throw Error('Lost acknowledgment')
+    },
+    receiveResult: async () => b.result!,
+    closeRelation: async () => assert.fail()
+  }
+  const contact = () => organize(a, { action: 'contact' }, peer, {
+    send: async () => assert.fail(), delivered: async () => false, replies: async () => []
+  }, () => 2)
+  await assert.rejects(contact, /Lost acknowledgment/)
+  await contact()
+  assert.equal(sends, 1)
+  assert.equal(a.project?.result?.status, 'pending')
+})

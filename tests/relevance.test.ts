@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { hour } from '../src/policy.ts'
@@ -83,4 +85,49 @@ test('expiry and revocation block in-flight results even on failed withdrawal or
 test('route failure propagates instead of appearing as an empty result', async () => {
   const pair = pairedDiscovery(fixture().owner, async () => { throw Error('offline') })
   await assert.rejects(pair.discoverCollaborators('query', need), /offline/)
+})
+
+// The first completed EXP-004 run. Only zero-based synthetic offer positions
+// are retained. Also test every offer, to isolate what the structured inputs do.
+test('replay the frozen holdout and compare with constraints alone', async () => {
+  const { offers, needs } = JSON.parse(readFileSync(new URL(
+    '../benchmarks/fixtures/discovery-holdout.json', import.meta.url), 'utf8')) as {
+      offers: (Capability & { text: string })[]
+      needs: (Requirements & { text: string, expected: number[] })[]
+    }
+  const retrieval = [
+    [0,1,3,2],
+    [0,1,2,3],
+    [0,4,5,2,1,3],
+    [0,1,2,3,4],
+    [3,2,7,4,0,1],
+    [2,3,4,1,5,0,6],
+    [2,3,0,7,6,1,4],
+    [2,1,3,7,4,0,6],
+    [4,1,7,2,5,6,0],
+    [4,7,2,3,1,0,6],
+    [5,4,0,2,1,3],
+    [5,2,1,4,3,0,7,6],
+    [6,2,3,1,4,7,5,0],
+    [6,4,3,1,7,2,5],
+    [2,0,3,1,4,6],
+    [7,3,2,4,5,6,1,0]
+  ]
+  assert.equal(needs.length, retrieval.length)
+  const ids: string[] = offers.map(() => randomUUID())
+  let candidates: number[] = []
+  let next = 0
+  const pair = pairedDiscovery({
+    publishCapability: async () => ids[next++],
+    withdrawCapability: async () => assert.fail()
+  }, async () => candidates.map(i => ({ publicationId: ids[i], similarity: 0.8 })), undefined, () => 1)
+  for (const { text, ...capability } of offers) {
+    await pair.owner.publishCapability(text, 'offer', { ...grant, capability })
+  }
+  for (const [i, { text, requires, mode, expected }] of needs.entries()) {
+    for (candidates of [retrieval[i], offers.map((_, index) => index)]) {
+      const results = await pair.discoverCollaborators(text, { requires, mode })
+      assert.deepEqual(results.map(entry => ids.indexOf(entry.publicationId)).sort(), [...expected].sort())
+    }
+  }
 })
