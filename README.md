@@ -4,15 +4,20 @@ Planetary is an open network where people can find the collaborators they need t
 
 [Universal participation](MISSION.md#universal-participation) means someone should be able to complete a collaboration entirely through WhatsApp or email without creating a Planetary account or using AI. Both channels are [strategic product priorities](ROADMAP.md#universal-participation).
 
-**Product foundations · December 13, 2026.** This repository contains scope decisions, proposed architecture and materials for the first experiment. It has no runnable agent or live integration yet. Planetary is open source under the [MIT license](LICENSE).
+## Try the local network
 
-## Getting started with Codex
+Use Node 24.15+ on the 24 series and npm from this Git root. No model, account or real mailbox is needed.
 
-Read [AGENTS.md](AGENTS.md). From the repository root, run `python3 scripts/check.py` with Python 3.10 or later. This checks documentation and synthetic examples offline without installing dependencies.
+```sh
+npm ci --ignore-scripts
+npm run demo
+```
 
-A suggested first prompt for a new session follows.
+Open the private launcher file printed by the command. Publish Lee’s venue offer, start a repair café project as Alex and reply from Sam’s independent test inbox. Use only synthetic data. Stop with Ctrl+C.
 
-> Review [N-000](ROADMAP.md#first-priority-n-000) and [Decision 005](docs/decisions/005-network-first.md). Identify the evidence we need to assess the network's value to both participants. Prepare the next test without assuming either person has an agent.
+The [walkthrough and commands](docs/local-network.md) cover refusal, a change of date, learning and rollback. The demo uses local rules, genuine loopback SMTP and simulated task delivery. An optional [Resonance adapter](docs/resonance-integration.md) exercises signed discovery with fixed test fingerprints. WhatsApp is simulated. The [first comparison](docs/experiments/EXP-002.md) found that a manual checklist matched the revised workflow in these cases. There is no field validation yet.
+
+For development, start with [engineering progress](docs/progress.md) and [AGENTS.md](AGENTS.md). Planetary remains open source under the [MIT license](LICENSE).
 
 ## Project guide
 

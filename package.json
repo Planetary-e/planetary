@@ -1,0 +1,40 @@
+{
+  "name": "planetary-local",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24.15"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && vite build web",
+    "dev": "vite build web && node scripts/demo.ts",
+    "demo": "npm run dev",
+    "reset": "node scripts/reset.ts",
+    "test": "node --test tests/*.test.ts",
+    "integration": "node --test tests/*.integration.ts",
+    "e2e": "vite build web && node --test tests/*.e2e.ts",
+    "benchmark": "node scripts/benchmark.ts",
+    "demo:resonance": "vite build web && node --experimental-transform-types scripts/demo.ts",
+    "resonance": "node --experimental-transform-types scripts/resonance-probe.mjs"
+  },
+  "dependencies": {
+    "nodemailer": "10.6.7",
+    "openai": "7.74.0",
+    "postal-mime": "4.2.1",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "smtp-server": "3.21.12"
+  },
+  "devDependencies": {
+    "@types/node": "25.5.0",
+    "@types/nodemailer": "8.0.2",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@types/smtp-server": "3.5.13",
+    "playwright": "1.66.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

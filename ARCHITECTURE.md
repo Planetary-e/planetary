@@ -1,5 +1,7 @@
 # Architecture and privacy
 
+See [Decision 007](docs/decisions/007-local-network.md) for the implemented local boundaries and [engineering progress](docs/progress.md) for their verification status.
+
 **Planetary** organizes goals, decisions and learning on each node. **Resonance** supplies discovery and communication mechanisms. Each node selects **inference** resources for a specific operation.
 
 ## Current capabilities and remaining work

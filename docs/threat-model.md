@@ -1,0 +1,59 @@
+# Threat model for the community project demo
+
+**Scope.** These are review criteria for the synthetic local demo under the
+[privacy requirements](../PRIVACY.md). Each protection needs executable evidence.
+Assume one trusted developer controls the machine, clock, test mailboxes and
+participant switcher. That operator can impersonate every role and inspect stored
+data. Separate stores and views alone cannot protect real users on this host.
+
+## What crosses a boundary
+
+| Observer or source | Exposure or failure | Required limit |
+|---|---|---|
+| A, the organizer, and A’s agent | B’s private notes could accompany a venue recommendation. | Send only B’s approved findings. Keep private notes and procedure history on B’s node. |
+| B, the contributor, and B’s agent | A’s full objective could reveal identity or unrelated plans. | Send only the reviewed request. B can decline without explaining or accepting future contact. |
+| C and the communication provider | Copies, addresses and thread metadata can identify people. A misleading reply could change the plan. | Preview recipient, channel, identity and text. Deliver replies to A’s human-only inbox. Keep bodies and headers outside agent inputs and learning by default. A records a decision separately. |
+| Discovery services and relays | Reused identifiers, rare capabilities, timing and traffic volume can link sessions. | Publish minimal expiring offers. Keep task details private. Scope identifiers to the exchange. Compare relay observations across sessions before external use. |
+| Inference provider | Inputs, account and connection metadata can identify the sender. | Use deterministic local inference for the demo. Failure never authorizes switching providers. |
+| Other users, web pages or compromised components | Unauthorized actions, cross-node reads or accidental disclosure through diagnostics. | Restrict local listeners to loopback, check browser origins and hosts, enforce access on the server and return only fields needed by that role. Keep payloads out of logs. |
+| External messages, documents, web pages, agent output and generated software | Embedded instructions could trigger disclosure or change permissions. | Treat content as untrusted data. Render as text. Use bounded declarative procedures. Keep generated code execution disabled pending isolation and resource controls. |
+
+**Confidentiality** limits who can read content. **Privacy** also limits collection,
+use and retention. **Authorization** permits a specific action. **Data sovereignty**
+includes the owner’s ability to inspect, correct, withdraw and remove local data.
+**Pseudonymity** substitutes an alias. **Anonymity** would prevent a specified
+observer from identifying a person. **Unlinkability** would prevent that observer
+from connecting their actions. Neither has been demonstrated. A recipient may
+retain delivered copies after withdrawal.
+
+## Permission and recovery tests
+
+Check the owner, operation, task, purpose, recipient, route, fields, retention
+and validity immediately before each effect, including cached delivery. A new
+recipient or changed draft needs fresh review. Keep permissions for reading,
+inference, tools, sending, retention, learning and future contact independent.
+One participant cannot grant another’s consent.
+
+| Synthetic test | Evidence to collect |
+|---|---|
+| Try missing, refused, expired, revoked and out-of-scope grants. Include the exact expiry instant. | No protected read, write, inference call or delivery. Explain the blocked operation and allow unrelated work. |
+| Interrupt before dispatch and after delivery but before acknowledgment. Reconnect, restart and retry with the same operation ID. | Recheck consent. Count at most one effect. If delivery is uncertain, reconcile before retrying. |
+| Put distinct markers in A’s objective, B’s notes and C’s reply. Exercise success, refusal and malformed input. | Inspect unauthorized views, stores, network payloads, model inputs, browser assets, errors and logs for leaks. |
+| Send duplicate, ambiguous, automated or instruction-bearing replies. | No automatic confirmation, new permission, channel switch or repeat outreach. Flag uncertainty for human review. |
+| Close a task without reuse permission and reopen the stores. Approve only B’s correction, then roll it back. | No unauthorized retained content, learned rule, contact profile or relationship. Only the approved method changes. Access stays fixed. |
+
+Stop an affected route on disclosure, isolate the synthetic case and retest after
+repair. Before real participation, verify authenticated node isolation, reviewed
+transport security and deletion across derivatives, backups and logs. A compromised
+host remains outside this demo’s protection.
+
+Review guidance from OWASP covers [authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html),
+[browser requests](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html),
+[agent permissions](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html)
+and [logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html).
+
+## Local evidence and residual risk · 14 December 2026
+
+[Process tests](../tests/network.integration.ts) exercised separate browser tokens, restart, duplicate submission, revocation and marker absence in local views, stores and captured logs. [Policy tests](../tests/policy.test.ts) exercise scope mismatch, stale grants, lost acknowledgments and cancellation. [Mailbox tests](../tests/mail.test.ts) cover unsupported mail, duplicates and a later reply invalidating confirmation. A raw reply is available to Alex as a volatile preview. Its ID may remain in an approved confirmation. No reply is sent to the optional inference adapter.
+
+This single-host demonstration uses plain loopback HTTP and SMTP, unencrypted SQLite, local bearer credentials and a private launcher file. Protect the runtime directory. The trusted operator, OS and local browser can observe identities, drafts, content and timing. Process isolation cannot mitigate compromise of this account. The application cannot retract copies, establish real identities, guarantee deletion or resolve every race across independent nodes. A final grant check cannot cancel a send already dispatched. No generated code, standing relationship or external provider route is enabled in the demonstration. Independent review covered the synthetic flow only.

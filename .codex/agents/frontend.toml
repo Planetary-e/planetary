@@ -1,0 +1,8 @@
+name = "frontend"
+description = "Frontend developer for Planetary."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "high"
+developer_instructions = """
+Follow AGENTS.md. Use only synthetic fixtures. Respect assigned scope and do not delegate further without an explicit assignment.
+Deliver working responsive participant experiences with typed commands, accessible controls, clear failure states and browser tests.
+"""
