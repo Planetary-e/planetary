@@ -186,7 +186,11 @@ async function measure(config, core, node, children) {
     if (['near', 'unrelated', 'same'].includes(label)) await owner.withdrawCapability(id)
   }
   assert((await search('venue')).length === 0, 'Expected a successful empty search')
-  const holdout = await evaluateHoldout(config.dataset, owner, compare)
+  // Publications and withdrawals share a ten-operation window on loopback.
+  // Leave the relay defaults intact, including for the larger holdout.
+  const nextWindow = () => wait(61000, undefined, { signal: config.signal })
+  await nextWindow()
+  const holdout = await evaluateHoldout(config.dataset, owner, compare, nextWindow)
   assert((await search('venue')).length === 0 && await requester.hasEmptyInventory())
   await relay.stop()
   await assert.rejects(() => compare(texts.venue, { requires: ['capacity'], mode: 'either' }),

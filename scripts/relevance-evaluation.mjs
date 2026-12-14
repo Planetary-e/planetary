@@ -39,7 +39,7 @@ export async function publish(owner, { text, skills, excludes, modes, available 
   })
 }
 
-export async function evaluateHoldout(dataset, owner, compare) {
+export async function evaluateHoldout(dataset, owner, compare, nextWindow) {
   const ids = [], rows = []
   for (const offer of dataset.offers) ids.push(await publish(owner, offer))
   assert.equal(new Set(ids).size, dataset.offers.length)
@@ -51,6 +51,7 @@ export async function evaluateHoldout(dataset, owner, compare) {
     assert.equal(new Set(expected).size, expected.length)
     rows.push(row)
   }
+  await nextWindow()
   for (const id of ids) await owner.withdrawCapability(id)
   const report = comparison(rows)
   const { raw, filtered } = report

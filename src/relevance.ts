@@ -53,6 +53,11 @@ type Publisher = {
 export function pairedDiscovery(publisher: Publisher, retrieve: (text: string) => Promise<Hit[]>,
   observe?: (hits: Hit[]) => void, clock = Date.now) {
   const approvals = new Map<string, MatchApproval>()
+  const receipts = new Set<string>()
+  function revokeMatching(id: string) {
+    approvals.delete(id)
+    receipts.add(id) // A delayed or reused receipt cannot reinstate permission.
+  }
   const owner = {
     async publishCapability(text: string, type: 'offer' | 'need' = 'offer', approval?: MatchApproval) {
       const grant = structuredClone(approval)
@@ -64,12 +69,17 @@ export function pairedDiscovery(publisher: Publisher, retrieve: (text: string) =
         'Review the matching scope and limit approval to one hour.')
       }
       const id = await publisher.publishCapability(text, type)
+      if (receipts.has(id)) {
+        revokeMatching(id)
+        throw Error('A fresh publication is required.')
+      }
+      receipts.add(id)
       if (grant && grant.expires > clock()) approvals.set(id, grant)
       return id
     },
-    revokeMatching(id: string) { approvals.delete(id) },
+    revokeMatching,
     async withdrawCapability(id: string) {
-      approvals.delete(id) // Fail closed even if relay propagation fails.
+      revokeMatching(id) // Fail closed even if relay propagation fails.
       await publisher.withdrawCapability(id)
     }
   }
