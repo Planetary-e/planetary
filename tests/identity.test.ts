@@ -1,10 +1,10 @@
 import test, { type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
-import { chmodSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
+import { linkSync, chmodSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { initialize, loadIdentity, pin, prepareDemo, publicIdentity, unpin } from '../src/identity.ts'
-import { runtime, writeLauncher } from '../src/runtime.ts'
+import { nodeDirectory, peerNames, runtime, writeLauncher } from '../src/runtime.ts'
 
 function isolated(t: TestContext) {
   const previous = process.env.PLANETARY_RUNTIME
@@ -114,4 +114,68 @@ test('legacy approvals and offers do not survive initial pairing or a new identi
   const after = b.load().view
   assert.ok(after.role === 'b')
   assert.equal(after.offer, undefined)
+})
+
+test('named enrollment confines paths, ports, key reuse and the combined launcher', t => {
+  isolated(t)
+  initialize('a')
+  for (const invalid of ['../b', 'Mixed', 'one/two', '', 'a'.repeat(32)]) {
+    assert.throws(() => initialize('a', false, invalid))
+  }
+  const b = initialize('b', false, 'oak')
+  assert.throws(() => prepareDemo())
+  const b2 = initialize('b', false, 'elm')
+  initialize('a', false, 'north')
+  initialize('a', false, 'south')
+  assert.deepEqual(peerNames('a'), ['default', 'north', 'south'])
+  for (const port of [undefined, 0, 1023, 65536, 5555.5]) {
+    assert.throws(() => pin('a', b.path, b.fingerprint, 'north', port))
+  }
+  pin('a', b.path, b.fingerprint, 'north', 5555)
+  assert.throws(() => pin('a', b.path, b.fingerprint, 'south', 5556))
+  assert.throws(() => pin('a', b2.path, b2.fingerprint, 'south', 5555))
+  pin('a', b2.path, b2.fingerprint, 'south', 5556)
+  const south = loadIdentity('a', 'south')!
+  unpin('a', 'north')
+  initialize('a', true, 'north')
+  assert.equal(south.active(), true)
+  assert.equal(loadIdentity('a', 'south')?.binding, south.binding)
+  assert.equal(loadIdentity('a', 'north'), undefined)
+})
+
+test('a linked SQLite file cannot merge two peer histories', async t => {
+  isolated(t)
+  const { store } = await import('../src/storage.ts')
+  const source = store('b', 'oak')
+  source.db.close()
+  const file = (name: string) => join(nodeDirectory('b', name), 'planetary-demo.sqlite')
+  symlinkSync(file('oak'), file('elm'))
+  assert.throws(() => store('b', 'elm'))
+  unlinkSync(file('elm'))
+  linkSync(file('oak'), file('elm'))
+  assert.throws(() => store('b', 'elm'))
+  assert.throws(() => store('b', 'oak'))
+})
+
+test('a conflicting default port fails before changing another workspace', async t => {
+  const root = isolated(t)
+  const { store } = await import('../src/storage.ts')
+  const { spawnSync } = await import('node:child_process')
+  prepareDemo()
+  initialize('a', false, 'south')
+  const b = initialize('b', false, 'oak')
+  pin('a', b.path, b.fingerprint, 'south', 5574)
+  const a = store('a')
+  a.bind('previous')
+  const before = a.load()
+  a.db.close()
+  const result = spawnSync(process.execPath, ['src/server.ts', 'a'], {
+    env: { PLANETARY_RUNTIME: root, OWNER: 'synthetic', MAIL: 'fixture', BASE: '5570' },
+    timeout: 3000, encoding: 'utf8'
+  })
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /Choose distinct peer ports/)
+  const after = store('a')
+  assert.deepEqual(after.load(), before)
+  after.db.close()
 })

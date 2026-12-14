@@ -2,8 +2,8 @@ import type { Channel, MailLink, Message } from './mail.ts'
 
 export type Role = 'a' | 'b' | 'c'
 export type Offer = { source?: 'resonance-fixture', id: string, summary: string, expires: number }
-// One connection is scoped to the fixed, authenticated organizer/adviser
-// route, one offer and its original deadline. Never send the local project ID.
+// One connection is scoped to a mutually authenticated peer workspace,
+// one offer and its original deadline. Never send the local project ID.
 export type ConnectionRef = { id: string, offer: string, expires: number }
 export type Connection = ConnectionRef & { status: 'pending' | 'connected' | 'declined' | 'withdrawn' | 'expired' }
 export type Ask = { id: string, offer: string, size: number, district: District, expires: number }

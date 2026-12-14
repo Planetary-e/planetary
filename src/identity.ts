@@ -4,16 +4,16 @@ import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSy
 import { join } from 'node:path'
 import { identifier } from './connection.ts'
 import { requireThat } from './policy.ts'
-import { nodeDirectory } from './runtime.ts'
+import { defaultPeer, nodeDirectory, peerNames } from './runtime.ts'
 
 export type PeerRole = 'a' | 'b'
 export const serverName = 'planetary-peer.invalid'
 const usage = { a: '1.3.6.1.5.5.7.3.2', b: '1.3.6.1.5.5.7.3.1' }
 const privateFile = { flag: 'wx', mode: 0o600 } as const
 
-function paths(role: PeerRole) {
+function paths(role: PeerRole, name: string) {
   requireThat(role === 'a' || role === 'b')
-  const dir = join(nodeDirectory(role), 'identity')
+  const dir = join(nodeDirectory(role, name), 'identity')
   mkdirSync(dir, { mode: 0o700, recursive: true })
   requireThat(realpathSync(dir) === dir && (lstatSync(dir).mode & 0o077) === 0, 'Protect the identity directory.')
   return { dir, key: join(dir, 'private.pem'), cert: join(dir, 'public.pem'), trust: join(dir, 'trust.json') }
@@ -21,7 +21,7 @@ function paths(role: PeerRole) {
 
 function read(path: string, privateOnly = false) {
   const stat = lstatSync(path)
-  requireThat(stat.isFile() && stat.size <= 16384 && (!privateOnly || (stat.mode & 0o077) === 0),
+  requireThat(stat.isFile() && stat.nlink === 1 && stat.size <= 16384 && (!privateOnly || (stat.mode & 0o077) === 0),
     'Invalid identity file or permissions.')
   return readFileSync(path, 'utf8')
 }
@@ -42,9 +42,9 @@ function current(cert: X509Certificate, now: number) {
 
 // Only generation uses the installed OpenSSL CLI. No passwords, names or
 // private key bytes in the command line, environment, launcher or log.
-export function initialize(role: PeerRole, rotate = false) {
-  const files = paths(role)
-  requireThat(!existsSync(files.trust), 'Unpin the peer before replacing this identity.')
+export function initialize(role: PeerRole, rotate = false, name = defaultPeer) {
+  const files = paths(role, name)
+  requireThat(!existsSync(files.trust), 'Unpin this peer before replacing its identity.')
   requireThat(rotate ? existsSync(files.key) : !existsSync(files.key) && !existsSync(files.cert),
     'Check the existing identity before continuing.')
   const temp = mkdtempSync(join(files.dir, 'new-'))
@@ -72,37 +72,54 @@ subjectAltName=DNS:${serverName}
     writeFileSync(join(temp, 'public.pem'), cert.toString(), privateFile)
     renameSync(key, files.key)
     renameSync(join(temp, 'public.pem'), files.cert)
-    return publicIdentity(role)
+    return publicIdentity(role, name)
   } finally { rmSync(temp, { recursive: true, force: true }) }
 }
 
-export function publicIdentity(role: PeerRole) {
-  const { cert: path } = paths(role)
+export function publicIdentity(role: PeerRole, name = defaultPeer) {
+  const { cert: path } = paths(role, name)
   const cert = certificate(read(path), role)
   return { path, fingerprint: cert.fingerprint256, expires: cert.validToDate.toISOString() }
 }
 
 // Pin only after an independent fingerprint comparison. Re-enrollment
 // creates a new local generation, even for the same certificate.
-export function pin(role: PeerRole, path: string, expected: string) {
-  const files = paths(role)
+export function pin(role: PeerRole, path: string, expected: string, name = defaultPeer, port?: number) {
+  const files = paths(role, name)
   const local = certificate(read(files.cert), role)
   const peer = certificate(read(path), role === 'a' ? 'b' : 'a')
   requireThat(current(local, Date.now()) && current(peer, Date.now()) &&
     peer.fingerprint256 === expected && !peer.publicKey.equals(local.publicKey), 'Check the peer fingerprint and validity.')
-  const record = { local: local.fingerprint256, peer: peer.toString(), generation: randomUUID() }
+  requireThat(name === defaultPeer ? port === undefined : validPort(port), 'Choose a dedicated peer port.')
+  for (const other of peerNames(role)) {
+    if (other === name) continue
+    const existing = loadIdentity(role, other)
+    if (!existing) continue
+    requireThat(!new X509Certificate(existing.ca).publicKey.equals(peer.publicKey) &&
+      !new X509Certificate(existing.cert).publicKey.equals(local.publicKey), 'Use separate keys for every pairing.')
+    requireThat(port === undefined || existing.port !== port, 'This peer port is already in use.')
+  }
+  const record = { local: local.fingerprint256, peer: peer.toString(), generation: randomUUID(), port }
   writeFileSync(files.trust, JSON.stringify(record), privateFile)
 }
 
-export function unpin(role: PeerRole) {
-  unlinkSync(paths(role).trust)
+function validPort(port: unknown): port is number {
+  return typeof port === 'number' && Number.isInteger(port) && port >= 1024 && port <= 65535
+}
+
+export function unpin(role: PeerRole, name = defaultPeer) {
+  unlinkSync(paths(role, name).trust)
 }
 
 // The single-operator demo provisions its own pair only on a fresh install.
 // A missing pin, changed certificate or partial setup must never self-heal.
 export function prepareDemo() {
-  const fresh = (['a', 'b'] as const).every(role => {
-    const { key, cert, trust } = paths(role)
+  const roles = ['a', 'b'] as const
+  for (const role of roles) {
+    requireThat(peerNames(role).every(name => name === defaultPeer), 'Use independent launchers for named peers.')
+  }
+  const fresh = roles.every(role => {
+    const { key, cert, trust } = paths(role, defaultPeer)
     return ![key, cert, trust].some(file => existsSync(file))
   })
   if (!fresh) return
@@ -111,8 +128,8 @@ export function prepareDemo() {
   pin('b', a.path, a.fingerprint)
 }
 
-export function loadIdentity(role: PeerRole) {
-  const files = paths(role)
+export function loadIdentity(role: PeerRole, name = defaultPeer) {
+  const files = paths(role, name)
   const key = read(files.key, true), cert = read(files.cert)
   const local = certificate(cert, role)
   requireThat(local.checkPrivateKey(createPrivateKey(key)), 'The local identity does not match its key.')
@@ -122,6 +139,8 @@ export function loadIdentity(role: PeerRole) {
   const peer = certificate(record.peer, role === 'a' ? 'b' : 'a')
   requireThat(record.local === local.fingerprint256 && typeof record.generation === 'string' &&
     !peer.publicKey.equals(local.publicKey), 'Pairing does not match this node.')
+  const port: number | undefined = record.port
+  requireThat(name === defaultPeer ? port === undefined : validPort(port), 'Invalid peer port.')
   const generation: string = record.generation
   identifier(generation)
   const binding = createHash('sha256').update(trust).digest('hex')
@@ -132,7 +151,7 @@ export function loadIdentity(role: PeerRole) {
         read(files.cert) === cert && read(files.key, true) === key
     } catch { return false }
   }
-  return { key, cert, ca: peer.toString(), fingerprint: peer.fingerprint256, binding, generation, active }
+  return { key, cert, port, ca: peer.toString(), fingerprint: peer.fingerprint256, binding, generation, active }
 }
 
 export type Identity = NonNullable<ReturnType<typeof loadIdentity>>

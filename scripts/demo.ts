@@ -52,6 +52,7 @@ writeLauncher(file, `<!doctype html><html lang="en"><meta charset="utf-8"><meta 
 a{display:block;color:white;background:#235849;border-radius:12px;padding:1rem;text-decoration:none}
 a:hover,a:focus{background:#173830}</style>
 <h1>Planetary</h1><p>Local rehearsal · Synthetic data only</p>
-<p>Open each perspective in a separate tab. Publish Lee’s offer, then start a project as Alex.</p>
+<p>${independent ? 'Select the intended peer workspace before publishing, connecting or sharing a task.' :
+  'Open each perspective in a separate tab. Publish Lee’s offer, then start a project as Alex.'}</p>
 ${links.join('')}<small>Developer access to the listed roles. Keep this page private. Reopen it after each restart.</small></html>`)
 console.log('Open the private local launcher:', pathToFileURL(file).href)

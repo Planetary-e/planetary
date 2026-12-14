@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { closeSync, lstatSync, openSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { resolve } from 'node:path'
 import { nodeDirectory } from './runtime.ts'
@@ -8,9 +9,20 @@ import { disconnect } from './connection.ts'
 import { newAdvisor } from './workflow.ts'
 import { requireThat } from './policy.ts'
 
-export function store(role: Role) {
-  const dir = nodeDirectory(role)
-  const db = new DatabaseSync(resolve(dir, 'planetary-demo.sqlite'))
+export function databasePath(role: Role, name?: string) {
+  const file = resolve(nodeDirectory(role, name), 'planetary-demo.sqlite')
+  for (const suffix of ['', '-wal', '-shm', '-journal']) {
+    const stat = lstatSync(file + suffix, { throwIfNoEntry: false })
+    if (stat) requireThat(stat.isFile() && stat.nlink === 1 && (!process.getuid ||
+      (stat.uid === process.getuid() && !(stat.mode & 0o077))), 'Choose a private, unlinked workspace database.')
+  }
+  return file
+}
+
+export function store(role: Role, name?: string) {
+  const file = databasePath(role, name)
+  if (!lstatSync(file, { throwIfNoEntry: false })) closeSync(openSync(file, 'wx', 0o600))
+  const db = new DatabaseSync(file)
   const schema = db.prepare('PRAGMA user_version').get()!.user_version
   if (schema === 0) db.exec(`
     BEGIN;
@@ -41,7 +53,10 @@ export function store(role: Role) {
   db.exec('CREATE TABLE IF NOT EXISTS pairing (role TEXT PRIMARY KEY, binding TEXT NOT NULL, caller TEXT) STRICT')
   const binding = db.prepare('SELECT binding, caller FROM pairing WHERE role=?')
   const replace = db.prepare('INSERT OR REPLACE INTO pairing VALUES (?, ?, ?)')
-  function bind(next: string, caller?: string) {
+  db.exec('CREATE TABLE IF NOT EXISTS retired (caller TEXT PRIMARY KEY) STRICT')
+  const retired = db.prepare('SELECT caller FROM retired WHERE caller=?')
+  const retire = db.prepare('INSERT INTO retired VALUES (?)')
+  function bind(next: string, caller?: string, validate?: (advisor: Advisor) => void) {
     if (role === 'c') return
     const previous = binding.get(role)
     const changed = previous?.binding !== next
@@ -53,6 +68,15 @@ export function store(role: Role) {
       const before = JSON.stringify(v)
       const removedOffer = v.role === 'b' && !!v.offer && changed
       if (v.role === 'b') {
+        if (changed) db.exec('DELETE FROM retired')
+        else if (caller) {
+          requireThat(!retired.get(caller), 'Enrollment has ended.')
+          if (previous?.caller) {
+            requireThat(Number(db.prepare('SELECT count(*) AS n FROM retired').get()!.n) < 256,
+              'Re-pair before accepting another enrollment.')
+            retire.run(previous.caller)
+          }
+        }
         disconnect(v, 'withdrawn')
         delete v.connection
         // A new caller enrollment invalidates old connections, but a
@@ -61,6 +85,8 @@ export function store(role: Role) {
           delete v.offer
           delete v.canceledInvites
         }
+        // Reject malformed first packets without retiring the current link.
+        validate?.(structuredClone(v))
       }
       if (v.role === 'a' && v.project) {
         const p = v.project

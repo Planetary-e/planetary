@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { existsSync, lstatSync, mkdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, readdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Role } from './contracts.ts'
@@ -27,12 +27,45 @@ export function runtime() {
   return canonical
 }
 
-export function nodeDirectory(role: Role) {
-  const dir = resolve(runtime(), 'node-' + role)
+export const defaultPeer = 'default'
+
+export function checkPeerName(name: string) {
+  requireThat(/^[a-z][a-z0-9-]{0,30}$/.test(name), 'Use a short lowercase local peer name.')
+}
+
+function directory(dir: string) {
   mkdirSync(dir, { recursive: true, mode: 0o700 })
   requireThat(realpathSync(dir) === dir)
   ownerControlled(dir)
   return dir
+}
+
+// The original two-node profile keeps its paths. Never use a peer-supplied
+// name to choose a directory. Only local enrollment creates a named workspace.
+export function nodeDirectory(role: Role, name = defaultPeer) {
+  checkPeerName(name)
+  const root = directory(resolve(runtime(), 'node-' + role))
+  if (name === defaultPeer) return root
+  requireThat(role !== 'c')
+  return directory(resolve(root, 'peer-' + name))
+}
+
+export function peerNames(role: Role) {
+  if (role === 'c') return [defaultPeer]
+  const root = nodeDirectory(role)
+  const names: string[] = []
+  if (existsSync(resolve(root, 'identity/private.pem')) || existsSync(resolve(root, 'planetary-demo.sqlite'))) {
+    names.push(defaultPeer)
+  }
+  for (const entry of readdirSync(root).sort()) {
+    if (!entry.startsWith('peer-')) continue
+    const name = entry.slice(5)
+    checkPeerName(name)
+    requireThat(name !== defaultPeer)
+    const dir = nodeDirectory(role, name)
+    if (existsSync(resolve(dir, 'identity/private.pem')) || existsSync(resolve(dir, 'planetary-demo.sqlite'))) names.push(name)
+  }
+  return names
 }
 
 // Replace the directory entry, never follow or reuse an old launcher's mode.

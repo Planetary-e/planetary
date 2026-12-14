@@ -19,7 +19,7 @@ function isClosed(project?: Project) {
   return !!(project?.canceled || project?.ended || project?.confirmed || ['declined', 'withdrawn', 'expired'].includes(project?.result?.status ?? ''))
 }
 
-export function OrganizerHome({ project, perform }: { project?: Project; perform: Perform }) {
+export function OrganizerHome({ project, peer, perform }: { project?: Project; peer: string; perform: Perform }) {
   const stage = phase(project)
   const terminal = isClosed(project)
   return <>
@@ -27,7 +27,7 @@ export function OrganizerHome({ project, perform }: { project?: Project; perform
       : <Intro eyebrow="Alex’s workspace" title={terminal ? 'Project summary' : steps[stage]}>{project.goal}</Intro>}
     <div className="workspace">
       <div className="main-column">
-        {!project ? <Start perform={perform} /> : <ProjectStep key={project.id} project={project} perform={perform} />}
+        {!project ? <Start perform={perform} /> : <ProjectStep key={project.id} project={project} peer={peer} perform={perform} />}
         {!!project && !terminal && <details className="cancel-row"><summary>Cancel this project</summary><p>Canceling stops future actions. Messages already delivered may remain in the recipient’s mailbox.</p><Action danger onClick={() => perform({ action: 'cancel' })}>Cancel project</Action></details>}
       </div>
       <aside className="side-column" aria-label="Project guide">
@@ -66,7 +66,7 @@ function Clarify({ project, perform }: { project: Project; perform: Perform }) {
   </Card>
 }
 
-function ProjectStep({ project, perform }: { project: Project; perform: Perform }) {
+function ProjectStep({ project, peer, perform }: { project: Project; peer: string; perform: Perform }) {
   const [time, setTime] = useState('')
   const [confirmedTime, setConfirmedTime] = useState('')
   const [channel, setChannel] = useState<Channel>('email')
@@ -80,14 +80,14 @@ function ProjectStep({ project, perform }: { project: Project; perform: Perform 
     const connectionClosed = !project.ask && project.connection
     const title = project.confirmed ? 'Visit confirmed' : project.ended ? 'Project ended' : project.canceled ? 'Project canceled' :
       project.trustLost ? 'Peer trust changed' : connectionClosed
-        ? { withdrawn: 'Lee ended the connection', expired: 'The connection expired', declined: 'Lee declined the connection' }[closedStatus]
-        : { withdrawn: 'Lee withdrew the advice', expired: 'The request expired', declined: 'Lee declined the request' }[closedStatus]
+        ? { withdrawn: `${peer} ended the connection`, expired: 'The connection expired', declined: `${peer} declined the connection` }[closedStatus]
+        : { withdrawn: `${peer} withdrew the advice`, expired: 'The request expired', declined: `${peer} declined the request` }[closedStatus]
     return <Card title={title} icon={project.confirmed ? 'check' : 'book'}>
       {project.confirmed ? <p>You reviewed Sam’s reply and confirmed the visit. Venue availability for the event itself remains open.</p>
         : <p>{connectionClosed && !project.canceled && !project.ended ? (project.taskId
           ? 'Delivery of the venue request could not be confirmed. Venue advice and a site visit remain unresolved.'
           : 'The venue request stayed in your workspace. Venue advice and a site visit remain unresolved.')
-          : result?.status === 'declined' ? 'Lee chose to pass. Venue advice and a site visit remain unresolved.'
+          : result?.status === 'declined' ? `${peer} chose to pass. Venue advice and a site visit remain unresolved.`
           : result?.status === 'expired' ? 'The one-hour request window has closed.' : 'The project is closed. Messages already delivered may remain with their recipients.'}</p>}
       {project.trustLost && <p>The connection ended locally. The previous node may retain its copy until expiry or longer. Remote closure was not confirmed.</p>}
       {project.closePending && <p>Withdrawal took effect locally. A participant’s workspace could not be reached to acknowledge it.</p>}
@@ -103,32 +103,32 @@ function ProjectStep({ project, perform }: { project: Project; perform: Perform 
   if (!project.size) return <Clarify project={project} perform={perform} />
   if (!project.ask) {
     if (project.contacting) return <Card title="Delivery uncertain">
-      <p>Lee may have received your request. Retry the same request for {project.size} people in {project.district}, or cancel below.</p>
+      <p>{peer} may have received your request. Retry the same request for {project.size} people in {project.district}, or cancel below.</p>
       <Action onClick={action({ action: 'contact' })}>Retry request</Action>
     </Card>
     const connection = project.connection
     if (connection?.status === 'inviting') return <Card title="Connection delivery uncertain" icon="people">
-      <p>Lee may already have the connection invitation. Your venue request is still in your workspace.</p>
+      <p>{peer} may already have the connection invitation. Your venue request is still in your workspace.</p>
       <div className="actions"><Action onClick={action({ action: 'connect' })}>Retry connection invitation</Action></div>
     </Card>
-    if (connection?.status === 'connected' && connection.expires > Date.now()) return <Card title="Ask Lee for venue advice" icon="people">
-      <p>Lee accepted your connection invitation. You can now choose whether to send the venue request.</p>
-      <Disclosure title="Review what Lee will receive"><p>From Alex · {project.size} people · {project.district}</p><p>You’re asking for advice on venue capacity and access for a site visit.</p></Disclosure>
+    if (connection?.status === 'connected' && connection.expires > Date.now()) return <Card title={`Ask ${peer} for venue advice`} icon="people">
+      <p>{peer} accepted your connection invitation. You can now choose whether to send the venue request.</p>
+      <Disclosure title={`Review what ${peer} will receive`}><p>From Alex · {project.size} people · {project.district}</p><p>You’re asking for advice on venue capacity and access for a site visit.</p></Disclosure>
       <div className="actions"><Action onClick={action({ action: 'contact' })}>Send venue request</Action></div>
     </Card>
-    if (connection) return <Card title="Waiting for Lee to connect" icon="people">
-      <p>Lee can accept or decline. Your venue request stays in your workspace until you choose to send it.</p>
+    if (connection) return <Card title={`Waiting for ${peer} to connect`} icon="people">
+      <p>{peer} can accept or decline. Your venue request stays in your workspace until you choose to send it.</p>
       <p className="small muted">{expiration(connection.expires)}</p>
-      <div className="actions"><Action onClick={action({ action: 'refresh' })}>Check Lee’s connection</Action></div>
+      <div className="actions"><Action onClick={action({ action: 'refresh' })}>Check {peer}’s connection</Action></div>
     </Card>
     const available = !!project.offer && project.offer.expires > Date.now()
     return <>
-      <Card title={available ? 'Connect with Lee' : 'Look for a local organizer'} icon={available ? 'people' : 'search'}>
+      <Card title={available ? `Connect with ${peer}` : 'Look for a local organizer'} icon={available ? 'people' : 'search'}>
         <p className="project-facts">{project.size} people <span>·</span> {project.district}</p>
         {available && project.offer ? <>
-          <blockquote>{project.offer.summary}</blockquote>
+          <blockquote>{project.offer.summary.replace(/^Lee · /, () => `${peer} · `)}</blockquote>
           {project.offer.source && <p>Matched by a local Resonance index with test fingerprints. Only Planetary handles connections and tasks.</p>}<p className="small muted">{expiration(project.offer.expires)}</p>
-          <Disclosure title="Review the connection invitation"><p>Lee will see an invitation from Alex linked to this offer. Your group size, district and goal stay in your workspace.</p></Disclosure>
+          <Disclosure title="Review the connection invitation"><p>{peer} will see an invitation from Alex linked to this offer. Your group size, district and goal stay in your workspace.</p></Disclosure>
           <div className="actions"><Action onClick={action({ action: 'connect' })}>Send connection invitation</Action><Action secondary onClick={action({ action: 'search' })}>Search again</Action></div>
         </> : <>
           <p>{project.searched ? 'No current offer found. You need advice on both capacity and step-free access. You can search again later.' : 'Find someone who can advise on both capacity and step-free access. Your group details and original goal stay in your workspace during discovery.'}</p>
@@ -138,15 +138,15 @@ function ProjectStep({ project, perform }: { project: Project; perform: Perform 
     </>
   }
   if (!advice) {
-    return <Card title="Waiting for Lee’s advice" icon="people">
-      <p>Lee received the request for {project.size} people in {project.district}. Check when Lee has chosen whether to share a finding.</p>
+    return <Card title={`Waiting for ${peer}’s advice`} icon="people">
+      <p>{peer} received the request for {project.size} people in {project.district}. Check for updates after {peer} decides whether to share advice.</p>
       <div className="actions"><Action onClick={action({ action: 'refresh' })}>Check for advice</Action></div>
     </Card>
   }
   return <>
-    <Card title="Advice from Lee" icon="people">
+    <Card title={`Advice from ${peer}`} icon="people">
       <Facts finding={advice} />
-      <p className="small muted">{advice.access === 'unknown' ? 'Open question: verify step-free access before committing to the venue.' : 'Lee advised on venue fit. Sam can confirm timing for a visit. Event hosting remains open.'}</p>
+      <p className="small muted">{advice.access === 'unknown' ? 'Open question: verify step-free access before committing to the venue.' : `${peer} advised on venue fit. Sam can confirm timing for a visit. Event hosting remains open.`}</p>
       {advice.recommendation === 'unsuitable' && <p>This venue cannot meet the group’s requirements. Cancel this project to start a new one with different requirements.</p>}
     </Card>
     {advice.recommendation !== 'unsuitable' && (project.invitation && !mailConnected ? <MailboxConnection project={project} perform={perform} />
