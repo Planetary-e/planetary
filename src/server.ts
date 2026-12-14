@@ -1,9 +1,10 @@
+import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { createServer, type IncomingMessage } from 'node:http'
 import { resolve } from 'node:path'
 import type { Role } from './contracts.ts'
 import { mailbox } from './mailbox.ts'
-import { mailClient } from './mail.ts'
+import { mailClient, type Message } from './mail.ts'
 import { Blocked, requireThat } from './policy.ts'
 import { repo, store } from './storage.ts'
 import { expire, incoming, simulation } from './transport.ts'
@@ -34,8 +35,29 @@ async function json(req: IncomingMessage) {
   return JSON.parse(Buffer.concat(chunks).toString())
 }
 
-function snapshot() {
+// Human inbox previews live only in this process. Never serialize them into
+// the organizer's persistent objective or pass them to a planner.
+let preview: Message[] | undefined
+function load() {
   const state = local.load()
+  if (state.view.role === 'a' && state.view.project && preview) {
+    state.view.project.replies = preview
+  }
+  return state
+}
+
+function save(state: ReturnType<typeof load>) {
+  if (state.view.role === 'a') {
+    const project = state.view.project
+    preview = project?.replies
+    if (project) delete project.replies
+  }
+  local.save(state)
+  state.revision++
+}
+
+function snapshot() {
+  const state = load()
   if (state.view.role === 'b') {
     const before = JSON.stringify(state.view)
     expire(state.view, Date.now())
@@ -44,7 +66,17 @@ function snapshot() {
       return local.load()
     }
   }
-  if (box) return { revision: state.revision, view: { role, messages: box.inbox() } }
+  if (box && state.view.role === 'c') {
+    const messages = box.inbox()
+    // The mailbox may have committed the previous reply before a process crash.
+    // Advance the wire ID and revision together before accepting another write.
+    const next = state.view.next
+    if (next && messages.some(m => m.id === next && m.from === 'sam@example.test')) {
+      state.view.next = randomUUID()
+      save(state)
+    }
+    return { revision: state.revision, view: { role, messages } }
+  }
   return state
 }
 
@@ -52,15 +84,22 @@ async function route(path: string, method: string, data: any) {
   if (path === '/api') {
     if (method === 'GET') return snapshot()
     const { revision, command } = data
-    const state = local.load()
+    const state = load()
     requireThat(revision === state.revision, 'This view has changed. Check the latest details and try again.')
-    if (state.view.role === 'a') await organize(state.view, command, peer!, mail!)
+    if (state.view.role === 'a') await organize(state.view, command, peer!, mail!, Date.now, () => save(state))
     else if (state.view.role === 'b') advise(state.view, command, Date.now())
     else {
       requireThat(command.action === 'reply')
-      await box!.reply(command.thread, command.channel, command.body)
+      // Persist the next wire ID before any SMTP effect, even for an older profile.
+      if (!state.view.next) {
+        state.view.next = randomUUID()
+        local.save(state)
+        state.revision++
+      }
+      await box!.reply(command.thread, command.channel, command.body, state.view.next)
+      state.view.next = randomUUID()
     }
-    local.save(state)
+    save(state)
     return snapshot()
   }
   if (box) {

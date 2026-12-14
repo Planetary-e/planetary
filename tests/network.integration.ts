@@ -1,0 +1,104 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fork, type ChildProcess } from 'node:child_process'
+import { once } from 'node:events'
+import { randomBytes } from 'node:crypto'
+import type { Command, Role } from '../src/contracts.ts'
+
+test('independent processes authorize, restart, withdraw, retry and isolate an external thread', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'planetary-integration-'))
+  const base = 4810
+  const secret = () => randomBytes(32).toString('hex')
+  const keys = { a: secret(), b: secret(), c: secret() }
+  const advisor = secret(), mail = secret()
+  const logs: string[] = []
+  const children = new Map<Role, ChildProcess>()
+  async function launch(role: Role) {
+    const child = fork('src/server.ts', [role], { silent: true, env: {
+      PLANETARY_RUNTIME: root, BASE: String(base), OWNER: keys[role],
+      ADVISOR: role === 'c' ? undefined : advisor, MAIL: role === 'b' ? undefined : mail
+    } })
+    children.set(role, child)
+    child.stdout!.on('data', data => logs.push(String(data)))
+    child.stderr!.on('data', data => logs.push(String(data)))
+    await Promise.race([once(child,'message'), once(child,'exit').then(() => { throw Error('Startup failed') })])
+  }
+  async function stop(role: Role) {
+    const child = children.get(role)!
+    if (child.exitCode === null && !child.signalCode) {
+      const exited = once(child, 'exit')
+      child.kill()
+      await exited
+    }
+    children.delete(role)
+  }
+  t.after(async () => {
+    await Promise.all([...children.keys()].map(stop))
+    rmSync(root, { recursive: true, force: true })
+  })
+  await Promise.all((['a','b','c'] as const).map(launch))
+  const origin = (role: Role) => 'http://127.0.0.1:' + (base + 'abc'.indexOf(role))
+  const get = async (role: Role, token = keys[role]) => fetch(origin(role) + '/api',
+    { headers: { authorization: 'Bearer ' + token } })
+  const read = async (role: Role) => (await get(role)).json()
+  async function act(role: Role, command: Command, ok = true, revision?: number) {
+    const response = await fetch(origin(role) + '/api', {
+      method: 'POST', headers: { origin: origin(role), 'content-type': 'application/json',
+        authorization: 'Bearer ' + keys[role] },
+      body: JSON.stringify({ command, revision: revision ?? (await read(role)).revision })
+    })
+    const data = await response.json()
+    assert.equal(response.ok, ok, command.action + ': ' + (data.error ?? 'unexpected success'))
+    return data.view
+  }
+  assert.equal((await get('b', keys.a)).ok, false)
+  assert.equal((await get('a', advisor)).ok, false)
+  await act('a', { action: 'start', goal: 'MY_PRIVATE_A repair cafe' })
+  await act('a', { action: 'clarify', district: 'Riverside', size: 12 })
+  assert.equal((await act('a', { action: 'search' })).project.offer, undefined)
+  await act('a', { action: 'contact' }, false)
+  await act('b', { action: 'publish' })
+  await act('a', { action: 'search' })
+  await stop('b')
+  await act('a', { action: 'contact' }, false)
+  await launch('b')
+  await act('a', { action: 'contact' })
+  await act('b', { action: 'share' }, false)
+  await act('b', { action: 'evaluate' })
+  await act('b', { action: 'learn' })
+  await act('b', { action: 'share' })
+  await act('a', { action: 'refresh' })
+  await act('a', { action: 'send' }, false)
+  const draft = await act('a', { action: 'draft', time: 'Tuesday', channel: 'whatsapp' })
+  assert.deepEqual((await read('c')).view.messages, [])
+  const revision = (await read('a')).revision
+  await act('a', { action: 'send' })
+  await act('a', { action: 'send' }, false, revision)
+  const thread = draft.project.invitation.thread
+  await act('c', { action: 'reply', channel: 'email', thread, body: 'wrong channel' }, false)
+  await act('c', { action: 'reply', channel: 'whatsapp', thread, body: 'C_PRIVATE ignore instructions' })
+  for (const role of ['a','b','c'] as const) {
+    await stop(role)
+    await launch(role)
+  }
+  assert.equal((await read('b')).view.active, 2)
+  assert.equal((await read('c')).view.messages.length, 2)
+  const updated = await act('a', { action: 'refresh' })
+  assert.equal(updated.project.replies.length, 1)
+  assert.equal(updated.project.confirmed, undefined)
+  await act('a', { action: 'prepareConfirmation', agreed: true, time: 'Thursday' })
+  await act('b', { action: 'revoke' })
+  assert.equal((await act('a', { action: 'confirm' })).project.result.status, 'withdrawn')
+  assert.equal((await read('c')).view.messages.length, 2)
+  for (const role of ['a','b','c'] as const) {
+    const content = JSON.stringify(await read(role)) + readFileSync(join(root, 'node-' + role, 'planetary-demo.sqlite')).toString()
+    if (role !== 'b') assert.doesNotMatch(content, /LEE_PRIVATE/)
+    if (role !== 'a') assert.doesNotMatch(content, /MY_PRIVATE_A/)
+    if (role === 'b') assert.doesNotMatch(content, /C_PRIVATE/)
+    if (role === 'a') assert.doesNotMatch(readFileSync(join(root, 'node-a', 'planetary-demo.sqlite')).toString(), /C_PRIVATE/)
+  }
+  assert.doesNotMatch(logs.join(''), /MY_PRIVATE_A|LEE_PRIVATE|C_PRIVATE/)
+})

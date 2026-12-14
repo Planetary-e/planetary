@@ -231,11 +231,11 @@ export async function mailbox(
     inbox(): Message[] {
       return (inboxMessages.all(samAddress, samAddress) as Message[]).map((message) => ({ ...message }));
     },
-    async reply(thread: string, channel: Channel, body: string): Promise<void> {
+    async reply(thread: string, channel: Channel, body: string, id: string = randomUUID()): Promise<void> {
       if (!isMessageId(thread) || !isChannel(channel) || !isMessageBody(body) || !hasInvitation(thread, channel)) {
         throw new Error('Invalid reply or unknown conversation');
       }
-      const message = { id: randomUUID(), thread, channel, from: samAddress, to: alexAddress, body };
+      const message = { id, thread, channel, from: samAddress, to: alexAddress, body };
       if (channel === 'email') await sendLoopbackEmail(port, samSecret, message);
       else save(message, message.id);
     },

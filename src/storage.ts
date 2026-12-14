@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { mkdirSync, realpathSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
@@ -32,14 +33,14 @@ export function store(role: Role) {
   else requireThat(schema === 1, 'Unknown database version.')
   if (!db.prepare('SELECT role FROM profile').get()) {
     db.prepare('INSERT INTO profile VALUES (?, 0, ?)').run(role,
-      JSON.stringify(role === 'b' ? newAdvisor() : { role }))
+      JSON.stringify(role === 'b' ? newAdvisor() : role === 'c' ? { role, next: randomUUID() } : { role }))
   }
   const read = db.prepare('SELECT revision, snapshot FROM profile WHERE role=?')
   const update = db.prepare('UPDATE profile SET revision=revision+1, snapshot=? WHERE role=? AND revision=?')
   function load() {
     const row = read.get(role)
     requireThat(row, 'Wrong node store.')
-    const view = JSON.parse(String(row.snapshot)) as Organizer | Advisor | { role: 'c' }
+    const view = JSON.parse(String(row.snapshot)) as Organizer | Advisor | { role: 'c', next?: string }
     requireThat(view.role === role)
     return { view, revision: Number(row.revision) }
   }

@@ -1,5 +1,5 @@
 import type { Advisor, Ask, Offer, Result } from './contracts.ts'
-import { hour, requireThat } from './policy.ts'
+import { hour, line, requireThat } from './policy.ts'
 
 // Planetary port. No claim that these methods exist in a Resonance package.
 export interface Collaboration {
@@ -25,10 +25,18 @@ export function simulation(port: number, secret: string): Collaboration {
     return response.json()
   }
   return {
-    discoverCollaborators: async () => (await post({ operation: 'discover' })) ?? undefined,
-    exchangeTask: ask => post({ operation: 'exchange', ask }),
-    receiveResult: id => post({ operation: 'receive', id }),
-    closeRelation: id => post({ operation: 'close', id })
+    discoverCollaborators: async () => {
+      const offer = await post({ operation: 'discover' })
+      if (offer === null) return undefined
+      requireThat(offer?.summary === summary && Number.isSafeInteger(offer.expires)
+        && offer.expires > Date.now() && offer.expires <= Date.now() + hour)
+      return { id: line(offer.id, 36), summary, expires: offer.expires }
+    },
+    exchangeTask: async ask => parseResult(await post({ operation: 'exchange', ask })),
+    receiveResult: async id => parseResult(await post({ operation: 'receive', id })),
+    closeRelation: async id => {
+      requireThat(parseResult(await post({ operation: 'close', id })).status === 'withdrawn')
+    }
   }
 }
 
@@ -64,7 +72,8 @@ export function incoming(b: Advisor, packet: Packet, now: number): Offer | Resul
       requireThat(JSON.stringify(ask) === JSON.stringify(b.request))
       return b.result!
     }
-    requireThat(b.offer && b.offer.id === offer && expires <= b.offer.expires)
+    if (!b.offer || b.offer.id !== offer) return { status: 'withdrawn' }
+    requireThat(expires <= b.offer.expires)
     b.request = ask
     delete b.offer
     delete b.draft
@@ -78,4 +87,20 @@ export function incoming(b: Advisor, packet: Packet, now: number): Offer | Resul
     return b.result = { status: 'withdrawn' }
   }
   return b.result!
+}
+
+export function parseResult(value: unknown): Result {
+  requireThat(value && typeof value === 'object' && 'status' in value)
+  const { status } = value
+  if (status === 'pending' || status === 'declined' || status === 'withdrawn' || status === 'expired') {
+    return { status }
+  }
+  requireThat(status === 'shared' && 'finding' in value && value.finding && typeof value.finding === 'object')
+  const finding = value.finding as Record<string, unknown>
+  const { access, recommendation, capacity } = finding
+  requireThat(access === 'verified' || access === 'unknown' || access === 'stairs')
+  requireThat(recommendation === 'visit' || recommendation === 'check access' || recommendation === 'unsuitable')
+  requireThat(typeof capacity === 'number' && Number.isSafeInteger(capacity) && capacity > 0 && capacity <= 100)
+  return { status, finding: { venue: line(finding.venue, 80), capacity, access,
+    source: line(finding.source, 120), recommendation } }
 }

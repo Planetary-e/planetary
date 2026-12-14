@@ -14,9 +14,9 @@ export type Result =
 export type Revision = { version: number, source: string, at: number, checkAccess: boolean }
 export type Project = {
   id: string, goal: string, question: string, size?: number, district?: District,
-  offer?: Offer, searched?: boolean, ask?: Ask, result?: Result, canceled?: boolean, closePending?: boolean,
+  offer?: Offer, searched?: boolean, ask?: Ask, result?: Result, canceled?: boolean, closePending?: boolean, contacting?: boolean,
   invitation?: Message, sent?: boolean, replies?: Message[], confirmed?: boolean,
-  confirmation?: Message, ended?: boolean
+  confirmation?: Message, reviewedReply?: string, ended?: boolean
 }
 export type Organizer = { role: 'a', project?: Project }
 export type Advisor = {
@@ -28,10 +28,10 @@ export type View = Organizer | Advisor | Inbox
 export type Command =
   | { action: 'start', goal: string }
   | { action: 'clarify', district: District, size: number }
-  | { action: 'search' | 'contact' | 'refresh' | 'cancel' | 'clear' }
+  | { action: 'search' | 'contact' | 'refresh' | 'cancel' | 'clear' | 'retryClose' }
   | { action: 'publish' | 'withdraw' | 'decline' | 'evaluate' | 'share' | 'revoke' }
   | { action: 'learn' | 'rollback' }
   | { action: 'draft', channel: Channel, time: string }
-  | { action: 'prepareConfirmation', time: string }
+  | { action: 'prepareConfirmation', time: string, agreed: true }
   | { action: 'send' | 'confirm' | 'end' }
   | { action: 'reply', thread: string, channel: Channel, body: string }
