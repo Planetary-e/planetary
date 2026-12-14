@@ -1,10 +1,11 @@
+import { useState } from 'react'
 import type { Advisor } from '../src/contracts.ts'
 import { Action, Card, Disclosure, Facts, Intro, expiration } from './shared.tsx'
 import type { Perform } from './shared.tsx'
-
-const offerText = 'Lee · Community venue advice from a local organizer. I can check capacity and access. I cannot host.'
+import { venueOffers } from '../src/venue.ts'
 
 export function AdvisorHome({ view, perform }: { view: Advisor; perform: Perform }) {
+  const [scope, setScope] = useState<'full' | 'capacity' | ''>('')
   const activeOffer = !!view.offer && view.offer.expires > Date.now()
   const liveRequest = !!view.request && view.request.expires > Date.now()
   const method = view.versions.find(version => version.version === view.active) ?? view.versions[0]
@@ -35,11 +36,22 @@ export function AdvisorHome({ view, perform }: { view: Advisor; perform: Perform
             <div className="actions"><Action danger onClick={() => perform({ action: 'revoke' })}>Revoke advice</Action></div>
           </>}
         </Card>}
-        <Card title={activeOffer ? 'Your offer is discoverable' : 'Publish a venue-advice offer'} icon="globe">
-          <blockquote>{view.offer?.summary ?? offerText}</blockquote>
-          <p>{activeOffer && view.offer ? `${expiration(view.offer.expires)}. People searching for venue advice can find this offer.` : 'People searching for venue advice can see this profile for one hour. You review each request before you share a finding.'}</p>
+        <Card title={activeOffer ? 'Your offer is published' : 'Publish a venue-advice offer'} icon="globe">
+          {!activeOffer && <label>What can you check?
+            <select value={scope} onChange={event => setScope(event.target.value === 'capacity' ? 'capacity' : event.target.value === 'full' ? 'full' : '')}>
+              <option value="" disabled>Choose your scope</option>
+              <option value="full">Capacity and access</option>
+              <option value="capacity">Capacity only</option>
+            </select>
+          </label>}
+          {activeOffer ? <blockquote>{view.offer?.summary}</blockquote> :
+            scope && <blockquote>{venueOffers[scope].summary}</blockquote>}
+          <p>{activeOffer && view.offer ? expiration(view.offer.expires) + '. ' : 'Your offer lasts one hour. '}
+            Alex can see the summary only if your offer covers every requirement. You decide whether to respond.</p>
           {requestPending && <p className="small muted">Respond to the current request before publishing another offer.</p>}
-          <div className="actions">{activeOffer ? <Action secondary onClick={() => perform({ action: 'withdraw' })}>Withdraw offer</Action> : <Action disabled={requestPending} onClick={() => perform({ action: 'publish' })}>Publish offer</Action>}</div>
+          <div className="actions">{activeOffer ? <Action secondary onClick={() => perform({ action: 'withdraw' })}>Withdraw offer</Action> : <Action disabled={requestPending || !scope} onClick={() => {
+            if (scope) { void perform({ action: 'publish', scope }); setScope('') }
+          }}>Publish offer</Action>}</div>
         </Card>
         {view.draft && !method?.checkAccess && <Card title="Correct the venue checklist" icon="book">
           <p>Require verified step-free access before recommending a visit. If access is unknown, the next evaluation will ask for an access check first.</p>

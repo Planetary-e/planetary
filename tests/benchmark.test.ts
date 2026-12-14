@@ -51,7 +51,7 @@ test('the review transfers only method state and rollback restores the original 
   assert.match(learned.versions[1].source, /Lee/)
   const b = Object.assign(newAdvisor(), learned)
   const now = 2_000
-  advise(b, { action: 'publish' }, now)
+  advise(b, { action: 'publish', scope: 'full' }, now)
   incoming(b, { operation: 'exchange', ask: {
     id: randomUUID(), district: 'Old Town', size: 27, offer: b.offer!.id, expires: b.offer!.expires
   } }, now)

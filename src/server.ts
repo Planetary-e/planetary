@@ -123,7 +123,7 @@ async function route(path: string, method: string, data: any) {
   const before = JSON.stringify(state.view)
   const result = incoming(state.view, data, Date.now())
   discovery?.publishCapability(state.view.offer, Date.now())
-  if (discovery && data.operation === 'discover') return discovery.discoverCollaborators(Date.now())
+  if (discovery && data.operation === 'discover' && result) return discovery.discoverCollaborators(Date.now())
   if (JSON.stringify(state.view) !== before) local.save(state)
   return result
 }

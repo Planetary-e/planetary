@@ -1,4 +1,5 @@
 import type { Advisor, Ask, Offer, Result } from './contracts.ts'
+import { suitableForVisit, venueOffers } from './venue.ts'
 import { hour, line, requireThat } from './policy.ts'
 
 // Planetary port. No claim that these methods exist in a Resonance package.
@@ -41,7 +42,7 @@ export function simulation(port: number, secret: string): Collaboration {
   }
 }
 
-export const summary = 'Lee · Community venue advice from a local organizer. I can check capacity and access. I cannot host.'
+const summary = venueOffers.full.summary
 
 export function details(size: number, district: string) {
   requireThat(Number.isInteger(size) && size >= 1 && size <= 100 &&
@@ -62,7 +63,7 @@ export function expire(b: Advisor, now: number) {
 // identical task returns its current decision, never a new execution.
 export function incoming(b: Advisor, packet: Packet, now: number): Offer | Result | null {
   expire(b, now)
-  if (packet.operation === 'discover') return b.offer ?? null
+  if (packet.operation === 'discover') return b.offer && suitableForVisit(b.offer) ? b.offer : null
   if (packet.operation === 'exchange') {
     const { id, offer, size, district, expires } = packet.ask
     details(size, district)
@@ -73,7 +74,7 @@ export function incoming(b: Advisor, packet: Packet, now: number): Offer | Resul
       requireThat(JSON.stringify(ask) === JSON.stringify(b.request))
       return b.result!
     }
-    if (!b.offer || b.offer.id !== offer) return { status: 'withdrawn' }
+    if (!b.offer || b.offer.id !== offer || !suitableForVisit(b.offer)) return { status: 'withdrawn' }
     requireThat(expires <= b.offer.expires)
     b.request = ask
     delete b.offer

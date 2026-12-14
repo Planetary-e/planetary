@@ -40,7 +40,7 @@ test('inference is fixture scoped, independently granted, and never falls back',
 test('pending, declined, expired and withdrawn requests cannot disclose or teach', () => {
   for (const decision of ['decline','revoke','expire'] as const) {
     const b = newAdvisor()
-    advise(b, {action:'publish'}, 0)
+    advise(b, {action:'publish',scope:'full'}, 0)
     const ask = { id: randomUUID(), offer: b.offer!.id, size: 12, district:'Riverside', expires: hour } as const
     const exchange = {operation: 'exchange', ask} as const
     incoming(b, exchange, 1)
@@ -76,7 +76,7 @@ test('uncertain approved delivery is reconciled without duplicate send', async (
     send: async (m: Message) => { sent.push(m); throw Error('Lost acknowledgement') },
     replies: async () => [] }
   const act = (command: Parameters<typeof organize>[1]) => organize(a, command, peer, mail, () => 1)
-  advise(b,{action:'publish'},0)
+  advise(b,{action:'publish',scope:'full'},0)
   await act({action:'start',goal:'Repair workshop'})
   await act({action:'clarify', district:'Riverside', size:12})
   await act({action:'search'})
@@ -96,7 +96,7 @@ test('uncertain approved delivery is reconciled without duplicate send', async (
 
 test('lost contact acknowledgment and offline cancellation keep the task recoverable', async () => {
   const b = newAdvisor()
-  advise(b, {action:'publish'}, 0)
+  advise(b, {action:'publish',scope:'full'}, 0)
   const a: Organizer = { role:'a', project: { id:randomUUID(), goal:'workshop', question:'where?',
     size:12, district:'Old Town', offer:b.offer } }
   let online = false
@@ -129,7 +129,7 @@ test('lost contact acknowledgment and offline cancellation keep the task recover
 test('revoke before draft or during delivery lookup prevents reuse', async () => {
   for (const stage of ['draft','lookup']) {
     const b = newAdvisor()
-    advise(b,{action:'publish'},0)
+    advise(b,{action:'publish',scope:'full'},0)
     const a: Organizer = {role:'a',project:{ id:randomUUID(),goal:'workshop',question:'where?',
       district:'Old Town',size:10,offer:b.offer }}
     const peer: Collaboration = {
@@ -153,4 +153,24 @@ test('revoke before draft or during delivery lookup prevents reuse', async () =>
     assert.equal(a.project?.result?.status,'withdrawn')
     assert.equal(a.project?.sent,undefined)
   }
+})
+
+test('a replaced or narrowed offer prevents sending group details and cannot accept a direct ask', async () => {
+  const b = newAdvisor()
+  advise(b, { action: 'publish', scope: 'full' }, 0)
+  const id = randomUUID()
+  const a: Organizer = { role: 'a', project: { id, goal: 'workshop', question: 'where?',
+    size: 12, district: 'Old Town', offer: b.offer } }
+  advise(b, { action: 'withdraw' }, 1)
+  advise(b, { action: 'publish', scope: 'capacity' }, 2)
+  assert.equal(incoming(b, { operation: 'discover' }, 3), null)
+  const ask = { id, offer: b.offer!.id, size: 12, district: 'Old Town', expires: hour } as const
+  assert.deepEqual(incoming(b, { operation: 'exchange', ask }, 3), { status: 'withdrawn' })
+  assert.equal(b.request, undefined)
+  await organize(a, { action: 'contact' }, {
+    discoverCollaborators: async () => b.offer,
+    exchangeTask: async () => assert.fail('Unexpected disclosure'),
+    receiveResult: async () => assert.fail(), closeRelation: async () => assert.fail()
+  }, { send: async () => assert.fail(), delivered: async () => false, replies: async () => [] }, () => 3)
+  assert.equal(a.project?.offer, undefined)
 })

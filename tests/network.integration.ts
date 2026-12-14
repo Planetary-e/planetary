@@ -60,7 +60,7 @@ test('independent processes authorize, restart, withdraw, retry and isolate an e
   await act('a', { action: 'clarify', district: 'Riverside', size: 12 })
   assert.equal((await act('a', { action: 'search' })).project.offer, undefined)
   await act('a', { action: 'contact' }, false)
-  await act('b', { action: 'publish' })
+  await act('b', { action: 'publish', scope: 'full' })
   await act('a', { action: 'search' })
   await stop('b')
   await act('a', { action: 'contact' }, false)
