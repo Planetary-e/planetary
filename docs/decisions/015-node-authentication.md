@@ -2,6 +2,8 @@
 
 Accepted for the local rehearsal · 14 December 2026
 
+[Decision 018](018-post-quantum-identity.md) updates authentication, key storage and TLS requirements for every peer route.
+
 ## Context
 
 The [local network](007-local-network.md) used a shared bearer credential between Alex and Lee. It could not prove possession of a separate key on each node. A matching suggestion must never establish trust. The [mutual connection](014-mutual-connection.md) remains a separate decision about one offer.

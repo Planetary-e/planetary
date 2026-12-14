@@ -48,9 +48,9 @@ test('independent processes authorize, restart, withdraw, retry and isolate an e
     rmSync(root, { recursive: true, force: true })
   })
   process.env.PLANETARY_RUNTIME = roots.a
-  const a = initialize('a')
+  const a = initialize('a', false, 'default', 'software')
   process.env.PLANETARY_RUNTIME = roots.b
-  const b = initialize('b')
+  const b = initialize('b', false, 'default', 'software')
   pin('b', a.path, a.fingerprint)
   process.env.PLANETARY_RUNTIME = roots.a
   pin('a', b.path, b.fingerprint)

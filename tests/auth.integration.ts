@@ -62,3 +62,48 @@ test('mutual TLS rejects unknown clients, counterfeit servers and live revocatio
   await assert.rejects(postPeer(port, a, packet))
   assert.equal(calls, 1)
 })
+
+test('addressed peer transport interoperates only with a hybrid TLS 1.3 key exchange', async t => {
+  const { createServer } = await import('node:https')
+  const { connect } = await import('node:tls')
+  const previous = process.env.PLANETARY_RUNTIME
+  const root = mkdtempSync(join(tmpdir(), 'planetary-hybrid-'))
+  process.env.PLANETARY_RUNTIME = root
+  t.after(() => {
+    if (previous === undefined) delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME = previous
+    rmSync(root, { recursive: true, force: true })
+  })
+  prepareDemo()
+  const a = loadIdentity('a')!, b = loadIdentity('b')!
+  const address = '127.0.0.1'
+  let calls = 0
+  async function listen(server: ReturnType<typeof createServer>) {
+    t.after(() => { server.close() })
+    server.listen(0, address)
+    await once(server, 'listening')
+    const bound = server.address()
+    assert.ok(bound && typeof bound !== 'string')
+    return bound.port
+  }
+  const port = await listen(peerListener({ ...b, address }, (req, res) => {
+    calls++
+    res.writeHead(200, { 'Content-Type': 'application/json' })
+    res.end('true')
+  }))
+  const packet = { operation: 'discover' }
+  const client = { ...a, address, port }
+  assert.equal(await postPeer(port, client, packet), true)
+  await assert.rejects(postPeer(port, client, packet, Date.now() - 1))
+  const classic = { ecdhCurve: 'X25519', minVersion: 'TLSv1.3' as const, rejectUnauthorized: true }
+  await assert.rejects(new Promise((resolve, reject) => {
+    const socket = connect({ ...classic, host: address, port, cert: a.cert, key: a.key, ca: b.cert,
+      servername: serverName }, () => { socket.destroy(); resolve(true) })
+    socket.once('error', reject)
+    socket.setTimeout(3000, () => { socket.destroy(); resolve(false) })
+  }))
+  const oldPort = await listen(createServer({ ...classic, key: b.key, cert: b.cert, ca: a.cert, requestCert: true },
+    (req, res) => { calls++; res.end() }))
+  await assert.rejects(postPeer(oldPort, { ...client, port: oldPort }, packet))
+  assert.equal(calls, 1)
+})

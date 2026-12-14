@@ -21,7 +21,8 @@ export type Packet =
   | { operation: 'receive', ref: ConnectionRef, id: string }
 
 export function collaboration(port: number, identity: Identity | undefined): Collaboration {
-  const post = (packet: Packet) => postPeer(port, identity, packet)
+  const post = (packet: Packet) => postPeer(port, identity, packet,
+    packet.operation === 'discover' ? undefined : packet.ref.expires)
   return {
     discoverCollaborators: async () => {
       const offer = await post({ operation: 'discover' })

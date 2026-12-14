@@ -1,0 +1,82 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { loadIdentity, initialize, pin, recover, unpin } from '../src/identity.ts'
+import { postPeer } from '../src/peer-tls.ts'
+import { localPeers } from './local-peers.ts'
+
+// Intentionally separate from portable CI. Never skip or emulate the hardware.
+test('Secure Enclave signs on two independent processes, survives restart and cannot revive old grants', async t => {
+  const { oak, north, on, logs } = await localPeers(t, 5800, true, true)
+  assert.equal(on.client.protection, 'enclave')
+  const dir = join(oak.dir, 'node-a', 'peer-north', 'identity')
+  const path = join(dir, 'private.json')
+  assert.deepEqual(readdirSync(dir).sort(), ['enclave-required', 'private.json', 'public.pem', 'trust.json'])
+  assert.equal(statSync(path).mode & 0o777, 0o600)
+  const stored = JSON.parse(readFileSync(path, 'utf8'))
+  assert.deepEqual(Object.keys(stored).sort(), ['protection', 'sealed'])
+  const sealed = JSON.parse(Buffer.from(stored.sealed, 'base64').toString())
+  assert.deepEqual(Object.keys(sealed).sort(), ['encapsulated', 'signingHandle', 'version', 'wrappedTLS', 'wrappingHandle'])
+  assert.equal((await oak.read('north')).protection, 'enclave')
+  assert.equal((await north.read('oak')).protection, 'enclave')
+  await north.act('oak', { action: 'publish', scope: 'full' })
+  await oak.act('north', { action: 'start', goal: 'PRIVATE_HARDWARE_FIXTURE' })
+  await oak.act('north', { action: 'clarify', district: 'Old Town', size: 12 })
+  await oak.act('north', { action: 'search' })
+  const { id } = (await oak.act('north', { action: 'connect' })).project.connection
+  await oak.act('north', { action: 'contact' }, false)
+  const pending = await north.read('oak')
+  assert.doesNotMatch(JSON.stringify(pending), /Old Town|PRIVATE_HARDWARE_FIXTURE|signingHandle|sealed/)
+  await north.act('oak', { action: 'acceptConnection', id })
+  await Promise.all([oak.stop(), north.stop()])
+  await Promise.all([oak.launch(), north.launch()])
+  await oak.act('north', { action: 'refresh' })
+  assert.equal((await north.read('oak')).view.request, undefined)
+  await oak.act('north', { action: 'contact' })
+  assert.equal((await north.read('oak')).view.request.size, 12)
+  await north.act('oak', { action: 'evaluate' })
+  await north.act('oak', { action: 'share' })
+  assert.equal((await oak.act('north', { action: 'refresh' })).project.result.status, 'shared')
+  // Corrupt the authenticated TLS wrapper and restart the organizer.
+  // Local controls and the independent synthetic pair remain available.
+  await oak.stop()
+  const original = readFileSync(path)
+  const box = Buffer.from(sealed.wrappedTLS, 'base64')
+  box[0] ^= 1
+  const damaged = { ...sealed, wrappedTLS: box.toString('base64') }
+  writeFileSync(path, JSON.stringify({ ...stored, sealed: Buffer.from(JSON.stringify(damaged)).toString('base64') }))
+  oak.home()
+  assert.throws(() => loadIdentity('a', 'north'))
+  await oak.launch()
+  assert.equal((await oak.read('north')).routeOffline, true)
+  assert.equal((await oak.read('south')).routeOffline, false)
+  await oak.act('north', { action: 'refresh' }, false)
+  const stopped = await oak.act('north', { action: 'cancel' })
+  assert.ok(stopped.project.canceled && stopped.project.closePending)
+  await Promise.all([oak.stop(), north.stop()])
+  writeFileSync(path, original)
+  oak.home()
+  unpin('a', 'north')
+  assert.throws(() => initialize('a', true, 'north', 'software'))
+  const cert = readFileSync(on.organizer.path)
+  unlinkSync(on.organizer.path)
+  assert.throws(() => initialize('a', true, 'north', 'software'))
+  writeFileSync(on.organizer.path, cert, { mode: 0o600 })
+  unlinkSync(path)
+  assert.throws(() => recover('a', 'north', 'software'))
+  const next = recover('a', 'north', 'enclave')
+  assert.notEqual(next.fingerprint, on.organizer.fingerprint)
+  pin('a', on.advisor.path, on.advisor.fingerprint, 'north', on.port, '127.0.0.1')
+  north.home()
+  unpin('b', 'oak')
+  pin('b', next.path, next.fingerprint, 'oak', on.port, '127.0.0.1')
+  await Promise.all([oak.launch(), north.launch()])
+  await assert.rejects(postPeer(on.port, { ...on.client, active: () => true }, { operation: 'discover' }))
+  assert.equal((await north.read('oak')).view.connection, undefined)
+  assert.equal((await oak.read('north')).view.project.trustLost, true)
+  oak.home()
+  assert.equal(await postPeer(on.port, loadIdentity('a', 'north'), { operation: 'discover' }), null)
+  assert.ok(!logs.join('').includes(stored.sealed))
+  assert.doesNotMatch(logs.join(''), /PRIVATE_HARDWARE_FIXTURE|PRIVATE KEY|Old Town|signingHandle/)
+})

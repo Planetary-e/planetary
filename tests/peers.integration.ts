@@ -89,7 +89,7 @@ test('four independent nodes isolate offers, consent, results, revocation and ke
   assert.equal((await oak.read('south')).view.project.ask.id, other.taskId)
   await Promise.all([oak.stop(), north.stop()])
   north.home()
-  const rotated = initialize('b', true, 'oak')
+  const rotated = initialize('b', true, 'oak', 'software')
   pin('b', on.organizer.path, on.organizer.fingerprint, 'oak', on.port)
   oak.home()
   pin('a', rotated.path, rotated.fingerprint, 'north', on.port)

@@ -1,9 +1,11 @@
+import { execFileSync } from 'node:child_process'
+import { X509Certificate } from 'node:crypto'
 import test, { type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
-import { linkSync, chmodSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, linkSync, chmodSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { initialize, loadIdentity, pin, prepareDemo, publicIdentity, unpin } from '../src/identity.ts'
+import { initialize, loadIdentity, pin, prepareDemo, publicIdentity, readPairing, unpin } from '../src/identity.ts'
 import { nodeDirectory, peerNames, runtime, writeLauncher } from '../src/runtime.ts'
 
 function isolated(t: TestContext) {
@@ -20,9 +22,9 @@ function isolated(t: TestContext) {
 
 test('explicit reciprocal enrollment checks roles and fingerprints and never silently repairs trust', t => {
   const root = isolated(t)
-  const a = initialize('a'), b = initialize('b')
+  const a = initialize('a', false, 'default', 'software'), b = initialize('b', false, 'default', 'software')
   assert.notEqual(a.fingerprint, b.fingerprint)
-  assert.throws(() => initialize('a'))
+  assert.throws(() => initialize('a', false, 'default', 'software'))
   assert.throws(() => pin('a', a.path, a.fingerprint))
   assert.throws(() => pin('a', b.path, a.fingerprint))
   const extra = join(root, 'extra.pem')
@@ -31,14 +33,17 @@ test('explicit reciprocal enrollment checks roles and fingerprints and never sil
   assert.equal(loadIdentity('a'), undefined)
   pin('a', b.path, b.fingerprint)
   assert.equal(loadIdentity('b'), undefined)
+  const captured = readPairing('a')!
   const old = loadIdentity('a')!
   assert.equal(old.active(), true)
   t.mock.method(Date, 'now', () => Date.parse(a.expires))
   assert.equal(old.active(), false)
+  assert.throws(captured.open, /no longer active/)
   t.mock.restoreAll()
   assert.throws(() => pin('a', b.path, b.fingerprint))
-  assert.throws(() => initialize('a', true))
+  assert.throws(() => initialize('a', true, 'default', 'software'))
   unpin('a')
+  assert.throws(captured.open, /no longer active/)
   prepareDemo()
   assert.equal(loadIdentity('a'), undefined)
   pin('a', b.path, b.fingerprint)
@@ -47,20 +52,20 @@ test('explicit reciprocal enrollment checks roles and fingerprints and never sil
   assert.notEqual(next.binding, old.binding)
   assert.notEqual(next.generation, old.generation)
   assert.deepEqual(publicIdentity('a'), a)
-  const key = join(root, 'node-a', 'identity', 'private.pem')
+  const key = join(root, 'node-a', 'identity', 'private.json')
   assert.equal(statSync(key).mode & 0o777, 0o600)
   chmodSync(key, 0o644)
   assert.equal(next.active(), false)
   assert.throws(() => loadIdentity('a'))
   chmodSync(key, 0o600)
   unpin('a')
-  const rotated = initialize('a', true)
+  const rotated = initialize('a', true, 'default', 'software')
   assert.notEqual(rotated.fingerprint, a.fingerprint)
   assert.throws(() => pin('b', rotated.path, a.fingerprint))
   // Simulate interruption between the key and certificate replacements.
   unlinkSync(rotated.path)
   assert.throws(() => loadIdentity('a'))
-  initialize('a', true)
+  initialize('a', true, 'default', 'software')
   assert.equal(loadIdentity('a'), undefined)
 })
 
@@ -118,15 +123,15 @@ test('legacy approvals and offers do not survive initial pairing or a new identi
 
 test('named enrollment confines paths, ports, key reuse and the combined launcher', t => {
   isolated(t)
-  initialize('a')
+  initialize('a', false, 'default', 'software')
   for (const invalid of ['../b', 'Mixed', 'one/two', '', 'a'.repeat(32)]) {
-    assert.throws(() => initialize('a', false, invalid))
+    assert.throws(() => initialize('a', false, invalid, 'software'))
   }
-  const b = initialize('b', false, 'oak')
+  const b = initialize('b', false, 'oak', 'software')
   assert.throws(() => prepareDemo())
-  const b2 = initialize('b', false, 'elm')
-  initialize('a', false, 'north')
-  initialize('a', false, 'south')
+  const b2 = initialize('b', false, 'elm', 'software')
+  initialize('a', false, 'north', 'software')
+  initialize('a', false, 'south', 'software')
   assert.deepEqual(peerNames('a'), ['default', 'north', 'south'])
   for (const port of [undefined, 0, 1023, 65536, 5555.5]) {
     assert.throws(() => pin('a', b.path, b.fingerprint, 'north', port))
@@ -137,7 +142,7 @@ test('named enrollment confines paths, ports, key reuse and the combined launche
   pin('a', b2.path, b2.fingerprint, 'south', 5556)
   const south = loadIdentity('a', 'south')!
   unpin('a', 'north')
-  initialize('a', true, 'north')
+  initialize('a', true, 'north', 'software')
   assert.equal(south.active(), true)
   assert.equal(loadIdentity('a', 'south')?.binding, south.binding)
   assert.equal(loadIdentity('a', 'north'), undefined)
@@ -162,8 +167,8 @@ test('a conflicting default port fails before changing another workspace', async
   const { store } = await import('../src/storage.ts')
   const { spawnSync } = await import('node:child_process')
   prepareDemo()
-  initialize('a', false, 'south')
-  const b = initialize('b', false, 'oak')
+  initialize('a', false, 'south', 'software')
+  const b = initialize('b', false, 'oak', 'software')
   pin('a', b.path, b.fingerprint, 'south', 5574)
   const a = store('a')
   a.bind('previous')
@@ -178,4 +183,54 @@ test('a conflicting default port fails before changing another workspace', async
   const after = store('a')
   assert.deepEqual(after.load(), before)
   after.db.close()
+})
+
+test('legacy EC-only identities stay inactive until explicit rotation and do not block other peers', t => {
+  const root = isolated(t)
+  prepareDemo()
+  const trust = join(root, 'node-a', 'identity', 'trust.json')
+  const dir = join(root, 'node-a', 'identity')
+  const old = join(dir, 'private.pem'), current = join(dir, 'private.json')
+  writeFileSync(old, JSON.parse(readFileSync(current, 'utf8')).tls, { mode: 0o600 })
+  unlinkSync(current)
+  const config = join(root, 'old.cnf')
+  writeFileSync(config, `[req]
+prompt=no
+distinguished_name=subject
+x509_extensions=ext
+[subject]
+CN=planetary-peer.invalid
+[ext]
+basicConstraints=critical,CA:FALSE
+keyUsage=critical,digitalSignature
+extendedKeyUsage=clientAuth
+subjectAltName=DNS:planetary-peer.invalid
+`)
+  const cert = new X509Certificate(execFileSync('openssl', ['req', '-new', '-x509', '-sha256', '-days', '90',
+    '-key', old, '-config', config]))
+  const path = join(dir, 'public.pem')
+  writeFileSync(path, cert.toString())
+  const record = JSON.parse(readFileSync(trust, 'utf8'))
+  writeFileSync(trust, JSON.stringify({ ...record, local: cert.fingerprint256 }))
+  prepareDemo()
+  assert.equal(loadIdentity('a'), undefined)
+  assert.throws(() => initialize('a', true, 'default', 'software'))
+  const b = initialize('b', false, 'oak', 'software')
+  assert.throws(() => pin('b', path, cert.fingerprint256, 'oak', 5555), /Legacy certificate/)
+  initialize('a', false, 'north', 'software')
+  pin('a', b.path, b.fingerprint, 'north', 5555)
+  unpin('a')
+  const next = initialize('a', true, 'default', 'software')
+  assert.notEqual(next.fingerprint, cert.fingerprint256)
+  assert.equal(existsSync(old), false)
+  assert.equal(loadIdentity('a'), undefined)
+  assert.equal(loadIdentity('a', 'north')?.active(), true)
+})
+
+test('interrupted device upgrade cannot report plaintext keys as protected', t => {
+  const root = isolated(t)
+  initialize('a', false, 'default', 'software')
+  writeFileSync(join(root, 'node-a', 'identity', 'tpm-required'), 'v1\n', { mode: 0o600 })
+  assert.throws(() => publicIdentity('a'), /Complete rotation/)
+  assert.throws(() => initialize('a', true, 'default', 'software'))
 })

@@ -18,6 +18,9 @@
 | [014](014-mutual-connection.md) | Accepted for local use | Require separate mutual connections for a peer task and a mailbox thread |
 | [015](015-node-authentication.md) | Accepted for local use | Authenticate each node with mutually pinned TLS and retire old grants on re-pairing |
 | [016](016-multiple-peers.md) | Accepted for local use | Isolate credentials, owner actions, discovery and grants for multiple independent peers |
+| [017](017-private-routes.md) | Accepted for local rehearsal | Explicit private addresses, hybrid TLS key exchange and recovery after key loss |
+| [018](018-post-quantum-identity.md) | Accepted for local rehearsal | Bind ML-DSA-65 proofs to mutual TLS and protect independent peer keys on device |
+| [019](019-linux-tpm.md) | Accepted for local rehearsal | Seal Linux keys to TPM 2.0 and preserve the private-route signing policy |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 
