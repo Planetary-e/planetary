@@ -58,7 +58,7 @@ function registerCheckoutExports(checkout, dependencyCheckout) {
   });
 }
 
-export const desktopRevision = '8e38db6007361dcbb5224b7464337174ec36b72e'
+export const desktopRevision = 'eaf83351c58f79c76b56129faf2481e0bbfbd44e'
 
 export function prepareCheckout(checkout, dependencies, expected) {
   const revision = verifyCheckout(checkout);
