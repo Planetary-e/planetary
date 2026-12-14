@@ -67,7 +67,7 @@ function reviewedMessage(p: Project, command: Extract<Command, { action: 'draft'
   }
   requireThat(command.agreed === true, 'Confirm that Sam agreed to this visit and any required access first.')
   requireThat(p.sent && p.invitation && p.replies?.length && !p.confirmation)
-  return { ...route, thread: p.invitation.thread, channel: p.invitation.channel,
+  return { ...route, reviewedReply: p.replies.at(-1)!.id, thread: p.invitation.thread, channel: p.invitation.channel,
     body: `Thanks, Sam. I confirm our site visit to ${venue} on ${time}. This is a visit only. Alex` }
 }
 

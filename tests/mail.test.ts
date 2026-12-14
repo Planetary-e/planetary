@@ -58,10 +58,13 @@ test('genuine local SMTP delivers approved text, threads an ordinary reply, and 
   assert.equal(box.delivered(deliveredReply.id, 'email'), false);
 
   const confirmation = { ...first, id: randomUUID(), body: 'Thanks, Saturday confirmed.' };
-  await client.send(confirmation);
+  await assert.rejects(client.send(confirmation), /Review the latest reply/);
+  await client.send({ ...confirmation, reviewedReply: deliveredReply.id });
   assert.deepEqual(box.inbox(), [first, deliveredReply, confirmation]);
   await box.reply(first.thread, 'email', 'See you then.');
   assert.equal(box.replies(first.thread, 'email').at(-1)?.body, 'See you then.');
+  await assert.rejects(client.send({ ...confirmation, id: randomUUID(), reviewedReply: deliveredReply.id }),
+    /Review the latest reply/);
 });
 
 test('SMTP declines unauthorized routes, ambiguous threads, and unsupported email', async (t) => {

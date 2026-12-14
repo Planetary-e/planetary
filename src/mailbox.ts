@@ -82,7 +82,7 @@ async function parseEmail(raw: Buffer, from: string, to: string) {
     || !/^(?:7bit|8bit|base64|quoted-printable)$/i.test(headers.get('content-transfer-encoding') ?? '7bit')) {
     throw new RejectedMail('Only plain text email is accepted');
   }
-  return { id, references: references.length > 0 ? references : parent ? [parent] : [], body };
+  return { id, reviewedReply: headers.get('x-planetary-reviewed-reply'), references: references.length > 0 ? references : parent ? [parent] : [], body };
 }
 
 export async function mailbox(
@@ -128,6 +128,14 @@ export async function mailbox(
     if (!invitation && (!hasInvitation(message.thread, message.channel) || message.id === message.thread)) {
       throw new RejectedMail('No matching invitation');
     }
+    // Compare and append synchronously on the single mailbox writer. A
+    // delayed confirmation must not overtake a new reply or withdrawal.
+    if (!invitation && message.from === alexAddress) {
+      const latest = threadReplies.all(message.channel, message.thread, samAddress, alexAddress).at(-1)
+      if (!latest || latest.id !== message.reviewedReply) {
+        throw new RejectedMail('Review the latest reply before confirming')
+      }
+    }
     insert.run(message.id, wireId, message.thread, message.channel, message.from, message.to, message.body);
   }
 
@@ -151,7 +159,7 @@ export async function mailbox(
     } else if (from === samAddress) {
       throw new RejectedMail('A reply must reference an invitation');
     }
-    save({ id, thread, channel: 'email', from, to, body: mail.body }, mail.id);
+    save({ id, thread, reviewedReply: mail.reviewedReply, channel: 'email', from, to, body: mail.body }, mail.id);
   }
 
   const alexDigest = fixedDigest(secret);

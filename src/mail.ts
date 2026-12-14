@@ -9,6 +9,7 @@ export type Message = {
   from: string;
   to: string;
   body: string;
+  reviewedReply?: string;
 };
 
 export const alexAddress = 'alex@example.test';
@@ -34,7 +35,7 @@ export function isMessage(value: unknown): value is Message {
   const message = value as Partial<Message>;
   const validRoute = (message.from === alexAddress && message.to === samAddress)
     || (message.from === samAddress && message.to === alexAddress);
-  return validRoute && isMessageId(message.id) && isMessageId(message.thread)
+  return validRoute && (message.reviewedReply === undefined || isMessageId(message.reviewedReply)) && isMessageId(message.id) && isMessageId(message.thread)
     && isChannel(message.channel) && isMessageBody(message.body);
 }
 
@@ -65,7 +66,8 @@ export async function sendLoopbackEmail(port: number, secret: string, message: M
     subject: message.id === message.thread ? 'Planetary test collaboration' : 'Re: Planetary test collaboration',
     ...(message.id === message.thread ? {} : { inReplyTo: root, references: root }),
     text: message.body,
-    headers: { 'Content-Transfer-Encoding': 'base64' },
+    headers: { 'Content-Transfer-Encoding': 'base64',
+      ...(message.reviewedReply ? { 'X-Planetary-Reviewed-Reply': message.reviewedReply } : {}) },
   });
 }
 
