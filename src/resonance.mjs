@@ -1,11 +1,11 @@
 import { realpathSync } from 'node:fs'
-import { packages } from './resonance-loader.mjs'
+import { packages, desktopRevision } from './resonance-loader.mjs'
 
 // Optional, checkout-pinned adapter. The local index is volatile and serves a
 // single synthetic capability. Only Planetary's approved fields leave this node.
 export async function resonanceDiscovery(checkout, dependencies = checkout) {
   const { core, relay } = await packages(realpathSync(checkout), realpathSync(dependencies),
-    '8e38db6007361dcbb5224b7464337174ec36b72e')
+    desktopRevision)
   const fingerprint = new Uint8Array(64).fill(0x54)
   const epoch = 'venue-fixture'
   let active
@@ -43,3 +43,6 @@ export async function resonanceDiscovery(checkout, dependencies = checkout) {
   }
   return { publishCapability, withdrawCapability, discoverCollaborators }
 }
+
+// An opaque desktop match cannot satisfy the demo's already disclosed Offer contract.
+export { desktopPair } from './desktop-discovery.ts'

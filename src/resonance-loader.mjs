@@ -58,14 +58,20 @@ function registerCheckoutExports(checkout, dependencyCheckout) {
   });
 }
 
-export async function packages(checkout, dependencies, expected) {
+export const desktopRevision = '8e38db6007361dcbb5224b7464337174ec36b72e'
+
+export function prepareCheckout(checkout, dependencies, expected) {
   const revision = verifyCheckout(checkout);
   if (expected) assert(revision === expected, 'Unsupported Resonance checkout. Re-run the compatibility probe before upgrading.')
   assert(existsSync(join(dependencies, 'node_modules')), 'Dependencies unavailable. Supply a prepared dependency checkout as the second argument.');
   assert(readFileSync(join(checkout, 'package-lock.json')).equals(readFileSync(join(dependencies, 'package-lock.json'))),
     'Dependency checkout lockfile differs from target checkout');
 
-  const hooks = registerCheckoutExports(checkout, dependencies);
+  return { revision, hooks: registerCheckoutExports(checkout, dependencies) }
+}
+
+export async function packages(checkout, dependencies, expected) {
+  const { revision, hooks } = prepareCheckout(checkout, dependencies, expected)
   try {
     const [core, node, relay] = await Promise.all([import('@resonance/core'), import('@resonance/node'), import('@resonance/relay')]);
     return { core, node, relay, revision }
