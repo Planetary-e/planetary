@@ -1,4 +1,4 @@
-import { clarification } from './clarification.ts'
+import { clarification, confidentAfterDetail } from './clarification.ts'
 import { hour, line, requireThat } from './policy.ts'
 
 type Hit = { publicationId: string, similarity: number }
@@ -217,6 +217,15 @@ export function textDiscovery(index: Index, encode: Encoder, clock = Date.now,
     return { reviewed, current, until: permit.expires, ranked }
   }
 
+  // Use the existing final confidence and separation thresholds after a
+  // reviewed pre-search draft. Do not elicit another clarification.
+  async function reviewOnce(permission: Permit, signal?: AbortSignal) {
+    const { ranked, current, until } = await begin(permission, signal)
+    if (current.aborted || clock() >= until || !confidentAfterDetail(ranked) ||
+      !eligible(ranked[0].publicationId)) return { status: 'abstained' as const }
+    return suggestion(ranked[0].publicationId)
+  }
+
   // EXP-005 control retained for reproducibility. Never call it as fallback.
   async function search(permission: Permit, signal?: AbortSignal) {
     const { ranked, current, until } = await begin(permission, signal)
@@ -245,7 +254,7 @@ export function textDiscovery(index: Index, encode: Encoder, clock = Date.now,
   return {
     // Keep acknowledged IDs available to the owner for withdrawal retries.
     owner: { publish, revoke, withdraw, publications: () => [...published] },
-    requester: { search, review },
+    requester: { search, review, reviewOnce },
     close() { closed = true; dialog.cancel(); for (const id of live.keys()) revoke(id); used.clear() }
   }
 }

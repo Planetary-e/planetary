@@ -21,7 +21,8 @@
     "semantic": "node --experimental-transform-types --experimental-import-meta-resolve scripts/semantic-discovery.mjs",
     "text": "node --experimental-transform-types --experimental-import-meta-resolve scripts/text-benchmark.mjs",
     "clarify": "node --experimental-transform-types --experimental-import-meta-resolve scripts/dialogue-benchmark.mjs",
-    "reason": "node --experimental-transform-types --experimental-import-meta-resolve scripts/reason-benchmark.mjs"
+    "reason": "node --experimental-transform-types --experimental-import-meta-resolve scripts/reason-benchmark.mjs",
+    "before": "node --experimental-transform-types --experimental-import-meta-resolve scripts/before-benchmark.mjs"
   },
   "dependencies": {
     "nodemailer": "10.6.7",
