@@ -27,7 +27,9 @@ npm run semantic -- ../resonance /path/to/prepared/resonance /path/to/model-root
 
 Use a trusted machine with loopback sockets enabled and environment proxy routing disabled. The [child launcher](../scripts/desktop-host.mjs) runs the entry declared by the desktop start script using Node's experimental TypeScript loader. It disables remote model access and starts two fresh profiles and a separate relay on ephemeral IPv4 loopback ports. The parent controls all three. It checks cross-profile rejection with disposable tokens, rotates them before publication and removes temporary state on completion. No existing profile is needed. The test stops before channel creation.
 
-A nonzero exit indicates a setup or protocol failure. A successful exit prints a JSON report. Check `relevancePassed` separately. [EXP-003](experiments/EXP-003.md) reports a failed relevance test even though publication, matching, withdrawal, expiry of an independent short lease and outage detection worked.
+Allow about three minutes. The driver waits through two 61-second intervals to respect the relay's publication limit. It compares raw and eligible results from each search on the [original](experiments/EXP-003.md) and [independent](experiments/EXP-004.md) cases. Exit 0 means the predefined comparison passed, 1 indicates a setup or protocol failure, and 2 indicates a completed comparison that failed the relevance criteria. Inspect `baseline` and `holdout` in the JSON report for raw and filtered counts, losses and per-query results.
+
+The Planetary [matching policy](../src/relevance.ts) binds a time-limited approval to the desktop publication receipt in a trusted local pair. The driver simulates reviewed choices for synthetic participants. The desktop receives only the ordinary publication and search fields. No skill list, exclusions or private task data are added to the protocol. This local driver has access to both sets of choices. It provides no remote consent transport.
 
 ## Capability map
 

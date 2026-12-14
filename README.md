@@ -15,7 +15,7 @@ npm run demo
 
 Open the private launcher file printed by the command. Publish Lee’s venue offer, start a repair café project as Alex and reply from Sam’s independent test inbox. Use only synthetic data. Stop with Ctrl+C.
 
-The [walkthrough and commands](docs/local-network.md) cover refusal, a change of date, learning and rollback. The demo uses local rules, genuine loopback SMTP and simulated task delivery. An optional [Resonance adapter](docs/resonance-integration.md) exercises signed discovery with fixed test fingerprints. A separate [offline semantic experiment](docs/experiments/EXP-003.md) found six irrelevant hits among eight results. WhatsApp is simulated. The [first comparison](docs/experiments/EXP-002.md) found that a manual checklist matched the revised workflow in these cases. There is no field validation yet.
+The [walkthrough and commands](docs/local-network.md) cover refusal, a change of date, learning and rollback. The demo uses local rules, genuine loopback SMTP and simulated task delivery. An optional [Resonance adapter](docs/resonance-integration.md) exercises signed discovery with fixed test fingerprints. A separate [offline comparison](docs/experiments/EXP-004.md) removed six irrelevant hits from eight results by checking participant-confirmed capabilities and constraints. WhatsApp is simulated. The [first comparison](docs/experiments/EXP-002.md) found that a manual checklist matched the revised workflow in these cases. There is no field validation yet.
 
 For development, start with [engineering progress](docs/progress.md) and [AGENTS.md](AGENTS.md). Planetary remains open source under the [MIT license](LICENSE).
 
