@@ -1,5 +1,6 @@
+import { offlineModel } from './local-model.mjs'
 // Child entry for a disposable local relay or the declared desktop start script.
-import { realpathSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { desktopRevision, prepareCheckout } from '../src/resonance-loader.mjs'
@@ -29,11 +30,6 @@ if (role === 'relay') {
   const app = join(checkout, 'packages/app')
   const manifest = JSON.parse(readFileSync(join(app, 'package.json'), 'utf8'))
   if (manifest.scripts.start !== 'tsx src/server/start.ts') throw Error('Unsupported desktop launcher')
-  const transformers = import.meta.resolve('@huggingface/transformers', pathToFileURL(join(dependencies, 'package.json')).href)
-  const { env } = await import(transformers)
-  env.allowRemoteModels = false
-  env.allowLocalModels = true
-  env.localModelPath = realpathSync(models) + '/'
-  env.useFSCache = false
+  await offlineModel(dependencies, models)
   await import(pathToFileURL(join(app, 'src/server/start.ts')).href)
 }

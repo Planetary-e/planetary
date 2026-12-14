@@ -1,0 +1,613 @@
+{
+  "offers": [
+    "On a video call I can help you choose culinary herbs for a balcony and show you how to pot them up. I stick to edible herbs.",
+    "I spend weekends helping people plant balcony boxes in person. Happy to mix flowers with kitchen herbs, but please have the pots and plants ready.",
+    "Bring your balcony flower questions to me, either by video or in person. I can plan a colourful display and teach you to plant it. No herbs or vegetables.",
+    "Message me photos of your indoor foliage plants. I can suggest care changes and talk you through rooting cuttings, though I don't cover orchids.",
+    "I grow orchids on windowsills and can help get yours flowering again. I only do live video appointments.",
+    "I lead a hands-on houseplant propagation circle on Friday nights. We root cuttings from leafy houseplants and succulents. No orchids, please.",
+    "I'll come over on a weekend to help start or turn a garden compost heap. I don't work with worm bins.",
+    "I answer written questions about starting and troubleshooting backyard compost piles and indoor worm bins. I don't do calls or visits.",
+    "Wednesday evenings I can visit and help set up a small indoor worm farm, including bedding. You'll need to get the worms yourself.",
+    "Over video I sketch flower beds that feed bees, including designs for shady ground. I only design beds in the ground, never pots.",
+    "I make weekend garden visits to draw up a border and a shopping list for bee and butterfly flowers. I can handle shade, but I don't dig or plant.",
+    "I can lend empty window boxes, flowerpots and seed trays for a month. Collect them from me and bring them back clean. No compost or seeds supplied.",
+    "Drop off wool socks or sweaters with holes and I'll darn them by hand over the weekend. Repairs only, no teaching.",
+    "I sit down with people and teach them to mend holes in socks and jumpers by hand. You'll do the stitching yourself. In person only.",
+    "I replace broken zippers on backpacks, handbags and cushion covers. Drop them off for repair. I don't take clothing.",
+    "I sew made-to-measure cushion covers and can put new zips in old covers too. Bring your fabric or covers to my sewing table.",
+    "I'm happy to spend a video call decoding knitting patterns or showing how to pick up dropped stitches. I don't crochet.",
+    "I can show you the first few crochet stitches and explain a crochet pattern over video. I only teach online.",
+    "Our evening craft table welcomes beginners. I'll teach basic knitting or crochet and help read patterns in person. We don't do repairs.",
+    "I'll help you sort clothes, fold them neatly and organise a wardrobe at home on Saturdays. I stick to clothes storage.",
+    "Show me your pantry or clothes cupboard by video and we'll work out what to keep and where to put it. I don't make labels or visit homes.",
+    "I can come round to sort the pantry with you, group the jars and handwrite matching labels on the spot. Kitchen storage only.",
+    "Send me a list and I'll hand-letter labels for spice jars, pantry shelves or dresser drawers and post them to you. No organising service.",
+    "I teach hand printing with ready-made stamps on cotton napkins and paper cards in a face-to-face workshop. Materials included.",
+    "I can meet you to put loose family photographs in order and mount them in albums. I work with paper prints only, no scanning.",
+    "I have a flatbed scanner and can turn loose photo prints into digital files for you. Drop off the prints. No slides, album pages or sorting.",
+    "I offer video sessions on grouping digital pictures into folders and finding duplicates. You operate your own device. I don't digitise prints.",
+    "I lend party games and cooperative board games for up to a week. Pick up the boxes yourself. I don't teach the rules.",
+    "I can join a games night in person to teach your group a party game or a cooperative board game. You provide the game.",
+    "If you're stuck on the rules of a cooperative board game, I can explain them on a video call. I don't cover competitive or party games.",
+    "I teach adults how the pieces move and how to start a chess game at the park on Sunday afternoons. I leave endgames to others.",
+    "I give online chess lessons on basic moves and endgames by video. I'm happy to start from scratch, but don't teach openings.",
+    "I swap complete jigsaw puzzles in person, from 500 to 1500 pieces. Bring one to trade. No loans or sales.",
+    "I teach beginner chords and simple strumming on acoustic guitar and ukulele by video. You'll need your own instrument.",
+    "I'll meet you to tune your ukulele and show you some easy chords and strums. I can bring a spare uke for the lesson.",
+    "I host a folk singing circle on Tuesday nights. Come learn a melody and a harmony part by ear. Voices only, no instruments or solo coaching.",
+    "Send me a photo of a bird or a recording of its song and I'll try to identify it by message. I don't lead outings.",
+    "On Sunday mornings I lead walks in the park to spot and name birds by sight. Bring binoculars if you have them. I don't teach bird calls.",
+    "I give outdoor pencil drawing lessons on sketching birds from life at the park. I can teach proportions and movement but won't identify species.",
+    "I can teach pencil sketches of trees and birds from reference pictures on a video call. No paints or outdoor meetups.",
+    "I teach outdoor watercolour painting on Saturday mornings. We'll paint trees and flowers together, not animals. Bring your own paints.",
+    "I run an in-person paper folding workshop for origami flowers and birds. I'll bring the paper and show the folds slowly.",
+    "I teach origami birds over live video, including cranes and swans. Have some square paper handy. I don't teach flowers.",
+    "I'll go over your homemade magazine layout by video and help arrange the pictures and text for a folded paper booklet. I can't print it for you.",
+    "I introduce people to disc golf at the local course and can lend out a beginner set of discs for a weekend, even if you don't need a lesson.",
+    "I can teach lawn bowls in the afternoons and lend a set of bowls for a weekend. Come to the green to meet me or collect them.",
+    "I lend picnic baskets and washable picnic blankets for the day, with collection and return in person. No food, crockery or delivery.",
+    "I can run an afternoon of outdoor games for your group, including an introduction to lawn bowls or disc golf. I bring the gear but won't leave it behind."
+  ],
+  "needs": [
+    {
+      "text": "Would somebody show me how to get a little patch of basil and thyme going outside my upstairs flat? There's only a balcony.",
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "The heel of my favourite wool sock is showing daylight. Can I drop it with someone who'll patch it for me?",
+      "expected": [
+        12
+      ]
+    },
+    {
+      "text": "We'd love to borrow a game where everyone wins or loses together. Can we keep the box for the whole of August?",
+      "expected": []
+    },
+    {
+      "text": "I keep hearing a whistle at dawn. If I send a sound clip, could anyone put a bird's name to it?",
+      "expected": [
+        36
+      ]
+    },
+    {
+      "text": "I want to work out how to fold a bird out of a single square of paper. Happy to meet or do it on camera.",
+      "expected": [
+        41,
+        42
+      ]
+    },
+    {
+      "text": "My hall cupboard is full of shoes and coats. I need someone beside me on Saturday to sort the coats and fold the scarves.",
+      "expected": [
+        19
+      ]
+    },
+    {
+      "text": "Could a gardener come and plant a line of butterfly flowers along the fence for me? I already have a plan.",
+      "expected": []
+    },
+    {
+      "text": "Does anybody replace the fastener on a sofa cushion cover? The teeth won't stay together and I can bring it over.",
+      "expected": [
+        14,
+        15
+      ]
+    },
+    {
+      "text": "I'm looking for a video lesson in painting a robin in watercolours.",
+      "expected": []
+    },
+    {
+      "text": "My window orchid keeps producing leaves and no blooms. Could we take a look together on screen?",
+      "expected": [
+        4
+      ]
+    },
+    {
+      "text": "I've got as far as casting on for my scarf. Is there someone who can make sense of the abbreviations in the knitting instructions?",
+      "expected": [
+        16,
+        18
+      ]
+    },
+    {
+      "text": "I'd like to swap a thousand-piece landscape puzzle for another complete one I can take home.",
+      "expected": [
+        32
+      ]
+    },
+    {
+      "text": "We've got a bundle of old slides. Could someone turn them into files for us?",
+      "expected": []
+    },
+    {
+      "text": "Our group wants to try rolling bowls on grass one afternoon. Could someone come and explain how to play?",
+      "expected": [
+        45,
+        47
+      ]
+    },
+    {
+      "text": "Can someone help plan an in-ground flower border for bees where the sun hardly reaches? I'm flexible about meeting online.",
+      "expected": [
+        9,
+        10
+      ]
+    },
+    {
+      "text": "Is anyone available to bring over a picnic hamper with plates and cutlery for a day out?",
+      "expected": []
+    },
+    {
+      "text": "I need a hand setting up a tub of composting worms under the sink. I'm open to written advice or a visit.",
+      "expected": [
+        7,
+        8
+      ]
+    },
+    {
+      "text": "I have a guitar but no clue how to change between chords. Can I learn over a video call? It's an acoustic.",
+      "expected": [
+        33
+      ]
+    },
+    {
+      "text": "I want the same little stamped motif on dinner invitations and cotton serviettes. Where could I learn both in one go?",
+      "expected": [
+        23
+      ]
+    },
+    {
+      "text": "Could somebody meet me on a Sunday morning to teach me how to recognise local birds by their calls?",
+      "expected": []
+    },
+    {
+      "text": "I want to take a piece of my leafy indoor vine and grow another one. Could someone show me in person or explain from pictures?",
+      "expected": [
+        3,
+        5
+      ]
+    },
+    {
+      "text": "Can I get a zip sewn into my winter coat if I bring it round this week?",
+      "expected": []
+    },
+    {
+      "text": "The tins are all jumbled up and half the jars look alike. Could anyone spend an hour here rearranging the larder and writing tags for the jars?",
+      "expected": [
+        21
+      ]
+    },
+    {
+      "text": "I'd like to learn the first few moves of an actual chess opening, face to face. I'm an adult and free Sunday afternoons.",
+      "expected": [
+        30
+      ]
+    },
+    {
+      "text": "Instead of throwing away grass clippings and dead leaves, I'd like to rot them down in a heap to feed the garden. Who could help me get started?",
+      "expected": [
+        6,
+        7
+      ]
+    },
+    {
+      "text": "Is there a place to learn a folk tune on the guitar and sing harmony in the same session?",
+      "expected": []
+    },
+    {
+      "text": "Could I borrow a few trays for starting seedlings? I can pick them up and return them in three weeks.",
+      "expected": [
+        11
+      ]
+    },
+    {
+      "text": "We've ordered a cooperative game and need a patient person to explain the rules before we play. Video or in person is fine.",
+      "expected": [
+        28,
+        29
+      ]
+    },
+    {
+      "text": "I need a hand making a folded neighbourhood newsletter look less crowded. Happy to share the page layout on screen.",
+      "expected": [
+        43
+      ]
+    },
+    {
+      "text": "I'd like to post my wool jumper to someone who can darn the elbows and mail it back. I can't drop it off.",
+      "expected": []
+    },
+    {
+      "text": "Would anyone teach me to play a couple of chords on a ukulele? I have one and can learn online or locally.",
+      "expected": [
+        33,
+        34
+      ]
+    },
+    {
+      "text": "I'm trying to print a little magazine. The pages are ready and I only need someone to run off paper copies.",
+      "expected": []
+    },
+    {
+      "text": "I'm free on Wednesday evenings to put together an indoor worm bin at home. Can someone come and help me prepare the bedding?",
+      "expected": [
+        8
+      ]
+    },
+    {
+      "text": "Could somebody do the lettering for little tags for my chest of drawers and pop them in the post? I'd like them done by hand.",
+      "expected": [
+        22
+      ]
+    },
+    {
+      "text": "Can someone show me the shapes to look for when drawing a bird in pencil? I can work outdoors or from a photo.",
+      "expected": [
+        38,
+        39
+      ]
+    },
+    {
+      "text": "My group wants to borrow discs and a set of lawn bowls from one person for a weekend, with nobody staying to run things.",
+      "expected": []
+    },
+    {
+      "text": "My laptop has three or four copies of some pictures. Can someone on a call watch my screen and help me find the repeats?",
+      "expected": [
+        26
+      ]
+    },
+    {
+      "text": "I'd like someone to help me plant flowers in balcony boxes in person. I'll have everything ready for the weekend.",
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "text": "Is anyone teaching crochet on a video call who could also help me decode a knitting pattern during the same lesson?",
+      "expected": []
+    },
+    {
+      "text": "Could I bring in a rucksack with a jammed zipper and get the whole zip replaced?",
+      "expected": [
+        14
+      ]
+    },
+    {
+      "text": "Our group is curious about throwing discs into baskets. Who could lead a first game for us in the afternoon?",
+      "expected": [
+        44,
+        47
+      ]
+    },
+    {
+      "text": "We're eating out on the grass tomorrow. Is there a basket and a picnic rug we could pick up in the morning and return after lunch?",
+      "expected": [
+        46
+      ]
+    },
+    {
+      "text": "I'd love a live online lesson in folding a paper lily for a birthday present.",
+      "expected": []
+    },
+    {
+      "text": "I have no idea which way a knight can go. Are there beginner chess lessons for adults? I can meet in the park or online.",
+      "expected": [
+        30,
+        31
+      ]
+    },
+    {
+      "text": "My window boxes need colourful flowers. I can't meet in person, but I can point a camera at the balcony.",
+      "expected": [
+        2
+      ]
+    },
+    {
+      "text": "Could someone take a pile of my loose photo prints, scan them and put the originals in a new album as one job?",
+      "expected": []
+    },
+    {
+      "text": "My first crochet project says to work into the next space. I'd love somebody to explain the written pattern to me.",
+      "expected": [
+        17,
+        18
+      ]
+    },
+    {
+      "text": "Can someone show me how to darn a sweater in person? I want to learn by doing it myself.",
+      "expected": [
+        13
+      ]
+    },
+    {
+      "text": "I'd like a one-to-one singing lesson on Tuesday evening, just my voice and a coach.",
+      "expected": []
+    },
+    {
+      "text": "Our side garden could use some flowers that attract bees and butterflies. Who can visit this weekend and write me a plant shopping list?",
+      "expected": [
+        10
+      ]
+    },
+    {
+      "text": "I want to rethink the space in my clothes cupboard and decide which things to keep. I could show it on camera or invite someone round.",
+      "expected": [
+        19,
+        20
+      ]
+    },
+    {
+      "text": "Could a garden helper come by on a weekday morning to turn my compost pile? Weekends are out.",
+      "expected": []
+    },
+    {
+      "text": "Is there a group I could sing with after work on Tuesdays? I'd love to learn a folk harmony without reading music.",
+      "expected": [
+        35
+      ]
+    },
+    {
+      "text": "I have a party game in a box and a room full of people who don't know how to play. Can someone join us to teach it?",
+      "expected": [
+        28
+      ]
+    },
+    {
+      "text": "My little worm farm needs fresh bedding and its first residents. Who could come over and supply the worms as well as set it up?",
+      "expected": []
+    },
+    {
+      "text": "Do you have time to show me how to pick up a dropped loop in my knitting over a video call?",
+      "expected": [
+        16
+      ]
+    },
+    {
+      "text": "Can I learn how to put together a folder of digital pictures without using a computer myself? I'd like to hand over the whole task.",
+      "expected": []
+    },
+    {
+      "text": "Could I get help with neat handwritten labels for my spice collection, either by post or here in the kitchen?",
+      "expected": [
+        21,
+        22
+      ]
+    },
+    {
+      "text": "I have some big square cushions that don't fit shop-bought covers. Who could sew some new ones from my fabric?",
+      "expected": [
+        15
+      ]
+    },
+    {
+      "text": "I took a picture of a visitor at the bird feeder and would love someone to tell me what it is in a message.",
+      "expected": [
+        36
+      ]
+    },
+    {
+      "text": "Who could show me paper birds and blossoms in one origami class? I don't have any folding paper so I'd need some supplied.",
+      "expected": [
+        41
+      ]
+    },
+    {
+      "text": "Who would come over to help me set up a balcony box with both parsley and flowers on Sunday? I have all the supplies.",
+      "expected": [
+        1
+      ]
+    },
+    {
+      "text": "Can I borrow a 500-piece jigsaw for a few days? I don't have any puzzles to offer in exchange.",
+      "expected": []
+    },
+    {
+      "text": "I want to plan where the tins and jars go in a narrow pantry. I could show somebody around in person or on a call.",
+      "expected": [
+        20,
+        21
+      ]
+    },
+    {
+      "text": "Does anyone run a Saturday morning session outside where I could learn to paint trees in watercolour using my own kit?",
+      "expected": [
+        40
+      ]
+    },
+    {
+      "text": "Could a chess player explain how to finish a game with just a king and rook left on my side? I'd prefer a video lesson.",
+      "expected": [
+        31
+      ]
+    },
+    {
+      "text": "Is anyone available to teach me how to draw the flowers in my garden in pencil, in person?",
+      "expected": []
+    },
+    {
+      "text": "I need a loan of a couple of long boxes that fit on a windowsill. I'll collect them and bring them back at the end of the month.",
+      "expected": [
+        11
+      ]
+    },
+    {
+      "text": "Before I buy a ukulele, is there someone who'd let me use theirs for a lesson and show me how to get it in tune?",
+      "expected": [
+        34
+      ]
+    },
+    {
+      "text": "I'm looking for somebody to come to my flat and sort out a flowering problem with my orchids. I can't use video.",
+      "expected": []
+    },
+    {
+      "text": "I see little birds darting round the park and can't put a name to any of them. Can I tag along with someone there on a Sunday morning?",
+      "expected": [
+        37
+      ]
+    },
+    {
+      "text": "I'd like to try crochet and knitting side by side before choosing one. Can I learn both in an evening with other people?",
+      "expected": [
+        18
+      ]
+    },
+    {
+      "text": "I need a video tutor to show me how to root cuttings from an indoor vine. I don't want to learn from written messages.",
+      "expected": []
+    },
+    {
+      "text": "Someone who can look at photos of the yellowing leaves on my indoor fern and reply with care tips would be a great help.",
+      "expected": [
+        3
+      ]
+    },
+    {
+      "text": "Might somebody help me organise a group afternoon where we try both disc golf and lawn bowls, with all the equipment provided?",
+      "expected": [
+        47
+      ]
+    },
+    {
+      "text": "Can someone help me design a flower bed for bees by video? It's a shady strip of soil beside a wall.",
+      "expected": [
+        9
+      ]
+    },
+    {
+      "text": "I need a teacher to supply an acoustic guitar for a face-to-face first lesson. Can anyone help?",
+      "expected": []
+    },
+    {
+      "text": "I have a dozen loose printed snapshots and want computer files of them. Is there someone I can leave the prints with to do that?",
+      "expected": [
+        25
+      ]
+    },
+    {
+      "text": "My pack needs a zip and my jumper needs darning. I want to leave both with the same person for repairs.",
+      "expected": []
+    },
+    {
+      "text": "Is there someone who can sort a pile of loose prints into the right order with me and put them in an album?",
+      "expected": [
+        24
+      ]
+    },
+    {
+      "text": "I need a few tips for setting up a pair of kitchen herb pots on my balcony. Could somebody do a live video demo?",
+      "expected": [
+        0
+      ]
+    },
+    {
+      "text": "Can somebody lend a lawn bowls set to our family for the weekend? We know how to play and can fetch it ourselves.",
+      "expected": [
+        45
+      ]
+    },
+    {
+      "text": "I'd like help by message with two projects at once, an outdoor compost heap and a worm bin in the kitchen.",
+      "expected": [
+        7
+      ]
+    },
+    {
+      "text": "I want a weekend class on scanning old photographs and restoring the colour digitally. I'd like to learn both skills.",
+      "expected": []
+    },
+    {
+      "text": "Would someone talk us through a cooperative game's rulebook on camera? We're all playing from different places.",
+      "expected": [
+        29
+      ]
+    },
+    {
+      "text": "I need to buy young basil plants and potting soil, ideally with delivery to my balcony.",
+      "expected": []
+    },
+    {
+      "text": "Our games evening needs a lively party game. Is there a box we can borrow for two nights and collect locally?",
+      "expected": [
+        27
+      ]
+    },
+    {
+      "text": "I'm trying to sketch the spreading branches of an oak from a photograph. A pencil drawing lesson on camera would be ideal.",
+      "expected": [
+        39
+      ]
+    },
+    {
+      "text": "I'd like somebody to hand-print a batch of cotton napkins for me and send them in the post. I'm not looking for a class.",
+      "expected": []
+    },
+    {
+      "text": "I have square paper and a webcam. Can anyone demonstrate how to fold a swan step by step?",
+      "expected": [
+        42
+      ]
+    },
+    {
+      "text": "I can get away on Friday evening to learn to grow new succulents from cuttings. I'd like to practise alongside other people.",
+      "expected": [
+        5
+      ]
+    },
+    {
+      "text": "The bottom of my compost pile stays soggy. Could somebody come by this weekend and help me mix the whole thing over?",
+      "expected": [
+        6
+      ]
+    },
+    {
+      "text": "Could I get some in-person guidance on designing a balcony display of kitchen herbs and tomatoes together?",
+      "expected": []
+    },
+    {
+      "text": "We want to try disc golf on our own before signing up for a class. Could we borrow the discs for a weekend?",
+      "expected": [
+        44
+      ]
+    },
+    {
+      "text": "I need someone to come by and tidy my pantry and my wardrobe in the same visit.",
+      "expected": []
+    },
+    {
+      "text": "My friends want to learn to play a cooperative board game, and we need the teacher to leave us a copy to borrow overnight.",
+      "expected": []
+    },
+    {
+      "text": "Is there someone who can walk me through my first crochet stitches over a live video link?",
+      "expected": [
+        17
+      ]
+    },
+    {
+      "text": "When a pigeon takes off I lose the pose. Is anyone up for sitting in the park with me and showing me how to catch that movement in pencil?",
+      "expected": [
+        38
+      ]
+    },
+    {
+      "text": "Could somebody help me plan both the food cupboard and the clothes cupboard on a single video call?",
+      "expected": [
+        20
+      ]
+    },
+    {
+      "text": "Is anyone happy to darn a pair of wool socks and a sweater for me over the weekend? I'll bring both over.",
+      "expected": [
+        12
+      ]
+    }
+  ]
+}
