@@ -65,6 +65,71 @@ Use the equivalent Alex directory and role `a` on Alex’s side. Unpinning block
 
 Certificates last 90 days. To rotate a key, stop the node, unpin if still paired, then run `npm run identity -- rotate b` or `rotate a` in the correct environment. After interruption between file replacements, repeat the rotation before pairing. The other operator must unpin the old certificate. Verify both fingerprints independently and repeat the two pin and launch steps. Protect the runtime and any backups. See the [security limits](threat-model.md#node-authentication).
 
+## Run multiple independent peers
+
+One organizer can work with several advisers, and one adviser can serve several organizers. Each pairing has its own certificates, port, store, optional matching index and consent decisions. A local name identifies the other party only in the owner's workspace. Use 1–31 lowercase letters, digits or hyphens, beginning with a letter. Reserve `default` for the original two-node setup. Use a fresh name and fresh keys for a different participant.
+
+The following example connects one organizer, Oak, to two advisers, North and South. It uses three private runtime roots on one trusted test machine. Use one terminal per node. Set the corresponding environment and initialize each pairing once. Keep the printed fingerprints available for verification.
+
+**Oak**
+
+```sh
+export PLANETARY_RUNTIME="$HOME/.planetary-test/oak" PLANETARY_PORT=5300
+npm run identity -- init a north
+npm run identity -- init a south
+```
+
+**North**
+
+```sh
+export PLANETARY_RUNTIME="$HOME/.planetary-test/north" PLANETARY_PORT=5310
+npm run identity -- init b oak
+```
+
+**South**
+
+```sh
+export PLANETARY_RUNTIME="$HOME/.planetary-test/south" PLANETARY_PORT=5320
+npm run identity -- init b oak
+```
+
+Share only each pairing's public certificate. Verify all four fingerprints independently as in the [two-node setup](#run-two-independent-nodes). Replace each quoted placeholder with the matching verified SHA-256 value. The paths below assume a single tester. Separate operators use their own paths to the exchanged public files. The last argument on each pin is the dedicated loopback port for that relationship. Pick a free port outside all owner and mailbox port ranges.
+
+**North** trusts the key Oak generated for North.
+
+```sh
+npm run identity -- pin b "$HOME/.planetary-test/oak/node-a/peer-north/identity/public.pem" 'OAK_FOR_NORTH' oak 5340
+npm run node -- b
+```
+
+**South** trusts the separate key Oak generated for South.
+
+```sh
+npm run identity -- pin b "$HOME/.planetary-test/oak/node-a/peer-south/identity/public.pem" 'OAK_FOR_SOUTH' oak 5341
+npm run node -- b
+```
+
+**Oak** verifies and pins each adviser.
+
+```sh
+npm run identity -- pin a "$HOME/.planetary-test/north/node-b/peer-oak/identity/public.pem" 'NORTH_FOR_OAK' north 5340
+npm run identity -- pin a "$HOME/.planetary-test/south/node-b/peer-oak/identity/public.pem" 'SOUTH_FOR_OAK' south 5341
+npm run identity -- list a
+npm run node -- a
+```
+
+Open each private launcher. Alex and Lee are demo role labels. **Peer workspace** identifies the intended counterpart. Publish an offer at North and search from Oak's north workspace. Switch to south and verify there is no project or offer from north. Publish independently at South. Accept one invitation and decline the other. Even after acceptance, review and release each task separately. Unsent form input clears on switching. Saved projects stay in their respective local workspaces.
+
+To exercise live revocation, open a fourth terminal and run the following command.
+
+```sh
+PLANETARY_RUNTIME="$HOME/.planetary-test/oak" npm run identity -- unpin a north
+```
+
+Check that south remains available. The next local check blocks access to north. A remote operator can retain previously delivered information. To inspect or rotate a named identity, append the local name, for example `npm run identity -- show a north` or `npm run identity -- rotate a north` in Oak's environment. Follow the [rotation procedure](#stop-trusting-a-peer-or-replace-a-key) for that pair. Restart after adding or replacing pins. Named ports are stored at enrollment. Only the original default pair uses `PLANETARY_PEER_PORT`.
+
+To add a second organizer, repeat the process from a fresh organizer root and add a new named pairing on each adviser. Use different keys and ports for every pair. The [four-node test](../tests/peers.integration.ts) automates this arrangement. Use `npm run node` for named workspaces. The combined demo and reset commands refuse named profiles to protect independent owner access and histories.
+
 ## Rehearse a visit
 
 1. **Alex** enters “I want to run a neighborhood repair café” and saves 24 people in Riverside. Search once before Lee publishes. No one receives the goal. The rules ask for constraints and identify two gaps, venue advice and a caretaker's agreement.
@@ -80,7 +145,7 @@ Certificates last 90 days. To rotate a key, stop the node, unpin if still paired
 
 ## What is running
 
-- Alex and Lee have independent processes, SQLite files, temporary browser credentials and deterministic rules. Peer requests use [mutually authenticated TLS](decisions/015-node-authentication.md) for discovery and task exchange. This is a fixed one-adviser scenario. The [optional Resonance index](resonance-integration.md) tests signed discovery with a fixed fingerprint. Both modes use the same capability check before showing the approved summary. The full model comparison runs separately. No external relays or embedding weights are required.
+- Alex and Lee have independent processes, SQLite files, temporary browser credentials and deterministic rules. Peer requests use [mutually authenticated TLS](decisions/015-node-authentication.md) for discovery and task exchange. The combined demo pairs one organizer with one adviser. Independent nodes support [multiple peers](#run-multiple-independent-peers). The [optional Resonance index](resonance-integration.md) tests signed discovery with a fixed fingerprint. Both modes use the same capability check before showing the approved summary. The full model comparison runs separately. No external relays or embedding weights are required.
 - The [mail transport](../src/mail.ts) and [test mailbox](../src/mailbox.ts) use SMTP authentication, MIME parsing, Message-ID and reply references. Only two test addresses and plain text are supported. Ambiguous headers, unknown threads, automated messages, copied recipients, attachments and unsupported MIME are rejected. There is no upstream relay, mailbox import, automatic fallback or production bounce processing. The simulated WhatsApp channel uses a separate HTTP operation and thread namespace. See [eligibility and restrictions](whatsapp.md).
 - C’s replies stay in the mailbox. The organizer holds a transient preview and retains the reviewed reply ID, the human-entered time and outbound messages in the objective. Clearing removes the objective from the active view and database record. SQLite remnants and backups are outside this guarantee. No persistent relationship is created. See the [threat model](threat-model.md).
 
@@ -91,9 +156,9 @@ Certificates last 90 days. To rotate a key, stop the node, unpin if still paired
 | `npm run dev` | Same build and local startup as the demo |
 | `npm run build` | Strict TypeScript checks and production browser assets in ignored web/dist |
 | `npm test` | Policies, workflow faults, real loopback SMTP and benchmark regressions |
-| `npm run integration` | Mutual TLS, impersonation, separate roots, trust changes, restart, duplicate submission, isolation and withdrawal |
+| `npm run integration` | Mutual TLS, four independent nodes, cross-peer isolation, impersonation, replay, key changes, restart and withdrawal |
 | `npx playwright install chromium` | Install the test browser once if missing. Alternatively set CHROMIUM_PATH to an existing executable. |
-| `npm run e2e` | Build and run the three-perspective Chromium journey in a temporary runtime |
+| `npm run e2e` | Build and run the visit and multi-peer Chromium journeys in temporary runtimes |
 | `npm run semantic -- <checkout> <dependency-checkout> <model-root>` | Optional [offline two-profile experiment](resonance-integration.md#run-semantic-discovery-offline). Read the relevance result separately from protocol status. |
 | `npm run text -- <checkout> <dependency-checkout> <model-root>` | [Text-only comparison](resonance-integration.md#evaluate-natural-language-suggestions) with three frozen banks of 100 requests each |
 | `npm run clarify -- <checkout> <dependency-checkout> <model-root>` | [Private clarification comparison](resonance-integration.md#try-one-private-follow-up) on 600 requests. Append `--try` for interactive synthetic input. |
@@ -104,4 +169,4 @@ Certificates last 90 days. To rotate a key, stop the node, unpin if still paired
 | `python3 scripts/check.py` | Python 3.10+ documentation and original fixture checks |
 | `git diff --check` | Check unstaged whitespace |
 
-The process tests reserve ports 4810, 4812–4814, 4821, ephemeral TLS ports and 4870–4874 on localhost. Run the tests on a machine that permits local sockets and Chromium. CI covers the standalone setup. The sibling Resonance checkout is optional.
+The process tests reserve ports 4810, 4812–4814, 4821, 4870–4874, 5100–5143, 5200–5243 and ephemeral TLS ports on localhost. Run the tests on a machine that permits local sockets and Chromium. CI covers the standalone setup. The sibling Resonance checkout is optional.

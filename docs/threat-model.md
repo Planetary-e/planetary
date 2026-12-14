@@ -66,6 +66,12 @@ A pin authenticates possession of the paired key. The owner must independently v
 
 A local trust change blocks new operations when checked. An in-flight disclosure can still complete. A disconnected peer can retain a copy or a pending task until expiry. A new enrollment cannot make a remote node forget delivered data. The [pairing protocol](decisions/015-node-authentication.md) assumes one honest application per runtime and provides no multi-device synchronization, anonymity or internet exposure controls.
 
+## Multiple peers
+
+Each [relationship](decisions/016-multiple-peers.md) has a dedicated listener on the adviser, a distinct pair of certificate pins and a separate SQLite store. Only the authenticated owner's API can select a peer by local name. The owner token can access all of that owner's workspaces, including the list of local names. Keep the launcher and runtime private. Separate keys reduce direct correlation across pairings. They cannot hide shared addresses, timing, fixture text or the operator's activity. The test mailbox is shared within one organizer's runtime and controls each thread separately.
+
+The [four-node tests](../tests/peers.integration.ts) try a trusted client against another listener, reuse a scope at the same revision, replay foreign task and close references, and replay retired enrollments after a restart. The [browser test](../tests/visit.e2e.ts) checks switching while editing a private goal and before and after consent. Revoking a peer has no broadcast effect. Other workspaces continue with their own grants. Each process still shares its CPU, filesystem and owner authority across its workspaces. A malicious local operator, resource exhaustion or a compromised application can affect several peers. No denial-of-service or multi-machine safety claim follows from these tests.
+
 ## Mutual connection
 
 The [connection tests](../tests/connection.test.ts) exercise scope substitution, reordered close, lost acknowledgements, explicit decline, expiry at the decision boundary, legacy state and a revocation during dispatch checks. The [process test](../tests/network.integration.ts) verifies the recipient views and synthetic markers in SQLite before disclosure. The [browser journey](../tests/visit.e2e.ts) checks both acceptances with no task present, separate sends, both connection refusals and disconnection.
