@@ -47,6 +47,7 @@ If a node disconnects, retry the same step after it returns. A pending withdrawa
 | `npm run clarify -- <checkout> <dependency-checkout> <model-root>` | [Private clarification comparison](resonance-integration.md#try-one-private-follow-up) on 600 requests. Append `--try` for interactive synthetic input. |
 | `npm run reason -- <checkout> <dependency-checkout> <model-root>` | [On-device language model evaluation](resonance-integration.md#evaluate-a-local-language-model) for an equipped Mac. Append `--pilot` for 30 development requests. |
 | `npm run before -- <checkout> <dependency-checkout> <model-root>` | [Pre-search comparison](resonance-integration.md#review-a-search-before-retrieval) with optional MLX installation. Append `--try` for the interactive rehearsal. |
+| `npm run rank -- <checkout> <dependency-checkout> <model-root>` | [Local ranking comparison](resonance-integration.md#compare-local-ranking) on 1,200 synthetic requests. Append `--development` for the previous 960. |
 | `npm run benchmark` | Reproduce the [six-condition comparison](experiments/EXP-002.md) |
 | `python3 scripts/check.py` | Python 3.10+ documentation and original fixture checks |
 | `git diff --check` | Check unstaged whitespace |
