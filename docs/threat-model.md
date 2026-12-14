@@ -58,11 +58,19 @@ and [logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet
 
 This single-host demonstration uses plain loopback HTTP and SMTP, unencrypted SQLite, local bearer credentials and a private launcher file. Protect the runtime directory. The trusted operator, OS and local browser can observe identities, drafts, content and timing. Process isolation cannot mitigate compromise of this account. The application cannot retract copies, establish real identities, guarantee deletion or resolve every race across independent nodes. A final grant check cannot cancel a send already dispatched. No generated code, standing relationship or external provider route is enabled in the demonstration. Independent review covered the synthetic flow only.
 
+## Mutual connection
+
+The [connection tests](../tests/connection.test.ts) exercise scope substitution, reordered close, lost acknowledgements, explicit decline, expiry at the decision boundary, legacy state and a revocation during dispatch checks. The [process test](../tests/network.integration.ts) verifies the recipient views and synthetic markers in SQLite before disclosure. The [browser journey](../tests/visit.e2e.ts) checks both acceptances with no task present, separate sends, both connection refusals and disconnection.
+
+The invitation itself reveals an interest in an offer or a mailbox channel. An observer can correlate the fixed route, aliases, identifiers, times and traffic. No goal, district, group size, proposed time, venue or message body belongs in these control packets. The organizer project ID stays local. A separate task ID is assigned at release. The adviser may remember up to 64 canceled invitations for a live offer to reject reordered packets. The test mailbox retains channel, thread, expiry and decision records to prevent replay, including after closure. These records and delivered mail persist in the local test database. Set a retention policy before using real data.
+
+An owner command needs the correct session and current view revision. Only the recipient can accept. A fresh consent check precedes task dispatch. Recipients check again at acceptance or mailbox append. A disconnect blocks new effects, including fresh mailbox reply reads. A preview or copy already delivered cannot be recalled. An offline peer may see a pending request until withdrawal arrives or the lease expires. These checks assume trusted local clocks, fixed peers and honest application code. They do not authenticate strangers on a network or protect against a malicious sender putting unsolicited bytes on a socket.
+
 ## Local capability filtering
 
 The disposable desktop driver holds both sides' synthetic scope choices in one trusted process. Approval lasts at most one hour. Revoke removes future eligibility immediately, including when a relay withdrawal fails. The process retains used publication IDs until shutdown to reject recycled receipts. The test driver sees raw IDs and scores. The matching API returns eligible IDs and scores only. Repeated searches can reveal likely skills or exclusions. Before remote operation, address probing, scope authentication, retention and vocabulary negotiation. No production anonymity claim follows.
 
-The venue demo has a fixed request. An incompatible offer returns the same empty result as an absent one. A replaced offer blocks group details on the next contact check. A withdrawal between that last check and network delivery can still race with transmission. The recipient checks again before accepting work. Already delivered summaries and messages cannot be retracted.
+The venue demo has a fixed request. An incompatible offer returns the same empty result as an absent one. A replaced offer blocks the connection invitation. Revocation blocks a subsequent task check. A withdrawal between that last check and network delivery can still race with transmission. The recipient checks again before accepting work. Already delivered summaries and messages cannot be retracted.
 
 ## Natural-language suggestions
 

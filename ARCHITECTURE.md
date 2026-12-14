@@ -45,7 +45,7 @@ These are logical responsibilities. A pilot may use a single process with two is
 5. The requester compares delivery with the agreed criteria. They can reject an inadequate delivery. Record the reason to help correct the method.
 6. Each node decides independently what experience it can keep. Version the proposal, compare it with the previous method and offer rollback. Recheck capability after a model change.
 
-The [local venue rehearsal](docs/local-network.md) simulates an already paired route. Its first approved contact includes the group size and district before the adviser accepts the task. This rehearses task consent between fixture peers. A separate invitation and acceptance step for previously unconnected peers remains open. [Semantic suggestions](docs/decisions/013-local-ranking.md) cannot call the contact path.
+The [local venue rehearsal](docs/local-network.md) uses [mutual connection consent](docs/decisions/014-mutual-connection.md) on preconfigured loopback routes. Alex and Lee agree to one offer-scoped connection before Alex can send group size and district. Sam decides separately about one mailbox thread before any visit details arrive. Connections do not authorize a task, a finding, an external message or a future relationship. [Semantic suggestions](docs/decisions/013-local-ranking.md) cannot call the contact path.
 
 ## Switching models
 
