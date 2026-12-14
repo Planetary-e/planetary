@@ -4,7 +4,7 @@ Use only invented details. The operator has access to every role. No account, mo
 
 ## Start
 
-From the Planetary Git root, use Node 24.15+ within the 24 series and npm. The host builds the React app and starts three processes on IPv4 loopback. Installation downloads pinned packages. The rehearsal works offline.
+From the Planetary Git root, use Node 24.15+ within the 24 series, npm and an OpenSSL command-line installation. The host builds the React app and starts three processes on IPv4 loopback. Installation downloads pinned packages. The rehearsal works offline. On first startup the single-operator demo generates and pairs two synthetic identities if both are missing. It never restores a removed pin. Earlier connection approvals expire on migration.
 
 ```sh
 npm ci --ignore-scripts
@@ -13,7 +13,57 @@ npm run demo
 
 Open the file URL printed at startup in a browser. Keep this launcher private. Each link carries temporary credentials for a separate origin. Open all three links in separate tabs. Use the launcher again after restarting, since old links expire. The operator can inspect all local data. Use one running demo per runtime.
 
-By default, the launcher and SQLite files live in `../runtime` next to the repository. Set `PLANETARY_RUNTIME` to an absolute directory outside both repositories to isolate another session. Set `PLANETARY_PORT` to move the four consecutive ports starting at 4730. Alex, Lee, Sam and SMTP use offsets 0 through 3. Stop with Ctrl+C. To start fresh, stop the demo first and run `npm run reset`. It moves the three demo databases into a timestamped sibling directory inside the runtime. Archives remain readable. This operation does not erase the files.
+By default, the launcher and SQLite files live in `../runtime` next to the repository. Set `PLANETARY_RUNTIME` to an absolute directory outside both repositories to isolate another session. Set `PLANETARY_PORT` to move the five consecutive ports starting at 4730. Alex, Lee, Sam, SMTP and the mutual TLS listener use offsets 0 through 4. Set `PLANETARY_PEER_PORT` on both nodes to override the last port. Stop with Ctrl+C. To start fresh, stop the demo first and run `npm run reset`. It moves the three demo databases into a timestamped sibling directory inside the runtime. Archives remain readable. This operation leaves the archives, identities and pins in place.
+
+## Run two independent nodes
+
+Use this alternative for separate provisioning on one machine. Keep each runtime outside the repositories. Use a fresh private directory for each node and run only one instance per directory. The following commands assume a single trusted tester in two terminals. With separate operators, exchange only copies of the public certificate files. Never exchange private keys, trust files, database files or launcher links.
+
+In Alex’s terminal, initialize the organizer and leave the environment set.
+
+```sh
+export PLANETARY_RUNTIME="$HOME/.planetary-test/alex"
+export PLANETARY_PORT=4930 PLANETARY_PEER_PORT=4934
+npm run identity -- init a
+```
+
+In Lee’s terminal, initialize the adviser.
+
+```sh
+export PLANETARY_RUNTIME="$HOME/.planetary-test/lee"
+export PLANETARY_PORT=4940 PLANETARY_PEER_PORT=4934
+npm run identity -- init b
+```
+
+Each command prints a public certificate path, SHA-256 fingerprint and expiry. To inspect an existing identity, use `npm run identity -- show a` or `show b`. Independently verify the full fingerprint with the other operator through a trusted channel. Never take the expected value solely from an unverified certificate file or a match. Replace the quoted placeholders below with the verified values, including the separators.
+
+In Lee’s terminal, pin Alex's public certificate and launch Lee.
+
+```sh
+npm run identity -- pin b "$HOME/.planetary-test/alex/node-a/identity/public.pem" 'A_VERIFIED_SHA256'
+npm run node -- b
+```
+
+In Alex’s terminal, pin Lee's public certificate and launch Alex and the isolated test mailbox.
+
+```sh
+npm run identity -- pin a "$HOME/.planetary-test/lee/node-b/identity/public.pem" 'B_VERIFIED_SHA256'
+npm run node -- a
+```
+
+Open each private launcher in its own browser context. Try the visit below. Alex uses port 4930, Lee uses 4941, the mailbox and SMTP use 4932 and 4933, and both nodes use 4934 for the peer connection. All listeners bind to IPv4 loopback. A pin allows verification of the node key. Both people still decide whether to connect and what to share. For optional signed matching, append the checkout and dependency paths from the [integration guide](resonance-integration.md) to Lee’s command only.
+
+### Stop trusting a peer or replace a key
+
+To close a specific collaboration, use the in-app disconnect or cancel action first when possible. To revoke trust locally, use another terminal pointing at the same runtime. For example, on Lee’s side run the following command.
+
+```sh
+PLANETARY_RUNTIME="$HOME/.planetary-test/lee" npm run identity -- unpin b
+```
+
+Use the equivalent Alex directory and role `a` on Alex’s side. Unpinning blocks subsequent local peer operations even while running. The other operator may remain unaware. An offline peer may retain a pending connection until expiry. A trust change retires local grants, including old retries. A new enrollment never sends a close request for an old connection to a replacement peer. Stop with Ctrl+C, verify the peer again, pin and restart to resume with fresh offers and approvals.
+
+Certificates last 90 days. To rotate a key, stop the node, unpin if still paired, then run `npm run identity -- rotate b` or `rotate a` in the correct environment. After interruption between file replacements, repeat the rotation before pairing. The other operator must unpin the old certificate. Verify both fingerprints independently and repeat the two pin and launch steps. Protect the runtime and any backups. See the [security limits](threat-model.md#node-authentication).
 
 ## Rehearse a visit
 
@@ -30,7 +80,7 @@ By default, the launcher and SQLite files live in `../runtime` next to the repos
 
 ## What is running
 
-- Alex and Lee have independent processes, SQLite files, temporary browser credentials and deterministic rules. Direct authenticated loopback requests simulate discovery and task exchange. This is a fixed one-adviser scenario. The [optional Resonance index](resonance-integration.md) tests signed discovery with a fixed fingerprint. Both modes use the same capability check before showing the approved summary. The full model comparison runs separately. No external relays or embedding weights are required.
+- Alex and Lee have independent processes, SQLite files, temporary browser credentials and deterministic rules. Peer requests use [mutually authenticated TLS](decisions/015-node-authentication.md) for discovery and task exchange. This is a fixed one-adviser scenario. The [optional Resonance index](resonance-integration.md) tests signed discovery with a fixed fingerprint. Both modes use the same capability check before showing the approved summary. The full model comparison runs separately. No external relays or embedding weights are required.
 - The [mail transport](../src/mail.ts) and [test mailbox](../src/mailbox.ts) use SMTP authentication, MIME parsing, Message-ID and reply references. Only two test addresses and plain text are supported. Ambiguous headers, unknown threads, automated messages, copied recipients, attachments and unsupported MIME are rejected. There is no upstream relay, mailbox import, automatic fallback or production bounce processing. The simulated WhatsApp channel uses a separate HTTP operation and thread namespace. See [eligibility and restrictions](whatsapp.md).
 - C’s replies stay in the mailbox. The organizer holds a transient preview and retains the reviewed reply ID, the human-entered time and outbound messages in the objective. Clearing removes the objective from the active view and database record. SQLite remnants and backups are outside this guarantee. No persistent relationship is created. See the [threat model](threat-model.md).
 
@@ -41,7 +91,7 @@ By default, the launcher and SQLite files live in `../runtime` next to the repos
 | `npm run dev` | Same build and local startup as the demo |
 | `npm run build` | Strict TypeScript checks and production browser assets in ignored web/dist |
 | `npm test` | Policies, workflow faults, real loopback SMTP and benchmark regressions |
-| `npm run integration` | Three processes, disconnection, restart, duplicate submission, isolation and withdrawal |
+| `npm run integration` | Mutual TLS, impersonation, separate roots, trust changes, restart, duplicate submission, isolation and withdrawal |
 | `npx playwright install chromium` | Install the test browser once if missing. Alternatively set CHROMIUM_PATH to an existing executable. |
 | `npm run e2e` | Build and run the three-perspective Chromium journey in a temporary runtime |
 | `npm run semantic -- <checkout> <dependency-checkout> <model-root>` | Optional [offline two-profile experiment](resonance-integration.md#run-semantic-discovery-offline). Read the relevance result separately from protocol status. |
@@ -54,4 +104,4 @@ By default, the launcher and SQLite files live in `../runtime` next to the repos
 | `python3 scripts/check.py` | Python 3.10+ documentation and original fixture checks |
 | `git diff --check` | Check unstaged whitespace |
 
-The process tests reserve ports 4810–4813 and 4870–4873 on localhost. Run the tests on a machine that permits local sockets and Chromium. CI covers the standalone setup. The sibling Resonance checkout is optional.
+The process tests reserve ports 4810, 4812–4814, 4821, ephemeral TLS ports and 4870–4874 on localhost. Run the tests on a machine that permits local sockets and Chromium. CI covers the standalone setup. The sibling Resonance checkout is optional.
