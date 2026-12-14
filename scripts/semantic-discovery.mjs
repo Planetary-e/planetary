@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
+import { comparison, evaluateHoldout, frozenHoldout, publish } from './relevance-evaluation.mjs'
 import { desktopPair } from '../src/resonance.mjs'
 import { packages, desktopRevision, within } from '../src/resonance-loader.mjs'
 
@@ -54,7 +55,7 @@ function launch(config, role, relayUrl) {
     stream.setEncoding('utf8')
     stream.on('data', chunk => {
       const buffer = tail + chunk
-      if (Object.values(texts).some(text => buffer.includes(text))) leaked = true
+      if (config.markers.some(text => buffer.includes(text))) leaked = true
       tail = buffer.slice(-4096)
       if (stream === child.stdout) diagnostic = tail
       if (/ERR_[A-Z_]+/.test(buffer)) reason = buffer.match(/ERR_[A-Z_]+/)[0]
@@ -126,24 +127,46 @@ async function measure(config, core, node, children) {
   const relayUrl = 'ws://127.0.0.1:' + await relay.ready + '/'
   const ownerPort = await start('owner', relayUrl).ready
   const requesterPort = await start('requester', relayUrl).ready
-  const { owner, requester, probe } = await desktopPair(ownerPort, requesterPort)
+  let observation
+  const { owner, requester, probe } = await desktopPair(ownerPort, requesterPort, hits => { observation = hits })
+  async function compare(text, need) {
+    observation = undefined
+    const filtered = await requester.discoverCollaborators(text, need)
+    const raw = observation
+    assert(raw && filtered.every(hit => raw.some(candidate => candidate.publicationId === hit.publicationId &&
+      candidate.similarity === hit.similarity)), 'A comparison requires the same successful retrieval')
+    return { raw, filtered }
+  }
   const labels = new Map()
-  for (const label of ['venue', 'near', 'unrelated', 'same']) {
-    const id = await owner.publishCapability(texts[label], label === 'same' ? 'need' : 'offer')
+  for (const [label, skills, excludes] of [
+    ['venue', ['capacity', 'access'], []],
+    ['near', ['facilitation'], ['capacity', 'access']],
+    ['unrelated', ['film-restoration', 'scanning'], []]
+  ]) {
+    const id = await publish(owner, { text: texts[label], skills, excludes, modes: ['remote'], available: true })
     labels.set(id, label)
   }
+  labels.set(await owner.publishCapability(texts.same, 'need'), 'same')
   assert(labels.size === 4)
-  async function search(query) {
-    const results = await probe(texts[query])
+  function labeled(results) {
     return results.map(({ publicationId, similarity }, i) => {
       const label = labels.get(publicationId)
       assert(label && label !== 'same', 'Unexpected publication in result')
       return { label, rank: i + 1, similarity }
     })
   }
-  const exact = await search('venue')
-  const paraphrase = await search('same')
-  const negative = await search('negative')
+  const search = async query => labeled(await probe(texts[query]))
+  const rows = [], controls = []
+  for (const query of ['venue', 'same', 'negative']) {
+    const requires = query === 'negative' ? ['plankton-identification'] : ['capacity', 'access']
+    const { raw, filtered } = await compare(texts[query], { requires, mode: 'either' })
+    controls.push(labeled(raw))
+    rows.push({ raw: labeled(raw).map(hit => hit.label), filtered: labeled(filtered).map(hit => hit.label),
+      expected: query === 'negative' ? [] : ['venue'] })
+  }
+  const [exact, paraphrase, negative] = controls
+  const baseline = comparison(rows)
+  baseline.passed = !baseline.filtered.fp && !baseline.filtered.fn
   const has = (hits, label) => hits.some(hit => hit.label === label)
   assert(has(exact, 'venue'), 'Positive transport control missed')
   const venue = [...labels.keys()].find(id => labels.get(id) === 'venue')
@@ -163,14 +186,14 @@ async function measure(config, core, node, children) {
     if (['near', 'unrelated', 'same'].includes(label)) await owner.withdrawCapability(id)
   }
   assert((await search('venue')).length === 0, 'Expected a successful empty search')
+  const holdout = await evaluateHoldout(config.dataset, owner, compare)
+  assert((await search('venue')).length === 0 && await requester.hasEmptyInventory())
   await relay.stop()
-  await assert.rejects(() => search('venue'), /search HTTP 503|incomplete route/)
-  const falsePositives = [...exact, ...paraphrase].filter(hit => hit.label !== 'venue').length + negative.length
-  const misses = Number(!has(paraphrase, 'venue'))
+  await assert.rejects(() => compare(texts.venue, { requires: ['capacity'], mode: 'either' }),
+    /search HTTP 503|incomplete route/)
   const topTie = paraphrase.length > 1 && paraphrase[0].similarity === paraphrase[1].similarity
   return { isolation: true, exact, paraphrase, negative, topTie,
-    returned: exact.length + paraphrase.length + negative.length, falsePositives, misses,
-    relevancePassed: !falsePositives && !misses,
+    baseline, holdout, relevancePassed: baseline.passed && holdout.passed,
     expiry: 'package-issued short lease', withdrawn, emptySearch: true, outageDetected: true }
 }
 
@@ -184,6 +207,8 @@ async function main() {
   assert(core.EMBEDDING_CONFIG.modelId === model.model, 'Desktop and verified model differ')
   const temp = realpathSync(tmpdir())
   assert(![checkout, dependencies, fileURLToPath(new URL('../', import.meta.url))].some(dir => within(dir, temp)))
+  const dataset = frozenHoldout()
+  const markers = Object.values(texts).concat([...dataset.offers, ...dataset.needs].map(item => item.text))
   const root = mkdtempSync(join(temp, 'planetary-semantic-'))
   const children = []
   const controller = new AbortController()
@@ -193,7 +218,7 @@ async function main() {
   process.on('SIGTERM', interrupt)
   let result, failure
   try {
-    result = await measure({ root, checkout, dependencies, models, signal: controller.signal }, core, node, children)
+    result = await measure({ root, checkout, dependencies, models, dataset, markers, signal: controller.signal }, core, node, children)
   } catch (error) {
     failure = error
   } finally {
@@ -206,7 +231,8 @@ async function main() {
     const rejected = cleanup.find(outcome => outcome.status === 'rejected')
     if (rejected) throw rejected.reason
   }
-  console.log(JSON.stringify({ revision, model, ...result }, null, 2))
+  console.log(JSON.stringify({ revision, model, ...result }))
+  if (!result.relevancePassed) process.exitCode = 2
 }
 
 main().catch(error => {
