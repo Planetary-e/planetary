@@ -56,6 +56,19 @@ Try “Repair café help” and then “Check hall occupancy and step-free entra
 
 Omit `--try` to reproduce [EXP-006](experiments/EXP-006.md). The [runner](../scripts/dialogue-benchmark.mjs) validates the three bank hashes before scoring and prints aggregate counts. Exit 2 indicates a missed quality target. The separate `npm run semantic` command with `--text` above checks a real desktop pair, counts search calls and tests revocation during a question. The [local privacy assumptions](threat-model.md#local-clarification) require a shared trusted evaluator. [Resonance issue 49](https://github.com/Planetary-e/resonance/issues/49) requests session-bound local refinement for independent clients.
 
+## Evaluate a local language model
+
+This optional [experiment](experiments/EXP-007.md) uses the same three paths. It additionally requires a Mac with Swift, the Foundation Models framework, and an available on-device [SystemLanguageModel](https://developer.apple.com/documentation/foundationmodels/systemlanguagemodel). The tested machine already had the system model and developer tools. System model versions may change with OS updates. No external model key, separate server, installation or download was used.
+
+```sh
+npm run reason -- ../resonance /path/to/prepared/resonance /path/to/model-root --pilot
+npm run reason -- ../resonance /path/to/prepared/resonance /path/to/model-root
+```
+
+The first command evaluates a 30-row sample of EXP-006. The second runs the frozen comparison on three new banks. Allow several minutes. Only synthetic bank data is supported. Launch from a trusted checkout in a session permitted to access the local model service. A sandbox can report the model as available yet block generation. Inspect call and failure counts before interpreting any quality score. A setup error exits 1. A completed full comparison below the quality thresholds exits 2. A pilot always reports its result without enforcing those thresholds.
+
+The [runner](../scripts/reason-benchmark.mjs) performs all retrieval with the pinned Resonance packages in memory and the existing Nomic model. The [Swift helper](../scripts/apple-reason.swift) only reviews permitted synthetic descriptions in a separate process. Review the [privacy assumptions](threat-model.md#on-device-language-model-experiment) before considering any extension. The ordinary network, browser and clarification paths do not launch the helper.
+
 ## Capability map
 
 | Capability | At the reference revision | Where Planetary can use it |
