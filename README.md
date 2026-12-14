@@ -21,6 +21,8 @@ For development, start with [engineering progress](docs/progress.md) and [AGENTS
 
 [Try a private follow-up](docs/resonance-integration.md#try-one-private-follow-up) with invented descriptions and a cached local model. The [600-request trial](docs/experiments/EXP-006.md) measured how often an optional free-text answer helps and when the system should stay silent.
 
+[Evaluate a local language model](docs/resonance-integration.md#evaluate-a-local-language-model) on a compatible Mac. The [900-request comparison](docs/experiments/EXP-007.md) measures the tradeoff between avoiding unsuitable suggestions and finding useful ones.
+
 ## Project guide
 
 | Question | Where to start |

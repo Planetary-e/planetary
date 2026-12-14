@@ -98,7 +98,9 @@ type Evidence = {
 
 // A separate opt-in pair. Both endpoints trust this local process and its
 // offline encoder. Never open a remote profile or accept a foreign receipt.
-export function textDiscovery(index: Index, encode: Encoder, clock = Date.now) {
+export function textDiscovery(index: Index, encode: Encoder, clock = Date.now,
+  // Optional trusted experiment driver only. Never exposed to either role.
+  observeRanking?: (ordered: string[]) => void) {
   async function embed(text: string, prefix: Parameters<Encoder>[1], signal?: AbortSignal) {
     try {
       const result = await encode(text, prefix, signal)
@@ -195,6 +197,7 @@ export function textDiscovery(index: Index, encode: Encoder, clock = Date.now) {
         ranked.push({ publicationId, score })
       }
       ranked.sort((a, b) => b.score - a.score)
+      observeRanking?.(ranked.map(hit => hit.publicationId))
       return ranked
     } finally {
       doc.fill(0)

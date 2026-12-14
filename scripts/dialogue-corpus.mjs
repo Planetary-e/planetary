@@ -12,9 +12,14 @@ const frozen = {
 }
 
 export function dialogueBanks() {
+  return checkedBanks('dialogue', frozen, 64, 200, 160, 170, [])
+}
+
+export function checkedBanks(prefix, digests, offerCount, requestCount, minUnique, maxUnique, previous) {
   const prior = frozenHoldout()
   const normalize = s => s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
-  const seen = new Set([...Object.values(texts), ...prior.offers.map(o => o.text),
+  const seen = new Set([...Object.values(texts),
+    ...previous.flatMap(b => [...b.offers, ...b.needs.flatMap(n => [n.text, n.reply])]), ...prior.offers.map(o => o.text),
     ...prior.needs.map(n => n.text), ...blindBanks([]).flatMap(b =>
       [...b.offers, ...b.needs.map(n => n.text)])].map(normalize))
   function unique(s) {
@@ -23,14 +28,14 @@ export function dialogueBanks() {
     assert(key && !seen.has(key), 'Repeated benchmark input')
     seen.add(key)
   }
-  return Object.entries(frozen).map(([name, digest]) => {
-    const bytes = readFileSync(new URL('../benchmarks/fixtures/dialogue-' + name + '.json', import.meta.url))
+  return Object.entries(digests).map(([name, digest]) => {
+    const bytes = readFileSync(new URL('../benchmarks/fixtures/' + prefix + '-' + name + '.json', import.meta.url))
     assert(createHash('sha256').update(bytes).digest('hex') === digest, 'Frozen bank digest mismatch')
     const { offers, needs } = JSON.parse(bytes)
-    assert(offers.length === 64 && needs.length === 200)
+    assert(offers.length === offerCount && needs.length === requestCount)
     offers.forEach(unique)
     const groups = Map.groupBy(needs, n => n.text)
-    assert(groups.size >= 160 && groups.size <= 170)
+    assert(groups.size >= minUnique && groups.size <= maxUnique)
     for (const [opening, requests] of groups) {
       unique(opening)
       assert(requests.length <= 2)

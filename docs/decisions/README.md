@@ -12,6 +12,7 @@
 | [008](008-relevance.md) | Accepted for local use | Owner-approved capabilities and requester constraints after retrieval |
 | [009](009-text-suggestions.md) | Accepted for local evaluation | Natural-language suggestions with no contact authority |
 | [010](010-local-clarification.md) | Accepted for local evaluation | One optional private follow-up over already eligible suggestions |
+| [011](011-local-language-judge.md) | Accepted for local evaluation | On-device comparison of approved offers without contact authority |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 
