@@ -2,6 +2,7 @@
 // original, task channel or on-disk files is needed for discovery.
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
+import { pairedDiscovery } from './relevance.ts'
 
 function publication(value: unknown): value is string {
   return typeof value === 'string' && /^pub_[A-Za-z0-9_-]{43}$/.test(value)
@@ -91,7 +92,7 @@ async function desktopProfile(port: number) {
         item.dims === 768, 'Expected a published 768-dimensional desktop item')
       return item.id
     },
-    async discoverCollaborators(text: string) {
+    async retrieveCandidates(text: string) {
       return checkedHits(await request('search', '/api/search', { type: 'need', text }))
     },
     async withdrawCapability(id: string) {
@@ -106,7 +107,8 @@ async function desktopProfile(port: number) {
 
 // Only for two fresh test servers controlled by this process. Drop the probe
 // methods and identity before passing either adapter to the experiment.
-export async function desktopPair(ownerPort: number, requesterPort: number) {
+export async function desktopPair(ownerPort: number, requesterPort: number,
+  observe?: Parameters<typeof pairedDiscovery>[2]) {
   assert(!process.execArgv.includes('--use-env-proxy') &&
     !process.env.NODE_OPTIONS?.includes('--use-env-proxy') && process.env.NODE_USE_ENV_PROXY !== '1',
     'Disable environment proxy routing for the local desktop check')
@@ -116,5 +118,11 @@ export async function desktopPair(ownerPort: number, requesterPort: number) {
   await checkOwner(requesterPort)
   await checkRequester(ownerPort)
   assert(await owner.hasEmptyInventory() && await requester.hasEmptyInventory(), 'Profiles must start empty')
-  return { owner, requester }
+  const pair = pairedDiscovery(owner, requester.retrieveCandidates, observe)
+  return {
+    owner: pair.owner,
+    requester: { discoverCollaborators: pair.discoverCollaborators, hasEmptyInventory: requester.hasEmptyInventory },
+    // The test driver needs raw opaque results for expiry, transport and outage controls.
+    probe: requester.retrieveCandidates
+  }
 }

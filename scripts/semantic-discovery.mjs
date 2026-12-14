@@ -126,7 +126,7 @@ async function measure(config, core, node, children) {
   const relayUrl = 'ws://127.0.0.1:' + await relay.ready + '/'
   const ownerPort = await start('owner', relayUrl).ready
   const requesterPort = await start('requester', relayUrl).ready
-  const { owner, requester } = await desktopPair(ownerPort, requesterPort)
+  const { owner, requester, probe } = await desktopPair(ownerPort, requesterPort)
   const labels = new Map()
   for (const label of ['venue', 'near', 'unrelated', 'same']) {
     const id = await owner.publishCapability(texts[label], label === 'same' ? 'need' : 'offer')
@@ -134,7 +134,7 @@ async function measure(config, core, node, children) {
   }
   assert(labels.size === 4)
   async function search(query) {
-    const results = await requester.discoverCollaborators(texts[query])
+    const results = await probe(texts[query])
     return results.map(({ publicationId, similarity }, i) => {
       const label = labels.get(publicationId)
       assert(label && label !== 'same', 'Unexpected publication in result')
