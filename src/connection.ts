@@ -24,7 +24,9 @@ export function same(a: ConnectionRef | undefined, b: ConnectionRef) {
   return a?.id === b.id && a.offer === b.offer && a.expires === b.expires
 }
 
-export function checkedConnection(reply: Connection, ref: ConnectionRef): Connection {
+export function checkedConnection(value: unknown, ref: ConnectionRef): Connection {
+  requireThat(value && typeof value === 'object')
+  const reply = value as Connection
   exact(reply, 'expires,id,offer,status')
   requireThat(same(reply, ref) && ['pending', 'connected', 'declined', 'withdrawn', 'expired'].includes(reply.status))
   return { ...reference(ref), status: reply.status }

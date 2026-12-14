@@ -1,27 +1,15 @@
 import { randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
-import { mkdirSync, realpathSync } from 'node:fs'
-import { resolve, sep } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { resolve } from 'node:path'
+import { nodeDirectory } from './runtime.ts'
+export { repo, runtime } from './runtime.ts'
 import type { Advisor, Organizer, Role } from './contracts.ts'
+import { disconnect } from './connection.ts'
 import { newAdvisor } from './workflow.ts'
 import { requireThat } from './policy.ts'
 
-export const repo = fileURLToPath(new URL('../', import.meta.url))
-export function runtime() {
-  const root = resolve(process.env.PLANETARY_RUNTIME || resolve(repo, '../runtime'))
-  mkdirSync(root, { recursive: true, mode: 0o700 })
-  const canonical = realpathSync(root)
-  for (const project of [repo, resolve(repo, '../resonance')]) {
-    requireThat(!(canonical + sep).startsWith(resolve(project) + sep), 'Choose a runtime outside the repositories.')
-  }
-  return canonical
-}
-
 export function store(role: Role) {
-  const dir = resolve(runtime(), 'node-' + role)
-  mkdirSync(dir, { recursive: true, mode: 0o700 })
-  requireThat(realpathSync(dir) === dir)
+  const dir = nodeDirectory(role)
   const db = new DatabaseSync(resolve(dir, 'planetary-demo.sqlite'))
   const schema = db.prepare('PRAGMA user_version').get()!.user_version
   if (schema === 0) db.exec(`
@@ -44,7 +32,57 @@ export function store(role: Role) {
     requireThat(view.role === role)
     return { view, revision: Number(row.revision) }
   }
-  return { db, load, save({view, revision}: ReturnType<typeof load>) {
+  function save({view, revision}: ReturnType<typeof load>) {
     requireThat(update.run(JSON.stringify(view), role, revision).changes === 1, 'State changed. Review again.')
-  } }
+  }
+
+  // Local-only trust generation. Keep it out of owner views, wire records,
+  // discovery and model inputs. No earlier invitation or grant transfers.
+  db.exec('CREATE TABLE IF NOT EXISTS pairing (role TEXT PRIMARY KEY, binding TEXT NOT NULL, caller TEXT) STRICT')
+  const binding = db.prepare('SELECT binding, caller FROM pairing WHERE role=?')
+  const replace = db.prepare('INSERT OR REPLACE INTO pairing VALUES (?, ?, ?)')
+  function bind(next: string, caller?: string) {
+    if (role === 'c') return
+    const previous = binding.get(role)
+    const changed = previous?.binding !== next
+    if (!changed && (!caller || caller === previous?.caller)) return
+    db.exec('BEGIN IMMEDIATE')
+    try {
+      const state = load()
+      const v = state.view
+      const before = JSON.stringify(v)
+      const removedOffer = v.role === 'b' && !!v.offer && changed
+      if (v.role === 'b') {
+        disconnect(v, 'withdrawn')
+        delete v.connection
+        // A new caller enrollment invalidates old connections, but a
+        // still-public offer remains available to the same pinned client.
+        if (changed) {
+          delete v.offer
+          delete v.canceledInvites
+        }
+      }
+      if (v.role === 'a' && v.project) {
+        const p = v.project
+        delete p.offer
+        delete p.searched
+        if (p.connection || p.ask || p.contacting) {
+          if (p.connection && ['inviting', 'pending', 'connected'].includes(p.connection.status)) {
+            p.trustLost = true
+            p.connection.status = 'withdrawn'
+          }
+          p.result = { status: 'withdrawn' }
+          delete p.contacting
+        }
+      }
+      if (changed || JSON.stringify(v) !== before) save(state)
+      replace.run(role, next, caller ?? null)
+      db.exec('COMMIT')
+      return removedOffer
+    } catch (error) {
+      db.exec('ROLLBACK')
+      throw error
+    }
+  }
+  return { db, load, save, bind }
 }

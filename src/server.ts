@@ -1,22 +1,26 @@
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { createServer, type IncomingMessage } from 'node:http'
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { resolve } from 'node:path'
 import type { Role } from './contracts.ts'
 import { mailbox } from './mailbox.ts'
 import { isMailOperation, isMailRef, mailClient, type Message } from './mail.ts'
 import { Blocked, requireThat } from './policy.ts'
 import { repo, store } from './storage.ts'
-import { exact, expire } from './connection.ts'
-import { incoming, simulation } from './transport.ts'
+import { exact, expire, identifier } from './connection.ts'
+import { loadIdentity } from './identity.ts'
+import { authenticated, peerListener } from './peer-tls.ts'
+import { incoming, collaboration } from './transport.ts'
 import { advise, expireProject, organize } from './workflow.ts'
 
 process.umask(0o077)
 const role = process.argv[2] as Role
-const { OWNER, ADVISOR, MAIL, BASE } = process.env
+const { OWNER, MAIL, BASE, PLANETARY_PEER_PORT } = process.env
 requireThat(['a','b','c'].includes(role) && OWNER && BASE &&
-  (role === 'c' || ADVISOR) && (role === 'b' || MAIL))
+  (role === 'b' || MAIL))
 const base = Number(BASE)
+const peerPort = Number(PLANETARY_PEER_PORT || base + 4)
+requireThat(Number.isInteger(peerPort) && peerPort >= 1024 && peerPort <= 65535)
 const port = base + ['a','b','c'].indexOf(role)
 const origin = 'http://127.0.0.1:' + port
 const discovery = role === 'b' && process.env.RESONANCE_CHECKOUT
@@ -25,7 +29,14 @@ const discovery = role === 'b' && process.env.RESONANCE_CHECKOUT
   : undefined
 const local = store(role)
 const box = role === 'c' ? await mailbox(local.db, base + 3, MAIL!) : undefined
-const peer = role === 'a' ? simulation(base + 1, ADVISOR!) : undefined
+const identity = role === 'c' ? undefined : loadIdentity(role)
+const peer = role === 'a' ? collaboration(peerPort, identity) : undefined
+function syncPairing() {
+  if (role !== 'c' && local.bind(identity?.active() ? identity.binding : '')) {
+    discovery?.withdrawCapability(Date.now())
+  }
+}
+syncPairing()
 const mail = role === 'a' ? mailClient(base + 3, base + 2, MAIL!) : undefined
 
 async function json(req: IncomingMessage) {
@@ -62,6 +73,7 @@ function save(state: ReturnType<typeof load>) {
 }
 
 function snapshot() {
+  syncPairing()
   const state = load()
   if (state.view.role !== 'c') {
     const before = JSON.stringify(state.view)
@@ -83,10 +95,18 @@ function snapshot() {
     }
     return { revision: state.revision, view: { role, messages, connections: box.connections() } }
   }
-  return state
+  return { ...state, peerReady: identity?.active() ?? false }
 }
 
-async function route(path: string, method: string, data: any) {
+async function route(path: string, method: string, data: any, remote?: IncomingMessage) {
+  syncPairing()
+  if (remote) {
+    requireThat(identity && authenticated(remote.socket, identity))
+    const caller = remote.headers['planetary-enrollment']
+    requireThat(typeof caller === 'string')
+    identifier(caller)
+    local.bind(identity.binding, caller)
+  }
   if (path === '/api') {
     if (method === 'GET') return snapshot()
     const { revision, command } = data
@@ -94,6 +114,7 @@ async function route(path: string, method: string, data: any) {
     requireThat(revision === state.revision, 'This view has changed. Check the latest details and try again.')
     if (state.view.role === 'a') await organize(state.view, command, peer!, mail!, Date.now, () => save(state))
     else if (state.view.role === 'b') {
+      if (command.action === 'publish') requireThat(identity?.active(), 'Pair this node before publishing.')
       advise(state.view, command, Date.now())
       if (command.action === 'publish' || command.action === 'withdraw') {
         discovery?.publishCapability(state.view.offer, Date.now())
@@ -135,7 +156,7 @@ async function route(path: string, method: string, data: any) {
     return box.replies(data.thread, data.channel)
   }
   const state = local.load()
-  requireThat(state.view.role === 'b' && path === '/peer')
+  requireThat(remote && state.view.role === 'b' && path === '/peer')
   const before = JSON.stringify(state.view)
   const previousOffer = state.view.offer
   const result = incoming(state.view, data, Date.now())
@@ -153,30 +174,35 @@ async function route(path: string, method: string, data: any) {
 // Serialize per-owner transitions across awaits. No node needs to call back into
 // a waiting peer. SMTP acceptance has its own unique message constraint.
 let queue = Promise.resolve<unknown>(null)
-const server = createServer(async (req, res) => {
+async function handle(req: IncomingMessage, res: ServerResponse, remote: boolean) {
   res.setHeader('Cache-Control', 'no-store')
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('Referrer-Policy', 'no-referrer')
   res.setHeader('Content-Security-Policy', "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; img-src 'self' data:")
   try {
-    requireThat(req.headers.host === '127.0.0.1:' + port)
+    requireThat(req.headers.host === '127.0.0.1:' + (remote ? peerPort : port))
     const path = req.url ?? ''
-    if (req.method === 'GET' && (path === '/' || /^\/assets\/[\w.-]+\.(js|css)$/.test(path))) {
+    if (!remote && req.method === 'GET' && (path === '/' || /^\/assets\/[\w.-]+\.(js|css)$/.test(path))) {
       const file = path === '/' ? 'index.html' : path.slice(1)
       const content = readFileSync(resolve(repo, 'web/dist', file))
       res.setHeader('Content-Type', path === '/' ? 'text/html' : path.endsWith('.css') ? 'text/css' : 'text/javascript')
       return res.end(content)
     }
-    const owner = path === '/api'
-    const token = owner ? OWNER : role === 'b' ? ADVISOR : role === 'c' ? MAIL : undefined
-    requireThat(token && req.headers.authorization === 'Bearer ' + token)
+    const owner = !remote && path === '/api'
+    if (remote) {
+      requireThat(role === 'b' && path === '/peer' && !req.headers.authorization)
+    } else {
+      const token = owner ? OWNER : role === 'c' ? MAIL : undefined
+      requireThat(token && req.headers.authorization === 'Bearer ' + token)
+    }
     requireThat(req.method === 'POST' || (owner && req.method === 'GET'))
     if (owner && req.method === 'POST') requireThat(req.headers.origin === origin)
     if (!owner) requireThat(!req.headers.origin)
     const data = req.method === 'POST' ? await json(req) : null
-    const run = queue.then(() => route(path, req.method!, data))
+    const run = queue.then(() => route(path, req.method!, data, remote ? req : undefined))
     queue = run.catch(() => null)
     const result = await run
+    if (remote) requireThat(identity && authenticated(req.socket, identity))
     res.setHeader('Content-Type', 'application/json')
     res.end(JSON.stringify(result))
   } catch (error) {
@@ -184,7 +210,12 @@ const server = createServer(async (req, res) => {
     res.end(JSON.stringify({ error: error instanceof Blocked ? error.message :
       'Unable to verify this action. Check the local services, then retry the same step.' }))
   }
-})
+}
+const server = createServer((req, res) => handle(req, res, false))
+if (role === 'b' && identity?.active()) {
+  const secure = peerListener(identity, (req, res) => handle(req, res, true))
+  await new Promise<void>(ready => secure.listen(peerPort, '127.0.0.1', ready))
+}
 server.requestTimeout = 10000
 server.listen(port, '127.0.0.1', () => process.send?.('ready'))
 process.on('disconnect', () => process.exit())

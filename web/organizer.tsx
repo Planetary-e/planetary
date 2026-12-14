@@ -79,7 +79,7 @@ function ProjectStep({ project, perform }: { project: Project; perform: Perform 
     const closedStatus = result?.status as 'withdrawn' | 'expired' | 'declined'
     const connectionClosed = !project.ask && project.connection
     const title = project.confirmed ? 'Visit confirmed' : project.ended ? 'Project ended' : project.canceled ? 'Project canceled' :
-      connectionClosed
+      project.trustLost ? 'Peer trust changed' : connectionClosed
         ? { withdrawn: 'Lee ended the connection', expired: 'The connection expired', declined: 'Lee declined the connection' }[closedStatus]
         : { withdrawn: 'Lee withdrew the advice', expired: 'The request expired', declined: 'Lee declined the request' }[closedStatus]
     return <Card title={title} icon={project.confirmed ? 'check' : 'book'}>
@@ -89,6 +89,7 @@ function ProjectStep({ project, perform }: { project: Project; perform: Perform 
           : 'The venue request stayed in your workspace. Venue advice and a site visit remain unresolved.')
           : result?.status === 'declined' ? 'Lee chose to pass. Venue advice and a site visit remain unresolved.'
           : result?.status === 'expired' ? 'The one-hour request window has closed.' : 'The project is closed. Messages already delivered may remain with their recipients.'}</p>}
+      {project.trustLost && <p>The connection ended locally. The previous node may retain its copy until expiry or longer. Remote closure was not confirmed.</p>}
       {project.closePending && <p>Withdrawal took effect locally. A participant’s workspace could not be reached to acknowledge it.</p>}
       {advice && <Facts finding={advice} />}
       {project.sent && !project.canceled && !project.ended && <>
@@ -126,7 +127,7 @@ function ProjectStep({ project, perform }: { project: Project; perform: Perform 
         <p className="project-facts">{project.size} people <span>·</span> {project.district}</p>
         {available && project.offer ? <>
           <blockquote>{project.offer.summary}</blockquote>
-          {project.offer.source && <p>Matched by a local Resonance index with test fingerprints. Task delivery is simulated.</p>}<p className="small muted">{expiration(project.offer.expires)}</p>
+          {project.offer.source && <p>Matched by a local Resonance index with test fingerprints. Only Planetary handles connections and tasks.</p>}<p className="small muted">{expiration(project.offer.expires)}</p>
           <Disclosure title="Review the connection invitation"><p>Lee will see an invitation from Alex linked to this offer. Your group size, district and goal stay in your workspace.</p></Disclosure>
           <div className="actions"><Action onClick={action({ action: 'connect' })}>Send connection invitation</Action><Action secondary onClick={action({ action: 'search' })}>Search again</Action></div>
         </> : <>

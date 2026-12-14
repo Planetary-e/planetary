@@ -20,7 +20,7 @@ export type Project = {
   id: string, goal: string, question: string, size?: number, district?: District,
   connection?: ConnectionRef & { status: Connection['status'] | 'inviting' }, taskId?: string,
   mailLink?: MailLink, invitingMail?: boolean,
-  offer?: Offer, searched?: boolean, ask?: Ask, result?: Result, canceled?: boolean, closePending?: boolean, contacting?: boolean,
+  offer?: Offer, searched?: boolean, ask?: Ask, result?: Result, canceled?: boolean, closePending?: boolean, trustLost?: boolean, contacting?: boolean,
   invitation?: Message, sent?: boolean, replies?: Message[], confirmed?: boolean,
   confirmation?: Message, reviewedReply?: string, ended?: boolean
 }

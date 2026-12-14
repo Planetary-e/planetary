@@ -7,7 +7,7 @@ import { Mailbox } from './inbox.tsx'
 import { OrganizerHome } from './organizer.tsx'
 import './styles.css'
 
-type Session = { view: View; revision: number }
+type Session = { view: View; revision: number; peerReady?: boolean }
 const tokenKey = 'planetary.local-session'
 const fragment = location.hash.slice(1)
 if (/^[a-f0-9]{64}$/.test(fragment)) {
@@ -94,13 +94,13 @@ function App() {
     </aside>}
     <div id="workspace" className="workspace-holder" tabIndex={-1}>
       {!session ? <main className="loading-screen"><h1>{!token ? 'Open your workspace' : offline ? 'Workspace unavailable' : 'Opening your workspace…'}</h1>{(!token || offline) && <p>Use your participant’s address from the local demo launcher.</p>}</main> : <>
-        <div className="alerts" aria-live="polite">{offline && <div className="notice" role="status">Connection interrupted. The workspace will reconnect automatically.</div>}{problem && <div className="notice notice-error" role="alert"><span>{problem}</span><button type="button" className="help-close" onClick={() => setProblem('')} aria-label="Dismiss error">×</button></div>}</div>
+        <div className="alerts" aria-live="polite">{session.peerReady === false && <div className="notice" role="status">Peer access is off. Verify both certificates and restart after pairing.</div>}{offline && <div className="notice" role="status">Connection interrupted. The workspace will reconnect automatically.</div>}{problem && <div className="notice notice-error" role="alert"><span>{problem}</span><button type="button" className="help-close" onClick={() => setProblem('')} aria-label="Dismiss error">×</button></div>}</div>
         <fieldset className="interaction" disabled={busy} aria-busy={busy}>
           {session.view.role === 'c' ? <Mailbox view={session.view} perform={perform} busy={busy} /> : <main className="planetary-main">{session.view.role === 'a' ? <OrganizerHome project={session.view.project} perform={perform} /> : <AdvisorHome view={session.view} perform={perform} />}</main>}
         </fieldset>
       </>}
     </div>
-    <footer className="site-footer"><div><span className="local-dot" /> {mailbox ? 'Isolated mailbox' : 'Local demo'}<span className="footer-separator" />{mailbox ? 'Test email & simulated WhatsApp' : 'Simulated task delivery · Rule-based assistance · Synthetic data'}</div></footer>
+    <footer className="site-footer"><div><span className="local-dot" /> {mailbox ? 'Isolated mailbox' : 'Local demo'}<span className="footer-separator" />{mailbox ? 'Test email & simulated WhatsApp' : 'Mutual TLS for peers · Rule-based assistance · Synthetic data'}</div></footer>
   </div>
 }
 
