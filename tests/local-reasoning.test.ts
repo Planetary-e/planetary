@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import { localReasoning } from '../src/local-reasoning.ts'
 import { textDiscovery } from '../src/text-discovery.ts'
 
-const grant = (text: string, signal = new AbortController().signal) =>
-  ({ approved: true, expires: 10000, purpose: 'compare-on-device', text, signal } as const)
+const grant = (text: string, signal = new AbortController().signal, scope = 'request') =>
+  ({ approved: true, expires: 10000, purpose: 'compare-on-device', text, signal, scope } as const)
 const candidate = (label: string, signal?: AbortSignal) =>
-  ({ publicationId: 'private-id-' + label, grant: grant('Offer ' + label, signal) })
+  ({ publicationId: 'private-id-' + label, grant: grant('Offer ' + label, signal, 'offer:private-id-' + label) })
 
 test('separate local approvals, only approved text to the model, no ID, scores, signals or action', async () => {
   let calls = 0
@@ -16,10 +16,10 @@ test('separate local approvals, only approved text to the model, no ID, scores, 
       offers: { X: 'None of these offers fully meets the request', A: 'Offer piano', B: 'Offer guitar' } })
     return 'A'
   } }, () => 1)
-  const request = grant('Tuning'), reply = grant('At home')
+  const request = grant('Tuning'), reply = grant('At home', undefined, 'clarification')
   const offers = [candidate('piano'), candidate('guitar')]
   assert.deepEqual(await compare(request, reply, offers), { status: 'unverified', publicationId: 'private-id-piano' })
-  await assert.rejects(compare(request, grant('again'), offers))
+  await assert.rejects(compare(request, grant('again', undefined, 'clarification'), offers))
   await assert.rejects(compare(grant('again'), reply, offers))
   assert.equal(calls, 1)
 })
@@ -32,9 +32,12 @@ test('missing approval, revocation, expired input and overbroad evidence stop be
     { expires: 1 }, { signal: AbortSignal.abort() }, { text: 'a\nb' }]) {
     const bad = { ...grant('text'), ...invalid } as ReturnType<typeof grant>
     await assert.rejects(compare(bad, undefined, [item]))
-    await assert.rejects(compare(grant('ok'), bad, [item]))
-    await assert.rejects(compare(grant('ok'), undefined, [{ ...item, grant: bad }]))
+    await assert.rejects(compare(grant('ok'), { ...bad, scope: 'clarification' }, [item]))
+    await assert.rejects(compare(grant('ok'), undefined, [{ ...item, grant: { ...bad, scope: item.grant.scope } }]))
   }
+  const same = grant('one')
+  await assert.rejects(compare(same, same, [item]))
+  await assert.rejects(compare(same, undefined, [{ ...item, publicationId: 'other' }]))
   for (const list of [[], [item, item], Array.from('abcdef', l => candidate(l))]) {
     await assert.rejects(compare(grant('ok'), undefined, list))
   }
@@ -63,7 +66,7 @@ test('cancellation by either party and expiry during inference suppress the sugg
       assert.equal(active.aborted, action !== 'expire')
       return 'A'
     } }, () => now)
-    assert.deepEqual(await compare(grant('request', signal('request')), grant('reply', signal('reply')),
+    assert.deepEqual(await compare(grant('request', signal('request')), grant('reply', signal('reply'), 'clarification'),
       [candidate('one', signal('owner'))]), { status: 'abstained', reason: 'expired' })
   }
 })

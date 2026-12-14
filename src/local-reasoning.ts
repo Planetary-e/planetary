@@ -2,7 +2,7 @@ import { hour, line, requireThat } from './policy.ts'
 
 type Grant = {
   approved: true, purpose: 'compare-on-device', text: string, expires: number,
-  signal: AbortSignal
+  signal: AbortSignal, scope: string
 }
 type Candidate = { publicationId: string, grant: Grant }
 type Prompt = { request: string, clarification?: string, offers: Record<string, string> }
@@ -20,10 +20,12 @@ export function localReasoning(model: Model, clock = Date.now) {
     requireThat(shortlist.length > 0 && shortlist.length <= 5)
     const ids = shortlist.map(item => item.publicationId)
     requireThat(new Set(ids).size === ids.length && ids.every(id => typeof id === 'string' && id))
-    const grants = [request, ...clarification ? [clarification] : [], ...shortlist.map(c => c.grant)]
+    requireThat(request?.scope === 'request' && (clarification === undefined || clarification?.scope === 'clarification'))
+    requireThat(shortlist.every(c => c.grant?.scope === 'offer:' + c.publicationId))
+    const grants = [request, ...(clarification ? [clarification] : []), ...shortlist.map(c => c.grant)]
     const now = clock()
     for (const grant of grants) {
-      requireThat(grant && Object.keys(grant).sort().join() === 'approved,expires,purpose,signal,text' &&
+      requireThat(grant && Object.keys(grant).sort().join() === 'approved,expires,purpose,scope,signal,text' &&
         grant.approved === true && grant.purpose === 'compare-on-device' &&
         Number.isSafeInteger(grant.expires) && grant.expires > now && grant.expires <= now + hour &&
         grant.signal instanceof AbortSignal && !grant.signal.aborted)

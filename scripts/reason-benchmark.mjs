@@ -41,8 +41,8 @@ async function evaluate({ name, offers, needs }, compare) {
   const stop = new AbortController()
   const expires = Date.now() + 1800000
   const permit = (text, purpose) => ({ approved: true, expires, purpose, text })
-  const grant = text => ({ ...permit(text, 'compare-on-device'), signal: stop.signal })
-  const grants = offers.map(grant)
+  const grant = (text, scope) => ({ ...permit(text, 'compare-on-device'), scope, signal: stop.signal })
+  const grants = []
   const position = result => {
     if (result.status === 'abstained') return null
     const id = ids.indexOf(result.publicationId)
@@ -53,7 +53,7 @@ async function evaluate({ name, offers, needs }, compare) {
     if (!candidates.length) return
     const shortlist = candidates.map(id => ({ publicationId: ids[id], grant: grants[id] }))
     const before = performance.now()
-    const result = await compare(grant(opening), reply && grant(reply), shortlist)
+    const result = await compare(grant(opening, 'request'), reply && grant(reply, 'clarification'), shortlist)
     row.ms = performance.now() - before
     row.llm = position(result)
     if (row.llm !== null) assert(candidates.includes(row.llm))
@@ -61,7 +61,11 @@ async function evaluate({ name, offers, needs }, compare) {
     row.agree = row.baseline === row.llm ? row.llm : null
   }
   try {
-    for (const offer of offers) ids.push(await pair.owner.publish(permit(offer, 'publish-and-review'), stop.signal))
+    for (const offer of offers) {
+      const id = await pair.owner.publish(permit(offer, 'publish-and-review'), stop.signal)
+      ids.push(id)
+      grants.push(grant(offer, 'offer:' + id))
+    }
     // At most one model call in flight, overlapped only with the next
     // synthetic request's offline baseline. No model session is reused.
     let pending = Promise.resolve()
