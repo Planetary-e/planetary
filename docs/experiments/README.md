@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-008](EXP-008.md) compares when to ask for more detail before the first approved search using 960 new requests.
+
 [EXP-007](EXP-007.md) tests on-device language model selection and agreement with the existing clarification policy on 900 new requests.
 
 [EXP-006](EXP-006.md) compares asking one local question, skipping it and the earlier policy on 600 new requests including 104 pairs with identical openings.

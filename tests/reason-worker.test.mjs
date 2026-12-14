@@ -41,3 +41,28 @@ test('interruption during inference drops the pending response and waits for chi
   await closing
   assert(exited)
 })
+
+test('a broken worker is replaced only for the next authorized input', async () => {
+  const { restartableWorker } = await import('../scripts/apple-reason.mjs')
+  const stop = new AbortController()
+  let launches = 0
+  const seen = []
+  const controller = await restartableWorker(stop.signal, async () => {
+    const first = ++launches === 1
+    return {
+      closed: false,
+      close() { this.closed = true },
+      async choose(input) {
+        seen.push(input)
+        if (first) { this.close(); throw Error('Pipe closed') }
+        return 'S'
+      }
+    }
+  })
+  await assert.rejects(controller.choose('first', stop.signal))
+  assert.equal(launches, 1)
+  assert.equal(await controller.choose('next', stop.signal), 'S')
+  assert.deepEqual(seen, ['first', 'next'])
+  await controller.close()
+  await assert.rejects(controller.choose('again', stop.signal))
+})

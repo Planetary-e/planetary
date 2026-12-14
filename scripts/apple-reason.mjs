@@ -66,10 +66,14 @@ export async function connectWorker(child, shutdown) {
 
 // A timed-out job is never resubmitted. Give the next approved job a fresh
 // helper so that one broken pipe does not silently suppress the entire bank.
-export async function appleReason(signal) {
+export function appleReason(signal) {
+  return restartableWorker(signal, launch)
+}
+
+export async function restartableWorker(signal, start) {
   const lifetime = new AbortController()
   const shutdown = AbortSignal.any([signal, lifetime.signal])
-  let worker = await launch(shutdown)
+  let worker = await start(shutdown)
   return {
     close() { lifetime.abort(); return worker.close() },
     async choose(input, signal) {
@@ -81,7 +85,7 @@ export async function appleReason(signal) {
         signal.addEventListener('abort', abort, { once: true })
         try {
           signal.throwIfAborted()
-          worker = await launch(AbortSignal.any([shutdown, startup.signal]))
+          worker = await start(AbortSignal.any([shutdown, startup.signal]))
         } finally { signal.removeEventListener('abort', abort) }
       }
       return worker.choose(input, signal)

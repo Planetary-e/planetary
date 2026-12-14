@@ -12,6 +12,15 @@ function clearLead(ranked: Ranked, minimum: number, margin: number) {
     (ranked.length === 1 || ranked[0].score - ranked[1].score >= margin)
 }
 
+export function declines(reply: string) {
+  return /^(?:skip|pass|no|unsure|not sure|no idea|no preference|no thanks|i don['’]?t know|i['’]?m not sure|never mind|cancel|whatever|anything|nothing else)[.!? ]*$/i.test(reply) ||
+    /\b(?:prefer not to|rather not|don['’]?t want to (?:answer|say|share)|stop asking|skip this)\b/i.test(reply)
+}
+
+export function confidentAfterDetail(ranked: Ranked) {
+  return clearLead(ranked, 0.665, 0.02)
+}
+
 // One bounded conversation per requester. Nothing in the prompt identifies
 // another participant, their offer, the candidate count, or any inferred field.
 export function clarification(clock: () => number) {
@@ -59,11 +68,10 @@ export function clarification(clock: () => number) {
       const active = () => !processing.aborted && clock() < expiry
       if (!active() || typeof input.text !== 'string' || !input.text.trim()) return abstain()
       const reply = line(input.text, 500)
-      if (/^(?:skip|pass|no|unsure|not sure|no idea|no preference|no thanks|i don['’]?t know|i['’]?m not sure|never mind|cancel|whatever|anything|nothing else)[.!? ]*$/i.test(reply) ||
-        /\b(?:prefer not to|rather not|don['’]?t want to (?:answer|say|share)|stop asking|skip this)\b/i.test(reply)) return abstain()
+      if (declines(reply)) return abstain()
       try {
         const updated = await once(reply, () => requireThat(active()), processing)
-        if (!active() || !clearLead(updated, 0.665, 0.02) || !live(updated[0].publicationId)) return abstain()
+        if (!active() || !confidentAfterDetail(updated) || !live(updated[0].publicationId)) return abstain()
         return { status: 'unverified', publicationId: updated[0].publicationId }
       } catch {
         if (!active()) return abstain()

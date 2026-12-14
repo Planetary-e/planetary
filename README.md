@@ -23,6 +23,8 @@ For development, start with [engineering progress](docs/progress.md) and [AGENTS
 
 [Evaluate a local language model](docs/resonance-integration.md#evaluate-a-local-language-model) on a compatible Mac. The [900-request comparison](docs/experiments/EXP-007.md) measures the tradeoff between avoiding unsuitable suggestions and finding useful ones.
 
+[Try reviewing a search before retrieval](docs/resonance-integration.md#review-a-search-before-retrieval). The optional rehearsal lets you answer a question, remove private details and approve the exact wording of one local search. See the [960-request comparison](docs/experiments/EXP-008.md) for results with two installed models and simple controls.
+
 ## Project guide
 
 | Question | Where to start |
