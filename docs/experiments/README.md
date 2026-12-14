@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-014](EXP-014.md) carries a synthetic Planetary task and result over a hybrid Resonance channel and tests cancellation, expiry, consent and local retention.
+
 [EXP-013](EXP-013.md) measures four independent macOS and Linux nodes under packet delay, jitter, loss, a selective partition and application clock skew.
 
 [EXP-012](EXP-012.md) tests the complete visit across macOS and Linux, including interrupted delivery, offline withdrawal, key recovery and independent mailbox consent.
