@@ -44,6 +44,7 @@ If a node disconnects, retry the same step after it returns. A pending withdrawa
 | `npm run e2e` | Build and run the three-perspective Chromium journey in a temporary runtime |
 | `npm run semantic -- <checkout> <dependency-checkout> <model-root>` | Optional [offline two-profile experiment](resonance-integration.md#run-semantic-discovery-offline). Read the relevance result separately from protocol status. |
 | `npm run text -- <checkout> <dependency-checkout> <model-root>` | [Text-only comparison](resonance-integration.md#evaluate-natural-language-suggestions) with three frozen banks of 100 requests each |
+| `npm run clarify -- <checkout> <dependency-checkout> <model-root>` | [Private clarification comparison](resonance-integration.md#try-one-private-follow-up) on 600 requests. Append `--try` for interactive synthetic input. |
 | `npm run benchmark` | Reproduce the [six-condition comparison](experiments/EXP-002.md) |
 | `python3 scripts/check.py` | Python 3.10+ documentation and original fixture checks |
 | `git diff --check` | Check unstaged whitespace |

@@ -19,6 +19,8 @@ The [walkthrough and commands](docs/local-network.md) cover refusal, a change of
 
 For development, start with [engineering progress](docs/progress.md) and [AGENTS.md](AGENTS.md). Planetary remains open source under the [MIT license](LICENSE).
 
+[Try a private follow-up](docs/resonance-integration.md#try-one-private-follow-up) with invented descriptions and a cached local model. The [600-request trial](docs/experiments/EXP-006.md) measured how often an optional free-text answer helps and when the system should stay silent.
+
 ## Project guide
 
 | Question | Where to start |
