@@ -139,6 +139,8 @@ blockquote { padding: 13px 15px; margin: 14px 0; color: var(--ink); background: 
 .mail-heading .eyebrow { color: var(--accent); margin-bottom: 7px; }
 .mail-heading h1 { font-size: clamp(36px, 5vw, 56px); letter-spacing: -.055em; line-height: 1.1; }
 .mail-heading > p:last-child { color: var(--muted); margin-top: 6px; }
+.mail-connections { display: grid; gap: 14px; margin-bottom: 20px; }
+.mail-connection-footer { margin-top: 20px; }
 .mail-layout { display: grid; grid-template-columns: minmax(210px, 1fr) minmax(0, 3fr); min-height: 430px; background: #fff; border: 1px solid var(--line); border-radius: 13px; overflow: hidden; }
 .mail-sidebar { border-right: 1px solid var(--line); padding: 18px 12px; background: #f8faff; }
 .mail-sidebar h2 { font-size: 13px; margin: 4px 8px 13px; color: var(--muted); }
