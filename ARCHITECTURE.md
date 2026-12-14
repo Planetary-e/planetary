@@ -2,7 +2,7 @@
 
 See [Decision 007](docs/decisions/007-local-network.md) for the implemented local boundaries and [engineering progress](docs/progress.md) for their verification status.
 
-**Planetary** organizes goals, decisions and learning on each node. **Resonance** supplies peer discovery. Planetary keeps the channel for task communication separate from matching. Each node selects **inference** resources for a specific operation.
+**Planetary** organizes goals, decisions and learning on each node. **Resonance** supplies peer discovery. Planetary keeps the channel for task communication separate from matching. [Decision 020](docs/decisions/020-resonance-channels.md) evaluates Resonance for delivery in an isolated synthetic trial while retaining Planetary’s permission checks. Each node selects **inference** resources for a specific operation.
 
 ## Current capabilities and remaining work
 

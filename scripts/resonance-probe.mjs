@@ -22,6 +22,7 @@ function probe(core, { LeasedIndexStore }) {
   const unrelated = makeOffer(core.generateLeasedIndexKeyMaterialV1(), new Uint8Array(64).fill(0xab),
     core.createOriginalCommitmentV1(Buffer.from('SYNTHETIC_GARDEN_UNRELATED'), core.generateOriginalCommitmentKeyV1()));
   const wireOffer = core.serializeLeasedIndexOperationV1(offer);
+  assert(!core.verifyLeasedIndexV1({ ...offer, expiresAt: offer.expiresAt + 1 }), 'Changed expiry retained a valid signature');
   assert(!wireOffer.includes(ownerText) && !wireOffer.includes(ownerOriginal.toString('base64')), 'Original appeared in index bytes');
 
   const relayIndex = new LeasedIndexStore();

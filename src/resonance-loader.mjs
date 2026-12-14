@@ -25,7 +25,7 @@ function registerCheckoutExports(checkout, dependencyCheckout) {
     return [manifest.name, { root, exports: manifest.exports }];
   }));
   const workspaceUrl = pathToFileURL(`${checkout}${sep}`).href;
-  const dependencyAnchor = pathToFileURL(join(dependencyCheckout, 'package.json')).href;
+  const dependencyRoot = pathToFileURL(`${dependencyCheckout}${sep}`).href;
 
   // Node's TypeScript loader needs the checkout's emitted-JS specifiers resolved back to source.
   // Select workspace entry points only through their package exports. Resolve external dependencies
@@ -53,12 +53,15 @@ function registerCheckoutExports(checkout, dependencyCheckout) {
         return next(specifier, context);
       }
       if (specifier.includes(':') || isAbsolute(specifier)) return next(specifier, context);
-      return next(specifier, { ...context, parentURL: dependencyAnchor });
+      // Preserve workspace-local dependencies (core uses a different
+      // @noble/hashes version from the hoisted copy at the root).
+      const parentURL = dependencyRoot + context.parentURL.slice(workspaceUrl.length);
+      return next(specifier, { ...context, parentURL });
     },
   });
 }
 
-export const desktopRevision = 'eaf83351c58f79c76b56129faf2481e0bbfbd44e'
+export const desktopRevision = '89004dc2192a1ac366df6d59c2bd1bb765edf8aa'
 
 export function prepareCheckout(checkout, dependencies, expected) {
   const revision = verifyCheckout(checkout);
