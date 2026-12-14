@@ -69,6 +69,28 @@ The first command evaluates a 30-row sample of EXP-006. The second runs the froz
 
 The [runner](../scripts/reason-benchmark.mjs) performs all retrieval with the pinned Resonance packages in memory and the existing Nomic model. The [Swift helper](../scripts/apple-reason.swift) only reviews permitted synthetic descriptions in a separate process. Review the [privacy assumptions](threat-model.md#on-device-language-model-experiment) before considering any extension. The ordinary network, browser and clarification paths do not launch the helper.
 
+## Review a search before retrieval
+
+Use the previous three paths and the same Mac requirements. Only synthetic requests are appropriate. The interactive rehearsal uses invented venue offers and performs no relay communication.
+
+```sh
+npm run before -- ../resonance /path/to/prepared/resonance /path/to/model-root --try
+```
+
+Try “I need help with a venue.” The local model may ask one question. If asked, try “A repair café with 40 attendees and step-free entrances.” Inspect the resulting draft. Type `EDIT` to replace it, for instance with “Check hall occupancy and step-free entrances for a repair café.” Verify the new preview. Type `SEARCH` to approve it or press Enter to cancel. The approved wording includes the answer unless you edit it. The preview expires two minutes after planning begins. No contact follows a match.
+
+To try the same approval flow with the short-opening rule, append `--short` to the `--try` command above. It asks a general outcome question when the opening contains fewer than ten whitespace-separated words. It uses Nomic for the approved search and does not start either language model. This control is selected explicitly. The launcher never falls back to it after a failed model call.
+
+The following commands run the development sample, the full Apple comparison, or the full comparison with both models.
+
+```sh
+npm run before -- ../resonance /path/to/prepared/resonance /path/to/model-root --pilot
+npm run before -- ../resonance /path/to/prepared/resonance /path/to/model-root
+npm run before -- ../resonance /path/to/prepared/resonance /path/to/model-root /path/to/trusted-mlx-installation
+```
+
+For the optional Elephant-1 9B MLX 4-bit comparison, supply an existing trusted installation outside Git with `venv/bin/python` and `model/` containing the [verified files](../scripts/elephant-before.py). Appending `--try` to that command uses Elephant for the rehearsal. No dependency or weight download is attempted. The full command can take tens of minutes. Exit 1 indicates an unavailable model or setup error. Exit 2 indicates no tested model met every quality criterion. The 30-request pilot reports the same metrics without enforcing the quality gate. See the [experiment](experiments/EXP-008.md) and [privacy assumptions](threat-model.md#pre-search-review).
+
 ## Capability map
 
 | Capability | At the reference revision | Where Planetary can use it |
