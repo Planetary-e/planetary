@@ -1,0 +1,275 @@
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { chromium, type Browser, type Page } from 'playwright'
+
+const repo = new URL('../', import.meta.url)
+const launcherName = 'planetary-demo.html'
+const privateNote = 'LEE_PRIVATE_73'
+const privateGoal = 'ALEX_PRIVATE_42'
+const alternateTime = 'Sunday at 11:30'
+const dateChange = `Saturday does not work. Could we visit on ${alternateTime} instead?`
+
+async function openPerspective(browser: Browser, launcher: string, name: string) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
+  const tab = await context.newPage()
+  await tab.goto(launcher)
+  const [page] = await Promise.all([
+    tab.waitForEvent('popup'),
+    tab.getByRole('link', { name, exact: true }).click(),
+  ])
+  await tab.close()
+  page.setDefaultTimeout(5000)
+  return page
+}
+
+async function click(page: Page, name: string) {
+  const [response] = await Promise.all([
+    page.waitForResponse(item => new URL(item.url()).pathname === '/api' && item.request().method() === 'POST'),
+    page.getByRole('button', { name, exact: true }).click(),
+  ])
+  assert.ok(response.ok(), `${name} failed: ${response.status()}`)
+}
+
+function shows(page: Page, name: string | RegExp) {
+  return page.getByText(name, { exact: typeof name === 'string' }).first().waitFor()
+}
+
+function heading(page: Page, name: string) {
+  return page.getByRole('heading', { name, exact: true }).waitFor()
+}
+
+async function excludes(page: Page, ...markers: string[]) {
+  const content = await page.locator('body').textContent()
+  for (const marker of markers) {
+    assert.ok(!content?.includes(marker), `Private data appeared in another participant’s view: ${marker}`)
+  }
+}
+
+async function capture(page: Page, name: string) {
+  if (process.env.CAPTURE === '1') {
+    await page.screenshot({ path: `/private/tmp/planetary-qa-${name}.png`, fullPage: true })
+  }
+}
+
+async function startProject(alex: Page, goal: string, district: string, size: number) {
+  await alex.getByLabel('Goal', { exact: true }).fill(goal)
+  await click(alex, 'Start project')
+  await heading(alex, 'Set the venue requirements')
+  await alex.getByLabel('Group size', { exact: true }).fill(String(size))
+  await alex.getByRole('combobox', { name: /^District/ }).selectOption(district)
+  await click(alex, 'Save details')
+  await heading(alex, 'Look for a local organizer')
+}
+
+async function openRequest(alex: Page, lee: Page, previousRequest?: RegExp) {
+  await click(lee, 'Publish offer')
+  await heading(lee, 'Your offer is discoverable')
+  await click(alex, 'Search for advice')
+  await heading(alex, 'Ask Lee for venue advice')
+  await shows(alex, 'Review what Lee will receive')
+  await shows(alex, /I cannot host/)
+  if (previousRequest) await shows(lee, previousRequest)
+  else assert.equal(await lee.getByRole('heading', { name: 'Request from Alex' }).count(), 0)
+  await click(alex, 'Authorize contact')
+  await heading(alex, 'Waiting for Lee’s advice')
+  await lee.reload()
+  await heading(lee, 'Request from Alex')
+}
+
+test('three people arrange a visit, transfer a revised method, and honor a refusal', { timeout: 90000 }, async t => {
+  const runtime = await mkdtemp(join(tmpdir(), 'planetary-e2e-'))
+  const launcher = pathToFileURL(join(runtime, launcherName)).href
+  const demo = spawn(process.execPath, [fileURLToPath(new URL('scripts/demo.ts', repo))], {
+    cwd: repo,
+    env: { ...process.env, PLANETARY_RUNTIME: runtime, PLANETARY_PORT: '4870' },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+  let browser: Browser | undefined
+  const exited = new Promise<void>(resolve => demo.once('close', () => resolve()))
+  t.after(async () => {
+    await browser?.close()
+    demo.kill()
+    await exited
+    await rm(runtime, { recursive: true, force: true })
+  })
+  await new Promise<void>((resolve, reject) => {
+    let stdout = ''
+    let stderr = ''
+    const timer = setTimeout(() => reject(new Error(`The demo did not start. ${stderr.trim()}`)), 10000)
+    demo.stderr.on('data', chunk => { stderr += String(chunk) })
+    demo.stdout.on('data', chunk => {
+      stdout += String(chunk)
+      if (stdout.includes('Open the private local launcher:')) {
+        clearTimeout(timer)
+        resolve()
+      }
+    })
+    demo.once('error', error => { clearTimeout(timer); reject(error) })
+    demo.once('close', code => {
+      clearTimeout(timer)
+      reject(new Error(`The demo exited with code ${code}. ${stderr.trim()}`))
+    })
+  })
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  const [alex, lee, sam] = await Promise.all([
+    openPerspective(browser, launcher, 'Alex · Organize a visit'),
+    openPerspective(browser, launcher, 'Lee · Offer venue advice'),
+    openPerspective(browser, launcher, 'Sam · Open test mail'),
+  ])
+  const browserErrors: string[] = []
+  for (const page of [alex, lee, sam]) {
+    page.on('pageerror', error => browserErrors.push(error.message))
+  }
+
+  await heading(alex, 'Bring a community project to life.')
+  await heading(lee, 'Share what you know.')
+  await heading(sam, 'Inbox')
+  assert.equal(new Set([alex, lee, sam].map(page => new URL(page.url()).origin)).size, 3)
+  await shows(lee, new RegExp(privateNote))
+  await heading(sam, 'You’re all caught up')
+  await excludes(alex, privateNote)
+  await excludes(sam, privateGoal, privateNote)
+  await capture(alex, 'alex-start')
+  await alex.setViewportSize({ width: 390, height: 844 })
+  assert.equal(await alex.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+  await capture(alex, 'alex-mobile')
+  await alex.setViewportSize({ width: 1440, height: 1000 })
+
+  await startProject(alex, `We want to organize a neighborhood repair café. ${privateGoal}`, 'Riverside', 24)
+  await click(alex, 'Search for advice')
+  await shows(alex, /No current offer found/)
+  await openRequest(alex, lee)
+  await shows(lee, /24 people.*Riverside/)
+  await excludes(lee, privateGoal)
+  await click(lee, 'Evaluate locally')
+  await shows(lee, 'Step-free access verified')
+  await click(alex, 'Check for advice')
+  await heading(alex, 'Waiting for Lee’s advice')
+  assert.equal(await alex.getByRole('heading', { name: 'Willow Hall' }).count(), 0)
+  await click(lee, 'Share advice')
+  await lee.getByRole('button', { name: 'Revoke advice', exact: true }).waitFor()
+  await click(alex, 'Check for advice')
+  await heading(alex, 'Willow Hall')
+  await shows(alex, 'Site walk and room capacity notice')
+  await excludes(alex, privateNote)
+  await alex.getByLabel('Visit time', { exact: true }).fill('Saturday at 10:00')
+  await click(alex, 'Draft invitation')
+  await heading(alex, 'Review the invitation')
+  const invitation = alex.getByText(/^Hi Sam, could we visit Willow Hall/)
+  const invitationText = await invitation.innerText()
+  assert.match(invitationText, /Saturday at 10:00/)
+  assert.match(invitationText, /Only I will review your reply. No AI processing\./)
+  assert.ok(!invitationText.includes(privateGoal))
+  assert.ok(!invitationText.includes(privateNote))
+  await capture(alex, 'alex-review-invitation')
+  await sam.reload()
+  await heading(sam, 'You’re all caught up')
+  await click(alex, 'Send invitation')
+  await heading(alex, 'Waiting for Sam’s reply')
+  await sam.reload()
+  await shows(sam, invitationText)
+  await excludes(sam, privateGoal, privateNote)
+  await sam.getByLabel('Reply', { exact: true }).fill(dateChange)
+  await click(sam, 'Send reply')
+  await shows(sam, dateChange)
+  await capture(sam, 'sam-date-change')
+  await click(alex, 'Check for replies')
+  await heading(alex, 'Review Sam’s reply')
+  await shows(alex, dateChange)
+  await alex.getByLabel('Confirmed time', { exact: true }).fill(alternateTime)
+  await alex.getByRole('checkbox', { name: /I checked Sam/ }).check()
+  await click(alex, 'Prepare confirmation')
+  await heading(alex, 'Review the confirmation')
+  const confirmation = alex.getByText(/^Thanks, Sam. I confirm our site visit to Willow Hall/)
+  const confirmationText = await confirmation.innerText()
+  assert.match(confirmationText, new RegExp(alternateTime))
+  await sam.reload()
+  await shows(sam, dateChange)
+  assert.equal(await sam.getByText(confirmationText, { exact: true }).count(), 0)
+  await click(alex, 'Send confirmation')
+  await heading(alex, 'Visit confirmed')
+  await shows(alex, /Venue availability for the event itself remains open/)
+  await capture(alex, 'alex-visit-confirmed')
+  await sam.reload()
+  await shows(sam, confirmationText)
+  assert.equal(await sam.getByText(confirmationText, { exact: true }).count(), 1)
+  await lee.reload()
+  await heading(lee, 'Request from Alex')
+  await excludes(lee, privateGoal, dateChange, alternateTime)
+
+  await shows(lee, 'Version 1 active')
+  await heading(lee, 'Correct the venue checklist')
+  await click(lee, 'Approve step-free check')
+  await shows(lee, 'Version 2 active')
+  await lee.getByText('Inspect method history', { exact: true }).click()
+  await shows(lee, /Lee corrected the venue checklist during a review/)
+  await capture(lee, 'lee-method-approved')
+
+  await click(alex, 'Clear project')
+  await startProject(alex, 'Find a venue for an Old Town seed-sharing workshop.', 'Old Town', 18)
+  await openRequest(alex, lee, /24 people.*Riverside/)
+  await shows(lee, /18 people.*Old Town/)
+  await shows(lee, 'Version 2 active')
+  await click(lee, 'Evaluate locally')
+  await heading(lee, 'Market Studio')
+  await shows(lee, 'Verify access before a visit')
+  await click(lee, 'Share advice')
+  await lee.getByRole('button', { name: 'Revoke advice', exact: true }).waitFor()
+  await click(alex, 'Check for advice')
+  await shows(alex, 'Verify access before a visit')
+  await shows(alex, 'Room capacity notice only')
+  await capture(alex, 'alex-method-transfer')
+
+  await alex.getByLabel('Visit time', { exact: true }).fill('Wednesday at 17:00')
+  await alex.getByRole('combobox', { name: /^Channel/ }).selectOption('whatsapp')
+  await click(alex, 'Draft invitation')
+  await heading(alex, 'Review the invitation')
+  await shows(alex, /Can you confirm step-free access before we meet\?/)
+  await click(alex, 'Send invitation')
+  await heading(alex, 'Waiting for Sam’s reply')
+  await sam.reload()
+  await shows(sam, /Can you confirm step-free access before we meet\?/)
+  await sam.getByRole('button', { name: /Venue visit · WhatsApp simulation/ }).waitFor()
+  const decline = 'I cannot show the studio this week. Please close the request.'
+  await sam.getByLabel('Reply', { exact: true }).fill(decline)
+  await click(sam, 'Send reply')
+  await shows(sam, decline)
+  await click(alex, 'Check for replies')
+  await shows(alex, decline)
+  await click(alex, 'End project')
+  await heading(alex, 'Project ended')
+  await shows(alex, /Messages already delivered may remain with their recipients/)
+  await sam.reload()
+  await shows(sam, decline)
+
+  await lee.reload()
+  await heading(lee, 'Publish a venue-advice offer')
+  assert.equal(await lee.getByRole('heading', { name: 'Request from Alex' }).count(), 0)
+  await click(lee, 'Roll back method')
+  await shows(lee, 'Version 1 active')
+  await click(alex, 'Clear project')
+  await startProject(alex, 'Find a venue for a neighborhood mending class.', 'Old Town', 18)
+  await openRequest(alex, lee)
+  await click(lee, 'Evaluate locally')
+  await heading(lee, 'Market Studio')
+  await shows(lee, 'Step-free access unverified')
+  await shows(lee, 'Suggest a visit')
+  await lee.getByText('Inspect method history', { exact: true }).click()
+  await shows(lee, /Lee corrected the venue checklist during a review/)
+  await capture(lee, 'lee-method-rolled-back')
+  await click(lee, 'Decline request')
+  await shows(lee, 'You declined this request.')
+  await click(alex, 'Check for advice')
+  await heading(alex, 'Lee declined the request')
+  await shows(alex, /Venue advice and a site visit remain unresolved/)
+  assert.equal(await alex.getByRole('button', { name: 'Draft invitation', exact: true }).count(), 0)
+  await capture(alex, 'alex-advice-declined')
+  await excludes(alex, privateNote)
+  await excludes(sam, privateGoal, privateNote, 'Room capacity notice only')
+  assert.deepEqual(browserErrors, [])
+})

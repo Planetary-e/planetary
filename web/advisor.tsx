@@ -1,0 +1,60 @@
+import type { Advisor } from '../src/contracts.ts'
+import { Action, Card, Disclosure, Facts, Intro, expiration } from './shared.tsx'
+import type { Perform } from './shared.tsx'
+
+const offerText = 'Lee · Community venue advice from a local organizer. I can check capacity and access. I cannot host.'
+
+export function AdvisorHome({ view, perform }: { view: Advisor; perform: Perform }) {
+  const activeOffer = !!view.offer && view.offer.expires > Date.now()
+  const liveRequest = !!view.request && view.request.expires > Date.now()
+  const method = view.versions.find(version => version.version === view.active) ?? view.versions[0]
+  const result = view.result?.status
+  const requestPending = result === 'pending' && liveRequest
+  return <>
+    <Intro eyebrow="Lee’s workspace" title="Share what you know.">Offer venue advice and choose how to respond when a community organizer reaches out.</Intro>
+    <div className="workspace">
+      <div className="main-column">
+        {view.request && <Card title="Request from Alex" icon="people">
+          <p className="project-facts">{view.request.size} people <span>·</span> {view.request.district}</p>
+          <p className="small muted">Venue-visit advice · {expiration(view.request.expires)}</p>
+          {result === 'declined' && <p>You declined this request.</p>}
+          {result === 'withdrawn' && <p>This contribution was withdrawn. Alex may retain an earlier delivered copy.</p>}
+          {result === 'expired' && <p>This request expired.</p>}
+          {(!result || result === 'pending') && liveRequest && !view.draft && <>
+            <p>Evaluate with your current venue checklist, or decline the request. Evaluation runs locally.</p>
+            <div className="actions"><Action onClick={() => perform({ action: 'evaluate' })}>Evaluate locally</Action><Action secondary onClick={() => perform({ action: 'decline' })}>Decline request</Action></div>
+          </>}
+          {view.draft && (!result || result === 'pending') && liveRequest && <>
+            <Disclosure title="Review what Alex will receive"><p>Sharing sends the finding below to Alex for this venue request.</p></Disclosure>
+            <Facts finding={view.draft} />
+            <div className="actions"><Action onClick={() => perform({ action: 'share' })}>Share advice</Action><Action secondary onClick={() => perform({ action: 'decline' })}>Decline request</Action></div>
+          </>}
+          {view.result?.status === 'shared' && <>
+            <Facts finding={view.result.finding} />
+            <p className="small muted">Revoking stops future use. Alex may retain a finding already received.</p>
+            <div className="actions"><Action danger onClick={() => perform({ action: 'revoke' })}>Revoke advice</Action></div>
+          </>}
+        </Card>}
+        <Card title={activeOffer ? 'Your offer is discoverable' : 'Publish a venue-advice offer'} icon="globe">
+          <blockquote>{view.offer?.summary ?? offerText}</blockquote>
+          <p>{activeOffer && view.offer ? `${expiration(view.offer.expires)}. People searching for venue advice can find this offer.` : 'People searching for venue advice can see this profile for one hour. You review each request before you share a finding.'}</p>
+          {requestPending && <p className="small muted">Respond to the current request before publishing another offer.</p>}
+          <div className="actions">{activeOffer ? <Action secondary onClick={() => perform({ action: 'withdraw' })}>Withdraw offer</Action> : <Action disabled={requestPending} onClick={() => perform({ action: 'publish' })}>Publish offer</Action>}</div>
+        </Card>
+        {view.draft && !method?.checkAccess && <Card title="Correct the venue checklist" icon="book">
+          <p>Require verified step-free access before recommending a visit. If access is unknown, the next evaluation will ask for an access check first.</p>
+          <Disclosure title="Review this local change"><p>The correction updates any pending draft and future evaluations and keeps a record of your approval. The previous method remains available for rollback.</p></Disclosure>
+          <div className="actions"><Action onClick={() => perform({ action: 'learn' })}>Approve step-free check</Action></div>
+        </Card>}
+      </div>
+      <aside className="side-column" aria-label="Lee’s local information">
+        <section className="guide"><h2>Venue checklist</h2>
+          {method && <><p className="method-version">Version {method.version} active</p><p>{method.checkAccess ? 'Check capacity and require verified step-free access.' : 'Check capacity and reject venues with known stairs.'}</p></>}
+          <details className="method-history"><summary>Inspect method history</summary><ol>{view.versions.map(version => <li key={version.version}><strong>Version {version.version}{version.version === view.active ? ' · Active' : ''}</strong><p>{version.source}</p>{version.at > 0 && <p className="small muted">{new Date(version.at).toLocaleString()}</p>}</li>)}</ol></details>
+          {method?.checkAccess && <Action secondary onClick={() => perform({ action: 'rollback' })}>Roll back method</Action>}
+        </section>
+        <Disclosure title="Your private note"><p>{view.privateNote}</p></Disclosure>
+      </aside>
+    </div>
+  </>
+}
