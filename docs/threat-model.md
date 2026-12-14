@@ -72,6 +72,12 @@ Each [relationship](decisions/016-multiple-peers.md) has a dedicated listener on
 
 The [four-node tests](../tests/peers.integration.ts) try a trusted client against another listener, reuse a scope at the same revision, replay foreign task and close references, and replay retired enrollments after a restart. The [browser test](../tests/visit.e2e.ts) checks switching while editing a private goal and before and after consent. Revoking a peer has no broadcast effect. Other workspaces continue with their own grants. Each process still shares its CPU, filesystem and owner authority across its workspaces. A malicious local operator, resource exhaustion or a compromised application can affect several peers. No denial-of-service or multi-machine safety claim follows from these tests.
 
+## Private routes and recovery
+
+The [machine rehearsal](machine-trial.md) keeps HTTP owner access and mail on loopback. Named private routes require a literal enrolled address and explicit launch opt-in. The adviser accepts connections on that interface. A host on the network may observe addresses, timing and traffic sizes or attempt connections. Limit reachability externally. Handshake timeouts and a connection cap do not provide denial-of-service protection. The [hybrid key exchange](post-quantum.md) still uses classical certificate signatures. No anonymity or fully post-quantum security claim follows.
+
+A busy listener or disabled route leaves local owner controls available. An offline cancellation is effective locally before any retry. The other node can retain its state until an acknowledged close, its own withdrawal or expiry. An observed missing key with a surviving public certificate leaves a local loss marker. A file restored before the loss was observed, a rollback of the entire runtime or a copied credential on another host can defeat local detection. Revoke at both ends through independent operators. Restoring trust requires fresh human verification. Keys and databases remain unencrypted at rest.
+
 ## Mutual connection
 
 The [connection tests](../tests/connection.test.ts) exercise scope substitution, reordered close, lost acknowledgements, explicit decline, expiry at the decision boundary, legacy state and a revocation during dispatch checks. The [process test](../tests/network.integration.ts) verifies the recipient views and synthetic markers in SQLite before disclosure. The [browser journey](../tests/visit.e2e.ts) checks both acceptances with no task present, separate sends, both connection refusals and disconnection.

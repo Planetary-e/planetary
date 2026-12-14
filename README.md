@@ -4,6 +4,8 @@ Planetary is an open network where people can find the collaborators they need t
 
 [Universal participation](MISSION.md#universal-participation) means someone should be able to complete a collaboration entirely through WhatsApp or email without creating a Planetary account or using AI. Both channels are [strategic product priorities](ROADMAP.md#universal-participation).
 
+The [private-machine rehearsal](docs/machine-trial.md) covers opt-in private routing, outage recovery and lost keys. Explicitly addressed routes require [hybrid key exchange](docs/post-quantum.md). Certificate signatures remain classical. Testing so far is local.
+
 ## Try the local network
 
 Run these commands from the Git root with Node 24.15+ on the 24 series, npm and the OpenSSL command line available. No model, account or real mailbox is needed.

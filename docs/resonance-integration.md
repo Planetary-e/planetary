@@ -142,6 +142,10 @@ Scope the Resonance adapter to publication, withdrawal and matching. The other r
 | Exchange a task and receive a result | The default client-held create request body accepts `channelId` alone. Its response is bound to the committed publication original. Use Planetary transport after mutual authentication and separate connection consent. |
 | Close a relation | `DELETE /api/channels/:id` closes the local channel and fences its content consent. Reconcile task cancellation and future contact authorization in Planetary. |
 
+### Post-quantum compatibility
+
+The pinned checkout remains unchanged. Its [leased index](https://github.com/Planetary-e/resonance/blob/eaf83351c58f79c76b56129faf2481e0bbfbd44e/packages/core/src/leased-index-v1.ts) uses the existing [signing implementation](https://github.com/Planetary-e/resonance/blob/eaf83351c58f79c76b56129faf2481e0bbfbd44e/packages/core/src/crypto.ts). An upstream cryptography migration requires a separate compatibility run against a specific revision. Check signature rejection, signed lease size, publication, matching, withdrawal, duplicate handling, expiry and the UI boundary before updating the pin. Discovery signatures and [Planetary transport keys](post-quantum.md) have separate lifecycles. Neither upgrade establishes the other's security properties.
+
 ### Communication boundary
 
 Planetary handles identity enrollment, authentication, invitation, acceptance, refusal, closure and task transport. Node certificates, enrollment identifiers and task data stay outside Resonance. The local mailbox handles its own thread grants, message delivery and replies. The older compatibility experiment at Planetary `0cb5a52` exercised Resonance content delivery in isolation. That path has been removed from the current probe. The routes described above document upstream capabilities only.

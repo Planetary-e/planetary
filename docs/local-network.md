@@ -65,6 +65,8 @@ Use the equivalent Alex directory and role `a` on Alex’s side. Unpinning block
 
 Certificates last 90 days. To rotate a key, stop the node, unpin if still paired, then run `npm run identity -- rotate b` or `rotate a` in the correct environment. After interruption between file replacements, repeat the rotation before pairing. The other operator must unpin the old certificate. Verify both fingerprints independently and repeat the two pin and launch steps. Protect the runtime and any backups. See the [security limits](threat-model.md#node-authentication).
 
+For a separately enrolled private IPv4 route or a missing key, follow the [machine trial and recovery guide](machine-trial.md). The commands here keep the original loopback configuration.
+
 ## Run multiple independent peers
 
 One organizer can work with several advisers, and one adviser can serve several organizers. Each pairing has its own certificates, port, store, optional matching index and consent decisions. A local name identifies the other party only in the owner's workspace. Use 1–31 lowercase letters, digits or hyphens, beginning with a letter. Reserve `default` for the original two-node setup. Use a fresh name and fresh keys for a different participant.
@@ -169,4 +171,4 @@ To add a second organizer, repeat the process from a fresh organizer root and ad
 | `python3 scripts/check.py` | Python 3.10+ documentation and original fixture checks |
 | `git diff --check` | Check unstaged whitespace |
 
-The process tests reserve ports 4810, 4812–4814, 4821, 4870–4874, 5100–5143, 5200–5243 and ephemeral TLS ports on localhost. Run the tests on a machine that permits local sockets and Chromium. CI covers the standalone setup. The sibling Resonance checkout is optional.
+The process tests reserve ports 4810, 4812–4814, 4821, 4870–4874, 5100–5143, 5200–5243, 5400–5443, 5500–5543, 5600–5643, 5700–5743 and ephemeral TLS ports on localhost. Run the tests on a machine that permits local sockets and Chromium. CI covers the standalone setup. The sibling Resonance checkout is optional.
