@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-002](EXP-002.md) reports the synthetic venue comparison and manual control.
+
 [EXP-001](EXP-001.md) is a proposed protocol awaiting execution.
 
 Before evaluation, record hypotheses, held-out cases, comparisons, resources, exclusion criteria and the decision rule. After execution, add a dated report with software revisions, model versions, counts, failures, uncertainty, deviations and conclusions. Publish only synthetic material or authorized aggregates here. Separate protocols from results.

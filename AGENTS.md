@@ -1,5 +1,7 @@
 # Working on Planetary with Codex
 
+Read [engineering progress](docs/progress.md) before resuming the local network. Run the [verification commands](docs/local-network.md#verification) for affected paths. The optional Resonance checkout stays read-only. Use the project roles in `.codex/agents/` for bounded assignments and independent reviews when requested. Preserve participant separation, consent checks and synthetic-only operation.
+
 ## Before changing the project
 
 1. Read the [mission](MISSION.md), [principles](PRINCIPLES.md), [architecture](ARCHITECTURE.md), [privacy requirements](PRIVACY.md) and [decisions](docs/decisions/README.md). Identify the requested task, inspect Git status and preserve other people's changes.

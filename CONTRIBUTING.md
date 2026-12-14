@@ -1,5 +1,7 @@
 # Contributing to Planetary
 
+For the running prototype use the [local setup and verification guide](docs/local-network.md). Keep generated data and credentials outside both repositories.
+
 Write issues, pull requests and project documentation in English. Start with the [principles](PRINCIPLES.md), [roadmap](ROADMAP.md) and [privacy rules](PRIVACY.md). Work on Resonance transport belongs in [its own repository](https://github.com/Planetary-e/resonance).
 
 ## Your first contribution

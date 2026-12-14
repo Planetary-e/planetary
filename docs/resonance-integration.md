@@ -2,6 +2,19 @@
 
 Planetary owns the collaboration workflow, permissions and learning. Resonance supplies signed discovery and consent-bound delivery. The first local Planetary workflow uses a simulated transport behind a Planetary interface. A separate probe runs genuine Resonance package exports against synthetic data. The working reference is `development` at `8e38db6007361dcbb5224b7464337174ec36b72e`, with a clean tracked checkout. [Resonance source](https://github.com/Planetary-e/resonance/tree/8e38db6007361dcbb5224b7464337174ec36b72e) · [Planetary repository boundary](decisions/001-repositories.md)
 
+## Run the signed index in the browser demo
+
+For a prepared sibling with installed dependencies, run the following from the Planetary root.
+
+```sh
+npm run demo:resonance -- ../resonance
+RESONANCE_CHECKOUT=../resonance npm run e2e
+```
+
+If the read-only checkout has no installed dependencies, supply the path to a separate, trusted installation with an identical lockfile as a second positional argument to the demo. For the browser test set `RESONANCE_DEPENDENCIES` to that path. The default `npm run demo` never loads a sibling. This development adapter uses Node 24’s experimental TypeScript transform and [a loader](../src/resonance-loader.mjs) that resolves the workspace packages through their declared exports. Use only a trusted checkout. Matching lockfiles do not attest the installed modules.
+
+The [optional adapter](../src/resonance.mjs) in Lee's process signs an expiring lease, inserts it into a local Resonance relay index and runs complementary Hamming search. Alex sees the approved public summary only after a match. Both sides use a fixed synthetic venue category. No semantic embedding, relay socket or original-disclosure channel participates in that search. Withdrawal or consumption removes the entry. The index and signing keys are volatile. A restarted node reconstructs an unexpired offer locally with fresh keys. The Planetary simulator carries searches, requests and findings over loopback. The optional mode passed the full three-perspective browser test, including an assertion that the match came through this adapter. Missing dependencies or an unapproved revision stop this mode.
+
 ## Capability map
 
 | Capability | At the reference revision | Where Planetary can use it |

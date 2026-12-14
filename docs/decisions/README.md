@@ -8,6 +8,7 @@
 | [004](004-open-source.md) | Accepted | Open development under MIT |
 | [005](005-network-first.md) | Accepted | The network as the product and N-000 as the priority |
 | [006](006-universal-participation.md) | Accepted | Universal participation and interoperability with WhatsApp and email |
+| [007](007-local-network.md) | Accepted for local use | Three processes, deterministic venue workflow and optional Resonance index |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 
