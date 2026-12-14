@@ -7,7 +7,7 @@ import { Mailbox } from './inbox.tsx'
 import { OrganizerHome } from './organizer.tsx'
 import './styles.css'
 
-type PeerSession = { view: Organizer | Advisor; revision: number; peer: string; peers: string[]; scope: string; peerReady: boolean; protection?: 'enclave' | 'software'; routeOffline: boolean }
+type PeerSession = { view: Organizer | Advisor; revision: number; peer: string; peers: string[]; scope: string; peerReady: boolean; protection?: 'enclave' | 'tpm' | 'software'; routeOffline: boolean }
 type Session = PeerSession | { view: Inbox; revision: number }
 type Workspace = { role: 'a' | 'b'; peer: string; peers: string[] }
 type Payload = { revision: number; command: Command; scope?: string }
@@ -179,7 +179,8 @@ function App() {
       </>}
     </div>
     {session && 'peer' in session && session.protection && <div className="peer-controls">
-      <p>Local signing key · {session.protection === 'enclave' ? 'Apple Secure Enclave' : 'Software for local testing only'}</p>
+      <p>Local signing key · {session.protection === 'enclave' ? 'Apple Secure Enclave' :
+        session.protection === 'tpm' ? 'Linux TPM 2.0 at rest · Software signing on loopback' : 'Software for local testing only'}</p>
     </div>}
     <footer className="site-footer"><div><span className="local-dot" /> {mailbox ? 'Isolated mailbox' : 'Local demo'}<span className="footer-separator" />{mailbox ? 'Test email & simulated WhatsApp' : 'Mutual TLS + ML-DSA-65 · Synthetic data'}</div></footer>
   </div>

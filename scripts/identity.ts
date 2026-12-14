@@ -1,3 +1,4 @@
+import { platformProtection } from '../src/signer.ts'
 import { initialize, readPairing, pin, publicIdentity, recover, unpin } from '../src/identity.ts'
 import { loopback } from '../src/peer-route.ts'
 import { supportsHybrid } from '../src/peer-tls.ts'
@@ -13,7 +14,7 @@ try {
     requireThat([2, 4, 5].includes(args.length), usage)
     requireThat(supportsHybrid(), 'This Node runtime cannot use X25519MLKEM768.')
     if (args[4] && args[4] !== loopback) {
-      requireThat(publicIdentity(role, args[2]).protection === 'enclave', 'Private network routes require local hardware protection.')
+      requireThat(publicIdentity(role, args[2]).protection === 'enclave', 'Private network routes require on-device Secure Enclave signing.')
     }
     pin(role, args[0], args[1], args[2], args.length >= 4 ? Number(args[3]) : undefined, args[4])
     console.log('Pinned the verified peer. Restart this node to enable the new pairing.')
@@ -29,7 +30,7 @@ try {
       requireThat(['init', 'rotate', 'recover'].includes(action))
       args.pop()
     }
-    const protection = software ? 'software' : 'enclave'
+    const protection = software ? 'software' : platformProtection
     requireThat(args.length <= 1, usage)
     const name = args[0] ?? defaultPeer
     if (action === 'unpin') {
@@ -39,7 +40,8 @@ try {
       requireThat(action === 'init' || action === 'show' || action === 'rotate' || action === 'recover', usage)
       const result = action === 'show' ? publicIdentity(role, name) :
         action === 'recover' ? recover(role, name, protection) : initialize(role, action === 'rotate', name, protection)
-      console.log('Local ML-DSA-65 key', result.protection === 'enclave' ? 'Apple Secure Enclave' : 'software · test only')
+      console.log('Local ML-DSA-65 key', result.protection === 'enclave' ? 'Apple Secure Enclave' :
+        result.protection === 'tpm' ? 'Linux TPM 2.0 at rest · software signing · loopback only' : 'software · test only')
       console.log('Public certificate', result.path)
       console.log('SHA-256', result.fingerprint)
       console.log('Expires', result.expires)

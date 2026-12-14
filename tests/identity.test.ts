@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { existsSync, linkSync, chmodSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { initialize, loadIdentity, pin, prepareDemo, publicIdentity, unpin } from '../src/identity.ts'
+import { initialize, loadIdentity, pin, prepareDemo, publicIdentity, readPairing, unpin } from '../src/identity.ts'
 import { nodeDirectory, peerNames, runtime, writeLauncher } from '../src/runtime.ts'
 
 function isolated(t: TestContext) {
@@ -33,14 +33,17 @@ test('explicit reciprocal enrollment checks roles and fingerprints and never sil
   assert.equal(loadIdentity('a'), undefined)
   pin('a', b.path, b.fingerprint)
   assert.equal(loadIdentity('b'), undefined)
+  const captured = readPairing('a')!
   const old = loadIdentity('a')!
   assert.equal(old.active(), true)
   t.mock.method(Date, 'now', () => Date.parse(a.expires))
   assert.equal(old.active(), false)
+  assert.throws(captured.open, /no longer active/)
   t.mock.restoreAll()
   assert.throws(() => pin('a', b.path, b.fingerprint))
   assert.throws(() => initialize('a', true, 'default', 'software'))
   unpin('a')
+  assert.throws(captured.open, /no longer active/)
   prepareDemo()
   assert.equal(loadIdentity('a'), undefined)
   pin('a', b.path, b.fingerprint)
@@ -222,4 +225,12 @@ subjectAltName=DNS:planetary-peer.invalid
   assert.equal(existsSync(old), false)
   assert.equal(loadIdentity('a'), undefined)
   assert.equal(loadIdentity('a', 'north')?.active(), true)
+})
+
+test('interrupted device upgrade cannot report plaintext keys as protected', t => {
+  const root = isolated(t)
+  initialize('a', false, 'default', 'software')
+  writeFileSync(join(root, 'node-a', 'identity', 'tpm-required'), 'v1\n', { mode: 0o600 })
+  assert.throws(() => publicIdentity('a'), /Complete rotation/)
+  assert.throws(() => initialize('a', true, 'default', 'software'))
 })

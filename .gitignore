@@ -21,3 +21,4 @@ private.json
 trust.json
 key-lost
 enclave-required
+tpm-required

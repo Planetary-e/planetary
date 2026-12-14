@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { createHash, createPrivateKey, generateKeyPairSync, randomUUID, X509Certificate } from 'node:crypto'
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { createSigner, openSigner, commitment, type Protection } from './signer.ts'
+import { createSigner, openSigner, commitment, platformProtection, type Protection } from './signer.ts'
 import { checkAddress, loopback } from './peer-route.ts'
 import { identifier } from './connection.ts'
 import { requireThat } from './policy.ts'
@@ -18,7 +18,7 @@ function paths(role: PeerRole, name: string) {
   const dir = join(nodeDirectory(role, name), 'identity')
   mkdirSync(dir, { mode: 0o700, recursive: true })
   requireThat(realpathSync(dir) === dir && (lstatSync(dir).mode & 0o077) === 0, 'Protect the identity directory.')
-  return { dir, hardware: join(dir, 'enclave-required'), loss: join(dir, 'key-lost'), legacy: join(dir, 'private.pem'), key: join(dir, 'private.json'), cert: join(dir, 'public.pem'), trust: join(dir, 'trust.json') }
+  return { dir, tpm: join(dir, 'tpm-required'), hardware: join(dir, 'enclave-required'), loss: join(dir, 'key-lost'), legacy: join(dir, 'private.pem'), key: join(dir, 'private.json'), cert: join(dir, 'public.pem'), trust: join(dir, 'trust.json') }
 }
 
 // A restored file must not silently revive a pairing after observed loss.
@@ -63,12 +63,14 @@ function signingHash(cert: X509Certificate) {
 // The local protection policy survives key loss. Never disclose a device
 // type in a certificate or trust a peer to attest its own hardware.
 function policy(files: ReturnType<typeof paths>): Protection {
-  return existsSync(files.hardware) ? 'enclave' : 'software'
+  const tpm = existsSync(files.tpm), enclave = existsSync(files.hardware)
+  requireThat(!(tpm && enclave), 'Conflicting protection requirements.')
+  return tpm ? 'tpm' : enclave ? 'enclave' : 'software'
 }
 
-function unlock(record: string, local: X509Certificate, protection: Protection) {
+function unlock(role: PeerRole, record: string, local: X509Certificate, protection: Protection) {
   const hash = signingHash(local)
-  const signer = openSigner(record, protection)
+  const signer = openSigner(record, protection, role)
   requireThat(commitment(signer.publicKey) === hash && local.checkPrivateKey(createPrivateKey(signer.key)),
     'The local keys do not match the certificate.')
   return { ...signer, protection }
@@ -80,24 +82,24 @@ function current(cert: X509Certificate, now: number) {
 
 // Only generation uses the installed OpenSSL CLI. No passwords, names or
 // private key bytes in the command line, environment, launcher or log.
-export function initialize(role: PeerRole, rotate = false, name = defaultPeer, protection: Protection = 'enclave') {
+export function initialize(role: PeerRole, rotate = false, name = defaultPeer, protection: Protection = platformProtection) {
   return generate(role, name, rotate ? 'rotate' : 'init', protection)
 }
 
 // Losing a private key confers no right to resume a relationship. Keep
 // the old public certificate as evidence of which workspace is being reset.
-export function recover(role: PeerRole, name = defaultPeer, protection: Protection = 'enclave') {
+export function recover(role: PeerRole, name = defaultPeer, protection: Protection = platformProtection) {
   return generate(role, name, 'recover', protection)
 }
 
 function generate(role: PeerRole, name: string, operation: 'init' | 'rotate' | 'recover', protection: Protection) {
   const files = paths(role, name)
   requireThat(!existsSync(files.trust), 'Unpin this peer before replacing its identity.')
-  requireThat(protection === 'enclave' || policy(files) === 'software',
-    'An enclave identity cannot be replaced with a software key.')
-  if (existsSync(files.key) && protection === 'software') {
+  const previous = policy(files)
+  requireThat(previous === 'software' || protection === previous, 'Keep the original device protection for this identity.')
+  if (existsSync(files.key) && previous === 'software') {
     requireThat(JSON.parse(read(files.key, true)).protection === 'software',
-      'An enclave identity cannot be replaced with a software key.')
+      'A protected identity cannot be replaced without its original policy.')
   }
   const hasKey = existsSync(files.key) || existsSync(files.legacy)
   if (operation === 'recover') {
@@ -113,7 +115,7 @@ function generate(role: PeerRole, name: string, operation: 'init' | 'rotate' | '
   const tls = Buffer.from(privateKey.export({ format: 'pem', type: 'pkcs8' }))
   try {
     const key = join(temp, 'private.json'), config = join(temp, 'request.cnf')
-    const { record, publicKey } = createSigner(protection, tls)
+    const { record, publicKey } = createSigner(protection, tls, role)
     writeFileSync(key, record, privateFile)
     writeFileSync(config, `[req]
 prompt=no
@@ -128,19 +130,19 @@ keyUsage=critical,digitalSignature
 extendedKeyUsage=${role === 'a' ? 'clientAuth' : 'serverAuth'}
 subjectAltName=DNS:${serverName}
 `, privateFile)
-    // On Linux a child process's stdin may be a socket that OpenSSL
-    // cannot reopen. The portable synthetic profile already stores this key.
-    const pipe = protection === 'enclave' || process.platform === 'darwin'
-    const source = pipe ? '/dev/stdin' : join(temp, 'test-key.pem')
-    if (!pipe) writeFileSync(source, tls, privateFile)
-    const result = spawnSync('openssl', ['req', '-new', '-x509', '-sha256', '-days', '90',
-      '-key', source, '-config', config], { input: pipe ? tls : undefined, encoding: 'utf8', timeout: 10000 })
+    // Linux Node subprocess stdin can be a socket. Convert it to an
+    // anonymous pipe for OpenSSL. Only fixed code reaches the shell.
+    const args = ['req', '-new', '-x509', '-sha256', '-days', '90', '-key', '/dev/stdin', '-config', config]
+    const options = { input: tls, encoding: 'utf8' as const, timeout: 10000, env: { PATH: '/usr/bin:/bin' } }
+    const result = process.platform === 'linux'
+      ? spawnSync('/bin/sh', ['-c', '/usr/bin/cat | /usr/bin/openssl "$@"', 'planetary', ...args], options)
+      : spawnSync('/usr/bin/openssl', args, options)
     requireThat(result.status === 0, 'Certificate generation requires a working OpenSSL installation.')
     const cert = certificate(result.stdout, role)
     requireThat(cert.checkPrivateKey(privateKey) && current(cert, Date.now()))
-    unlock(record, cert, protection)
-    if (protection === 'enclave' && !existsSync(files.hardware)) {
-      writeFileSync(files.hardware, 'v1\n', privateFile)
+    unlock(role, record, cert, protection)
+    if (protection !== 'software' && previous === 'software') {
+      writeFileSync(protection === 'tpm' ? files.tpm : files.hardware, 'v1\n', privateFile)
     }
     writeFileSync(join(temp, 'public.pem'), cert.toString(), privateFile)
     renameSync(key, files.key)
@@ -156,7 +158,10 @@ export function publicIdentity(role: PeerRole, name = defaultPeer) {
   const path = files.cert
   const cert = certificate(read(path), role)
   signingHash(cert)
-  return { path, protection: policy(files), fingerprint: cert.fingerprint256, expires: cert.validToDate.toISOString() }
+  const protection = policy(files)
+  requireThat(JSON.parse(read(files.key, true)).protection === protection,
+    'Key protection changed during setup. Complete rotation before using this identity.')
+  return { path, protection, fingerprint: cert.fingerprint256, expires: cert.validToDate.toISOString() }
 }
 
 // Pin only after an independent fingerprint comparison. Re-enrollment
@@ -165,7 +170,6 @@ export function pin(role: PeerRole, path: string, expected: string, name = defau
   const files = paths(role, name)
   const local = certificate(read(files.cert), role)
   requireThat(!lost(files), 'Check the local key before pairing.')
-  unlock(read(files.key, true), local, policy(files))
   if (address !== undefined) {
     requireThat(name !== defaultPeer, 'Use a named workspace for explicit network routes.')
     checkAddress(address)
@@ -187,6 +191,7 @@ export function pin(role: PeerRole, path: string, expected: string, name = defau
       !original.publicKey.equals(local.publicKey), 'Use separate keys for every pairing.')
     requireThat(port === undefined || existing.port !== port, 'This peer port is already in use.')
   }
+  unlock(role, read(files.key, true), local, policy(files))
   const record = { local: local.fingerprint256, peer: peer.toString(), generation: randomUUID(), port, address }
   writeFileSync(files.trust, JSON.stringify(record), privateFile)
 }
@@ -207,8 +212,8 @@ export function prepareDemo() {
     requireThat(peerNames(role).every(name => name === defaultPeer), 'Use independent launchers for named peers.')
   }
   const fresh = roles.every(role => {
-    const { key, legacy, cert, trust, loss, hardware } = paths(role, defaultPeer)
-    return ![key, legacy, cert, trust, loss, hardware].some(file => existsSync(file))
+    const { key, legacy, cert, trust, loss, hardware, tpm } = paths(role, defaultPeer)
+    return ![key, legacy, cert, trust, loss, hardware, tpm].some(file => existsSync(file))
   })
   if (!fresh) return
   const a = initialize('a', false, defaultPeer, 'software')
@@ -248,7 +253,8 @@ export function readPairing(role: PeerRole, name = defaultPeer) {
   const peerHash = signingHash(peer)
   const physical = address !== undefined && address !== loopback
   // A certificate can commit to a public key, but cannot attest the peer's
-  // hardware. Each node enforces hardware use locally on private routes.
+  // hardware. Private routes require local device signing. TPM sealing
+  // protects keys only at rest and does not qualify for that policy.
   const allowed = !physical || protection === 'enclave'
   function active() {
     try {
@@ -260,7 +266,13 @@ export function readPairing(role: PeerRole, name = defaultPeer) {
   const pairing = { role, localFingerprint: local.fingerprint256, protection, allowed,
     peerHash, cert, port, address, ca: peer.toString(),
     fingerprint: peer.fingerprint256, binding, generation, active }
-  return { ...pairing, open: () => ({ ...pairing, ...unlock(record, local, protection) }) }
+  function open() {
+    requireThat(active(), 'Pairing is no longer active.')
+    const signer = unlock(role, record, local, protection)
+    requireThat(active(), 'Pairing changed during unlock.')
+    return { ...pairing, ...signer }
+  }
+  return { ...pairing, open }
 }
 
 export function loadIdentity(role: PeerRole, name = defaultPeer) {

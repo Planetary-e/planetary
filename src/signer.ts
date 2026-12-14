@@ -5,8 +5,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { requireThat } from './policy.ts'
 import { repo } from './runtime.ts'
+import type { PeerRole } from './identity.ts'
+import { sealKeys, unsealKeys } from './tpm.ts'
 
-export type Protection = 'enclave' | 'software'
+export type Protection = 'enclave' | 'tpm' | 'software'
+export const platformProtection: Protection = process.platform === 'linux' ? 'tpm' : 'enclave'
 const hardwareError = 'Secure Enclave unavailable. Check this device, its lock state and the macOS 26+ Swift toolchain.'
 let executable: string | undefined
 
@@ -77,18 +80,20 @@ export function commitment(publicKey: Buffer) {
   return createHash('sha256').update(publicKey).digest('base64url')
 }
 
-export function createSigner(protection: Protection, tls: Buffer) {
+export function createSigner(protection: Protection, tls: Buffer, role: PeerRole) {
   if (protection === 'enclave') {
     const { sealed, publicKey } = enclave({ op: 'create', tls: tls.toString('base64') })
     requireThat(sealed && publicKey, hardwareError)
     return { publicKey: Buffer.from(publicKey, 'base64'), record: JSON.stringify({ protection, sealed }) }
   }
-  requireThat(protection === 'software')
+  requireThat(protection === 'software' || protection === 'tpm')
   const secret = generateKeyPairSync('ml-dsa-65').privateKey.export({ format: 'pem', type: 'pkcs8' }).toString()
-  return { publicKey: softwarePublic(secret), record: JSON.stringify({ protection, tls: tls.toString(), secret }) }
+  const record = protection === 'tpm' ? sealKeys(role, tls.toString(), secret)
+    : JSON.stringify({ protection, tls: tls.toString(), secret })
+  return { publicKey: softwarePublic(secret), record }
 }
 
-export function openSigner(record: string, protection: Protection): {
+export function openSigner(record: string, protection: Protection, role: PeerRole): {
   key: string, publicKey: Buffer, sign: (message: Buffer) => Buffer | Promise<Buffer>
 } {
   const data = JSON.parse(record)
@@ -100,8 +105,10 @@ export function openSigner(record: string, protection: Protection): {
     return { key: Buffer.from(tls, 'base64').toString(), publicKey: Buffer.from(publicKey, 'base64'),
       sign: (message: Buffer) => signHardware(sealed, message) }
   }
-  requireThat(protection === 'software' && typeof data.tls === 'string' && typeof data.secret === 'string')
-  const secret = createPrivateKey(data.secret)
-  return { key: data.tls as string, publicKey: softwarePublic(data.secret),
+  requireThat(protection === 'software' || protection === 'tpm')
+  const keys = protection === 'tpm' ? unsealKeys(role, data) : data
+  requireThat(typeof keys.tls === 'string' && typeof keys.secret === 'string')
+  const secret = createPrivateKey(keys.secret)
+  return { key: keys.tls as string, publicKey: softwarePublic(keys.secret),
     sign: (message: Buffer) => sign(null, message, secret) }
 }
