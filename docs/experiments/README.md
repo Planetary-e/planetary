@@ -1,5 +1,9 @@
 # Experiments
 
+[EXP-004](EXP-004.md) compares raw desktop retrieval with participant-confirmed capability checks on the baseline and a frozen independent set.
+
+[EXP-003](EXP-003.md) records real local semantic discovery, a tied paraphrase and six irrelevant hits in eight.
+
 [EXP-002](EXP-002.md) reports the synthetic venue comparison and manual control.
 
 [EXP-001](EXP-001.md) is a proposed protocol awaiting execution.

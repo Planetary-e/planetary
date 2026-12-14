@@ -67,8 +67,9 @@ async function startProject(alex: Page, goal: string, district: string, size: nu
 }
 
 async function openRequest(alex: Page, lee: Page, previousRequest?: RegExp) {
+  await lee.getByRole('combobox', { name: /What can you check/ }).selectOption('full')
   await click(lee, 'Publish offer')
-  await heading(lee, 'Your offer is discoverable')
+  await heading(lee, 'Your offer is published')
   await click(alex, 'Search for advice')
   await heading(alex, 'Ask Lee for venue advice')
   await shows(alex, 'Review what Lee will receive')
@@ -148,6 +149,14 @@ test('three people arrange a visit, transfer a revised method, and honor a refus
   await startProject(alex, `We want to organize a neighborhood repair café. ${privateGoal}`, 'Riverside', 24)
   await click(alex, 'Search for advice')
   await shows(alex, /No current offer found/)
+  const scope = lee.getByRole('combobox', { name: /What can you check/ })
+  await scope.selectOption('capacity')
+  await click(lee, 'Publish offer')
+  await click(alex, 'Search for advice')
+  await shows(alex, /No current offer found/)
+  await excludes(alex, 'I can check venue capacity only')
+  assert.equal(await alex.getByRole('button', { name: 'Authorize contact' }).count(), 0)
+  await click(lee, 'Withdraw offer')
   await openRequest(alex, lee)
   await shows(lee, /24 people.*Riverside/)
   await excludes(lee, privateGoal)

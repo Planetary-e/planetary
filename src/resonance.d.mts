@@ -5,3 +5,6 @@ export function resonanceDiscovery(checkout: string, dependencies?: string): Pro
   withdrawCapability(now: number): void
   discoverCollaborators(now: number): Offer | null
 }>
+
+// An opaque desktop match cannot satisfy the demo's already disclosed Offer contract.
+export { desktopPair } from './desktop-discovery.ts'

@@ -36,7 +36,7 @@ const now = 1_000
 // Real prior review, outside the timed comparison. No prior request, reply or contact is reused.
 export function reviewedMethod() {
   const b = newAdvisor()
-  advise(b, { action: 'publish' }, now)
+  advise(b, { action: 'publish', scope: 'full' }, now)
   incoming(b, { operation: 'exchange', ask: {
     id: randomUUID(), district: 'Riverside', size: 10, offer: b.offer!.id, expires: b.offer!.expires
   } }, now)
@@ -64,11 +64,13 @@ async function trial(arm: Arm, input: Input) {
   }
 
   // Count each participant-level disclosure once. Polls and policy rechecks are separate.
+  let reviewedOffer: string | undefined
   const peer: Collaboration = {
     async discoverCollaborators() {
       coordinationCalls++
       const offer = incoming(b, { operation: 'discover' }, now) as Offer
-      exchange(offer.summary)
+      if (reviewedOffer !== offer.id) exchange(offer.summary)
+      reviewedOffer = offer.id
       return structuredClone(offer)
     },
     async exchangeTask(ask) {
@@ -127,7 +129,7 @@ async function trial(arm: Arm, input: Input) {
         finding = screen(size, cards[district], baseline)
       }
     } else {
-      lee({ action: 'publish' })
+      lee({ action: 'publish', scope: 'full' })
       await alex({ action: 'search' })
       await alex({ action: 'contact' })
       if (response === 'unavailable') lee({ action: 'decline' })

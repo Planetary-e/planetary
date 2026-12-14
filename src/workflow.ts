@@ -3,7 +3,8 @@ import { baseline, correction, evaluate, localPlanner } from './agent.ts'
 import type { Advisor, Command, Organizer, Project } from './contracts.ts'
 import { alexAddress, isChannel, samAddress, type mailClient, type Message } from './mail.ts'
 import { authorize, hour, line, requireThat } from './policy.ts'
-import { details, expire, summary, type Collaboration } from './transport.ts'
+import { suitableForVisit, venueOffers } from './venue.ts'
+import { details, expire, type Collaboration } from './transport.ts'
 
 export function newAdvisor(): Advisor {
   return { role: 'b', versions: [baseline], active: 1,
@@ -15,7 +16,8 @@ export function advise(b: Advisor, command: Command, now: number) {
   switch (command.action) {
     case 'publish':
       requireThat(!b.offer && b.result?.status !== 'pending')
-      b.offer = { id: randomUUID(), summary, expires: now + hour }
+      requireThat(command.scope === 'full' || command.scope === 'capacity')
+      b.offer = { id: randomUUID(), summary: venueOffers[command.scope].summary, expires: now + hour }
       return
     case 'withdraw':
       requireThat(b.offer)
@@ -138,7 +140,8 @@ export async function organize(a: Organizer, command: Command, peer: Collaborati
   requireThat(p.size && p.district, 'Confirm the group size and district first.')
   if (command.action === 'search') {
     requireThat(!p.ask)
-    p.offer = await peer.discoverCollaborators()
+    const offer = await peer.discoverCollaborators()
+    p.offer = offer && suitableForVisit(offer) ? offer : undefined
     p.searched = true
     return
   }
@@ -146,6 +149,24 @@ export async function organize(a: Organizer, command: Command, peer: Collaborati
     requireThat(!p.ask && p.offer && p.offer.expires > clock(), 'Search again for an active offer.')
     // The local project ID is never used in mail. A lost response retries this exact ask.
     const ask = { id: p.id, offer: p.offer.id, size: p.size, district: p.district, expires: p.offer.expires }
+    if (p.contacting) {
+      // Reconcile by task ID before considering another transfer of group details.
+      const prior = await peer.receiveResult(p.id)
+      if (prior.status !== 'withdrawn') {
+        p.result = prior
+        p.ask = ask
+        delete p.contacting
+        return
+      }
+    }
+    const current = await peer.discoverCollaborators()
+    if (!current || current.id !== ask.offer || current.summary !== p.offer.summary ||
+      !suitableForVisit(current) || current.expires !== ask.expires || current.expires <= clock()) {
+      delete p.contacting
+      delete p.offer
+      p.searched = true
+      return
+    }
     p.contacting = true
     checkpoint()
     p.result = await peer.exchangeTask(ask)

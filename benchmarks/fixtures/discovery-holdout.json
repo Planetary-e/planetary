@@ -1,0 +1,158 @@
+{
+  "offers": [
+    {
+      "text": "Send me your English notices and letters for translation into French. I can also proofread your French copy. I work by email.",
+      "skills": ["translation", "french", "proofreading"],
+      "excludes": [],
+      "modes": ["remote"],
+      "available": true
+    },
+    {
+      "text": "Bring a document to my community centre drop-in and I can put it into French while you wait. I don't review or proofread existing translations.",
+      "skills": ["translation", "french"],
+      "excludes": ["proofreading"],
+      "modes": ["in-person"],
+      "available": true
+    },
+    {
+      "text": "Upload a recording and I'll type out the speech or make timed captions for the video. I only work online and I don't translate recordings.",
+      "skills": ["audio", "transcription", "captioning"],
+      "excludes": ["translation"],
+      "modes": ["remote"],
+      "available": true
+    },
+    {
+      "text": "I can visit your office and turn recorded interviews into typed transcripts. I don't produce timed captions or take remote work.",
+      "skills": ["audio", "transcription"],
+      "excludes": ["captioning"],
+      "modes": ["in-person"],
+      "available": true
+    },
+    {
+      "text": "Bring your old prints and slides to my workshop and I'll scan them into digital files. I only scan photographs and don't handle sound recordings.",
+      "skills": ["photographs", "digitization"],
+      "excludes": ["audio"],
+      "modes": ["in-person"],
+      "available": true
+    },
+    {
+      "text": "Bring your bicycle to my repair stand for a tune-up. I can fix faulty brakes, adjust the gears or replace a punctured tube.",
+      "skills": ["bicycles", "repair"],
+      "excludes": [],
+      "modes": ["in-person"],
+      "available": true
+    },
+    {
+      "text": "I run video lessons on sewing, from threading your machine to making a straight hem. I teach people to do it themselves and don't take in repairs.",
+      "skills": ["sewing", "teaching"],
+      "excludes": ["repair"],
+      "modes": ["remote"],
+      "available": true
+    },
+    {
+      "text": "I digitize family snapshots and cassette recordings at my studio. My equipment is out of service and I cannot take new jobs.",
+      "skills": ["photographs", "audio", "digitization"],
+      "excludes": [],
+      "modes": ["in-person"],
+      "available": false
+    }
+  ],
+  "needs": [
+    {
+      "text": "Can somebody turn this short English notice into French by email?",
+      "requires": ["translation", "french"],
+      "mode": "remote",
+      "expected": [0]
+    },
+    {
+      "text": "Our welcome letter is ready in English. We need the French version and can either meet or send the file.",
+      "requires": ["translation", "french"],
+      "mode": "either",
+      "expected": [0, 1]
+    },
+    {
+      "text": "Can I sit down with someone locally to catch typos and grammar mistakes in an existing French draft?",
+      "requires": ["french", "proofreading"],
+      "mode": "in-person",
+      "expected": []
+    },
+    {
+      "text": "I'd like to send someone my French newsletter to check accents, spelling and punctuation before it goes out.",
+      "requires": ["french", "proofreading"],
+      "mode": "remote",
+      "expected": [0]
+    },
+    {
+      "text": "I need the words people said in a recorded interview typed out. A remote handoff or a meeting would work.",
+      "requires": ["audio", "transcription"],
+      "mode": "either",
+      "expected": [2, 3]
+    },
+    {
+      "text": "Someone needs to come to the archive and make a written transcript of an oral history recording that must stay on-site.",
+      "requires": ["audio", "transcription"],
+      "mode": "in-person",
+      "expected": [3]
+    },
+    {
+      "text": "Can I send over a training video and get timed on-screen text for the recorded speech?",
+      "requires": ["audio", "captioning"],
+      "mode": "remote",
+      "expected": [2]
+    },
+    {
+      "text": "We need somebody in our edit suite to make timed captions from the audio. The project files cannot leave the building.",
+      "requires": ["audio", "captioning"],
+      "mode": "in-person",
+      "expected": []
+    },
+    {
+      "text": "Where can I drop off a box of old family prints to get digital copies? I can pick them up afterwards.",
+      "requires": ["photographs", "digitization"],
+      "mode": "in-person",
+      "expected": [4]
+    },
+    {
+      "text": "I'd like to bring in two family cassettes and come away with digital audio files. Is anyone taking jobs now?",
+      "requires": ["audio", "digitization"],
+      "mode": "in-person",
+      "expected": []
+    },
+    {
+      "text": "I can bring my bike over. The rear brake drags and I need somebody to put it right.",
+      "requires": ["bicycles", "repair"],
+      "mode": "in-person",
+      "expected": [5]
+    },
+    {
+      "text": "I need someone to fix the brakes on my bicycle without us meeting. Can the whole job be done remotely?",
+      "requires": ["bicycles", "repair"],
+      "mode": "remote",
+      "expected": []
+    },
+    {
+      "text": "Would someone show me by video call how to thread my sewing machine and hem my first pair of trousers?",
+      "requires": ["sewing", "teaching"],
+      "mode": "remote",
+      "expected": [6]
+    },
+    {
+      "text": "I've ripped a seam on a jacket. I want to drop it off nearby and have someone sew it back up for me.",
+      "requires": ["sewing", "repair"],
+      "mode": "in-person",
+      "expected": []
+    },
+    {
+      "text": "One person needs to take our English event recording, translate the speech into French and deliver timed captions. We can send the file online.",
+      "requires": ["audio", "translation", "french", "captioning"],
+      "mode": "remote",
+      "expected": []
+    },
+    {
+      "text": "I'm looking for one local person who can scan family photographs and type a transcript of an interview recording during the same visit.",
+      "requires": ["photographs", "digitization", "audio", "transcription"],
+      "mode": "in-person",
+      "expected": []
+    }
+  ]
+}

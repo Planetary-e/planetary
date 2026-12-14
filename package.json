@@ -17,7 +17,8 @@
     "e2e": "vite build web && node --test tests/*.e2e.ts",
     "benchmark": "node scripts/benchmark.ts",
     "demo:resonance": "vite build web && node --experimental-transform-types scripts/demo.ts",
-    "resonance": "node --experimental-transform-types scripts/resonance-probe.mjs"
+    "resonance": "node --experimental-transform-types scripts/resonance-probe.mjs",
+    "semantic": "node --experimental-transform-types scripts/semantic-discovery.mjs"
   },
   "dependencies": {
     "nodemailer": "10.6.7",

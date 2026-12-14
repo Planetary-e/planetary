@@ -105,7 +105,7 @@ function ProjectStep({ project, perform }: { project: Project; perform: Perform 
           <Disclosure title="Review what Lee will receive"><p>From Alex · {project.size} people · {project.district}</p><p>Purpose: venue-visit advice. Lee can advise on capacity and access. Hosting is outside this request. Approval lasts up to one hour.</p></Disclosure>
           <div className="actions"><Action onClick={action({ action: 'contact' })}>Authorize contact</Action><Action secondary onClick={action({ action: 'search' })}>Search again</Action></div>
         </> : <>
-          <p>{project.searched ? 'No current offer found. Lee can publish an offer from their workspace. Search again to check for it.' : 'Search for a published venue-advice offer. Your group details and original goal stay in your workspace during discovery.'}</p>
+          <p>{project.searched ? 'No current offer found. You need advice on both capacity and step-free access. You can search again later.' : 'Find someone who can advise on both capacity and step-free access. Your group details and original goal stay in your workspace during discovery.'}</p>
           <div className="actions"><Action onClick={action({ action: 'search' })}>Search for advice</Action></div>
         </>}
       </Card>

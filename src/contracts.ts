@@ -29,7 +29,8 @@ export type Command =
   | { action: 'start', goal: string }
   | { action: 'clarify', district: District, size: number }
   | { action: 'search' | 'contact' | 'refresh' | 'cancel' | 'clear' | 'retryClose' }
-  | { action: 'publish' | 'withdraw' | 'decline' | 'evaluate' | 'share' | 'revoke' }
+  | { action: 'publish', scope: 'full' | 'capacity' }
+  | { action: 'withdraw' | 'decline' | 'evaluate' | 'share' | 'revoke' }
   | { action: 'learn' | 'rollback' }
   | { action: 'draft', channel: Channel, time: string }
   | { action: 'prepareConfirmation', time: string, agreed: true }
