@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { baseline, localPlanner, screen } from '../src/agent.ts'
-import type { Command, District, Finding, Offer, Organizer, Result } from '../src/contracts.ts'
-import { alexAddress, samAddress, type Message } from '../src/mail.ts'
+import type { Command, Connection, District, Finding, Offer, Organizer, Result } from '../src/contracts.ts'
+import { alexAddress, samAddress, type MailLink, type MailOperation, type MailRef, type Message } from '../src/mail.ts'
 import { incoming, type Collaboration } from '../src/transport.ts'
 import { advise, newAdvisor, organize } from '../src/workflow.ts'
 
@@ -37,8 +37,11 @@ const now = 1_000
 export function reviewedMethod() {
   const b = newAdvisor()
   advise(b, { action: 'publish', scope: 'full' }, now)
-  incoming(b, { operation: 'exchange', ask: {
-    id: randomUUID(), district: 'Riverside', size: 10, offer: b.offer!.id, expires: b.offer!.expires
+  const ref = { id: randomUUID(), offer: b.offer!.id, expires: b.offer!.expires }
+  incoming(b, { operation: 'invite', ref }, now)
+  advise(b, { action: 'acceptConnection', id: ref.id }, now)
+  incoming(b, { operation: 'exchange', ref, ask: {
+    id: randomUUID(), district: 'Riverside', size: 10, offer: ref.offer, expires: ref.expires
   } }, now)
   advise(b, { action: 'evaluate' }, now)
   advise(b, { action: 'learn' }, now)
@@ -73,21 +76,34 @@ async function trial(arm: Arm, input: Input) {
       reviewedOffer = offer.id
       return structuredClone(offer)
     },
-    async exchangeTask(ask) {
+    async connection(operation, ref) {
+      coordinationCalls++
+      return incoming(b, { operation, ref }, now) as Connection
+    },
+    async exchangeTask(ref, ask) {
       coordinationCalls++
       exchange({ district: ask.district, size: ask.size })
-      return structuredClone(incoming(b, { operation: 'exchange', ask }, now) as Result)
+      return structuredClone(incoming(b, { operation: 'exchange', ref, ask }, now) as Result)
     },
-    async receiveResult(id) {
+    async receiveResult(ref, id) {
       coordinationCalls++
-      return structuredClone(incoming(b, { operation: 'receive', id }, now) as Result)
-    },
-    async closeRelation() { throw new Error('Unexpected follow-up') }
+      return structuredClone(incoming(b, { operation: 'receive', ref, id }, now) as Result)
+    }
   }
   const sent: Message[] = [], replies: Message[] = []
+  let link: MailLink | undefined
   const mail = {
+    async connection(operation: MailOperation, ref: MailRef) {
+      coordinationCalls++
+      if (operation === 'invite') link = { ...ref, status: 'pending' }
+      if (!link || link.thread !== ref.thread) throw Error('Wrong simulated conversation')
+      return { ...link }
+    },
     async send(message: Message) {
       coordinationCalls++
+      if (arm !== 'M' && (link?.status !== 'connected' || link.thread !== message.thread)) {
+        throw Error('Unapproved simulated send')
+      }
       exchange(message.body)
       sent.push(message)
     },
@@ -131,6 +147,9 @@ async function trial(arm: Arm, input: Input) {
     } else {
       lee({ action: 'publish', scope: 'full' })
       await alex({ action: 'search' })
+      await alex({ action: 'connect' })
+      lee({ action: 'acceptConnection', id: b.connection!.id })
+      await alex({ action: 'refresh' })
       await alex({ action: 'contact' })
       if (response === 'unavailable') lee({ action: 'decline' })
       else {
@@ -156,6 +175,10 @@ async function trial(arm: Arm, input: Input) {
         body: `Can we visit ${finding.venue} on ${time}?${access}` })
     } else {
       await alex({ action: 'draft', channel: 'email', time })
+      await alex({ action: 'connectMail' })
+      actions++ // Scripted human accepts a connection, independently of the visit decision.
+      link!.status = 'connected'
+      await alex({ action: 'checkMail' })
       await alex({ action: 'send' })
     }
     const invitation = sent[0]

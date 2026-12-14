@@ -1,6 +1,9 @@
 import nodemailer from 'nodemailer';
 
 export type Channel = 'email' | 'whatsapp';
+export type MailRef = { thread: string; channel: Channel; expires: number };
+export type MailLink = MailRef & { status: 'pending' | 'connected' | 'declined' | 'withdrawn' | 'expired' };
+export type MailOperation = 'invite' | 'check' | 'close';
 
 export type Message = {
   id: string;
@@ -25,6 +28,25 @@ export function isChannel(value: unknown): value is Channel {
   return value === 'email' || value === 'whatsapp';
 }
 
+export function isMailOperation(value: unknown): value is MailOperation {
+  return value === 'invite' || value === 'check' || value === 'close';
+}
+
+export function isMailRef(value: unknown): value is MailRef {
+  if (!value || typeof value !== 'object' || Object.keys(value).sort().join() !== 'channel,expires,thread') return false;
+  const ref = value as Partial<MailRef>;
+  return isMessageId(ref.thread) && isChannel(ref.channel)
+    && typeof ref.expires === 'number' && Number.isSafeInteger(ref.expires) && ref.expires > 0;
+}
+
+function isMailLink(value: unknown, ref: MailRef): value is MailLink {
+  if (!value || typeof value !== 'object' || Object.keys(value).sort().join() !== 'channel,expires,status,thread') return false;
+  const link = value as Partial<MailLink>;
+  return link.thread === ref.thread && link.channel === ref.channel && link.expires === ref.expires
+    && (link.status === 'pending' || link.status === 'connected' || link.status === 'declined'
+    || link.status === 'withdrawn' || link.status === 'expired');
+}
+
 export function isMessageBody(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0
     && Buffer.byteLength(value) <= maxBodyBytes && !/[\x00-\x08\x0b-\x1f\x7f]/.test(value);
@@ -32,6 +54,8 @@ export function isMessageBody(value: unknown): value is string {
 
 export function isMessage(value: unknown): value is Message {
   if (!value || typeof value !== 'object') return false;
+  const fields = Object.keys(value).sort().join();
+  if (fields !== 'body,channel,from,id,thread,to' && fields !== 'body,channel,from,id,reviewedReply,thread,to') return false;
   const message = value as Partial<Message>;
   const validRoute = (message.from === alexAddress && message.to === samAddress)
     || (message.from === samAddress && message.to === alexAddress);
@@ -85,6 +109,14 @@ export function mailClient(smtpPort: number, mailPort: number, secret: string) {
   }
 
   return {
+    async connection(operation: MailOperation, ref: MailRef): Promise<MailLink> {
+      if (!isMailOperation(operation) || !isMailRef(ref)) throw new Error('Invalid mailbox connection request');
+      const expected = { ...ref };
+      const response = await peer('/peer/connection', { operation, ref: expected });
+      const result: unknown = await response.json();
+      if (!isMailLink(result, expected)) throw new Error('Invalid mailbox connection status');
+      return result;
+    },
     async send(message: Message): Promise<void> {
       if (!isMessage(message) || message.from !== alexAddress) throw new Error('Invalid invitation or confirmation');
       if (message.channel === 'email') await sendLoopbackEmail(smtpPort, secret, message);

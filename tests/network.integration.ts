@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fork, type ChildProcess } from 'node:child_process'
 import { once } from 'node:events'
-import { randomBytes } from 'node:crypto'
+import { randomBytes, randomUUID } from 'node:crypto'
 import type { Command, Role } from '../src/contracts.ts'
 
 test('independent processes authorize, restart, withdraw, retry and isolate an external thread', async t => {
@@ -62,10 +62,46 @@ test('independent processes authorize, restart, withdraw, retry and isolate an e
   await act('a', { action: 'contact' }, false)
   await act('b', { action: 'publish', scope: 'full' })
   await act('a', { action: 'search' })
-  await stop('b')
+  // The original task endpoint and an invitation with a hidden payload
+  // are both unusable, even with the transport credential.
+  const packet = async (data: object) => fetch(origin('b') + '/peer', { method: 'POST',
+    headers: { authorization: 'Bearer ' + advisor, 'content-type': 'application/json' },
+    body: JSON.stringify(data) })
+  const offer = (await read('a')).view.project.offer
+  const ref = { id: randomUUID(), offer: offer.id, expires: offer.expires }
+  const ask = { ...ref, id: randomUUID(), district: 'Old Town', size: 31 }
+  assert.equal((await packet({ operation: 'exchange', ask })).ok, false)
+  assert.equal((await packet({ operation: 'invite', ref, ask })).ok, false)
+  assert.deepEqual(await (await packet({ operation: 'exchange', ref, ask })).json(), { status: 'withdrawn' })
   await act('a', { action: 'contact' }, false)
+  await stop('b')
+  await act('a', { action: 'connect' }, false)
+  const uncertain = (await read('a')).view.project.connection
+  assert.equal(uncertain.status, 'inviting')
+  await stop('a')
+  await launch('a')
+  await launch('b')
+  const pending = (await act('a', { action: 'connect' })).project.connection
+  assert.equal(pending.id, uncertain.id)
+  assert.equal(pending.status, 'pending')
+  await act('a', { action: 'contact' }, false)
+  await act('b', { action: 'acceptConnection', id: randomUUID() }, false)
+  await act('b', { action: 'evaluate' }, false)
+  await stop('b')
+  await launch('b')
+  const before = await read('b')
+  assert.deepEqual(before.view.connection, pending)
+  assert.doesNotMatch(JSON.stringify(before), /Riverside|MY_PRIVATE_A|"size"|"district"/)
+  assert.doesNotMatch(readFileSync(join(root, 'node-b', 'planetary-demo.sqlite')).toString(), /Riverside|MY_PRIVATE_A|Old Town/)
+  await act('b', { action: 'acceptConnection', id: pending.id })
+  await act('b', { action: 'declineConnection', id: pending.id }, false, before.revision)
+  await act('a', { action: 'contact' }, false)
+  assert.equal((await act('a', { action: 'refresh' })).project.connection.status, 'connected')
+  assert.equal((await read('b')).view.request, undefined)
+  await stop('b')
   await launch('b')
   await act('a', { action: 'contact' })
+  assert.equal((await read('b')).view.request.district, 'Riverside')
   await act('b', { action: 'share' }, false)
   await act('b', { action: 'evaluate' })
   await act('b', { action: 'learn' })
@@ -73,6 +109,19 @@ test('independent processes authorize, restart, withdraw, retry and isolate an e
   await act('a', { action: 'refresh' })
   await act('a', { action: 'send' }, false)
   const draft = await act('a', { action: 'draft', time: 'Tuesday', channel: 'whatsapp' })
+  assert.deepEqual((await read('c')).view.messages, [])
+  await act('a', { action: 'send' }, false)
+  await act('a', { action: 'connectMail' })
+  const link = (await read('c')).view.connections[0]
+  assert.deepEqual(Object.keys(link).sort(), ['channel', 'expires', 'status', 'thread'])
+  assert.equal(link.status, 'pending')
+  assert.doesNotMatch(readFileSync(join(root, 'node-c', 'planetary-demo.sqlite')).toString(), /Tuesday|Willow Hall|Riverside|MY_PRIVATE_A/)
+  await act('a', { action: 'send' }, false)
+  await act('c', { action: 'acceptMail', thread: link.thread, channel: 'email' }, false)
+  await act('c', { action: 'acceptMail', thread: link.thread, channel: link.channel })
+  await stop('c')
+  await launch('c')
+  await act('a', { action: 'checkMail' })
   assert.deepEqual((await read('c')).view.messages, [])
   const revision = (await read('a')).revision
   await act('a', { action: 'send' })
@@ -93,6 +142,14 @@ test('independent processes authorize, restart, withdraw, retry and isolate an e
   await act('b', { action: 'revoke' })
   assert.equal((await act('a', { action: 'confirm' })).project.result.status, 'withdrawn')
   assert.equal((await read('c')).view.messages.length, 2)
+  await stop('c')
+  assert.equal((await act('a', { action: 'clear' })).project.closePending, true)
+  assert.equal((await read('b')).view.request, undefined)
+  await launch('c')
+  await act('a', { action: 'retryClose' })
+  assert.deepEqual((await read('c')).view.connections, [])
+  await act('c', { action: 'reply', channel: 'whatsapp', thread, body: 'Too late' }, false)
+  await act('a', { action: 'clear' })
   for (const role of ['a','b','c'] as const) {
     const content = JSON.stringify(await read(role)) + readFileSync(join(root, 'node-' + role, 'planetary-demo.sqlite')).toString()
     if (role !== 'b') assert.doesNotMatch(content, /LEE_PRIVATE/)

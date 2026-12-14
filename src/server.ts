@@ -4,11 +4,12 @@ import { createServer, type IncomingMessage } from 'node:http'
 import { resolve } from 'node:path'
 import type { Role } from './contracts.ts'
 import { mailbox } from './mailbox.ts'
-import { mailClient, type Message } from './mail.ts'
+import { isMailOperation, isMailRef, mailClient, type Message } from './mail.ts'
 import { Blocked, requireThat } from './policy.ts'
 import { repo, store } from './storage.ts'
-import { expire, incoming, simulation } from './transport.ts'
-import { advise, organize } from './workflow.ts'
+import { exact, expire } from './connection.ts'
+import { incoming, simulation } from './transport.ts'
+import { advise, expireProject, organize } from './workflow.ts'
 
 process.umask(0o077)
 const role = process.argv[2] as Role
@@ -62,12 +63,13 @@ function save(state: ReturnType<typeof load>) {
 
 function snapshot() {
   const state = load()
-  if (state.view.role === 'b') {
+  if (state.view.role !== 'c') {
     const before = JSON.stringify(state.view)
-    expire(state.view, Date.now())
+    if (state.view.role === 'b') expire(state.view, Date.now())
+    else if (state.view.project) expireProject(state.view.project, Date.now())
     if (JSON.stringify(state.view) !== before) {
-      local.save(state)
-      return local.load()
+      save(state)
+      return load()
     }
   }
   if (box && state.view.role === 'c') {
@@ -79,7 +81,7 @@ function snapshot() {
       state.view.next = randomUUID()
       save(state)
     }
-    return { revision: state.revision, view: { role, messages } }
+    return { revision: state.revision, view: { role, messages, connections: box.connections() } }
   }
   return state
 }
@@ -93,9 +95,15 @@ async function route(path: string, method: string, data: any) {
     if (state.view.role === 'a') await organize(state.view, command, peer!, mail!, Date.now, () => save(state))
     else if (state.view.role === 'b') {
       advise(state.view, command, Date.now())
-      discovery?.publishCapability(state.view.offer, Date.now())
+      if (command.action === 'publish' || command.action === 'withdraw') {
+        discovery?.publishCapability(state.view.offer, Date.now())
+      }
     }
-    else {
+    else if (command.action === 'acceptMail' || command.action === 'declineMail' || command.action === 'disconnectMail') {
+      exact(command, 'action,channel,thread')
+      box!.decide(command.thread, command.channel, command.action === 'acceptMail' ? 'accept' :
+        command.action === 'declineMail' ? 'decline' : 'disconnect')
+    } else {
       requireThat(command.action === 'reply')
       // Persist the next wire ID before any SMTP effect, even for an older profile.
       if (!state.view.next) {
@@ -110,6 +118,14 @@ async function route(path: string, method: string, data: any) {
     return snapshot()
   }
   if (box) {
+    if (path === '/peer/connection') {
+      exact(data, 'operation,ref')
+      requireThat(isMailOperation(data.operation) && isMailRef(data.ref))
+      const before = JSON.stringify(box.connections())
+      const result = box.connection(data.operation, data.ref)
+      if (before !== JSON.stringify(box.connections())) local.save(local.load())
+      return result
+    }
     if (path === '/peer/send') {
       box.receiveSimulated(data)
       return null
@@ -121,10 +137,16 @@ async function route(path: string, method: string, data: any) {
   const state = local.load()
   requireThat(state.view.role === 'b' && path === '/peer')
   const before = JSON.stringify(state.view)
+  const previousOffer = state.view.offer
   const result = incoming(state.view, data, Date.now())
-  discovery?.publishCapability(state.view.offer, Date.now())
-  if (discovery && data.operation === 'discover' && result) return discovery.discoverCollaborators(Date.now())
+  // A reserved or expired listing leaves discovery. Never route a connection
+  // packet, task, decision or result through the index.
+  if (previousOffer && !state.view.offer) discovery?.withdrawCapability(Date.now())
   if (JSON.stringify(state.view) !== before) local.save(state)
+  if (discovery && data.operation === 'discover' && result) {
+    discovery.publishCapability(state.view.offer, Date.now())
+    return discovery.discoverCollaborators(Date.now())
+  }
   return result
 }
 

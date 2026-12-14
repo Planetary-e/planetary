@@ -1,3 +1,4 @@
+import { connecting, establish, testMailConnection } from './connections.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
@@ -42,7 +43,8 @@ test('pending, declined, expired and withdrawn requests cannot disclose or teach
     const b = newAdvisor()
     advise(b, {action:'publish',scope:'full'}, 0)
     const ask = { id: randomUUID(), offer: b.offer!.id, size: 12, district:'Riverside', expires: hour } as const
-    const exchange = {operation: 'exchange', ask} as const
+    const ref = establish(b)
+    const exchange = {operation: 'exchange', ref, ask} as const
     incoming(b, exchange, 1)
     assert.throws(() => advise(b, { action: 'learn' }, 1))
     assert.throws(() => incoming(b, {...exchange, ask:{...ask,size:18}}, 2))
@@ -54,7 +56,7 @@ test('pending, declined, expired and withdrawn requests cannot disclose or teach
       if (decision === 'revoke') advise(b,{action:'revoke'}, 4)
     }
     const now = decision === 'expire' ? hour : 5
-    const result = incoming(b, { operation:'receive', id: ask.id }, now)
+    const result = incoming(b, { operation:'receive', ref, id: ask.id }, now)
     assert.ok(result && !('finding' in result))
     assert.throws(() => advise(b,{action:'share'},now))
     assert.throws(() => advise(b,{action:'learn'},now))
@@ -66,13 +68,13 @@ test('uncertain approved delivery is reconciled without duplicate send', async (
   const a: Organizer = { role:'a' }
   const b = newAdvisor()
   const peer: Collaboration = {
+    connection: connecting(b),
     discoverCollaborators: async () => b.offer,
-    exchangeTask: async ask => { incoming(b, {operation:'exchange', ask},1); return b.result! },
-    receiveResult: async () => b.result!,
-    closeRelation: async () => {}
+    exchangeTask: async (ref, ask) => { incoming(b, {operation:'exchange', ref, ask},1); return b.result! },
+    receiveResult: async () => b.result!
   }
   const sent: Message[] = []
-  const mail = { delivered: async (id:string) => sent.some(m => m.id === id),
+  const mail = { connection: testMailConnection, delivered: async (id:string) => sent.some(m => m.id === id),
     send: async (m: Message) => { sent.push(m); throw Error('Lost acknowledgement') },
     replies: async () => [] }
   const act = (command: Parameters<typeof organize>[1]) => organize(a, command, peer, mail, () => 1)
@@ -80,11 +82,14 @@ test('uncertain approved delivery is reconciled without duplicate send', async (
   await act({action:'start',goal:'Repair workshop'})
   await act({action:'clarify', district:'Riverside', size:12})
   await act({action:'search'})
+  establish(b, a)
   await act({action:'contact'})
   advise(b,{action:'evaluate'},1)
   advise(b,{action:'share'},1)
   await act({action:'refresh'})
   await act({action:'draft',time:'Thursday',channel:'email'})
+  await act({action:'connectMail'})
+  await act({action:'checkMail'})
   await assert.rejects(act({action:'send'}), /Lost acknowledgement/)
   await act({action:'send'})
   assert.equal(a.project?.sent,true)
@@ -99,21 +104,23 @@ test('lost contact acknowledgment and offline cancellation keep the task recover
   advise(b, {action:'publish',scope:'full'}, 0)
   const a: Organizer = { role:'a', project: { id:randomUUID(), goal:'workshop', question:'where?',
     size:12, district:'Old Town', offer:b.offer } }
+  establish(b, a)
   let online = false
   const peer: Collaboration = {
+    connection: async (operation, ref) => {
+      if (operation === 'close' && !online) throw Error('Offline')
+      return connecting(b)(operation, ref)
+    },
     discoverCollaborators: async () => b.offer,
-    exchangeTask: async ask => {
-      incoming(b, {operation:'exchange', ask}, 1)
+    exchangeTask: async (ref, ask) => {
+      incoming(b, {operation:'exchange', ref, ask}, 1)
       throw Error('Lost acknowledgment')
     },
-    closeRelation: async id => {
-      if (!online) throw Error('Offline')
-      incoming(b, {operation:'close', id}, 2)
-    },
+
     receiveResult: async () => b.result!
   }
   const act = (command: Parameters<typeof organize>[1]) => organize(a, command, peer,
-    {send: async () => assert.fail(), delivered: async () => false, replies: async () => []}, () => 1)
+    {connection: testMailConnection, send: async () => assert.fail(), delivered: async () => false, replies: async () => []}, () => 1)
   await assert.rejects(act({action:'contact'}))
   assert.equal(a.project?.contacting, true)
   assert.equal(b.result?.status,'pending')
@@ -133,22 +140,27 @@ test('revoke before draft or during delivery lookup prevents reuse', async () =>
     const a: Organizer = {role:'a',project:{ id:randomUUID(),goal:'workshop',question:'where?',
       district:'Old Town',size:10,offer:b.offer }}
     const peer: Collaboration = {
+      connection: connecting(b),
       discoverCollaborators: async () => b.offer,
-      exchangeTask: async ask => { incoming(b,{operation:'exchange',ask},1); return b.result! },
-      receiveResult: async () => b.result!,
-      closeRelation: async () => {}
+      exchangeTask: async (ref, ask) => { incoming(b,{operation:'exchange',ref,ask},1); return b.result! },
+      receiveResult: async () => b.result!
     }
     const act = (command: Parameters<typeof organize>[1]) => organize(a, command, peer, {
-      send: async () => assert.fail(), replies: async () => [],
+      connection: testMailConnection, send: async () => assert.fail(), replies: async () => [],
       delivered: async () => { advise(b,{action:'revoke'},2); return false }
     }, () => 2)
+    establish(b, a)
     await act({action:'contact'})
     advise(b,{action:'evaluate'},1)
     advise(b,{action:'share'},1)
     await act({action:'refresh'})
     if (stage === 'draft') advise(b,{action:'revoke'},2)
     await act({action:'draft',time:'Friday',channel:'email'})
-    if (stage === 'lookup') await act({action:'send'})
+    if (stage === 'lookup') {
+      await act({action:'connectMail'})
+      await act({action:'checkMail'})
+      await act({action:'send'})
+    }
     else assert.equal(a.project?.invitation,undefined)
     assert.equal(a.project?.result?.status,'withdrawn')
     assert.equal(a.project?.sent,undefined)
@@ -164,15 +176,17 @@ test('a replaced or narrowed offer prevents sending group details and cannot acc
   advise(b, { action: 'withdraw' }, 1)
   advise(b, { action: 'publish', scope: 'capacity' }, 2)
   assert.equal(incoming(b, { operation: 'discover' }, 3), null)
+  const ref = { id: randomUUID(), offer: b.offer!.id, expires: b.offer!.expires }
   const ask = { id, offer: b.offer!.id, size: 12, district: 'Old Town', expires: hour } as const
-  assert.deepEqual(incoming(b, { operation: 'exchange', ask }, 3), { status: 'withdrawn' })
+  assert.deepEqual(incoming(b, { operation: 'exchange', ref, ask }, 3), { status: 'withdrawn' })
   assert.equal(b.request, undefined)
-  await organize(a, { action: 'contact' }, {
+  await organize(a, { action: 'connect' }, {
+    connection: connecting(b),
     discoverCollaborators: async () => b.offer,
     exchangeTask: async () => assert.fail('Unexpected disclosure'),
-    receiveResult: async () => assert.fail(), closeRelation: async () => assert.fail()
-  }, { send: async () => assert.fail(), delivered: async () => false, replies: async () => [] }, () => 3)
-  assert.equal(a.project?.offer, undefined)
+    receiveResult: async () => assert.fail()
+  }, { connection: testMailConnection, send: async () => assert.fail(), delivered: async () => false, replies: async () => [] }, () => 3)
+  assert.equal(a.project?.connection?.status, 'withdrawn')
 })
 
 test('retry reconciles an accepted request without sending group details twice', async () => {
@@ -180,19 +194,20 @@ test('retry reconciles an accepted request without sending group details twice',
   advise(b, { action: 'publish', scope: 'full' }, 0)
   const a: Organizer = { role: 'a', project: { id: randomUUID(), goal: 'workshop', question: 'where?',
     size: 12, district: 'Old Town', offer: b.offer } }
+  establish(b, a)
   let sends = 0
   const peer: Collaboration = {
+    connection: connecting(b),
     discoverCollaborators: async () => b.offer,
-    exchangeTask: async ask => {
+    exchangeTask: async (ref, ask) => {
       sends++
-      incoming(b, { operation: 'exchange', ask }, 1)
+      incoming(b, { operation: 'exchange', ref, ask }, 1)
       throw Error('Lost acknowledgment')
     },
-    receiveResult: async () => b.result!,
-    closeRelation: async () => assert.fail()
+    receiveResult: async () => b.result!
   }
   const contact = () => organize(a, { action: 'contact' }, peer, {
-    send: async () => assert.fail(), delivered: async () => false, replies: async () => []
+    connection: testMailConnection, send: async () => assert.fail(), delivered: async () => false, replies: async () => []
   }, () => 2)
   await assert.rejects(contact, /Lost acknowledgment/)
   await contact()

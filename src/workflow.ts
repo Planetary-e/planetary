@@ -4,7 +4,8 @@ import type { Advisor, Command, Organizer, Project } from './contracts.ts'
 import { alexAddress, isChannel, samAddress, type mailClient, type Message } from './mail.ts'
 import { authorize, hour, line, requireThat } from './policy.ts'
 import { suitableForVisit, venueOffers } from './venue.ts'
-import { details, expire, type Collaboration } from './transport.ts'
+import { checkedConnection, disconnect, expire, reference } from './connection.ts'
+import { details, type Collaboration } from './transport.ts'
 
 export function newAdvisor(): Advisor {
   return { role: 'b', versions: [baseline], active: 1,
@@ -15,13 +16,25 @@ export function advise(b: Advisor, command: Command, now: number) {
   expire(b, now)
   switch (command.action) {
     case 'publish':
-      requireThat(!b.offer && b.result?.status !== 'pending')
+      requireThat(!b.offer && b.connection?.status !== 'pending' && b.connection?.status !== 'connected')
+      delete b.connection
+      delete b.result
       requireThat(command.scope === 'full' || command.scope === 'capacity')
       b.offer = { id: randomUUID(), summary: venueOffers[command.scope].summary, expires: now + hour }
       return
     case 'withdraw':
       requireThat(b.offer)
       delete b.offer
+      delete b.canceledInvites
+      return
+    case 'acceptConnection':
+    case 'declineConnection':
+      requireThat(b.connection?.id === command.id && b.connection?.status === 'pending')
+      b.connection.status = command.action === 'acceptConnection' ? 'connected' : 'declined'
+      return
+    case 'disconnect':
+      requireThat(b.connection?.id === command.id && b.connection?.status === 'connected')
+      disconnect(b, 'withdrawn')
       return
     case 'rollback':
       requireThat(b.active !== 1)
@@ -29,7 +42,7 @@ export function advise(b: Advisor, command: Command, now: number) {
       if (b.request && b.draft) b.draft = evaluate(b.request, baseline)
       return
   }
-  requireThat(b.request && b.result, 'No active request. Ask the organizer to check the offer.')
+  requireThat(b.connection?.status === 'connected' && b.request && b.result, 'No active request. Ask the organizer to check the offer.')
   if (command.action === 'learn') {
     requireThat(b.draft && b.active === 1)
     if (b.versions.length === 1) b.versions.push(correction(baseline, now))
@@ -74,6 +87,69 @@ function reviewedMessage(p: Project, command: Extract<Command, { action: 'draft'
 }
 
 type Mail = ReturnType<typeof mailClient>
+
+// A local stop takes effect even when either recipient is unreachable. Retry
+// each still-live route independently, always using the original reference.
+async function closeLinks(p: Project, peer: Collaboration, mail: Mail, clock: () => number, checkpoint: () => void) {
+  const link = p.connection, thread = p.mailLink
+  delete p.replies
+  p.closePending = true
+  checkpoint()
+  let failed = false
+  if (link && link.expires > clock() && !['declined', 'expired', 'withdrawn'].includes(link.status)) {
+    try {
+      const ref = reference(link)
+      const reply = checkedConnection(await peer.connection('close', ref), ref)
+      requireThat(['withdrawn', 'expired', 'declined'].includes(reply.status))
+      p.connection = reply
+    } catch { failed = true }
+  }
+  if (thread && thread.expires > clock() && ['pending', 'connected'].includes(thread.status)) {
+    try {
+      const { thread: id, channel, expires } = thread
+      const reply = await mail.connection('close', { thread: id, channel, expires })
+      requireThat(['withdrawn', 'expired', 'declined'].includes(reply.status))
+      p.mailLink = reply
+    } catch { failed = true }
+  }
+  if (!failed) delete p.closePending
+}
+
+export function expireProject(p: Project, now: number) {
+  if (p.mailLink && p.mailLink.expires <= now) {
+    if (['pending', 'connected'].includes(p.mailLink.status)) p.mailLink.status = 'expired'
+    delete p.invitingMail
+    delete p.replies
+  }
+  if (p.canceled || p.ended || p.confirmed) return
+  const link = p.connection
+  if (!link && (p.ask || p.contacting)) {
+    // Pre-handshake snapshots cannot resume or issue further disclosures.
+    p.result = { status: 'withdrawn' }
+    delete p.contacting
+  }
+  if (link && link.expires <= now && ['inviting', 'pending', 'connected'].includes(link.status)) {
+    link.status = 'expired'
+    p.result = { status: 'expired' }
+    delete p.contacting
+  }
+}
+
+async function connectionStep(p: Project, peer: Collaboration, operation: 'invite' | 'check', clock: () => number) {
+  const link = p.connection
+  requireThat(link && p.offer && link.offer === p.offer.id && link.expires === p.offer.expires &&
+    suitableForVisit(p.offer) && link.expires > clock())
+  const ref = reference(link)
+  const reply = checkedConnection(await peer.connection(operation, ref), ref)
+  p.connection = reply
+  if (reply.status === 'declined' || reply.status === 'expired' || reply.status === 'withdrawn') {
+    p.result = { status: reply.status }
+    delete p.contacting
+  }
+  expireProject(p, clock())
+  return p.connection.status === 'connected'
+}
+
 export async function organize(a: Organizer, command: Command, peer: Collaboration, mail: Mail,
   clock = Date.now, checkpoint = () => {}) {
   const p = a.project
@@ -86,10 +162,19 @@ export async function organize(a: Organizer, command: Command, peer: Collaborati
   requireThat(p)
   const closed = p.canceled || p.confirmed || p.ended ||
     ['expired', 'declined', 'withdrawn'].includes(p.result?.status ?? '')
-  // A separate human channel survives withdrawal of venue advice. Reading it
-  // never authorizes fresh outreach or automatically interprets a reply.
+  // The independent human channel requires its own live consent, even
+  // when reading a reply again after restart.
   if (command.action === 'refresh' && p.sent && p.invitation && !p.ended && !p.canceled) {
-    const replies = await mail.replies(p.invitation.thread, p.invitation.channel)
+    const { thread, channel } = p.invitation
+    requireThat(!p.closePending && p.mailLink?.status === 'connected' &&
+      p.mailLink.thread === thread && p.mailLink.channel === channel)
+    const { expires } = p.mailLink
+    p.mailLink = await mail.connection('check', { thread, channel, expires })
+    if (p.mailLink.status !== 'connected' || clock() >= expires) {
+      delete p.replies
+      return
+    }
+    const replies = await mail.replies(thread, channel)
     if (!p.confirmed && p.confirmation && replies.at(-1)?.id !== p.reviewedReply) {
       if (await mail.delivered(p.confirmation.id, p.confirmation.channel)) p.confirmed = true
       else delete p.confirmation
@@ -99,13 +184,13 @@ export async function organize(a: Organizer, command: Command, peer: Collaborati
   }
   if (command.action === 'retryClose') {
     requireThat(closed && p.closePending)
-    if (p.offer && clock() < p.offer.expires) await peer.closeRelation(p.id)
-    delete p.closePending
+    await closeLinks(p, peer, mail, clock, checkpoint)
     return
   }
   if (command.action === 'clear') {
     requireThat(closed && !p.closePending)
-    delete a.project
+    if (!p.canceled && !p.ended) await closeLinks(p, peer, mail, clock, checkpoint)
+    if (!p.closePending) delete a.project
     return
   }
   requireThat(!closed)
@@ -113,23 +198,14 @@ export async function organize(a: Organizer, command: Command, peer: Collaborati
     if (command.action === 'end') p.ended = true
     else p.canceled = true
     delete p.replies
-    if (p.ask || p.contacting) {
-      p.closePending = true
-      checkpoint()
-      try {
-        await peer.closeRelation(p.id)
-        delete p.closePending
-      } catch { /* The withdrawal stays pending until acknowledged or expired. */ }
-    }
+    await closeLinks(p, peer, mail, clock, checkpoint)
     return
   }
-  if (p.contacting && p.offer && p.offer.expires <= clock()) {
-    p.result = { status: 'expired' }
-    return
-  }
+  expireProject(p, clock())
+  if (p.result?.status === 'expired' || p.result?.status === 'withdrawn') return
   requireThat(!p.contacting || command.action === 'contact', 'Retry the same request or cancel it.')
   if (command.action === 'clarify') {
-    requireThat(!p.ask)
+    requireThat(!p.ask && !p.connection)
     details(command.size, command.district)
     p.size = command.size
     p.district = command.district
@@ -139,53 +215,89 @@ export async function organize(a: Organizer, command: Command, peer: Collaborati
   }
   requireThat(p.size && p.district, 'Confirm the group size and district first.')
   if (command.action === 'search') {
-    requireThat(!p.ask)
+    requireThat(!p.ask && !p.connection)
     const offer = await peer.discoverCollaborators()
     p.offer = offer && suitableForVisit(offer) ? offer : undefined
     p.searched = true
     return
   }
+  if (command.action === 'connect') {
+    requireThat(!p.ask && p.offer && suitableForVisit(p.offer) && p.offer.expires > clock())
+    if (!p.connection) {
+      // Only offer-scoped identifiers and a deadline leave this node.
+      p.connection = { id: randomUUID(), offer: p.offer.id, expires: p.offer.expires, status: 'inviting' }
+      checkpoint()
+    }
+    requireThat(p.connection.status === 'inviting')
+    await connectionStep(p, peer, 'invite', clock)
+    return
+  }
+  if (command.action === 'refresh' && !p.ask) {
+    requireThat(p.connection && ['pending', 'connected'].includes(p.connection.status))
+    await connectionStep(p, peer, 'check', clock)
+    return
+  }
+  requireThat(p.connection?.status === 'connected', 'Both participants must agree to connect first.')
+  const ref = reference(p.connection)
   if (command.action === 'contact') {
-    requireThat(!p.ask && p.offer && p.offer.expires > clock(), 'Search again for an active offer.')
-    // The local project ID is never used in mail. A lost response retries this exact ask.
-    const ask = { id: p.id, offer: p.offer.id, size: p.size, district: p.district, expires: p.offer.expires }
+    requireThat(!p.ask)
+    if (!await connectionStep(p, peer, 'check', clock)) return
+    const ask = { id: p.taskId ??= randomUUID(), offer: ref.offer, size: p.size, district: p.district, expires: ref.expires }
     if (p.contacting) {
-      // Reconcile by task ID before considering another transfer of group details.
-      const prior = await peer.receiveResult(p.id)
-      if (prior.status !== 'withdrawn') {
+      // Reconcile an unknown delivery before authorizing a retry.
+      const prior = await peer.receiveResult(ref, ask.id)
+      if (prior) {
         p.result = prior
         p.ask = ask
         delete p.contacting
+        expireProject(p, clock())
         return
       }
-    }
-    const current = await peer.discoverCollaborators()
-    if (!current || current.id !== ask.offer || current.summary !== p.offer.summary ||
-      !suitableForVisit(current) || current.expires !== ask.expires || current.expires <= clock()) {
-      delete p.contacting
-      delete p.offer
-      p.searched = true
-      return
+      if (!await connectionStep(p, peer, 'check', clock)) return
     }
     p.contacting = true
     checkpoint()
-    p.result = await peer.exchangeTask(ask)
+    if (clock() >= ref.expires) return expireProject(p, clock())
+    p.result = await peer.exchangeTask(ref, ask)
     delete p.contacting
     p.ask = ask
+    expireProject(p, clock())
     return
   }
-  requireThat(p.ask)
-  if (p.ask.expires <= clock()) {
-    p.result = { status: 'expired' }
-    return
-  }
+  requireThat(p.ask && p.ask.offer === ref.offer && p.ask.expires === ref.expires && p.ask.id === p.taskId)
   if (command.action === 'refresh') {
-    p.result = await peer.receiveResult(p.ask.id)
+    p.result = await peer.receiveResult(ref, p.ask.id) ?? { status: 'withdrawn' as const }
+    expireProject(p, clock())
     return
   }
   requireThat(p.result?.status === 'shared')
+  if (command.action === 'connectMail' || command.action === 'checkMail') {
+    requireThat(p.invitation)
+    const { thread, channel } = p.invitation
+    if (command.action === 'connectMail') {
+      requireThat(!p.sent && (!p.mailLink || p.mailLink.status === 'pending'))
+      const current = await peer.receiveResult(ref, p.ask.id) ?? { status: 'withdrawn' as const }
+      if (current.status !== 'shared' || clock() >= ref.expires) {
+        p.result = current.status === 'shared' ? { status: 'expired' } : current
+        return
+      }
+      // A shorter independent lease avoids routinely repeating the offer's
+      // exact expiry in an unrelated mailbox.
+      p.mailLink ??= { thread, channel, expires: Math.min(ref.expires, clock() + hour / 2), status: 'pending' }
+      p.invitingMail = true
+      checkpoint()
+    }
+    requireThat(p.mailLink && p.mailLink.thread === thread && p.mailLink.channel === channel &&
+      (!p.invitingMail || command.action === 'connectMail'))
+    const op = command.action === 'connectMail' ? 'invite' : 'check'
+    p.mailLink = await mail.connection(op, { thread, channel, expires: p.mailLink.expires })
+    if (p.mailLink.status !== 'connected') delete p.replies
+    delete p.invitingMail
+    expireProject(p, clock())
+    return
+  }
   if (command.action === 'draft' || command.action === 'prepareConfirmation') {
-    const current = await peer.receiveResult(p.ask.id)
+    const current = await peer.receiveResult(ref, p.ask.id) ?? { status: 'withdrawn' as const }
     if (current.status !== 'shared' || clock() >= p.ask.expires) {
       p.result = current.status === 'shared' ? { status: 'expired' } : current
       return
@@ -202,16 +314,26 @@ export async function organize(a: Organizer, command: Command, peer: Collaborati
   requireThat(confirming ? p.sent && p.replies?.length : command.action === 'send' && !p.sent)
   const message = confirming ? p.confirmation : p.invitation
   requireThat(message, 'Review the exact message first.')
+  requireThat(p.mailLink?.status === 'connected' && p.mailLink.thread === message.thread &&
+    p.mailLink.channel === message.channel && p.mailLink.expires <= ref.expires,
+    'Sam must accept this connection before a message can be sent.')
   const scope = { owner: 'Alex', operation: command.action, task: p.id, recipient: samAddress,
     purpose: 'site visit', channel: message.channel, payload: JSON.stringify(message) }
-  const grant = { ...scope, approved: true, expires: p.ask.expires }
+  const grant = { ...scope, approved: true, expires: p.mailLink.expires }
   if (!await mail.delivered(message.id, message.channel)) {
     if (confirming) {
       const latest = await mail.replies(message.thread, message.channel)
       requireThat(JSON.stringify(latest) === JSON.stringify(p.replies),
         'A new reply arrived. Check replies before confirming.')
     }
-    const current = await peer.receiveResult(p.ask.id)
+    p.mailLink = await mail.connection('check', { thread: message.thread, channel: message.channel, expires: grant.expires })
+    if (p.mailLink.status !== 'connected') {
+      delete p.replies
+      return
+    }
+    // The mailbox enforces Sam's grant again at append. Make Lee's check
+    // the last external read before dispatching a newly approved message.
+    const current = await peer.receiveResult(ref, p.ask.id) ?? { status: 'withdrawn' as const }
     if (current.status !== 'shared') {
       p.result = current
       return
