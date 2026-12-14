@@ -33,7 +33,7 @@ export function summarize(rows, names) {
 }
 
 export function qualifies({ baseline, always }, model) {
-  return model.retrieved > baseline.retrieved && model.f1 > baseline.f1 &&
+  return baseline.precision !== null && model.precision !== null && model.retrieved > baseline.retrieved && model.f1 > baseline.f1 &&
     model.precision >= baseline.precision - 0.02 && model.abstainedCorrectly >= baseline.abstainedCorrectly &&
     model.asked <= baseline.asked * 0.9 && model.tp >= always.tp * 0.9 &&
     model.calls > 0 && model.failures <= 0.01 * model.calls

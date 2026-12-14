@@ -2,9 +2,13 @@ import { spawn } from 'node:child_process'
 import { realpathSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { connectWorker } from './apple-reason.mjs'
+import { connectWorker, restartableWorker } from './apple-reason.mjs'
 
 export function beforeModel(name, installation, signal) {
+  return restartableWorker(signal, active => launch(name, installation, active))
+}
+
+function launch(name, installation, signal) {
   signal.throwIfAborted()
   const env = { PATH: '/usr/bin:/bin', HF_HUB_OFFLINE: '1', TRANSFORMERS_OFFLINE: '1', HF_HUB_DISABLE_TELEMETRY: '1' }
   const options = { stdio: ['pipe', 'pipe', 'ignore'], env }

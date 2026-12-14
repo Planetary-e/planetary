@@ -176,7 +176,13 @@ async function run() {
   const start = performance.now()
   await engine.initialize()
   const names = ['baseline', 'opening', 'always', 'short']
+  // Run the two classification passes under the same conditions. The
+  // offline index and encoder finish their work before either worker starts.
   const all = []
+  for (const bank of banks) {
+    all.push(await controls(bank))
+    console.error('controls', bank.name, bank.needs.length)
+  }
   for (const name of (mlx ? (demo ? ['elephant'] : ['apple', 'elephant']) : ['apple'])) {
     const worker = await beforeModel(name, mlx, signal)
     try {
@@ -184,9 +190,8 @@ async function run() {
       names.push(name)
       for (const [i, bank] of banks.entries()) {
         const openings = [...new Set(bank.needs.map(r => r.text))]
-        const [decisions, rows] = await Promise.all([classify(worker, openings, name + bank.name),
-          all[i] ?? controls(bank)])
-        all[i] = rows
+        const decisions = await classify(worker, openings, name + bank.name)
+        const rows = all[i]
         combine(rows, decisions, name)
         console.log(JSON.stringify({ bank: bank.name, name, report: summarize(rows, names) }))
       }
