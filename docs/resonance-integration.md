@@ -31,6 +31,19 @@ Allow about three minutes. The driver waits through two 61-second intervals to r
 
 The Planetary [matching policy](../src/relevance.ts) binds a time-limited approval to the desktop publication receipt in a trusted local pair. The driver simulates reviewed choices for synthetic participants. The desktop receives only the ordinary publication and search fields. No skill list, exclusions or private task data are added to the protocol. This local driver has access to both sets of choices. It provides no remote consent transport.
 
+## Evaluate natural-language suggestions
+
+Use the same trusted checkout, dependency installation and external model directory as above. The first command scores the development controls and three frozen banks offline. The second runs the small text-only desktop test using fresh loopback services.
+
+```sh
+npm run text -- ../resonance /path/to/prepared/resonance /path/to/model-root
+npm run semantic -- ../resonance /path/to/prepared/resonance /path/to/model-root --text
+```
+
+Append `--development` to the first command for only the earlier 19 requests. Full evaluation prints aggregate JSON lines, including a digest per bank and pooled counts. Exit 2 indicates failed quality criteria. The raw arm uses the leased index's default 0.70 minimum followed by the desktop's 0.65 minimum. It checks active signed publications. Exact order can change when publication IDs break score ties.
+
+The [optional adapter](../src/desktop-discovery.ts) accepts ordinary text via separate publish and search actions, each requiring an approved purpose and expiry. It receives its local encoder from the trusted launcher. No model is downloaded. It gives the requester an opaque reference marked unverified or an empty result. The browser retains the explicit scope controls from [Decision 008](decisions/008-relevance.md). See [EXP-005](experiments/EXP-005.md) for the comparison and its limits.
+
 ## Capability map
 
 | Capability | At the reference revision | Where Planetary can use it |
