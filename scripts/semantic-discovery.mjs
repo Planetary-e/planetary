@@ -12,6 +12,9 @@ import { packages, desktopRevision, prepareCheckout, within } from '../src/reson
 
 import { texts, verifyModel, offlineModel } from './local-model.mjs'
 
+const opening = 'Repair café help'
+const detail = 'Check hall occupancy and step-free entrances for a repair café. Local marker OCHRE57.'
+
 function launch(config, role, relayUrl) {
   const directory = join(config.root, role)
   mkdirSync(directory, { mode: 0o700 })
@@ -107,7 +110,9 @@ async function textCheck(config, core, ownerPort, requesterPort) {
   try {
     await offlineModel(config.dependencies, config.models)
     await engine.initialize()
-    pair = await textDesktopPair(ownerPort, requesterPort, (text, prefix) => engine.embed(text, prefix))
+    let searches = 0
+    pair = await textDesktopPair(ownerPort, requesterPort, (text, prefix, signal) => engine.embed(text, prefix, { signal }),
+      () => { searches++ })
     const permit = (text, purpose) => ({ approved: true, expires: Date.now() + 600000, purpose, text })
     const ids = []
     for (const offer of [texts.venue, texts.near, texts.unrelated]) {
@@ -119,10 +124,21 @@ async function textCheck(config, core, ownerPort, requesterPort) {
       assert(result.length === 1 && result[0].publicationId === ids[0] && result[0].status === 'unverified')
     }
     assert(!(await search(texts.negative)).length)
+    const ask = () => pair.requester.review(permit(opening, 'search-and-review'))
+    const clarify = turn => turn.answer(permit(detail, 'clarify-locally'))
+    const before = searches
+    const turn = await ask()
+    assert.equal(turn.status, 'clarify')
+    const suggestion = await clarify(turn)
+    assert(suggestion.status === 'unverified' && suggestion.publicationId === ids[0], 'Unexpected clarification result')
+    assert.equal(searches, before + 1)
+    const pending = await ask()
     pair.owner.revoke(ids[0])
+    assert.equal((await clarify(pending)).status, 'abstained')
+    assert.equal(searches, before + 2)
     assert(!(await search(texts.same)).length)
     for (const id of ids) await pair.owner.withdraw(id)
-    return { relevancePassed: true, textOnly: true, correct: 2, empty: 1, revocation: true }
+    return { relevancePassed: true, textOnly: true, correct: 2, empty: 1, revocation: true, localFollowUp: true, extraSearches: 0 }
   } finally {
     pair?.close()
     await engine.dispose()
@@ -229,7 +245,7 @@ async function main() {
   const temp = realpathSync(tmpdir())
   assert(![checkout, dependencies, fileURLToPath(new URL('../', import.meta.url))].some(dir => within(dir, temp)))
   const dataset = textOnly ? { offers: [], needs: [] } : frozenHoldout()
-  const markers = Object.values(texts).concat([...dataset.offers, ...dataset.needs].map(item => item.text))
+  const markers = Object.values(texts).concat(opening, 'OCHRE57', [...dataset.offers, ...dataset.needs].map(item => item.text))
   const root = mkdtempSync(join(temp, 'planetary-semantic-'))
   const children = []
   const controller = new AbortController()

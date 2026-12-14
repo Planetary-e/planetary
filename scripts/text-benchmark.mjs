@@ -60,7 +60,7 @@ async function evaluate({ offers, needs }) {
   const pair = textDiscovery({ ...index, async retrieveCandidates(text) {
     hits = await index.retrieveCandidates(text)
     return hits
-  } }, (text, prefix) => engine.embed(text, prefix))
+  } }, (text, prefix, signal) => engine.embed(text, prefix, { signal }))
   const expires = Date.now() + 600000
   const permission = (text, purpose) => ({ text, approved: true, expires, purpose })
   try {

@@ -15,20 +15,20 @@ function clearLead(ranked: Ranked, minimum: number, margin: number) {
 // One bounded conversation per requester. Nothing in the prompt identifies
 // another participant, their offer, the candidate count, or any inferred field.
 export function clarification(clock: () => number) {
-  let generation = 0
-  let release: (() => void) | undefined
+  const consumed = new WeakSet<Answer>()
+  let turn: AbortController | undefined
   function cancel() {
-    generation++
-    release?.()
+    turn?.abort()
+    turn = undefined
   }
   function start(signal?: AbortSignal) {
     cancel()
-    const turn = generation
-    return () => turn === generation && !signal?.aborted
+    turn = new AbortController()
+    return signal ? AbortSignal.any([signal, turn.signal]) : turn.signal
   }
-  function decide(ranked: Ranked, specific: boolean, until: number, current: () => boolean,
-    refine: (reply: string, check: () => void) => Promise<Ranked>, live: (id: string) => boolean, signal?: AbortSignal) {
-    if (!current() || !ranked.length || ranked[0].score < 0.54) return abstain()
+  function decide(ranked: Ranked, specific: boolean, until: number, signal: AbortSignal,
+    refine: (reply: string, check: () => void, signal: AbortSignal) => Promise<Ranked>, live: (id: string) => boolean) {
+    if (signal.aborted || !ranked.length || ranked[0].score < 0.54) return abstain()
     if (specific && clearLead(ranked, 0.71, 0.03)) {
       return { status: 'unverified' as const, publicationId: ranked[0].publicationId }
     }
@@ -40,25 +40,29 @@ export function clarification(clock: () => number) {
     function clear() {
       pending = undefined
       clearTimeout(timer)
-      signal?.removeEventListener('abort', clear)
-      if (release === clear) release = undefined
+      signal.removeEventListener('abort', clear)
     }
-    signal?.addEventListener('abort', clear, { once: true })
-    release = clear
+    signal.addEventListener('abort', clear, { once: true })
     async function answer(input: Answer, abort?: AbortSignal): Promise<Result> {
       const once = pending
       clear() // Consume before any await, including failed attempts.
-      if (!once || !current() || clock() >= deadline || abort?.aborted) return abstain()
+      if (!once || signal.aborted || clock() >= deadline || abort?.aborted) return abstain()
       requireThat(input && Object.keys(input).sort().join() === 'approved,expires,purpose,text' &&
         input.approved === true && input.purpose === 'clarify-locally' && Number.isSafeInteger(input.expires))
+      requireThat(!consumed.has(input))
+      consumed.add(input)
       const expiry = Math.min(input.expires, deadline)
-      const active = () => current() && !abort?.aborted && clock() < expiry
+      const remaining = expiry - clock()
+      if (remaining <= 0) return abstain()
+      const timeout = AbortSignal.timeout(remaining)
+      const processing = AbortSignal.any(abort ? [signal, abort, timeout] : [signal, timeout])
+      const active = () => !processing.aborted && clock() < expiry
       if (!active() || typeof input.text !== 'string' || !input.text.trim()) return abstain()
       const reply = line(input.text, 500)
       if (/^(?:skip|pass|no|unsure|not sure|no idea|no preference|no thanks|i don['’]?t know|i['’]?m not sure|never mind|cancel|whatever|anything|nothing else)[.!? ]*$/i.test(reply) ||
         /\b(?:prefer not to|rather not|don['’]?t want to (?:answer|say|share)|stop asking|skip this)\b/i.test(reply)) return abstain()
       try {
-        const updated = await once(reply, () => requireThat(active()))
+        const updated = await once(reply, () => requireThat(active()), processing)
         if (!active() || !clearLead(updated, 0.665, 0.02) || !live(updated[0].publicationId)) return abstain()
         return { status: 'unverified', publicationId: updated[0].publicationId }
       } catch {
@@ -67,7 +71,7 @@ export function clarification(clock: () => number) {
       }
     }
     return { status: 'clarify' as const, question, answer,
-      skip() { if (current()) cancel(); return abstain() } }
+      skip() { if (!signal.aborted) cancel(); return abstain() } }
   }
   return { start, decide, cancel }
 }

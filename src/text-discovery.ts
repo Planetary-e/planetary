@@ -3,7 +3,8 @@ import { hour, line, requireThat } from './policy.ts'
 
 type Hit = { publicationId: string, similarity: number }
 type Permit = { text: string, approved: true, purpose: 'publish-and-review' | 'search-and-review', expires: number }
-export type Encoder = (text: string, prefix: 'search_document' | 'search_query') => Promise<Float32Array>
+// The caller owns each returned buffer and can clear it after scoring.
+export type Encoder = (text: string, prefix: 'search_document' | 'search_query', signal?: AbortSignal) => Promise<Float32Array>
 type Index = {
   publishCapability(text: string, type: 'offer'): Promise<string>
   withdrawCapability(id: string): Promise<void>
@@ -98,9 +99,9 @@ type Evidence = {
 // A separate opt-in pair. Both endpoints trust this local process and its
 // offline encoder. Never open a remote profile or accept a foreign receipt.
 export function textDiscovery(index: Index, encode: Encoder, clock = Date.now) {
-  async function embed(text: string, prefix: Parameters<Encoder>[1]) {
+  async function embed(text: string, prefix: Parameters<Encoder>[1], signal?: AbortSignal) {
     try {
-      const result = await encode(text, prefix)
+      const result = await encode(text, prefix, signal)
       requireThat(result instanceof Float32Array && result.length > 0 && result.every(Number.isFinite))
       return result
     } catch { throw Error('Local text processing failed.') }
@@ -137,7 +138,7 @@ export function textDiscovery(index: Index, encode: Encoder, clock = Date.now) {
     const facts = description(reviewed)
     // Publishing the reviewed text is independent of being shortlisted.
     // Unavailable offers never get matching evidence.
-    const vector = facts && (await embed(facts.positive, 'search_document')).slice()
+    const vector = facts && await embed(facts.positive, 'search_document', signal)
     try {
       requireThat(!closed && !signal?.aborted && valid(permit, clock(), 'publish-and-review'))
       const id = await index.publishCapability(reviewed, 'offer')
@@ -171,28 +172,34 @@ export function textDiscovery(index: Index, encode: Encoder, clock = Date.now) {
 
   // This function has no search side effects. In particular a reply only
   // reaches the offline encoder, never the desktop or a second index query.
-  async function rank(reviewed: string, hits: { publicationId: string }[], check: () => void) {
+  async function rank(reviewed: string, hits: { publicationId: string }[], check: () => void, signal: AbortSignal) {
     check()
     const query = normalize(reviewed)
     const requested = mode(query)
     const words = terms(query)
-    const doc = await embed(reviewed, 'search_document')
-    check()
-    const question = await embed(reviewed, 'search_query')
-    const now = clock()
-    check()
-    const ranked = []
-    for (const { publicationId } of hits) {
-      const offer = live.get(publicationId)
-      if (!offer) continue
-      if (offer.expires <= now) { revoke(publicationId); continue }
-      if (requested && offer.mode && requested !== offer.mode) continue
-      if ([...offer.veto].some(word => words.has(word))) continue
-      const score = (cosine(doc, offer.vector) + cosine(question, offer.vector)) / 2
-      ranked.push({ publicationId, score })
+    const doc = await embed(reviewed, 'search_document', signal)
+    let question: Float32Array | undefined
+    try {
+      check()
+      question = await embed(reviewed, 'search_query', signal)
+      const now = clock()
+      check()
+      const ranked = []
+      for (const { publicationId } of hits) {
+        const offer = live.get(publicationId)
+        if (!offer) continue
+        if (offer.expires <= now) { revoke(publicationId); continue }
+        if (requested && offer.mode && requested !== offer.mode) continue
+        if ([...offer.veto].some(word => words.has(word))) continue
+        const score = (cosine(doc, offer.vector) + cosine(question, offer.vector)) / 2
+        ranked.push({ publicationId, score })
+      }
+      ranked.sort((a, b) => b.score - a.score)
+      return ranked
+    } finally {
+      doc.fill(0)
+      question?.fill(0)
     }
-    ranked.sort((a, b) => b.score - a.score)
-    return ranked
   }
 
   async function begin(permission: Permit, signal?: AbortSignal) {
@@ -200,9 +207,9 @@ export function textDiscovery(index: Index, encode: Encoder, clock = Date.now) {
     requireThat(!closed && !signal?.aborted && valid(permit, clock(), 'search-and-review'))
     const reviewed = line(permit.text, 500)
     const current = dialog.start(signal)
-    const check = () => requireThat(!closed && current() && valid(permit, clock(), 'search-and-review'))
+    const check = () => requireThat(!closed && !current.aborted && valid(permit, clock(), 'search-and-review'))
     const hits = await index.retrieveCandidates(reviewed)
-    const ranked = await rank(reviewed, hits, check)
+    const ranked = await rank(reviewed, hits, check, current)
     check()
     return { reviewed, current, until: permit.expires, ranked }
   }
@@ -210,7 +217,7 @@ export function textDiscovery(index: Index, encode: Encoder, clock = Date.now) {
   // EXP-005 control retained for reproducibility. Never call it as fallback.
   async function search(permission: Permit, signal?: AbortSignal) {
     const { ranked, current, until } = await begin(permission, signal)
-    if (!current() || clock() >= until || !ranked.length || ranked[0].score < 0.64 ||
+    if (current.aborted || clock() >= until || !ranked.length || ranked[0].score < 0.64 ||
       ranked[0].score === ranked[1]?.score || !eligible(ranked[0].publicationId)) return []
     return [suggestion(ranked[0].publicationId)]
   }
@@ -220,7 +227,7 @@ export function textDiscovery(index: Index, encode: Encoder, clock = Date.now) {
     const candidates = ranked.filter(hit => eligible(hit.publicationId))
     if (clock() >= until) return { status: 'abstained' as const }
     const specific = terms(normalize(reviewed)).size >= 5
-    return dialog.decide(candidates, specific, until, current, async (reply, check) => {
+    return dialog.decide(candidates, specific, until, current, async (reply, check, processing) => {
       const detail = normalize(reply)
       if (!terms(detail).size || detail === normalize(reviewed)) return []
       const required = mode(detail)
@@ -229,8 +236,8 @@ export function textDiscovery(index: Index, encode: Encoder, clock = Date.now) {
         return eligible(hit.publicationId) && (!required || !offered || offered === required)
       })
       if (!remaining.length) return []
-      return rank(reviewed + ' ' + reply, remaining, check)
-    }, eligible, signal)
+      return rank(reviewed + ' ' + reply, remaining, check, processing)
+    }, eligible)
   }
   return {
     // Keep acknowledged IDs available to the owner for withdrawal retries.

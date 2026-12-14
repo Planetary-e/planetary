@@ -19,7 +19,7 @@ const core = await import('@resonance/core')
 const relay = await import('@resonance/relay')
 assert.equal(core.EMBEDDING_CONFIG.modelId, model.model)
 const engine = new core.EmbeddingEngine()
-const encode = (text, prefix) => engine.embed(text, prefix)
+const encode = (text, prefix, signal) => engine.embed(text, prefix, { signal })
 const permit = (text, purpose) => ({ approved: true, expires: Date.now() + 600000, purpose, text })
 
 // Only the scorer receives the judgments. The two evaluation arms reuse the
@@ -77,6 +77,8 @@ function summarize(rows) {
   const result = {
     requests: rows.length, positives, empty, pairs: pairs.length,
     absentFromRetrieval: count(rows, r => r.expected.length && !r.retrievable),
+    newlyAbstainedCorrectly: count(rows, r => !r.expected.length && r.baseline !== null && r.clarified === null),
+    lostCorrectAbstentions: count(rows, r => !r.expected.length && r.baseline === null && r.clarified !== null),
     responsesYieldingSuggestions: count(asked, r => r.clarified !== null),
     responsesRecoveringMatches: count(asked, r => r.expected.includes(r.clarified)),
     responsesLosingCorrectAbstentions: count(asked, r => !r.expected.length && r.clarified !== null),
@@ -103,7 +105,7 @@ async function trial() {
   const input = createInterface({ input: process.stdin, output: process.stdout, historySize: 0 })
   try {
     console.log('Offline rehearsal with fictional offers for venue checks, event facilitation and film restoration.')
-    console.log('Use invented details only. Enter approves local processing. Leave blank to stop.')
+    console.log('Invented details only. Your terminal may retain input. Enter approves local processing. Leave blank to stop.')
     const initial = await input.question('What would you like help with? ')
     if (!initial.trim()) return
     const ids = []
@@ -114,7 +116,8 @@ async function trial() {
     if (result.status === 'clarify') {
       console.log('Optional local follow-up. No new search. Leave blank to skip.')
       const answer = await input.question(result.question + ' ', { signal: AbortSignal.timeout(120000) })
-        .catch(error => { if (error.name === 'AbortError') return ''
+        .catch(error => {
+          if (error.name === 'AbortError') return ''
           throw error
         })
       result = answer.trim() ? await result.answer(permit(answer, 'clarify-locally')) : result.skip()
