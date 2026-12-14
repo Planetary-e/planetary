@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { realpathSync } from 'node:fs'
 import { createInterface } from 'node:readline/promises'
-import { beforeSearch } from '../src/before-search.ts'
+import { beforeSearch, shortOpening } from '../src/before-search.ts'
 import { textDiscovery } from '../src/text-discovery.ts'
 import { beforeModel } from './before-model.mjs'
 import { beforeBanks } from './before-corpus.mjs'
@@ -13,7 +13,9 @@ import { texts, verifyModel, offlineModel } from './local-model.mjs'
 
 const [source, installed, cache, ...flags] = process.argv.slice(2)
 const pilot = flags.includes('--pilot'), demo = flags.includes('--try')
-const options = flags.filter(f => !['--pilot', '--try'].includes(f))
+const short = flags.includes('--short')
+const options = flags.filter(f => !['--pilot', '--try', '--short'].includes(f))
+assert(!short || (demo && !options.length), 'Use --short only with --try and without a model installation')
 assert(cache && !(pilot && demo) && options.length <= 1 && !options[0]?.startsWith('-'),
   'Supply checkout, dependencies, Nomic root, optional MLX installation and --pilot or --try')
 const mlx = options[0] && realpathSync(options[0])
@@ -111,7 +113,7 @@ async function controls({ name, offers, needs }) {
           row[arm] = score(await preview.approve({ ...search(permitted), review: preview.review }), ask)
         }
       }
-      row.short = request.text.trim().split(/\s+/).length < 10 ? row.always : row.opening
+      row.short = shortOpening(request.text) ? row.always : row.opening
       rows.push(row)
     }
     assert(Date.now() < deadline)
@@ -169,12 +171,19 @@ async function trial(worker) {
     const names = ['venue checks', 'event facilitation', 'film restoration']
     console.log(step.status === 'unverified' ? 'Unverified suggestion for ' + names[ids.indexOf(step.publicationId)]
       : 'No confident suggestion.')
+  } catch (error) {
+    if (error.name === 'AbortError' || signal.aborted) console.log('Canceled.')
+    else throw error
   } finally { local.cancel(); io.close(); pair.close() }
 }
 
 async function run() {
   const start = performance.now()
   await engine.initialize()
+  if (short) {
+    console.log('Using the ten-word rule. Only the approved search uses Nomic.')
+    return trial({ async choose({ request }) { return shortOpening(request) ? 'A' : 'S' } })
+  }
   const names = ['baseline', 'opening', 'always', 'short']
   // Run the two classification passes under the same conditions. The
   // offline index and encoder finish their work before either worker starts.

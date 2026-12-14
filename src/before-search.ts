@@ -9,6 +9,12 @@ export const choices = Object.freeze({
   D: 'Missing essential audience, level or size.',
   S: 'A specific action and subject are given. Search now.'
 })
+// The simple comparator has no generative dependency. Use the same rule
+// for the synthetic report and for an explicitly selected interactive trial.
+export function shortOpening(request: string) {
+  return request.trim().split(/\s+/).length < 10
+}
+
 const questions = {
   A: 'What specific result would you like someone to help you achieve?',
   B: 'Do you want someone to do the work, teach you, lend something, or help another way?',

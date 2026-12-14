@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { beforeSearch, choices, instruction } from '../src/before-search.ts'
+import { beforeSearch, choices, instruction, shortOpening } from '../src/before-search.ts'
 
 const action = <P extends string>(purpose: P, text: string) =>
   ({ approved: true, expires: 200000, purpose, text } as const)
@@ -129,4 +129,9 @@ test('invalid model output and model errors expose neither private content nor e
   f.state.infer = () => { throw Error('PRIVATE') }
   await assert.rejects(f.begin(plan()), { message: 'Local planning unavailable.' })
   assert.equal(f.calls.length, 0)
+})
+
+test('the short-opening control asks below ten words and stops asking at ten', () => {
+  assert(shortOpening('  I need someone to check   our community hall entrances. '))
+  assert(!shortOpening('I need someone to check our community hall entrances tomorrow.'))
 })
