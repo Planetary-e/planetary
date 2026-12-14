@@ -14,7 +14,9 @@ import { texts, verifyModel, offlineModel } from './local-model.mjs'
 const [source, installed, cache, ...flags] = process.argv.slice(2)
 const pilot = flags.includes('--pilot'), demo = flags.includes('--try')
 const short = flags.includes('--short')
-const options = flags.filter(f => !['--pilot', '--try', '--short'].includes(f))
+const ranked = flags.includes('--ranked')
+assert(!ranked || (demo && short), 'Use --ranked only with --try --short')
+const options = flags.filter(f => !['--ranked', '--pilot', '--try', '--short'].includes(f))
 assert(!short || (demo && !options.length), 'Use --short only with --try and without a model installation')
 assert(cache && !(pilot && demo) && options.length <= 1 && !options[0]?.startsWith('-'),
   'Supply checkout, dependencies, Nomic root, optional MLX installation and --pilot or --try')
@@ -136,7 +138,8 @@ function combine(rows, decisions, name) {
 }
 
 async function trial(worker) {
-  const pair = textDiscovery(localIndex(core, relay, engine), encode)
+  const pair = textDiscovery(localIndex(core, relay, engine), encode,
+    Date.now, undefined, ranked ? 'constraints' : 'baseline')
   const local = beforeSearch(worker, pair.requester.reviewOnce)
   const io = createInterface({ input: process.stdin, output: process.stdout, historySize: 0 })
   const read = prompt => io.question(prompt, { signal: AbortSignal.any([signal, AbortSignal.timeout(120000)]) })

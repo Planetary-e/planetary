@@ -122,12 +122,12 @@ async function isolatedProfiles(ownerPort: number, requesterPort: number) {
 }
 
 export async function textDesktopPair(ownerPort: number, requesterPort: number, encoder: Encoder,
-  onSearch?: () => void) {
+  onSearch?: () => void, ranking: 'baseline' | 'constraints' = 'baseline') {
   const { owner, requester } = await isolatedProfiles(ownerPort, requesterPort)
   return textDiscovery({
     publishCapability: owner.publishCapability, withdrawCapability: owner.withdrawCapability,
     retrieveCandidates(text) { onSearch?.(); return requester.retrieveCandidates(text) }
-  }, encoder)
+  }, encoder, Date.now, undefined, ranking)
 }
 
 export async function desktopPair(ownerPort: number, requesterPort: number,

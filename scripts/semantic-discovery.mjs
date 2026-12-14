@@ -112,7 +112,7 @@ async function textCheck(config, core, ownerPort, requesterPort) {
     await engine.initialize()
     let searches = 0
     pair = await textDesktopPair(ownerPort, requesterPort, (text, prefix, signal) => engine.embed(text, prefix, { signal }),
-      () => { searches++ })
+      () => { searches++ }, config.ranking)
     const permit = (text, purpose) => ({ approved: true, expires: Date.now() + 600000, purpose, text })
     const ids = []
     for (const offer of [texts.venue, texts.near, texts.unrelated]) {
@@ -138,7 +138,7 @@ async function textCheck(config, core, ownerPort, requesterPort) {
     assert.equal(searches, before + 2)
     assert(!(await search(texts.same)).length)
     for (const id of ids) await pair.owner.withdraw(id)
-    return { relevancePassed: true, textOnly: true, correct: 2, empty: 1, revocation: true, localFollowUp: true, extraSearches: 0 }
+    return { relevancePassed: true, textOnly: true, correct: 2, empty: 1, revocation: true, localFollowUp: true, ranking: config.ranking, extraSearches: 0 }
   } finally {
     pair?.close()
     await engine.dispose()
@@ -234,8 +234,9 @@ async function measure(config, core, node, children) {
 
 async function main() {
   const [source, installed = source, cache, option] = process.argv.slice(2)
-  assert(!option || option === '--text')
-  const textOnly = option === '--text'
+  assert(!option || option === '--text' || option === '--ranked')
+  const textOnly = !!option
+  const ranking = option === '--ranked' ? 'constraints' : 'baseline'
   if (!cache) throw Error('Usage: npm run semantic -- <checkout> <dependency-checkout> <model-root>')
   const checkout = realpathSync(source), dependencies = realpathSync(installed), models = realpathSync(cache)
   const { core, node, revision } = await packages(checkout, dependencies, desktopRevision)
@@ -255,7 +256,7 @@ async function main() {
   process.on('SIGTERM', interrupt)
   let result, failure
   try {
-    result = await measure({ root, checkout, dependencies, models, dataset, markers, textOnly, signal: controller.signal }, core, node, children)
+    result = await measure({ root, checkout, dependencies, models, dataset, markers, textOnly, ranking, signal: controller.signal }, core, node, children)
   } catch (error) {
     failure = error
   } finally {

@@ -7,9 +7,9 @@ import { texts, verifyModel, offlineModel } from './local-model.mjs'
 import { textDiscovery } from '../src/text-discovery.ts'
 import { dialogueBanks } from './dialogue-corpus.mjs'
 
-const [source, installed, cache, option] = process.argv.slice(2)
-if (!cache || (option && option !== '--try') || process.argv.length > 6) {
-  throw Error('Supply checkout, dependency checkout and model root, optionally --try')
+const [source, installed, cache, option, ranked] = process.argv.slice(2)
+if (!cache || (option && option !== '--try') || (ranked && ranked !== '--ranked') || process.argv.length > 7) {
+  throw Error('Supply checkout, dependency checkout and model root, optionally --try [--ranked]')
 }
 const checkout = realpathSync(source), dependencies = realpathSync(installed), models = realpathSync(cache)
 const { hooks } = prepareCheckout(checkout, dependencies, desktopRevision)
@@ -101,7 +101,8 @@ function summarize(rows) {
 }
 
 async function trial() {
-  const pair = textDiscovery(localIndex(core, relay, engine), encode)
+  const pair = textDiscovery(localIndex(core, relay, engine), encode,
+    Date.now, undefined, ranked ? 'constraints' : 'baseline')
   const input = createInterface({ input: process.stdin, output: process.stdout, historySize: 0 })
   try {
     console.log('Offline rehearsal with fictional offers for venue checks, event facilitation and film restoration.')

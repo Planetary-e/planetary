@@ -23,7 +23,7 @@ export function confidentAfterDetail(ranked: Ranked) {
 
 // One bounded conversation per requester. Nothing in the prompt identifies
 // another participant, their offer, the candidate count, or any inferred field.
-export function clarification(clock: () => number) {
+export function clarification(clock: () => number, confident = confidentAfterDetail) {
   const consumed = new WeakSet<Answer>()
   let turn: AbortController | undefined
   function cancel() {
@@ -71,7 +71,7 @@ export function clarification(clock: () => number) {
       if (declines(reply)) return abstain()
       try {
         const updated = await once(reply, () => requireThat(active()), processing)
-        if (!active() || !confidentAfterDetail(updated) || !live(updated[0].publicationId)) return abstain()
+        if (!active() || !confident(updated) || !live(updated[0].publicationId)) return abstain()
         return { status: 'unverified', publicationId: updated[0].publicationId }
       } catch {
         if (!active()) return abstain()
