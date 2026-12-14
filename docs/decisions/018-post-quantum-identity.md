@@ -2,6 +2,8 @@
 
 Accepted for local rehearsal · 14 December 2026
 
+[Decision 019](019-linux-tpm.md) adds a Linux provider for loopback rehearsals.
+
 ## Context
 
 [Decision 015](015-node-authentication.md) pins a certificate per relationship. [Decision 017](017-private-routes.md) introduced hybrid key exchange on addressed routes. A copied P-256 key previously sufficed to impersonate a pinned node. Participants need device protection, separate identities across peers and the ability to withdraw when one device is unavailable.

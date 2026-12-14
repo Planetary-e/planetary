@@ -19,7 +19,11 @@ By default, the launcher and SQLite files live in `../runtime` next to the repos
 
 Use this alternative for separate provisioning on one machine. Keep each runtime outside the repositories. Use a fresh private directory for each node and run only one instance per directory. The following commands assume a single trusted tester in two terminals. With separate operators, exchange only copies of the public certificate files. Never exchange private keys, trust files, database files or launcher links.
 
-Independent identities default to [Apple Secure Enclave](post-quantum.md#key-custody). Use a compatible Apple silicon Mac, macOS 26+ and an installed Swift toolchain with the macOS 26 SDK or newer. Run `npm run test:hardware` first. If hardware is unavailable the operation stops. For a disposable loopback test on another platform, append `--software` to each `init` command, after any name. For example, use `npm run identity -- init a north --software`. The same option is available for rotation and recovery of software fixtures. It cannot replace a hardware identity.
+Independent macOS identities default to [Apple Secure Enclave](post-quantum.md#key-custody). Use a compatible Apple silicon Mac, macOS 26+ and an installed Swift toolchain with the macOS 26 SDK or newer. Run `npm run test:hardware` first. If hardware is unavailable the operation stops.
+
+On Linux, independent identities default to [TPM 2.0 sealing](post-quantum.md#linux-tpm-20). Use a system with an accessible `/dev/tpmrm0`, an ECC storage primary under the owner hierarchy with empty authorization, `/usr/bin/openssl` and `/usr/bin/python3` with system TPM2-PyTSS bindings. Debian packages include `openssl`, `python3-tpm2-pytss` and the device TCTI library. Run `npm run test:tpm` with your normal account first. Stop if device policy or permissions prevent access. Both private keys are encrypted at rest and unlocked for software use. Use only loopback for this profile.
+
+For a disposable loopback test without hardware, append `--software` to each `init` command, after any name. For example, use `npm run identity -- init a north --software`. The same option is available for rotation and recovery of software fixtures. It cannot replace a hardware identity.
 
 In Alex’s terminal, initialize the organizer and leave the environment set.
 
@@ -162,6 +166,8 @@ To add a second organizer, repeat the process from a fresh organizer root and ad
 | `npm run dev` | Same build and local startup as the demo |
 | `npm run build` | Strict TypeScript checks and production browser assets in ignored web/dist |
 | `npm test` | Policies, workflow faults, real loopback SMTP and benchmark regressions |
+| `npm run test:tpm` | Linux system TPM checks using the configured kernel device. Requires Linux and TPM access. |
+| `npm run test:interop` | [Mac and Debian loopback trial](experiments/EXP-011.md) with an isolated TPM emulator. Requires a prepared local Docker image. |
 | `npm run test:hardware` | Real Apple Secure Enclave signing and TLS key protection, restart, tampering, cancellation and recovery. Requires compatible hardware. |
 | `npm run integration` | Mutual TLS, ML-DSA-65 channel proofs, four independent nodes, cross-peer isolation, impersonation, replay, key changes, restart and withdrawal |
 | `npx playwright install chromium` | Install the test browser once if missing. Alternatively set CHROMIUM_PATH to an existing executable. |
