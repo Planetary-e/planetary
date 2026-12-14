@@ -2,6 +2,8 @@
 
 Accepted for an isolated experiment · 14 December 2026
 
+[Decision 023](023-resonance-handoff.md) records the updated experimental handoff.
+
 ## Context
 
 The earlier discovery boundary in [014](014-mutual-connection.md) and [018](018-post-quantum-identity.md) left Planetary responsible for a second communication stack. Resonance now exports hybrid pairwise channels, encrypted mailboxes, direct transport and recovery. [EXP-014](../experiments/EXP-014.md) carried a synthetic visit task and result through its Node API. The same trial found differences in consent, lifetime, cancellation and retention.

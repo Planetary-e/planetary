@@ -24,6 +24,7 @@
 | [020](020-resonance-channels.md) | Isolated experiment | Evaluate the exported Resonance peer channel against Planetary permissions |
 | [021](021-personal-agent.md) | Local rehearsal | Keep personal goals, preferences and needs under explicit owner review |
 | [022](022-encrypted-recall.md) | Local rehearsal | Encrypt personal notes and compare meaning on demand within one owner workspace |
+| [023](023-resonance-handoff.md) | Local comparison | Verify Resonance handoffs and compare direct and asynchronous delivery |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 
