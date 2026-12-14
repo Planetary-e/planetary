@@ -197,10 +197,10 @@ export function textDiscovery(index: Index, encode: Encoder, clock = Date.now) {
 
   async function begin(permission: Permit, signal?: AbortSignal) {
     const permit = reviewedPermit(permission)
+    requireThat(!closed && !signal?.aborted && valid(permit, clock(), 'search-and-review'))
+    const reviewed = line(permit.text, 500)
     const current = dialog.start(signal)
     const check = () => requireThat(!closed && current() && valid(permit, clock(), 'search-and-review'))
-    check()
-    const reviewed = line(permit.text, 500)
     const hits = await index.retrieveCandidates(reviewed)
     const ranked = await rank(reviewed, hits, check)
     check()
