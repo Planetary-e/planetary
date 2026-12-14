@@ -106,6 +106,8 @@ export function textDiscovery(index: Index, encode: Encoder, clock = Date.now) {
   }
   const live = new Map<string, Evidence>()
   const used = new Set<string>()
+  const published = new Set<string>()
+  const submitted = new WeakSet<Permit>()
   let closed = false
   function revoke(id: string) {
     used.add(id)
@@ -118,10 +120,19 @@ export function textDiscovery(index: Index, encode: Encoder, clock = Date.now) {
       live.delete(id)
     }
   }
+  async function withdraw(id: string) {
+    requireThat(published.has(id))
+    revoke(id)
+    try { await index.withdrawCapability(id) }
+    catch { throw Error('Withdrawal unconfirmed. Retry from the publishing profile.') }
+    published.delete(id)
+  }
   async function publish(permission: Permit, signal?: AbortSignal) {
     const permit = reviewedPermit(permission)
     requireThat(!closed && !signal?.aborted && valid(permit, clock(), 'publish-and-review'))
     const reviewed = line(permit.text, 500)
+    requireThat(!submitted.has(permission), 'Review the offer again before republishing.')
+    submitted.add(permission)
     const facts = description(reviewed)
     // Publishing the reviewed text is independent of being shortlisted.
     // Unavailable offers never get matching evidence.
@@ -129,13 +140,18 @@ export function textDiscovery(index: Index, encode: Encoder, clock = Date.now) {
     try {
       requireThat(!closed && !signal?.aborted && valid(permit, clock(), 'publish-and-review'))
       const id = await index.publishCapability(reviewed, 'offer')
+      published.add(id)
       if (used.has(id)) {
         revoke(id)
         throw Error('A fresh publication is required.')
       }
       used.add(id)
       const now = clock()
-      if (!closed && !signal?.aborted && facts && vector && valid(permit, now, 'publish-and-review')) {
+      if (closed || signal?.aborted || !valid(permit, now, 'publish-and-review')) {
+        await withdraw(id)
+        throw Error('Publication canceled during dispatch and withdrawn.')
+      }
+      if (facts && vector) {
         const timer = setTimeout(() => revoke(id), permit.expires - now)
         timer.unref()
         const cancel = () => revoke(id)
@@ -175,7 +191,8 @@ export function textDiscovery(index: Index, encode: Encoder, clock = Date.now) {
     return [suggestion(ranked[0].publicationId)]
   }
   return {
-    owner: { publish, revoke, async withdraw(id: string) { revoke(id); await index.withdrawCapability(id) } },
+    // Keep acknowledged IDs available to the owner for withdrawal retries.
+    owner: { publish, revoke, withdraw, publications: () => [...published] },
     requester: { search },
     close() { closed = true; for (const id of live.keys()) revoke(id); used.clear() }
   }

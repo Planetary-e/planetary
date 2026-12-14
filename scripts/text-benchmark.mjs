@@ -112,7 +112,7 @@ async function evaluate({ offers, needs }) {
       const raw = positions(hits)
       assert(new Set(raw).size === raw.length && raw.length <= 10)
       assert(result.length <= 1 && positions(result).every(i => raw.includes(i)))
-      rows.push({ raw, first: raw.slice(0, 1), score: positions(scoreOnly(hits)),
+      rows.push({ raw, best: hits[0]?.similarity ?? 0, first: raw.slice(0, 1), score: positions(scoreOnly(hits)),
         text: positions(result), expected: request.expected })
     }
     assert(Date.now() < expires, 'Inconclusive run. Local evidence expired.')
@@ -147,7 +147,17 @@ try {
     const { text, first } = total
     const passed = text.precision >= 0.60 && text.recall >= 0.55 &&
       text.f1 > first.f1 && text.precision > first.precision
-    console.log(JSON.stringify({ blind: blind.length, total, passed }))
+    // Exploratory control after the initial run. Same suggestion count,
+    // descending first-hit score, expected correct count across cutoff ties.
+    const budget = text.tp + text.fp
+    const sorted = blind.filter(r => r.first.length).sort((a, b) => b.best - a.best)
+    const cutoff = sorted[budget - 1]?.best ?? Infinity
+    const above = sorted.filter(r => r.best > cutoff)
+    const tied = sorted.filter(r => r.best === cutoff)
+    const count = rows => rows.filter(r => r.expected.includes(r.first[0])).length
+    const expectedCorrect = count(above) + (budget - above.length) * count(tied) / Math.max(1, tied.length)
+    const equalBudget = { budget, cutoff, ties: tied.length, expectedCorrect, textCorrect: text.tp }
+    console.log(JSON.stringify({ blind: blind.length, total, passed, equalBudget }))
     if (!passed) process.exitCode = 2
   }
 } finally { await engine.dispose(); hooks.deregister() }
