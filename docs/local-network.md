@@ -15,6 +15,14 @@ Open the file URL printed at startup in a browser. Keep this launcher private. E
 
 By default, the launcher and SQLite files live in `../runtime` next to the repository. Set `PLANETARY_RUNTIME` to an absolute directory outside both repositories to isolate another session. Set `PLANETARY_PORT` to move the five consecutive ports starting at 4730. Alex, Lee, Sam, SMTP and the mutual TLS listener use offsets 0 through 4. Set `PLANETARY_PEER_PORT` on both nodes to override the last port. Stop with Ctrl+C. To start fresh, stop the demo first and run `npm run reset`. It moves the three demo databases into a timestamped sibling directory inside the runtime. Archives remain readable. This operation leaves the archives, identities and pins in place.
 
+## Try your private agent
+
+1. Open Alex or Lee, select the intended workspace and choose **Your private agent**. Sam’s mailbox stays independent. The demo interface is in English. Use fictional information.
+2. Enter “Quiero organizar un taller de cerámica.” Choose **Think it through**. Answer the follow-up with “Una sala tranquila.” The agent should mark the need as inferred from your reply. Clear the conversation to discard this example.
+3. Enter “Necesito una sala tranquila para cerámica. Prefiero las mañanas.” Choose **Review note** on the need. Edit the wording or category if necessary. Select a lifetime and choose **Remember this**. Only this one approved note persists.
+4. Close and reopen the panel. Enter “Quiero aprender cerámica.” The related need should be visible. Turn off **Use active notes for these questions** and compare the next question.
+5. Try **Pause**, **Correct**, **Resume** and **Forget**. Clear the conversation separately to remove unsaved text from the view. Review [retention limits](threat-model.md#private-agent-notes) before use.
+
 ## Run two independent nodes
 
 Use this alternative for separate provisioning on one machine. Keep each runtime outside the repositories. Use a fresh private directory for each node and run only one instance per directory. The following commands assume a single trusted tester in two terminals. With separate operators, exchange only copies of the public certificate files. Never exchange private keys, trust files, database files or launcher links.
@@ -185,4 +193,4 @@ To add a second organizer, repeat the process from a fresh organizer root and ad
 | `python3 scripts/check.py` | Python 3.10+ documentation and original fixture checks |
 | `git diff --check` | Check unstaged whitespace |
 
-The process tests reserve ports 4810, 4812–4814, 4821, 4870–4874, 5100–5143, 5200–5243, 5400–5443, 5500–5543, 5600–5643, 5700–5743 and ephemeral TLS ports on localhost. Run the tests on a machine that permits local sockets and Chromium. CI covers the standalone setup. The sibling Resonance checkout is optional.
+The process tests reserve ports 4810, 4812–4814, 4821, 4870–4874, 5100–5143, 5200–5243, 5300–5343, 5400–5443, 5500–5543, 5600–5643, 5700–5743, 5750–5793 and ephemeral TLS ports on localhost. Run the tests on a machine that permits local sockets and Chromium. CI covers the standalone setup. The sibling Resonance checkout is optional.

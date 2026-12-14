@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Advisor, Command, Inbox, Organizer } from '../src/contracts.ts'
+import { PersonalAgent } from './personal-agent.tsx'
 import { AdvisorHome } from './advisor.tsx'
 import { Icon, PlanetMark } from './art.tsx'
 import { Mailbox } from './inbox.tsx'
@@ -171,7 +172,10 @@ function App() {
       </main> : <>
         <div className="alerts" aria-live="polite">{'routeOffline' in session && session.routeOffline && <div className="notice" role="status">Peer route offline. Check the network settings and restart this node. You can still cancel locally.</div>}{'peerReady' in session && !session.peerReady && <div className="notice" role="status">Peer access is off. Check the local key and pairing. Legacy keys require rotation.</div>}{offline && <div className="notice" role="status">Connection interrupted. The workspace will reconnect automatically.</div>}{problem && <div className="notice notice-error" role="alert"><span>{problem}</span><button type="button" className="help-close" onClick={() => setProblem('')} aria-label="Dismiss error">×</button></div>}</div>
         <fieldset className="interaction" key={'scope' in session ? JSON.stringify([session.peer, session.scope]) : 'mailbox'} disabled={busy} aria-busy={busy}>
-          {'peer' in session ? <main className="planetary-main">{session.view.role === 'a'
+          {'peer' in session ? <main className="planetary-main">
+            {token && <PersonalAgent peer={session.peer} scope={session.scope} token={token}
+              goal={session.view.role === 'a' ? session.view.project?.goal : undefined}/>}
+            {session.view.role === 'a'
             ? <OrganizerHome project={session.view.project} peer={peerName(session.peer, 'a')} perform={perform} />
             : <AdvisorHome view={session.view} peer={peerName(session.peer, 'b')} perform={perform} />}</main>
             : <Mailbox view={session.view} perform={perform} busy={busy} />}

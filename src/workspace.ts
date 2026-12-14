@@ -4,6 +4,7 @@ import type { Role } from './contracts.ts'
 import { mailbox } from './mailbox.ts'
 import { isMailOperation, isMailRef, mailClient, type Message } from './mail.ts'
 import { requireThat } from './policy.ts'
+import { notebook } from './memory.ts'
 import { store } from './storage.ts'
 import { exact, expire, identifier } from './connection.ts'
 import type { Identity } from './identity.ts'
@@ -22,6 +23,16 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
         process.env.RESONANCE_CHECKOUT, process.env.RESONANCE_DEPENDENCIES)
     : undefined
   const local = store(role, name)
+  const memory = role === 'c' ? undefined : notebook(local.db)
+  if (memory) {
+    // Cleanup is independent of task delivery and cancellation. The next
+    // authenticated notebook access also checks every deadline before use.
+    const sweep = () => {
+      try { memory.current(Date.now()) } catch { /* isolate unavailable private notes */ }
+    }
+    sweep()
+    setInterval(sweep, 60_000).unref()
+  }
   const box = role === 'c' ? await mailbox(local.db, base + 3, MAIL!) : undefined
   const peer = role === 'a' ? collaboration(peerPort, identity) : undefined
   function syncPairing() {
@@ -87,6 +98,11 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
       requireThat(typeof caller === 'string')
       identifier(caller)
       local.bind(identity.binding, caller, advisor => incoming(advisor, data, Date.now()))
+    }
+    if (path === '/api/memory') {
+      requireThat(!remote && memory && method === 'POST' && data.scope === scope)
+      exact(data, data.command.action === 'read' ? 'command,scope' : 'command,revision,scope')
+      return memory.change(data.command, data.revision, Date.now())
     }
     if (path === '/api') {
       if (method === 'GET') return snapshot()
@@ -161,7 +177,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
   let queue = Promise.resolve<unknown>(null)
   function dispatch(path: string, method: string, data: unknown, remote?: IncomingMessage) {
     const run = queue.then(() => route(path, method, data, remote))
-    queue = run.catch(() => null)
+    queue = run.then(() => undefined, () => undefined)
     return run
   }
   return { name, scope, dispatch }

@@ -83,7 +83,9 @@ async function handle(req: IncomingMessage, res: ServerResponse, remote?: Worksp
       res.setHeader('Content-Type', path === '/' ? 'text/html' : path.endsWith('.css') ? 'text/css' : 'text/javascript')
       return res.end(content)
     }
-    const owner = !remote && path === '/api'
+    const notes = path === '/api/memory'
+    if (notes) requireThat(!remote && role !== 'c' && req.method === 'POST')
+    const owner = !remote && (path === '/api' || notes)
     if (remote) {
       requireThat(role === 'b' && path === '/peer' && !req.headers.authorization && !req.headers['planetary-peer'])
     } else {
@@ -96,7 +98,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, remote?: Worksp
     const data = req.method === 'POST' ? await json(req) : null
     const requested = req.headers['planetary-peer']
     requireThat(requested === undefined || (owner && role !== 'c' && typeof requested === 'string'))
-    if (owner && scoped && req.method === 'POST') requireThat(requested)
+    if (owner && (scoped || notes) && req.method === 'POST') requireThat(requested)
     // Only the authenticated owner selects a local peer name. TLS traffic
     // is bound to the workspace that accepted the socket, never a header.
     const selected = remote ?? workspaces.get(requested ?? peers[0])

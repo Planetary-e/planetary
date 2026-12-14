@@ -22,6 +22,7 @@
 | [018](018-post-quantum-identity.md) | Accepted for local rehearsal | Bind ML-DSA-65 proofs to mutual TLS and protect independent peer keys on device |
 | [019](019-linux-tpm.md) | Accepted for local rehearsal | Seal Linux keys to TPM 2.0 and preserve the private-route signing policy |
 | [020](020-resonance-channels.md) | Isolated experiment | Evaluate the exported Resonance peer channel against Planetary permissions |
+| [021](021-personal-agent.md) | Local rehearsal | Keep personal goals, preferences and needs under explicit owner review |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 
