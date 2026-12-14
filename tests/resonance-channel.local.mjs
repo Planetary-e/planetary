@@ -1,153 +1,204 @@
-// Isolated compatibility experiment. Never attach these profiles to a running
-// node. Only the test supervisor can see both owners and the loopback relay.
 import assert from 'node:assert/strict'
-import { randomBytes, randomUUID } from 'node:crypto'
-import { mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import { setTimeout as wait } from 'node:timers/promises'
+import { prepareDemo, loadIdentity } from '../src/identity.ts'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { setTimeout as wait } from 'node:timers/promises'
-import { packages, desktopRevision } from '../src/resonance-loader.mjs'
 import { advise, newAdvisor, organize } from '../src/workflow.ts'
 import { incoming, parseResult } from '../src/transport.ts'
 import { checkedConnection, reference } from '../src/connection.ts'
-import { hour } from '../src/policy.ts'
+import { store } from '../src/storage.ts'
+import { acceptVisit, frame, policy, contact, visit, stopChannel } from '../src/resonance-handoff.mjs'
+import { trial, aggregate, load, observations, bind, deliver } from './resonance-fixture.mjs'
 
-const privateMarkers = /GOAL_PRIVATE|LEE_PRIVATE|RAW_PRIVATE/
-const contentMarkers = /Riverside|CANCELED_PROBE|LATE_PROBE|planetary-trial/
-const observations = {}
-let phase = 'checkout'
-
-function inspectFiles(dir) {
-  for (const name of readdirSync(dir)) {
-    const path = join(dir, name)
-    if (statSync(path).isDirectory()) inspectFiles(path)
-    else {
-      const text = readFileSync(path).toString('latin1')
-      assert.doesNotMatch(text, privateMarkers)
-      assert.doesNotMatch(text, contentMarkers)
-    }
-  }
+async function pendingClose(a, b, id, server) {
+  const probe = frame(visit, 'CANCELED_PROBE')
+  const expiry = Date.now() + 30000
+  await assert.rejects(a.manager.sendApplication(id, probe, expiry))
+  for (const p of [a, b]) p.manager.setApplicationPolicy(id, policy(visit))
+  a.offline = true
+  await assert.rejects(a.manager.sendApplication(id, probe, expiry), /offline fixture/)
+  const pending = a.manager.getByChannelId(id).pendingOutbound
+  assert.equal(pending.expiresAt, expiry)
+  assert.equal(server.getStats().mailbox_envelopes, 0)
+  const outcome = stopChannel(a.manager, id)
+  assert.ok(['not-sent', 'unknown'].includes(outcome))
+  a.stop()
+  a.offline = false
+  await a.open()
+  await a.manager.syncMailboxes()
+  await b.receive()
+  assert.equal(b.manager.getByChannelId(id).status, 'closed')
+  assert.equal(b.manager.listApplicationMessages(id).length, 0)
+  assert.ok(b.history().every(row => row.kind === 'close'))
+  observations.offlineCancellation = outcome
 }
 
-async function trial({ core, node, relay }, scenario) {
-  phase = 'relay'
-  const root = mkdtempSync(join(tmpdir(), 'planetary-channel-test-'))
-  const persistDir = join(root, 'relay')
-  const peers = []
-  let server
+async function crossedClose(a, b, id) {
+  for (const p of [a, b]) p.manager.setApplicationPolicy(id, policy(visit))
+  await stopChannel(a.manager, id)
+  a.stop()
+  await b.manager.sendApplication(id, frame(visit, 'LATE_PROBE'), Date.now() + 30000)
+  await a.open()
+  await a.receive()
+  assert.equal(a.manager.getByChannelId(id).status, 'closed')
+  assert.equal(a.manager.listApplicationMessages(id).length, 0)
+  await b.receive()
+  assert.equal(b.manager.getByChannelId(id).status, 'closed')
+  observations.lateSuppressed = true
+}
+
+async function expiry(a, b, id, server) {
+  for (const p of [a, b]) p.manager.setApplicationPolicy(id, policy(visit))
+  const deadline = Date.now() + 500
+  a.offline = true
+  await assert.rejects(a.manager.sendApplication(id, frame(visit, 'LATE_PROBE'), deadline), /offline fixture/)
+  assert.equal(a.manager.getByChannelId(id).pendingOutbound.expiresAt, deadline)
+  a.stop()
+  await wait(Math.max(0, deadline - Date.now() + 5))
+  a.offline = false
+  await a.open()
+  await a.manager.syncMailboxes()
+  assert.equal(server.getStats().mailbox_envelopes, 0)
+  await stopChannel(a.manager, id)
+  await b.receive()
+  assert.equal(b.manager.getByChannelId(id).status, 'closed')
+  assert.deepEqual(b.manager.listApplicationMessages(id), [])
+  observations.expiryPreserved = true
+}
+
+async function verify(a, b, id, server, core) {
+  const identities = [loadIdentity('a'), loadIdentity('b')]
+  const deadline = Date.now() + 30000
+  assert.throws(() => contact(core, () => a.manager, id, { ...identities[0], allowed: false }, deadline))
+  const x = contact(core, () => a.manager, id, identities[0], deadline)
+  const y = contact(core, () => b.manager, id, identities[1], deadline)
+  assert.throws(() => x.verify('counterfeit'))
+  const replaced = contact(core, () => a.manager, id, { ...identities[0], peerHash: 'untrusted' }, deadline)
+  const wrongKey = await y.answer(replaced.challenge)
+  assert.throws(() => replaced.verify(wrongKey))
+  const [left, right] = await bind(core, a, b, id, identities, deadline)
+  assert.deepEqual(await deliver(a, b, id, visit, { test: 'Riverside' }, deadline, true), { test: 'Riverside' })
+  for (const p of [a, b]) {
+    p.stop()
+    await p.open()
+    await p.receive()
+    assert.equal(p.manager.listApplicationMessages(id).length, 0)
+    assert.equal(p.history().length, 0)
+  }
+  await stopChannel(a.manager, id)
+  await b.receive()
+  assert.throws(() => left.check())
+  assert.throws(() => right.check())
+  observations.pinnedContact = observations.handoffReleased = true
+}
+
+
+async function restartHandoff(a, b, id, server, core) {
+  const pair = [loadIdentity('a'), loadIdentity('b')]
+  const deadline = Date.now() + 30000
+  const [left, right] = await bind(core, a, b, id, pair, deadline)
+  let sender = store('a'), receiver = store('b')
   try {
-    const key = relay.loadOrCreateRelayIdentity(persistDir)
-    const pin = { did: key.did, mlDsa65: core.hybridPublicKey(key) }
-    key.secretKey.fill(0)
-    server = relay.createRelayServer({ host: '127.0.0.1', port: 0, persistDir, hybridResponses: true })
-    await server.start()
-    const relayUrl = 'ws://127.0.0.1:' + server.getListeningPort()
-    const now = Date.now()
-    const fingerprint = new Uint8Array(64).fill(42)
-    async function participant(type) {
-      const db = join(root, type + '.sqlite')
-      const secret = randomBytes(32)
-      const peer = {
-        stop() {
-          peer.client?.disconnect()
-          peer.store?.close()
-          peer.store = peer.manager = peer.client = undefined
-        },
-        async open() {
-          peer.store = await node.openStoreAsync(db, secret)
-          peer.client = node.createRelayClient({ relayUrl, hybridResponsePins: new Map([[relayUrl, pin]]),
-            assertDirectExchangeAllowed() { if (peer.offline) throw Error('offline fixture') } })
-          peer.manager = node.createPairwiseChannelManagerV2(peer.store, peer.client)
-        },
-        receive() {
-          return peer.manager.syncMailboxes({ publicationIds: [], relationshipIds: [peer.relationship], receiveOnly: true })
-        }
-      }
-      peers.push(peer)
-      await peer.open()
-      const keys = core.generatePublicationKeyMaterial()
-      const record = core.createPublicationRecord({ groupId: 'public', fingerprintEpoch: 'pilot-static-v1',
-        fingerprint, itemType: type, createdAt: now, expiresAt: now + hour }, keys)
-      peer.store.insertItem({ id: type, type, rawText: 'RAW_PRIVATE_' + type,
-        embedding: new Float32Array([1, 0]), privacyLevel: 'medium' })
-      peer.store.insertPublication(type, record, keys)
-      await peer.client.submitPublicationOperation(record)
-      peer.publication = record.publicationId
-      return peer
+    receiver.bind(pair[1].binding)
+    sender.bind(pair[0].binding)
+    const draft = receiver.load()
+    advise(draft.view, { action: 'publish', scope: 'full' }, Date.now())
+    const offer = draft.view.offer
+    const ref = { id: randomUUID(), offer: offer.id, expires: offer.expires }
+    const ask = { id: randomUUID(), offer: offer.id, expires: offer.expires, size: 12, district: 'Riverside' }
+    const request = { operation: 'exchange', ref, ask }
+    incoming(draft.view, { operation: 'invite', ref }, Date.now())
+    receiver.save(draft)
+    const send = async (side, peer, proof, data) => {
+      proof.check()
+      const message = await side.manager.sendApplication(id, frame(visit, data), deadline)
+      await peer.receive()
+      const [row] = peer.manager.listApplicationMessages(id)
+      assert.equal(row.messageId, message)
+      return row
     }
-
-    phase = 'match'
-    const a = await participant('need'), b = await participant('offer')
-    for (const p of peers) await p.manager.syncMailboxes()
-    const [match] = a.store.listMailboxMatches()
-    assert.ok(match && match.partnerPublicationId === b.publication)
-    assert.equal(b.store.listMailboxMatches()[0].matchId, match.matchId)
-    phase = 'establishment'
-    await a.manager.initiate(match.matchId)
-    assert.equal(b.manager.list().length, 0)
-    // An empty publication scope withholds the invitation. Including a
-    // publication processes offers even when receiveOnly is set.
-    await b.manager.syncMailboxes({ publicationIds: [], relationshipIds: [], receiveOnly: true })
-    assert.equal(b.manager.list().length, 0)
-    await b.manager.syncMailboxes({ publicationIds: [b.publication], relationshipIds: [], receiveOnly: true })
-    await a.manager.syncMailboxes()
-    const id = a.manager.getByMatchId(match.matchId)?.channelId
-    assert.ok(id)
-    for (const p of peers) {
-      const channel = p.manager.getByChannelId(id)
-      assert.ok(channel.status === 'active' && channel.offer.hybrid && channel.accept.hybrid)
-      p.relationship = channel.localKeys.relationshipId
-      p.history = () => p.manager.listMessages(id)
-      assert.equal(p.history().length, 0)
-    }
-    assert.notEqual(a.relationship, b.relationship)
-    observations.activatedOnPublicationSync = b.manager.getByChannelId(id).status === 'active'
-    phase = scenario.name
-    await scenario(a, b, id, server)
-    for (const p of peers) assert.doesNotMatch(JSON.stringify(p.history()), privateMarkers)
-    for (const p of peers) p.stop()
-    await server.stop({ graceful: false })
-    server = undefined
-    inspectFiles(root)
-  } finally {
-    try {
-      for (const p of peers) p.stop()
-      await server?.stop({ graceful: false })
-    } finally { rmSync(root, { recursive: true, force: true }) }
-  }
+    assert.throws(() => acceptVisit(receiver, right, randomUUID()))
+    const approved = receiver.load()
+    advise(approved.view, { action: 'acceptConnection', id: ref.id }, Date.now())
+    receiver.save(approved)
+    const state = sender.load()
+    state.view.project = { id: randomUUID(), goal: 'GOAL_PRIVATE', question: 'fixture', offer,
+      connection: { ...ref, status: 'connected' }, taskId: ask.id, ask, result: { status: 'pending' } }
+    sender.save(state)
+    const task = await send(a, b, left, request)
+    assert.throws(() => acceptVisit(receiver, left, task.messageId))
+    b.manager.setApplicationPolicy(id, null)
+    assert.throws(() => acceptVisit(receiver, right, task.messageId))
+    b.manager.setApplicationPolicy(id, policy(visit))
+    assert.ok(acceptVisit(receiver, right, task.messageId))
+    const revision = receiver.load().revision
+    // Interrupt after the Planetary commit, before removal in Resonance.
+    receiver.db.close()
+    b.stop()
+    receiver = store('b')
+    await b.open()
+    const [replay] = b.manager.listApplicationMessages(id)
+    assert.equal(acceptVisit(receiver, right, replay.messageId), false)
+    assert.equal(receiver.load().revision, revision)
+    assert.ok(b.manager.removeApplicationMessage(id, replay.messageId))
+    assert.throws(() => acceptVisit(receiver, right, replay.messageId))
+    const review = receiver.load()
+    assert.deepEqual(review.view.request, ask)
+    advise(review.view, { action: 'evaluate' }, Date.now())
+    advise(review.view, { action: 'share' }, Date.now())
+    receiver.save(review)
+    const response = await send(b, a, right, { ref, task: ask.id, result: review.view.result })
+    assert.ok(acceptVisit(sender, left, response.messageId))
+    sender.db.close()
+    a.stop()
+    sender = store('a')
+    await a.open()
+    const [repeated] = a.manager.listApplicationMessages(id)
+    assert.equal(acceptVisit(sender, left, repeated.messageId), false)
+    assert.deepEqual(sender.load().view.project.result, review.view.result)
+    const cancelled = sender.load()
+    cancelled.view.project.canceled = true
+    sender.save(cancelled)
+    assert.throws(() => acceptVisit(sender, left, repeated.messageId))
+    assert.ok(a.manager.removeApplicationMessage(id, repeated.messageId))
+    observations.idempotentReopen = true
+  } finally { sender.db.close(); receiver.db.close() }
 }
 
-// A fixed synthetic protocol over v2 text disclosures, one outstanding
-// call at a time. Never use relay deposit as an application acknowledgement.
-async function collaboration(a, b, id, server) {
+// Regression of the original 16-message request/reply workflow. The
+// independent throughput benchmark uses default limits and fewer messages.
+async function collaboration(a, b, id, server, core) {
   const organizer = { role: 'a' }, advisor = newAdvisor()
   advise(advisor, { action: 'publish', scope: 'full' }, Date.now())
-  async function deliver(from, to, body, nonce, reopen = false) {
-    const text = JSON.stringify({ protocol: 'planetary-trial', nonce, body })
-    assert.doesNotMatch(text, privateMarkers)
-    const before = to.history().length
-    if (reopen) to.stop()
-    const sent = await from.manager.sendDisclosure(id, text, 'specific')
-    assert.equal(from.manager.getTransportQuality(id).lastMode, 'relay-bridged')
-    assert.equal(server.getStats().mailbox_envelopes, 1)
-    if (reopen) await to.open()
-    assert.equal(to.history().length, before)
-    await to.receive()
-    if (reopen) await to.receive()
-    const rows = to.history()
-    assert.equal(rows.length, before + 1)
-    const received = rows.at(-1)
-    assert.ok(received.direction === 'received' && received.messageId === sent.messageId)
-    assert.equal(server.getStats().mailbox_envelopes, 0)
-    const packet = JSON.parse(received.content.text)
-    assert.ok(packet.protocol === 'planetary-trial' && packet.nonce === nonce)
-    return packet.body
-  }
+  const ownerDeadline = advisor.offer.expires
+  const pair = [loadIdentity('a'), loadIdentity('b')]
+  let left, right, deadline, count = 0
   async function call(packet) {
+    // All operations share one loopback IP. Respect ten deposits a minute,
+    // including four for setup, three per proof and one for final closure.
+    // Reauthenticate after each pause without renewing the task grant.
+    if ([0, 2, 8, 14].includes(count)) {
+      if (count) await wait(61000)
+      deadline = Math.min(ownerDeadline, Date.now() + 60000)
+      const verified = await bind(core, a, b, id, pair, deadline)
+      left = verified[0]
+      right = verified[1]
+    }
     const nonce = randomUUID()
-    const request = await deliver(a, b, packet, nonce, packet.operation === 'exchange')
-    const reply = incoming(advisor, request, Date.now())
-    return deliver(b, a, reply, nonce, reply?.status === 'shared')
+    const expires = Math.min(deadline, packet.ref?.expires ?? deadline)
+    left.check()
+    const received = await deliver(a, b, id, visit, { nonce, packet }, expires, packet.operation === 'exchange')
+    right.check()
+    assert.equal(received.nonce, nonce)
+    const result = incoming(advisor, received.packet, Date.now())
+    right.check()
+    const reply = await deliver(b, a, id, visit, { nonce, result }, expires, result?.status === 'shared')
+    left.check()
+    assert.equal(reply.nonce, nonce)
+    count += 2
+    return reply.result
   }
   const peer = {
     discoverCollaborators: () => call({ operation: 'discover' }),
@@ -168,103 +219,41 @@ async function collaboration(a, b, id, server) {
   await act('refresh')
   assert.ok(!advisor.request)
   assert.doesNotMatch(JSON.stringify(b.history()), /Riverside|size/)
-  // Both peers share one IP. Two publications, two consent deposits and
-  // three round trips exhaust the default ten writes per minute.
-  await wait(61000)
-  phase = 'offline task'
   await act('contact')
   assert.ok(advisor.request.size === 12 && advisor.request.district === 'Riverside')
   advise(advisor, { action: 'evaluate' }, Date.now())
   await act('refresh')
   assert.deepEqual(organizer.project.result, { status: 'pending' })
   advise(advisor, { action: 'share' }, Date.now())
-  phase = 'offline finding'
   await act('refresh')
   assert.equal(organizer.project.result.status, 'shared')
   assert.deepEqual(organizer.project.result, advisor.result)
-  // Reserve room for cancellation in both directions and channel closure.
-  await wait(61000)
-  phase = 'cancel'
   await act('cancel')
   assert.ok(!advisor.request && !advisor.draft && advisor.connection.status === 'withdrawn')
   await assert.rejects(act('contact'))
   assert.throws(() => advise(advisor, { action: 'share' }, Date.now()))
-  assert.equal(a.history().length, b.history().length)
-  observations.workflowMessages = a.history().length
-  await a.manager.close(id)
+  for (const p of [a, b]) {
+    assert.equal(p.history().length, 0)
+    assert.equal(p.manager.listApplicationMessages(id).length, 0)
+  }
+  assert.equal(count, 16)
+  observations.workflowMessages = count
+  await stopChannel(a.manager, id)
   await b.receive()
   assert.equal(b.manager.getByChannelId(id).status, 'closed')
 }
 
-// Counterexamples only. These disposable strings never represent a
-// participant's task and never enter Planetary's workflow.
-async function pendingClose(a, b, id, server) {
-  a.offline = true
-  await assert.rejects(a.manager.sendDisclosure(id, 'CANCELED_PROBE', 'general'), /offline fixture/)
-  const pending = a.manager.getByChannelId(id).pendingOutbound
-  assert.ok(pending && pending.kind === 'channel-message')
-  observations.messageHours = (pending.expiresAt - pending.createdAt) / hour
-  assert.equal(server.getStats().mailbox_envelopes, 0)
-  await assert.rejects(a.manager.close(id), /offline fixture/)
-  a.stop()
-  a.offline = false
-  await a.open()
-  await a.receive()
-  assert.equal(server.getStats().mailbox_envelopes, 0)
-  assert.equal(a.manager.getByChannelId(id).pendingOutbound.messageId, pending.messageId)
-  await a.manager.close(id)
-  await b.receive()
-  observations.pendingDeliveredBeforeClose = b.history().some(row => row.content?.text === 'CANCELED_PROBE')
-  assert.equal(b.manager.getByChannelId(id).status, 'closed')
-  b.stop()
-  await b.open()
-  observations.contentRetainedOnReopen = b.history().some(row => row.content?.text === 'CANCELED_PROBE')
-}
-
-async function crossedClose(a, b, id) {
-  await a.manager.close(id)
-  a.stop()
-  // B has not synchronized the close. A has already recorded it locally.
-  await b.manager.sendDisclosure(id, 'LATE_PROBE', 'general')
-  await a.open()
-  assert.equal(a.manager.getByChannelId(id).status, 'closed')
-  await a.receive()
-  observations.receivedAfterLocalClose = a.history().some(row => row.content?.text === 'LATE_PROBE')
-  await b.receive()
-  assert.equal(b.manager.getByChannelId(id).status, 'closed')
-}
-
-async function main() {
+await aggregate(async () => {
   const args = process.argv.slice(2)
   const controls = args.at(-1) === '--controls'
   if (controls) args.pop()
-  assert.ok(args.length === 1 || args.length === 2)
-  const [checkout, dependencies = checkout] = args
-  process.env.RESONANCE_CHANNEL_PQ = 'require-hybrid'
-  const api = await packages(realpathSync(checkout), realpathSync(dependencies), desktopRevision)
-  for (const scenario of [pendingClose, crossedClose]) await trial(api, scenario)
-  if (!controls) await trial(api, collaboration)
-  const blockers = Object.entries(observations)
-    .filter(([key, value]) => key === 'messageHours' ? value > 1 : value === true)
-    .map(([key]) => key)
-  return { revision: api.revision, ...observations, blockers }
-}
-
-// The upstream relay writes diagnostics directly to stdout. Only emit
-// aggregate evidence from this dedicated process, even on assertion failure.
-const output = process.stdout.write.bind(process.stdout)
-let leaked = false
-process.stdout.write = process.stderr.write = chunk => {
-  leaked ||= privateMarkers.test(String(chunk)) || contentMarkers.test(String(chunk))
-  return true
-}
-try {
-  const report = await main()
-  assert.ok(!leaked)
-  output(JSON.stringify(report) + '\n')
-  if (report.blockers.length) process.exitCode = 2
-} catch (error) {
-  const line = error.stack?.match(/(\w[\w.-]*\.(?:mjs|ts)):(\d+):\d+/)?.slice(1)
-  output(JSON.stringify({ failed: phase, line, rateLimited: /rate_limited/.test(error.message) }) + '\n')
-  process.exitCode = 1
-}
+  const api = await load(args)
+  const root = mkdtempSync(join(tmpdir(), 'planetary-contact-'))
+  process.env.PLANETARY_RUNTIME = root
+  try {
+    prepareDemo()
+    for (const scenario of [pendingClose, crossedClose, expiry, verify, restartHandoff]) await trial(api, scenario)
+    if (!controls) await trial(api, collaboration)
+    return { revision: api.revision, ...observations }
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})

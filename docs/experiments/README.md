@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-017](EXP-017.md) compares native TLS, Resonance mailboxes and direct channels under changing availability.
+
 [EXP-016](EXP-016.md) compares recall over four conversations per synthetic participant with rules, recent context and confirmed history.
 
 [EXP-015](EXP-015.md) tests bilingual private questions, selective learning, correction, withdrawal and isolation between owners.

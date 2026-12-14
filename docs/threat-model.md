@@ -130,6 +130,12 @@ Only a trusted experiment driver observes ordered publication IDs. The paired be
 
 Constraint extraction is fallible. Negation scope, units, optional extras and combinations of time and place can be misunderstood. Unrecognized or missing evidence does not establish compatibility. A suggestion cannot authorize disclosure or contact. For separate machines, avoid centralizing both originals or exchanging these feature sets. Establish consent and a separately evaluated protocol for any additional disclosure.
 
+## Experimental Resonance handoff
+
+The [local comparison](experiments/EXP-017.md) uses synthetic relationship keys, separate stores and one trusted controller. Local UDP negotiation is expressly authorized in the fixture. Even an unverified endpoint may see a relationship public key and signature during the proof. Reusing these across relationships can enable correlation. The native identity provider can protect the application signer on the Mac. Resonance channel secrets and disposable store keys still enter the test process. No real network address sharing is enabled.
+
+A relay can observe timing, encrypted lengths and mailbox activity. Handoff removal is logical. The timed test controller accepts payloads in memory and can lose them in a crash. A separate SQLite handoff test reopens both stores after a local commit and before removal. It does not provide production recovery, remote recall or background deletion. Only a separate owner decision may authorize a task. A prior dispatch may still arrive after a local cancellation.
+
 ## Private agent notes
 
 The [personal agent](decisions/021-personal-agent.md) accepts owner-entered text as data. Suggestions and short replies have no authority. The notebook endpoint requires the owner's local session, same origin, selected workspace, current process scope and a matching independent revision on writes. A peer certificate or mail credential has no access. Notes are absent from ordinary workspace responses. The private panel reads its own notebook while open. A different browser tab can retain an earlier view until it refreshes. An unavailable or stale response must never grant permission.
