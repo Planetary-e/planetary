@@ -73,18 +73,28 @@ function ProjectStep({ project, perform }: { project: Project; perform: Perform 
   const result = project.result
   const advice = result?.status === 'shared' ? result.finding : undefined
   const replies = project.replies ?? []
+  const mailConnected = project.mailLink?.status === 'connected' && project.mailLink.expires > Date.now()
   const action = (command: Parameters<Perform>[0]) => () => perform(command)
   if (isClosed(project)) {
-    const title = project.confirmed ? 'Visit confirmed' : project.ended ? 'Project ended' : project.canceled ? 'Project canceled' : ({ withdrawn: 'Lee withdrew the advice', expired: 'The request expired', declined: 'Lee declined the request' } as const)[result?.status as 'withdrawn' | 'expired' | 'declined']
+    const closedStatus = result?.status as 'withdrawn' | 'expired' | 'declined'
+    const connectionClosed = !project.ask && project.connection
+    const title = project.confirmed ? 'Visit confirmed' : project.ended ? 'Project ended' : project.canceled ? 'Project canceled' :
+      connectionClosed
+        ? { withdrawn: 'Lee ended the connection', expired: 'The connection expired', declined: 'Lee declined the connection' }[closedStatus]
+        : { withdrawn: 'Lee withdrew the advice', expired: 'The request expired', declined: 'Lee declined the request' }[closedStatus]
     return <Card title={title} icon={project.confirmed ? 'check' : 'book'}>
       {project.confirmed ? <p>You reviewed Sam’s reply and confirmed the visit. Venue availability for the event itself remains open.</p>
-        : <p>{result?.status === 'declined' ? 'Lee chose to pass. Venue advice and a site visit remain unresolved.' : result?.status === 'expired' ? 'The one-hour request window has closed.' : 'The project is closed. Messages already delivered may remain with their recipients.'}</p>}
-      {project.closePending && <p>Withdrawal took effect locally. Lee’s workspace could not be reached to acknowledge it.</p>}
+        : <p>{connectionClosed && !project.canceled && !project.ended ? (project.taskId
+          ? 'Delivery of the venue request could not be confirmed. Venue advice and a site visit remain unresolved.'
+          : 'The venue request stayed in your workspace. Venue advice and a site visit remain unresolved.')
+          : result?.status === 'declined' ? 'Lee chose to pass. Venue advice and a site visit remain unresolved.'
+          : result?.status === 'expired' ? 'The one-hour request window has closed.' : 'The project is closed. Messages already delivered may remain with their recipients.'}</p>}
+      {project.closePending && <p>Withdrawal took effect locally. A participant’s workspace could not be reached to acknowledge it.</p>}
       {advice && <Facts finding={advice} />}
       {project.sent && !project.canceled && !project.ended && <>
         {replies.map(message => <MessagePreview key={message.id} message={message} showTo={false} />)}
         {project.confirmed && project.confirmation && <MessagePreview message={project.confirmation} />}
-        <Action secondary onClick={action({ action: 'refresh' })}>Check for replies</Action>
+        {project.confirmed && mailConnected && !project.closePending && <Action secondary onClick={action({ action: 'refresh' })}>Check for replies</Action>}
       </>}
       <div className="actions">{project.closePending ? <Action onClick={action({ action: 'retryClose' })}>Retry withdrawal</Action> : <Action onClick={action({ action: 'clear' })} secondary>Clear project</Action>}</div>
     </Card>
@@ -95,15 +105,30 @@ function ProjectStep({ project, perform }: { project: Project; perform: Perform 
       <p>Lee may have received your request. Retry the same request for {project.size} people in {project.district}, or cancel below.</p>
       <Action onClick={action({ action: 'contact' })}>Retry request</Action>
     </Card>
+    const connection = project.connection
+    if (connection?.status === 'inviting') return <Card title="Connection delivery uncertain" icon="people">
+      <p>Lee may already have the connection invitation. Your venue request is still in your workspace.</p>
+      <div className="actions"><Action onClick={action({ action: 'connect' })}>Retry connection invitation</Action></div>
+    </Card>
+    if (connection?.status === 'connected' && connection.expires > Date.now()) return <Card title="Ask Lee for venue advice" icon="people">
+      <p>Lee accepted your connection invitation. You can now choose whether to send the venue request.</p>
+      <Disclosure title="Review what Lee will receive"><p>From Alex · {project.size} people · {project.district}</p><p>You’re asking for advice on venue capacity and access for a site visit.</p></Disclosure>
+      <div className="actions"><Action onClick={action({ action: 'contact' })}>Send venue request</Action></div>
+    </Card>
+    if (connection) return <Card title="Waiting for Lee to connect" icon="people">
+      <p>Lee can accept or decline. Your venue request stays in your workspace until you choose to send it.</p>
+      <p className="small muted">{expiration(connection.expires)}</p>
+      <div className="actions"><Action onClick={action({ action: 'refresh' })}>Check Lee’s connection</Action></div>
+    </Card>
     const available = !!project.offer && project.offer.expires > Date.now()
     return <>
-      <Card title={available ? 'Ask Lee for venue advice' : 'Look for a local organizer'} icon={available ? 'people' : 'search'}>
+      <Card title={available ? 'Connect with Lee' : 'Look for a local organizer'} icon={available ? 'people' : 'search'}>
         <p className="project-facts">{project.size} people <span>·</span> {project.district}</p>
         {available && project.offer ? <>
           <blockquote>{project.offer.summary}</blockquote>
           {project.offer.source && <p>Matched by a local Resonance index with test fingerprints. Task delivery is simulated.</p>}<p className="small muted">{expiration(project.offer.expires)}</p>
-          <Disclosure title="Review what Lee will receive"><p>From Alex · {project.size} people · {project.district}</p><p>Purpose: venue-visit advice. Lee can advise on capacity and access. Hosting is outside this request. Approval lasts up to one hour.</p></Disclosure>
-          <div className="actions"><Action onClick={action({ action: 'contact' })}>Authorize contact</Action><Action secondary onClick={action({ action: 'search' })}>Search again</Action></div>
+          <Disclosure title="Review the connection invitation"><p>Lee will see an invitation from Alex linked to this offer. Your group size, district and goal stay in your workspace.</p></Disclosure>
+          <div className="actions"><Action onClick={action({ action: 'connect' })}>Send connection invitation</Action><Action secondary onClick={action({ action: 'search' })}>Search again</Action></div>
         </> : <>
           <p>{project.searched ? 'No current offer found. You need advice on both capacity and step-free access. You can search again later.' : 'Find someone who can advise on both capacity and step-free access. Your group details and original goal stay in your workspace during discovery.'}</p>
           <div className="actions"><Action onClick={action({ action: 'search' })}>Search for advice</Action></div>
@@ -123,12 +148,13 @@ function ProjectStep({ project, perform }: { project: Project; perform: Perform 
       <p className="small muted">{advice.access === 'unknown' ? 'Open question: verify step-free access before committing to the venue.' : 'Lee advised on venue fit. Sam can confirm timing for a visit. Event hosting remains open.'}</p>
       {advice.recommendation === 'unsuitable' && <p>This venue cannot meet the group’s requirements. Cancel this project to start a new one with different requirements.</p>}
     </Card>
-    {advice.recommendation !== 'unsuitable' && (project.sent && project.invitation ? <>
+    {advice.recommendation !== 'unsuitable' && (project.invitation && !mailConnected ? <MailboxConnection project={project} perform={perform} />
+      : project.sent && project.invitation ? <>
       <Card title={replies.length ? 'Review Sam’s reply' : 'Waiting for Sam’s reply'} icon="mail">
         <MessagePreview message={project.invitation} />
         {replies.map(message => <MessagePreview key={message.id} message={message} showTo={false} />)}
         <p>{replies.length ? 'Read the replies and decide what to do. Only the test mailbox keeps reply text. This preview disappears when the node restarts.' : 'The invitation was sent. Check for new messages after Sam replies in the separate mailbox.'}</p>
-        <div className="actions"><Action onClick={action({ action: 'refresh' })} secondary={replies.length > 0}>Check for replies</Action></div>
+        <div className="actions"><Action onClick={action({ action: 'refresh' })} secondary={replies.length > 0}>Check for replies</Action><Action secondary onClick={action({ action: 'checkMail' })}>Check Sam’s connection</Action></div>
       </Card>
       {replies.length > 0 && <Card title={project.confirmation ? 'Review the confirmation' : 'Decide on the visit'}>
         {project.confirmation ? <><MessagePreview message={project.confirmation} /><div className="actions"><Action onClick={action({ action: 'confirm' })}>Send confirmation</Action><Action secondary onClick={action({ action: 'end' })}>End project</Action></div></>
@@ -139,7 +165,7 @@ function ProjectStep({ project, perform }: { project: Project; perform: Perform 
           </form></>}
       </Card>}
     </> : <Card title={project.invitation ? 'Review the invitation' : 'Invite Sam to coordinate a visit'} icon="mail">
-      {project.invitation ? <><p>Only this message will be sent to Sam.</p><MessagePreview message={project.invitation} /><div className="actions"><Action onClick={action({ action: 'send' })}>Send invitation</Action></div></>
+      {project.invitation ? <><p>Sam accepted your connection invitation. Review the visit invitation before you send it.</p><MessagePreview message={project.invitation} /><div className="actions"><Action onClick={action({ action: 'send' })}>Send invitation</Action><Action secondary onClick={action({ action: 'checkMail' })}>Check Sam’s connection</Action></div></>
         : <><p>Sam is the caretaker and can confirm a visit time from the separate test mailbox.</p><form onSubmit={event => { event.preventDefault(); perform({ action: 'draft', time: time.trim(), channel }) }}>
           <div className="field-row"><label>Visit time<input value={time} onChange={event => setTime(event.target.value)} maxLength={80} required placeholder="e.g. Saturday at 10:00" /></label>
           <label>Channel<select value={channel} onChange={event => setChannel(event.target.value as Channel)}>{Object.entries(channelName).map(([name, label]) => <option key={name} value={name}>{label}</option>)}</select></label></div>
@@ -147,4 +173,30 @@ function ProjectStep({ project, perform }: { project: Project; perform: Perform 
         </form></>}
     </Card>)}
   </>
+}
+
+function MailboxConnection({ project, perform }: { project: Project; perform: Perform }) {
+  const { invitation, mailLink } = project
+  if (!invitation) return null
+  const action = (command: Parameters<Perform>[0]) => () => perform(command)
+  if (project.invitingMail) return <Card title="Mailbox connection delivery uncertain" icon="mail">
+    <p>Sam may already have the connection invitation. Your visit invitation stays in your workspace.</p>
+    <div className="actions"><Action onClick={action({ action: 'connectMail' })}>Retry mailbox connection</Action></div>
+  </Card>
+  if (!mailLink) return <Card title="Connect with Sam" icon="mail">
+    <Disclosure title="Review the mailbox connection invitation"><p>Sam will see an invitation from Alex in the separate mailbox for {channelName[invitation.channel]}. The venue, proposed time and draft stay here until you choose to send the visit invitation.</p></Disclosure>
+    <div className="actions"><Action onClick={action({ action: 'connectMail' })}>Invite Sam to connect</Action></div>
+  </Card>
+  if (mailLink.status === 'pending') return <Card title="Waiting for Sam to connect" icon="mail">
+    <p>Sam can accept or decline in the separate mailbox. Your visit invitation stays in your workspace.</p>
+    <p className="small muted">{channelName[mailLink.channel]} · {expiration(mailLink.expires)}</p>
+    <div className="actions"><Action onClick={action({ action: 'checkMail' })}>Check Sam’s connection</Action></div>
+  </Card>
+  const title = mailLink.status === 'declined' ? 'Sam declined the connection' :
+    mailLink.status === 'withdrawn' ? 'Sam ended the connection' : 'The mailbox connection expired'
+  return <Card title={title} icon="mail">
+    <p>You can end the project here. Messages already delivered may remain in the mailbox.</p>
+    {project.sent && <MessagePreview message={invitation} />}
+    <div className="actions"><Action secondary onClick={action({ action: 'end' })}>End project</Action></div>
+  </Card>
 }

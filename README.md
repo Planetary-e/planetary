@@ -13,7 +13,7 @@ npm ci --ignore-scripts
 npm run demo
 ```
 
-Open the private launcher file printed by the command. Publish Lee’s venue offer, start a repair café project as Alex and reply from Sam’s independent test inbox. Use only synthetic data. Stop with Ctrl+C.
+Open the private launcher file printed by the command. Publish Lee’s venue offer and start a project as Alex. Invite Lee to connect, accept as Lee, then review and send the task as Alex. Sam chooses independently whether to connect in the test inbox before receiving any visit invitation. Use only synthetic data. Stop with Ctrl+C.
 
 The [walkthrough and commands](docs/local-network.md) cover refusal, a change of date, learning and rollback. The demo uses local rules, genuine loopback SMTP and simulated task delivery. An optional [Resonance adapter](docs/resonance-integration.md) exercises signed discovery with fixed test fingerprints. A separate [offline comparison](docs/experiments/EXP-004.md) removed six irrelevant hits from eight results by checking participant-confirmed capabilities and constraints. A separate [text-only evaluation](docs/experiments/EXP-005.md) compares suggestions on 300 new requests without capability tags. WhatsApp is simulated. The [first comparison](docs/experiments/EXP-002.md) found that a manual checklist matched the revised workflow in these cases. There is no field validation yet.
 

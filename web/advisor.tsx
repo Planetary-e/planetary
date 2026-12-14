@@ -8,24 +8,41 @@ export function AdvisorHome({ view, perform }: { view: Advisor; perform: Perform
   const [scope, setScope] = useState<'full' | 'capacity' | ''>('')
   const activeOffer = !!view.offer && view.offer.expires > Date.now()
   const liveRequest = !!view.request && view.request.expires > Date.now()
+  const connection = view.connection
+  const liveConnection = !!connection && connection.expires > Date.now()
+  const invited = liveConnection && connection.status === 'pending'
+  const connected = liveConnection && connection.status === 'connected'
   const method = view.versions.find(version => version.version === view.active) ?? view.versions[0]
   const result = view.result?.status
-  const requestPending = result === 'pending' && liveRequest
+  const requestPending = connected && liveRequest && (!result || result === 'pending')
   return <>
     <Intro eyebrow="Lee’s workspace" title="Share what you know.">Offer venue advice and choose how to respond when a community organizer reaches out.</Intro>
     <div className="workspace">
       <div className="main-column">
+        {invited && <Card title="Connection invitation from Alex" icon="people">
+          <p>Alex is asking to connect in response to your venue-advice offer. If you connect, you can review any venue request Alex chooses to send later.</p>
+          <p className="small muted">{expiration(connection.expires)}</p>
+          <div className="actions">
+            <Action onClick={() => perform({ action: 'acceptConnection', id: connection.id })}>Accept connection</Action>
+            <Action secondary onClick={() => perform({ action: 'declineConnection', id: connection.id })}>Decline connection</Action>
+          </div>
+        </Card>}
+        {connected && <Card title="Connected to Alex" icon="people">
+          <p>You can review Alex’s venue request and choose whether to share advice. Ending this connection stops further requests through it. Alex may retain advice you already shared.</p>
+          <p className="small muted">{expiration(connection.expires)}</p>
+          <div className="actions"><Action danger onClick={() => perform({ action: 'disconnect', id: connection.id })}>Disconnect from Alex</Action></div>
+        </Card>}
         {view.request && <Card title="Request from Alex" icon="people">
           <p className="project-facts">{view.request.size} people <span>·</span> {view.request.district}</p>
           <p className="small muted">Venue-visit advice · {expiration(view.request.expires)}</p>
           {result === 'declined' && <p>You declined this request.</p>}
           {result === 'withdrawn' && <p>This contribution was withdrawn. Alex may retain an earlier delivered copy.</p>}
           {result === 'expired' && <p>This request expired.</p>}
-          {(!result || result === 'pending') && liveRequest && !view.draft && <>
+          {requestPending && !view.draft && <>
             <p>Evaluate with your current venue checklist, or decline the request. Evaluation runs locally.</p>
             <div className="actions"><Action onClick={() => perform({ action: 'evaluate' })}>Evaluate locally</Action><Action secondary onClick={() => perform({ action: 'decline' })}>Decline request</Action></div>
           </>}
-          {view.draft && (!result || result === 'pending') && liveRequest && <>
+          {view.draft && requestPending && <>
             <Disclosure title="Review what Alex will receive"><p>Sharing sends the finding below to Alex for this venue request.</p></Disclosure>
             <Facts finding={view.draft} />
             <div className="actions"><Action onClick={() => perform({ action: 'share' })}>Share advice</Action><Action secondary onClick={() => perform({ action: 'decline' })}>Decline request</Action></div>
@@ -33,10 +50,10 @@ export function AdvisorHome({ view, perform }: { view: Advisor; perform: Perform
           {view.result?.status === 'shared' && <>
             <Facts finding={view.result.finding} />
             <p className="small muted">Revoking stops future use. Alex may retain a finding already received.</p>
-            <div className="actions"><Action danger onClick={() => perform({ action: 'revoke' })}>Revoke advice</Action></div>
+            {connected && <div className="actions"><Action danger onClick={() => perform({ action: 'revoke' })}>Revoke advice</Action></div>}
           </>}
         </Card>}
-        <Card title={activeOffer ? 'Your offer is published' : 'Publish a venue-advice offer'} icon="globe">
+        {!invited && !connected && <Card title={activeOffer ? 'Your offer is published' : 'Publish a venue-advice offer'} icon="globe">
           {!activeOffer && <label>What can you check?
             <select value={scope} onChange={event => setScope(event.target.value === 'capacity' ? 'capacity' : event.target.value === 'full' ? 'full' : '')}>
               <option value="" disabled>Choose your scope</option>
@@ -47,12 +64,11 @@ export function AdvisorHome({ view, perform }: { view: Advisor; perform: Perform
           {activeOffer ? <blockquote>{view.offer?.summary}</blockquote> :
             scope && <blockquote>{venueOffers[scope].summary}</blockquote>}
           <p>{activeOffer && view.offer ? expiration(view.offer.expires) + '. ' : 'Your offer lasts one hour. '}
-            Alex can see the summary only if your offer covers every requirement. You decide whether to respond.</p>
-          {requestPending && <p className="small muted">Respond to the current request before publishing another offer.</p>}
-          <div className="actions">{activeOffer ? <Action secondary onClick={() => perform({ action: 'withdraw' })}>Withdraw offer</Action> : <Action disabled={requestPending || !scope} onClick={() => {
+            Alex can see the summary only if your offer covers every requirement. You decide whether to connect.</p>
+          <div className="actions">{activeOffer ? <Action secondary onClick={() => perform({ action: 'withdraw' })}>Withdraw offer</Action> : <Action disabled={!scope} onClick={() => {
             if (scope) { void perform({ action: 'publish', scope }); setScope('') }
           }}>Publish offer</Action>}</div>
-        </Card>
+        </Card>}
         {view.draft && !method?.checkAccess && <Card title="Correct the venue checklist" icon="book">
           <p>Require verified step-free access before recommending a visit. If access is unknown, the next evaluation will ask for an access check first.</p>
           <Disclosure title="Review this local change"><p>The correction updates any pending draft and future evaluations and keeps a record of your approval. The previous method remains available for rollback.</p></Disclosure>

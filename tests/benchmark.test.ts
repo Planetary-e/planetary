@@ -52,8 +52,11 @@ test('the review transfers only method state and rollback restores the original 
   const b = Object.assign(newAdvisor(), learned)
   const now = 2_000
   advise(b, { action: 'publish', scope: 'full' }, now)
-  incoming(b, { operation: 'exchange', ask: {
-    id: randomUUID(), district: 'Old Town', size: 27, offer: b.offer!.id, expires: b.offer!.expires
+  const ref = { id: randomUUID(), offer: b.offer!.id, expires: b.offer!.expires }
+  incoming(b, { operation: 'invite', ref }, now)
+  advise(b, { action: 'acceptConnection', id: ref.id }, now)
+  incoming(b, { operation: 'exchange', ref, ask: {
+    id: randomUUID(), district: 'Old Town', size: 27, offer: ref.offer, expires: ref.expires
   } }, now)
   advise(b, { action: 'evaluate' }, now)
   assert.equal(b.draft?.recommendation, 'check access')

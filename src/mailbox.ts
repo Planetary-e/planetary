@@ -4,12 +4,12 @@ import type { DatabaseSync } from 'node:sqlite';
 import PostalMime, { addressParser } from 'postal-mime';
 import { SMTPServer } from 'smtp-server';
 import {
-  alexAddress, isChannel, isMessage, isMessageBody, isMessageId, samAddress,
-  sendLoopbackEmail, wireMessageId,
+  alexAddress, isChannel, isMailOperation, isMailRef, isMessage, isMessageBody, isMessageId, samAddress,
+  mailboxWindow, sendLoopbackEmail, wireMessageId,
 } from './mail.ts';
-import type { Channel, Message } from './mail.ts';
+import type { Channel, MailLink, MailOperation, MailRef, Message } from './mail.ts';
 
-type StoredMessage = Message & { wireId: string };
+type StoredMessage = Omit<Message, 'reviewedReply'> & { wireId: string; reviewedReply: string | null };
 const maxWireBytes = 16_384;
 const messageIdPattern = /^<[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]{1,128}@[a-zA-Z0-9.-]{1,100}>$/;
 const plainTypePattern = /^text\/plain(?:\s*;\s*(?:charset|format|delsp)\s*=\s*(?:"[\w-]+"|[\w-]+))*$/i;
@@ -98,45 +98,144 @@ export async function mailbox(
       sender TEXT NOT NULL,
       recipient TEXT NOT NULL,
       body TEXT NOT NULL,
+      reviewed_reply TEXT,
       PRIMARY KEY (channel, message_id),
       UNIQUE (channel, wire_id)
     ) STRICT;
     CREATE INDEX IF NOT EXISTS c_channel_thread ON c_channel_messages (channel, thread_id, sender);
+    CREATE TABLE IF NOT EXISTS c_channel_connections (
+      channel TEXT NOT NULL CHECK (channel IN ('email', 'whatsapp')),
+      thread_id TEXT NOT NULL,
+      expires INTEGER NOT NULL,
+      status TEXT NOT NULL CHECK (status IN ('pending', 'connected', 'declined', 'withdrawn', 'expired')),
+      PRIMARY KEY (channel, thread_id)
+    ) STRICT;
   `);
+  if (!db.prepare('PRAGMA table_info(c_channel_messages)').all().some(column => column.name === 'reviewed_reply')) {
+    db.exec('ALTER TABLE c_channel_messages ADD COLUMN reviewed_reply TEXT');
+  }
   const fields = 'message_id AS id, thread_id AS thread, channel, sender AS "from", recipient AS "to", body';
-  const findWire = db.prepare(`SELECT ${fields}, wire_id AS wireId FROM c_channel_messages WHERE channel = ? AND wire_id = ?`);
+  const storedFields = `${fields}, wire_id AS wireId, reviewed_reply AS reviewedReply`;
+  const findWire = db.prepare(`SELECT ${storedFields} FROM c_channel_messages WHERE channel = ? AND wire_id = ?`);
+  const findMessage = db.prepare(`SELECT ${storedFields} FROM c_channel_messages WHERE channel = ? AND message_id = ?`);
   const findRoot = db.prepare('SELECT 1 FROM c_channel_messages WHERE channel = ? AND message_id = ? AND thread_id = ? AND sender = ?');
   const findDelivery = db.prepare('SELECT 1 FROM c_channel_messages WHERE channel = ? AND message_id = ? AND sender = ?');
   const insert = db.prepare(`INSERT INTO c_channel_messages
-    (message_id, wire_id, thread_id, channel, sender, recipient, body) VALUES (?, ?, ?, ?, ?, ?, ?)`);
+    (message_id, wire_id, thread_id, channel, sender, recipient, body, reviewed_reply) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`);
   const inboxMessages = db.prepare(`SELECT ${fields} FROM c_channel_messages WHERE recipient = ? OR sender = ? ORDER BY rowid`);
   const threadReplies = db.prepare(`SELECT ${fields} FROM c_channel_messages
     WHERE channel = ? AND thread_id = ? AND sender = ? AND recipient = ? ORDER BY rowid`);
+  const latestReply = db.prepare(`SELECT message_id AS id FROM c_channel_messages
+    WHERE channel = ? AND thread_id = ? AND sender = ? AND recipient = ? ORDER BY rowid DESC LIMIT 1`);
+  const linkFields = 'thread_id AS thread, channel, expires, status';
+  const findLink = db.prepare(`SELECT ${linkFields} FROM c_channel_connections WHERE channel = ? AND thread_id = ?`);
+  const insertLink = db.prepare('INSERT INTO c_channel_connections (channel, thread_id, expires, status) VALUES (?, ?, ?, ?)');
+  const setStatus = db.prepare('UPDATE c_channel_connections SET status = ? WHERE channel = ? AND thread_id = ?');
+  const expireLinks = db.prepare("UPDATE c_channel_connections SET status = 'expired' WHERE expires <= ? AND status IN ('pending', 'connected')");
+  const activeLinks = db.prepare(`SELECT ${linkFields} FROM c_channel_connections WHERE status IN ('pending', 'connected') ORDER BY rowid`);
+
+  function transaction<T>(change: () => T): T {
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const result = change();
+      db.exec('COMMIT');
+      return result;
+    } catch (error) {
+      if (db.isTransaction) db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+
+  function isActive(status: MailLink['status']): boolean {
+    return status === 'pending' || status === 'connected';
+  }
+
+  function currentLink(thread: string, channel: Channel, now: number): MailLink | undefined {
+    const stored = findLink.get(channel, thread) as MailLink | undefined;
+    if (!stored) return;
+    const link = { ...stored };
+    if (isActive(link.status) && link.expires <= now) {
+      setStatus.run('expired', channel, thread);
+      link.status = 'expired';
+    }
+    return link;
+  }
+
+  function connection(operation: MailOperation, ref: MailRef): MailLink {
+    if (!isMailOperation(operation) || !isMailRef(ref)) throw new Error('Invalid mailbox connection request');
+    const { channel, thread, expires } = ref;
+    return transaction(() => {
+      const now = Date.now();
+      const link = currentLink(thread, channel, now);
+      if ((link && link.expires !== expires) || (!link && expires > now + mailboxWindow)) {
+        throw new Error('Invalid mailbox connection expiry');
+      }
+      if (link) {
+        if (operation === 'close' && isActive(link.status)) {
+          setStatus.run('withdrawn', channel, thread);
+          link.status = 'withdrawn';
+        }
+        return link;
+      }
+      // A thread delivered before the consent migration has no matching
+      // receipt. Never attach a new link to that old conversation.
+      if (hasInvitation(thread, channel)) return { channel, thread, expires, status: 'withdrawn' };
+      const status = expires <= now ? 'expired' : operation === 'invite' ? 'pending' : 'withdrawn';
+      // Remember closes even if the invitation has not arrived yet.
+      if (operation !== 'check') insertLink.run(channel, thread, expires, status);
+      return { channel, thread, expires, status };
+    });
+  }
+
+  function decide(thread: string, channel: Channel, decision: 'accept' | 'decline' | 'disconnect'): void {
+    if (!isMessageId(thread) || !isChannel(channel)
+      || (decision !== 'accept' && decision !== 'decline' && decision !== 'disconnect')) {
+      throw new Error('Invalid mailbox connection decision');
+    }
+    const status = decision === 'accept' ? 'connected' : decision === 'decline' ? 'declined' : 'withdrawn';
+    const accepted = transaction(() => {
+      const link = currentLink(thread, channel, Date.now());
+      if (!link) return false;
+      if (link.status === status) return true;
+      if (link.status !== 'pending' && !(decision === 'disconnect' && link.status === 'connected')) return false;
+      setStatus.run(status, channel, thread);
+      return true;
+    });
+    if (!accepted) throw new Error('Mailbox connection cannot be changed');
+  }
 
   function hasInvitation(thread: string, channel: Channel): boolean {
     return Boolean(findRoot.get(channel, thread, thread, alexAddress));
   }
 
   function save(message: Message, wireId: string): void {
-    const prior = findWire.get(message.channel, wireId) as StoredMessage | undefined;
-    if (prior) {
-      if (prior.id === message.id && prior.thread === message.thread && prior.from === message.from
-        && prior.to === message.to && prior.body === message.body) return;
-      throw new RejectedMail('Conflicting message identifier');
-    }
-    const invitation = message.id === message.thread && message.from === alexAddress;
-    if (!invitation && (!hasInvitation(message.thread, message.channel) || message.id === message.thread)) {
-      throw new RejectedMail('No matching invitation');
-    }
-    // Compare and append synchronously on the single mailbox writer. A
-    // delayed confirmation must not overtake a new reply or withdrawal.
-    if (!invitation && message.from === alexAddress) {
-      const latest = threadReplies.all(message.channel, message.thread, samAddress, alexAddress).at(-1)
-      if (!latest || latest.id !== message.reviewedReply) {
-        throw new RejectedMail('Review the latest reply before confirming')
+    if (!isMessage(message)) throw new RejectedMail('Invalid local message');
+    const rejection = transaction(() => {
+      const { id, thread, channel, from, to, body } = message;
+      const reviewedReply = message.reviewedReply ?? null;
+      const prior = (findWire.get(channel, wireId) ?? findMessage.get(channel, id)) as StoredMessage | undefined;
+      if (prior) {
+        if (prior.id === id && prior.wireId === wireId && prior.thread === thread && prior.from === from
+          && prior.to === to && prior.body === body && prior.reviewedReply === reviewedReply) return;
+        return new RejectedMail('Conflicting message identifier');
       }
-    }
-    insert.run(message.id, wireId, message.thread, message.channel, message.from, message.to, message.body);
+      const invitation = id === thread && from === alexAddress;
+      if (!invitation && (!hasInvitation(thread, channel) || id === thread)) {
+        return new RejectedMail('No matching invitation');
+      }
+      if (!invitation && from === alexAddress) {
+        const latest = latestReply.get(channel, thread, samAddress, alexAddress);
+        if (!latest || latest.id !== reviewedReply) return new RejectedMail('Review the latest reply before confirming');
+      } else if (reviewedReply !== null) {
+        return new RejectedMail('Unexpected reviewed reply');
+      }
+      // Check consent on the mailbox writer after parsing and just before inserting.
+      if (currentLink(thread, channel, Date.now())?.status !== 'connected') {
+        return new RejectedMail('No active mailbox connection');
+      }
+      insert.run(id, wireId, thread, channel, from, to, body, reviewedReply);
+    });
+    if (rejection) throw rejection;
   }
 
   async function acceptEmail(raw: Buffer, from: string, to: string): Promise<void> {
@@ -236,12 +335,23 @@ export async function mailbox(
 
   return {
     smtpPort: port,
+    connection,
+    decide,
+    connections(): MailLink[] {
+      return transaction(() => {
+        expireLinks.run(Date.now());
+        return (activeLinks.all() as MailLink[]).map(link => ({ ...link }));
+      });
+    },
     inbox(): Message[] {
       return (inboxMessages.all(samAddress, samAddress) as Message[]).map((message) => ({ ...message }));
     },
     async reply(thread: string, channel: Channel, body: string, id: string = randomUUID()): Promise<void> {
-      if (!isMessageId(thread) || !isChannel(channel) || !isMessageBody(body) || !hasInvitation(thread, channel)) {
+      if (!isMessageId(thread) || !isChannel(channel) || !isMessageId(id) || !isMessageBody(body) || !hasInvitation(thread, channel)) {
         throw new Error('Invalid reply or unknown conversation');
+      }
+      if (!transaction(() => currentLink(thread, channel, Date.now())?.status === 'connected')) {
+        throw new Error('No active mailbox connection');
       }
       const message = { id, thread, channel, from: samAddress, to: alexAddress, body };
       if (channel === 'email') await sendLoopbackEmail(port, samSecret, message);
@@ -249,7 +359,8 @@ export async function mailbox(
     },
     replies(thread: string, channel: Channel): Message[] {
       if (!isMessageId(thread) || !isChannel(channel)) throw new Error('Invalid thread lookup');
-      return (threadReplies.all(channel, thread, samAddress, alexAddress) as Message[]).map((message) => ({ ...message }));
+      return transaction(() => currentLink(thread, channel, Date.now())?.status === 'connected'
+        ? (threadReplies.all(channel, thread, samAddress, alexAddress) as Message[]).map((message) => ({ ...message })) : []);
     },
     delivered(id: string, channel: Channel): boolean {
       if (!isMessageId(id) || !isChannel(channel)) throw new Error('Invalid delivery lookup');

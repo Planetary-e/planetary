@@ -88,7 +88,7 @@ function App() {
     </div></header>
     {help && <aside id="session-help" className="session-help" onKeyDown={event => { if (event.key === 'Escape') closeHelp() }}>
       <div><h2>Explore the three workspaces</h2><p>Open the Alex, Lee, and Sam addresses from the demo launcher in separate tabs. Each address grants access to one participant.</p>
-        <ul><li><strong>Alex</strong> sets up a project and approves requests and messages.</li><li><strong>Lee</strong> offers advice and controls what to disclose or learn.</li><li><strong>Sam</strong> replies directly through an independent test mailbox.</li></ul>
+        <ul><li><strong>Alex</strong> sets up a project, invites each person to connect and reviews each request or message before sending it.</li><li><strong>Lee</strong> chooses whether to connect, offer advice or change the venue checklist.</li><li><strong>Sam</strong> chooses whether to connect and reply directly in the independent test mailbox.</li></ul>
         <p>All data is synthetic. Clear a closed project to remove it from Alex’s workspace, or reset the demo to archive its current stores outside the repository.</p></div>
       <button ref={helpClose} type="button" className="help-close" onClick={closeHelp} aria-label="Close demo guide">×</button>
     </aside>}

@@ -6,6 +6,8 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium, type Browser, type Page } from 'playwright'
+import type { View } from '../src/contracts.ts'
+import type { Channel } from '../src/mail.ts'
 
 const repo = new URL('../', import.meta.url)
 const launcherName = 'planetary-demo.html'
@@ -33,6 +35,15 @@ async function click(page: Page, name: string) {
     page.getByRole('button', { name, exact: true }).click(),
   ])
   assert.ok(response.ok(), `${name} failed: ${response.status()}`)
+}
+
+async function reloadView(page: Page) {
+  const [response] = await Promise.all([
+    page.waitForResponse(item => new URL(item.url()).pathname === '/api' && item.request().method() === 'GET'),
+    page.reload(),
+  ])
+  assert.ok(response.ok())
+  return ((await response.json()) as { view: View }).view
 }
 
 function shows(page: Page, name: string | RegExp) {
@@ -66,21 +77,73 @@ async function startProject(alex: Page, goal: string, district: string, size: nu
   await heading(alex, 'Look for a local organizer')
 }
 
-async function openRequest(alex: Page, lee: Page, previousRequest?: RegExp) {
+async function inviteLee(alex: Page, lee: Page) {
   await lee.getByRole('combobox', { name: /What can you check/ }).selectOption('full')
   await click(lee, 'Publish offer')
   await heading(lee, 'Your offer is published')
   await click(alex, 'Search for advice')
-  await heading(alex, 'Ask Lee for venue advice')
-  await shows(alex, 'Review what Lee will receive')
+  await heading(alex, 'Connect with Lee')
+  await shows(alex, 'Review the connection invitation')
   if (process.env.RESONANCE_CHECKOUT) await shows(alex, /Matched by a local Resonance index/)
   await shows(alex, /I cannot host/)
-  if (previousRequest) await shows(lee, previousRequest)
-  else assert.equal(await lee.getByRole('heading', { name: 'Request from Alex' }).count(), 0)
-  await click(alex, 'Authorize contact')
+  assert.equal(await alex.getByRole('button', { name: 'Send venue request', exact: true }).count(), 0)
+  await click(alex, 'Send connection invitation')
+  await heading(alex, 'Waiting for Lee to connect')
+  const pending = await reloadView(lee)
+  assert(pending.role === 'b')
+  assert.equal(pending.request, undefined)
+  assert(pending.connection?.status === 'pending')
+  assert.deepEqual(Object.keys(pending.connection).sort(), ['expires', 'id', 'offer', 'status'])
+  await heading(lee, 'Connection invitation from Alex')
+  assert.equal(await lee.getByRole('heading', { name: 'Request from Alex' }).count(), 0)
+  await excludes(lee, privateGoal)
+}
+
+async function openRequest(alex: Page, lee: Page) {
+  await inviteLee(alex, lee)
+  await click(lee, 'Accept connection')
+  await heading(lee, 'Connected to Alex')
+  await click(alex, 'Check Lee’s connection')
+  await heading(alex, 'Ask Lee for venue advice')
+  await shows(alex, 'Review what Lee will receive')
+  const connected = await reloadView(lee)
+  assert(connected.role === 'b')
+  assert.equal(connected.connection?.status, 'connected')
+  assert.equal(connected.request, undefined)
+  await click(alex, 'Send venue request')
   await heading(alex, 'Waiting for Lee’s advice')
   await lee.reload()
   await heading(lee, 'Request from Alex')
+}
+
+async function inviteSam(alex: Page, sam: Page, channel: Channel, ...privateDetails: string[]) {
+  await heading(alex, 'Connect with Sam')
+  assert.equal(await alex.getByRole('button', { name: 'Send invitation', exact: true }).count(), 0)
+  await shows(alex, 'Review the mailbox connection invitation')
+  await click(alex, 'Invite Sam to connect')
+  await heading(alex, 'Waiting for Sam to connect')
+  const pending = await reloadView(sam)
+  assert(pending.role === 'c')
+  const link = pending.connections.find(item => item.channel === channel && item.status === 'pending')
+  assert(link)
+  assert.deepEqual(Object.keys(link).sort(), ['channel', 'expires', 'status', 'thread'])
+  assert.equal(pending.messages.some(message => message.thread === link.thread), false)
+  for (const detail of privateDetails) assert.equal(JSON.stringify(pending).includes(detail), false)
+  await heading(sam, 'Connection invitation from Alex')
+  await excludes(sam, ...privateDetails)
+  return link.thread
+}
+
+async function connectSam(alex: Page, sam: Page, channel: Channel, ...privateDetails: string[]) {
+  const thread = await inviteSam(alex, sam, channel, ...privateDetails)
+  await click(sam, 'Accept mailbox connection')
+  await heading(sam, 'Connected to Alex')
+  await click(alex, 'Check Sam’s connection')
+  await heading(alex, 'Review the invitation')
+  const connected = await reloadView(sam)
+  assert(connected.role === 'c')
+  assert.equal(connected.connections.find(link => link.thread === thread)?.status, 'connected')
+  assert.equal(connected.messages.some(message => message.thread === thread), false)
 }
 
 test('three people arrange a visit, transfer a revised method, and honor a refusal', { timeout: 90000 }, async t => {
@@ -155,7 +218,7 @@ test('three people arrange a visit, transfer a revised method, and honor a refus
   await click(alex, 'Search for advice')
   await shows(alex, /No current offer found/)
   await excludes(alex, 'I can check venue capacity only')
-  assert.equal(await alex.getByRole('button', { name: 'Authorize contact' }).count(), 0)
+  assert.equal(await alex.getByRole('button', { name: 'Send connection invitation' }).count(), 0)
   await click(lee, 'Withdraw offer')
   await openRequest(alex, lee)
   await shows(lee, /24 people.*Riverside/)
@@ -173,7 +236,7 @@ test('three people arrange a visit, transfer a revised method, and honor a refus
   await excludes(alex, privateNote)
   await alex.getByLabel('Visit time', { exact: true }).fill('Saturday at 10:00')
   await click(alex, 'Draft invitation')
-  await heading(alex, 'Review the invitation')
+  await connectSam(alex, sam, 'email', 'Willow Hall', 'Saturday at 10:00', privateGoal, privateNote)
   const invitation = alex.getByText(/^Hi Sam, could we visit Willow Hall/)
   const invitationText = await invitation.innerText()
   assert.match(invitationText, /Saturday at 10:00/)
@@ -224,9 +287,11 @@ test('three people arrange a visit, transfer a revised method, and honor a refus
   await shows(lee, /Lee corrected the venue checklist during a review/)
   await capture(lee, 'lee-method-approved')
 
+  await click(lee, 'Disconnect from Alex')
+  await heading(lee, 'Publish a venue-advice offer')
   await click(alex, 'Clear project')
   await startProject(alex, 'Find a venue for an Old Town seed-sharing workshop.', 'Old Town', 18)
-  await openRequest(alex, lee, /24 people.*Riverside/)
+  await openRequest(alex, lee)
   await shows(lee, /18 people.*Old Town/)
   await shows(lee, 'Version 2 active')
   await click(lee, 'Evaluate locally')
@@ -242,7 +307,7 @@ test('three people arrange a visit, transfer a revised method, and honor a refus
   await alex.getByLabel('Visit time', { exact: true }).fill('Wednesday at 17:00')
   await alex.getByRole('combobox', { name: /^Channel/ }).selectOption('whatsapp')
   await click(alex, 'Draft invitation')
-  await heading(alex, 'Review the invitation')
+  await connectSam(alex, sam, 'whatsapp', 'Market Studio', 'Wednesday at 17:00', privateGoal, privateNote)
   await shows(alex, /Can you confirm step-free access before we meet\?/)
   await click(alex, 'Send invitation')
   await heading(alex, 'Waiting for Sam’s reply')
@@ -255,6 +320,11 @@ test('three people arrange a visit, transfer a revised method, and honor a refus
   await shows(sam, decline)
   await click(alex, 'Check for replies')
   await shows(alex, decline)
+  await click(sam, 'Disconnect from Alex')
+  await shows(sam, /This connection is closed/)
+  assert.equal(await sam.getByRole('button', { name: 'Send reply', exact: true }).count(), 0)
+  await click(alex, 'Check Sam’s connection')
+  await heading(alex, 'Sam ended the connection')
   await click(alex, 'End project')
   await heading(alex, 'Project ended')
   await shows(alex, /Messages already delivered may remain with their recipients/)
@@ -285,5 +355,37 @@ test('three people arrange a visit, transfer a revised method, and honor a refus
   await capture(alex, 'alex-advice-declined')
   await excludes(alex, privateNote)
   await excludes(sam, privateGoal, privateNote, 'Room capacity notice only')
+
+  await click(alex, 'Clear project')
+  await reloadView(lee)
+  await startProject(alex, 'Find room for a local photo club meeting.', 'North End', 12)
+  await inviteLee(alex, lee)
+  await click(lee, 'Decline connection')
+  await click(alex, 'Check Lee’s connection')
+  await heading(alex, 'Lee declined the connection')
+  await shows(alex, /The venue request stayed in your workspace/)
+  assert.equal(await lee.getByRole('heading', { name: 'Request from Alex' }).count(), 0)
+  await click(alex, 'Clear project')
+
+  await startProject(alex, 'Find a space for a community board game day.', 'Riverside', 16)
+  await openRequest(alex, lee)
+  await click(lee, 'Evaluate locally')
+  await heading(lee, 'Willow Hall')
+  await click(lee, 'Share advice')
+  await lee.getByRole('button', { name: 'Revoke advice', exact: true }).waitFor()
+  await click(alex, 'Check for advice')
+  await heading(alex, 'Willow Hall')
+  await alex.getByLabel('Visit time', { exact: true }).fill('Thursday at 15:15')
+  await click(alex, 'Draft invitation')
+  const refusedThread = await inviteSam(alex, sam, 'email', 'Thursday at 15:15')
+  await click(sam, 'Decline mailbox connection')
+  await click(alex, 'Check Sam’s connection')
+  await heading(alex, 'Sam declined the connection')
+  assert.equal(await alex.getByRole('button', { name: 'Send invitation', exact: true }).count(), 0)
+  const refused = await reloadView(sam)
+  assert(refused.role === 'c')
+  assert.equal(refused.messages.some(message => message.thread === refusedThread), false)
+  await click(alex, 'End project')
+  await heading(alex, 'Project ended')
   assert.deepEqual(browserErrors, [])
 })
