@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-009](EXP-009.md) compares local ranking and abstention on 960 development requests and 1,200 additional requests.
+
 [EXP-008](EXP-008.md) compares when to ask for more detail before the first approved search using 960 new requests.
 
 [EXP-007](EXP-007.md) tests on-device language model selection and agreement with the existing clarification policy on 900 new requests.

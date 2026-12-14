@@ -14,6 +14,7 @@
 | [010](010-local-clarification.md) | Accepted for local evaluation | One optional private follow-up over already eligible suggestions |
 | [011](011-local-language-judge.md) | Accepted for local evaluation | On-device comparison of approved offers without contact authority |
 | [012](012-reviewed-search.md) | Accepted for local evaluation | Optional clarification and exact approval before one search |
+| [013](013-local-ranking.md) | Accepted for local evaluation | Rank unverified suggestions using transient evidence from approved free text |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

@@ -1,3 +1,4 @@
+import { evidence, confidentRanking, rerank } from './constraints.ts'
 import { clarification, confidentAfterDetail } from './clarification.ts'
 import { hour, line, requireThat } from './policy.ts'
 
@@ -92,7 +93,7 @@ function cosine(a: Float32Array, b: Float32Array) {
 }
 
 type Evidence = {
-  vector: Float32Array, expires: number, veto: Set<string>, mode?: string,
+  features?: ReturnType<typeof evidence>, vector: Float32Array, expires: number, veto: Set<string>, mode?: string,
   timer: ReturnType<typeof setTimeout>, detach: () => void
 }
 
@@ -100,7 +101,9 @@ type Evidence = {
 // offline encoder. Never open a remote profile or accept a foreign receipt.
 export function textDiscovery(index: Index, encode: Encoder, clock = Date.now,
   // Optional trusted experiment driver only. Never exposed to either role.
-  observeRanking?: (ordered: string[]) => void) {
+  observeRanking?: (ordered: string[], byCosine?: string[]) => void, ranking: 'baseline' | 'constraints' = 'baseline') {
+  const enhanced = ranking === 'constraints'
+  const confident = enhanced ? confidentRanking : confidentAfterDetail
   async function embed(text: string, prefix: Parameters<Encoder>[1], signal?: AbortSignal) {
     try {
       const result = await encode(text, prefix, signal)
@@ -121,6 +124,7 @@ export function textDiscovery(index: Index, encode: Encoder, clock = Date.now,
       evidence.detach()
       evidence.vector.fill(0)
       evidence.veto.clear()
+      evidence.features?.clear()
       live.delete(id)
     }
   }
@@ -160,13 +164,14 @@ export function textDiscovery(index: Index, encode: Encoder, clock = Date.now,
         timer.unref()
         const cancel = () => revoke(id)
         signal?.addEventListener('abort', cancel, { once: true })
-        live.set(id, { expires: permit.expires, mode: facts.mode, veto: facts.veto, vector: vector.slice(), timer,
+        live.set(id, { features: enhanced ? evidence(reviewed, true) : undefined,
+          expires: permit.expires, mode: facts.mode, veto: facts.veto, vector: vector.slice(), timer,
           detach: () => signal?.removeEventListener('abort', cancel) })
       }
       return id
     } finally { vector?.fill(0) }
   }
-  const dialog = clarification(clock)
+  const dialog = clarification(clock, confident)
   function eligible(id: string) {
     const offer = live.get(id)
     return !!offer && !closed && offer.expires > clock()
@@ -174,7 +179,8 @@ export function textDiscovery(index: Index, encode: Encoder, clock = Date.now,
 
   // This function has no search side effects. In particular a reply only
   // reaches the offline encoder, never the desktop or a second index query.
-  async function rank(reviewed: string, hits: { publicationId: string }[], check: () => void, signal: AbortSignal) {
+  async function rank(reviewed: string, hits: { publicationId: string }[], check: () => void,
+    signal: AbortSignal, constraints = reviewed) {
     check()
     const query = normalize(reviewed)
     const requested = mode(query)
@@ -186,19 +192,30 @@ export function textDiscovery(index: Index, encode: Encoder, clock = Date.now,
       question = await embed(reviewed, 'search_query', signal)
       const now = clock()
       check()
-      const ranked = []
+      const ranked = [], raw = []
       for (const { publicationId } of hits) {
         const offer = live.get(publicationId)
         if (!offer) continue
         if (offer.expires <= now) { revoke(publicationId); continue }
+        const score = (cosine(doc, offer.vector) + cosine(question, offer.vector)) / 2
+        if (offer.features) raw.push({ publicationId, similarity: score, evidence: offer.features })
         if (requested && offer.mode && requested !== offer.mode) continue
         if ([...offer.veto].some(word => words.has(word))) continue
-        const score = (cosine(doc, offer.vector) + cosine(question, offer.vector)) / 2
         ranked.push({ publicationId, score })
       }
       ranked.sort((a, b) => b.score - a.score)
-      observeRanking?.(ranked.map(hit => hit.publicationId))
-      return ranked
+      const request = enhanced ? evidence(constraints, false) : undefined
+      try {
+        const refined = request && rerank(request, raw)
+        if (observeRanking) {
+          const order = (refined?.ranked ?? ranked).map(hit => hit.publicationId)
+          // Isolate ordering changes within the very same surviving set.
+          const byCosine = refined && raw.filter(hit => order.includes(hit.publicationId))
+            .sort((a, b) => b.similarity - a.similarity).map(hit => hit.publicationId)
+          observeRanking(order, byCosine)
+        }
+        return { ranked, refined }
+      } finally { request?.clear() }
     } finally {
       doc.fill(0)
       question?.fill(0)
@@ -212,18 +229,21 @@ export function textDiscovery(index: Index, encode: Encoder, clock = Date.now,
     const current = dialog.start(signal)
     const check = () => requireThat(!closed && !current.aborted && valid(permit, clock(), 'search-and-review'))
     const hits = await index.retrieveCandidates(reviewed)
-    const ranked = await rank(reviewed, hits, check, current)
+    const result = await rank(reviewed, hits, check, current)
     check()
-    return { reviewed, current, until: permit.expires, ranked }
+    return { reviewed, current, until: permit.expires, ...result }
   }
 
-  // Use the existing final confidence and separation thresholds after a
-  // reviewed pre-search draft. Do not elicit another clarification.
-  async function reviewOnce(permission: Permit, signal?: AbortSignal) {
-    const { ranked, current, until } = await begin(permission, signal)
-    if (current.aborted || clock() >= until || !confidentAfterDetail(ranked) ||
+  function finalChoice(ranked: { publicationId: string, score: number }[], current: AbortSignal, until: number) {
+    if (current.aborted || clock() >= until || !confident(ranked) ||
       !eligible(ranked[0].publicationId)) return { status: 'abstained' as const }
     return suggestion(ranked[0].publicationId)
+  }
+
+  // The participant has already reviewed the exact wording. No further prompt.
+  async function reviewOnce(permission: Permit, signal?: AbortSignal) {
+    const { ranked, refined, current, until } = await begin(permission, signal)
+    return finalChoice(refined?.ranked ?? ranked, current, until)
   }
 
   // EXP-005 control retained for reproducibility. Never call it as fallback.
@@ -235,21 +255,30 @@ export function textDiscovery(index: Index, encode: Encoder, clock = Date.now,
   }
 
   async function review(permission: Permit, signal?: AbortSignal) {
-    const { reviewed, current, until, ranked } = await begin(permission, signal)
+    const { reviewed, current, until, ranked, refined } = await begin(permission, signal)
     const candidates = ranked.filter(hit => eligible(hit.publicationId))
     if (clock() >= until) return { status: 'abstained' as const }
     const specific = terms(normalize(reviewed)).size >= 5
-    return dialog.decide(candidates, specific, until, current, async (reply, check, processing) => {
+    // Hold the original question policy fixed across both ranking methods.
+    const decision = dialog.decide(candidates, specific, until, current, async (reply, check, processing) => {
       const detail = normalize(reply)
       if (!terms(detail).size || detail === normalize(reviewed)) return []
+      if (refined) {
+        const remaining = refined.allowed.filter(eligible).map(publicationId => ({ publicationId }))
+        if (!remaining.length) return []
+        // A trailing negation in the opening cannot negate the next turn.
+        const updated = await rank(reviewed + ' ' + reply, remaining, check, processing, reviewed + '. ' + reply)
+        return updated.refined!.ranked
+      }
       const required = mode(detail)
       const remaining = candidates.filter(hit => {
         const offered = live.get(hit.publicationId)?.mode
         return eligible(hit.publicationId) && (!required || !offered || offered === required)
       })
       if (!remaining.length) return []
-      return rank(reviewed + ' ' + reply, remaining, check, processing)
+      return (await rank(reviewed + ' ' + reply, remaining, check, processing)).ranked
     }, eligible)
+    return refined && decision.status === 'unverified' ? finalChoice(refined.ranked, current, until) : decision
   }
   return {
     // Keep acknowledged IDs available to the owner for withdrawal retries.

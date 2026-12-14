@@ -32,4 +32,4 @@ Our hypothesis is that individual learning and evolving relationships increase c
 
 We develop Planetary openly under the MIT license. People and communities should be free to switch providers, use their own languages, control their data and participate independently of any single operator. Open-source publication covers the code. Each person controls access to their own data. For each way of running a task, we must demonstrate privacy, control of identity and anonymity against specified observers.
 
-[Resonance](https://github.com/Planetary-e/resonance) provides discovery and private communication. Each node may use different agents and models. Frontier APIs, local inference and distributed inference share the same consent requirements. The [six principles](PRINCIPLES.md) apply throughout.
+[Resonance](https://github.com/Planetary-e/resonance) helps peers discover each other. Private task communication requires a connection both participants accept. Each node may use different agents and models. Frontier APIs, local inference and distributed inference share the same consent requirements. The [six principles](PRINCIPLES.md) apply throughout.

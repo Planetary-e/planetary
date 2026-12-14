@@ -25,6 +25,8 @@ For development, start with [engineering progress](docs/progress.md) and [AGENTS
 
 [Try reviewing a search before retrieval](docs/resonance-integration.md#review-a-search-before-retrieval). The optional rehearsal lets you answer a question, remove private details and approve the exact wording of one local search. See the [960-request comparison](docs/experiments/EXP-008.md) for results with two installed models and simple controls.
 
+[Try local ranking](docs/resonance-integration.md#compare-local-ranking) with ordinary language, an optional private reply and no automatic contact. See [the paired comparison](docs/experiments/EXP-009.md) for the effects on correct choices, false rejections and abstention.
+
 ## Project guide
 
 | Question | Where to start |
