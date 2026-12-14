@@ -16,6 +16,8 @@
 | [012](012-reviewed-search.md) | Accepted for local evaluation | Optional clarification and exact approval before one search |
 | [013](013-local-ranking.md) | Accepted for local evaluation | Rank unverified suggestions using transient evidence from approved free text |
 | [014](014-mutual-connection.md) | Accepted for local use | Require separate mutual connections for a peer task and a mailbox thread |
+| [015](015-node-authentication.md) | Accepted for local use | Authenticate each node with mutually pinned TLS and retire old grants on re-pairing |
+| [016](016-multiple-peers.md) | Accepted for local use | Isolate credentials, owner actions, discovery and grants for multiple independent peers |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

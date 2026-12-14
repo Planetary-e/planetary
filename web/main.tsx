@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import type { Command, View } from '../src/contracts.ts'
+import type { Advisor, Command, Inbox, Organizer } from '../src/contracts.ts'
 import { AdvisorHome } from './advisor.tsx'
 import { Icon, PlanetMark } from './art.tsx'
 import { Mailbox } from './inbox.tsx'
 import { OrganizerHome } from './organizer.tsx'
 import './styles.css'
 
-type Session = { view: View; revision: number }
+type PeerSession = { view: Organizer | Advisor; revision: number; peer: string; peers: string[]; scope: string; peerReady: boolean }
+type Session = PeerSession | { view: Inbox; revision: number }
+type Workspace = { role: 'a' | 'b'; peer: string; peers: string[] }
+type Payload = { revision: number; command: Command; scope?: string }
 const tokenKey = 'planetary.local-session'
 const fragment = location.hash.slice(1)
 if (/^[a-f0-9]{64}$/.test(fragment)) {
@@ -16,63 +19,123 @@ if (/^[a-f0-9]{64}$/.test(fragment)) {
 }
 const token = sessionStorage.getItem(tokenKey)
 
-async function request(payload?: { revision: number; command: Command }): Promise<Session> {
+function peerName(peer: string, role: Workspace['role']) {
+  return peer === 'default' ? role === 'a' ? 'Lee' : 'Alex' : peer
+}
+
+function sameWorkspace(left: Session, right: Session) {
+  return 'peer' in left ? 'peer' in right && left.peer === right.peer && left.scope === right.scope : !('peer' in right)
+}
+
+async function request(peer?: string, payload?: Payload, signal?: AbortSignal): Promise<Session> {
+  const timeout = AbortSignal.timeout(15_000)
   const response = await fetch('/api', {
     method: payload ? 'POST' : 'GET',
-    headers: { authorization: `Bearer ${token}`, ...(payload ? { 'content-type': 'application/json' } : {}) },
+    headers: {
+      authorization: `Bearer ${token}`, ...(payload && { 'content-type': 'application/json' }),
+      ...(peer && { 'Planetary-Peer': peer }),
+    },
     ...(payload ? { body: JSON.stringify(payload) } : {}),
-    cache: 'no-store', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(15_000),
+    cache: 'no-store', credentials: 'omit', redirect: 'error', signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
   })
   const data = await response.json() as Session | { error: string }
   if ('error' in data) throw new Error(data.error)
   if (!response.ok) throw new Error('The local workspace could not be reached.')
+  if ('peer' in data) {
+    if (typeof data.peer !== 'string' || !data.peer || (peer && data.peer !== peer) ||
+      typeof data.scope !== 'string' || !data.scope || !Array.isArray(data.peers) || !data.peers.includes(data.peer)) {
+      throw new Error('The selected peer workspace could not be verified.')
+    }
+  } else if (peer || data.view.role !== 'c') {
+    throw new Error('The selected peer workspace could not be verified.')
+  }
   return data
 }
 
 function App() {
   const [session, setSession] = useState<Session>()
+  const [workspace, setWorkspace] = useState<Workspace>()
+  const [epoch, setEpoch] = useState(0)
   const [problem, setProblem] = useState('')
   const [offline, setOffline] = useState(false)
   const [busy, setBusy] = useState(false)
   const [help, setHelp] = useState(false)
+  const snapshot = useRef<Session | undefined>(undefined)
+  const selectedPeer = useRef<string | undefined>(undefined)
+  const selection = useRef(0)
   const writing = useRef(false)
+  const writes = useRef(0)
   const helpButton = useRef<HTMLButtonElement>(null)
   const helpClose = useRef<HTMLButtonElement>(null)
-  const replace = (next: Session) => setSession(previous => !previous || next.revision >= previous.revision ? next : previous)
+  const replace = useCallback((next: Session) => {
+    const previous = snapshot.current
+    if (previous && sameWorkspace(previous, next) && previous.revision > next.revision) return
+    snapshot.current = next
+    setSession(next)
+    if ('peer' in next) {
+      selectedPeer.current = next.peer
+      setWorkspace({ role: next.view.role, peer: next.peer, peers: next.peers })
+    }
+  }, [])
   useEffect(() => {
     if (!token) return
-    let live = true
+    const stop = new AbortController()
+    const current = () => !stop.signal.aborted && selection.current === epoch
     let reading = false
     const read = async () => {
-      if (writing.current || reading) return
+      if (!current() || writing.current || reading) return
       reading = true
+      const before = writes.current
       try {
-        const next = await request()
-        if (!live || writing.current) return
+        const next = await request(selectedPeer.current, undefined, stop.signal)
+        if (!current() || writing.current || writes.current !== before) return
         replace(next)
         setOffline(false)
       } catch {
-        if (live) setOffline(true)
+        if (current() && !writing.current && writes.current === before) setOffline(true)
       } finally { reading = false }
     }
     void read()
     const timer = window.setInterval(() => { void read() }, 2000)
-    return () => { live = false; window.clearInterval(timer) }
-  }, [])
+    return () => { stop.abort(); window.clearInterval(timer) }
+  }, [epoch, replace])
+  const switchPeer = (peer: string) => {
+    if (!workspace?.peers.includes(peer) || peer === selectedPeer.current || writing.current) return
+    selectedPeer.current = peer
+    snapshot.current = undefined
+    setSession(undefined)
+    setWorkspace({ ...workspace, peer })
+    setProblem('')
+    setOffline(false)
+    setEpoch(++selection.current)
+  }
   const perform = async (command: Command) => {
-    if (!session || writing.current) return
+    const active = snapshot.current
+    if (!session || !active || selection.current !== epoch || writing.current) return
+    if (!sameWorkspace(active, session) || active.revision !== session.revision) {
+      setProblem('The workspace changed. Review the current details and try again.')
+      return
+    }
+    const peer = 'peer' in session ? session.peer : undefined
+    if (peer !== selectedPeer.current) return
     writing.current = true
+    writes.current++
     setBusy(true)
     setProblem('')
     try {
-      replace(await request({ revision: session.revision, command }))
+      const next = await request(peer, {
+        revision: session.revision, command, ...('scope' in session && { scope: session.scope }),
+      })
+      if (selection.current !== epoch) return
+      replace(next)
       setOffline(false)
     } catch (error) {
+      if (selection.current !== epoch) return
       setProblem(error instanceof Error ? error.message : 'The action failed. Try again.')
-      try { replace(await request()); setOffline(false) } catch { setOffline(true) }
+      try { replace(await request(peer)); setOffline(false) } catch { setOffline(true) }
     } finally { writing.current = false; setBusy(false) }
   }
-  const role = session?.view.role
+  const role = session?.view.role ?? workspace?.role
   const mailbox = role === 'c'
   useEffect(() => { document.title = mailbox ? 'Sam’s Test Mail' : 'Planetary · Local Collaboration' }, [mailbox])
   useEffect(() => { if (help) helpClose.current?.focus() }, [help])
@@ -93,14 +156,29 @@ function App() {
       <button ref={helpClose} type="button" className="help-close" onClick={closeHelp} aria-label="Close demo guide">×</button>
     </aside>}
     <div id="workspace" className="workspace-holder" tabIndex={-1}>
-      {!session ? <main className="loading-screen"><h1>{!token ? 'Open your workspace' : offline ? 'Workspace unavailable' : 'Opening your workspace…'}</h1>{(!token || offline) && <p>Use your participant’s address from the local demo launcher.</p>}</main> : <>
-        <div className="alerts" aria-live="polite">{offline && <div className="notice" role="status">Connection interrupted. The workspace will reconnect automatically.</div>}{problem && <div className="notice notice-error" role="alert"><span>{problem}</span><button type="button" className="help-close" onClick={() => setProblem('')} aria-label="Dismiss error">×</button></div>}</div>
-        <fieldset className="interaction" disabled={busy} aria-busy={busy}>
-          {session.view.role === 'c' ? <Mailbox view={session.view} perform={perform} busy={busy} /> : <main className="planetary-main">{session.view.role === 'a' ? <OrganizerHome project={session.view.project} perform={perform} /> : <AdvisorHome view={session.view} perform={perform} />}</main>}
+      {workspace && (workspace.peers.length > 1 || workspace.peer !== 'default') &&
+        <div className="peer-controls">
+          {workspace.peers.length > 1 ? <>
+            <label htmlFor="peer-workspace">Peer workspace</label>
+            <select id="peer-workspace" value={workspace.peer} autoComplete="off" disabled={busy} onChange={event => switchPeer(event.target.value)}>
+              {workspace.peers.map(peer => <option key={peer} value={peer}>{peer === 'default' ? `${peerName(peer, workspace.role)} (default)` : peer}</option>)}
+            </select>
+          </> : <p><strong>Peer workspace</strong> <span>{workspace.peer}</span></p>}
+        </div>}
+      {!session ? <main className="loading-screen" aria-busy={!!token && !offline}><h1>{!token ? 'Open your workspace' : offline ? 'Workspace unavailable' : 'Opening your workspace…'}</h1>
+        {workspace ? <p role="status">{offline ? 'Could not load the workspace for' : 'Opening the workspace for'} {peerName(workspace.peer, workspace.role)}.</p>
+          : (!token || offline) && <p>Use your participant’s address from the local demo launcher.</p>}
+      </main> : <>
+        <div className="alerts" aria-live="polite">{'peerReady' in session && !session.peerReady && <div className="notice" role="status">Peer access is off. Verify both certificates and restart after pairing.</div>}{offline && <div className="notice" role="status">Connection interrupted. The workspace will reconnect automatically.</div>}{problem && <div className="notice notice-error" role="alert"><span>{problem}</span><button type="button" className="help-close" onClick={() => setProblem('')} aria-label="Dismiss error">×</button></div>}</div>
+        <fieldset className="interaction" key={'scope' in session ? JSON.stringify([session.peer, session.scope]) : 'mailbox'} disabled={busy} aria-busy={busy}>
+          {'peer' in session ? <main className="planetary-main">{session.view.role === 'a'
+            ? <OrganizerHome project={session.view.project} peer={peerName(session.peer, 'a')} perform={perform} />
+            : <AdvisorHome view={session.view} peer={peerName(session.peer, 'b')} perform={perform} />}</main>
+            : <Mailbox view={session.view} perform={perform} busy={busy} />}
         </fieldset>
       </>}
     </div>
-    <footer className="site-footer"><div><span className="local-dot" /> {mailbox ? 'Isolated mailbox' : 'Local demo'}<span className="footer-separator" />{mailbox ? 'Test email & simulated WhatsApp' : 'Simulated task delivery · Rule-based assistance · Synthetic data'}</div></footer>
+    <footer className="site-footer"><div><span className="local-dot" /> {mailbox ? 'Isolated mailbox' : 'Local demo'}<span className="footer-separator" />{mailbox ? 'Test email & simulated WhatsApp' : 'Mutual TLS for peers · Rule-based assistance · Synthetic data'}</div></footer>
   </div>
 }
 

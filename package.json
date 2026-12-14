@@ -23,7 +23,9 @@
     "clarify": "node --experimental-transform-types --experimental-import-meta-resolve scripts/dialogue-benchmark.mjs",
     "reason": "node --experimental-transform-types --experimental-import-meta-resolve scripts/reason-benchmark.mjs",
     "before": "node --experimental-transform-types --experimental-import-meta-resolve scripts/before-benchmark.mjs",
-    "rank": "node --experimental-transform-types --experimental-import-meta-resolve scripts/rank-benchmark.mjs"
+    "rank": "node --experimental-transform-types --experimental-import-meta-resolve scripts/rank-benchmark.mjs",
+    "identity": "node scripts/identity.ts",
+    "node": "vite build web && node --experimental-transform-types scripts/demo.ts --node"
   },
   "dependencies": {
     "nodemailer": "10.6.7",

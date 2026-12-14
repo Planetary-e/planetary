@@ -2,6 +2,8 @@
 
 Accepted for the synthetic milestone · 14 December 2026
 
+[Decision 014](014-mutual-connection.md) updates the consent flow. [Decision 015](015-node-authentication.md) replaces the original peer transport. Resonance now serves discovery and matching only.
+
 ## Context
 
 [Network first](005-network-first.md) and [universal participation](006-universal-participation.md) need a result that a person outside Planetary can help achieve. The venue scenario permits independent advice, refusal, a change of time and an observable decision. No live participant data or provider access is needed.

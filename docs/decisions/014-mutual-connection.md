@@ -20,4 +20,4 @@ The signed index serves only publication, discovery and withdrawal. Planetary ro
 
 The [rehearsal](../local-network.md#rehearse-a-visit) adds decisions and checks. A recipient can leave without giving a reason. The organizer can stop locally with a remote closure awaiting acknowledgement. Retrying preserves identifiers and deadlines. Older snapshots confer no implicit approval. Already delivered copies may remain. The [threat model](../threat-model.md#mutual-connection) covers trust, storage and delivery races.
 
-Revisit before independent operators participate. Replace fixed credentials and aliases with authenticated, peer-specific routes. Test identity binding, invitation abuse controls, clock skew, delivery across outages, data retention and accessible consent through a real external channel.
+[Decision 015](015-node-authentication.md) replaces the shared peer credential for local testing. Before independent operators participate, revisit fixed aliases and single-peer routing. Test invitation abuse controls, clock skew, delivery across outages, data retention and accessible consent through a real external channel.

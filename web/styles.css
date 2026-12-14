@@ -36,7 +36,12 @@ a { color: var(--accent); }
 .avatar { display: inline-grid; place-items: center; width: 31px; height: 31px; border-radius: 50%; background: #dce7d7; color: #264933; font-size: 12px; font-weight: 750; }
 .avatar-b { background: #f1e1ca; color: #664928; }
 .avatar-c { background: #dbe5f6; color: #294d8b; }
-.planetary-main, .loading-screen, .alerts { width: min(var(--max-width), calc(100% - 2 * var(--gutter))); margin: 0 auto; }
+.planetary-main, .loading-screen, .alerts, .peer-controls { width: min(var(--max-width), calc(100% - 2 * var(--gutter))); margin: 0 auto; }
+.peer-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-top: 20px; }
+.peer-controls label, .peer-controls strong { color: var(--muted); font-size: 13px; font-weight: 670; }
+.peer-controls select { width: auto; min-width: min(185px, 100%); max-width: 100%; padding: 6px 10px; font-size: 14px; }
+.peer-controls p span { margin-left: 9px; font-size: 14px; font-weight: 650; color: var(--accent-strong); }
+.peer-controls + .alerts + .interaction > .planetary-main { padding-top: clamp(24px, 4vw, 48px); }
 .planetary-main { padding: clamp(36px, 6vw, 76px) 0 clamp(56px, 8vw, 100px); }
 .loading-screen { padding: 11vh 0; }
 .interaction { border: 0; padding: 0; margin: 0; min-width: 0; }

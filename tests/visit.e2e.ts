@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium, type Browser, type Page } from 'playwright'
+import { localPeers } from './local-peers.ts'
 import type { View } from '../src/contracts.ts'
 import type { Channel } from '../src/mail.ts'
 
@@ -388,4 +389,52 @@ test('three people arrange a visit, transfer a revised method, and honor a refus
   await click(alex, 'End project')
   await heading(alex, 'Project ended')
   assert.deepEqual(browserErrors, [])
+})
+
+test('owners switch named peers without sharing form input, consent or task details', { timeout: 45000 }, async t => {
+  const { oak, north } = await localPeers(t, 5200)
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  t.after(() => browser.close())
+  const a = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  const b = await browser.newPage()
+  for (const page of [a, b]) page.setDefaultTimeout(6000)
+  await Promise.all([a.goto(oak.url), b.goto(north.url)])
+  async function select(page: Page, name: string) {
+    const response = page.waitForResponse(item => item.url().endsWith('/api') &&
+      item.request().headers()['planetary-peer'] === name && item.request().method() === 'GET')
+    await page.getByLabel('Peer workspace', { exact: true }).selectOption(name)
+    assert.ok((await response).ok())
+    await page.locator('fieldset.interaction').waitFor()
+  }
+  const input = a.getByLabel('Goal', { exact: true })
+  await input.fill('unsent private draft')
+  await select(a, 'south')
+  assert.equal(await input.inputValue(), '')
+  await select(a, 'north')
+  assert.equal(await input.inputValue(), '')
+  await select(b, 'oak')
+  await b.getByRole('combobox', { name: /What can you check/ }).selectOption('full')
+  await click(b, 'Publish offer')
+  await startProject(a, privateGoal, 'Riverside', 26)
+  await click(a, 'Search for advice')
+  await heading(a, 'Connect with north')
+  if (process.env.RESONANCE_CHECKOUT) await shows(a, /Matched by a local Resonance index/)
+  await click(a, 'Send connection invitation')
+  await heading(b, 'Connection invitation from oak')
+  await excludes(b, privateGoal, 'Riverside')
+  await select(b, 'elm')
+  await excludes(b, 'Accept connection', 'Connection invitation from oak')
+  await select(b, 'oak')
+  await click(b, 'Accept connection')
+  await click(a, 'Check north’s connection')
+  await heading(a, 'Ask north for venue advice')
+  await select(a, 'south')
+  await excludes(a, privateGoal, 'Send venue request')
+  await select(a, 'north')
+  await click(a, 'Send venue request')
+  await heading(b, 'Request from oak')
+  await shows(b, /Riverside/)
+  await select(b, 'elm')
+  await excludes(b, 'Riverside', 'Request from oak', privateGoal)
+  assert.equal(await a.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
 })

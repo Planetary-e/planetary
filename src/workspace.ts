@@ -1,0 +1,166 @@
+import { randomUUID } from 'node:crypto'
+import type { IncomingMessage } from 'node:http'
+import type { Role } from './contracts.ts'
+import { mailbox } from './mailbox.ts'
+import { isMailOperation, isMailRef, mailClient, type Message } from './mail.ts'
+import { requireThat } from './policy.ts'
+import { store } from './storage.ts'
+import { exact, expire, identifier } from './connection.ts'
+import type { Identity } from './identity.ts'
+import { authenticated } from './peer-tls.ts'
+import { incoming, collaboration } from './transport.ts'
+import { advise, expireProject, organize } from './workflow.ts'
+
+// One local owner, one independently consented relationship. Nothing here
+// routes on identifiers supplied by another peer. Mail has its own process.
+export async function workspace(role: Role, name: string, scoped: boolean, base: number,
+  peerPort: number, identity: Identity | undefined) {
+  const { MAIL } = process.env
+  const scope = randomUUID()
+  const discovery = role === 'b' && process.env.RESONANCE_CHECKOUT
+    ? await (await import('./resonance.mjs')).resonanceDiscovery(
+        process.env.RESONANCE_CHECKOUT, process.env.RESONANCE_DEPENDENCIES)
+    : undefined
+  const local = store(role, name)
+  const box = role === 'c' ? await mailbox(local.db, base + 3, MAIL!) : undefined
+  const peer = role === 'a' ? collaboration(peerPort, identity) : undefined
+  function syncPairing() {
+    if (role !== 'c' && local.bind(identity?.active() ? identity.binding : '')) {
+      discovery?.withdrawCapability(Date.now())
+    }
+  }
+  syncPairing()
+  const mail = role === 'a' ? mailClient(base + 3, base + 2, MAIL!) : undefined
+
+  // Human inbox previews live only in this process. Never serialize them into
+  // the organizer's persistent objective or pass them to a planner.
+  let preview: Message[] | undefined
+  function load() {
+    const state = local.load()
+    if (state.view.role === 'a' && state.view.project && preview) {
+      state.view.project.replies = preview
+    }
+    return state
+  }
+
+  function save(state: ReturnType<typeof load>) {
+    if (state.view.role === 'a') {
+      const project = state.view.project
+      preview = project?.replies
+      if (project) delete project.replies
+    }
+    local.save(state)
+    state.revision++
+  }
+
+  function snapshot() {
+    syncPairing()
+    const state = load()
+    if (state.view.role !== 'c') {
+      const before = JSON.stringify(state.view)
+      if (state.view.role === 'b') expire(state.view, Date.now())
+      else if (state.view.project) expireProject(state.view.project, Date.now())
+      if (JSON.stringify(state.view) !== before) {
+        save(state)
+        return { ...load(), peerReady: identity?.active() ?? false }
+      }
+    }
+    if (box && state.view.role === 'c') {
+      const messages = box.inbox()
+      // The mailbox may have committed the previous reply before a process crash.
+      // Advance the wire ID and revision together before accepting another write.
+      const next = state.view.next
+      if (next && messages.some(m => m.id === next && m.from === 'sam@example.test')) {
+        state.view.next = randomUUID()
+        save(state)
+      }
+      return { revision: state.revision, view: { role, messages, connections: box.connections() } }
+    }
+    return { ...state, peerReady: identity?.active() ?? false }
+  }
+
+  async function route(path: string, method: string, data: any, remote?: IncomingMessage) {
+    syncPairing()
+    if (remote) {
+      requireThat(identity && authenticated(remote.socket, identity))
+      const caller = remote.headers['planetary-enrollment']
+      requireThat(typeof caller === 'string')
+      identifier(caller)
+      local.bind(identity.binding, caller, advisor => incoming(advisor, data, Date.now()))
+    }
+    if (path === '/api') {
+      if (method === 'GET') return snapshot()
+      // A revision is local to one workspace. Never authorize a write to
+      // another workspace with the same revision, including after a restart.
+      if (role !== 'c' && (scoped || data.scope !== undefined)) requireThat(data.scope === scope)
+      const { revision, command } = data
+      const state = load()
+      requireThat(revision === state.revision, 'This view has changed. Check the latest details and try again.')
+      if (state.view.role === 'a') await organize(state.view, command, peer!, mail!, Date.now, () => save(state))
+      else if (state.view.role === 'b') {
+        if (command.action === 'publish') requireThat(identity?.active(), 'Pair this node before publishing.')
+        advise(state.view, command, Date.now())
+        if (command.action === 'publish' || command.action === 'withdraw') {
+          discovery?.publishCapability(state.view.offer, Date.now())
+        }
+      }
+      else if (command.action === 'acceptMail' || command.action === 'declineMail' || command.action === 'disconnectMail') {
+        exact(command, 'action,channel,thread')
+        box!.decide(command.thread, command.channel, command.action === 'acceptMail' ? 'accept' :
+          command.action === 'declineMail' ? 'decline' : 'disconnect')
+      } else {
+        requireThat(command.action === 'reply')
+        // Persist the next wire ID before any SMTP effect, even for an older profile.
+        if (!state.view.next) {
+          state.view.next = randomUUID()
+          local.save(state)
+          state.revision++
+        }
+        await box!.reply(command.thread, command.channel, command.body, state.view.next)
+        state.view.next = randomUUID()
+      }
+      save(state)
+      return snapshot()
+    }
+    if (box) {
+      if (path === '/peer/connection') {
+        exact(data, 'operation,ref')
+        requireThat(isMailOperation(data.operation) && isMailRef(data.ref))
+        const before = JSON.stringify(box.connections())
+        const result = box.connection(data.operation, data.ref)
+        if (before !== JSON.stringify(box.connections())) local.save(local.load())
+        return result
+      }
+      if (path === '/peer/send') {
+        box.receiveSimulated(data)
+        return null
+      }
+      if (path === '/peer/status') return box.delivered(data.id, data.channel)
+      requireThat(path === '/peer')
+      return box.replies(data.thread, data.channel)
+    }
+    const state = local.load()
+    requireThat(remote && state.view.role === 'b' && path === '/peer')
+    const before = JSON.stringify(state.view)
+    const previousOffer = state.view.offer
+    const result = incoming(state.view, data, Date.now())
+    // A reserved or expired listing leaves discovery. Never route a connection
+    // packet, task, decision or result through the index.
+    if (previousOffer && !state.view.offer) discovery?.withdrawCapability(Date.now())
+    if (JSON.stringify(state.view) !== before) local.save(state)
+    if (discovery && data.operation === 'discover' && result) {
+      discovery.publishCapability(state.view.offer, Date.now())
+      return discovery.discoverCollaborators(Date.now())
+    }
+    return result
+  }
+
+  // A slow or unreachable peer cannot stall another workspace's queue.
+  let queue = Promise.resolve<unknown>(null)
+  function dispatch(path: string, method: string, data: unknown, remote?: IncomingMessage) {
+    const run = queue.then(() => route(path, method, data, remote))
+    queue = run.catch(() => null)
+    return run
+  }
+  return { name, scope, dispatch }
+}

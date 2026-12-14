@@ -1,3 +1,5 @@
+import { postPeer } from './peer-tls.ts'
+import type { Identity } from './identity.ts'
 import { checkedConnection, exact, expire, handshake, identifier, reference, same, type Operation } from './connection.ts'
 import type { Advisor, Ask, Connection, ConnectionRef, Offer, Result } from './contracts.ts'
 import { suitableForVisit, venueOffers } from './venue.ts'
@@ -18,24 +20,17 @@ export type Packet =
   | { operation: 'exchange', ref: ConnectionRef, ask: Ask }
   | { operation: 'receive', ref: ConnectionRef, id: string }
 
-export function simulation(port: number, secret: string): Collaboration {
-  async function post(packet: Packet) {
-    const response = await fetch(`http://127.0.0.1:${port}/peer`, {
-      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(3000),
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + secret },
-      body: JSON.stringify(packet)
-    })
-    requireThat(response.ok, 'The offer is unavailable. Check the other participant’s offer and try again.')
-    return response.json()
-  }
+export function collaboration(port: number, identity: Identity | undefined): Collaboration {
+  const post = (packet: Packet) => postPeer(port, identity, packet)
   return {
     discoverCollaborators: async () => {
       const offer = await post({ operation: 'discover' })
       if (offer === null) return undefined
-      requireThat(offer?.summary === summary && Number.isSafeInteger(offer.expires)
+      requireThat(offer && typeof offer === 'object' && 'id' in offer && 'summary' in offer &&
+        'expires' in offer && typeof offer.expires === 'number' && offer.summary === summary && Number.isSafeInteger(offer.expires)
         && offer.expires > Date.now() && offer.expires <= Date.now() + hour)
       return { id: line(offer.id, 36), summary, expires: offer.expires,
-        source: offer.source === 'resonance-fixture' ? 'resonance-fixture' : undefined }
+        source: 'source' in offer && offer.source === 'resonance-fixture' ? 'resonance-fixture' : undefined }
     },
     connection: async (operation, ref) => checkedConnection(await post({ operation, ref: reference(ref) }), ref),
     exchangeTask: async (ref, ask) => parseResult(await post({ operation: 'exchange', ref: reference(ref), ask })),
