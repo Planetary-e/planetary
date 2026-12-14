@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { kinds, reflect, type Memory, type MemoryCommand, type Notebook, type Thought, type Topic, type Turn } from '../src/understanding.ts'
+import { correctionDraft, planReview, promptFor, resolveAnswer, type Resolution, type ReviewPlan } from '../src/personal-clarification.ts'
 import { Icon } from './art.tsx'
 import { Action } from './shared.tsx'
 
@@ -26,7 +27,8 @@ function Conversation({ token, peer, scope, goal, close }: Props & { close: () =
   const [book, setBook] = useState<Notebook>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [editing, setEditing] = useState<{ thought: Thought, id?: string }>()
+  const [editing, setEditing] = useState<{ thought: Thought, id?: string, reply?: string }>()
+  const [context, setContext] = useState<{ key: string, withheld: Set<string>, confirmed: Set<string> }>()
   const [now, setNow] = useState(Date.now)
   const saving = useRef(false)
   const sequence = useRef(0)
@@ -54,18 +56,21 @@ function Conversation({ token, peer, scope, goal, close }: Props & { close: () =
       if (!response.ok || data.scope !== scope || data.peer !== peer || !Array.isArray(data.notes)) {
         setError(data.error || 'Reopen your agent to check the latest notes.')
         setBook(undefined)
+        setContext(undefined)
         setEditing(undefined)
         return
       }
       if (loadedRevision.current !== undefined && data.revision < loadedRevision.current) return
       if (!write && loadedRevision.current !== undefined && loadedRevision.current !== data.revision) {
         setEditing(undefined)
+        setContext(undefined)
         setMessage('Your saved notes changed. Review them before continuing.')
       }
       loadedRevision.current = data.revision
       setBook({ revision: data.revision, notes: data.notes })
       setNow(Date.now())
       if (write) {
+        setContext(undefined)
         setError('')
         setEditing(undefined)
         setMessage({ remember: 'Remembered in this workspace.', correct: 'Correction saved. Expiry unchanged.',
@@ -75,6 +80,7 @@ function Conversation({ token, peer, scope, goal, close }: Props & { close: () =
       if (request === sequence.current) {
         setError('Cannot verify your notes. Check the local connection and reopen your agent.')
         setBook(undefined)
+        setContext(undefined)
         setEditing(undefined)
       }
     } finally {
@@ -97,15 +103,37 @@ function Conversation({ token, peer, scope, goal, close }: Props & { close: () =
   const instant = Math.max(now, Date.now())
   const notes = book?.notes.filter(n => n.expires > instant && n.updated <= instant) ?? []
   const active = notes.filter(n => !n.paused)
-  const analysis = reflect(turns, recall ? notes : [], instant)
+  const key = [peer, scope, book?.revision, turns.length, ...active.map(n => n.id)].join('/')
+  const checked = context?.key === key ? context : undefined
+  // A new selection or discarded correction must not silently restore a
+  // note the owner has excluded from the current question.
+  function applyContext(plan: ReviewPlan, answer?: Resolution) {
+    setContext(previous => {
+      const current = previous?.key === key ? previous : undefined
+      const withheld = new Set(current?.withheld)
+      const confirmed = new Set(current?.confirmed)
+      for (const id of plan.withheld) {
+        withheld.add(id)
+        confirmed.delete(id)
+      }
+      if (answer === 'yes' && plan.question) {
+        confirmed.add(plan.question.id)
+        withheld.delete(plan.question.id)
+      }
+      return { key, withheld, confirmed }
+    })
+  }
+  const usable = active.filter(n => !checked?.withheld.has(n.id))
+  const analysis = reflect(turns, recall ? usable : [], instant, checked?.confirmed)
   const selected = editing?.id ? notes.find(n => n.id === editing.id) : undefined
-  function review(thought: Thought, id?: string) {
+  function review(thought: Thought, id?: string, reply?: string) {
     setMessage('')
     setError('')
-    setEditing({ thought, id })
+    setEditing({ thought, id, reply })
   }
   function submit() {
     if (!input.trim()) return
+    setContext(undefined)
     setTurns([...turns, { text: input.trim(), answering: turns.length ? analysis.asking : undefined }])
     setInput('')
     setMessage('')
@@ -120,11 +148,11 @@ function Conversation({ token, peer, scope, goal, close }: Props & { close: () =
     {error && <p className="notice notice-error" role="alert">{error}</p>}
     <fieldset className="interaction" disabled={busy}>
       {editing && (!editing.id || selected)
-        ? <Review key={editing.id ?? 'new'} initial={editing.thought} note={selected}
+        ? <Review key={editing.id ?? 'new'} initial={editing.thought} note={selected} reply={editing.reply}
           save={command => update(command, book?.revision)} cancel={() => setEditing(undefined)} />
         : <>
           {notes.length > 0 && <label className="attest"><input type="checkbox" checked={recall}
-            onChange={event => setRecall(event.target.checked)} />Use active notes for these questions</label>}
+            onChange={event => { setContext(undefined); setRecall(event.target.checked) }} />Use active notes for these questions</label>}
           {conversation && <section className="agent-analysis">
             <h3>What I understood</h3>
             <details><summary>Your words</summary><p>{conversation}</p></details>
@@ -139,11 +167,12 @@ function Conversation({ token, peer, scope, goal, close }: Props & { close: () =
             {analysis.related.length > 0 && <div className="agent-recall">
               <strong>Related notes you confirmed</strong>
               {analysis.related.map(n => <p key={n.id}>{n.text}</p>)}
-              <small>Matched by topic. You decide what still applies.</small>
+              <small>{checked?.confirmed.size ? 'Your answer applies to this message only.' : 'Matched by topic. You decide what still applies.'}</small>
             </div>}
             <p className="agent-question">{analysis.question}</p>
             {recall && book && active.length > 0 && <LocalComparison
-              key={[peer, scope, book.revision, turns.length, ...active.map(n => n.id)].join('/')}
+              key={key} review={review}
+              onContext={applyContext} withheld={checked?.withheld} reset={() => setContext(undefined)}
               peer={peer} scope={scope} token={token} notes={active} revision={book.revision}
               text={turns.at(-1)!.text.replace(/\s+/g, ' ').trim()} />}
           </section>}
@@ -155,7 +184,7 @@ function Conversation({ token, peer, scope, goal, close }: Props & { close: () =
             <div className="actions">
               <Action submit disabled={!input.trim() || conversation.length + input.length > 3000}>Think it through</Action>
               {goal && !input && !conversation && <Action secondary onClick={() => setInput(goal)}>Use my project goal</Action>}
-              {(conversation || input) && <Action secondary onClick={() => { setInput(''); setTurns([]); setMessage('') }}>Clear conversation</Action>}
+              {(conversation || input) && <Action secondary onClick={() => { setInput(''); setTurns([]); setContext(undefined); setMessage('') }}>Clear conversation</Action>}
             </div>
             {conversation.length + input.length > 3000 && <p>Clear this conversation to start another.</p>}
           </form>
@@ -180,8 +209,8 @@ function Conversation({ token, peer, scope, goal, close }: Props & { close: () =
   </dialog>
 }
 
-function Review({ initial, note, save, cancel }: {
-  initial: Thought, note?: Memory, save: (c: MemoryCommand) => void, cancel: () => void
+function Review({ initial, note, reply, save, cancel }: {
+  initial: Thought, note?: Memory, reply?: string, save: (c: MemoryCommand) => void, cancel: () => void
 }) {
   const [text, setText] = useState(initial.text)
   const [kind, setKind] = useState(initial.kind)
@@ -193,6 +222,11 @@ function Review({ initial, note, save, cancel }: {
       : { action: 'remember', kind, text: text.trim(), hours, approved: true })
   }}>
     <h3>{note ? 'Correct a saved note' : 'Review before saving'}</h3>
+    {reply && note && <div className="agent-recall">
+      <strong>Current note</strong><p>{note.text}</p>
+      <strong>Your private clarification</strong><p>{reply}</p>
+      <small>Check the proposed wording or write the complete replacement below. Only the wording you confirm will be saved.</small>
+    </div>}
     <label>What to remember<input autoFocus autoComplete="off" spellCheck={false} maxLength={240} value={text} onChange={e => setText(e.target.value)} required /></label>
     <div className="field-row">
       <label>Category<select value={kind} onChange={e => setKind(e.target.value as Topic)}>
@@ -208,11 +242,33 @@ function Review({ initial, note, save, cancel }: {
   </form>
 }
 
-function LocalComparison({ token, peer, scope, text, notes, revision }: Props & {
+function LocalComparison({ token, peer, scope, text, notes, revision, review, onContext, withheld, reset }: Props & {
+  review: (thought: Thought, id: string, reply: string) => void
+  onContext: (plan: ReviewPlan, answer?: Resolution) => void
+  withheld?: ReadonlySet<string>
+  reset: () => void
   text: string, notes: Memory[], revision: number
 }) {
   const [ids, setIds] = useState<string[]>([])
-  const [matches, setMatches] = useState<string[]>()
+  const [clarify, setClarify] = useState(false)
+  const [plan, setPlan] = useState<ReviewPlan>()
+  const [reply, setReply] = useState('')
+  const [answer, setAnswer] = useState<Resolution>()
+  const interpretation = resolveAnswer(reply)
+  const target = notes.find(n => n.id === plan?.question?.id)
+  const prompt = target && plan?.question && promptFor(text, target, plan.question.reason)
+  const suggested = notes.filter(n => plan?.suggested.includes(n.id) && !withheld?.has(n.id))
+  function show(next?: ReviewPlan) {
+    setPlan(next)
+    setAnswer(undefined)
+    setReply('')
+    if (next?.question) onContext(next)
+  }
+  function respond(value: Resolution) {
+    if (!plan || !target || target.expires <= Date.now() || target.updated > Date.now()) return clear()
+    setAnswer(value)
+    onContext(plan, value)
+  }
   const [error, setError] = useState('')
   const [running, setRunning] = useState(false)
   const pending = useRef<AbortController | null>(null)
@@ -223,14 +279,14 @@ function LocalComparison({ token, peer, scope, text, notes, revision }: Props & 
     setRunning(false)
     setIds([])
     setError('')
-    setMatches(undefined)
+    show()
   }
   async function compare() {
     if (pending.current || !ids.length) return
     const controller = new AbortController()
     pending.current = controller
     setRunning(true)
-    setMatches(undefined)
+    show()
     setError('')
     try {
       const response = await fetch('/api/memory', {
@@ -245,9 +301,11 @@ function LocalComparison({ token, peer, scope, text, notes, revision }: Props & 
         !Array.isArray(data.matches) || !data.matches.every((id: string) => ids.includes(id))) {
         throw Error()
       }
-      setMatches(data.matches)
+      const selected = notes.filter(n => ids.includes(n.id))
+      show(clarify ? planReview(text, selected, data.matches, Date.now())
+        : { suggested: data.matches, withheld: [] })
     } catch {
-      if (!controller.signal.aborted) setError('Comparison unavailable. Check your notes and on-device model. You can keep using local rules.')
+      if (!controller.signal.aborted) setError('No reliable comparison. Check your notes and on-device model. To decide here without the model, select one note and choose Clarify in this tab.')
     } finally {
       if (pending.current === controller) {
         pending.current = null
@@ -256,30 +314,83 @@ function LocalComparison({ token, peer, scope, text, notes, revision }: Props & 
       }
     }
   }
-  return <details onToggle={e => { if (!e.currentTarget.open) clear() }}>
+  return <details onToggle={e => {
+    // Collapsing a completed check must not reinstate a note the owner excluded.
+    if (!e.currentTarget.open && !plan) clear()
+  }}>
     <summary>Compare meaning on this Mac</summary>
-    <p className="small">Choose up to three notes. For this comparison only, the local app gives Apple’s on-device model each selected note with this last message. No conversation is saved.</p>
+    <p className="small">Choose one note to clarify in this tab. If you choose a model comparison, Apple’s on-device model receives your last message once with each selected note, up to three. No conversation is saved.</p>
     <blockquote>{text}</blockquote>
     {notes.map(n => <label key={n.id} className="attest">
       <input type="checkbox" checked={ids.includes(n.id)} disabled={running || (ids.length >= 3 && !ids.includes(n.id))}
         onChange={e => {
-          setMatches(undefined)
+          show()
           setError('')
           setIds(e.target.checked ? [...ids, n.id] : ids.filter(id => id !== n.id))
         }} />{n.text}
     </label>)}
+    <label className="attest">
+      <input type="checkbox" checked={clarify} disabled={running} onChange={event => {
+        setClarify(event.target.checked)
+        show()
+      }} />Ask me about uncertain context
+    </label>
     <div className="actions">
       {running ? <Action secondary onClick={clear}>Cancel comparison</Action>
         : <Action secondary disabled={!ids.length} onClick={compare}>Compare once on this Mac</Action>}
+      {!running && ids.length === 1 && <Action secondary onClick={() => {
+        show({ suggested: [], withheld: ids, question: { id: ids[0], reason: 'context' } })
+        setIds([])
+      }}>Clarify in this tab</Action>}
     </div>
     <div role="status">
       {running && 'Comparing selected notes…'}
       {error}
-      {matches && (matches.length ? <>
+      {plan && (suggested.length ? <>
         <strong>Possible connections</strong>
-        {notes.filter(n => matches.includes(n.id)).map(n => <p key={n.id}>{n.text}</p>)}
+        {suggested.map(n => <p key={n.id}>{n.text}</p>)}
         <small>Do these still apply? The model can be wrong. Nothing has been changed.</small>
       </> : 'No clear connection found. You decide what applies.')}
     </div>
+    {plan && prompt && target && <form className="agent-recall" onSubmit={e => {
+      e.preventDefault()
+      if (reply.trim()) respond(interpretation)
+    }}>
+      <p>{prompt.why}</p>
+      <blockquote>{target.text}</blockquote>
+      <label>{prompt.question}
+        <input autoComplete="off" spellCheck={false} maxLength={700} value={reply}
+          placeholder="Yes, for this request only / No, esta vez no" onChange={e => {
+            setReply(e.target.value)
+            setAnswer(undefined)
+            onContext(plan)
+          }} />
+      </label>
+      <small>Your answer guides this message only and stays in this tab. Skipping leaves this note out.</small>
+      {reply.trim() && !answer && <p role="status">{interpretation === 'yes'
+        ? 'I think this note applies. Shall I include it this time?'
+        : interpretation === 'no' ? 'I think this note does not apply. Shall I leave it out this time?'
+        : 'I cannot tell whether this note applies. I will leave it out unless you choose otherwise.'}</p>}
+      <div className="actions">
+        {!answer && <Action submit disabled={!reply.trim()}>Use this interpretation</Action>}
+        <Action secondary onClick={() => { setReply(''); respond('unsure') }}>Skip</Action>
+      </div>
+      {answer && <p role="status">{answer === 'yes' ? 'Included for this message only.'
+        : answer === 'no' ? 'Left out for this message only.'
+        : 'No decision. I will leave this note out.'} Your saved note is unchanged.</p>}
+      {reply.trim() && <div className="actions">
+        {answer !== 'yes' && <Action secondary onClick={() => respond('yes')}>Include this time</Action>}
+        {answer !== 'no' && <Action secondary onClick={() => respond('no')}>Leave out this time</Action>}
+        {answer && <Action secondary onClick={() => {
+          if (target.expires <= Date.now() || target.updated > Date.now()) return clear()
+          review(correctionDraft(target, reply), target.id, reply.trim())
+        }}>Review a correction</Action>}
+      </div>}
+      {plan && plan.withheld.length > 1 && <p className="small">Other uncertain notes stay out of this comparison.</p>}
+    </form>}
+    {(plan || withheld) && <div className="actions"><Action secondary onClick={() => {
+      clear()
+      reset()
+    }}>Return to topic rules</Action></div>}
   </details>
 }

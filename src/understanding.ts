@@ -104,7 +104,7 @@ function topics(s: Thought) {
   return terms
 }
 
-export function reflect(input: string | (string | Turn)[], notes: Memory[], now: number) {
+export function reflect(input: string | (string | Turn)[], notes: Memory[], now: number, confirmedHere?: ReadonlySet<string>) {
   const turns = (typeof input === 'string' ? [input] : input).map(t => typeof t === 'string' ? { text: t } : t)
   const es = turns.some(turn => spanish.test(turn.text))
   const observations = turns.map(t => extract(t.text, t.answering))
@@ -114,6 +114,10 @@ export function reflect(input: string | (string | Turn)[], notes: Memory[], now:
   let review = false
   for (const note of notes) {
     if (note.paused || !(note.updated <= now && now < note.expires)) continue
+    if (confirmedHere?.has(note.id)) {
+      related.push(note)
+      continue
+    }
     const terms = topics(note)
     let relevant = false
     for (const s of evidence) {

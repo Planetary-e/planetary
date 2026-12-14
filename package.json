@@ -18,6 +18,8 @@
     "e2e": "vite build web && node --test tests/*.e2e.ts",
     "benchmark": "node scripts/benchmark.ts",
     "test:personal": "node scripts/personal-benchmark.ts",
+    "test:clarification": "node scripts/clarification-benchmark.ts",
+    "test:future": "node scripts/future-benchmark.ts",
     "benchmark:transport": "node --experimental-transform-types tests/transport-benchmark.local.mjs",
     "demo:resonance": "vite build web && node --experimental-transform-types scripts/demo.ts",
     "resonance": "node --experimental-transform-types scripts/resonance-probe.mjs",

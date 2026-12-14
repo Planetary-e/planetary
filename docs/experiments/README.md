@@ -1,5 +1,9 @@
 # Experiments
 
+[EXP-019](EXP-019.md) tests the effect of owner-reviewed corrections on later requests after reopening an encrypted notebook.
+
+[EXP-018](EXP-018.md) measures questions, unresolved cases and owner-assisted relevance decisions on a new bilingual bank.
+
 [EXP-017](EXP-017.md) compares native TLS, Resonance mailboxes and direct channels under changing availability.
 
 [EXP-016](EXP-016.md) compares recall over four conversations per synthetic participant with rules, recent context and confirmed history.

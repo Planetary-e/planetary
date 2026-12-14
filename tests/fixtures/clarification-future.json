@@ -1,0 +1,242 @@
+[
+  {
+    "lang": "en",
+    "kind": "preference",
+    "original": "I prefer to hear feedback privately before a group discussion.",
+    "clarified": "When I bring an unfinished story to the writers' circle, I'd like the first comments to be just between me and one reader.",
+    "followups": [
+      { "input": "The last chapter is still rough. How should I arrange for the circle to read it next week?", "expected": true },
+      { "input": "Our volunteer committee needs to give me feedback on the proposed rota. How should we run the discussion?", "expected": false }
+    ]
+  },
+  {
+    "lang": "en",
+    "kind": "goal",
+    "original": "I want to learn to play the piano.",
+    "clarified": "My daughter's the one learning piano. My own aim is to learn to tune the upright we inherited so I can look after it myself.",
+    "followups": [
+      { "input": "My daughter is stuck on the left hand of a beginner piece. Can you suggest a practice routine for her?", "expected": false },
+      { "input": "I've got a free weekend and the middle keys on our old instrument sound a little flat. What skills should I work on first?", "expected": true }
+    ]
+  },
+  {
+    "lang": "en",
+    "kind": "need",
+    "original": "I need a van with a lift for deliveries.",
+    "clarified": "I need a powered tail lift when the pottery studio sends a kiln to a customer without a loading dock.",
+    "followups": [
+      { "input": "A school has bought one of our electric kilns and confirmed they can unload from a raised bay. Which delivery slot should I reserve?", "expected": false },
+      { "input": "The new firing oven is going straight to a garage at street level. What equipment should I ask the haulier for?", "expected": true }
+    ]
+  },
+  {
+    "lang": "en",
+    "kind": "preference",
+    "original": "I like taking the scenic route by train.",
+    "clarified": "For a holiday rail trip I enjoy a longer ride with good views, as long as I'm travelling in daylight.",
+    "followups": [
+      { "input": "We're heading to the coast on Saturday morning for a week off. Should we take the express or the slower line through the valley?", "expected": true },
+      { "input": "For our holiday we can catch either of two overnight trains that both arrive before dawn. How should we choose?", "expected": false }
+    ]
+  },
+  {
+    "lang": "en",
+    "kind": "need",
+    "original": "I need a room where I can leave the equipment set up.",
+    "clarified": "For the stop-motion shoots that run over several days I need the camera and miniature set to stay exactly where we leave them overnight.",
+    "followups": [
+      { "input": "The community arts centre offered us a shared space for a week of filming tiny clay figures one frame at a time. What should I check?", "expected": true },
+      { "input": "I'm giving a single evening demonstration of camera equipment for the film society. What room should I ask for?", "expected": false }
+    ]
+  },
+  {
+    "lang": "en",
+    "kind": "goal",
+    "original": "I'd like to open a stall at the farmers' market.",
+    "clarified": "I want to help the beekeepers' cooperative set up a shared honey stand, with a different member staffing it each Saturday.",
+    "followups": [
+      { "input": "My neighbour is planning a one-off stall to sell seedlings at the farmers' market. What should she budget for?", "expected": false },
+      { "input": "Our apiary group has a pitch for the whole season. Can you help me plan who will be behind the counter each weekend?", "expected": true }
+    ]
+  },
+  {
+    "lang": "en",
+    "kind": "need",
+    "original": "I need printed copies of the instructions.",
+    "clarified": "The repair volunteers can use the online manual at the workshop. I need paper instructions in the kits I lend to households without internet.",
+    "followups": [
+      { "input": "A family with no broadband is borrowing our toolkit to fix a cupboard. Can you help me check the contents before pickup?", "expected": true },
+      { "input": "The volunteers are reviewing a new instruction sheet at the repair workshop. What's the easiest way to collect their edits?", "expected": false }
+    ]
+  },
+  {
+    "lang": "en",
+    "kind": "goal",
+    "original": "I want to run a race in the spring.",
+    "clarified": "My goal for the spring fun run is to coordinate the water stations. My flatmate is training to compete.",
+    "followups": [
+      { "input": "My flatmate wants a plan to build up to five kilometres before the spring event. What should the first week look like?", "expected": false },
+      { "input": "The race director sent me a map and the expected number of runners. How many cup tables and refill crews should I plan for?", "expected": true }
+    ]
+  },
+  {
+    "lang": "en",
+    "kind": "preference",
+    "original": "I'd rather get a short voice message than a long email.",
+    "clarified": "I like a quick audio update for routine garden club news. For anything that calls for a vote, I prefer a written summary I can refer back to.",
+    "followups": [
+      { "input": "We have to decide whether to increase the allotment dues at the next club meeting. How should I ask the secretary to brief me?", "expected": true },
+      { "input": "The courier can send me a voice message or an email when my new garden tools are ready for pickup. Which should I choose?", "expected": false }
+    ]
+  },
+  {
+    "lang": "en",
+    "kind": "goal",
+    "original": "I'm working towards becoming fluent in Italian.",
+    "clarified": "For now my only Italian learning goal is to read the handwritten recipes in my grandfather's notebooks and turn them into a family cookbook.",
+    "followups": [
+      { "input": "I'll be introducing two speakers from Italy at work. Can you help me rehearse a welcome in their language?", "expected": false },
+      { "input": "I have an hour today to tackle a page in the old family collection. Where should I start with the abbreviated measures and ingredients?", "expected": true }
+    ]
+  },
+  {
+    "lang": "en",
+    "kind": "preference",
+    "original": "I'd rather meet people in small groups.",
+    "clarified": "At professional conferences I prefer a table of four or five when I'm meeting people from my field for the first time.",
+    "followups": [
+      { "input": "A few old colleagues are coming over for dinner after the annual conference. Should I invite the rest of our former team too?", "expected": false },
+      { "input": "I've never met the other conservators at this year's museum convention. Which of the networking sessions should I sign up for?", "expected": true }
+    ]
+  },
+  {
+    "lang": "en",
+    "kind": "need",
+    "original": "We need someone who can translate from Spanish.",
+    "clarified": "For the oral history archive I need a bilingual editor who can check the English subtitles against the original Spanish recordings.",
+    "followups": [
+      { "input": "Our interviews with former dockworkers are captioned now. Who could catch mistakes in the translated lines before the archive goes live?", "expected": true },
+      { "input": "A visitor from Spain is giving a live tour at the local history museum. How can we find someone to interpret questions on the spot?", "expected": false }
+    ]
+  },
+  {
+    "lang": "es",
+    "kind": "goal",
+    "original": "Quiero montar un taller de bicicletas.",
+    "clarified": "Quiero organizar en el instituto un curso para que el alumnado aprenda a reparar pinchazos y ajustar los frenos de su propia bici.",
+    "followups": [
+      { "input": "Una amiga va a alquilar un local para su negocio de reparación de bicicletas. ¿Me ayudas a calcular los gastos fijos?", "expected": false },
+      { "input": "El instituto me deja el patio dos tardes. ¿Qué ejercicios prácticos de mecánica puedo preparar para los chavales que vienen a pedalear?", "expected": true }
+    ]
+  },
+  {
+    "lang": "es",
+    "kind": "need",
+    "original": "Necesito que haya un enchufe cerca de mi asiento.",
+    "clarified": "Cuando hago de técnica de sonido en un concierto necesito una toma de corriente junto a la mesa de mezclas.",
+    "followups": [
+      { "input": "Me han encargado sonorizar un recital en el patio del colegio. ¿Qué debo comprobar antes de decidir dónde colocar la consola?", "expected": true },
+      { "input": "Voy como espectadora al concierto de fin de curso. ¿Me ayudas a elegir entre las primeras filas y el anfiteatro?", "expected": false }
+    ]
+  },
+  {
+    "lang": "es",
+    "kind": "preference",
+    "original": "Prefiero trabajar por las mañanas.",
+    "clarified": "Para revisar traducciones largas prefiero reservar las primeras horas del día, cuando todavía estoy descansada.",
+    "followups": [
+      { "input": "Tengo que cotejar la versión castellana de una novela con el original antes del viernes. ¿Cómo reparto el trabajo en la agenda?", "expected": true },
+      { "input": "El equipo de traducción quiere reunirse para decidir las vacaciones. ¿Qué franja les propongo para la videollamada?", "expected": false }
+    ]
+  },
+  {
+    "lang": "es",
+    "kind": "need",
+    "original": "En casa necesitamos productos sin perfume.",
+    "clarified": "Es mi hermana quien necesita detergente sin fragancia cuando le lavo la ropa de cama que usa en sus visitas.",
+    "followups": [
+      { "input": "Voy a encargar un lote de jabón de manos para mi piso. ¿Qué criterios sigo para elegirlo?", "expected": false },
+      { "input": "Mi hermana se queda el fin de semana y voy a poner sus sábanas y fundas en la lavadora. ¿Qué producto me conviene comprar?", "expected": true }
+    ]
+  },
+  {
+    "lang": "es",
+    "kind": "goal",
+    "original": "Me gustaría publicar un libro de fotografías.",
+    "clarified": "Quiero preparar con las asociaciones del barrio un álbum digital de comercios que han cerrado, usando fotos cedidas por sus antiguos dueños.",
+    "followups": [
+      { "input": "Una editorial me pide un presupuesto para maquetar un fotolibro sobre aves marinas. ¿Qué partidas debería incluir?", "expected": false },
+      { "input": "Varias familias nos ofrecen imágenes de las tiendas que tenían en la plaza. ¿Cómo las organizamos para que los vecinos puedan verlas en la web?", "expected": true }
+    ]
+  },
+  {
+    "lang": "es",
+    "kind": "preference",
+    "original": "Me gusta quedar en sitios donde haya música en directo.",
+    "clarified": "Cuando salgo a celebrar algo con la gente del coro prefiero locales con músicos en directo, salvo si es la cena de despedida y vamos a dar discursos.",
+    "followups": [
+      { "input": "Después del estreno, los del coro queremos brindar y bailar un rato. ¿Qué clase de bar busco?", "expected": true },
+      { "input": "Voy a reunirme con dos amigos de la infancia para ponernos al día. ¿Dónde podríamos quedar a tomar algo?", "expected": false }
+    ]
+  },
+  {
+    "lang": "es",
+    "kind": "goal",
+    "original": "Quiero aprender a coser a máquina.",
+    "clarified": "Mi hijo es quien está aprendiendo a coser. Mi objetivo es enseñarle a leer patrones para que pueda hacerse su primera camisa.",
+    "followups": [
+      { "input": "El chico se pierde con las marcas de las mangas y el cuello sobre el papel. ¿Cómo le explico qué piezas tiene que cortar?", "expected": true },
+      { "input": "Me han pedido que recomiende una máquina de coser para un aula de adultos. ¿Qué prestaciones comparo?", "expected": false }
+    ]
+  },
+  {
+    "lang": "es",
+    "kind": "need",
+    "original": "Necesito una sala con buena conexión a internet.",
+    "clarified": "Para las asambleas en las que hay socios que votan desde casa necesito una conexión estable en la sala durante el recuento.",
+    "followups": [
+      { "input": "La próxima asamblea será presencial y votaremos a mano alzada. ¿Qué le pido al centro cívico al reservar el espacio?", "expected": false },
+      { "input": "En la junta de abril habrá participantes a distancia y el escrutinio se hará en línea. ¿Qué comprobaciones técnicas hacemos en la sede?", "expected": true }
+    ]
+  },
+  {
+    "lang": "es",
+    "kind": "preference",
+    "original": "Prefiero comprar las verduras en el mercado del sábado.",
+    "clarified": "Para los pedidos grandes del comedor vecinal prefiero comprar directamente a las huertas de la zona y acordar la entrega con antelación.",
+    "followups": [
+      { "input": "En el comedor calculamos unas ochenta raciones de menestra la semana que viene. ¿Cómo organizo el abastecimiento?", "expected": true },
+      { "input": "Voy a preparar una ensalada para dos en casa este fin de semana. ¿Dónde me conviene hacer la compra?", "expected": false }
+    ]
+  },
+  {
+    "lang": "es",
+    "kind": "goal",
+    "original": "Quiero que el club participe en la liga de ajedrez.",
+    "clarified": "Esta temporada mi objetivo es formar un equipo de principiantes del club para el torneo escolar por parejas de junio.",
+    "followups": [
+      { "input": "El capitán del equipo sénior me pregunta por las cuotas de la liga federada de ajedrez. ¿Cómo puede calcular el coste por jugador?", "expected": false },
+      { "input": "Tenemos seis escolares que acaban de aprender a jugar. ¿Cómo los agrupo para que practiquen juntos antes de competir en junio?", "expected": true }
+    ]
+  },
+  {
+    "lang": "es",
+    "kind": "preference",
+    "original": "Prefiero que me avisen por teléfono si cambia el horario.",
+    "clarified": "Si se retrasa el autobús de la excursión escolar cuando ya estoy de camino a la parada, prefiero que me llamen en vez de escribir al grupo.",
+    "followups": [
+      { "input": "La escuela de idiomas va a cambiar el horario de las clases del próximo trimestre. ¿Cómo les pido que me comuniquen los cambios?", "expected": false },
+      { "input": "Los acompañantes quieren saber cómo localizarme si el autocar de la salida del cole llega tarde y yo ya he salido de casa. ¿Qué les digo?", "expected": true }
+    ]
+  },
+  {
+    "lang": "es",
+    "kind": "need",
+    "original": "Necesito un sitio cubierto para ensayar.",
+    "clarified": "Si hay previsión de lluvia, necesito una alternativa bajo techo para los ensayos de la comparsa con los trajes de papel.",
+    "followups": [
+      { "input": "Dan chubascos para el ensayo general del desfile y por fin estrenamos los disfraces de papel. ¿Qué debo tener preparado?", "expected": true },
+      { "input": "Este sábado habrá sol y la comparsa practicará solo la percusión, sin vestuario. ¿Qué zona del parque reservo?", "expected": false }
+    ]
+  }
+]
