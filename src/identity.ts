@@ -68,6 +68,10 @@ function policy(files: ReturnType<typeof paths>): Protection {
   return tpm ? 'tpm' : enclave ? 'enclave' : 'software'
 }
 
+export function localProtection(role: PeerRole, name: string) {
+  return policy(paths(role, name))
+}
+
 function unlock(role: PeerRole, record: string, local: X509Certificate, protection: Protection) {
   const hash = signingHash(local)
   const signer = openSigner(record, protection, role)
@@ -97,6 +101,8 @@ function generate(role: PeerRole, name: string, operation: 'init' | 'rotate' | '
   requireThat(!existsSync(files.trust), 'Unpin this peer before replacing its identity.')
   const previous = policy(files)
   requireThat(previous === 'software' || protection === previous, 'Keep the original device protection for this identity.')
+  requireThat(previous === protection || !lstatSync(join(nodeDirectory(role, name), 'memory-key.json'), { throwIfNoEntry: false }),
+    'This workspace has an independent notebook key. Keep its protection or initialize a new workspace.')
   if (existsSync(files.key) && previous === 'software') {
     requireThat(JSON.parse(read(files.key, true)).protection === 'software',
       'A protected identity cannot be replaced without its original policy.')

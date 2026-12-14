@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 // published ports, shell environment, project runtime or name resolution.
 export function fixture(extra: string[] = []) {
   const archive = execFileSync('/usr/bin/tar', ['--format=ustar', '-cf', '-', 'package.json',
-    ...['identity', 'signer', 'tpm', 'runtime', 'policy', 'venue', 'connection', 'relevance',
+    ...['memory-key', 'identity', 'signer', 'tpm', 'runtime', 'policy', 'venue', 'connection', 'relevance',
       'peer-route', 'peer-tls', 'channel-proof'].map(name => 'src/' + name + '.ts'),
     'scripts/tpm.py', 'tests/simulator.ts', 'tests/interop-peer.ts', 'tests/tpm.local.ts',
     'tests/auth.integration.ts', 'tests/channel.integration.ts', ...extra],
@@ -21,7 +21,8 @@ export const docker = ['--context', 'desktop-linux', 'run', '--pull=never', '--r
 // filesystem. No package installation, personal profile or host mount.
 export function serverFixture(extra: string[] = []) {
   return fixture([
-    ...['server', 'workspace', 'storage', 'mailbox', 'mail', 'agent', 'workflow', 'transport'].map(name => 'src/' + name + '.ts'),
+    'scripts/apple-reason.mjs',
+    ...['memory', 'understanding', 'personal-reasoning', 'server', 'workspace', 'storage', 'mailbox', 'mail', 'agent', 'workflow', 'transport'].map(name => 'src/' + name + '.ts'),
     ...['owner', 'link', 'preload'].map(name => 'tests/visit-' + name + '.ts'),
     ...['nodemailer', 'postal-mime', 'smtp-server'].flatMap(name => [
       'node_modules/' + name + '/package.json', 'node_modules/' + name + '/dist'

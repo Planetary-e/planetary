@@ -15,6 +15,17 @@ Open the file URL printed at startup in a browser. Keep this launcher private. E
 
 By default, the launcher and SQLite files live in `../runtime` next to the repository. Set `PLANETARY_RUNTIME` to an absolute directory outside both repositories to isolate another session. Set `PLANETARY_PORT` to move the five consecutive ports starting at 4730. Alex, Lee, Sam, SMTP and the mutual TLS listener use offsets 0 through 4. Set `PLANETARY_PEER_PORT` on both nodes to override the last port. Stop with Ctrl+C. To start fresh, stop the demo first and run `npm run reset`. It moves the three demo databases into a timestamped sibling directory inside the runtime. Archives remain readable. This operation leaves the archives, identities and pins in place.
 
+## Try your private agent
+
+1. Open Alex or Lee, select the intended workspace and choose **Your private agent**. Sam’s mailbox stays independent. The demo interface is in English. Use fictional information.
+2. Enter “Quiero organizar un taller de cerámica.” Choose **Think it through**. Answer the follow-up with “Una sala tranquila.” The agent should mark the need as inferred from your reply. Clear the conversation to discard this example.
+3. Enter “Necesito una sala tranquila para cerámica. Prefiero las mañanas.” Choose **Review note** on the need. Edit the wording or category if necessary. Select a lifetime and choose **Remember this**. Only this one approved note persists.
+4. Close and reopen the panel. Enter “Quiero aprender cerámica.” The related need should be visible. Turn off **Use active notes for these questions** and compare the next question.
+5. Turn active notes back on. Optionally select **Compare meaning on this Mac**. Review the displayed last message, select up to three notes, then choose **Compare once on this Mac**. Each pair is processed locally with Apple Foundation Models. Check the original words before deciding whether a suggestion applies. You can cancel, clear or close the panel. This needs a supported Mac with the on-device model available and a Swift toolchain. Other configurations can continue using the browser rules.
+6. Try **Pause**, **Correct**, **Resume** and **Forget**. Clear the conversation separately to remove unsaved text from the view. Review [retention limits](threat-model.md#private-agent-notes) before use.
+
+The notebook migrates on startup. Keep the original device and the private `memory-key.json` alongside its database. Deleting the key can make all notes inaccessible. Preserve the same key protection on rotation. The combined demo stores the software seed locally, so anyone with the full directory can decrypt it. An independent Mac node uses a separate Secure Enclave key. Old archives may contain plaintext. See [Decision 022](decisions/022-encrypted-recall.md).
+
 ## Run two independent nodes
 
 Use this alternative for separate provisioning on one machine. Keep each runtime outside the repositories. Use a fresh private directory for each node and run only one instance per directory. The following commands assume a single trusted tester in two terminals. With separate operators, exchange only copies of the public certificate files. Never exchange private keys, trust files, database files or launcher links.
@@ -171,6 +182,8 @@ To add a second organizer, repeat the process from a fresh organizer root and ad
 | `npm run test:network` | [Four-node network trial](experiments/EXP-013.md) on one Mac. Uses Linux traffic control inside a disposable offline container and per-process clock offsets. |
 | `npm run test:visit` | [Four complete cross-OS collaborations](experiments/EXP-012.md) using the prepared Docker image, Secure Enclave, loopback SMTP and simulated WhatsApp. |
 | `npm run test:interop` | [Mac and Debian loopback trial](experiments/EXP-011.md) with an isolated TPM emulator. Requires a prepared local Docker image. |
+| `npm run test:personal` | [On-device recall comparison](experiments/EXP-016.md) with 32 fictional profiles. Requires an equipped Mac. |
+| `node --test tests/memory-key.local.ts` | Private notebook key isolation, device sealing and loss checks on a supported Mac or Linux TPM system. |
 | `npm run test:hardware` | Real Apple Secure Enclave signing and TLS key protection, restart, tampering, cancellation and recovery. Requires compatible hardware. |
 | `npm run integration` | Mutual TLS, ML-DSA-65 channel proofs, four independent nodes, cross-peer isolation, impersonation, replay, key changes, restart and withdrawal |
 | `npx playwright install chromium` | Install the test browser once if missing. Alternatively set CHROMIUM_PATH to an existing executable. |
@@ -185,4 +198,4 @@ To add a second organizer, repeat the process from a fresh organizer root and ad
 | `python3 scripts/check.py` | Python 3.10+ documentation and original fixture checks |
 | `git diff --check` | Check unstaged whitespace |
 
-The process tests reserve ports 4810, 4812–4814, 4821, 4870–4874, 5100–5143, 5200–5243, 5400–5443, 5500–5543, 5600–5643, 5700–5743 and ephemeral TLS ports on localhost. Run the tests on a machine that permits local sockets and Chromium. CI covers the standalone setup. The sibling Resonance checkout is optional.
+The process tests reserve ports 4810, 4812–4814, 4821, 4870–4874, 5100–5143, 5200–5243, 5300–5343, 5400–5443, 5500–5543, 5600–5643, 5700–5743, 5750–5793 and ephemeral TLS ports on localhost. Run the tests on a machine that permits local sockets and Chromium. CI covers the standalone setup. The sibling Resonance checkout is optional.

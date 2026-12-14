@@ -234,3 +234,12 @@ test('interrupted device upgrade cannot report plaintext keys as protected', t =
   assert.throws(() => publicIdentity('a'), /Complete rotation/)
   assert.throws(() => initialize('a', true, 'default', 'software'))
 })
+
+test('rotating an identity cannot strand an existing notebook under a different provider', t => {
+  isolated(t)
+  const before = initialize('a', false, 'default', 'software')
+  writeFileSync(join(nodeDirectory('a'), 'memory-key.json'), 'fixture', { mode: 0o600 })
+  assert.throws(() => initialize('a', true, 'default', 'enclave'), /notebook key/)
+  assert.equal(publicIdentity('a').fingerprint, before.fingerprint)
+  assert.notEqual(initialize('a', true, 'default', 'software').fingerprint, before.fingerprint)
+})
