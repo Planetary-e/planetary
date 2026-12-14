@@ -4,7 +4,7 @@ Use only invented details. The operator has access to every role. No account, mo
 
 ## Start
 
-From the Planetary Git root, use Node 24.15+ within the 24 series, npm and an OpenSSL command-line installation. The host builds the React app and starts three processes on IPv4 loopback. Installation downloads pinned packages. The rehearsal works offline. On first startup the single-operator demo generates and pairs two synthetic identities if both are missing. It never restores a removed pin. Earlier connection approvals expire on migration.
+From the Planetary Git root, use Node 24.15+ within the 24 series, npm and an OpenSSL command-line installation. The host builds the React app and starts three processes on IPv4 loopback. Installation downloads pinned packages. The rehearsal works offline. On a fresh runtime the single-operator demo pairs two synthetic identities with plaintext software keys in owner-only files. Every peer connection requires TLS 1.3 with X25519MLKEM768 and ML-DSA-65 signatures. It never restores a removed pin. Earlier connection approvals expire on migration.
 
 ```sh
 npm ci --ignore-scripts
@@ -18,6 +18,8 @@ By default, the launcher and SQLite files live in `../runtime` next to the repos
 ## Run two independent nodes
 
 Use this alternative for separate provisioning on one machine. Keep each runtime outside the repositories. Use a fresh private directory for each node and run only one instance per directory. The following commands assume a single trusted tester in two terminals. With separate operators, exchange only copies of the public certificate files. Never exchange private keys, trust files, database files or launcher links.
+
+Independent identities default to [Apple Secure Enclave](post-quantum.md#key-custody). Use a compatible Apple silicon Mac, macOS 26+ and an installed Swift toolchain with the macOS 26 SDK or newer. Run `npm run test:hardware` first. If hardware is unavailable the operation stops. For a disposable loopback test on another platform, append `--software` to each `init` command, after any name. For example, use `npm run identity -- init a north --software`. The same option is available for rotation and recovery of software fixtures. It cannot replace a hardware identity.
 
 In Alex’s terminal, initialize the organizer and leave the environment set.
 
@@ -62,6 +64,8 @@ PLANETARY_RUNTIME="$HOME/.planetary-test/lee" npm run identity -- unpin b
 ```
 
 Use the equivalent Alex directory and role `a` on Alex’s side. Unpinning blocks subsequent local peer operations even while running. The other operator may remain unaware. An offline peer may retain a pending connection until expiry. A trust change retires local grants, including old retries. A new enrollment never sends a close request for an old connection to a replacement peer. Stop with Ctrl+C, verify the peer again, pin and restart to resume with fresh offers and approvals.
+
+**Upgrading a classical pairing** requires both owners. Stop the nodes, unpin the old relationship on each side and rotate both keys. For a named pairing, use the same local name after the role, for example `npm run identity -- rotate a north`. A successful rotation replaces the old private file. Exchange only the new public certificates, compare the full fingerprints independently, pin again and restart. Obtain fresh consent. A removed file may remain in backups. For a disposable demo you can instead select a new, empty runtime.
 
 Certificates last 90 days. To rotate a key, stop the node, unpin if still paired, then run `npm run identity -- rotate b` or `rotate a` in the correct environment. After interruption between file replacements, repeat the rotation before pairing. The other operator must unpin the old certificate. Verify both fingerprints independently and repeat the two pin and launch steps. Protect the runtime and any backups. See the [security limits](threat-model.md#node-authentication).
 
@@ -158,7 +162,8 @@ To add a second organizer, repeat the process from a fresh organizer root and ad
 | `npm run dev` | Same build and local startup as the demo |
 | `npm run build` | Strict TypeScript checks and production browser assets in ignored web/dist |
 | `npm test` | Policies, workflow faults, real loopback SMTP and benchmark regressions |
-| `npm run integration` | Mutual TLS, four independent nodes, cross-peer isolation, impersonation, replay, key changes, restart and withdrawal |
+| `npm run test:hardware` | Real Apple Secure Enclave signing and TLS key protection, restart, tampering, cancellation and recovery. Requires compatible hardware. |
+| `npm run integration` | Mutual TLS, ML-DSA-65 channel proofs, four independent nodes, cross-peer isolation, impersonation, replay, key changes, restart and withdrawal |
 | `npx playwright install chromium` | Install the test browser once if missing. Alternatively set CHROMIUM_PATH to an existing executable. |
 | `npm run e2e` | Build and run the visit and multi-peer Chromium journeys in temporary runtimes |
 | `npm run semantic -- <checkout> <dependency-checkout> <model-root>` | Optional [offline two-profile experiment](resonance-integration.md#run-semantic-discovery-offline). Read the relevance result separately from protocol status. |

@@ -2,7 +2,7 @@
 
 Research and implementation status · 14 December 2026
 
-**Protect long-lived information in transit first. Plan the signature migration separately.** An observer can retain encrypted traffic for later analysis. This matters before anyone can actually break today's public-key cryptography. The [European Commission's overview](https://digital-strategy.ec.europa.eu/en/policies/post-quantum-cryptography) describes this risk. The local rehearsal uses synthetic information only.
+**Every Planetary peer channel now requires hybrid key exchange and separate ML-DSA-65 identity proofs.** An observer can retain encrypted traffic for later analysis. This matters before anyone can actually break today's public-key cryptography. The [European Commission's overview](https://digital-strategy.ec.europa.eu/en/policies/post-quantum-cryptography) describes this risk. The local rehearsal uses synthetic information only.
 
 ## Recent guidance
 
@@ -20,11 +20,22 @@ These dates describe the issuing organizations' audiences and priorities. They d
 
 | Boundary | Current behavior | Remaining work |
 |---|---|---|
-| Planetary peer session | [TLS transport](../src/peer-tls.ts) restricts explicitly addressed routes to TLS 1.3 and X25519MLKEM768. This combines X25519 and ML-KEM-768. Original loopback-only enrollments retain runtime group selection. | Verify interoperability across OS builds, runtimes, network paths and device classes. Require mutual agreement for any future change. |
-| Authentication and recovery | Independent P-256 keys and exact SHA-256 certificate pins per pairing. Operators compare fingerprints outside Planetary. Signatures remain classical. | Evaluate provider-supported post-quantum certificate signatures and bilateral re-enrollment. Test replacement, downgrade rejection, signing latency and certificate size. Preserve separate connection and task consent. |
+| Planetary peer session | [TLS transport](../src/peer-tls.ts) restricts every peer route to TLS 1.3 and X25519MLKEM768. This combines X25519 and ML-KEM-768. | Verify interoperability across OS builds, runtimes, network paths and device classes. Require mutual agreement for any future change. |
+| Authentication and recovery | Each SHA-256 certificate pin binds the P-256 and ML-DSA-65 public keys. Both nodes prove possession on the current TLS channel. Operators compare fingerprints independently. | Evaluate provider-supported post-quantum certificate signatures and bilateral re-enrollment. Test replacement, downgrade rejection, signing latency and certificate size. Preserve separate connection and task consent. |
 | Resonance discovery | The pinned adapter signs and withdraws synthetic offers locally. It never authenticates Planetary peers or transports their tasks. | Test the upstream migration in a separately reviewed revision. Verify signature validation, lease and withdrawal formats, expiry, replay rejection, matching and compatibility across versions. Never substitute discovery keys for peer keys. |
-| Local storage and owner access | Unencrypted private-key files, SQLite and archives rely on a trusted account. Local HTTP and synthetic SMTP have separate credentials. | Evaluate platform key protection, encrypted backups and rollback resistance. Keep owner and mailbox services local. Peer TLS cannot protect local copies. |
+| Local storage and owner access | Independent nodes default to Secure Enclave signing and sealed TLS keys. Software fixtures, SQLite and archives rely on a trusted account. Local HTTP and synthetic SMTP have separate credentials. | Evaluate additional platform providers, encrypted backups and rollback resistance. Keep owner and mailbox services local. Peer TLS cannot protect local copies. |
 
 [NIST FIPS 203](https://csrc.nist.gov/pubs/fips/203/final) defines ML-KEM for establishing secrets. [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) defines ML-DSA for signatures. A hybrid key exchange does not make an ECDSA identity quantum-resistant. The project makes no end-to-end post-quantum authentication or compliance claim.
 
 The [OpenSSL 3.5 group documentation](https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/) describes hybrid TLS support. [Node's TLS configuration](https://nodejs.org/api/tls.html#tlscreatesecurecontextoptions) accepts group selection through `ecdhCurve`. The rehearsal used Node 24.19.0 linked with OpenSSL 3.5.7. The separate OpenSSL command-line installation was 3.6.3. The [transport tests](../tests/auth.integration.ts) exercised mutual authentication and rejected peers restricted to classical X25519 on either side. A successful connection with default settings alone would not demonstrate that protection.
+
+## Key custody
+
+The [hardware provider](../scripts/enclave.swift) uses [Apple CryptoKit](https://developer.apple.com/documentation/cryptokit/enhancing-your-app-s-privacy-and-security-with-quantum-secure-workflows) on compatible Apple silicon Macs. The provider compiles the bundled helper with the installed Swift compiler in a private temporary directory. Trust in that compiler, the OS, OpenSSL and the local account is required. Helper requests and responses use local pipes.
+
+- The Secure Enclave ML-DSA-65 signing key is represented by a device-bound handle. Node sends only a protocol digest and the sealed record to the signing operation. It never receives the raw private signing key.
+- A separate Secure Enclave ML-KEM-768 key protects the TLS private key at rest. The helper uses HKDF-SHA-256 and AES-256-GCM with authenticated context including the signing public key. The private file contains device handles, encapsulation and ciphertext. P-256 key material exists in process memory during generation and TLS use.
+- [Device-only access after first unlock](https://developer.apple.com/documentation/security/ksecattraccessibleafterfirstunlockthisdeviceonly) permits unattended operations after the first unlock following a restart, including while the screen is locked. There is no biometric check per request. A process with account access may be able to use these keys on the original Mac. Stop the node and unpin if access is in doubt.
+- The combined demo and explicitly requested software fixtures persist both private keys in plaintext in an owner-only file. Use synthetic data only. Private routes require the hardware provider locally. The protocol carries no device claim or attestation.
+
+The [channel protocol](decisions/018-post-quantum-identity.md) adds post-quantum proof of possession above the classical X.509 layer. Its custom composition needs independent review. The [local experiment](experiments/EXP-010.md) covers restart, loss and corruption. Neither identity protection nor TLS encrypts the application database, launcher or archives.

@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-010](EXP-010.md) tests channel-bound peer proofs and Apple Secure Enclave key protection on one Mac.
+
 [EXP-009](EXP-009.md) compares local ranking and abstention on 960 development requests and 1,200 additional requests.
 
 [EXP-008](EXP-008.md) compares when to ask for more detail before the first approved search using 960 new requests.

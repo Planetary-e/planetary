@@ -2,6 +2,8 @@
 
 Accepted for local rehearsal · 14 December 2026
 
+[Decision 018](018-post-quantum-identity.md) updates authentication, key storage and TLS requirements for every peer route.
+
 ## Context
 
 The [multiple-peer design](016-multiple-peers.md) bound every participant to loopback. A physical trial requires an operator-selected route, reliable withdrawal after disconnection and a safe response to lost keys. [Recent guidance](../post-quantum.md) also distinguishes long-term confidentiality from identity authentication.

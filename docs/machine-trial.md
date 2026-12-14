@@ -4,7 +4,7 @@
 
 ## Prepare and rehearse
 
-Use the same reviewed Planetary revision on each host. Install the project dependencies and check the Node runtime, its linked OpenSSL library and the separate certificate tool. Run the test suite on each machine before enabling a private route. These commands need no remote peer.
+Use the same reviewed Planetary revision on each host. Both endpoints currently need compatible Apple silicon hardware, macOS 26+ and a Swift toolchain with a macOS 26 or newer SDK. Read the [device access policy](post-quantum.md#key-custody) with each operator. Each must agree to unattended signing after first unlock. Install the project dependencies and check the Node runtime, its linked OpenSSL library and the separate certificate tool. Run the test suite on each machine before enabling a private route. These commands need no remote peer.
 
 ```sh
 node -p "process.version + ' / OpenSSL ' + process.versions.openssl"
@@ -12,9 +12,10 @@ openssl version
 npm run build
 npm test
 npm run integration
+npm run test:hardware
 ```
 
-[Hybrid TLS](post-quantum.md) must work on both runtimes. Use an accurate system clock on each host. Keep runtime files outside both repositories. Use a fresh private directory for each operator. Never share a private key, runtime, database, launcher URL or browser token.
+Confirm both owners see Apple Secure Enclave as their local key provider when provisioning. The peer cannot verify hardware remotely. Software identities are restricted to loopback. [Hybrid TLS and ML-DSA-65](post-quantum.md) must work on both runtimes. Use an accurate system clock on each host. Keep runtime files outside both repositories. Use a fresh private directory for each operator. Never share a private key, runtime, database, launcher URL or browser token.
 
 First run the following in two terminals on one host. Use the same commands on two physical machines only when both operators are ready. For that trial set `ADVISER_IP` in both terminals to the adviser's actual, stable private IPv4 address on the agreed interface. Keep port 5340 free or agree on another dedicated port. The [route validator](../src/peer-route.ts) accepts 127.0.0.1 and private addresses in 10/8, 172.16/12 and 192.168/16. It rejects wildcards, URLs, hostnames and public IPs.
 
@@ -68,7 +69,7 @@ Stopping and restarting uses only the launch commands and the same runtime varia
 
 ## Recover after key loss
 
-Contact the other operator through a separately verified channel. Ask them to unpin the affected relationship immediately. A key copied before loss can still authenticate wherever it remains trusted. Both owners should unpin that pairing locally and stop the affected processes before replacing credentials. Keep the original runtime variables in each terminal.
+Contact the other operator through a separately verified channel. Ask them to unpin the affected relationship immediately. Someone controlling the original device may still authenticate wherever its keys remain trusted. Both owners should unpin that pairing locally and stop the affected processes before replacing credentials. Keep the original runtime variables in each terminal.
 
 For a missing organizer key with its public certificate still present, the adviser runs `npm run identity -- unpin b oak`. The organizer runs the following commands.
 
@@ -77,7 +78,7 @@ npm run identity -- unpin a north
 npm run identity -- recover a north
 ```
 
-If the private file still exists or has been restored, use `rotate` instead of `recover` after unpinning. Observed loss leaves a local marker. Replacing the file alone cannot clear it. For adviser key loss, reverse the roles. If the entire device is lost, use a fresh runtime and `init` on a trusted device. Recovery creates a new credential. It cannot restore absent history, authenticate the human operator or erase a stolen copy.
+If the private file still exists, is corrupt, was restored or cannot open on this device, use `rotate` instead of `recover` after unpinning. Observed loss leaves a local marker. Replacing the file alone cannot clear it. For adviser key loss, reverse the roles. If the entire device is lost, use a fresh runtime and `init` on a trusted device. Recovery creates a new credential. It cannot restore absent history, authenticate the human operator or erase a stolen copy.
 
 Exchange the new public certificate, verify both fingerprints independently and repeat the two pin and launch commands. Publish a new offer and obtain fresh connection and task consent. Never send old withdrawal IDs to the replacement pairing. Other workspaces retain their separate keys.
 
