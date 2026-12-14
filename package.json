@@ -12,7 +12,7 @@
     "dev": "vite build web && node scripts/demo.ts",
     "demo": "npm run dev",
     "reset": "node scripts/reset.ts",
-    "test": "node --test tests/*.test.ts",
+    "test": "node --test tests/*.test.ts tests/*.test.mjs",
     "integration": "node --test tests/*.integration.ts",
     "e2e": "vite build web && node --test tests/*.e2e.ts",
     "benchmark": "node scripts/benchmark.ts",

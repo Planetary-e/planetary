@@ -1,9 +1,9 @@
 const count = (rows, condition) => rows.filter(condition).length
-const rate = (n, d) => d ? +(n / d).toFixed(4) : null
+const rate = (n, d) => d ? n / d : null
 const correct = (r, arm) => r.expected.length ? r.expected.includes(r[arm]) : r[arm] === null
 function latency(values) {
   values.sort((a, b) => a - b)
-  const percentile = p => values.length ? Math.round(values[Math.ceil(values.length * p) - 1]) : null
+  const percentile = p => values.length ? values[Math.ceil(values.length * p) - 1] : null
   return { median: percentile(0.5), p95: percentile(0.95) }
 }
 
@@ -15,6 +15,7 @@ export function report(rows) {
     requests: rows.length, pairs: pairs.length, positives, empty: count(rows, r => !r.expected.length),
     asked: count(rows, r => r.asked), missing: count(rows, r => r.expected.length && !r.retrieved),
     screenedOut: count(rows, r => r.retrieved && !r.available),
+    topFiveLoss: count(rows, r => r.beforeLimit && !r.available),
     calls: calls.length, failures: count(calls, r => r.reason && r.reason !== 'none'),
     invalid: count(calls, r => r.reason === 'invalid'), modelAbstentions: count(calls, r => r.reason === 'none'),
     latencyMs: latency(calls.map(r => r.ms)), baselineMs: latency(rows.map(r => r.baseMs)),

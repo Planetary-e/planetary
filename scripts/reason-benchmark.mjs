@@ -79,8 +79,8 @@ async function evaluate({ name, offers, needs }, compare) {
       if (asked) ordered = [] // A skipped or rejected reply must never use the initial ranking.
       const result = asked ? await decision.answer(permit(request.reply, 'clarify-locally')) : decision
       assert(calls === 1)
-      const candidates = (asked || result.status === 'unverified' ? ordered : [])
-        .slice(0, 5).map(id => ids.indexOf(id))
+      const eligible = (asked || result.status === 'unverified' ? ordered : []).map(id => ids.indexOf(id))
+      const candidates = eligible.slice(0, 5)
       assert(candidates.every(i => i >= 0 && hits.some(h => h.publicationId === ids[i])))
       const baseline = position(result)
       assert(baseline === null || baseline === candidates[0])
@@ -88,6 +88,7 @@ async function evaluate({ name, offers, needs }, compare) {
         expected: request.expected, baseline, first: candidates[0] ?? null, llm: null, agree: null,
         baseMs: performance.now() - start,
         retrieved: hits.some(h => request.expected.includes(ids.indexOf(h.publicationId))),
+        beforeLimit: eligible.some(i => request.expected.includes(i)),
         available: candidates.some(i => request.expected.includes(i)) }
       await pending
       rows.push(row)
@@ -115,7 +116,7 @@ try {
   }
   const total = report(all)
   const { llm, baseline } = total
-  const passed = llm.precision > baseline.precision && llm.f1 > baseline.f1 &&
+  const passed = total.calls > 0 && baseline.precision !== null && llm.precision > baseline.precision && llm.f1 > baseline.f1 &&
     llm.correctAbstentions >= baseline.correctAbstentions && llm.tp >= 0.95 * baseline.tp &&
     total.failures <= 0.01 * total.calls && total.latencyMs.p95 <= 3000
   console.log(JSON.stringify({ total, passed, seconds: Math.round((performance.now() - start) / 1000) }))
