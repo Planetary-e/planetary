@@ -2,7 +2,7 @@
 
 See [Decision 007](docs/decisions/007-local-network.md) for the implemented local boundaries and [engineering progress](docs/progress.md) for their verification status.
 
-**Planetary** organizes goals, decisions and learning on each node. **Resonance** supplies discovery and communication mechanisms. Each node selects **inference** resources for a specific operation.
+**Planetary** organizes goals, decisions and learning on each node. **Resonance** supplies peer discovery. Planetary keeps the channel for task communication separate from matching. Each node selects **inference** resources for a specific operation.
 
 ## Current capabilities and remaining work
 
@@ -40,10 +40,12 @@ These are logical responsibilities. A pilot may use a single process with two is
 
 1. The requesting node defines the outcome, budget and required evidence. Try a local solution first to establish a baseline.
 2. If a contribution is missing, choose an existing authorized relationship or new discovery. Describe the minimum human contribution needed.
-3. Each side decides what to reveal and what actions to authorize. Agree on purpose, artifacts, deadlines and subsequent processing. Local alternatives remain available after refusal.
+3. A match can lead to a minimal invitation. Establish a mutually accepted connection before exchanging task details. Each side decides what to reveal and what actions to authorize. Agree on purpose, artifacts, deadlines and subsequent processing. Local alternatives remain available after refusal.
 4. The executor checks current permissions before each effect. Retries retain the local task identifier. Reconcile uncertain state before repeating an action.
 5. The requester compares delivery with the agreed criteria. They can reject an inadequate delivery. Record the reason to help correct the method.
 6. Each node decides independently what experience it can keep. Version the proposal, compare it with the previous method and offer rollback. Recheck capability after a model change.
+
+The [local venue rehearsal](docs/local-network.md) simulates an already paired route. Its first approved contact includes the group size and district before the adviser accepts the task. This rehearses task consent between fixture peers. A separate invitation and acceptance step for previously unconnected peers remains open. [Semantic suggestions](docs/decisions/013-local-ranking.md) cannot call the contact path.
 
 ## Switching models
 
