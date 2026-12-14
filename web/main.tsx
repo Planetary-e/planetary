@@ -7,7 +7,7 @@ import { Mailbox } from './inbox.tsx'
 import { OrganizerHome } from './organizer.tsx'
 import './styles.css'
 
-type PeerSession = { view: Organizer | Advisor; revision: number; peer: string; peers: string[]; scope: string; peerReady: boolean }
+type PeerSession = { view: Organizer | Advisor; revision: number; peer: string; peers: string[]; scope: string; peerReady: boolean; routeOffline: boolean }
 type Session = PeerSession | { view: Inbox; revision: number }
 type Workspace = { role: 'a' | 'b'; peer: string; peers: string[] }
 type Payload = { revision: number; command: Command; scope?: string }
@@ -169,7 +169,7 @@ function App() {
         {workspace ? <p role="status">{offline ? 'Could not load the workspace for' : 'Opening the workspace for'} {peerName(workspace.peer, workspace.role)}.</p>
           : (!token || offline) && <p>Use your participant’s address from the local demo launcher.</p>}
       </main> : <>
-        <div className="alerts" aria-live="polite">{'peerReady' in session && !session.peerReady && <div className="notice" role="status">Peer access is off. Verify both certificates and restart after pairing.</div>}{offline && <div className="notice" role="status">Connection interrupted. The workspace will reconnect automatically.</div>}{problem && <div className="notice notice-error" role="alert"><span>{problem}</span><button type="button" className="help-close" onClick={() => setProblem('')} aria-label="Dismiss error">×</button></div>}</div>
+        <div className="alerts" aria-live="polite">{'routeOffline' in session && session.routeOffline && <div className="notice" role="status">Peer route offline. Check the network settings and restart this node. You can still cancel locally.</div>}{'peerReady' in session && !session.peerReady && <div className="notice" role="status">Peer access is off. Verify both certificates and restart after pairing.</div>}{offline && <div className="notice" role="status">Connection interrupted. The workspace will reconnect automatically.</div>}{problem && <div className="notice notice-error" role="alert"><span>{problem}</span><button type="button" className="help-close" onClick={() => setProblem('')} aria-label="Dismiss error">×</button></div>}</div>
         <fieldset className="interaction" key={'scope' in session ? JSON.stringify([session.peer, session.scope]) : 'mailbox'} disabled={busy} aria-busy={busy}>
           {'peer' in session ? <main className="planetary-main">{session.view.role === 'a'
             ? <OrganizerHome project={session.view.project} peer={peerName(session.peer, 'a')} perform={perform} />

@@ -50,11 +50,16 @@ export function nodeDirectory(role: Role, name = defaultPeer) {
   return directory(resolve(root, 'peer-' + name))
 }
 
+function hasProfile(dir: string) {
+  return ['identity/private.pem', 'identity/public.pem', 'identity/trust.json', 'planetary-demo.sqlite']
+    .some(file => existsSync(resolve(dir, file)))
+}
+
 export function peerNames(role: Role) {
   if (role === 'c') return [defaultPeer]
   const root = nodeDirectory(role)
   const names: string[] = []
-  if (existsSync(resolve(root, 'identity/private.pem')) || existsSync(resolve(root, 'planetary-demo.sqlite'))) {
+  if (hasProfile(root)) {
     names.push(defaultPeer)
   }
   for (const entry of readdirSync(root).sort()) {
@@ -63,7 +68,7 @@ export function peerNames(role: Role) {
     checkPeerName(name)
     requireThat(name !== defaultPeer)
     const dir = nodeDirectory(role, name)
-    if (existsSync(resolve(dir, 'identity/private.pem')) || existsSync(resolve(dir, 'planetary-demo.sqlite'))) names.push(name)
+    if (hasProfile(dir)) names.push(name)
   }
   return names
 }

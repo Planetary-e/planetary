@@ -4,9 +4,10 @@ import { resolve } from 'node:path'
 import type { Role } from './contracts.ts'
 import { Blocked, requireThat } from './policy.ts'
 import { defaultPeer, peerNames, repo } from './runtime.ts'
+import { loopback, routeEnabled } from './peer-route.ts'
 import { databasePath } from './storage.ts'
 import { loadIdentity } from './identity.ts'
-import { authenticated, peerListener } from './peer-tls.ts'
+import { authenticated, peerListener, supportsHybrid } from './peer-tls.ts'
 import { workspace } from './workspace.ts'
 
 process.umask(0o077)
@@ -38,7 +39,8 @@ const routes = peers.map(name => {
     certificates.add(identity.ca)
     certificates.add(identity.cert)
   }
-  return { name, identity, target }
+  const enabled = routeEnabled(identity?.address) && (!identity?.address || supportsHybrid())
+  return { name, identity, target, host: identity?.address ?? loopback, enabled }
 })
 type Workspace = Awaited<ReturnType<typeof workspace>> & typeof routes[number]
 const workspaces = new Map<string, Workspace>()
@@ -65,7 +67,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, remote?: Worksp
   res.setHeader('Referrer-Policy', 'no-referrer')
   res.setHeader('Content-Security-Policy', "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; img-src 'self' data:")
   try {
-    requireThat(req.headers.host === '127.0.0.1:' + (remote ? remote.target : port))
+    requireThat(req.headers.host === (remote ? remote.host + ':' + remote.target : '127.0.0.1:' + port))
     const path = req.url ?? ''
     if (!remote && req.method === 'GET' && (path === '/' || /^\/assets\/[\w.-]+\.(js|css)$/.test(path))) {
       const file = path === '/' ? 'index.html' : path.slice(1)
@@ -96,7 +98,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, remote?: Worksp
     res.setHeader('Content-Type', 'application/json')
     if (owner && role !== 'c') {
       requireThat(result && typeof result === 'object')
-      res.end(JSON.stringify({ ...result, peer: selected.name, peers, scope: selected.scope }))
+      res.end(JSON.stringify({ ...result, peer: selected.name, peers, scope: selected.scope, routeOffline: !selected.enabled }))
     } else res.end(JSON.stringify(result))
   } catch (error) {
     res.writeHead(400, { 'Content-Type': 'application/json' })
@@ -106,9 +108,18 @@ async function handle(req: IncomingMessage, res: ServerResponse, remote?: Worksp
 }
 const server = createServer((req, res) => handle(req, res))
 for (const selected of workspaces.values()) {
-  if (role !== 'b' || !selected.identity?.active()) continue
+  if (role !== 'b' || !selected.enabled || !selected.identity?.active()) continue
   const secure = peerListener(selected.identity, (req, res) => handle(req, res, selected))
-  await new Promise<void>(ready => secure.listen(selected.target, '127.0.0.1', ready))
+  // A missing interface or busy peer port must not prevent local cancellation.
+  // Never substitute another address or change the owner's enrollment.
+  await new Promise<void>(ready => {
+    secure.on('error', () => {
+      selected.enabled = false
+      secure.close()
+      ready()
+    })
+    secure.listen(selected.target, selected.host, ready)
+  })
 }
 server.requestTimeout = 10000
 server.listen(port, '127.0.0.1', () => process.send?.('ready'))

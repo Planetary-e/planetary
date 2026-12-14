@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { createHash, createPrivateKey, generateKeyPairSync, randomUUID, X509Certificate } from 'node:crypto'
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { checkAddress } from './peer-route.ts'
 import { identifier } from './connection.ts'
 import { requireThat } from './policy.ts'
 import { defaultPeer, nodeDirectory, peerNames } from './runtime.ts'
@@ -16,7 +17,17 @@ function paths(role: PeerRole, name: string) {
   const dir = join(nodeDirectory(role, name), 'identity')
   mkdirSync(dir, { mode: 0o700, recursive: true })
   requireThat(realpathSync(dir) === dir && (lstatSync(dir).mode & 0o077) === 0, 'Protect the identity directory.')
-  return { dir, key: join(dir, 'private.pem'), cert: join(dir, 'public.pem'), trust: join(dir, 'trust.json') }
+  return { dir, loss: join(dir, 'key-lost'), key: join(dir, 'private.pem'), cert: join(dir, 'public.pem'), trust: join(dir, 'trust.json') }
+}
+
+// A restored file must not silently revive a pairing after observed loss.
+// Clear this marker only after generating a fresh key without any pin.
+function lost(files: ReturnType<typeof paths>) {
+  if (existsSync(files.loss)) return true
+  if (lstatSync(files.key, { throwIfNoEntry: false }) || !existsSync(files.cert)) return false
+  try { writeFileSync(files.loss, 'New key required.\n', privateFile) }
+  catch (error) { if (!existsSync(files.loss)) throw error }
+  return true
 }
 
 function read(path: string, privateOnly = false) {
@@ -43,10 +54,26 @@ function current(cert: X509Certificate, now: number) {
 // Only generation uses the installed OpenSSL CLI. No passwords, names or
 // private key bytes in the command line, environment, launcher or log.
 export function initialize(role: PeerRole, rotate = false, name = defaultPeer) {
+  return generate(role, name, rotate ? 'rotate' : 'init')
+}
+
+// Losing a private key confers no right to resume a relationship. Keep
+// the old public certificate as evidence of which workspace is being reset.
+export function recover(role: PeerRole, name = defaultPeer) {
+  return generate(role, name, 'recover')
+}
+
+function generate(role: PeerRole, name: string, operation: 'init' | 'rotate' | 'recover') {
   const files = paths(role, name)
   requireThat(!existsSync(files.trust), 'Unpin this peer before replacing its identity.')
-  requireThat(rotate ? existsSync(files.key) : !existsSync(files.key) && !existsSync(files.cert),
-    'Check the existing identity before continuing.')
+  if (operation === 'recover') {
+    requireThat(!lstatSync(files.key, { throwIfNoEntry: false }) && existsSync(files.cert),
+      'Recovery requires a missing private key and the original public certificate.')
+    publicIdentity(role, name)
+  } else {
+    requireThat(operation === 'rotate' ? existsSync(files.key) : !existsSync(files.key) && !existsSync(files.cert),
+      'Check the existing identity before continuing.')
+  }
   const temp = mkdtempSync(join(files.dir, 'new-'))
   try {
     const key = join(temp, 'private.pem'), config = join(temp, 'request.cnf')
@@ -72,6 +99,7 @@ subjectAltName=DNS:${serverName}
     writeFileSync(join(temp, 'public.pem'), cert.toString(), privateFile)
     renameSync(key, files.key)
     renameSync(join(temp, 'public.pem'), files.cert)
+    if (existsSync(files.loss)) unlinkSync(files.loss)
     return publicIdentity(role, name)
   } finally { rmSync(temp, { recursive: true, force: true }) }
 }
@@ -84,22 +112,29 @@ export function publicIdentity(role: PeerRole, name = defaultPeer) {
 
 // Pin only after an independent fingerprint comparison. Re-enrollment
 // creates a new local generation, even for the same certificate.
-export function pin(role: PeerRole, path: string, expected: string, name = defaultPeer, port?: number) {
+export function pin(role: PeerRole, path: string, expected: string, name = defaultPeer, port?: number, address?: string) {
   const files = paths(role, name)
   const local = certificate(read(files.cert), role)
+  requireThat(!lost(files) && local.checkPrivateKey(createPrivateKey(read(files.key, true))), 'Check the local key before pairing.')
+  if (address !== undefined) {
+    requireThat(name !== defaultPeer, 'Use a named workspace for explicit network routes.')
+    checkAddress(address)
+  }
   const peer = certificate(read(path), role === 'a' ? 'b' : 'a')
   requireThat(current(local, Date.now()) && current(peer, Date.now()) &&
     peer.fingerprint256 === expected && !peer.publicKey.equals(local.publicKey), 'Check the peer fingerprint and validity.')
   requireThat(name === defaultPeer ? port === undefined : validPort(port), 'Choose a dedicated peer port.')
   for (const other of peerNames(role)) {
     if (other === name) continue
-    const existing = loadIdentity(role, other)
-    if (!existing) continue
-    requireThat(!new X509Certificate(existing.ca).publicKey.equals(peer.publicKey) &&
-      !new X509Certificate(existing.cert).publicKey.equals(local.publicKey), 'Use separate keys for every pairing.')
+    const previous = paths(role, other)
+    if (!existsSync(previous.trust)) continue
+    const original = certificate(read(previous.cert), role)
+    const existing = enrollment(role, other, previous, original)
+    requireThat(!existing.peer.publicKey.equals(peer.publicKey) &&
+      !original.publicKey.equals(local.publicKey), 'Use separate keys for every pairing.')
     requireThat(port === undefined || existing.port !== port, 'This peer port is already in use.')
   }
-  const record = { local: local.fingerprint256, peer: peer.toString(), generation: randomUUID(), port }
+  const record = { local: local.fingerprint256, peer: peer.toString(), generation: randomUUID(), port, address }
   writeFileSync(files.trust, JSON.stringify(record), privateFile)
 }
 
@@ -128,12 +163,7 @@ export function prepareDemo() {
   pin('b', a.path, a.fingerprint)
 }
 
-export function loadIdentity(role: PeerRole, name = defaultPeer) {
-  const files = paths(role, name)
-  const key = read(files.key, true), cert = read(files.cert)
-  const local = certificate(cert, role)
-  requireThat(local.checkPrivateKey(createPrivateKey(key)), 'The local identity does not match its key.')
-  if (!existsSync(files.trust)) return undefined
+function enrollment(role: PeerRole, name: string, files: ReturnType<typeof paths>, local: X509Certificate) {
   const trust = read(files.trust, true)
   const record = JSON.parse(trust)
   const peer = certificate(record.peer, role === 'a' ? 'b' : 'a')
@@ -141,17 +171,34 @@ export function loadIdentity(role: PeerRole, name = defaultPeer) {
     !peer.publicKey.equals(local.publicKey), 'Pairing does not match this node.')
   const port: number | undefined = record.port
   requireThat(name === defaultPeer ? port === undefined : validPort(port), 'Invalid peer port.')
+  const address: string | undefined = record.address
+  if (address !== undefined) {
+    requireThat(name !== defaultPeer)
+    checkAddress(address)
+  }
   const generation: string = record.generation
   identifier(generation)
   const binding = createHash('sha256').update(trust).digest('hex')
+  return { peer, port, address, generation, binding, trust }
+}
+
+export function loadIdentity(role: PeerRole, name = defaultPeer) {
+  const files = paths(role, name)
+  // A missing key disables this workspace without blocking unrelated peers.
+  if (lost(files)) return undefined
+  const key = read(files.key, true), cert = read(files.cert)
+  const local = certificate(cert, role)
+  requireThat(local.checkPrivateKey(createPrivateKey(key)), 'The local identity does not match its key.')
+  if (!existsSync(files.trust)) return undefined
+  const { peer, port, address, generation, binding, trust } = enrollment(role, name, files, local)
   function active() {
     try {
       const now = Date.now()
-      return current(local, now) && current(peer, now) && read(files.trust, true) === trust &&
+      return !lost(files) && current(local, now) && current(peer, now) && read(files.trust, true) === trust &&
         read(files.cert) === cert && read(files.key, true) === key
     } catch { return false }
   }
-  return { key, cert, port, ca: peer.toString(), fingerprint: peer.fingerprint256, binding, generation, active }
+  return { key, cert, port, address, ca: peer.toString(), fingerprint: peer.fingerprint256, binding, generation, active }
 }
 
 export type Identity = NonNullable<ReturnType<typeof loadIdentity>>

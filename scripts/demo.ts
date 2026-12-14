@@ -10,7 +10,9 @@ const args = process.argv.slice(2)
 const independent = args[0] === '--node'
 const selected = independent ? args[1] : undefined
 if (independent && selected !== 'a' && selected !== 'b') throw Error('Choose a or b for an independent node.')
-const [checkout, dependencies] = args.slice(independent ? 2 : 0)
+const privateNetwork = independent && args[2] === '--private-network'
+if (privateNetwork) console.log('Private network enabled for explicitly enrolled peer routes only.')
+const [checkout, dependencies] = args.slice(privateNetwork ? 3 : independent ? 2 : 0)
 if (checkout) console.log('Resonance signed local index · fixture fingerprints · mutually authenticated peer transport')
 const base = Number(process.env.PLANETARY_PORT || 4730)
 if (!Number.isInteger(base) || base < 1024 || base > 65531) throw new Error('Invalid base port')
@@ -37,6 +39,7 @@ for (const [i, role] of ['a','b','c'].entries()) {
     env: { OWNER: token, BASE: String(base), PLANETARY_RUNTIME: root,
       RESONANCE_CHECKOUT: role === 'b' ? checkout : undefined,
       RESONANCE_DEPENDENCIES: role === 'b' ? dependencies : undefined,
+      PLANETARY_PRIVATE_NETWORK: privateNetwork && role !== 'c' ? '1' : undefined,
       PLANETARY_PEER_PORT: String(peerPort), MAIL: role === 'b' ? undefined : mail }
   })
   children.push(child)

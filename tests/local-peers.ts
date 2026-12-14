@@ -11,7 +11,7 @@ import { initialize, loadIdentity, pin } from '../src/identity.ts'
 
 // Four owners, four independent processes, eight distinct key pairs. Names
 // here are local address-book entries and never travel on a peer request.
-export async function localPeers(t: TestContext, start: number) {
+export async function localPeers(t: TestContext, start: number, addressed = false) {
   const root = mkdtempSync(join(tmpdir(), 'planetary-peers-'))
   const previous = process.env.PLANETARY_RUNTIME
   const logs: string[] = []
@@ -26,7 +26,7 @@ export async function localPeers(t: TestContext, start: number) {
       child = fork('src/server.ts', [role], {
         silent: true, execArgv: signed ? ['--experimental-transform-types'] : [],
         env: {
-          OWNER: token, BASE: String(base), PLANETARY_RUNTIME: dir,
+          PLANETARY_PRIVATE_NETWORK: addressed ? '1' : undefined, OWNER: token, BASE: String(base), PLANETARY_RUNTIME: dir,
           MAIL: role === 'a' ? randomBytes(32).toString('hex') : undefined,
           RESONANCE_CHECKOUT: signed ? process.env.RESONANCE_CHECKOUT : undefined,
           RESONANCE_DEPENDENCIES: signed ? process.env.RESONANCE_DEPENDENCIES : undefined
@@ -73,13 +73,14 @@ export async function localPeers(t: TestContext, start: number) {
     rmSync(root, { force: true, recursive: true })
   })
   function enroll(a: typeof oak, b: typeof north, port: number) {
+    const address = addressed ? '127.0.0.1' : undefined
     a.home()
     const organizer = initialize('a', false, b.label)
     b.home()
     const advisor = initialize('b', false, a.label)
-    pin('b', organizer.path, organizer.fingerprint, a.label, port)
+    pin('b', organizer.path, organizer.fingerprint, a.label, port, address)
     a.home()
-    pin('a', advisor.path, advisor.fingerprint, b.label, port)
+    pin('a', advisor.path, advisor.fingerprint, b.label, port, address)
     const client = loadIdentity('a', b.label)!
     return { port, client, organizer, advisor }
   }
