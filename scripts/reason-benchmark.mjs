@@ -39,9 +39,10 @@ async function evaluate({ name, offers, needs }, compare) {
   } }, encode, Date.now, ids => { ordered = ids })
   const ids = [], rows = []
   const stop = new AbortController()
+  const active = AbortSignal.any([stop.signal, shutdown.signal])
   const expires = Date.now() + 1800000
   const permit = (text, purpose) => ({ approved: true, expires, purpose, text })
-  const grant = (text, scope) => ({ ...permit(text, 'compare-on-device'), scope, signal: stop.signal })
+  const grant = (text, scope) => ({ ...permit(text, 'compare-on-device'), scope, signal: active })
   const grants = []
   const position = result => {
     if (result.status === 'abstained') return null
@@ -62,7 +63,7 @@ async function evaluate({ name, offers, needs }, compare) {
   }
   try {
     for (const offer of offers) {
-      const id = await pair.owner.publish(permit(offer, 'publish-and-review'), stop.signal)
+      const id = await pair.owner.publish(permit(offer, 'publish-and-review'), active)
       ids.push(id)
       grants.push(grant(offer, 'offer:' + id))
     }
@@ -70,6 +71,7 @@ async function evaluate({ name, offers, needs }, compare) {
     // synthetic request's offline baseline. No model session is reused.
     let pending = Promise.resolve()
     for (const request of needs) {
+      active.throwIfAborted()
       original = request.text
       calls = 0
       ordered = []
@@ -91,19 +93,26 @@ async function evaluate({ name, offers, needs }, compare) {
         beforeLimit: eligible.some(i => request.expected.includes(i)),
         available: candidates.some(i => request.expected.includes(i)) }
       await pending
+      active.throwIfAborted()
       rows.push(row)
       pending = score(row, original, asked ? request.reply : undefined, candidates)
       if (rows.length % 50 === 0) console.error(name, rows.length)
     }
     await pending
+    active.throwIfAborted()
     assert(Date.now() < expires, 'Expired during evaluation')
     for (const id of ids) await pair.owner.withdraw(id)
     return rows
   } finally { stop.abort(); pair.close() }
 }
 
-const apple = await appleReason()
+const shutdown = new AbortController()
+const interrupt = () => shutdown.abort()
+process.on('SIGINT', interrupt)
+process.on('SIGTERM', interrupt)
+let apple
 try {
+  apple = await appleReason(shutdown.signal)
   const compare = localReasoning(apple)
   const start = performance.now()
   await engine.initialize()
@@ -121,4 +130,10 @@ try {
     total.failures <= 0.01 * total.calls && total.latencyMs.p95 <= 3000
   console.log(JSON.stringify({ total, passed, seconds: Math.round((performance.now() - start) / 1000) }))
   if (!pilot && !passed) process.exitCode = 2
-} finally { apple.close(); await engine.dispose(); hooks.deregister() }
+} finally {
+  await apple?.close()
+  await engine.dispose()
+  hooks.deregister()
+  process.off('SIGINT', interrupt)
+  process.off('SIGTERM', interrupt)
+}
