@@ -65,6 +65,7 @@ test('mutual TLS rejects unknown clients, counterfeit servers and live revocatio
 
 test('addressed peer transport interoperates only with a hybrid TLS 1.3 key exchange', async t => {
   const { createServer } = await import('node:https')
+  const { connect } = await import('node:tls')
   const previous = process.env.PLANETARY_RUNTIME
   const root = mkdtempSync(join(tmpdir(), 'planetary-hybrid-'))
   process.env.PLANETARY_RUNTIME = root
@@ -96,10 +97,10 @@ test('addressed peer transport interoperates only with a hybrid TLS 1.3 key exch
   await assert.rejects(postPeer(port, client, packet, Date.now() - 1))
   const classic = { ecdhCurve: 'X25519', minVersion: 'TLSv1.3' as const, rejectUnauthorized: true }
   await assert.rejects(new Promise((resolve, reject) => {
-    const req = request({ ...classic, host: address, port, cert: a.cert, key: a.key, ca: b.cert,
-      servername: serverName, path: '/peer', method: 'POST', agent: false, signal: AbortSignal.timeout(3000) }, resolve)
-    req.on('error', reject)
-    req.end('{}')
+    const socket = connect({ ...classic, host: address, port, cert: a.cert, key: a.key, ca: b.cert,
+      servername: serverName }, () => { socket.destroy(); resolve(true) })
+    socket.once('error', reject)
+    socket.setTimeout(3000, () => { socket.destroy(); resolve(false) })
   }))
   const oldPort = await listen(createServer({ ...classic, key: b.key, cert: b.cert, ca: a.cert, requestCert: true },
     (req, res) => { calls++; res.end() }))

@@ -11,7 +11,7 @@ import { initialize, loadIdentity, pin } from '../src/identity.ts'
 
 // Four owners, four independent processes, eight distinct key pairs. Names
 // here are local address-book entries and never travel on a peer request.
-export async function localPeers(t: TestContext, start: number, addressed = false) {
+export async function localPeers(t: TestContext, start: number, addressed = false, hardware = false) {
   const root = mkdtempSync(join(tmpdir(), 'planetary-peers-'))
   const previous = process.env.PLANETARY_RUNTIME
   const logs: string[] = []
@@ -74,10 +74,11 @@ export async function localPeers(t: TestContext, start: number, addressed = fals
   })
   function enroll(a: typeof oak, b: typeof north, port: number) {
     const address = addressed ? '127.0.0.1' : undefined
+    const protection = hardware && a === oak && b === north ? 'enclave' : 'software'
     a.home()
-    const organizer = initialize('a', false, b.label)
+    const organizer = initialize('a', false, b.label, protection)
     b.home()
-    const advisor = initialize('b', false, a.label)
+    const advisor = initialize('b', false, a.label, protection)
     pin('b', organizer.path, organizer.fingerprint, a.label, port, address)
     a.home()
     pin('a', advisor.path, advisor.fingerprint, b.label, port, address)

@@ -14,7 +14,7 @@ import { advise, expireProject, organize } from './workflow.ts'
 // One local owner, one independently consented relationship. Nothing here
 // routes on identifiers supplied by another peer. Mail has its own process.
 export async function workspace(role: Role, name: string, scoped: boolean, base: number,
-  peerPort: number, identity: Identity | undefined) {
+  peerPort: number, identity: Identity | undefined, pairing: Pick<Identity, 'active' | 'binding'> | undefined = identity) {
   const { MAIL } = process.env
   const scope = randomUUID()
   const discovery = role === 'b' && process.env.RESONANCE_CHECKOUT
@@ -25,7 +25,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
   const box = role === 'c' ? await mailbox(local.db, base + 3, MAIL!) : undefined
   const peer = role === 'a' ? collaboration(peerPort, identity) : undefined
   function syncPairing() {
-    if (role !== 'c' && local.bind(identity?.active() ? identity.binding : '')) {
+    if (role !== 'c' && local.bind(pairing?.active() ? pairing.binding : '')) {
       discovery?.withdrawCapability(Date.now())
     }
   }
@@ -62,7 +62,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
       else if (state.view.project) expireProject(state.view.project, Date.now())
       if (JSON.stringify(state.view) !== before) {
         save(state)
-        return { ...load(), peerReady: identity?.active() ?? false }
+        return { ...load(), peerReady: pairing?.active() ?? false }
       }
     }
     if (box && state.view.role === 'c') {
@@ -76,7 +76,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
       }
       return { revision: state.revision, view: { role, messages, connections: box.connections() } }
     }
-    return { ...state, peerReady: identity?.active() ?? false }
+    return { ...state, peerReady: pairing?.active() ?? false }
   }
 
   async function route(path: string, method: string, data: any, remote?: IncomingMessage) {
@@ -98,7 +98,9 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
       requireThat(revision === state.revision, 'This view has changed. Check the latest details and try again.')
       if (state.view.role === 'a') await organize(state.view, command, peer!, mail!, Date.now, () => save(state))
       else if (state.view.role === 'b') {
-        if (command.action === 'publish') requireThat(identity?.active(), 'Pair this node before publishing.')
+        if (['publish', 'acceptConnection', 'share'].includes(command.action)) {
+          requireThat(identity?.active(), 'Restore peer access before granting permission.')
+        }
         advise(state.view, command, Date.now())
         if (command.action === 'publish' || command.action === 'withdraw') {
           discovery?.publishCapability(state.view.offer, Date.now())

@@ -51,7 +51,7 @@ export function nodeDirectory(role: Role, name = defaultPeer) {
 }
 
 function hasProfile(dir: string) {
-  return ['identity/private.pem', 'identity/public.pem', 'identity/trust.json', 'planetary-demo.sqlite']
+  return ['identity/enclave-required', 'identity/key-lost', 'identity/private.json', 'identity/private.pem', 'identity/public.pem', 'identity/trust.json', 'planetary-demo.sqlite']
     .some(file => existsSync(resolve(dir, file)))
 }
 

@@ -28,7 +28,7 @@ test('key loss isolates one relationship and requires new bilateral trust and co
   // Remove only this disposable synthetic organizer key. The other
   // participant must revoke independently, even if a copy still exists.
   oak.home()
-  unlinkSync(join(oak.dir, 'node-a', 'peer-north', 'identity', 'private.pem'))
+  unlinkSync(join(oak.dir, 'node-a', 'peer-north', 'identity', 'private.json'))
   assert.equal((await oak.read('north')).peerReady, false)
   await oak.stop()
   await oak.launch()
@@ -37,7 +37,7 @@ test('key loss isolates one relationship and requires new bilateral trust and co
   await oak.act('south', { action: 'clarify', district: 'Riverside', size: 12 })
   const other = (await oak.act('south', { action: 'search' })).project.offer
   assert.ok(other)
-  assert.throws(() => recover('a', 'north'))
+  assert.throws(() => recover('a', 'north', 'software'))
   north.home()
   unpin('b', 'oak')
   const receipt = { operation: 'receive', ref, id: task.id }
@@ -47,7 +47,7 @@ test('key loss isolates one relationship and requires new bilateral trust and co
   await Promise.all([oak.stop(), north.stop()])
   oak.home()
   unpin('a', 'north')
-  const next = recover('a', 'north')
+  const next = recover('a', 'north', 'software')
   assert.notEqual(next.fingerprint, on.organizer.fingerprint)
   assert.equal(loadIdentity('a', 'north'), undefined)
   pin('a', on.advisor.path, on.advisor.fingerprint, 'north', on.port, '127.0.0.1')

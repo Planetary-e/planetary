@@ -31,17 +31,18 @@ test('a configured private address stays disabled in ordinary mode and a restore
     else process.env.PLANETARY_RUNTIME = previous
     rmSync(root, { force: true, recursive: true })
   })
-  const a = initialize('a', false, 'north'), b = initialize('b', false, 'oak')
-  assert.throws(() => recover('b', 'oak'))
+  const a = initialize('a', false, 'north', 'software'), b = initialize('b', false, 'oak', 'software')
+  assert.throws(() => recover('b', 'oak', 'software'))
   assert.throws(() => pin('b', a.path, a.fingerprint, 'oak', 5800, '0.0.0.0'))
   pin('b', a.path, a.fingerprint, 'oak', 5800, '192.168.0.15')
   pin('a', b.path, b.fingerprint, 'north', 5800, '192.168.0.15')
   for (const [role, alias] of [['a','north'], ['b','oak']] as const) {
     const identity = loadIdentity(role, alias)!
+    assert.equal(identity.allowed, false)
     assert.equal(identity.address, '192.168.0.15')
     assert.equal(routeEnabled(identity.address, false), false)
     assert.throws(() => peerHost(identity.address, false))
-    const path = join(root, 'node-' + role, 'peer-' + alias, 'identity', 'private.pem')
+    const path = join(root, 'node-' + role, 'peer-' + alias, 'identity', 'private.json')
     const backup = readFileSync(path)
     unlinkSync(path)
     assert.equal(identity.active(), false)
@@ -49,8 +50,8 @@ test('a configured private address stays disabled in ordinary mode and a restore
     assert.equal(identity.active(), false)
     assert.equal(loadIdentity(role, alias), undefined)
   }
-  initialize('a', false, 'south')
-  const other = initialize('b', false, 'elm')
+  initialize('a', false, 'south', 'software')
+  const other = initialize('b', false, 'elm', 'software')
   assert.throws(() => pin('a', b.path, b.fingerprint, 'south', 5801))
   assert.throws(() => pin('a', other.path, other.fingerprint, 'south', 5800))
 })
