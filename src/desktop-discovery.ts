@@ -2,6 +2,7 @@
 // original, task channel or on-disk files is needed for discovery.
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
+import { textDiscovery, type Encoder } from './text-discovery.ts'
 import { pairedDiscovery } from './relevance.ts'
 
 function publication(value: unknown): value is string {
@@ -107,8 +108,7 @@ async function desktopProfile(port: number) {
 
 // Only for two fresh test servers controlled by this process. Drop the probe
 // methods and identity before passing either adapter to the experiment.
-export async function desktopPair(ownerPort: number, requesterPort: number,
-  observe?: Parameters<typeof pairedDiscovery>[2]) {
+async function isolatedProfiles(ownerPort: number, requesterPort: number) {
   assert(!process.execArgv.includes('--use-env-proxy') &&
     !process.env.NODE_OPTIONS?.includes('--use-env-proxy') && process.env.NODE_USE_ENV_PROXY !== '1',
     'Disable environment proxy routing for the local desktop check')
@@ -118,6 +118,20 @@ export async function desktopPair(ownerPort: number, requesterPort: number,
   await checkOwner(requesterPort)
   await checkRequester(ownerPort)
   assert(await owner.hasEmptyInventory() && await requester.hasEmptyInventory(), 'Profiles must start empty')
+  return { owner, requester }
+}
+
+export async function textDesktopPair(ownerPort: number, requesterPort: number, encoder: Encoder) {
+  const { owner, requester } = await isolatedProfiles(ownerPort, requesterPort)
+  return textDiscovery({
+    publishCapability: owner.publishCapability, withdrawCapability: owner.withdrawCapability,
+    retrieveCandidates: requester.retrieveCandidates
+  }, encoder)
+}
+
+export async function desktopPair(ownerPort: number, requesterPort: number,
+  observe?: Parameters<typeof pairedDiscovery>[2]) {
+  const { owner, requester } = await isolatedProfiles(ownerPort, requesterPort)
   const pair = pairedDiscovery(owner, requester.retrieveCandidates, observe)
   return {
     owner: pair.owner,

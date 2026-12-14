@@ -7,4 +7,4 @@ export function resonanceDiscovery(checkout: string, dependencies?: string): Pro
 }>
 
 // An opaque desktop match cannot satisfy the demo's already disclosed Offer contract.
-export { desktopPair } from './desktop-discovery.ts'
+export { desktopPair, textDesktopPair } from './desktop-discovery.ts'
