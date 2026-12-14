@@ -1,33 +1,16 @@
 import assert from 'node:assert/strict'
 import { fork } from 'node:child_process'
-import { createHash } from 'node:crypto'
-import { createReadStream, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs'
 import { finished } from 'node:stream/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { comparison, evaluateHoldout, frozenHoldout, publish } from './relevance-evaluation.mjs'
-import { desktopPair } from '../src/resonance.mjs'
-import { packages, desktopRevision, within } from '../src/resonance-loader.mjs'
+import { desktopPair, textDesktopPair } from '../src/resonance.mjs'
+import { packages, desktopRevision, prepareCheckout, within } from '../src/resonance-loader.mjs'
 
-const texts = {
-  venue: 'I assess halls for neighbourhood repair cafés, checking occupancy and step-free entrances.',
-  near: 'I can facilitate repair cafés but cannot advise on buildings, capacity or access.',
-  unrelated: 'I restore film negatives and scan family photographs.',
-  same: 'Someone who can judge whether a community venue fits our repair meetup and has wheelchair access.',
-  negative: 'Need advice on identifying marine plankton through a microscope.'
-}
-
-async function verifyModel(checkout, models) {
-  const manifest = JSON.parse(readFileSync(join(checkout, 'packages/mobile/scripts/model-manifest.json'), 'utf8'))
-  for (const name of ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/model.onnx']) {
-    const hash = createHash('sha256')
-    for await (const chunk of createReadStream(join(models, manifest.model, name))) hash.update(chunk)
-    assert(hash.digest('hex') === manifest.files[name], 'Local model verification failed for ' + name)
-  }
-  return { model: manifest.model, revision: manifest.revision }
-}
+import { texts, verifyModel, offlineModel } from './local-model.mjs'
 
 function launch(config, role, relayUrl) {
   const directory = join(config.root, role)
@@ -116,6 +99,37 @@ async function shortLease(core, node, relayUrl, publicationId) {
   return signed
 }
 
+// Small live check for the same text-only policy used by the larger offline evaluation.
+async function textCheck(config, core, ownerPort, requesterPort) {
+  const { hooks } = prepareCheckout(config.checkout, config.dependencies, desktopRevision)
+  const engine = new core.EmbeddingEngine()
+  let pair
+  try {
+    await offlineModel(config.dependencies, config.models)
+    await engine.initialize()
+    pair = await textDesktopPair(ownerPort, requesterPort, (text, prefix) => engine.embed(text, prefix))
+    const permit = (text, purpose) => ({ approved: true, expires: Date.now() + 600000, purpose, text })
+    const ids = []
+    for (const offer of [texts.venue, texts.near, texts.unrelated]) {
+      ids.push(await pair.owner.publish(permit(offer, 'publish-and-review')))
+    }
+    const search = text => pair.requester.search(permit(text, 'search-and-review'))
+    for (const query of [texts.venue, texts.same]) {
+      const result = await search(query)
+      assert(result.length === 1 && result[0].publicationId === ids[0] && result[0].status === 'unverified')
+    }
+    assert(!(await search(texts.negative)).length)
+    pair.owner.revoke(ids[0])
+    assert(!(await search(texts.same)).length)
+    for (const id of ids) await pair.owner.withdraw(id)
+    return { relevancePassed: true, textOnly: true, correct: 2, empty: 1, revocation: true }
+  } finally {
+    pair?.close()
+    await engine.dispose()
+    hooks.deregister()
+  }
+}
+
 async function measure(config, core, node, children) {
   const start = (role, url) => {
     config.signal.throwIfAborted()
@@ -127,6 +141,7 @@ async function measure(config, core, node, children) {
   const relayUrl = 'ws://127.0.0.1:' + await relay.ready + '/'
   const ownerPort = await start('owner', relayUrl).ready
   const requesterPort = await start('requester', relayUrl).ready
+  if (config.textOnly) return textCheck(config, core, ownerPort, requesterPort)
   let observation
   const { owner, requester, probe } = await desktopPair(ownerPort, requesterPort, hits => { observation = hits })
   async function compare(text, need) {
@@ -202,7 +217,9 @@ async function measure(config, core, node, children) {
 }
 
 async function main() {
-  const [source, installed = source, cache] = process.argv.slice(2)
+  const [source, installed = source, cache, option] = process.argv.slice(2)
+  assert(!option || option === '--text')
+  const textOnly = option === '--text'
   if (!cache) throw Error('Usage: npm run semantic -- <checkout> <dependency-checkout> <model-root>')
   const checkout = realpathSync(source), dependencies = realpathSync(installed), models = realpathSync(cache)
   const { core, node, revision } = await packages(checkout, dependencies, desktopRevision)
@@ -211,7 +228,7 @@ async function main() {
   assert(core.EMBEDDING_CONFIG.modelId === model.model, 'Desktop and verified model differ')
   const temp = realpathSync(tmpdir())
   assert(![checkout, dependencies, fileURLToPath(new URL('../', import.meta.url))].some(dir => within(dir, temp)))
-  const dataset = frozenHoldout()
+  const dataset = textOnly ? { offers: [], needs: [] } : frozenHoldout()
   const markers = Object.values(texts).concat([...dataset.offers, ...dataset.needs].map(item => item.text))
   const root = mkdtempSync(join(temp, 'planetary-semantic-'))
   const children = []
@@ -222,7 +239,7 @@ async function main() {
   process.on('SIGTERM', interrupt)
   let result, failure
   try {
-    result = await measure({ root, checkout, dependencies, models, dataset, markers, signal: controller.signal }, core, node, children)
+    result = await measure({ root, checkout, dependencies, models, dataset, markers, textOnly, signal: controller.signal }, core, node, children)
   } catch (error) {
     failure = error
   } finally {
