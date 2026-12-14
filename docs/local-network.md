@@ -167,6 +167,7 @@ To add a second organizer, repeat the process from a fresh organizer root and ad
 | `npm run build` | Strict TypeScript checks and production browser assets in ignored web/dist |
 | `npm test` | Policies, workflow faults, real loopback SMTP and benchmark regressions |
 | `npm run test:tpm` | Linux system TPM checks using the configured kernel device. Requires Linux and TPM access. |
+| `npm run test:network` | [Four-node network trial](experiments/EXP-013.md) on one Mac. Uses Linux traffic control inside a disposable offline container and per-process clock offsets. |
 | `npm run test:visit` | [Four complete cross-OS collaborations](experiments/EXP-012.md) using the prepared Docker image, Secure Enclave, loopback SMTP and simulated WhatsApp. |
 | `npm run test:interop` | [Mac and Debian loopback trial](experiments/EXP-011.md) with an isolated TPM emulator. Requires a prepared local Docker image. |
 | `npm run test:hardware` | Real Apple Secure Enclave signing and TLS key protection, restart, tampering, cancellation and recovery. Requires compatible hardware. |
