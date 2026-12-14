@@ -10,7 +10,6 @@ import { repo } from '../src/runtime.ts'
 export async function simulator() {
   if (!existsSync('/.dockerenv') || existsSync('/dev/tpmrm0')) throw Error('Use an isolated test container.')
   const root = mkdtempSync(join(tmpdir(), 'swtpm-'))
-  let selected = 'one'
   const children: ChildProcess[] = []
   function stop() {
     for (const child of children) if (child.exitCode === null && !child.killed) child.kill()
@@ -30,6 +29,21 @@ export async function simulator() {
       await wait(10)
     }
   }
+  const adapter = attachSimulator(root)
+  return {
+    ...adapter, root,
+    restore() {
+      adapter.restore()
+      process.off('exit', stop)
+      stop()
+    }
+  }
+}
+
+// Restarted test nodes reconnect to the same disposable device.
+export function attachSimulator(root: string) {
+  if (!existsSync('/.dockerenv') || existsSync('/dev/tpmrm0')) throw Error('Use an isolated test container.')
+  let selected = 'one'
   let calls = 0
   const spawn = childProcess.spawnSync
   const wrapper = `
@@ -49,10 +63,6 @@ with module["ESAPI"]("swtpm:path=" + sys.argv[2]) as tpm:
   return {
     select(name: 'one' | 'two') { selected = name },
     calls() { return calls },
-    restore() {
-      childProcess.spawnSync = spawn
-      process.off('exit', stop)
-      stop()
-    }
+    restore() { childProcess.spawnSync = spawn }
   }
 }
