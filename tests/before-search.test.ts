@@ -6,7 +6,8 @@ const action = <P extends string>(purpose: P, text: string) =>
   ({ approved: true, expires: 200000, purpose, text } as const)
 const plan = () => action('plan-locally', 'Guitar help')
 const reply = () => action('draft-locally', 'I want to learn jazz. PRIVATE')
-const approve = (text: string) => action('search-and-review', text)
+const approve = ({ proposed, review }: { proposed: string, review: symbol }) =>
+  ({ ...action('search-and-review', proposed), review })
 const result = { status: 'unverified', publicationId: 'ref' } as const
 
 function fixture(code: unknown = 'B') {
@@ -29,7 +30,7 @@ function fixture(code: unknown = 'B') {
   }
   async function draft() {
     const turn = await ask()
-    const preview = turn.answer(reply())
+    const preview = turn.answer({ ...reply(), review: turn.review })
     assert(preview.status === 'preview')
     return preview
   }
@@ -42,10 +43,10 @@ test('planning sees only the opening, edits replace private detail, approval aut
   assert.deepEqual(f.inputs, [{ request: 'Guitar help', instruction, choices }])
   assert(draft.proposed.includes('PRIVATE'))
   const edited = draft.edit('Teach me jazz guitar')
-  await assert.rejects(draft.approve(approve(draft.proposed)))
+  await assert.rejects(draft.approve(approve(draft)))
   assert.deepEqual(f.calls, [])
-  const search = edited.approve(approve(edited.proposed))
-  await assert.rejects(edited.approve(approve(edited.proposed)))
+  const search = edited.approve(approve(edited))
+  await assert.rejects(edited.approve(approve(edited)))
   assert.deepEqual(await search, result)
   assert.deepEqual(f.calls, ['Teach me jazz guitar'])
   assert.equal(f.inputs.length, 1)
@@ -58,10 +59,10 @@ test('all clarification paths are bounded and cancelable, including the direct p
     const turn = await f.ask()
     questions.add(turn.question)
     turn.cancel()
-    assert.throws(() => turn.answer(reply()))
+    assert.throws(() => turn.answer({ ...reply(), review: turn.review }))
     const decline = await f.ask()
-    assert.deepEqual(decline.answer(action('draft-locally', 'I prefer not to say')), { status: 'abstained' })
-    assert.throws(() => decline.answer(reply()))
+    assert.deepEqual(decline.answer({ ...action('draft-locally', 'I prefer not to say'), review: decline.review }), { status: 'abstained' })
+    assert.throws(() => decline.answer({ ...reply(), review: decline.review }))
     assert.equal(f.calls.length, 0)
   }
   assert.equal(questions.size, 4)
@@ -69,7 +70,7 @@ test('all clarification paths are bounded and cancelable, including the direct p
   const preview = await f.begin(plan())
   assert(preview.status === 'preview' && preview.proposed === plan().text)
   preview.cancel()
-  await assert.rejects(preview.approve(approve(preview.proposed)))
+  await assert.rejects(preview.approve(approve(preview)))
   assert.equal(f.calls.length, 0)
 })
 
@@ -85,10 +86,12 @@ test('unauthorized planning, stale actions, mismatched text and approval reuse f
   await assert.rejects(f.begin(once))
   const old = await f.draft()
   const current = await f.draft()
-  await assert.rejects(old.approve(approve(old.proposed)))
-  await assert.rejects(current.approve(approve(current.proposed + ' ')))
-  const reused = approve(current.proposed)
+  await assert.rejects(old.approve(approve(old)))
+  await assert.rejects(current.approve({ ...approve(current), text: current.proposed + ' ' }))
+  const stale = approve(await f.draft())
+  await assert.rejects((await f.draft()).approve(stale))
   const fresh = await f.draft()
+  const reused = approve(fresh)
   assert.deepEqual(await fresh.approve(reused), result)
   await assert.rejects((await f.draft()).approve(reused))
   assert.equal(f.calls.length, 1)
@@ -109,7 +112,7 @@ test('timeouts and revocation suppress stale work during planning, review and di
         const preview = await f.draft()
         if (stage === 'review') invalidate()
         else f.state.dispatch = invalidate
-        await assert.rejects(preview.approve(approve(preview.proposed)))
+        await assert.rejects(preview.approve(approve(preview)))
       }
       assert.equal(f.calls.length, stage === 'dispatch' ? 1 : 0)
     }

@@ -102,13 +102,13 @@ async function controls({ name, offers, needs }) {
         calls = 0
         const turn = await policies[arm].begin(plan(request.text), signal)
         assert((turn.status === 'clarify') === ask)
-        const preview = ask ? turn.answer(answer(request.reply)) : turn
+        const preview = ask ? turn.answer({ ...answer(request.reply), review: turn.review }) : turn
         if (preview.status === 'abstained') {
           assert(!calls)
           row[arm] = { asked: ask, id: null, retrieved: false }
         } else {
           assert(preview.status === 'preview' && preview.proposed === permitted && calls === 0)
-          row[arm] = score(await preview.approve(search(permitted)), ask)
+          row[arm] = score(await preview.approve({ ...search(permitted), review: preview.review }), ask)
         }
       }
       row.short = request.text.trim().split(/\s+/).length < 10 ? row.always : row.opening
@@ -152,14 +152,14 @@ async function trial(worker) {
       console.log('Optional local detail. You can edit or cancel before searching.')
       const detail = await read(step.question + ' ')
       if (!detail.trim()) return
-      step = step.answer(answer(detail))
+      step = step.answer({ ...answer(detail), review: step.review })
     }
     while (step.status === 'preview') {
       console.log('Review the exact wording for one search of the local test index. No contact.')
       console.log(JSON.stringify(step.proposed))
       const action = await read('Type SEARCH to approve, EDIT to replace, or Enter to cancel. ')
       if (action === 'SEARCH') {
-        step = await step.approve(search(step.proposed))
+        step = await step.approve({ ...search(step.proposed), review: step.review })
       } else if (action === 'EDIT') {
         const updated = await read('Replacement search wording? ')
         if (!updated.trim()) return
@@ -178,13 +178,20 @@ async function run() {
   const names = ['baseline', 'opening', 'always', 'short']
   // Run the two classification passes under the same conditions. The
   // offline index and encoder finish their work before either worker starts.
-  const all = []
+  const all = [], unavailable = []
   for (const bank of banks) {
     all.push(await controls(bank))
     console.error('controls', bank.name, bank.needs.length)
   }
   for (const name of (mlx ? (demo ? ['elephant'] : ['apple', 'elephant']) : ['apple'])) {
-    const worker = await beforeModel(name, mlx, signal)
+    let worker
+    try { worker = await beforeModel(name, mlx, signal) }
+    catch {
+      signal.throwIfAborted()
+      if (demo) throw Error('Local model unavailable')
+      unavailable.push(name)
+      continue
+    }
     try {
       if (demo) return await trial(worker)
       names.push(name)
@@ -199,9 +206,10 @@ async function run() {
   }
   const total = summarize(all.flat(), names)
   const passed = Object.fromEntries(names.slice(4).map(n => [n, qualifies(total, total[n])]))
-  console.log(JSON.stringify({ pilot, revision: desktopRevision, model, total, passed,
+  console.log(JSON.stringify({ pilot, unavailable, revision: desktopRevision, model, total, passed,
     seconds: Math.round((performance.now() - start) / 1000) }))
-  if (!pilot && !Object.values(passed).some(Boolean)) process.exitCode = 2
+  if (unavailable.length) process.exitCode = 1
+  else if (!pilot && !Object.values(passed).some(Boolean)) process.exitCode = 2
 }
 
 process.on('SIGINT', interrupt)

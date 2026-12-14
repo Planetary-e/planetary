@@ -22,8 +22,8 @@ type Model = { choose(input: { instruction: string, choices: typeof choices, req
   signal: AbortSignal): Promise<unknown> }
 type Result = { status: 'abstained' } | { status: 'unverified', publicationId: string }
 type Preview = {
-  status: 'preview', proposed: string, cancel(): void,
-  edit(text: string): Preview, approve(action: Action<'search-and-review'>): Promise<Result>
+  status: 'preview', review: symbol, proposed: string, cancel(): void,
+  edit(text: string): Preview, approve(action: Action<'search-and-review'> & { review: symbol }): Promise<Result>
 }
 type Search = (permit: Action<'search-and-review'>, signal: AbortSignal) => Promise<Result>
 
@@ -39,9 +39,10 @@ export function beforeSearch(model: Model, search: Search, clock = Date.now) {
   const used = new WeakSet<object>()
   let current: AbortController | undefined
   function cancel() { current?.abort() }
-  function consume<P extends Purpose>(input: Action<P>, purpose: P) {
+  function consume<P extends Purpose>(input: Action<P> & { review?: symbol }, purpose: P, review?: symbol) {
     const now = clock()
-    requireThat(input && Object.keys(input).sort().join() === 'approved,expires,purpose,text' &&
+    const fields = review ? 'approved,expires,purpose,review,text' : 'approved,expires,purpose,text'
+    requireThat(input && Object.keys(input).sort().join() === fields && input.review === review &&
       input.approved === true && input.purpose === purpose && Number.isSafeInteger(input.expires) &&
       input.expires > now && input.expires <= now + 3600000 && !used.has(input))
     const text = checked(input.text)
@@ -65,6 +66,7 @@ export function beforeSearch(model: Model, search: Search, clock = Date.now) {
     check()
     requireThat(typeof code === 'string' && Object.hasOwn(choices, code), 'No valid local plan.')
     function preview(draft: string): Preview {
+      const review = Symbol()
       const proposed = checked(draft)
       let consumed = false
       function take() {
@@ -73,14 +75,14 @@ export function beforeSearch(model: Model, search: Search, clock = Date.now) {
         consumed = true
       }
       return {
-        status: 'preview' as const, proposed, cancel: stop,
+        status: 'preview' as const, proposed, review, cancel: stop,
         edit(replacement: string): Preview {
           take()
           return preview(replacement)
         },
-        async approve(action: Action<'search-and-review'>): Promise<Result> {
+        async approve(action: Action<'search-and-review'> & { review: symbol }): Promise<Result> {
           take()
-          const approval = consume(action, 'search-and-review')
+          const approval = consume(action, 'search-and-review', review)
           requireThat(action.text === proposed && approval.text === proposed)
           deadline = Math.min(deadline, approval.expires)
           check()
@@ -97,14 +99,15 @@ export function beforeSearch(model: Model, search: Search, clock = Date.now) {
       }
     }
     if (code === 'S') return preview(text)
+    const review = Symbol()
     let answered = false
     return {
-      status: 'clarify' as const, question: questions[code as keyof typeof questions], cancel: stop,
-      answer(action: Action<'draft-locally'>) {
+      status: 'clarify' as const, review, question: questions[code as keyof typeof questions], cancel: stop,
+      answer(action: Action<'draft-locally'> & { review: symbol }) {
         check()
         requireThat(!answered)
         answered = true
-        const reply = consume(action, 'draft-locally')
+        const reply = consume(action, 'draft-locally', review)
         deadline = Math.min(deadline, reply.expires)
         check()
         if (declines(reply.text)) { stop(); return { status: 'abstained' as const } }
