@@ -7,7 +7,10 @@ import { requireThat } from './policy.ts'
 import { notebook } from './memory.ts'
 import { store } from './storage.ts'
 import { exact, expire, identifier } from './connection.ts'
-import type { Identity } from './identity.ts'
+import { memoryKey } from './memory-key.ts'
+import { loopback } from './peer-route.ts'
+import { localComparison } from './personal-reasoning.ts'
+import { localProtection, type Identity } from './identity.ts'
 import { authenticated } from './peer-tls.ts'
 import { incoming, collaboration } from './transport.ts'
 import { advise, expireProject, organize } from './workflow.ts'
@@ -15,7 +18,7 @@ import { advise, expireProject, organize } from './workflow.ts'
 // One local owner, one independently consented relationship. Nothing here
 // routes on identifiers supplied by another peer. Mail has its own process.
 export async function workspace(role: Role, name: string, scoped: boolean, base: number,
-  peerPort: number, identity: Identity | undefined, pairing: Pick<Identity, 'active' | 'binding'> | undefined = identity) {
+  peerPort: number, identity: Identity | undefined, pairing: Pick<Identity, 'active' | 'binding' | 'address'> | undefined = identity) {
   const { MAIL } = process.env
   const scope = randomUUID()
   const discovery = role === 'b' && process.env.RESONANCE_CHECKOUT
@@ -23,12 +26,22 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
         process.env.RESONANCE_CHECKOUT, process.env.RESONANCE_DEPENDENCIES)
     : undefined
   const local = store(role, name)
-  const memory = role === 'c' ? undefined : notebook(local.db)
+  let book: ReturnType<typeof notebook> | undefined
+  let unlockedWith: ReturnType<typeof localProtection> | undefined
+  let pending: AbortController | undefined
+  const memory = role === 'c' ? undefined : () => {
+    const protection = localProtection(role, name)
+    requireThat(protection !== 'software' || ((!pairing?.address || pairing.address === loopback) &&
+      process.env.PLANETARY_PRIVATE_NETWORK !== '1'), 'Software notebooks are for synthetic loopback use only.')
+    requireThat(!book || unlockedWith === protection, 'Restart after a local key policy change.')
+    unlockedWith = protection
+    return book ??= notebook(local.db, { role, name, key: existing => memoryKey(role, name, protection, existing) })
+  }
   if (memory) {
     // Cleanup is independent of task delivery and cancellation. The next
     // authenticated notebook access also checks every deadline before use.
     const sweep = () => {
-      try { memory.current(Date.now()) } catch { /* isolate unavailable private notes */ }
+      try { memory().current(Date.now()) } catch { /* isolate unavailable private notes */ }
     }
     sweep()
     setInterval(sweep, 60_000).unref()
@@ -90,7 +103,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
     return { ...state, peerReady: pairing?.active() ?? false }
   }
 
-  async function route(path: string, method: string, data: any, remote?: IncomingMessage) {
+  async function route(path: string, method: string, data: any, remote?: IncomingMessage, disconnected?: AbortSignal) {
     syncPairing()
     if (remote) {
       requireThat(identity && authenticated(remote.socket, identity))
@@ -102,7 +115,21 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
     if (path === '/api/memory') {
       requireThat(!remote && memory && method === 'POST' && data.scope === scope)
       exact(data, data.command.action === 'read' ? 'command,scope' : 'command,revision,scope')
-      return memory.change(data.command, data.revision, Date.now())
+      if (data.command.action === 'compare') {
+        requireThat(!pending && disconnected, 'A comparison is already in progress.')
+        pending = new AbortController()
+        const signal = AbortSignal.any([pending.signal, disconnected, AbortSignal.timeout(25000)])
+        const current = () => memory().current(Date.now())
+        try {
+          const result = await localComparison(data.command, data.revision, current, signal)
+          signal.throwIfAborted()
+          requireThat(current().revision === result.revision)
+          return result
+        } finally { pending = undefined }
+      }
+      const result = memory().change(data.command, data.revision, Date.now())
+      if (data.command.action !== 'read') pending?.abort()
+      return result
     }
     if (path === '/api') {
       if (method === 'GET') return snapshot()
@@ -175,7 +202,11 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
 
   // A slow or unreachable peer cannot stall another workspace's queue.
   let queue = Promise.resolve<unknown>(null)
-  function dispatch(path: string, method: string, data: unknown, remote?: IncomingMessage) {
+  function dispatch(path: string, method: string, data: unknown, remote?: IncomingMessage, disconnected?: AbortSignal) {
+    // Never queue a pause, correction or deletion behind model inference.
+    if (!remote && path === '/api/memory' && (data as {command?: {action?: string}})?.command?.action === 'compare') {
+      return route(path, method, data, remote, disconnected)
+    }
     const run = queue.then(() => route(path, method, data, remote))
     queue = run.then(() => undefined, () => undefined)
     return run

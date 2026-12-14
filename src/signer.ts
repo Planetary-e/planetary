@@ -39,6 +39,14 @@ function enclave(input: Record<string, string>): Record<string, string> {
   } finally { request.fill(0) }
 }
 
+export function enclaveMemory(request: { op: 'memory-seal', binding: string, key: string }
+  | { op: 'memory-open', binding: string, sealed: string }) {
+  const result = enclave(request)
+  const value = request.op === 'memory-seal' ? result.sealed : result.key
+  requireThat(typeof value === 'string' && value.length > 0, hardwareError)
+  return value
+}
+
 // Once serving, signing runs asynchronously so an unavailable device
 // cannot block the owner from cancelling or using another workspace.
 function signHardware(sealed: string, message: Buffer) {

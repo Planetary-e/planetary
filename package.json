@@ -17,6 +17,7 @@
     "test:hardware": "node --test tests/hardware.local.ts",
     "e2e": "vite build web && node --test tests/*.e2e.ts",
     "benchmark": "node scripts/benchmark.ts",
+    "test:personal": "node scripts/personal-benchmark.ts",
     "demo:resonance": "vite build web && node --experimental-transform-types scripts/demo.ts",
     "resonance": "node --experimental-transform-types scripts/resonance-probe.mjs",
     "test:channel": "node --experimental-transform-types tests/resonance-channel.local.mjs",

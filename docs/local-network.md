@@ -21,7 +21,10 @@ By default, the launcher and SQLite files live in `../runtime` next to the repos
 2. Enter “Quiero organizar un taller de cerámica.” Choose **Think it through**. Answer the follow-up with “Una sala tranquila.” The agent should mark the need as inferred from your reply. Clear the conversation to discard this example.
 3. Enter “Necesito una sala tranquila para cerámica. Prefiero las mañanas.” Choose **Review note** on the need. Edit the wording or category if necessary. Select a lifetime and choose **Remember this**. Only this one approved note persists.
 4. Close and reopen the panel. Enter “Quiero aprender cerámica.” The related need should be visible. Turn off **Use active notes for these questions** and compare the next question.
-5. Try **Pause**, **Correct**, **Resume** and **Forget**. Clear the conversation separately to remove unsaved text from the view. Review [retention limits](threat-model.md#private-agent-notes) before use.
+5. Turn active notes back on. Optionally select **Compare meaning on this Mac**. Review the displayed last message, select up to three notes, then choose **Compare once on this Mac**. Each pair is processed locally with Apple Foundation Models. Check the original words before deciding whether a suggestion applies. You can cancel, clear or close the panel. This needs a supported Mac with the on-device model available and a Swift toolchain. Other configurations can continue using the browser rules.
+6. Try **Pause**, **Correct**, **Resume** and **Forget**. Clear the conversation separately to remove unsaved text from the view. Review [retention limits](threat-model.md#private-agent-notes) before use.
+
+The notebook migrates on startup. Keep the original device and the private `memory-key.json` alongside its database. Deleting the key can make all notes inaccessible. Preserve the same key protection on rotation. The combined demo stores the software seed locally, so anyone with the full directory can decrypt it. An independent Mac node uses a separate Secure Enclave key. Old archives may contain plaintext. See [Decision 022](decisions/022-encrypted-recall.md).
 
 ## Run two independent nodes
 
@@ -179,6 +182,8 @@ To add a second organizer, repeat the process from a fresh organizer root and ad
 | `npm run test:network` | [Four-node network trial](experiments/EXP-013.md) on one Mac. Uses Linux traffic control inside a disposable offline container and per-process clock offsets. |
 | `npm run test:visit` | [Four complete cross-OS collaborations](experiments/EXP-012.md) using the prepared Docker image, Secure Enclave, loopback SMTP and simulated WhatsApp. |
 | `npm run test:interop` | [Mac and Debian loopback trial](experiments/EXP-011.md) with an isolated TPM emulator. Requires a prepared local Docker image. |
+| `npm run test:personal` | [On-device recall comparison](experiments/EXP-016.md) with 32 fictional profiles. Requires an equipped Mac. |
+| `node --test tests/memory-key.local.ts` | Private notebook key isolation, device sealing and loss checks on a supported Mac or Linux TPM system. |
 | `npm run test:hardware` | Real Apple Secure Enclave signing and TLS key protection, restart, tampering, cancellation and recovery. Requires compatible hardware. |
 | `npm run integration` | Mutual TLS, ML-DSA-65 channel proofs, four independent nodes, cross-peer isolation, impersonation, replay, key changes, restart and withdrawal |
 | `npx playwright install chromium` | Install the test browser once if missing. Alternatively set CHROMIUM_PATH to an existing executable. |

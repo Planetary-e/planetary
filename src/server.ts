@@ -103,7 +103,9 @@ async function handle(req: IncomingMessage, res: ServerResponse, remote?: Worksp
     // is bound to the workspace that accepted the socket, never a header.
     const selected = remote ?? workspaces.get(requested ?? peers[0])
     requireThat(selected)
-    const result = await selected.dispatch(path, req.method!, data, remote ? req : undefined)
+    const comparison = notes && data?.command?.action === 'compare' ? new AbortController() : undefined
+    if (comparison) res.once('close', () => comparison.abort())
+    const result = await selected.dispatch(path, req.method!, data, remote ? req : undefined, comparison?.signal)
     if (remote) requireThat(remote.identity && authenticated(req.socket, remote.identity))
     res.setHeader('Content-Type', 'application/json')
     if (owner && role !== 'c') {

@@ -96,6 +96,7 @@ function Conversation({ token, peer, scope, goal, close }: Props & { close: () =
 
   const instant = Math.max(now, Date.now())
   const notes = book?.notes.filter(n => n.expires > instant && n.updated <= instant) ?? []
+  const active = notes.filter(n => !n.paused)
   const analysis = reflect(turns, recall ? notes : [], instant)
   const selected = editing?.id ? notes.find(n => n.id === editing.id) : undefined
   function review(thought: Thought, id?: string) {
@@ -141,6 +142,10 @@ function Conversation({ token, peer, scope, goal, close }: Props & { close: () =
               <small>Matched by topic. You decide what still applies.</small>
             </div>}
             <p className="agent-question">{analysis.question}</p>
+            {recall && book && active.length > 0 && <LocalComparison
+              key={[peer, scope, book.revision, turns.length, ...active.map(n => n.id)].join('/')}
+              peer={peer} scope={scope} token={token} notes={active} revision={book.revision}
+              text={turns.at(-1)!.text.replace(/\s+/g, ' ').trim()} />}
           </section>}
           <form onSubmit={event => { event.preventDefault(); submit() }}>
             <label htmlFor="private-thought">{conversation ? 'Continue in your own words' : 'What matters to you?'}</label>
@@ -198,7 +203,83 @@ function Review({ initial, note, save, cancel }: {
           <option value="1">1 hour</option><option value="24">1 day</option><option value="168">7 days</option>
         </select></label>}
     </div>
-    <p className="small">Only this note and its review details are saved on this device for private questions in this workspace. The demo database is unencrypted. Use fictional information.</p>
+    <p className="small">Only this note and its review details are saved on this device for private questions in this workspace. Saved notes are encrypted. The software demo keeps the key on the same device. Other project data is unencrypted. Use fictional information.</p>
     <div className="actions"><Action submit disabled={!text.trim()}>{note ? 'Save correction' : 'Remember this'}</Action><Action secondary onClick={cancel}>Discard</Action></div>
   </form>
+}
+
+function LocalComparison({ token, peer, scope, text, notes, revision }: Props & {
+  text: string, notes: Memory[], revision: number
+}) {
+  const [ids, setIds] = useState<string[]>([])
+  const [matches, setMatches] = useState<string[]>()
+  const [error, setError] = useState('')
+  const [running, setRunning] = useState(false)
+  const pending = useRef<AbortController | null>(null)
+  useEffect(() => () => pending.current?.abort(), [])
+  function clear() {
+    pending.current?.abort()
+    pending.current = null
+    setRunning(false)
+    setIds([])
+    setError('')
+    setMatches(undefined)
+  }
+  async function compare() {
+    if (pending.current || !ids.length) return
+    const controller = new AbortController()
+    pending.current = controller
+    setRunning(true)
+    setMatches(undefined)
+    setError('')
+    try {
+      const response = await fetch('/api/memory', {
+        method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store',
+        headers: { authorization: 'Bearer ' + token, 'Planetary-Peer': peer, 'content-type': 'application/json' },
+        body: JSON.stringify({ scope, revision, command: { action: 'compare', text, ids, approved: true } }),
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30000)])
+      })
+      const data = await response.json()
+      if (controller.signal.aborted) return
+      if (!response.ok || data.peer !== peer || data.scope !== scope || data.revision !== revision ||
+        !Array.isArray(data.matches) || !data.matches.every((id: string) => ids.includes(id))) {
+        throw Error()
+      }
+      setMatches(data.matches)
+    } catch {
+      if (!controller.signal.aborted) setError('Comparison unavailable. Check your notes and on-device model. You can keep using local rules.')
+    } finally {
+      if (pending.current === controller) {
+        pending.current = null
+        setRunning(false)
+        setIds([])
+      }
+    }
+  }
+  return <details onToggle={e => { if (!e.currentTarget.open) clear() }}>
+    <summary>Compare meaning on this Mac</summary>
+    <p className="small">Choose up to three notes. For this comparison only, the local app gives Apple’s on-device model each selected note with this last message. No conversation is saved.</p>
+    <blockquote>{text}</blockquote>
+    {notes.map(n => <label key={n.id} className="attest">
+      <input type="checkbox" checked={ids.includes(n.id)} disabled={running || (ids.length >= 3 && !ids.includes(n.id))}
+        onChange={e => {
+          setMatches(undefined)
+          setError('')
+          setIds(e.target.checked ? [...ids, n.id] : ids.filter(id => id !== n.id))
+        }} />{n.text}
+    </label>)}
+    <div className="actions">
+      {running ? <Action secondary onClick={clear}>Cancel comparison</Action>
+        : <Action secondary disabled={!ids.length} onClick={compare}>Compare once on this Mac</Action>}
+    </div>
+    <div role="status">
+      {running && 'Comparing selected notes…'}
+      {error}
+      {matches && (matches.length ? <>
+        <strong>Possible connections</strong>
+        {notes.filter(n => matches.includes(n.id)).map(n => <p key={n.id}>{n.text}</p>)}
+        <small>Do these still apply? The model can be wrong. Nothing has been changed.</small>
+      </> : 'No clear connection found. You decide what applies.')}
+    </div>
+  </details>
 }

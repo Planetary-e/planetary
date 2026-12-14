@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
-import { notebook } from '../src/memory.ts'
+import { randomBytes } from 'node:crypto'
+import { notebook as openNotebook } from '../src/memory.ts'
 import { hour } from '../src/policy.ts'
 import { reflect, type MemoryCommand } from '../src/understanding.ts'
 
@@ -47,7 +48,7 @@ test('personal follow-up uses relevant approved notes, handles disagreement and 
   const forgotten = change({ action: 'forget', id }, 2, 300)
   assert.deepEqual(forgotten.notes, [])
   assert.deepEqual(notebook(db).current(350).notes, [])
-  assert.ok(!JSON.stringify(db.prepare('SELECT * FROM personal_notes').all()).includes(save.text))
+  assert.ok(!JSON.stringify(db.prepare('SELECT * FROM personal_vault').all()).includes(save.text))
 })
 
 test('remembered needs change the next question without replacing current statements', t => {
@@ -103,3 +104,8 @@ test('short answers inherit only the question asked and stay clearly provisional
     assert.deepEqual(reflect([goal, { text: 'Maybe a room?', answering: 'need' }], [], 0).suggestions, first.suggestions)
   }
 })
+
+function notebook(db: DatabaseSync) {
+  return openNotebook(db, { role: 'a', name: 'test', key: () => testKey })
+}
+const testKey = randomBytes(32)

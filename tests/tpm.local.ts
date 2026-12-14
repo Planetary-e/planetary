@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { initialize, loadIdentity, pin, readPairing, recover, unpin } from '../src/identity.ts'
 import { peerListener, postPeer } from '../src/peer-tls.ts'
+import { memoryKey } from '../src/memory-key.ts'
 import { unsealKeys } from '../src/tpm.ts'
 import { simulator } from './simulator.ts'
 
@@ -47,8 +48,12 @@ test('Linux TPM sealing, mutual proofs, device isolation, tamper rejection and r
   pin('a', b.path, b.fingerprint, 'north', 5933)
   pin('b', a.path, a.fingerprint, 'oak', 5933)
   const open = () => loadIdentity('a', 'north')!
+  const notebook = memoryKey('a', 'north', 'tpm', false)
+  assert.ok(notebook.equals(memoryKey('a', 'north', 'tpm', true)))
+  notebook.fill(0)
   if (devices) {
     devices.select('two')
+    assert.throws(() => memoryKey('a', 'north', 'tpm', true))
     assert.throws(open)
     devices.select('one')
   }

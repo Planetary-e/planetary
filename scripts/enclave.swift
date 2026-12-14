@@ -9,6 +9,7 @@ private let publicKeyBytes = 1952
 private let encapsulationBytes = 1088
 private let signatureBytes = 3309
 private let domain = Data("earth.planetary/enclave/tls-wrap/v\(version)\u{0}".utf8)
+private let memoryDomain = Data("earth.planetary/enclave/memory-wrap/v\(version)\u{0}".utf8)
 
 private enum Failure: Error {
     case rejected
@@ -24,6 +25,43 @@ private struct SealedIdentity: Codable {
     func signingKey(context: LAContext) throws -> SecureEnclave.MLDSA65.PrivateKey {
         try SecureEnclave.MLDSA65.PrivateKey(dataRepresentation: signingHandle, authenticationContext: context)
     }
+}
+
+// A notebook has a dedicated device key, independent of all peer identities.
+private struct SealedMemory: Codable {
+    let version: Int
+    let wrappingHandle: Data
+    let encapsulated: Data
+    let wrappedKey: Data
+}
+
+private func memoryWrapper(_ secret: SymmetricKey) -> SymmetricKey {
+    HKDF<SHA256>.deriveKey(inputKeyMaterial: secret, info: memoryDomain, outputByteCount: 32)
+}
+
+private func sealMemory(_ key: Data, binding: Data, context: LAContext) throws -> [String: Data] {
+    guard key.count == 32, binding.count == 32,
+          let access = SecAccessControlCreateWithFlags(nil, kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly, [], nil)
+    else { throw Failure.rejected }
+    let wrapper = try SecureEnclave.MLKEM768.PrivateKey(accessControl: access, authenticationContext: context)
+    let result = try wrapper.publicKey.encapsulate()
+    let box = try AES.GCM.seal(key, using: memoryWrapper(result.sharedSecret), authenticating: memoryDomain + binding)
+    guard result.encapsulated.count == encapsulationBytes, let wrappedKey = box.combined else { throw Failure.rejected }
+    let record = SealedMemory(version: version, wrappingHandle: wrapper.dataRepresentation,
+                              encapsulated: result.encapsulated, wrappedKey: wrappedKey)
+    return ["sealed": try JSONEncoder().encode(record)]
+}
+
+private func openMemory(_ data: Data, binding: Data, context: LAContext) throws -> [String: Data] {
+    let record = try JSONDecoder().decode(SealedMemory.self, from: data)
+    guard binding.count == 32, record.version == version, !record.wrappingHandle.isEmpty,
+          record.encapsulated.count == encapsulationBytes, record.wrappedKey.count == 60 else { throw Failure.rejected }
+    let wrapper = try SecureEnclave.MLKEM768.PrivateKey(dataRepresentation: record.wrappingHandle,
+                                                        authenticationContext: context)
+    let secret = try wrapper.decapsulate(record.encapsulated)
+    let box = try AES.GCM.SealedBox(combined: record.wrappedKey)
+    let key = try AES.GCM.open(box, using: memoryWrapper(secret), authenticating: memoryDomain + binding)
+    return ["key": key]
 }
 
 private func readRequest() throws -> [String: String] {
@@ -94,6 +132,12 @@ private func run() throws -> [String: Data] {
     defer { context.invalidate() }
 
     switch request["op"] {
+    case "memory-seal" where keys == ["op", "key", "binding"]:
+        return try sealMemory(decode(request["key"]), binding: decode(request["binding"]), context: context)
+
+    case "memory-open" where keys == ["op", "sealed", "binding"]:
+        return try openMemory(decode(request["sealed"]), binding: decode(request["binding"]), context: context)
+
     case "create" where keys == ["op", "tls"]:
         return try create(decode(request["tls"]), context: context)
 

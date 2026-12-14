@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-016](EXP-016.md) compares recall over four conversations per synthetic participant with rules, recent context and confirmed history.
+
 [EXP-015](EXP-015.md) tests bilingual private questions, selective learning, correction, withdrawal and isolation between owners.
 
 [EXP-014](EXP-014.md) carries a synthetic Planetary task and result over a hybrid Resonance channel and tests cancellation, expiry, consent and local retention.

@@ -2,6 +2,8 @@
 
 Accepted for the local rehearsal · 14 December 2026
 
+[Decision 022](022-encrypted-recall.md) updates storage and adds a separately approved local model comparison.
+
 ## Context
 
 The visit planner asks for capacity and district. Lee can revise a fixed checklist. Neither feature helps either participant revisit their own goals, distinguish a preference from a requirement or reconsider earlier answers in a later conversation.

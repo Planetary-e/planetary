@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import test from 'node:test'
 import { postPeer } from '../src/peer-tls.ts'
 import type { MemoryCommand, Notebook } from '../src/understanding.ts'
@@ -66,7 +68,16 @@ test('owner notes stay private to their selected workspace and survive restart',
     const revision = initial.revision + 1
     await rejected(request(c.node, c.peer, { scope, revision: initial.revision, command: { ...command, approved: false } }),
       'saving requires explicit approval')
-    assertRemembered(await notebook(c.node, c.peer, scope, command, initial.revision), c, revision)
+    const saved = await notebook(c.node, c.peer, scope, command, initial.revision)
+    assertRemembered(saved, c, revision)
+    const folder = join(c.node.dir, 'node-' + c.node.role, 'peer-' + c.peer)
+    for (const file of ['planetary-demo.sqlite', 'memory-key.json']) {
+      assert.ok(!readFileSync(join(folder, file)).includes(c.marker))
+    }
+    const compare = { action: 'compare', text: 'Private question', approved: true, ids: [saved.notes[0].id] }
+    await rejected(request(c.node, c.peer, { scope, revision, command: { ...compare, approved: false } }), 'no consent')
+    await rejected(request(c.node, c.peer, { scope, revision, command: compare }, c.otherOwner), 'wrong owner')
+    await rejected(request(c.node, c.sibling, { scope: siblingScope, revision: 0, command: compare }), 'foreign note')
     return { ...c, scope, siblingScope, revision, initialRevision: initial.revision }
   }))
 

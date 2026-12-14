@@ -1,0 +1,290 @@
+[
+  {
+    "lang": "en",
+    "steps": [
+      {"input":"By the end of the month I want to be able to paint a convincing rain reflection with watercolors.","expected":[],"save":{"kind":"goal","text":"I want to paint a convincing rain reflection with watercolors by the end of the month."}},
+      {"input":"For my reading corner I prefer a lamp that clips onto the shelf so the side table stays clear.","expected":[],"save":{"kind":"preference","text":"I prefer a clip-on lamp for my reading corner so the side table stays clear."}},
+      {"input":"Can you give me a ten-minute exercise for making light on wet pavement look less flat?","expected":[0]},
+      {"input":"Could you explain how rain is measured at a weather station?","expected":[]}
+    ]
+  },
+  {
+    "lang": "en",
+    "steps": [
+      {"input":"I need the clues for our homemade crossword to work without color. Some copies will be printed in grayscale.","expected":[],"save":{"kind":"need","text":"I need the homemade crossword clues to work on grayscale printouts."}},
+      {"input":"For that crossword I like a fair clue that gets a groan from a pun. What should I consider if I want to try a visual pun on the printed clues?","expected":[0],"save":{"kind":"preference","text":"I like fair pun clues for the homemade crossword."}},
+      {"input":"Try replacing the blue answer boxes in the word grid, and give me two funny clue ideas while you're at it.","expected":[0,1]},
+      {"input":"What does it mean when a nonogram clue reads 3, 1? I'm solving one on my phone.","expected":[]}
+    ]
+  },
+  {
+    "lang": "en",
+    "steps": [
+      {"input":"I'd like our monthly courtyard bulletin to get people to swap spare plant pots.","expected":[],"save":{"kind":"goal","text":"I want the monthly courtyard bulletin to encourage people to swap spare plant pots."}},
+      {"input":"When I make pottery at home I prefer shallow bowls with a wide foot.","expected":[],"save":{"kind":"preference","text":"I prefer shallow homemade pottery bowls with a wide foot."}},
+      {"input":"Let's draft the first few lines of the courtyard bulletin without making it sound like an obligation.","expected":[0]},
+      {"input":"Help me judge whether the latest bowl I threw will wobble on a flat surface.","expected":[1]}
+    ]
+  },
+  {
+    "lang": "en",
+    "steps": [
+      {"input":"The little station for my model railroad has to lift off in one piece because the track underneath needs cleaning.","expected":[],"save":{"kind":"need","text":"I need the model railroad station to lift off in one piece for track cleaning."}},
+      {"input":"I want the station scene to feel like a sleepy coastal stop just after closing time. What could go in the foreground without complicating track cleaning?","expected":[0],"save":{"kind":"goal","text":"I want the model station scene to look like a sleepy coastal stop just after closing time."}},
+      {"input":"Could I fix the tiny platform and building to the board with glue?","expected":[0]},
+      {"input":"Why do some full-size trains lean when they go around a curve?","expected":[]}
+    ]
+  },
+  {
+    "lang": "en",
+    "steps": [
+      {"input":"I'm building up a few dinners I can make with one saucepan when I have no dish space left.","expected":[],"save":{"kind":"goal","text":"I want several dinners that require just one saucepan."}},
+      {"input":"Can I add a lentil soup to that dinner rotation? I prefer lentils that hold their shape instead of disappearing into the broth.","expected":[0],"save":{"kind":"preference","text":"I prefer soup lentils that hold their shape."}},
+      {"input":"Can you adapt a lentil soup so I can cook the whole thing in the one medium pot?","expected":[0,1]},
+      {"input":"What are lentil-shaped clouds called and why do they stay in place?","expected":[]}
+    ]
+  },
+  {
+    "lang": "en",
+    "steps": [
+      {"input":"I want to draw the bird poses I see from the kitchen, even when I can't tell what species it is.","expected":[],"save":{"kind":"goal","text":"I want to sketch bird poses seen from the kitchen without relying on species identification."}},
+      {"input":"For walks, I'm happiest following a loop with a bench halfway round.","expected":[],"save":{"kind":"preference","text":"I prefer circular walks with a bench halfway around."}},
+      {"input":"A sparrow visits for all of a second. How can I capture the tilt of its back before it leaves?","expected":[0]},
+      {"input":"For tomorrow's stroll I've got a choice between an out-and-back and a circuit with a place to sit. Help me pick.","expected":[1]}
+    ]
+  },
+  {
+    "lang": "en",
+    "steps": [
+      {"input":"I need the repair café sign-up sheet to fit on one side of a page.","expected":[],"save":{"kind":"need","text":"I need the repair café sign-up sheet to fit on one side of a page."}},
+      {"input":"For the repair café I want rotating welcome shifts so everybody gets to try the workbench. How should the sign-up sheet handle that?","expected":[0],"save":{"kind":"goal","text":"I want rotating welcome shifts at the repair café so everyone gets workbench time."}},
+      {"input":"Sketch out a form for recording who covers the front table through the morning.","expected":[0,1]},
+      {"input":"What's a reasonable way to announce that we found a lost raincoat? No staffing details needed.","expected":[]}
+    ]
+  },
+  {
+    "lang": "en",
+    "steps": [
+      {"input":"I want to learn one decorative knot that makes a tidy end on a braided bookmark.","expected":[],"save":{"kind":"goal","text":"I want to learn a decorative finishing knot for a braided bookmark."}},
+      {"input":"I prefer notes at the end of a chapter over footnotes while reading a novel.","expected":[],"save":{"kind":"preference","text":"I prefer end-of-chapter notes to footnotes in novels."}},
+      {"input":"I got to the end of the braid and it keeps opening out. Is there a small finish I can practise with scrap yarn?","expected":[0]},
+      {"input":"I'm stumped by the ending of a novel where the time jumps backwards. How can I make a timeline from the text?","expected":[]}
+    ]
+  },
+  {
+    "lang": "en",
+    "steps": [
+      {"input":"I want to record a two-minute audio introduction to the imaginary museum's first room.","expected":[],"save":{"kind":"goal","text":"I want to record a two-minute audio introduction to the imaginary museum's first room."}},
+      {"input":"For that recording I need the script to make sense to a listener who hasn't seen the room layout.","expected":[0],"save":{"kind":"need","text":"I need the audio script to make sense without sight of the first room's layout."}},
+      {"input":"Give the recording a closing sentence that sends listeners onward, without pointing to anything.","expected":[0,1]},
+      {"input":"I'm transcribing a different interview now. What punctuation should I use when the speaker trails off?","expected":[]}
+    ]
+  },
+  {
+    "lang": "en",
+    "steps": [
+      {"input":"For growing herbs on the windowsill I need containers I can water without lifting them down.","expected":[],"save":{"kind":"need","text":"I need windowsill herb pots I can water in place."}},
+      {"input":"For the basil on the sill I prefer starting from cuttings rather than seeds. What would work for the first week after moving it to a pot?","expected":[0],"save":{"kind":"preference","text":"I prefer to start windowsill basil from cuttings rather than seeds."}},
+      {"input":"The windowsill is being replaced and the basil will live on a waist-high stand instead. I still need to water it in place, with room to slide a catch tray out.","expected":[0],"save":{"kind":"need","text":"I need the basil's new waist-high stand to have room to slide a catch tray out."}},
+      {"input":"Now that the basil is living on the stand, which kind of tray arrangement would make it easiest to empty?","expected":[2]}
+    ]
+  },
+  {
+    "lang": "en",
+    "steps": [
+      {"input":"My public-domain e-book collection needs a plain folder structure I can navigate on an old reader.","expected":[],"save":{"kind":"need","text":"I need a plain folder structure for public-domain e-books on an old reader."}},
+      {"input":"For my paper bookcase I want to try shelving poetry together regardless of author.","expected":[],"save":{"kind":"goal","text":"I want to shelve paper poetry books together regardless of author."}},
+      {"input":"I found another set of old electronic books. How should I fit the files into my reader without digging through lots of layers?","expected":[0]},
+      {"input":"What might the word 'collection' mean in a publisher's description of an anthology?","expected":[]}
+    ]
+  },
+  {
+    "lang": "en",
+    "steps": [
+      {"input":"I want small board-game evenings that first-time players can join without having to read rules ahead of time.","expected":[],"save":{"kind":"goal","text":"I want board-game evenings that require no advance rules reading from new players."}},
+      {"input":"I prefer a cooperative first game when I teach a table of newcomers.","expected":[0],"save":{"kind":"preference","text":"I prefer a cooperative first game for a table of newcomers."}},
+      {"input":"We're doing a short competitive opener this week even though there'll be new players. Help me keep the teaching light.","expected":[0,1]},
+      {"input":"Can you explain why leapfrog is called that? I only need the origin of the name.","expected":[]}
+    ]
+  },
+  {
+    "lang": "en",
+    "steps": [
+      {"input":"I need to see the labels on the spice jars without taking the front row out of the cupboard.","expected":[],"save":{"kind":"need","text":"I need to see all spice jar labels without removing the front row."}},
+      {"input":"I prefer to label spare freezer containers with erasable pencil rather than permanent ink.","expected":[],"save":{"kind":"preference","text":"I prefer erasable pencil labels for spare freezer containers."}},
+      {"input":"Would a short riser help with the back row in the seasoning cupboard?","expected":[0]},
+      {"input":"I'm labeling divided compartments on a digital floor plan. What's a clear font style for tiny labels?","expected":[]}
+    ]
+  },
+  {
+    "lang": "en",
+    "steps": [
+      {"input":"I want to make a set of shadow photos in which an everyday object is hard to recognize at first glance.","expected":[],"save":{"kind":"goal","text":"I want a set of shadow photos where the everyday objects are hard to recognize at first."}},
+      {"input":"I prefer a pale wall as the backdrop for that set. A pattern would give away too much about size.","expected":[0],"save":{"kind":"preference","text":"I prefer a pale unpatterned wall behind the shadow photos."}},
+      {"input":"In the next batch I'd like to move away from the single objects and photograph pairs. Is that still a workable approach for the guessing set?","expected":[0,1],"save":{"kind":"goal","text":"I want the next batch of guessing photos to use pairs of objects."}},
+      {"input":"For the next batch of the shadow guessing project, suggest three possible setups.","expected":[0,1,2]}
+    ]
+  },
+  {
+    "lang": "en",
+    "steps": [
+      {"input":"I need a backing for my cork pinboard so that drawing pins can't reach the desktop during assembly.","expected":[],"save":{"kind":"need","text":"I need pinboard backing thick enough to stop pins reaching the desktop during assembly."}},
+      {"input":"My favorite collage style uses torn paper rather than crisp cut edges.","expected":[],"save":{"kind":"preference","text":"I prefer torn paper edges in collages."}},
+      {"input":"Which kind of cardboard would make the underside of the tack board less vulnerable?","expected":[0]},
+      {"input":"Could you propose three ways to blend areas of color on a paper collage without using paint?","expected":[1]}
+    ]
+  },
+  {
+    "lang": "en",
+    "steps": [
+      {"input":"I want to be faster at taking handwritten notes from short radio talks.","expected":[],"save":{"kind":"goal","text":"I want to take handwritten notes more quickly from short radio talks."}},
+      {"input":"I prefer symbols that I can still decipher a day later, even if they aren't the shortest possible ones.","expected":[0],"save":{"kind":"preference","text":"I prefer handwritten shorthand symbols I can still decipher a day later."}},
+      {"input":"What about the short version? I'm not sure which thing I meant when I jotted that down.","expected":[]},
+      {"input":"Set up a drill that would let me see tomorrow whether I can read the marks I made while listening.","expected":[0,1]}
+    ]
+  },
+  {
+    "lang": "es",
+    "steps": [
+      {"input":"Quiero hacer un cuaderno con dibujos de las baldosas del patio antes de que las cambien.","expected":[],"save":{"kind":"goal","text":"Quiero dibujar las baldosas del patio en un cuaderno antes de que las cambien."}},
+      {"input":"Para el expositor de libros prefiero que se vean las portadas y no solo los lomos.","expected":[],"save":{"kind":"preference","text":"Prefiero exponer los libros mostrando las portadas en vez de los lomos."}},
+      {"input":"¿Cómo podría apuntar el dibujo del suelo antes de que empiecen las obras, sin tardar media tarde en cada pieza?","expected":[0]},
+      {"input":"Me ofrecen un revistero inclinado y un estante recto para la muestra. ¿Cuál me serviría mejor para que se vean las cubiertas?","expected":[1]}
+    ]
+  },
+  {
+    "lang": "es",
+    "steps": [
+      {"input":"Necesito que el mapa del paseo para la jornada cultural tenga una versión que se entienda impresa en blanco y negro.","expected":[],"save":{"kind":"need","text":"Necesito que el mapa de la jornada cultural se entienda impreso en blanco y negro."}},
+      {"input":"Para ese paseo prefiero indicar los cruces con cosas que se puedan ver, como una fuente, en vez de confiar solo en los nombres de las calles.","expected":[0],"save":{"kind":"preference","text":"Prefiero señalar los cruces del paseo con referencias visibles además del nombre de la calle."}},
+      {"input":"¿Cómo distingo dos recorridos que coinciden un tramo y marco el punto donde hay que separarse?","expected":[0,1]},
+      {"input":"Estoy leyendo un cuento en el que sale una fuente seca. ¿Qué sentidos figurados podría tener?","expected":[]}
+    ]
+  },
+  {
+    "lang": "es",
+    "steps": [
+      {"input":"Quiero montar una merienda vecinal en la que cada mesa tenga algún juego rápido de conversación.","expected":[],"save":{"kind":"goal","text":"Quiero incluir juegos breves de conversación en cada mesa de la merienda vecinal."}},
+      {"input":"Prefiero repartir los aperitivos en platitos para que nadie tenga que estirarse por encima de otra persona. ¿Cómo los colocamos sin quedarnos sin sitio para jugar?","expected":[0],"save":{"kind":"preference","text":"Prefiero repartir los aperitivos en platos pequeños por la mesa."}},
+      {"input":"Me han pedido una dinámica para romper el hielo mientras la gente se va sentando a merendar.","expected":[0]},
+      {"input":"¿Un plato llano y uno de postre se miden por el diámetro total o por la parte plana?","expected":[]}
+    ]
+  },
+  {
+    "lang": "es",
+    "steps": [
+      {"input":"Necesito que el teatrillo de cartón se pliegue sin desmontar las dos alas, porque lo guardo detrás de un armario.","expected":[],"save":{"kind":"need","text":"Necesito plegar el teatrillo de cartón sin desmontar sus dos alas."}},
+      {"input":"Con las figuras del teatrillo prefiero que la silueta se entienda desde lejos, aunque pierda detalles.","expected":[],"save":{"kind":"preference","text":"Prefiero siluetas de figuras del teatrillo legibles desde lejos."}},
+      {"input":"Para el nuevo decorado ya no hace falta plegar el escenario. Necesito que pueda quedarse abierto dos semanas sin que las alas se vayan cerrando.","expected":[0],"save":{"kind":"need","text":"Necesito que las alas del teatrillo se mantengan abiertas durante dos semanas."}},
+      {"input":"Para esta versión que voy a dejar montada, ¿cómo puedo impedir que se muevan las paredes laterales?","expected":[2]}
+    ]
+  },
+  {
+    "lang": "es",
+    "steps": [
+      {"input":"Me gustaría hacer una lista de palabras que solo conozco de oírlas para aprender a escribirlas.","expected":[],"save":{"kind":"goal","text":"Quiero aprender a escribir palabras que solo conozco de oídas."}},
+      {"input":"Para estudiar vocabulario prefiero ejemplos de una sola línea que pueda repasar sin abrir el diccionario cada vez.","expected":[0],"save":{"kind":"preference","text":"Prefiero ejemplos de vocabulario de una sola línea que se entiendan por sí solos."}},
+      {"input":"Se me mezclan «a ver» y «haber» al escribir. ¿Me sugieres una entrada breve para fichas?","expected":[0,1]},
+      {"input":"¿Qué tamaño suele tener la ficha que marca el turno en un juego de mesa casero?","expected":[]}
+    ]
+  },
+  {
+    "lang": "es",
+    "steps": [
+      {"input":"Quiero practicar cómo encuadrar reflejos en escaparates sin que la raya del marco corte el motivo.","expected":[],"save":{"kind":"goal","text":"Quiero practicar fotos de reflejos en escaparates con el motivo entero."}},
+      {"input":"Prefiero ajustar el brillo de la pantalla solo una vez al preparar una serie de fotos, para poder compararlas con el mismo punto de partida.","expected":[],"save":{"kind":"preference","text":"Prefiero mantener fijo el brillo de la pantalla al comparar fotos de una serie."}},
+      {"input":"¿Qué me conviene comprobar en mi posición si la figura reflejada acaba siempre partida por un montante del escaparate?","expected":[0]},
+      {"input":"¿De qué material solían hacerse los marcos de las ventanas antes del aluminio?","expected":[]}
+    ]
+  },
+  {
+    "lang": "es",
+    "steps": [
+      {"input":"Necesito separar las piezas diminutas del mosaico por tamaños sin tener que comprar cajas nuevas.","expected":[],"save":{"kind":"need","text":"Necesito clasificar las piezas pequeñas del mosaico por tamaños usando recipientes que ya tengo."}},
+      {"input":"Quiero que el dibujo del mosaico siga pareciendo una ola aunque los fragmentos tengan bordes irregulares.","expected":[0],"save":{"kind":"goal","text":"Quiero que el mosaico parezca una ola pese a los bordes irregulares."}},
+      {"input":"¿Qué orden de preparación me permitiría probar la curva sin vaciar sobre la mesa toda la mezcla de trocitos?","expected":[0,1]},
+      {"input":"En una receta se habla de chocolate en trozos irregulares. ¿Para qué lo quieren así?","expected":[]}
+    ]
+  },
+  {
+    "lang": "es",
+    "steps": [
+      {"input":"Quiero preparar una lectura en voz alta que dure lo mismo que una canción corta, para ensayarla entre pistas.","expected":[],"save":{"kind":"goal","text":"Quiero ensayar una lectura en voz alta que dure lo mismo que una canción corta."}},
+      {"input":"Para mis listas de escucha prefiero que se alternen temas instrumentales y cantados.","expected":[],"save":{"kind":"preference","text":"Prefiero alternar temas instrumentales y cantados en mis listas de escucha."}},
+      {"input":"Tengo un texto de una página y una pista de dos minutos como reloj. ¿Dónde puedo probar a recortar el texto?","expected":[0]},
+      {"input":"¿Cómo ordeno seis canciones con letra y seis piezas sin voz sin que se junten varias del mismo tipo?","expected":[1]}
+    ]
+  },
+  {
+    "lang": "es",
+    "steps": [
+      {"input":"Para el taller de plegado necesito ejercicios que se puedan hacer con hojas rectangulares usadas por una cara.","expected":[],"save":{"kind":"need","text":"Necesito ejercicios de plegado con hojas rectangulares que ya estén usadas por una cara."}},
+      {"input":"En el primer ejercicio del taller prefiero que el resultado tenga algún uso, como sujetar una nota.","expected":[0],"save":{"kind":"preference","text":"Prefiero abrir el taller con un plegado que sirva para algo."}},
+      {"input":"Esta vez nos han prestado cuadrados limpios para la apertura. ¿Qué podríamos hacer con ellos que no sea solo de adorno?","expected":[0,1]},
+      {"input":"¿Por qué se arruga el papel de una libreta si le da el sol detrás del cristal?","expected":[]}
+    ]
+  },
+  {
+    "lang": "es",
+    "steps": [
+      {"input":"Quiero aprender a reconocer tres constelaciones sin depender de una pantalla encendida.","expected":[],"save":{"kind":"goal","text":"Quiero reconocer tres constelaciones sin usar una pantalla encendida."}},
+      {"input":"Me gusta llevarme una guía de papel que pueda doblar sin que se desmonte.","expected":[0],"save":{"kind":"preference","text":"Prefiero una guía de estrellas de papel plegable y resistente."}},
+      {"input":"¿Cómo puedo preparar una hoja sencilla para orientarme mirando al cielo, sin sacar el móvil?","expected":[0,1]},
+      {"input":"¿Cuántas puntas se suelen dibujar en la estrella de un esquema de puntuación?","expected":[]}
+    ]
+  },
+  {
+    "lang": "es",
+    "steps": [
+      {"input":"Necesito adaptar el mantel redondo para que el borde no roce las rodillas al sentarnos.","expected":[],"save":{"kind":"need","text":"Necesito acortar el mantel redondo para que no roce las rodillas."}},
+      {"input":"En los manteles prefiero una cenefa discreta que no compita con los platos estampados.","expected":[0],"save":{"kind":"preference","text":"Prefiero un borde discreto en los manteles porque uso platos estampados."}},
+      {"input":"Si doblo unos centímetros todo el contorno, ¿cómo calculo lo que desaparecería del ribete?","expected":[0,1]},
+      {"input":"¿Me pones un ejemplo de una palabra que designe el borde de un cráter?","expected":[]}
+    ]
+  },
+  {
+    "lang": "es",
+    "steps": [
+      {"input":"Quiero preparar una tabla en la que se vea cuánto tarda en abrirse cada flor del balcón.","expected":[],"save":{"kind":"goal","text":"Quiero registrar cuánto tarda en abrirse cada flor del balcón."}},
+      {"input":"Para llevar el registro necesito una forma rápida de distinguir plantas que aún no tienen etiqueta.","expected":[0],"save":{"kind":"need","text":"Necesito distinguir con rapidez las plantas sin etiqueta en el registro de floración."}},
+      {"input":"¿Me planteas unas columnas para apuntar el comienzo y el final sin confundir los tiestos de la misma especie?","expected":[0,1]},
+      {"input":"¿En qué se distingue una flor simple de una inflorescencia? Es una pregunta de vocabulario.","expected":[]}
+    ]
+  },
+  {
+    "lang": "es",
+    "steps": [
+      {"input":"Prefiero colaborar en el catálogo del intercambio de libros desde un documento de texto, porque el formato con celdas me desconcentra.","expected":[],"save":{"kind":"preference","text":"Prefiero preparar el catálogo del intercambio de libros en un documento de texto, sin celdas."}},
+      {"input":"El catálogo necesita indicar cuáles de los libros ya se han reservado, sin borrar esos títulos.","expected":[0],"save":{"kind":"need","text":"Necesito marcar libros reservados en el catálogo sin eliminar los títulos."}},
+      {"input":"Para el día del intercambio necesito sacar del documento una hoja aparte con los ejemplares que siguen libres.","expected":[0,1],"save":{"kind":"need","text":"Necesito una hoja separada con los libros disponibles el día del intercambio."}},
+      {"input":"Prepárame un procedimiento para actualizar el registro completo e imprimir solo lo que quede libre sin pasar los datos a una cuadrícula.","expected":[0,1,2]}
+    ]
+  },
+  {
+    "lang": "es",
+    "steps": [
+      {"input":"Quiero inventar una adivinanza que se pueda contar sin enseñar ninguna imagen.","expected":[],"save":{"kind":"goal","text":"Quiero inventar una adivinanza que funcione solo al contarla."}},
+      {"input":"Para el juego de la pizarra prefiero que las pistas se vayan revelando de una en una.","expected":[],"save":{"kind":"preference","text":"Prefiero revelar de una en una las pistas del juego de la pizarra."}},
+      {"input":"Me viene a la cabeza lo de las pistas, pero no recuerdo si hablábamos del juego o de otra cosa. Te lo concreto luego.","expected":[]},
+      {"input":"¿Puedes revisar este tipo de acertijo oral para que la solución no dependa de distinguir letras casi iguales?","expected":[0]}
+    ]
+  },
+  {
+    "lang": "es",
+    "steps": [
+      {"input":"Necesito distinguir las bolsas de tela del préstamo por cómo se sienten al tacto, incluso si están vacías.","expected":[],"save":{"kind":"need","text":"Necesito distinguir al tacto las bolsas de tela del préstamo, también cuando estén vacías."}},
+      {"input":"Para envolver regalos prefiero retales de tela sin brillo.","expected":[],"save":{"kind":"preference","text":"Prefiero retales mates para envolver regalos."}},
+      {"input":"¿Valdría coser un relieve pequeño junto al asa para saber qué bolsa del préstamo tengo en la mano?","expected":[0]},
+      {"input":"¿Qué alternativas tengo a un lazo satinado si quiero envolver una caja con el estilo de siempre?","expected":[1]}
+    ]
+  },
+  {
+    "lang": "es",
+    "steps": [
+      {"input":"Quiero grabar el sonido de distintos cierres para un juego de adivinar objetos de casa.","expected":[],"save":{"kind":"goal","text":"Quiero grabar distintos cierres para un juego de adivinar objetos por el sonido."}},
+      {"input":"Necesito que cada grabación del juego empiece con el sonido que hay que identificar, sin palabras ni ruido de fondo reconocible.","expected":[0],"save":{"kind":"need","text":"Necesito que cada audio del juego empiece por el sonido aislado, sin palabras ni fondo reconocible."}},
+      {"input":"¿Puedo dejar un par de clics antes de que se oiga la cremallera para dar más ambiente a esta ronda?","expected":[0,1]},
+      {"input":"¿Qué significa cerrar una pieza musical en la tónica?","expected":[]}
+    ]
+  }
+]
