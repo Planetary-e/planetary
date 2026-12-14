@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-012](EXP-012.md) tests the complete visit across macOS and Linux, including interrupted delivery, offline withdrawal, key recovery and independent mailbox consent.
+
 [EXP-011](EXP-011.md) tests both peer roles across macOS and isolated Linux with an emulated TPM on one Mac.
 
 [EXP-010](EXP-010.md) tests channel-bound peer proofs and Apple Secure Enclave key protection on one Mac.
