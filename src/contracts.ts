@@ -1,7 +1,7 @@
 import type { Channel, Message } from './mail.ts'
 
 export type Role = 'a' | 'b' | 'c'
-export type Offer = { id: string, summary: string, expires: number }
+export type Offer = { source?: 'resonance-fixture', id: string, summary: string, expires: number }
 export type Ask = { id: string, offer: string, size: number, district: District, expires: number }
 export type District = 'Riverside' | 'Old Town' | 'North End'
 export type Finding = {

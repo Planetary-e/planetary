@@ -18,6 +18,10 @@ requireThat(['a','b','c'].includes(role) && OWNER && BASE &&
 const base = Number(BASE)
 const port = base + ['a','b','c'].indexOf(role)
 const origin = 'http://127.0.0.1:' + port
+const discovery = role === 'b' && process.env.RESONANCE_CHECKOUT
+  ? await (await import('./resonance.mjs')).resonanceDiscovery(
+      process.env.RESONANCE_CHECKOUT, process.env.RESONANCE_DEPENDENCIES)
+  : undefined
 const local = store(role)
 const box = role === 'c' ? await mailbox(local.db, base + 3, MAIL!) : undefined
 const peer = role === 'a' ? simulation(base + 1, ADVISOR!) : undefined
@@ -87,7 +91,10 @@ async function route(path: string, method: string, data: any) {
     const state = load()
     requireThat(revision === state.revision, 'This view has changed. Check the latest details and try again.')
     if (state.view.role === 'a') await organize(state.view, command, peer!, mail!, Date.now, () => save(state))
-    else if (state.view.role === 'b') advise(state.view, command, Date.now())
+    else if (state.view.role === 'b') {
+      advise(state.view, command, Date.now())
+      discovery?.publishCapability(state.view.offer, Date.now())
+    }
     else {
       requireThat(command.action === 'reply')
       // Persist the next wire ID before any SMTP effect, even for an older profile.
@@ -115,6 +122,8 @@ async function route(path: string, method: string, data: any) {
   requireThat(state.view.role === 'b' && path === '/peer')
   const before = JSON.stringify(state.view)
   const result = incoming(state.view, data, Date.now())
+  discovery?.publishCapability(state.view.offer, Date.now())
+  if (discovery && data.operation === 'discover') return discovery.discoverCollaborators(Date.now())
   if (JSON.stringify(state.view) !== before) local.save(state)
   return result
 }

@@ -72,6 +72,7 @@ async function openRequest(alex: Page, lee: Page, previousRequest?: RegExp) {
   await click(alex, 'Search for advice')
   await heading(alex, 'Ask Lee for venue advice')
   await shows(alex, 'Review what Lee will receive')
+  if (process.env.RESONANCE_CHECKOUT) await shows(alex, /Matched by a local Resonance index/)
   await shows(alex, /I cannot host/)
   if (previousRequest) await shows(lee, previousRequest)
   else assert.equal(await lee.getByRole('heading', { name: 'Request from Alex' }).count(), 0)
@@ -84,7 +85,11 @@ async function openRequest(alex: Page, lee: Page, previousRequest?: RegExp) {
 test('three people arrange a visit, transfer a revised method, and honor a refusal', { timeout: 90000 }, async t => {
   const runtime = await mkdtemp(join(tmpdir(), 'planetary-e2e-'))
   const launcher = pathToFileURL(join(runtime, launcherName)).href
-  const demo = spawn(process.execPath, [fileURLToPath(new URL('scripts/demo.ts', repo))], {
+  const checkout = process.env.RESONANCE_CHECKOUT
+  const demoArgs = [fileURLToPath(new URL('scripts/demo.ts', repo))]
+  if (checkout) demoArgs.unshift('--experimental-transform-types')
+  if (checkout) demoArgs.push(checkout, process.env.RESONANCE_DEPENDENCIES || checkout)
+  const demo = spawn(process.execPath, demoArgs, {
     cwd: repo,
     env: { ...process.env, PLANETARY_RUNTIME: runtime, PLANETARY_PORT: '4870' },
     stdio: ['ignore', 'pipe', 'pipe'],

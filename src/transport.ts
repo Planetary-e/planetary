@@ -30,7 +30,8 @@ export function simulation(port: number, secret: string): Collaboration {
       if (offer === null) return undefined
       requireThat(offer?.summary === summary && Number.isSafeInteger(offer.expires)
         && offer.expires > Date.now() && offer.expires <= Date.now() + hour)
-      return { id: line(offer.id, 36), summary, expires: offer.expires }
+      return { id: line(offer.id, 36), summary, expires: offer.expires,
+        source: offer.source === 'resonance-fixture' ? 'resonance-fixture' : undefined }
     },
     exchangeTask: async ask => parseResult(await post({ operation: 'exchange', ask })),
     receiveResult: async id => parseResult(await post({ operation: 'receive', id })),

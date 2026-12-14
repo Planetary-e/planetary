@@ -100,7 +100,8 @@ function ProjectStep({ project, perform }: { project: Project; perform: Perform 
       <Card title={available ? 'Ask Lee for venue advice' : 'Look for a local organizer'} icon={available ? 'people' : 'search'}>
         <p className="project-facts">{project.size} people <span>·</span> {project.district}</p>
         {available && project.offer ? <>
-          <blockquote>{project.offer.summary}</blockquote><p className="small muted">{expiration(project.offer.expires)}</p>
+          <blockquote>{project.offer.summary}</blockquote>
+          {project.offer.source && <p>Matched by a local Resonance index with test fingerprints. Task delivery is simulated.</p>}<p className="small muted">{expiration(project.offer.expires)}</p>
           <Disclosure title="Review what Lee will receive"><p>From Alex · {project.size} people · {project.district}</p><p>Purpose: venue-visit advice. Lee can advise on capacity and access. Hosting is outside this request. Approval lasts up to one hour.</p></Disclosure>
           <div className="actions"><Action onClick={action({ action: 'contact' })}>Authorize contact</Action><Action secondary onClick={action({ action: 'search' })}>Search again</Action></div>
         </> : <>

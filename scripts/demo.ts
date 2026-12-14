@@ -7,6 +7,8 @@ import { runtime } from '../src/storage.ts'
 
 process.umask(0o077)
 const root = runtime()
+const [checkout, dependencies] = process.argv.slice(2)
+if (checkout) console.log('Resonance signed local index · fixture fingerprints · simulated task transport')
 const base = Number(process.env.PLANETARY_PORT || 4730)
 if (!Number.isInteger(base) || base < 1024 || base > 65532) throw new Error('Invalid base port')
 const key = () => randomBytes(32).toString('hex')
@@ -23,6 +25,8 @@ for (const [i, role] of ['a','b','c'].entries()) {
   const token = key()
   const child = fork(new URL('../src/server.ts', import.meta.url), [role], {
     env: { OWNER: token, BASE: String(base), PLANETARY_RUNTIME: root,
+      RESONANCE_CHECKOUT: role === 'b' ? checkout : undefined,
+      RESONANCE_DEPENDENCIES: role === 'b' ? dependencies : undefined,
       ADVISOR: role === 'c' ? undefined : advisor, MAIL: role === 'b' ? undefined : mail }
   })
   children.push(child)

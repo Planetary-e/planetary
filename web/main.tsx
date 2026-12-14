@@ -100,7 +100,7 @@ function App() {
         </fieldset>
       </>}
     </div>
-    <footer className="site-footer"><div><span className="local-dot" /> {mailbox ? 'Isolated mailbox' : 'Local demo'}<span className="footer-separator" />{mailbox ? 'Test email & simulated WhatsApp' : 'Simulated discovery · Rule-based assistance · Synthetic data'}</div></footer>
+    <footer className="site-footer"><div><span className="local-dot" /> {mailbox ? 'Isolated mailbox' : 'Local demo'}<span className="footer-separator" />{mailbox ? 'Test email & simulated WhatsApp' : 'Simulated task delivery · Rule-based assistance · Synthetic data'}</div></footer>
   </div>
 }
 
