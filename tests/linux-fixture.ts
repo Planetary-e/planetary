@@ -16,3 +16,16 @@ export function fixture(extra: string[] = []) {
 export const docker = ['--context', 'desktop-linux', 'run', '--pull=never', '--rm', '--network=none',
   '--read-only', '--tmpfs', '/tmp:rw,noexec,nosuid,nodev,size=96m', '--cap-drop=ALL',
   '--security-opt=no-new-privileges', '-i', 'planetary-local:tpm-esapi', '-ec']
+
+// Reuse the installed JS-only SMTP dependencies in the isolated Linux
+// filesystem. No package installation, personal profile or host mount.
+export function serverFixture(extra: string[] = []) {
+  return fixture([
+    ...['server', 'workspace', 'storage', 'mailbox', 'mail', 'agent', 'workflow', 'transport'].map(name => 'src/' + name + '.ts'),
+    ...['owner', 'link', 'preload'].map(name => 'tests/visit-' + name + '.ts'),
+    ...['nodemailer', 'postal-mime', 'smtp-server'].flatMap(name => [
+      'node_modules/' + name + '/package.json', 'node_modules/' + name + '/dist'
+    ]),
+    'node_modules/punycode.js/package.json', 'node_modules/punycode.js/punycode.js', ...extra
+  ])
+}

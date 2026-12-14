@@ -6,19 +6,20 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Command, Role } from '../src/contracts.ts'
 import type { PeerRole } from '../src/identity.ts'
+import { checkPeerName, defaultPeer } from '../src/runtime.ts'
 import { port } from './visit-link.ts'
 
 // All owner tokens, API calls and private assertions stay on their own OS.
 // The mailbox runs in its own process alongside the organizer.
 export class StepFailure extends Error {}
+type Expectation = boolean | 'outage' | 'either'
 
-export function owners(side: PeerRole, root: string, device?: string) {
+export function owners(side: PeerRole, root: string, device?: string, base = port - 4) {
   const processes = new Map<Role, ChildProcess>()
-  const base = port - 4
   const secret = () => randomBytes(32).toString('hex')
   const mail = secret(), keys = { a: secret(), b: secret(), c: secret() }
   const operations: string[] = []
-  let logs = '', lost = 0
+  let logs = '', lost = 0, clockRequest = 0
 
   async function launch(role: Role) {
     assert.ok(role === side || (side === 'a' && role === 'c'))
@@ -50,41 +51,81 @@ export function owners(side: PeerRole, root: string, device?: string) {
 
   async function restart(role: Role) { await stop(role); await launch(role) }
 
-  async function api(role: Role, data?: object) {
+  async function api(role: Role, data?: object, name?: string) {
     assert.ok(processes.has(role))
     const origin = 'http://127.0.0.1:' + (base + 'abc'.indexOf(role))
     return fetch(origin + '/api', {
       method: data ? 'POST' : 'GET', signal: AbortSignal.timeout(20000),
-      headers: { authorization: 'Bearer ' + keys[role], origin, 'content-type': 'application/json' },
+      headers: { authorization: 'Bearer ' + keys[role], origin, 'content-type': 'application/json',
+        ...(name ? { 'Planetary-Peer': name } : {}) },
       body: data ? JSON.stringify(data) : undefined
     })
   }
-  function inspect(role: Role, snapshot: any) {
-    assert.ok(snapshot.view.role === role)
+  function inspect(role: Role, snapshot: any, name?: string) {
+    assert.ok(snapshot.view.role === role && (!name || snapshot.peer === name), 'Unexpected owner workspace')
     const serialized = JSON.stringify(snapshot)
     const forbidden = role === 'a' ? /LEE_PRIVATE/ : role === 'b' ? /GOAL_PRIVATE|MAIL_PRIVATE/ : /GOAL_PRIVATE|LEE_PRIVATE/
     assert.ok(!forbidden.test(serialized), 'Unexpected marker in owner response')
     if (role === 'c' && !snapshot.view.messages.length) audit('c', true)
-    if (role === 'a' && snapshot.view.project?.replies?.length) audit('a')
+    if (role === 'a' && snapshot.view.project?.replies?.length) audit('a', false, name)
     return snapshot
   }
-  async function session(role: Role) {
-    const res = await api(role)
+  async function session(role: Role, name?: string) {
+    const res = await api(role, undefined, name)
     assert.ok(res.ok)
-    return inspect(role, await res.json())
+    return inspect(role, await res.json(), name)
   }
-  async function read(role: Role) { return (await session(role)).view }
-  async function act(role: Role, command: Command, ok: boolean | 'outage' = true) {
-    const { scope, revision } = await session(role)
-    const reply = await api(role, { scope, revision, command })
+  async function read(role: Role, name?: string) { return (await session(role, name)).view }
+  async function act(role: Role, command: Command, ok: Expectation = true, name?: string) {
+    const { scope, revision } = await session(role, name)
+    const reply = await api(role, { scope, revision, command }, name)
     const data = await reply.json()
     // The mailbox intentionally returns a generic rejection. Its tests
     // also verify that no message arrived and the original grant survived.
     const unavailable = data.error === 'Unable to verify this action. Check the local services, then retry the same step.'
-    const expected = ok === true ? reply.ok : reply.status === 400 &&
-      typeof data.error === 'string' && (role === 'c' || unavailable === (ok === 'outage'))
+    const rejected = reply.status === 400 && typeof data.error === 'string'
+    const expected = ok === true ? reply.ok : ok === 'either' ? reply.ok || (rejected && unavailable) :
+      rejected && (role === 'c' || unavailable === (ok === 'outage'))
     if (!expected) throw new StepFailure(role + ' ' + command.action + ' expected ' + ok + ' received HTTP ' + reply.status)
-    if (reply.ok) return inspect(role, data).view
+    if (reply.ok) return inspect(role, data, name).view
+  }
+  function peer(name: string) {
+    checkPeerName(name)
+    return {
+      session: () => session(side, name),
+      read: () => read(side, name),
+      act: (command: Command, ok?: Expectation) => act(side, command, ok, name),
+      audit: () => audit(side, false, name),
+    }
+  }
+  async function clock(offsetMs: number) {
+    const child = processes.get(side)
+    assert.ok(child?.connected && Number.isSafeInteger(offsetMs))
+    const id = ++clockRequest
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => finish(Error('Test clock acknowledgement timed out')), 5000)
+      function finish(error?: Error) {
+        clearTimeout(timer)
+        child!.off('message', onMessage)
+        child!.off('exit', onExit)
+        if (error) reject(error)
+        else resolve()
+      }
+      function onMessage(message: unknown) {
+        if (typeof message === 'object' && message !== null && 'type' in message && 'id' in message &&
+          message.type === 'visit-clock-ack' && message.id === id) finish()
+      }
+      function onExit() { finish(Error('Test clock participant stopped')) }
+      child.on('message', onMessage)
+      child.once('exit', onExit)
+      try {
+        child.send({ type: 'visit-clock', id, offsetMs }, error => {
+          if (error) finish(Error('Test clock request failed'))
+        })
+      } catch {
+        finish(Error('Test clock request failed'))
+      }
+    })
   }
   async function dropReceipt() {
     const child = processes.get('b')!
@@ -93,8 +134,9 @@ export function owners(side: PeerRole, root: string, device?: string) {
     child.send('lose-receipt')
     assert.ok((await armed)[0] === 'armed')
   }
-  function audit(role: Role, beforeTask = false) {
-    const dir = join(root, 'node-' + role)
+  function audit(role: Role, beforeTask = false, name = defaultPeer) {
+    const node = join(root, 'node-' + role)
+    const dir = name === defaultPeer ? node : join(node, 'peer-' + name)
     const forbidden = role === 'a' ? /LEE_PRIVATE|MAIL_PRIVATE/
       : role === 'c' ? /LEE_PRIVATE|GOAL_PRIVATE|"district"|"size"/
       : beforeTask ? /Riverside|GOAL_PRIVATE|MAIL_PRIVATE|"district"|"size"/ : /GOAL_PRIVATE|MAIL_PRIVATE/
@@ -112,6 +154,6 @@ export function owners(side: PeerRole, root: string, device?: string) {
     assert.ok(!/PRIVATE|Riverside|Willow Hall|signingHandle|BEGIN CERTIFICATE/.test(logs))
     assert.ok(![mail, ...Object.values(keys)].some(key => logs.includes(key)))
   }
-  return { launch, stop, restart, act, read, session, dropReceipt, audit, shutdown,
+  return { launch, stop, restart, act, read, session, peer, clock, dropReceipt, audit, shutdown,
     operations, get lost() { return lost } }
 }

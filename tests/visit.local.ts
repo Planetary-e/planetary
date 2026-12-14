@@ -2,19 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { spawn } from 'node:child_process'
-import { docker, fixture } from './linux-fixture.ts'
+import { docker, serverFixture } from './linux-fixture.ts'
 import { visitSide } from './visit-side.ts'
 
-// Reuse the installed JS-only SMTP dependencies in the isolated Linux
-// filesystem. No package installation, personal profile or host mount.
-const { archive, unpack } = fixture([
-  ...['server', 'workspace', 'storage', 'mailbox', 'mail', 'agent', 'workflow', 'transport'].map(name => 'src/' + name + '.ts'),
-  ...['side', 'owner', 'link', 'preload', 'mail'].map(name => 'tests/visit-' + name + '.ts'),
-  ...['nodemailer', 'postal-mime', 'smtp-server'].flatMap(name => [
-    'node_modules/' + name + '/package.json', 'node_modules/' + name + '/dist'
-  ]),
-  'node_modules/punycode.js/package.json', 'node_modules/punycode.js/punycode.js'
-])
+const { archive, unpack } = serverFixture(['tests/visit-side.ts', 'tests/visit-mail.ts'])
 
 for (const role of ['a', 'b'] as const) for (const channel of ['email', 'whatsapp'] as const) {
   const organizer = (role === 'a' ? 'macOS' : 'Linux') + (channel === 'email' ? ' / SMTP' : ' / simulated WhatsApp')

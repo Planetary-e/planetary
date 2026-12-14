@@ -7,6 +7,19 @@ if (process.platform === 'linux' && process.argv[2] !== 'c') {
   attachSimulator(process.env.TEST_TPM_ROOT!)
 }
 
+if (process.argv[2] === 'a' || process.argv[2] === 'b') {
+  const systemNow = Date.now
+  process.on('message', message => {
+    if (!message || typeof message !== 'object' || !('type' in message) || message.type !== 'visit-clock' ||
+      !('id' in message) || typeof message.id !== 'number' || !Number.isSafeInteger(message.id) || message.id < 1 ||
+      !('offsetMs' in message) || typeof message.offsetMs !== 'number' || !Number.isSafeInteger(message.offsetMs) ||
+      !Number.isSafeInteger(systemNow() + message.offsetMs)) return
+    const { id, offsetMs } = message
+    Date.now = () => systemNow() + offsetMs
+    process.send?.({ type: 'visit-clock-ack', id })
+  })
+}
+
 if (process.argv[2] === 'b') {
   let armed = false
   process.on('message', message => {
