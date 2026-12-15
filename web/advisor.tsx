@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import type { Advisor } from '../src/contracts.ts'
+import { ChannelInvitation } from './channel.tsx'
+import type { Advisor, ChannelView } from '../src/contracts.ts'
 import { Action, Card, Disclosure, Facts, Intro, expiration } from './shared.tsx'
 import type { Perform } from './shared.tsx'
 import { venueOffers } from '../src/venue.ts'
 
-export function AdvisorHome({ view, peer, perform }: { view: Advisor; peer: string; perform: Perform }) {
+export function AdvisorHome({ view, peer, perform, route }: { route?: ChannelView; view: Advisor; peer: string; perform: Perform }) {
   const [scope, setScope] = useState<'full' | 'capacity' | ''>('')
   const activeOffer = !!view.offer && view.offer.expires > Date.now()
   const liveRequest = !!view.request && view.request.expires > Date.now()
@@ -19,6 +20,7 @@ export function AdvisorHome({ view, peer, perform }: { view: Advisor; peer: stri
     <Intro eyebrow="Lee’s workspace" title="Share what you know.">Offer venue advice and choose how to respond when a community organizer reaches out.</Intro>
     <div className="workspace">
       <div className="main-column">
+        {route?.stage === 'review' && <ChannelInvitation perform={perform} />}
         {invited && <Card title={`Connection invitation from ${peer}`} icon="people">
           <p>{peer} is asking to connect in response to your venue-advice offer. If you connect, you can review any venue request they choose to send later.</p>
           <p className="small muted">{expiration(connection.expires)}</p>
@@ -43,7 +45,7 @@ export function AdvisorHome({ view, peer, perform }: { view: Advisor; peer: stri
             <div className="actions"><Action onClick={() => perform({ action: 'evaluate' })}>Evaluate locally</Action><Action secondary onClick={() => perform({ action: 'decline' })}>Decline request</Action></div>
           </>}
           {view.draft && requestPending && <>
-            <Disclosure title={`Review what ${peer} will receive`}><p>Sharing sends the finding below to {peer} for this venue request.</p></Disclosure>
+            <Disclosure title={`Review what ${peer} will receive`}><p>{route ? `Sharing lets ${peer} retrieve the finding below over the verified channel.` : `Sharing sends the finding below to ${peer} for this venue request.`}</p></Disclosure>
             <Facts finding={view.draft} />
             <div className="actions"><Action onClick={() => perform({ action: 'share' })}>Share advice</Action><Action secondary onClick={() => perform({ action: 'decline' })}>Decline request</Action></div>
           </>}
@@ -53,7 +55,11 @@ export function AdvisorHome({ view, peer, perform }: { view: Advisor; peer: stri
             {connected && <div className="actions"><Action danger onClick={() => perform({ action: 'revoke' })}>Revoke advice</Action></div>}
           </>}
         </Card>}
-        {!invited && !connected && <Card title={activeOffer ? 'Your offer is published' : 'Publish a venue-advice offer'} icon="globe">
+        {!invited && !connected && !activeOffer && route?.stage === 'active' && <Card title="Connection declined" icon="people">
+          <p>{peer} can check your decision. Close this channel before publishing another offer.</p>
+          <div className="actions"><Action secondary onClick={() => perform({ action: 'stopChannel' })}>Close channel</Action></div>
+        </Card>}
+        {!invited && !connected && (activeOffer || route?.stage !== 'active') && <Card title={activeOffer ? route?.stage === 'active' ? 'Offer reserved for this channel' : 'Your offer is published' : 'Publish a venue-advice offer'} icon="globe">
           {!activeOffer && <label>What can you check?
             <select value={scope} onChange={event => setScope(event.target.value === 'capacity' ? 'capacity' : event.target.value === 'full' ? 'full' : '')}>
               <option value="" disabled>Choose your scope</option>
@@ -65,7 +71,8 @@ export function AdvisorHome({ view, peer, perform }: { view: Advisor; peer: stri
             scope && <blockquote>{venueOffers[scope].summary}</blockquote>}
           <p>{activeOffer && view.offer ? expiration(view.offer.expires) + '. ' : 'Your offer lasts 58 minutes. '}
             {peer} can see the summary only if your offer covers every requirement. You decide whether to connect.</p>
-          <div className="actions">{activeOffer ? <Action secondary onClick={() => perform({ action: 'withdraw' })}>Withdraw offer</Action> : <Action disabled={!scope} onClick={() => {
+          {route && <p className="small muted">Only the capacity and access category enters this local matching trial. A capacity-only offer stays here. Your private note and drafts stay on this node.</p>}
+          <div className="actions">{activeOffer ? <Action secondary onClick={() => perform({ action: 'withdraw' })}>Withdraw offer</Action> : <Action disabled={!scope || route?.closing} onClick={() => {
             if (scope) { void perform({ action: 'publish', scope }); setScope('') }
           }}>Publish offer</Action>}</div>
         </Card>}

@@ -120,7 +120,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, remote?: Worksp
 }
 const server = createServer((req, res) => handle(req, res))
 for (const selected of workspaces.values()) {
-  if (role !== 'b' || !selected.enabled || !selected.identity?.active()) continue
+  if (process.env.PLANETARY_CHANNEL || role !== 'b' || !selected.enabled || !selected.identity?.active()) continue
   const secure = peerListener(selected.identity, (req, res) => handle(req, res, selected))
   // A missing interface or busy peer port must not prevent local cancellation.
   // Never substitute another address or change the owner's enrollment.

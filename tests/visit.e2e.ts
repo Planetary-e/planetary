@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile, unlink, access, readdir, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -11,6 +11,7 @@ import type { View } from '../src/contracts.ts'
 import type { Channel } from '../src/mail.ts'
 
 const repo = new URL('../', import.meta.url)
+const privateChannel = process.env.PLANETARY_TEST_CHANNEL === '1'
 const launcherName = 'planetary-demo.html'
 const privateNote = 'LEE_PRIVATE_73'
 const privateGoal = 'ALEX_PRIVATE_42'
@@ -26,7 +27,7 @@ async function openPerspective(browser: Browser, launcher: string, name: string)
     tab.getByRole('link', { name, exact: true }).click(),
   ])
   await tab.close()
-  page.setDefaultTimeout(5000)
+  page.setDefaultTimeout(privateChannel ? 12000 : 5000)
   return page
 }
 
@@ -35,7 +36,7 @@ async function click(page: Page, name: string) {
     page.waitForResponse(item => new URL(item.url()).pathname === '/api' && item.request().method() === 'POST'),
     page.getByRole('button', { name, exact: true }).click(),
   ])
-  assert.ok(response.ok(), `${name} failed: ${response.status()}`)
+  if (!response.ok()) assert.fail(`${name} failed: ${response.status()} ${(await response.json()).error}`)
 }
 
 async function reloadView(page: Page) {
@@ -82,10 +83,24 @@ async function inviteLee(alex: Page, lee: Page) {
   await lee.getByRole('combobox', { name: /What can you check/ }).selectOption('full')
   await click(lee, 'Publish offer')
   await heading(lee, 'Your offer is published')
-  await click(alex, 'Search for advice')
+  if (privateChannel) {
+    await reloadView(alex)
+    await alex.getByRole('button', { name: /Search for advice|Request private channel/ }).first().waitFor()
+    if (await alex.getByRole('button', { name: 'Search for advice' }).count()) await click(alex, 'Search for advice')
+    await heading(alex, 'Review a possible match')
+    await capture(alex, 'resonance-match')
+    await click(alex, 'Request private channel')
+    await heading(lee, 'Private channel request')
+    await capture(lee, 'resonance-review')
+    await excludes(lee, privateGoal)
+    await click(lee, 'Allow private channel')
+    await heading(alex, 'Review the adviser’s offer')
+    await click(alex, 'Verify and view offer')
+    await shows(alex, 'Peer verified')
+  } else await click(alex, 'Search for advice')
   await heading(alex, 'Connect with Lee')
   await shows(alex, 'Review the connection invitation')
-  if (process.env.RESONANCE_CHECKOUT) await shows(alex, /Matched by a local Resonance index/)
+  if (!privateChannel && process.env.RESONANCE_CHECKOUT) await shows(alex, /Matched by a local Resonance index/)
   await shows(alex, /I cannot host/)
   assert.equal(await alex.getByRole('button', { name: 'Send venue request', exact: true }).count(), 0)
   await click(alex, 'Send connection invitation')
@@ -147,12 +162,16 @@ async function connectSam(alex: Page, sam: Page, channel: Channel, ...privateDet
   assert.equal(connected.messages.some(message => message.thread === thread), false)
 }
 
-test('three people arrange a visit, transfer a revised method, and honor a refusal', { timeout: 90000 }, async t => {
+test('three people arrange a visit, transfer a revised method, and honor a refusal', { timeout: privateChannel ? 180000 : 90000 }, async t => {
   const runtime = await mkdtemp(join(tmpdir(), 'planetary-e2e-'))
-  const launcher = pathToFileURL(join(runtime, launcherName)).href
+  const launcher = pathToFileURL(join(runtime, privateChannel ? 'resonance-visit' : '', launcherName)).href
   const checkout = process.env.RESONANCE_CHECKOUT
   const demoArgs = [fileURLToPath(new URL('scripts/demo.ts', repo))]
   if (checkout) demoArgs.unshift('--experimental-transform-types')
+  if (privateChannel) {
+    assert.ok(checkout)
+    demoArgs.push('--channel')
+  }
   if (checkout) demoArgs.push(checkout, process.env.RESONANCE_DEPENDENCIES || checkout)
   const demo = spawn(process.execPath, demoArgs, {
     cwd: repo,
@@ -438,3 +457,140 @@ test('owners switch named peers without sharing form input, consent or task deta
   await excludes(b, 'Riverside', 'Request from oak', privateGoal)
   assert.equal(await a.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
 })
+
+if (privateChannel) test('Resonance recovers uncertain delivery, honors a revoked finding and closes offline',
+  { timeout: 150000 }, async t => {
+    const runtime = await mkdtemp(join(tmpdir(), 'planetary-recovery-'))
+    const dir = join(runtime, 'resonance-visit')
+    const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+    const checkout = process.env.RESONANCE_CHECKOUT!
+    let stop = async () => {}
+    t.after(async () => {
+      await stop()
+      await browser.close()
+      await rm(runtime, { recursive: true, force: true })
+    })
+    async function launch() {
+      const demo = spawn(process.execPath, ['--experimental-transform-types', '--import', './tests/channel-preload.mjs',
+        'scripts/demo.ts', '--channel', checkout, process.env.RESONANCE_DEPENDENCIES || checkout],
+      { cwd: repo, env: { ...process.env, PLANETARY_RUNTIME: runtime, PLANETARY_PORT: '4890' },
+        stdio: ['ignore', 'pipe', 'pipe'] })
+      const exited = new Promise<number | null>(resolve => demo.once('close', resolve))
+      stop = async () => { demo.kill(); await exited }
+      demo.stderr.resume()
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => reject(Error('Local channel startup timeout')), 15000)
+        demo.stdout.on('data', chunk => {
+          if (String(chunk).includes('Open the private local launcher:')) {
+            clearTimeout(timer)
+            resolve()
+          }
+        })
+        demo.once('close', () => { clearTimeout(timer); reject(Error('Launcher closed')) })
+      })
+      const path = pathToFileURL(join(dir, launcherName)).href
+      const [alex, lee, sam] = await Promise.all(['Alex · Organize a visit', 'Lee · Offer venue advice',
+        'Sam · Open test mail'].map(name => openPerspective(browser, path, name)))
+      return { alex, lee, sam, exited }
+    }
+    let trial = await launch()
+    async function lose(name: string, marker: string) {
+      await writeFile(join(dir, marker), '', { flag: 'wx' })
+      await trial.alex.getByRole('button', { name, exact: true }).click()
+      assert.equal(await trial.exited, 1)
+      await assert.rejects(access(join(dir, marker)))
+      for (const page of [trial.alex, trial.lee, trial.sam]) await page.context().close()
+      trial = await launch()
+    }
+    await startProject(trial.alex, privateGoal, 'Riverside', 24)
+    await inviteLee(trial.alex, trial.lee)
+    await click(trial.lee, 'Accept connection')
+    await click(trial.alex, 'Check Lee’s connection')
+    await lose('Send venue request', 'task')
+    await heading(trial.alex, 'Delivery uncertain')
+    await capture(trial.alex, 'resonance-uncertain')
+    await shows(trial.alex, 'Verification needed')
+    const before = await reloadView(trial.lee)
+    assert.ok(before.role === 'b' && before.request && !before.draft)
+    await click(trial.alex, 'Verify channel')
+    await click(trial.alex, 'Check request receipt')
+    await heading(trial.alex, 'Waiting for Lee’s advice')
+    assert.deepEqual(await reloadView(trial.lee), before)
+    await click(trial.lee, 'Evaluate locally')
+    await click(trial.lee, 'Share advice')
+    await click(trial.alex, 'Check for advice')
+    await trial.alex.getByLabel('Visit time', { exact: true }).fill('Saturday morning')
+    await click(trial.alex, 'Draft invitation')
+    await connectSam(trial.alex, trial.sam, 'email', 'Willow Hall', privateGoal)
+    await lose('Send invitation', 'mail')
+    await heading(trial.alex, 'Mailbox delivery uncertain')
+    await click(trial.alex, 'Check delivery receipt')
+    await heading(trial.alex, 'Waiting for Sam’s reply')
+    await trial.sam.getByLabel('Reply', { exact: true }).fill('Saturday at ten works.')
+    await click(trial.sam, 'Send reply')
+    await click(trial.alex, 'Check for replies')
+    await trial.alex.getByLabel('Confirmed time', { exact: true }).fill('Saturday at ten')
+    await trial.alex.getByRole('checkbox', { name: /I checked Sam/ }).check()
+    await click(trial.alex, 'Prepare confirmation')
+    await lose('Send confirmation', 'confirm')
+    await click(trial.alex, 'Check delivery receipt')
+    await heading(trial.alex, 'Visit confirmed')
+    const inbox = await reloadView(trial.sam)
+    assert.ok(inbox.role === 'c' && inbox.messages.length === 3 && new Set(inbox.messages.map(m => m.id)).size === 3)
+    await excludes(trial.lee, 'Saturday at ten', privateGoal)
+    await click(trial.alex, 'Clear project')
+    await heading(trial.lee, 'Publish a venue-advice offer')
+    const { alex, lee, sam } = trial
+    await startProject(alex, privateGoal, 'Riverside', 15)
+    await openRequest(alex, lee)
+    await click(lee, 'Evaluate locally')
+    await click(lee, 'Share advice')
+    await click(alex, 'Check for advice')
+    await alex.getByLabel('Visit time', { exact: true }).fill('Wednesday at noon')
+    await click(alex, 'Draft invitation')
+    await connectSam(alex, sam, 'email', 'Wednesday at noon')
+    await click(lee, 'Revoke advice')
+    await click(alex, 'Send invitation')
+    await heading(alex, 'Lee withdrew the advice')
+    const after = await reloadView(sam)
+    assert.ok(after.role === 'c' && after.messages.length === 3)
+    await excludes(sam, 'Wednesday at noon')
+    await click(alex, 'Clear project')
+    await heading(lee, 'Publish a venue-advice offer')
+    await startProject(alex, privateGoal, 'Riverside', 22)
+    await openRequest(alex, lee)
+    await writeFile(join(dir, 'offline'), '')
+    await alex.getByText('Cancel this project', { exact: true }).click()
+    await click(alex, 'Cancel project')
+    await heading(alex, 'Project canceled')
+    await shows(alex, 'Stopped locally')
+    await unlink(join(dir, 'offline'))
+    await click(alex, 'Retry withdrawal')
+    await heading(lee, 'Publish a venue-advice offer')
+    const retired = await reloadView(lee)
+    assert.ok(retired.role === 'b' && !retired.request && !retired.draft)
+    await click(alex, 'Clear project')
+    await startProject(alex, privateGoal, 'Riverside', 8)
+    await lee.getByRole('combobox', { name: /What can you check/ }).selectOption('full')
+    await click(lee, 'Publish offer')
+    await click(alex, 'Search for advice')
+    await click(alex, 'Request private channel')
+    await heading(lee, 'Private channel request')
+    await click(lee, 'Pass and withdraw')
+    await heading(lee, 'Publish a venue-advice offer')
+    await click(alex, 'Check channel')
+    await heading(alex, 'Waiting for channel approval')
+    await excludes(alex, 'Send venue request', 'Send connection invitation')
+    await alex.getByText('Cancel this project', { exact: true }).click()
+    await click(alex, 'Cancel project')
+    await heading(alex, 'Project canceled')
+    await shows(alex, 'Channel closed')
+    await stop()
+    for (const entry of await readdir(join(dir, 'relay'), { recursive: true, withFileTypes: true })) {
+      if (!entry.isFile()) continue
+      const bytes = await readFile(join(entry.parentPath, entry.name))
+      for (const marker of [privateGoal, privateNote, 'Riverside', 'Willow Hall', 'Saturday at ten']) {
+        assert.ok(!bytes.includes(marker), 'Synthetic marker in relay persistence')
+      }
+    }
+  })

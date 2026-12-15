@@ -15,6 +15,27 @@ Open the file URL printed at startup in a browser. Keep this launcher private. E
 
 By default, the launcher and SQLite files live in `../runtime` next to the repository. Set `PLANETARY_RUNTIME` to an absolute directory outside both repositories to isolate another session. Set `PLANETARY_PORT` to move the five consecutive ports starting at 4730. Alex, Lee, Sam, SMTP and the mutual TLS listener use offsets 0 through 4. Set `PLANETARY_PEER_PORT` on both nodes to override the last port. Stop with Ctrl+C. To start fresh, stop the demo first and run `npm run reset`. It moves the three demo databases into a timestamped sibling directory inside the runtime. Archives remain readable. This operation leaves the archives, identities and pins in place.
 
+## Use Resonance for the entire peer exchange
+
+Run from the Planetary Git root with the [pinned clean checkout](resonance-integration.md) and a trusted installation with an identical lockfile. Omit the second path if dependencies are already installed in the checkout. Use synthetic data only.
+
+```sh
+npm run demo:channel -- ../resonance /path/to/prepared/resonance
+```
+
+Open the printed launcher. Keep the three tabs separate. The launcher creates an isolated `resonance-visit` folder below the runtime root. Reuse this root after a restart and reopen the printed launcher to obtain fresh sessions. Do not run two launchers on the same profiles. The browser's Resonance status shows the local stage. The optional `demo:resonance` command still changes only discovery.
+
+1. As Lee, publish **Capacity and access**. As Alex, set a goal and requirements, search and select **Request private channel**. The fixed category leaves the node. Personal notes, goal text, size and district stay local during matching.
+2. Lee can **Allow private channel** or **Pass and withdraw**. Passing is silent. Alex can stop waiting by canceling. When allowed, Alex chooses **Verify and view offer**, reviews the summary and sends a separate connection invitation.
+3. Lee accepts or declines. Alex checks the decision before releasing the exact request. Lee evaluates locally and chooses whether to share. Alex retrieves the finding and can invite Sam through the separate mailbox. Review each message and the final reply before confirming.
+4. After a restart, **Verify channel** renews only the identity proof. For uncertain delivery use **Check request receipt** or **Check delivery receipt** before deciding whether to retry. An empty receipt check leaves the outcome open. Cancel to stop further use. **Retry withdrawal** or **Retry channel closure** finishes a pending close. Copies already dispatched can remain with recipients.
+
+Run the two [browser fault and consent journeys](experiments/EXP-021.md) with an installed Chromium. Set `CHROMIUM_PATH` when needed. Allow about two minutes.
+
+```sh
+RESONANCE_CHECKOUT=../resonance RESONANCE_DEPENDENCIES=/path/to/prepared/resonance npm run e2e:channel
+```
+
 ## Try your private agent
 
 1. Open Alex or Lee, select the intended workspace and choose **Your private agent**. Sam’s mailbox stays independent. The demo interface is in English. Use fictional information.
@@ -167,7 +188,7 @@ To add a second organizer, repeat the process from a fresh organizer root and ad
 
 ## What is running
 
-- Alex and Lee have independent processes, SQLite files, temporary browser credentials and deterministic rules. Peer requests use [mutually authenticated TLS](decisions/015-node-authentication.md) for discovery and task exchange. The combined demo pairs one organizer with one adviser. Independent nodes support [multiple peers](#run-multiple-independent-peers). The [optional Resonance index](resonance-integration.md) tests signed discovery with a fixed fingerprint. Both modes use the same capability check before showing the approved summary. The full model comparison runs separately. No external relays or embedding weights are required.
+- Alex and Lee have independent processes, SQLite files, temporary browser credentials and deterministic rules. The default peer requests use [mutually authenticated TLS](decisions/015-node-authentication.md) for discovery and task exchange. The combined demo pairs one organizer with one adviser. Independent nodes support [multiple peers](#run-multiple-independent-peers). The [optional Resonance index](resonance-integration.md) tests signed discovery with a fixed fingerprint. Both modes use the same capability check before showing the approved summary. The full model comparison runs separately. No external relays or embedding weights are required.
 - The [mail transport](../src/mail.ts) and [test mailbox](../src/mailbox.ts) use SMTP authentication, MIME parsing, Message-ID and reply references. Only two test addresses and plain text are supported. Ambiguous headers, unknown threads, automated messages, copied recipients, attachments and unsupported MIME are rejected. There is no upstream relay, mailbox import, automatic fallback or production bounce processing. The simulated WhatsApp channel uses a separate HTTP operation and thread namespace. See [eligibility and restrictions](whatsapp.md).
 - C’s replies stay in the mailbox. The organizer holds a transient preview and retains the reviewed reply ID, the human-entered time and outbound messages in the objective. Clearing removes the objective from the active view and database record. SQLite remnants and backups are outside this guarantee. No persistent relationship is created. See the [threat model](threat-model.md).
 
@@ -192,6 +213,7 @@ To add a second organizer, repeat the process from a fresh organizer root and ad
 | `npm run test:hardware` | Real Apple Secure Enclave signing and TLS key protection, restart, tampering, cancellation and recovery. Requires compatible hardware. |
 | `npm run integration` | Mutual TLS, ML-DSA-65 channel proofs, four independent nodes, cross-peer isolation, impersonation, replay, key changes, restart and withdrawal |
 | `npx playwright install chromium` | Install the test browser once if missing. Alternatively set CHROMIUM_PATH to an existing executable. |
+| `npm run e2e:channel` | [Resonance visits and interruption recovery](experiments/EXP-021.md). Set the checkout and dependency paths as described above. |
 | `npm run e2e` | Build and run the visit and multi-peer Chromium journeys in temporary runtimes |
 | `npm run semantic -- <checkout> <dependency-checkout> <model-root>` | Optional [offline two-profile experiment](resonance-integration.md#run-semantic-discovery-offline). Read the relevance result separately from protocol status. |
 | `npm run text -- <checkout> <dependency-checkout> <model-root>` | [Text-only comparison](resonance-integration.md#evaluate-natural-language-suggestions) with three frozen banks of 100 requests each |
@@ -203,4 +225,4 @@ To add a second organizer, repeat the process from a fresh organizer root and ad
 | `python3 scripts/check.py` | Python 3.10+ documentation and original fixture checks |
 | `git diff --check` | Check unstaged whitespace |
 
-The process tests reserve ports 4810, 4812–4814, 4821, 4870–4874, 5100–5143, 5200–5243, 5300–5343, 5400–5443, 5500–5543, 5600–5643, 5700–5743, 5750–5793 and ephemeral TLS ports on localhost. Run the tests on a machine that permits local sockets and Chromium. CI covers the standalone setup. The sibling Resonance checkout is optional.
+The process tests reserve ports 4810, 4812–4814, 4821, 4870–4874, 4890–4894, 5100–5143, 5200–5243, 5300–5343, 5400–5443, 5500–5543, 5600–5643, 5700–5743, 5750–5793 and ephemeral TLS ports on localhost. Run the tests on a machine that permits local sockets and Chromium. CI covers the standalone setup. The sibling Resonance checkout is optional.

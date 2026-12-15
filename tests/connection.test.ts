@@ -249,3 +249,38 @@ test('clock headroom shortens new offers without relaxing the deadline on any re
   assert.deepEqual(incoming(b, invite, issued), { ...ref, status: 'withdrawn' })
   assert.throws(() => incoming(b, { ...invite, ref: { ...ref, expires: hour + 1 } }, 0))
 })
+
+test('checking an uncertain task never resends, including when there is no receipt', async () => {
+  const { p, peer, control, act, connect } = fixture()
+  await connect()
+  await assert.rejects(act({ action: 'checkTask' }))
+  const exchange = peer.exchangeTask
+  peer.exchangeTask = async () => { throw Error('before dispatch') }
+  await assert.rejects(act({ action: 'contact' }))
+  const id = p.taskId
+  await act({ action: 'checkTask' })
+  assert.ok(p.contacting && p.receiptMissing && !p.ask)
+  assert.equal(control.sent, 0)
+  peer.exchangeTask = exchange
+  control.loseRequest = true
+  await assert.rejects(act({ action: 'contact' }))
+  await act({ action: 'checkTask' })
+  assert.ok(!p.receiptMissing && !p.contacting)
+  assert.equal(p.taskId, id)
+  assert.equal(control.sent, 1)
+})
+
+test('an uncertain email can be verified without a second dispatch', async () => {
+  const { p, mail, act, draft } = fixture()
+  await draft()
+  await act({ action: 'checkMail' })
+  let sent = 0
+  mail.send = async () => { sent++; throw Error('unknown outcome') }
+  await assert.rejects(act({ action: 'send' }))
+  await act({ action: 'checkDelivery' })
+  assert.ok(p.mailUncertain && p.receiptMissing && !p.sent)
+  mail.delivered = async (id, channel) => id === p.invitation?.id && channel === p.invitation.channel
+  await act({ action: 'checkDelivery' })
+  assert.ok(p.sent && !p.mailUncertain && !p.receiptMissing)
+  assert.equal(sent, 1)
+})

@@ -7,7 +7,7 @@ import { incoming } from './transport.ts'
 import { suitableForVisit } from './venue.ts'
 import { advise, organize } from './workflow.ts'
 
-function transaction(db, change) {
+export function transaction(db, change) {
   db.exec('BEGIN IMMEDIATE')
   try {
     const result = change()

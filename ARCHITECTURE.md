@@ -2,7 +2,7 @@
 
 See [Decision 007](docs/decisions/007-local-network.md) for the implemented local boundaries and [engineering progress](docs/progress.md) for their verification status.
 
-**Planetary** organizes goals, decisions and learning on each node. **Resonance** supplies peer discovery. Planetary keeps the channel for task communication separate from matching. [Decision 025](docs/decisions/025-resonance-session.md) adds an isolated Resonance mailbox route between independent agents. Planetary controls each task decision and the browser retains the native route. Each node selects **inference** resources for a specific operation.
+**Planetary** organizes goals, decisions and learning on each node. **Resonance** supplies peer discovery. Planetary keeps the channel for task communication separate from matching. [Decision 025](docs/decisions/025-resonance-session.md) adds an isolated Resonance mailbox route between independent agents. Planetary controls each task decision and [Decision 026](docs/decisions/026-browser-channel.md) offers the route in the browser with isolated workspaces. Native TLS remains the default. Each node selects **inference** resources for a specific operation.
 
 ## Current capabilities and remaining work
 

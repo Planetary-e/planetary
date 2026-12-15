@@ -22,4 +22,6 @@ Sharing native and Resonance workspace state would allow an old approval to cros
 
 ## Review
 
+[Decision 026](026-browser-channel.md) adds an opt-in browser route with owner-controlled decisions and delivery checks.
+
 [EXP-020](../experiments/EXP-020.md) tests both operating system assignments. Before changing the default, replace scripted actions with visible owner controls, show pending and ambiguous outcomes, reconcile remote revocation before further use, handle longer outages and test the independent human mailbox. Require a separate choice for direct address disclosure. Retire duplicated delivery code only after those checks pass on the proposed route.

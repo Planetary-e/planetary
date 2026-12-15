@@ -162,6 +162,20 @@ export async function organize(a: Organizer, command: Command, peer: Collaborati
   requireThat(p)
   const closed = p.canceled || p.confirmed || p.ended ||
     ['expired', 'declined', 'withdrawn'].includes(p.result?.status ?? '')
+  // A receipt check only consults the previously approved message ID.
+  // Never send content or assume a missing receipt means non-delivery.
+  if (command.action === 'checkDelivery') {
+    const kind = p.mailUncertain
+    const message = kind === 'confirm' ? p.confirmation : p.invitation
+    requireThat(kind && message && !closed && !p.closePending)
+    if (await mail.delivered(message.id, message.channel)) {
+      if (kind === 'confirm') p.confirmed = true
+      else p.sent = true
+      delete p.mailUncertain
+      delete p.receiptMissing
+    } else p.receiptMissing = true
+    return
+  }
   // The independent human channel requires its own live consent, even
   // when reading a reply again after restart.
   if (command.action === 'refresh' && p.sent && p.invitation && !p.ended && !p.canceled) {
@@ -178,6 +192,7 @@ export async function organize(a: Organizer, command: Command, peer: Collaborati
     if (!p.confirmed && p.confirmation && replies.at(-1)?.id !== p.reviewedReply) {
       if (await mail.delivered(p.confirmation.id, p.confirmation.channel)) p.confirmed = true
       else delete p.confirmation
+      delete p.mailUncertain
     }
     p.replies = replies
     return
@@ -203,7 +218,7 @@ export async function organize(a: Organizer, command: Command, peer: Collaborati
   }
   expireProject(p, clock())
   if (p.result?.status === 'expired' || p.result?.status === 'withdrawn') return
-  requireThat(!p.contacting || command.action === 'contact', 'Retry the same request or cancel it.')
+  requireThat(!p.contacting || command.action === 'contact' || command.action === 'checkTask', 'Retry the same request or cancel it.')
   if (command.action === 'clarify') {
     requireThat(!p.ask && !p.connection)
     details(command.size, command.district)
@@ -239,8 +254,8 @@ export async function organize(a: Organizer, command: Command, peer: Collaborati
   }
   requireThat(p.connection?.status === 'connected', 'Both participants must agree to connect first.')
   const ref = reference(p.connection)
-  if (command.action === 'contact') {
-    requireThat(!p.ask)
+  if (command.action === 'contact' || command.action === 'checkTask') {
+    requireThat(!p.ask && (command.action === 'contact' || (p.contacting && p.taskId)))
     if (!await connectionStep(p, peer, 'check', clock)) return
     const ask = { id: p.taskId ??= randomUUID(), offer: ref.offer, size: p.size, district: p.district, expires: ref.expires }
     if (p.contacting) {
@@ -249,12 +264,18 @@ export async function organize(a: Organizer, command: Command, peer: Collaborati
       if (prior) {
         p.result = prior
         p.ask = ask
+        delete p.receiptMissing
         delete p.contacting
         expireProject(p, clock())
         return
       }
+      if (command.action === 'checkTask') {
+        p.receiptMissing = true
+        return
+      }
       if (!await connectionStep(p, peer, 'check', clock)) return
     }
+    delete p.receiptMissing
     p.contacting = true
     checkpoint()
     if (clock() >= ref.expires) return expireProject(p, clock())
@@ -342,8 +363,14 @@ export async function organize(a: Organizer, command: Command, peer: Collaborati
       return
     }
     authorize(grant, scope, clock())
+    delete p.receiptMissing
+    p.mailUncertain = confirming ? 'confirm' : 'send'
+    checkpoint()
+    authorize(grant, scope, clock())
     await mail.send(message)
   }
+  delete p.mailUncertain
+  delete p.receiptMissing
   if (confirming) p.confirmed = true
   else p.sent = true
 }

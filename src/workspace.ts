@@ -19,13 +19,20 @@ import { advise, expireProject, organize } from './workflow.ts'
 // routes on identifiers supplied by another peer. Mail has its own process.
 export async function workspace(role: Role, name: string, scoped: boolean, base: number,
   peerPort: number, identity: Identity | undefined, pairing: Pick<Identity, 'active' | 'binding' | 'address'> | undefined = identity) {
-  const { MAIL } = process.env
+  const { MAIL, PLANETARY_CHANNEL } = process.env
   const scope = randomUUID()
-  const discovery = role === 'b' && process.env.RESONANCE_CHECKOUT
+  const discovery = !PLANETARY_CHANNEL && role === 'b' && process.env.RESONANCE_CHECKOUT
     ? await (await import('./resonance.mjs')).resonanceDiscovery(
         process.env.RESONANCE_CHECKOUT, process.env.RESONANCE_DEPENDENCIES)
     : undefined
   const local = store(role, name)
+  if (role !== 'c') {
+    // Refuse route changes even when someone manually points the native
+    // launcher at a channel profile or a previously consented workspace.
+    const exists = (table: string) => !!local.db.prepare("SELECT 1 FROM sqlite_master WHERE name=?").get(table)
+    requireThat(PLANETARY_CHANNEL ? exists('browser_route') || local.load().revision === 0 :
+      !exists('browser_route') && !exists('resonance_session'), 'Choose a separate workspace for this route.')
+  }
   let book: ReturnType<typeof notebook> | undefined
   let unlockedWith: ReturnType<typeof localProtection> | undefined
   let pending: AbortController | undefined
@@ -47,13 +54,15 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
     setInterval(sweep, 60_000).unref()
   }
   const box = role === 'c' ? await mailbox(local.db, base + 3, MAIL!) : undefined
-  const peer = role === 'a' ? collaboration(peerPort, identity) : undefined
   function syncPairing() {
     if (role !== 'c' && local.bind(pairing?.active() ? pairing.binding : '')) {
       discovery?.withdrawCapability(Date.now())
     }
   }
   syncPairing()
+  const channel = role !== 'c' && PLANETARY_CHANNEL
+    ? await (await import('./resonance-browser.mjs')).browserRoute(local, identity, name, PLANETARY_CHANNEL) : undefined
+  const peer = role === 'a' ? channel?.peer ?? collaboration(peerPort, identity) : undefined
   const mail = role === 'a' ? mailClient(base + 3, base + 2, MAIL!) : undefined
 
   // Human inbox previews live only in this process. Never serialize them into
@@ -86,7 +95,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
       else if (state.view.project) expireProject(state.view.project, Date.now())
       if (JSON.stringify(state.view) !== before) {
         save(state)
-        return { ...load(), peerReady: pairing?.active() ?? false }
+        return { ...load(), peerReady: pairing?.active() ?? false, channel: channel?.view() }
       }
     }
     if (box && state.view.role === 'c') {
@@ -100,13 +109,13 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
       }
       return { revision: state.revision, view: { role, messages, connections: box.connections() } }
     }
-    return { ...state, peerReady: pairing?.active() ?? false }
+    return { ...state, peerReady: pairing?.active() ?? false, channel: channel?.view() }
   }
 
   async function route(path: string, method: string, data: any, remote?: IncomingMessage, disconnected?: AbortSignal) {
     syncPairing()
     if (remote) {
-      requireThat(identity && authenticated(remote.socket, identity))
+      requireThat(!channel && identity && authenticated(remote.socket, identity))
       const caller = remote.headers['planetary-enrollment']
       requireThat(typeof caller === 'string')
       identifier(caller)
@@ -135,12 +144,26 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
       if (method === 'GET') return snapshot()
       // A revision is local to one workspace. Never authorize a write to
       // another workspace with the same revision, including after a restart.
-      if (role !== 'c' && (scoped || data.scope !== undefined)) requireThat(data.scope === scope)
+      if (role !== 'c' && (scoped || channel || data.scope !== undefined)) requireThat(data.scope === scope)
       const { revision, command } = data
       const state = load()
       requireThat(revision === state.revision, 'This view has changed. Check the latest details and try again.')
-      if (state.view.role === 'a') await organize(state.view, command, peer!, mail!, Date.now, () => save(state))
-      else if (state.view.role === 'b') {
+      if (channel && await channel.command(command)) return snapshot()
+      if (state.view.role === 'a') {
+        await organize(state.view, command, peer!, mail!, Date.now, () => save(state))
+        if (channel && ['cancel', 'end', 'retryClose', 'clear'].includes(command.action) && !channel.stopped()) {
+          // A listing or transport invitation can predate the task link.
+          // Preserve the local stop even when the relay is unreachable.
+          save(state)
+          // closeLinks already attempted any live connection. Leave an
+          // uncertain result visible until the owner explicitly retries.
+          if (!channel.view().closing) {
+            try { await channel.stop() }
+            catch (error) { if (!channel.view().closing) throw error }
+          }
+          return snapshot()
+        }
+      } else if (state.view.role === 'b') {
         if (['publish', 'acceptConnection', 'share'].includes(command.action)) {
           requireThat(identity?.active(), 'Restore peer access before granting permission.')
         }
@@ -210,6 +233,14 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
     const run = queue.then(() => route(path, method, data, remote))
     queue = run.then(() => undefined, () => undefined)
     return run
+  }
+  if (channel) {
+    // Serialize background receipt processing with this owner's decisions.
+    // Avoid a timer backlog when either the owner or the relay is slow.
+    const schedule = () => setTimeout(() => {
+      queue = queue.then(() => channel.tick()).catch(() => undefined).finally(schedule)
+    }, 240).unref()
+    schedule()
   }
   return { name, scope, dispatch }
 }

@@ -19,7 +19,7 @@ export type Revision = { version: number, source: string, at: number, checkAcces
 export type Project = {
   id: string, goal: string, question: string, size?: number, district?: District,
   connection?: ConnectionRef & { status: Connection['status'] | 'inviting' }, taskId?: string,
-  mailLink?: MailLink, invitingMail?: boolean,
+  mailLink?: MailLink, invitingMail?: boolean, mailUncertain?: 'send' | 'confirm', receiptMissing?: boolean,
   offer?: Offer, searched?: boolean, ask?: Ask, result?: Result, canceled?: boolean, closePending?: boolean, trustLost?: boolean, contacting?: boolean,
   invitation?: Message, sent?: boolean, replies?: Message[], confirmed?: boolean,
   confirmation?: Message, reviewedReply?: string, ended?: boolean
@@ -31,7 +31,16 @@ export type Advisor = {
 }
 export type Inbox = { role: 'c', messages: Message[], connections: MailLink[] }
 export type View = Organizer | Advisor | Inbox
+export type ChannelView = {
+  stage: 'idle' | 'listing' | 'matched' | 'requested' | 'review' | 'active' | 'stopped'
+  verified: boolean
+  unavailable: boolean
+  closing: boolean
+  pending: boolean
+  expires?: number
+}
 export type Command =
+  | { action: 'requestChannel' | 'acceptChannel' | 'declineChannel' | 'verifyChannel' | 'stopChannel' | 'retryChannel' | 'checkTask' | 'checkDelivery' }
   | { action: 'start', goal: string }
   | { action: 'clarify', district: District, size: number }
   | { action: 'search' | 'connect' | 'connectMail' | 'checkMail' | 'contact' | 'refresh' | 'cancel' | 'clear' | 'retryClose' }

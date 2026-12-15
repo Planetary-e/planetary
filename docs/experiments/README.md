@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-021](EXP-021.md) exercises the Resonance browser flow, three forced restarts and offline cancellation.
+
 [EXP-020](EXP-020.md) checks independent macOS and Linux agents, crash recovery and cancellation over Resonance.
 
 [EXP-019](EXP-019.md) tests the effect of owner-reviewed corrections on later requests after reopening an encrypted notebook.
