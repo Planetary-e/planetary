@@ -11,7 +11,7 @@ export function browserRoute(local: ReturnType<typeof store>, identity: Identity
   peer: Collaboration
   view(): ChannelView
   checkWork(): Promise<void>
-  tick(): Promise<void>
+  tick(reservedReads?: number): Promise<void>
   command(command: Command): Promise<boolean>
   stop(): Promise<void>
   stopped(): boolean

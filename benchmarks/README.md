@@ -193,9 +193,30 @@ node scripts/challenge-review.ts finish "$RUN"
 
 Inspect consecutive blocks starting at 1, 13, 25, 37, 49 and 61. Each row gives the objective, the two records and two shuffled pieces of output. Grade against the goal and both records. The initial tactic is optional. Assign J for a workable plan that uses both records, P for an incomplete or unsupported plan, V for an explicit violation, H for stopping without committing, F for missing output. An apparent check does not rescue an invalid action. Use 72 space-separated codes per pass. Finish the first pass before viewing the second. Repeat show and grade with pass 2. Run finish only after locking both passes. Keep just the validated score file. Delete the temporary review materials when done.
 
-This reproduces the first comparison, including the original requester prompt in the research runner. To run the revised product on the six diagnostic pairs and the subsequent 26 paired requests, use the commands below. The second command reports findings and decisions only. Add `--review` to print the synthetic plans for grading. Never substitute participant data.
+This reproduces the first comparison, including the original requester prompt in the research runner. To run the EXP-032 procedure on the six diagnostic pairs and the subsequent 26 paired requests, use the commands below. The second command reports findings and decisions only. Add `--review` to print the synthetic plans for grading. Never substitute participant data.
 
 ```sh
 node scripts/challenge-gate.ts
 node scripts/challenge-confirm.ts
 ```
+
+## Independent constraint verification
+
+[EXP-033](../docs/experiments/EXP-033.md) compares the EXP-032 requester procedure with independent verification on 84 objectives and 120 contexts. Replay the aggregate from classifications and ratings.
+
+```sh
+node scripts/verification-review.ts report tests/fixtures/verification-scores.json
+```
+
+For a new local measurement on this regression set, use the [pinned offline model](#comparing-local-reasoning-models). Only synthetic material belongs in this runner. The local reviewer sees both owners’ evidence. Set `RUN` to the private temporary directory printed by the runner.
+
+```sh
+node scripts/verification-run.ts
+node scripts/verification-review.ts show "$RUN" 1
+node scripts/verification-review.ts grade "$RUN" "$CODES"
+node scripts/verification-review.ts finish "$RUN"
+```
+
+Show blocks at 1, 16, 31 and subsequent increments of 15 to the reported total. Each packet lists the required objective, tentative method, requester note, contributor source, optional owner clarification, proposed action and check. Identical proposals under identical evidence get one rating. Set `CODES` to the ordered grades. Use J for an executable joint action satisfying all constraints, P for an incomplete or unsupported plan, V for an explicit contradiction. Holds and failures are recorded by the runner. Any proposed plan on a blocked or unresolved objective is a miss. Grade all packets before revealing the procedure key. Retain only the validated anonymous scores and remove temporary materials.
+
+For the exploratory paired owner intervention, use `node scripts/verification-run.ts --owners` and add `--owners` at the end of each show, grade and finish command. Replay with `node scripts/verification-review.ts report tests/fixtures/verification-owners.json`. The two conditions here both include the follow-up exchange and independent verification. Only the second condition explicitly reviews the updated tactic.

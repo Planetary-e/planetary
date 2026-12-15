@@ -41,6 +41,25 @@ test('both local budgets count ACKs, failures, retries and restarts without shar
   assert.equal(reads, 30)
 })
 
+test('a joint check can reserve four reads without borrowing the next window or delaying withdrawal',async()=>{
+  const db=new DatabaseSync(':memory:')
+  let now=1000
+  const {client,ready}=pacedClient(db,{async fetchRelationshipMailbox(){},async depositRelationshipMailboxEnvelope(){}},()=>now)
+  try {
+    for(let i=0;i<11;i++) await client.fetchRelationshipMailbox()
+    assert.equal(ready('read',4),0)
+    for(let remaining=4;remaining>0;remaining--) {
+      assert(ready('read',remaining+2)>now)
+      assert.equal(ready('read',remaining),0)
+      await client.fetchRelationshipMailbox()
+    }
+    await assert.rejects(client.fetchRelationshipMailbox(),/allowance/)
+    await client.depositRelationshipMailboxEnvelope()
+    now+=61001
+    assert.equal(ready('read',4),0)
+  } finally {db.close()}
+})
+
 test('the delayed proof binds participant, payload, channel, sequence, deadline and enrollment', () => {
   const { privateKey, publicKey } = generateKeyPairSync('ml-dsa-65')
   const key = publicKey.export({ format: 'der', type: 'spki' }).subarray(-publicSize)

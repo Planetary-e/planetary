@@ -33,6 +33,7 @@
 | [029](029-follow-up.md) | Local prototype | Ask for one missing fact under the same deadline and inspect numerical assumptions |
 | [030](030-offline-qwen.md) | Local prototype | Offline Qwen for private planning, recall and collaboration under explicit consent |
 | [031](031-reciprocal-challenge.md) | Local prototype | Check an assumption against private evidence on each side before offering a joint plan |
+| [032](032-constraint-verification.md) | Local prototype | Check goal and method restrictions against original evidence before joint synthesis |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

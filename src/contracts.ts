@@ -40,6 +40,7 @@ export type ChannelView = {
   queued?: boolean
   awaitingOffer?: boolean
   resumeAt?: number
+  synthesisAt?: number
   stage: 'idle' | 'listing' | 'matched' | 'requested' | 'review' | 'active' | 'stopped'
   verified: boolean
   unavailable: boolean

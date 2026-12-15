@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { setTimeout as wait } from 'node:timers/promises'
 import type { IncomingMessage } from 'node:http'
 import type { Role } from './contracts.ts'
 import { mailbox } from './mailbox.ts'
@@ -40,6 +41,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
   let book: ReturnType<typeof notebook> | undefined
   let unlockedWith: ReturnType<typeof localProtection> | undefined
   let pending: AbortController | undefined
+  let planningReads = 0
   const memory = role === 'c' ? undefined : () => {
     const protection = localProtection(role, name)
     requireThat(protection !== 'software' || ((!pairing?.address || pairing.address === loopback) &&
@@ -154,12 +156,34 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
           return agent(cmd, data.revision, AbortSignal.timeout(12000))
         }
         requireThat(disconnected && !pending)
+        const joint = role==='a' && cmd.action==='reason' &&
+          ['combine','synthesize','reconcilePeer','reconcileLocal','challenge','challengeFollowup'].includes(cmd.task)
         const controller = pending = new AbortController()
         const signal = AbortSignal.any([controller.signal, disconnected, AbortSignal.timeout(25000)])
         try {
+          if (joint) {
+            // Reserve before polling can take the last available read. A poll
+            // already in flight can outlast the browser's last snapshot.
+            planningReads = 4
+            await queue
+            signal.throwIfAborted()
+            const available = channel!.view().synthesisAt
+            if (available) {
+              const ms = Math.max(0,available-Date.now()+10)
+              requireThat(ms<=8000,'Wait for the relay allowance before starting a joint review.')
+              // Outside the queue so edits and cancellations remain immediate.
+              // Includes this wait in the original 25-second analysis limit.
+              await wait(ms,undefined,{signal})
+            }
+          }
           const refresh = async () => {
             const check = queue.then(() => {
               signal.throwIfAborted()
+              if (joint) {
+                if (planningReads===4) requireThat(!channel!.view().synthesisAt,
+                  'Wait for the relay allowance before starting a joint review.')
+                planningReads--
+              }
               return channel!.checkWork()
             })
             queue = check.catch(() => undefined)
@@ -167,7 +191,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
           }
           if (cmd.task !== 'plan' || (cmd.lessons?.length && channel!.view().verified)) await refresh()
           return await agent(cmd, data.revision, signal, refresh)
-        } finally { pending = undefined }
+        } finally { planningReads = 0; pending = undefined }
       }
       if (data.command.action === 'compare' || data.command.action === 'privatePlan') {
         requireThat(!pending && disconnected, 'A comparison is already in progress.')
@@ -292,7 +316,9 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
     // Serialize background receipt processing with this owner's decisions.
     // Avoid a timer backlog when either the owner or the relay is slow.
     const schedule = () => setTimeout(() => {
-      queue = queue.then(() => channel.tick()).catch(() => undefined).finally(schedule)
+      // During a joint review the explicit checks pull for withdrawals
+      // between calls. Do not spend their remaining quota on duplicate polls.
+      queue = queue.then(() => channel.tick(planningReads)).catch(() => undefined).finally(schedule)
     }, 240).unref()
     schedule()
   }

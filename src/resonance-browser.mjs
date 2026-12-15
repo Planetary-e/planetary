@@ -108,6 +108,8 @@ export async function browserRoute(local, identity, name, settings) {
   function view() {
     return { stage: state.stage, expires: state.expires, deferred, general,
       paused: !!state.paused, queued: !!state.outbox, awaitingOffer: !!state.nonce && !state.authenticated,
+      // Owner planning can require four withdrawal checks in one operation.
+      synthesisAt: general && role === 'a' ? budget?.ready('read', 4) : undefined,
       resumeAt: budget && Math.max(budget.ready('read', 2), state.outbox || state.closing ? budget.ready('write') : 0),
       verified: deferred ? !!state.authenticated && trusted() && state.expires > Date.now() : !!proof && trusted() && Date.now() < verifiedUntil,
       pending: !!channel()?.pendingOutbound || !!state.retry || (state.stage === 'active' && !state.withdrawn),
@@ -554,7 +556,7 @@ export async function browserRoute(local, identity, name, settings) {
     unavailable = false
     return true
   }
-  async function tick() {
+  async function tick(reservedReads = 0) {
     if (!general && delayed && state.stage === 'stopped' && !state.closing && role === 'a') {
       const snapshot = local.load()
       const p = snapshot.view.project
@@ -596,7 +598,9 @@ export async function browserRoute(local, identity, name, settings) {
       const p = local.load().view.project
       if (!p || p.canceled || p.ended || p.closePending) return stop()
     }
-    if (state.paused || delayed && budget.ready('read', 2)) return
+    // Preserve the remaining owner checks without deferring expiry,
+    // pairing loss or cancellation handling above.
+    if (state.paused || delayed && budget.ready('read', 2 + reservedReads)) return
     if (Date.now() < nextPoll || state.retry || (!delayed && channel()?.pendingOutbound) ||
       state.stage === 'active' && !state.withdrawn) return
     try {

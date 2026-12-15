@@ -4,6 +4,7 @@ import { inputs, liveWork, text, type Work, type Side, type WorkCommand } from '
 import { experience, selectLessons } from './experience.ts'
 import { interpret } from './quantities.ts'
 import { suggestQuestion } from './question.ts'
+import { beforeSynthesis } from './verification.ts'
 import { challengeReview, displayReview } from './challenge.ts'
 import { reconcile } from './reconciliation.ts'
 import { localComparison } from './personal-reasoning.ts'
@@ -64,7 +65,9 @@ export function workAgent(role: Side, db: DatabaseSync, binding: string, key: (e
         return { question }
       } finally { await worker.close() }
     }
-    const challenging = cmd.task === 'challenge'
+    const updated = cmd.task === 'challengeFollowup'
+    if (updated) requireThat(role==='a' && w.clarification?.question.model && w.clarification.answer?.model)
+    const challenging = cmd.task === 'challenge' || updated
     if (challenging) requireThat(cmd.action === 'reason' && !cmd.options && refresh &&
       cmd.ids.length>0 && Array.isArray(cmd.lessons) && !cmd.lessons.length)
     const calculating = cmd.task === 'calculate'
@@ -102,26 +105,36 @@ export function workAgent(role: Side, db: DatabaseSync, binding: string, key: (e
     }
     const independent = cmd.task === 'check'
     requireThat(!independent || cmd.options)
+    const joint = role==='a' && (challenging || order || cmd.task==='combine')
+    if (joint) requireThat(refresh)
     context()
     const worker = await startReasoner(signal)
-    if (challenging && refresh) {
-      let review
-      try { review = await challengeReview(worker,role,context,refresh,signal) }
-      finally { await worker.close() }
-      context()
-      return { review:displayReview(review) }
-    }
     try {
-      if (calculating) {
-        const calculation = await interpret(worker,context(),signal)
-        context()
-        return { calculation }
+      if (joint && refresh) {
+        // Verification is computed from the current workspace, never from a
+        // client assertion or an earlier decision on another set of records.
+        const read = () => ({work:current()!,context:context()})
+        const {verification,worker:verified} = await beforeSynthesis(worker,read,refresh,signal,updated?'followup':'initial')
+        if (!verified) return {verification}
+        if (challenging) {
+          const review = await challengeReview(verified,role,context,refresh,signal)
+          return {verification,review:displayReview(review)}
+        }
+        const result = order ?
+          {revisionPlan:await reconcile(verified,context,refresh,order,signal)} :
+          {advice:await reason(verified,'combine',context(),signal,cmd.options)}
+        await refresh()
+        return {verification,...result}
       }
-      if (order && refresh) return { revisionPlan: await reconcile(worker,context,refresh,order,signal) }
-      const advice = await reason(worker, independent ? 'contribute' : cmd.task, context(), signal, cmd.options)
+      if (challenging && refresh) {
+        return {review:displayReview(await challengeReview(worker,role,context,refresh,signal))}
+      }
+      if (calculating) return {calculation:await interpret(worker,context(),signal)}
+      return {advice:await reason(worker,independent?'contribute':cmd.task,context(),signal,cmd.options)}
+    } finally {
+      await worker.close()
       context()
-      return { advice }
-    } finally { await worker.close() }
+    }
   }
 }
 

@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-033](EXP-033.md) separates objective vetoes, blocked methods and missing facts in 120 contexts across 84 new natural-language objectives.
+
 [EXP-032](EXP-032.md) tests reciprocal assumption checks against simple synthesis on 72 new synthetic challenges, then checks a revised procedure on another 26 requests with 52 private contexts.
 
 [EXP-031](EXP-031.md) tests the integrated Qwen worker on new open-ended collaboration tasks across six domains.

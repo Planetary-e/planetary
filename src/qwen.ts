@@ -39,6 +39,12 @@ const schemas = {
       description:'Does the proposed approach conflict with a record, have local support, or need a missing fact?'},
     objection:string('In at most 32 words explain the constraint and what it rules out. Include a supported alternative if known or ask a precise question. No joint plan.')
   },
+  constraints: {
+    record:{type:'integer',description:'Number of the decisive evidence item, starting at 1. Zero if none.'},
+    scope:{type:'string',enum:['objective','approach','clear','unknown'],
+      description:'objective if the required result is ruled out, approach if only a method fails, clear if no conflict, unknown if critical evidence is missing.'},
+    alternative:{type:'integer',description:'For approach only, number of the evidence item providing a viable replacement method. Otherwise zero.'}
+  },
   countercheck: {
     assumption:string('One concrete condition needed by the best available approach, under 15 words.'),
     record:{type:'integer',description:'Most relevant private knowledge record, numbered from 1. Zero only if unrelated.'},

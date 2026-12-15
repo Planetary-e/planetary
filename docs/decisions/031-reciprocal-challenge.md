@@ -22,4 +22,6 @@ Sharing whole notebooks would bypass owner control. Automatic debate would creat
 
 ## Review
 
+[Decision 032](032-constraint-verification.md) adds an independent check before requester review and synthesis.
+
 See [EXP-032](../experiments/EXP-032.md) for paired results. Revisit broader use after an independent assessment of missed vetoes, incorrect holds, disclosure risk and the effect of human edits.
