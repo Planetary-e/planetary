@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { reviewOrder, savedOrder } from '../src/review-order.ts'
 import { reconcile, revisePrompt } from '../src/reconciliation.ts'
 import { assignPlans } from '../scripts/reconciliation-bank.ts'
-import { digest } from '../scripts/open-briefs.ts'
+import { digest, pairs } from '../scripts/open-briefs.ts'
 import { handoff, owner } from '../scripts/study-owners.ts'
 import { checkPlans, planReport, planSensitivity, timeline, updateFocus } from '../scripts/reconciliation-score.ts'
 import { type Observation } from '../scripts/open-score.ts'
@@ -140,4 +140,40 @@ test('EXP-027 replays all masked results, including the two incomplete plans', (
   assert.equal(alternate.secondary.metrics.evolving.points,106)
   assert.equal(alternate.primaryPathSecondaryRatings.points,108)
   assert.throws(() => planSensitivity(data,data.secondary.slice(1)))
+})
+
+test('EXP-031 separates practice from new objectives and earlier observations',()=>{
+  const past = new Set([...pairs.flatMap(p=>p.briefs.flat()),...assignPlans(seed).flatMap(r=>[r.goal,r.a,r.b])])
+  const field = assignPlans(seed,'field')
+  const all = field.flatMap(r=>[r.goal,r.a,r.b])
+  assert.equal(new Set(all).size,144)
+  assert(!all.some(x=>past.has(x)))
+  for (let pair=0;pair<6;pair++) {
+    const rows = field.filter(r=>r.pair===pair)
+    assert.equal(rows.length,8)
+    assert(rows.slice(0,2).every(r=>r.domain==='practice'))
+    assert.equal(new Set(rows.map(r=>r.domain)).size,7)
+    for (const {a,b} of rows) assert(Math.max(Buffer.byteLength(a),Buffer.byteLength(b))<=140)
+  }
+})
+
+test('EXP-031 scores replay with the frozen field assignment, matched calls and no generated text',()=>{
+  const data = JSON.parse(readFileSync(new URL('./fixtures/qwen-open.json',import.meta.url),'utf8'))
+  assert.equal(data.model,'Qwen3.5-4B-Q4_K_M')
+  assert.equal(data.bank,digest(assignPlans(data.seed,'field')))
+  assert.equal(data.usage.completed,data.rows.length * 6)
+  assert(data.usage.maxCompletion<=192)
+  for(const row of data.rows) {
+    assert.deepEqual(Object.keys(row).sort(),['ratings','stats'])
+    for(const cost of row.stats) assert.deepEqual(Object.keys(cost).sort(),['bytes','calls','failed','ms','sent'])
+  }
+  const results=planReport(data)
+  assert.deepEqual(['independent','simple','local','peer','pooled','frozen','evolving'].map(k=>{
+    const m=results.metrics[k]
+    return [m.points,m.usable,m.violations,m.failed,m.calls]
+  }),[[109,17,5,0,108],[112,21,3,0,108],[106,14,2,0,108],[109,16,2,0,108],
+    [109,16,2,0,108],[108,15,2,0,108],[105,15,3,0,108]])
+  assert.deepEqual(results.evolvingAgainst.frozen.interval,[-0.194,0])
+  assert.deepEqual(results.simpleAgainstIndependent.interval,[-0.111,0.278])
+  assert.throws(()=>checkPlans({...data,bank:'0'.repeat(64)}))
 })

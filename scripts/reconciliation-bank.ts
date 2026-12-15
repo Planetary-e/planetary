@@ -1,3 +1,4 @@
+import { fieldBriefs } from './field-briefs.ts'
 import { digest } from './open-briefs.ts'
 
 // Public objective, one owner's boundary, another owner's experience.
@@ -67,13 +68,14 @@ export const briefs = {
   ]
 }
 
-export function assignPlans(seed: string) {
+export function assignPlans(seed: string, bank: 'original' | 'field' = 'original') {
+  const selected = bank === 'field' ? fieldBriefs : briefs
   function shuffle(rows: string[][], name: string) {
     return rows.map((row,i) => ({ row, key:digest([seed,name,i]) }))
       .sort((a,b) => a.key.localeCompare(b.key)).map(x => x.row)
   }
-  const warm = shuffle(briefs.practice,'practice')
-  const domains = Object.entries(briefs).slice(1).map(([domain,rows]) => ({ domain, rows:shuffle(rows,domain) }))
+  const warm = shuffle(selected.practice,'practice')
+  const domains = Object.entries(selected).slice(1).map(([domain,rows]) => ({ domain, rows:shuffle(rows,domain) }))
   return Array.from({length:6},(_,pair) => {
     const scored = domains.map(({domain,rows}) => ({ domain, row:rows[pair], key:digest([seed,pair,domain]) }))
       .sort((a,b) => a.key.localeCompare(b.key))

@@ -41,6 +41,7 @@ async function allowance(p:Page) {
   await p.getByText('Peer verified',{exact:true}).waitFor({timeout:85000})
 }
 async function think(p: Page, note: string, action: string, options = false, peerFirst = false) {
+  await p.getByText(/offline analysis with Qwen3.5-4B/).waitFor()
   await click(p, 'Review private inputs')
   await p.getByLabel(note, { exact: true }).check()
   if (action === 'Draft privately and reconcile') {

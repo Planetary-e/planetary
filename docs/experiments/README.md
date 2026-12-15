@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-031](EXP-031.md) tests the integrated Qwen worker on new open-ended collaboration tasks across six domains.
+
 [EXP-030](EXP-030.md) compares Qwen3.5-4B and Apple's on-device model on the identical clarification benchmarks, including wrong answers and refusal handling.
 
 [EXP-029](EXP-029.md) compares direct generation and a local arithmetic check across 72 further cases, including refusals.

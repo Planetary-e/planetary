@@ -9,14 +9,14 @@ import { store } from './storage.ts'
 import { exact, expire, identifier } from './connection.ts'
 import { memoryKey } from './memory-key.ts'
 import { loopback } from './peer-route.ts'
-import { localComparison } from './personal-reasoning.ts'
+import { localComparison, privatePlan } from './personal-reasoning.ts'
 import { localProtection, type Identity } from './identity.ts'
 import { authenticated } from './peer-tls.ts'
 import { incoming, collaboration } from './transport.ts'
 import { advise, expireProject, organize } from './workflow.ts'
 
 export function inferenceAction(action: unknown) {
-  return action === 'compare' || action === 'reason' || action === 'workRelevance'
+  return action === 'privatePlan' || action === 'compare' || action === 'reason' || action === 'workRelevance'
 }
 
 // One local owner, one independently consented relationship. Nothing here
@@ -169,13 +169,14 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
           return await agent(cmd, data.revision, signal, refresh)
         } finally { pending = undefined }
       }
-      if (data.command.action === 'compare') {
+      if (data.command.action === 'compare' || data.command.action === 'privatePlan') {
         requireThat(!pending && disconnected, 'A comparison is already in progress.')
         pending = new AbortController()
         const signal = AbortSignal.any([pending.signal, disconnected, AbortSignal.timeout(25000)])
         const current = () => memory().current(Date.now())
         try {
-          const result = await localComparison(data.command, data.revision, current, signal)
+          const run = data.command.action === 'compare' ? localComparison : privatePlan
+          const result = await run(data.command, data.revision, current, signal)
           signal.throwIfAborted()
           requireThat(current().revision === result.revision)
           return result

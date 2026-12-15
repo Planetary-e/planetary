@@ -41,6 +41,7 @@ test('private agent reviews words locally and only remembers an approved correct
   await page.getByText(/¿Se aplican ambas/).waitFor()
   const details = page.getByText('Compare meaning on this Mac')
   await details.click()
+  await page.getByText(/Qwen3.5-4B running offline/).waitFor()
   const compare = button('Compare once on this Mac')
   assert.ok(await compare.isDisabled())
   await page.getByLabel('Prefiero las tardes').check()
@@ -99,4 +100,38 @@ test('private agent reviews words locally and only remembers an approved correct
   await page.goto(north.url)
   await open(0)
   assert.ok(outgoing.every(s => s.startsWith('http://127.0.0.1:')))
+})
+
+test('Qwen planning is a separate private action and leaves no new memory', {
+  timeout:60000, skip:process.env.PLANETARY_TEST_MODEL !== '1'
+},async t=>{
+  const { oak } = await localPeers(t,5970)
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  t.after(()=>browser.close())
+  const page = await browser.newPage({viewport:{width:390,height:844}})
+  const jobs: {text:string,ids:string[],approved:boolean}[] = []
+  page.on('request',req=>{
+    if(req.url().endsWith('/api/memory') && req.postDataJSON()?.command?.action==='privatePlan') {
+      jobs.push(req.postDataJSON().command)
+    }
+  })
+  await page.goto(oak.url)
+  const click = (name:string)=>page.getByRole('button',{name,exact:true}).click()
+  await click('Your private agent')
+  await page.getByRole('heading',{name:'What I remember · 0'}).waitFor()
+  const input = page.locator('#private-thought')
+  await input.fill('My first draft PRIVATE_PREVIOUS')
+  await click('Think it through')
+  await input.fill('Help me design an outdoor drawing exercise.')
+  await click('Think it through')
+  await page.getByText('Plan privately with Qwen').click()
+  assert.equal(jobs.length,0)
+  await click('Draft a private plan')
+  await page.getByText('Private Qwen suggestion').waitFor()
+  assert.equal(jobs.length,1)
+  assert.deepEqual(jobs[0],{action:'privatePlan',text:'Help me design an outdoor drawing exercise.',approved:true,ids:[]})
+  await click('Discard plan')
+  assert.equal(await page.getByText('Private Qwen suggestion').count(),0)
+  await page.getByRole('heading',{name:'What I remember · 0'}).waitFor()
+  assert(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth))
 })

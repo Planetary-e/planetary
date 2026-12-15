@@ -16,7 +16,7 @@ type Props = { draft?: React.RefObject<HTMLTextAreaElement | null>, notebookEdit
   scope: string, peer: string, revision: number, humanReplies?: Message[] }
 const toggle = (form: FormData, key: string) => form.get(key) === 'on'
 const field = (form: FormData, key: string) => String(form.get(key) || '').trim()
-const model = <label className="attest"><input name="model" type="checkbox"/>Allow the recipient’s on-device model to use this text for this task until closure or expiry.</label>
+const model = <label className="attest"><input name="model" type="checkbox"/>Allow the recipient’s offline Qwen model to use this text for this task until closure or expiry.</label>
 const agreement = <label className="attest"><input type="checkbox" name="history"/>Allow each of us to keep a private coordination lesson for 24 hours. Future use needs mutual consent again.</label>
 function editor(title: string, label: string, button: string, submit: (f: FormData) => void, extra?: React.ReactNode, max = 400, draft?: Props['draft']) {
   return <Card title={title}><form onSubmit={e => { e.preventDefault(); submit(new FormData(e.currentTarget)) }}>
@@ -220,7 +220,7 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
   const notes = book?.notes.filter(n => !n.paused && n.expires > Date.now()) ?? []
   const common = independent && advice && w?.response ? overlap(advice.proposal, w.response.text) : undefined
   return <Card title="Local reasoning" icon="lock">
-    <p>Choose private inputs for one on-device analysis. Suggestions are never sent or saved automatically.</p>
+    <p>Choose private inputs for one offline analysis with Qwen3.5-4B on this Mac. Suggestions are never sent or saved automatically.</p>
     <Action secondary disabled={busy} onClick={() => run(async () => {
       const current = await local({ action: 'read' })
       setBook(current); setIds([]); setLessons([]); setOverride(undefined)

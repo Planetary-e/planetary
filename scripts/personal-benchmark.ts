@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite'
 import { notebook } from '../src/memory.ts'
-import { restartableWorker } from './apple-reason.mjs'
+import { restartableWorker } from './model-worker.mjs'
 import { createHash, randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { compareNotes, personalModel } from '../src/personal-reasoning.ts'

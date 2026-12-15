@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { restartableWorker } from './apple-reason.mjs'
+import { restartableWorker } from './model-worker.mjs'
 import { digest } from './open-briefs.ts'
 import { assignPlans } from './reconciliation-bank.ts'
 import { owner, handoff, screen } from './study-owners.ts'
@@ -12,15 +12,18 @@ import { revise, orders } from '../src/reconciliation.ts'
 import { text } from '../src/collaboration.ts'
 import { requireThat } from '../src/policy.ts'
 import type { Cost } from './open-score.ts'
+import { modelId } from '../src/qwen.ts'
 
 const seed = process.argv[2]
-requireThat(process.argv.length === 3 && /^[0-9a-f]{32}$/.test(seed))
-const rows = assignPlans(seed)
+const field = process.argv[3] === '--field'
+requireThat(process.argv.length === (field ? 4 : 3) && /^[0-9a-f]{32}$/.test(seed))
+const rows = assignPlans(seed,field ? 'field' : 'original')
 const run = mkdtempSync(join(tmpdir(),'reconcile-'))
 const criterion = 'Give one executable plan using available resources. Honor all restrictions. Include a practical check.'
 console.log({ run,seed,bank:digest(rows) })
 const owners = Array.from({length:6},() => [owner('a'),owner('b')])
-const worker = await restartableWorker(AbortSignal.timeout(2400000),startReasoner)
+const usage = { promptTokens:0, completionTokens:0, maxCompletion:0, completed:0 }
+const worker = await restartableWorker(AbortSignal.timeout(2400000),signal=>startReasoner(signal,usage))
 const outcomes: { notes:string[], stats:Cost }[][] = []
 const budget = (): Cost => ({ calls:0, failed:false, bytes:0, sent:0, ms:0 })
 let cost = budget()
@@ -81,4 +84,4 @@ try {
   }
 } finally { await worker.close() }
 maskStudy(run,seed,randomBytes(32).toString('hex'),rows,outcomes)
-console.log('Ready. No private markers detected.')
+console.log('Ready. No private markers detected.',modelId,usage)

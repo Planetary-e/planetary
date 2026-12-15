@@ -74,10 +74,12 @@ test('owner notes stay private to their selected workspace and survive restart',
     for (const file of ['planetary-demo.sqlite', 'memory-key.json']) {
       assert.ok(!readFileSync(join(folder, file)).includes(c.marker))
     }
-    const compare = { action: 'compare', text: 'Private question', approved: true, ids: [saved.notes[0].id] }
-    await rejected(request(c.node, c.peer, { scope, revision, command: { ...compare, approved: false } }), 'no consent')
-    await rejected(request(c.node, c.peer, { scope, revision, command: compare }, c.otherOwner), 'wrong owner')
-    await rejected(request(c.node, c.sibling, { scope: siblingScope, revision: 0, command: compare }), 'foreign note')
+    for (const action of ['compare','privatePlan']) {
+      const command = { action, text:'Private question', approved:true, ids:[saved.notes[0].id] }
+      await rejected(request(c.node, c.peer, { scope, revision, command:{ ...command, approved:false } }), 'no consent')
+      await rejected(request(c.node, c.peer, { scope, revision, command }, c.otherOwner), 'wrong owner')
+      await rejected(request(c.node, c.sibling, { scope:siblingScope, revision:0, command }), 'foreign note')
+    }
     return { ...c, scope, siblingScope, revision, initialRevision: initial.revision }
   }))
 

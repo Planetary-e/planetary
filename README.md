@@ -18,7 +18,9 @@ From the Git root with Node 24.15+ on the 24 series, installed project dependenc
 
 Before deciding, the requester can [ask for one missing fact](docs/decisions/029-follow-up.md). A contributor can decline or provide an answer with fresh permission. For a pair of related quantities, the requester can check the arithmetic and correct the model's interpretation locally. [Tests on 48 incomplete numerical cases](docs/experiments/EXP-029.md) found four correct and four wrong plans with guided questions. Review both sources yourself.
 
-In a [benchmark-only local model comparison](docs/experiments/EXP-030.md), Qwen3.5-4B solved 75 of 96 incomplete numerical cases with guided questions and direct generation. It also returned nine wrong plans. The browser still uses Apple’s on-device model on supported Macs.
+In a [local model comparison](docs/experiments/EXP-030.md), Qwen3.5-4B solved 75 of 96 incomplete numerical cases with guided questions and direct generation. It also returned nine wrong plans. Personal agents now use [offline Qwen](docs/local-network.md#local-qwen-setup) on supported Macs. Use **Draft a private plan** to reason over the displayed message and only the notes you select. No model runs automatically.
+
+In [36 new open-ended Qwen challenges](docs/experiments/EXP-031.md), simple synthesis produced 21 usable plans, independent work 17 and evolving review 15. These internal ratings leave the advantage of coordination uncertain.
 
 [The experiments](docs/experiments/README.md) compare independent checks, a solo local model and pairs with different histories. Following [the first open-ended study](docs/experiments/EXP-026.md), [36 fresh challenges](docs/experiments/EXP-027.md) yielded 25 usable plans for direct synthesis, 21 for evolving review order and 17 for independent agents in the primary assessment. A second model reviewer reversed the ranking. The evidence so far does not establish an advantage from learned relationships. Manual teams and a separately metered frontier run remain open.
 

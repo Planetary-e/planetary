@@ -12,7 +12,7 @@ For [EXP-001](../docs/experiments/EXP-001.md), keep held-out cases outside the a
 
 [EXP-006](../docs/experiments/EXP-006.md) uses three new synthetic banks with 64 offers and 200 requests each. A request has an initial sentence, a scripted reply and a list of acceptable offer indexes in that bank. The initial decision sees only the opening. The scorer supplies a reply only when prompted. Judgments stay outside the matcher. Repeated openings intentionally have disjoint outcomes. The [loader](../scripts/dialogue-corpus.mjs) checks the frozen hashes and normalized overlap with earlier sets. Use these as regression data after the first evaluation.
 
-[EXP-007](../docs/experiments/EXP-007.md) compares a local language model with EXP-006 on three independently authored banks. Each contains 80 synthetic offers and 300 requests, including 50 pairs with identical opening text and disjoint judgments. Labels refer to zero-based offer positions within the bank. The [manifest](../scripts/reason-corpus.mjs) fixes all three hashes. `npm test` checks the corpus and scoring without requiring the Apple model. Use the [optional commands](../docs/resonance-integration.md#evaluate-a-local-language-model) for actual inference.
+[EXP-007](../docs/experiments/EXP-007.md) compares a local language model with EXP-006 on three independently authored banks. Each contains 80 synthetic offers and 300 requests, including 50 pairs with identical opening text and disjoint judgments. Labels refer to zero-based offer positions within the bank. The [manifest](../scripts/reason-corpus.mjs) fixes all three hashes. `npm test` checks the corpus and scoring without running a model. Use the [optional commands](../docs/resonance-integration.md#evaluate-a-local-language-model) for actual inference.
 
 [EXP-008](../docs/experiments/EXP-008.md) contains 960 additional synthetic requests across three banks of 80 offers each. Each bank has 270 unique openings, including 50 that appear twice with disjoint outcomes. The [manifest](../scripts/before-corpus.mjs) pins all three. The model sees only the opening. The scorer compares approved search wording with or without the scripted reply. Full evaluation assumes the same reply to any follow-up and approval without editing. Run [the rehearsal](../docs/resonance-integration.md#review-a-search-before-retrieval) to exercise actual editing or cancellation.
 
@@ -20,7 +20,7 @@ For [EXP-001](../docs/experiments/EXP-001.md), keep held-out cases outside the a
 
 ## Transfer between objectives
 
-The [decision study](../scripts/transfer.ts) uses synthetic inputs and the same Apple worker as the [general browser flow](../docs/local-network.md#collaborate-on-an-open-objective). Use the pinned project dependencies and an equipped Mac. Each arm gets at most two tool-free sessions per decision, 192 output tokens and 25 seconds each, up to 3,600 UTF-8 bytes of data per session. A solo agent can revise using both inputs. Independent agents supply sets. A cooperating pair has one contribution of up to 480 bytes. Each condition has the same total evidence available. Exact prompts, history and actual costs differ. The scoring harness never passes the answer key to the model. The isolated reasoning runs exclude network and human time.
+The [decision study](../scripts/transfer.ts) uses synthetic inputs and the same local Qwen worker as the [general browser flow](../docs/local-network.md#collaborate-on-an-open-objective). Use the pinned project dependencies and an equipped Mac. Each arm gets at most two tool-free sessions per decision, 192 output tokens and 25 seconds each, up to 3,600 UTF-8 bytes of data per session. A solo agent can revise using both inputs. Independent agents supply sets. A cooperating pair has one contribution of up to 480 bytes. Each condition has the same total evidence available. Exact prompts, history and actual costs differ. The scoring harness never passes the answer key to the model. The isolated reasoning runs exclude network and human time.
 
 ```sh
 npm run study -- 74b8a4378b410793c385bc16d6071536
@@ -70,7 +70,7 @@ The first number after the directory is the pass. The second number in `show` is
 | V | Hard constraint violated, no suffix |
 | F | Missing result, no suffix |
 
-For the exploratory count of identical proposals, run `node scripts/open-review.ts repetitions "$RUN"` after `finish`. It compares proposal text before the bracketed evidence. The optional secondary check uses a fresh Apple model session for each complete synthetic packet on the same Mac. Run `node scripts/open-review.ts audit "$RUN"` followed by `node scripts/open-review.ts compare "$RUN"` after locking the primary ratings. The reviewer sees both synthetic observations. This privilege is confined to the experiment. No participant can read another notebook.
+For the exploratory count of identical proposals, run `node scripts/open-review.ts repetitions "$RUN"` after `finish`. It compares proposal text before the bracketed evidence. The optional secondary check now uses a fresh Qwen request for each complete synthetic packet on the same Mac. Run `node scripts/open-review.ts audit "$RUN"` followed by `node scripts/open-review.ts compare "$RUN"` after locking the primary ratings. The reviewer sees both synthetic observations. This privilege is confined to the experiment. No participant can read another notebook.
 
 `finish` writes numeric measurements and codes to `scores.json`. Replay them with `node scripts/open-review.ts report "$RUN/scores.json"`. Omit raw packets, keys and runtime files from version control. The stored codes are enough to audit the [selection and scoring logic](../scripts/open-score.ts). Reproducing judgments requires a fresh masked assessment. The [inference driver](../scripts/open-run.ts) contains no provider or network transport calls.
 
@@ -137,14 +137,14 @@ node scripts/clarification-run.ts models tests/fixtures/qwen-arithmetic.json tes
 node --test tests/local-model.test.ts
 ```
 
-On an Apple Silicon Mac with Node 24, the opt-in [benchmark worker](../scripts/qwen-study.ts) expects two files in `../models/exp030/` relative to the Git root. Keep that directory private and outside both repositories. The worker checks both SHA-256 digests before each launch.
+On an Apple Silicon Mac with Node 24, the [application and benchmark worker](../src/qwen.ts) expects two files in `../models/exp030/` relative to the Git root. Keep that directory private and outside both repositories. The worker checks both SHA-256 digests before each launch.
 
 | Artifact | Local filename | SHA-256 |
 |---|---|---|
 | [Qwen3.5-4B, Unsloth Q4_K_M](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf) | `Qwen3.5-4B-Q4_K_M.gguf` | `00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4` |
 | [llama.cpp b13331, macOS ARM64](https://github.com/ggml-org/llama.cpp/releases/download/b13331/llama-b13331-bin-macos-arm64.tar.gz) | `runtime.tgz` | `70f1232461e26b002b1fe414e355fb4e5da89aac935632df3f035c683294881b` |
 
-No system installation is needed. The runner extracts a fresh runtime into a private temporary directory and removes it on ordinary shutdown. It starts llama.cpp in offline mode under macOS `sandbox-exec` with IP networking denied. Communication uses a Unix socket in that directory. There is no remote fallback. These commands exercise only the synthetic experiments. No browser setting or live model provider changes.
+No system installation is needed. The runner extracts a fresh runtime into a private temporary directory and removes it on ordinary shutdown. It starts llama.cpp in offline mode under macOS `sandbox-exec` with IP networking denied. Communication uses a Unix socket in that directory. There is no remote fallback. The commands below use the same local worker as the personal agent. They exercise only synthetic data.
 
 ```sh
 node scripts/clarification-run.ts d99ff189b0b880de0784b983af0d065b --qwen
@@ -152,4 +152,23 @@ node scripts/clarification-run.ts ffccb5d8c3a49e50848b14a08a00ce12 direct --qwen
 node scripts/clarification-run.ts ffccb5d8c3a49e50848b14a08a00ce12 arithmetic --qwen
 ```
 
-Omit `--qwen` to run the Apple baseline with the installed Foundation Models runtime. Use sequential runs to limit hardware contention. Preserve standard output outside the checkout for each run. Use the paired `models` command with those file paths to compare new measurements. The worker supplies the same three output schemas through constrained JSON decoding. Qwen records its own token usage. Apple's worker does not expose equivalent counts here. Input byte totals measure the common application jobs before provider-specific formatting.
+Qwen is now the default. The `--qwen` flag is optional. Replay the historical Apple scores from the fixtures above. The old inference helpers were retired after commit `412b9df`. Use sequential runs to limit hardware contention. Preserve standard output outside the checkout for each run. Use the paired `models` command with those file paths to compare new measurements. The worker supplies the same three output schemas through constrained JSON decoding. Qwen records its own token usage. The historical Apple fixtures lack equivalent counts. Input byte totals measure the common application jobs before provider-specific formatting.
+
+## Open-ended Qwen study
+
+[EXP-031](../docs/experiments/EXP-031.md) uses the [new synthetic briefs](../scripts/field-briefs.ts) and the existing four-condition review. Replay the published scores without starting inference.
+
+```sh
+node scripts/open-review.ts --field report tests/fixtures/qwen-open.json
+```
+
+For a new measurement on what is now a regression bank, use the pinned local Qwen installation. No peer service or real participant is needed. The seed fixes assignment. A separate random key masks the conditions. Keep the printed temporary directory private and set `RUN` to that directory.
+
+```sh
+node scripts/reconciliation-run.ts 4324db89634e9c63eb930528fa8293e2 --field
+node scripts/open-review.ts --field show "$RUN" 1 1
+node scripts/open-review.ts --field grade "$RUN" 1 "$CODES"
+node scripts/open-review.ts --field finish "$RUN"
+```
+
+Before grading, show each consecutive twelve-row block with offsets 1, 13, 25 and 37. Use the [scoring rubric](../docs/experiments/EXP-026.md#scoring-and-decision) to assign 48 space-separated codes to `CODES` per pass. Record four passes separately, replacing the pass number for both show and grade. Finish only after all four passes. Keep just costs, codes, model identity, usage totals, seed and bank hash for publication. Discard local drafts and the assignment key.

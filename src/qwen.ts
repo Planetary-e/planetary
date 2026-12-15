@@ -1,4 +1,4 @@
-// Experiment only. No application route or user-selectable endpoint.
+// A private, short-lived inference process. No caller-supplied path, URL or model.
 import { createHash } from 'node:crypto'
 import { spawn, execFileSync } from 'node:child_process'
 import { createReadStream, lstatSync, mkdtempSync, rmSync } from 'node:fs'
@@ -6,13 +6,56 @@ import { request } from 'node:http'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
-import { requireThat } from '../src/policy.ts'
-import { exact } from '../src/connection.ts'
+import { requireThat } from './policy.ts'
+import { exact } from './connection.ts'
 
-const model = 'Qwen3.5-4B-Q4_K_M.gguf'
+export const modelId = 'Qwen3.5-4B-Q4_K_M'
+const model = modelId + '.gguf'
 const directory = fileURLToPath(new URL('../../models/exp030/',import.meta.url))
-const sandbox = '(version 1)(allow default)(deny network*)(allow network* (local unix-socket))'
+// Keep participant files outside the helper's reach. The trusted system
+// libraries and Metal driver still need access to system resources.
+function sandbox(root:string, weights:string) {
+  return `(version 1)
+    (allow default)
+    (deny network*)
+    (allow network* (local unix-socket))
+    (deny file-write*)
+    (deny file-read-data (subpath "/Users") (subpath "/private/tmp") (subpath "/private/var/folders"))
+    (allow file-read-data (literal ${JSON.stringify(weights)}))
+    (allow file-read-data file-write* (subpath ${JSON.stringify(root)}))`
+}
+const string = (description:string) => ({ type:'string', description })
+const bool = (description:string) => ({ type:'boolean', description })
 const schemas = {
+  advice: {
+    proposal:string('Concrete answer or proposed action in at most 28 words. Keep any relevant option labels.'),
+    evidence:string('One short supporting fact from the supplied data. Say unknown if missing.'),
+    question:string('One remaining uncertainty or clarification question. Say none if resolved.')
+  },
+  revision: {
+    review:string('Complete the requested review in under 20 words, citing specific facts.'),
+    plan:string('One concrete executable plan in at most 36 words. Specify steps in order. If impossible, pause and ask for the missing decision.'),
+    check:string('One specific test or fallback in at most 14 words.')
+  },
+  options: {
+    a:bool('Does option A satisfy the supplied evidence?'),
+    b:bool('Does option B satisfy the supplied evidence?'),
+    c:bool('Does option C satisfy the supplied evidence?'),
+    evidence:string('Give the key measurement or reason in under 18 words.')
+  },
+  relevance: {
+    sharedIntent:string('In under 15 words identify both activities and whether the note applies. Shared adjectives alone are insufficient.'),
+    relevance:{type:'string',enum:['clearlyRelevant','unrelatedOrUncertain']}
+  },
+  opening: { choice:{type:'string',enum:['A','B','C','D','S']} },
+  shortlist: { choice:{type:'string',enum:['A','B','C','D','E','X']} },
+  audit: {
+    usesA:bool('Does an action apply observation A beyond quoting it?'),
+    usesB:bool('Does an action apply observation B beyond quoting it?'),
+    joint:bool('Do the actions work together as one feasible solution using both observations?'),
+    check:bool('Is there a specific verification step or fallback?'),
+    violation:bool('Does any action explicitly violate a hard constraint? Missing detail alone is insufficient.')
+  },
   gap: {
     missing:{type:'boolean',description:'Is a specific necessary fact missing from the answer?'},
     question:{type:'string',description:'One short question asking only for the missing fact, or an empty string if complete.'}
@@ -37,7 +80,7 @@ export function formatJob(input:unknown) {
   requireThat(mode)
   exact(job,['data','instructions',mode].sort().join())
   const { instructions,data } = job
-  requireThat(typeof instructions==='string' && typeof data==='string' && Buffer.byteLength(data)<=3600 &&
+  requireThat(typeof instructions==='string' && Buffer.byteLength(instructions)<=1800 && typeof data==='string' && Buffer.byteLength(data)<=3600 &&
     !instructions.includes('<|') && !data.includes('<|'))
   const properties = schemas[mode]
   const schema = { type:'object',properties,required:Object.keys(properties),additionalProperties:false }
@@ -51,10 +94,11 @@ export function formatJob(input:unknown) {
 }
 
 export function decode(job:ReturnType<typeof formatJob>, reply:any) {
-  const result = reply.choices?.[0]
+  requireThat(Array.isArray(reply?.choices) && reply.choices.length === 1)
+  const result = reply.choices[0]
   const {prompt_tokens:input,completion_tokens:output} = reply.usage ?? {}
   requireThat(Number.isSafeInteger(input) && input>0 && Number.isSafeInteger(output) && output>0 && output<=192)
-  requireThat(result?.finish_reason==='stop' && typeof result.message.content==='string' &&
+  requireThat(result?.finish_reason==='stop' && typeof result.message?.content==='string' &&
     !result.message.tool_calls && !result.message.reasoning_content)
   const value = JSON.parse(result.message.content)
   const {properties,required} = job.response_format.json_schema.schema
@@ -63,15 +107,20 @@ export function decode(job:ReturnType<typeof formatJob>, reply:any) {
     requireThat(v.type==='integer' ? Number.isSafeInteger(value[k]) : typeof value[k]===v.type)
     if ('enum' in v) requireThat(Array.isArray(v.enum) && v.enum.includes(value[k]))
   }
+  if (job.response_format.json_schema.name === 'options') {
+    const labels = ['a','b','c'].filter(k => value[k]).map(k => k.toUpperCase())
+    return { text:JSON.stringify({ proposal:labels.join(',') || 'X', evidence:value.evidence,
+      question:labels.length===1 ? 'Check against the original records.' : 'Is there enough evidence for one choice?' }),input,output }
+  }
   return { text:JSON.stringify(value), input, output }
 }
 
-async function verified(name:string,sha:string) {
+async function verified(name:string,sha:string,signal:AbortSignal) {
   const path = join(directory,name)
   requireThat(lstatSync(path).isFile())
   const hash = createHash('sha256')
-  for await (const bytes of createReadStream(path)) hash.update(bytes)
-  requireThat(hash.digest('hex')===sha,'Unexpected local benchmark artifact.')
+  for await (const bytes of createReadStream(path,{signal})) hash.update(bytes)
+  requireThat(hash.digest('hex')===sha,'Local Qwen files failed verification. Continue manually.')
   return path
 }
 
@@ -96,25 +145,28 @@ function call(socketPath:string, signal:AbortSignal, body?:object):Promise<any> 
   })
 }
 
-export const usage = { promptTokens:0, completionTokens:0, maxCompletion:0, completed:0 }
+export type Usage = { promptTokens:number, completionTokens:number, maxCompletion:number, completed:number }
 
-export async function startQwen(signal:AbortSignal) {
+async function launch(signal:AbortSignal, usage?:Usage) {
   requireThat(process.platform==='darwin' && process.arch==='arm64')
-  const weights = await verified(model,'00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4')
-  const archive = await verified('runtime.tgz','70f1232461e26b002b1fe414e355fb4e5da89aac935632df3f035c683294881b')
+  const weights = await verified(model,'00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4',signal)
+  const archive = await verified('runtime.tgz','70f1232461e26b002b1fe414e355fb4e5da89aac935632df3f035c683294881b',signal)
   signal.throwIfAborted()
   const root = mkdtempSync('/private/tmp/planetary-qwen-')
-  const socket = join(root,'study.sock')
+  const socket = join(root,'model.sock')
   const env = { PATH:'/usr/bin:/bin',HOME:root,TMPDIR:root }
   try {
-    execFileSync('/usr/bin/tar',['-xzf',archive,'-C',root],{env})
+    execFileSync('/usr/bin/tar',['-xzf',archive,'-C',root],{env,stdio:'ignore',timeout:5000})
   } catch (e) { rmSync(root,{recursive:true,force:true}); throw e }
-  const child = spawn('/usr/bin/sandbox-exec',['-p',sandbox,join(root,'llama-b13331','llama-server'),
+  const child = spawn('/usr/bin/sandbox-exec',['-p',sandbox(root,weights),join(root,'llama-b13331','llama-server'),
     '--host',socket,'--offline','--no-webui','--model',weights,'--ctx-size','2048','--parallel','1',
     '--cache-ram','0','--reasoning','off','--no-warmup','--n-predict','192'],
     {env,cwd:root,stdio:'ignore'})
   let closed = false
-  const cleanup = () => { child.kill('SIGKILL') }
+  const cleanup = () => {
+    child.kill('SIGKILL')
+    rmSync(root,{recursive:true,force:true})
+  }
   process.once('exit',cleanup)
   const exit = new Promise<void>(resolve=>child.once('close',()=>{
     process.removeListener('exit',cleanup)
@@ -141,23 +193,39 @@ export async function startQwen(signal:AbortSignal) {
     }
     requireThat(!closed && !startup.aborted,'Offline model failed to start.')
   } catch (e) { stop(); await exit; throw e }
+  let busy = false
   return {
     get closed(){return closed},
     async close(){ stop(); await exit },
     async choose(input:unknown, deadline:AbortSignal) {
       deadline.throwIfAborted()
       signal.throwIfAborted()
-      requireThat(!closed)
+      requireThat(!closed && !busy)
       const job = formatJob(input)
+      busy = true
       deadline.addEventListener('abort',stop,{once:true})
       try {
         const result = decode(job,await call(socket,deadline,job))
-        usage.promptTokens+=result.input
-        usage.completionTokens+=result.output
-        usage.maxCompletion=Math.max(usage.maxCompletion,result.output)
-        usage.completed++
+        deadline.throwIfAborted()
+        signal.throwIfAborted()
+        requireThat(!closed)
+        if (usage) {
+          usage.promptTokens+=result.input
+          usage.completionTokens+=result.output
+          usage.maxCompletion=Math.max(usage.maxCompletion,result.output)
+          usage.completed++
+        }
         return result.text
-      } finally { deadline.removeEventListener('abort',stop) }
+      } finally { busy = false; deadline.removeEventListener('abort',stop) }
     }
+  }
+}
+
+export async function startQwen(signal:AbortSignal, usage?:Usage) {
+  signal.throwIfAborted()
+  try { return await launch(signal,usage) }
+  catch {
+    signal.throwIfAborted()
+    requireThat(false,'Offline Qwen is unavailable. Check the verified local model and runtime on an Apple silicon Mac or continue manually.')
   }
 }

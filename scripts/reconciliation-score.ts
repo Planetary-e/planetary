@@ -22,9 +22,14 @@ export function updateFocus(current: Focus, rating: string): Focus {
   return current === 2 ? 3 : 2
 }
 
+function assignmentsFor(data:Run) {
+  const field = assignPlans(data.seed,'field')
+  return digest(field)===data.bank ? field : assignPlans(data.seed)
+}
+
 export function checkPlans(data: Run) {
   requireThat(/^[a-f0-9]{32}$/.test(data.seed))
-  const expected = assignPlans(data.seed)
+  const expected = assignmentsFor(data)
   requireThat(data.bank === digest(expected) && data.rows.length === expected.length)
   for (const row of data.rows) {
     requireThat(row.ratings.length === 4 && row.stats.length === 4)
@@ -79,7 +84,7 @@ export function timeline(rows: Observation[], binding: string) {
 
 export function planReport(data: Run) {
   checkPlans(data)
-  const assigned = assignPlans(data.seed)
+  const assigned = assignmentsFor(data)
   const teams = Array.from({length:6},(_,id) => {
     const rows = data.rows.filter((_,i) => assigned[i].pair === id)
     return { practice:rows.slice(0,2), trials:rows.slice(2), path:timeline(rows,'pair-'+id) }
@@ -146,7 +151,7 @@ export function planSensitivity(data: Run, ratings: string[][]) {
   // Hold the original choices fixed to separate rating changes from
   // changes to the feedback that drove the next choice.
   const path = planReport(data).paths.flat()
-  const assignments = assignPlans(data.seed)
+  const assignments = assignmentsFor(data)
   const trials = second.rows.filter((_,i) => assignments[i].domain !== 'practice')
   const frozenRatings = trials.map((row,i) => grade(row.ratings[path[i]]))
   return { complete,agree,pointError, secondary:planReport(second),

@@ -1,6 +1,5 @@
-import { spawn } from 'node:child_process'
-import { fileURLToPath } from 'node:url'
-import { connectWorker } from '../scripts/apple-reason.mjs'
+import { startQwen } from './qwen.ts'
+import { reason } from './reason.ts'
 import { exact, identifier } from './connection.ts'
 import { line, requireThat } from './policy.ts'
 import type { Notebook } from './understanding.ts'
@@ -15,13 +14,13 @@ export type Comparison = { action: 'compare', approved: true, text: string, ids:
 export type Judge = (input: { instruction: string, request: string },
   signal: AbortSignal, validate: () => void) => Promise<string>
 
-// Revalidate before each independent inference and before returning. Only
-// selected text is input. The output alphabet cannot represent an action.
-export async function compareNotes(command: Comparison, revision: number, current: () => Notebook,
-  signal: AbortSignal, judge: Judge, clock = Date.now) {
+type PrivatePlan = Omit<Comparison,'action'> & { action:'privatePlan' }
+
+function selection(command: Comparison | PrivatePlan, revision:number, current:()=>Notebook,
+  signal:AbortSignal, clock:()=>number) {
   exact(command, 'action,approved,ids,text')
-  requireThat(command.action === 'compare' && command.approved === true && Array.isArray(command.ids) &&
-    command.ids.length > 0 && command.ids.length <= 3 && new Set(command.ids).size === command.ids.length)
+  requireThat(command.approved === true && Array.isArray(command.ids) &&
+    command.ids.length <= 3 && new Set(command.ids).size === command.ids.length)
   command.ids.forEach(identifier)
   const text = line(command.text, 700)
   function checked() {
@@ -35,6 +34,30 @@ export async function compareNotes(command: Comparison, revision: number, curren
       return note
     })
   }
+  return { text, checked }
+}
+
+// Revalidate after loading the weights and before displaying the result.
+// The chat transcript, previous interpretations and other notes stay out.
+export async function privatePlan(command:PrivatePlan, revision:number, current:()=>Notebook,
+  signal:AbortSignal, start:typeof startQwen = startQwen, clock = Date.now) {
+  requireThat(command.action === 'privatePlan')
+  const { text, checked } = selection(command, revision, current, signal, clock)
+  checked()
+  const worker = await start(signal)
+  let advice
+  try {
+    advice = await reason(worker,'plan',{ objective:text, knowledge:checked().map(n=>n.text) },signal)
+  } finally { await worker.close() }
+  checked()
+  return { advice, revision }
+}
+
+// Only a relevance decision can cross back from each comparison.
+export async function compareNotes(command: Comparison, revision: number, current: () => Notebook,
+  signal: AbortSignal, judge: Judge, clock = Date.now) {
+  requireThat(command.action==='compare' && Array.isArray(command.ids) && command.ids.length>0)
+  const { text, checked } = selection(command, revision, current, signal, clock)
   const matches: string[] = []
   for (const index of command.ids.keys()) {
     const note = checked()[index]
@@ -46,16 +69,22 @@ export async function compareNotes(command: Comparison, revision: number, curren
   return { matches, revision }
 }
 
-export function personalModel(signal: AbortSignal) {
-  signal.throwIfAborted()
-  requireThat(process.platform === 'darwin', 'The on-device model requires a supported Mac.')
-  const script = fileURLToPath(new URL('../scripts/personal.swift', import.meta.url))
-  return connectWorker(spawn('/usr/bin/swift', [script], {
-    stdio: ['pipe', 'pipe', 'ignore'], env: { PATH: '/usr/bin:/bin' }
-  }), signal)
+export async function personalModel(signal: AbortSignal) {
+  const worker = await startQwen(signal)
+  return {
+    close: worker.close,
+    get closed() { return worker.closed },
+    async choose(input: unknown, active: AbortSignal) {
+      requireThat(input && typeof input === 'object')
+      exact(input, 'instruction,request')
+      const { instruction, request } = input as Parameters<Judge>[0]
+      const raw = await worker.choose({ instructions:instruction, data:request, relevance:true },active)
+      return JSON.parse(raw).relevance === 'clearlyRelevant' ? 'A' : 'S'
+    }
+  }
 }
 
-// One short-lived worker per owner request. A fresh, tool-free Apple model
+// One short-lived worker per owner request. A fresh, tool-free Qwen
 // session per pair. No network or provider selector.
 export async function localComparison(command: Comparison, revision: number, current: () => Notebook,
   signal: AbortSignal) {

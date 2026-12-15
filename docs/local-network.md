@@ -1,5 +1,9 @@
 # Local collaboration in one browser
 
+## Local Qwen setup
+
+On an Apple silicon Mac, place the [two pinned files](../benchmarks/README.md#comparing-local-reasoning-models) in `../models/exp030/` outside the Git checkout. An existing verified installation from EXP-030 works unchanged. Use Node 24.15+ on the 24 series. Each approved operation verifies the files and starts its own offline process. A restricted environment may prevent the macOS sandbox from starting. No API key, system language model, download at startup or persistent model server is needed. The browser questions and manual collaboration still work without Qwen. Use synthetic data only.
+
 ## Collaborate on an open objective
 
 Use Node 24.15+ on the 24 series, OpenSSL, installed Planetary dependencies and the [pinned Resonance checkout](resonance-integration.md). From the Git root, omit the second argument if the checkout already has its dependencies.
@@ -11,7 +15,7 @@ npm run collaborate -- ../resonance /path/to/prepared/resonance
 Open the printed private launcher in a browser. Use separate tabs for the three synthetic participants. The processes, software keys, notebooks, local relay and mailbox use a separate `collaboration` directory under the runtime root. Stop with Ctrl+C. Keep the launcher private. Every role is accessible to the operator. Task data is readable on disk. Use invented details only.
 
 1. Alex saves a private objective and success criterion in ordinary language. Lee writes an offer independently. Under **Your private agent**, each owner can use **Review as knowledge** and approve a note with an expiry. Correct, pause or forget it there.
-2. On Macs with Swift, Foundation Models and an available on-device model, choose **Review private inputs**. Select up to three notes, optionally check relevance and review any uncertainty. Ask for a plan. The model has no tools or network fallback. You can continue manually if it is unavailable.
+2. With [offline Qwen](#local-qwen-setup), choose **Review private inputs**. Select up to three notes, optionally check relevance and review any uncertainty. Ask for a plan. The model has no tools or network fallback. You can continue manually if it is unavailable.
 3. Lee publishes availability. Alex chooses **Find a collaborator** and requests a channel. Lee can pass or allow the exchange of a signed offer. Alex can assess fit if Lee allows model use. Alex invites Lee and Lee chooses whether to accept. Only a general category and publication metadata are needed for matching. This prototype enrolls a single pair.
 4. Alex writes and queues the exact question. Lee decides whether to contribute, writes evidence and reviews the answer before queuing. Each sender controls use by the recipient’s model separately. Copying a proposal into a draft sends nothing. Check for private details before release. Normal relay quotas can cause a wait of about a minute. Pause, resume or withdraw in the workspace.
 5. Alex can compare a permitted answer against the objective. For labelled choices, Lee may send only the eligible letters separated by commas, or X for none. **Cross-check independently** withholds Lee’s conclusion and evidence from Alex’s model. Check the displayed overlap against both records before recording a private verdict.
@@ -95,9 +99,10 @@ The [process trials](experiments/EXP-022.md) kill individual owners with the rel
 2. Enter “Quiero organizar un taller de cerámica.” Choose **Think it through**. Answer the follow-up with “Una sala tranquila.” The agent should mark the need as inferred from your reply. Clear the conversation to discard this example.
 3. Enter “Necesito una sala tranquila para cerámica. Prefiero las mañanas.” Choose **Review note** on the need. Edit the wording or category if necessary. Select a lifetime and choose **Remember this**. Only this one approved note persists.
 4. Close and reopen the panel. Enter “Quiero aprender cerámica.” The related need should be visible. Turn off **Use active notes for these questions** and compare the next question.
-5. Turn active notes back on. Optionally select **Compare meaning on this Mac**. Review the displayed last message, select up to three notes, optionally enable **Ask me about uncertain context**, then choose **Compare once on this Mac**. Each pair is processed locally with Apple Foundation Models. Check the original words before deciding whether a suggestion applies. You can cancel, clear or close the panel. This needs a supported Mac with the on-device model available and a Swift toolchain. Other configurations can continue using the browser rules.
-6. To clarify without a model, select one note and choose **Clarify in this tab**. Answer freely, inspect the interpretation and apply it to this message, override it or skip. Try “No, eso era para otro sitio.” Use **Review a correction** only if you want to edit the saved note. Check the exact text before saving. This preserves the existing deadline.
-7. Try **Pause**, **Correct**, **Resume** and **Forget**. Clear the conversation separately to remove unsaved text from the view. Review [retention limits](threat-model.md#private-agent-notes) before use.
+5. To request a plan, open **Plan privately with Qwen** or **Compare meaning on this Mac** if notes are active. Inspect the displayed message. Select up to three notes or leave all unchecked. **Draft a private plan** uses this message and those notes together. Review the suggestion, evidence and uncertainties. **Discard plan** clears it. Nothing is automatically saved or shared. **Think it through** by itself stays in the tab.
+6. Turn active notes back on. Optionally select **Compare meaning on this Mac**. Review the displayed last message, select up to three notes, optionally enable **Ask me about uncertain context**, then choose **Compare once on this Mac**. Each pair is processed separately by [offline Qwen](#local-qwen-setup). Check the original words before deciding whether a suggestion applies. You can cancel, clear or close the panel. Other configurations can continue using the browser rules.
+7. To clarify without a model, select one note and choose **Clarify in this tab**. Answer freely, inspect the interpretation and apply it to this message, override it or skip. Try “No, eso era para otro sitio.” Use **Review a correction** only if you want to edit the saved note. Check the exact text before saving. This preserves the existing deadline.
+8. Try **Pause**, **Correct**, **Resume** and **Forget**. Clear the conversation separately to remove unsaved text from the view. Review [retention limits](threat-model.md#private-agent-notes) before use.
 
 The notebook migrates on startup. Keep the original device and the private `memory-key.json` alongside its database. Deleting the key can make all notes inaccessible. Preserve the same key protection on rotation. The combined demo stores the software seed locally, so anyone with the full directory can decrypt it. An independent Mac node uses a separate Secure Enclave key. Old archives may contain plaintext. See [Decision 022](decisions/022-encrypted-recall.md).
 
@@ -256,7 +261,7 @@ To add a second organizer, repeat the process from a fresh organizer root and ad
 | `npm run test:channel -- ../resonance /path/to/prepared/resonance` | [Updated controls and mailbox workflow](experiments/EXP-017.md). Allow over three minutes for normal relay quotas. |
 | `npm run test:resonance-nodes -- ../resonance /path/to/prepared/resonance` | [Independent macOS and Linux processes](experiments/EXP-020.md) on one Mac with a local relay, hardware-backed Mac keys and simulated Linux TPM. Allow about six minutes. |
 | `npm run benchmark:transport -- ../resonance /path/to/prepared/resonance` | [Paired transport comparison](experiments/EXP-017.md) with synthetic tasks. |
-| `npm run test:future` | [Reviewed corrections on future messages](experiments/EXP-019.md), using the installed Apple model. |
+| `npm run test:future` | [Reviewed corrections on future messages](experiments/EXP-019.md), using local Qwen. Historical Apple results remain in the report. |
 | `npm run test:clarification` | [Owner-assisted recall comparison](experiments/EXP-018.md) on an equipped Mac. |
 | `npm run test:network` | [Four-node network trial](experiments/EXP-013.md) on one Mac. Uses Linux traffic control inside a disposable offline container and per-process clock offsets. |
 | `npm run test:visit` | [Four complete cross-OS collaborations](experiments/EXP-012.md) using the prepared Docker image, Secure Enclave, loopback SMTP and simulated WhatsApp. |
@@ -267,6 +272,7 @@ To add a second organizer, repeat the process from a fresh organizer root and ad
 | `npm run integration` | Mutual TLS, ML-DSA-65 channel proofs, four independent nodes, cross-peer isolation, impersonation, replay, key changes, restart and withdrawal |
 | `npx playwright install chromium` | Install the test browser once if missing. Alternatively set CHROMIUM_PATH to an existing executable. |
 | `npm run test:async -- ../resonance /path/to/prepared/resonance` | [Default-quota process trials](experiments/EXP-022.md) with synthetic owners. Allow five minutes. Append a scenario name to isolate one trial. |
+| `PLANETARY_TEST_MODEL=1 node --test --test-concurrency=1 tests/personal-agent.e2e.ts tests/personal-clarification.e2e.ts` | After building, exercise Qwen planning, comparison and cancellation in Chromium. |
 | `npm run e2e:collaboration` | [Four open objectives](#collaborate-on-an-open-objective) with on-device inference, real Resonance and a separate human thread. |
 | `npm run e2e:async` | Deferred browser decisions, pause, recovery and withdrawal. Use the same environment variables as for the interactive channel. |
 | `npm run e2e:channel` | [Resonance visits and interruption recovery](experiments/EXP-021.md). Set the checkout and dependency paths as described above. |

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { kinds, reflect, type Memory, type MemoryCommand, type Notebook, type Thought, type Topic, type Turn } from '../src/understanding.ts'
 import { correctionDraft, planReview, promptFor, resolveAnswer, type Resolution, type ReviewPlan } from '../src/personal-clarification.ts'
+import type { Advice } from '../src/reason.ts'
 import { Icon } from './art.tsx'
 import { Action } from './shared.tsx'
 
@@ -171,10 +172,10 @@ function Conversation({ token, peer, scope, goal, close, onEdit }: Props & { clo
               <small>{checked?.confirmed.size ? 'Your answer applies to this message only.' : 'Matched by topic. You decide what still applies.'}</small>
             </div>}
             <p className="agent-question">{analysis.question}</p>
-            {recall && book && active.length > 0 && <LocalComparison
-              key={key} review={review}
+            {book && <LocalComparison
+              key={key + '/' + recall} review={review}
               onContext={applyContext} withheld={checked?.withheld} reset={() => setContext(undefined)}
-              peer={peer} scope={scope} token={token} notes={active} revision={book.revision}
+              peer={peer} scope={scope} token={token} notes={recall ? active : []} revision={book.revision}
               text={turns.at(-1)!.text.replace(/\s+/g, ' ').trim()} />}
           </section>}
           <form onSubmit={event => { event.preventDefault(); submit() }}>
@@ -254,6 +255,7 @@ function LocalComparison({ token, peer, scope, text, notes, revision, review, on
 }) {
   const [ids, setIds] = useState<string[]>([])
   const [clarify, setClarify] = useState(false)
+  const [advice, setAdvice] = useState<Advice>()
   const [plan, setPlan] = useState<ReviewPlan>()
   const [reply, setReply] = useState('')
   const [answer, setAnswer] = useState<Resolution>()
@@ -262,6 +264,7 @@ function LocalComparison({ token, peer, scope, text, notes, revision, review, on
   const prompt = target && plan?.question && promptFor(text, target, plan.question.reason)
   const suggested = notes.filter(n => plan?.suggested.includes(n.id) && !withheld?.has(n.id))
   function show(next?: ReviewPlan) {
+    setAdvice(undefined)
     setPlan(next)
     setAnswer(undefined)
     setReply('')
@@ -273,46 +276,51 @@ function LocalComparison({ token, peer, scope, text, notes, revision, review, on
     onContext(plan, value)
   }
   const [error, setError] = useState('')
-  const [running, setRunning] = useState(false)
+  const [running, setRunning] = useState<'compare' | 'privatePlan'>()
   const pending = useRef<AbortController | null>(null)
   useEffect(() => () => pending.current?.abort(), [])
   function clear() {
     pending.current?.abort()
     pending.current = null
-    setRunning(false)
+    setRunning(undefined)
     setIds([])
     setError('')
     show()
   }
-  async function compare() {
-    if (pending.current || !ids.length) return
+  async function infer(action:'compare' | 'privatePlan') {
+    if (pending.current || (action === 'compare' && !ids.length)) return
     const controller = new AbortController()
     pending.current = controller
-    setRunning(true)
+    setRunning(action)
     show()
     setError('')
     try {
       const response = await fetch('/api/memory', {
         method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store',
         headers: { authorization: 'Bearer ' + token, 'Planetary-Peer': peer, 'content-type': 'application/json' },
-        body: JSON.stringify({ scope, revision, command: { action: 'compare', text, ids, approved: true } }),
+        body: JSON.stringify({ scope, revision, command: { action, text, ids, approved: true } }),
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30000)])
       })
       const data = await response.json()
       if (controller.signal.aborted) return
-      if (!response.ok || data.peer !== peer || data.scope !== scope || data.revision !== revision ||
-        !Array.isArray(data.matches) || !data.matches.every((id: string) => ids.includes(id))) {
-        throw Error()
-      }
+      if (!response.ok || data.peer !== peer || data.scope !== scope || data.revision !== revision) throw Error()
       const selected = notes.filter(n => ids.includes(n.id))
+      const now = Date.now()
+      if (selected.length !== ids.length || selected.some(n=>n.updated > now || n.expires <= now)) throw Error()
+      if (action === 'privatePlan') {
+        if (![data.advice?.proposal,data.advice?.evidence,data.advice?.question].every(x=>typeof x==='string' && x.trim())) throw Error()
+        setAdvice(data.advice)
+        return
+      }
+      if (!Array.isArray(data.matches) || !data.matches.every((id: string) => ids.includes(id))) throw Error()
       show(clarify ? planReview(text, selected, data.matches, Date.now())
         : { suggested: data.matches, withheld: [] })
     } catch {
-      if (!controller.signal.aborted) setError('No reliable comparison. Check your notes and on-device model. To decide here without the model, select one note and choose Clarify in this tab.')
+      if (!controller.signal.aborted) setError(action==='privatePlan' ? 'No plan available. Check local Qwen or continue with the questions above.' : 'No reliable comparison. Check your notes and local Qwen installation. To decide here without the model, select one note and choose Clarify in this tab.')
     } finally {
       if (pending.current === controller) {
         pending.current = null
-        setRunning(false)
+        setRunning(undefined)
         setIds([])
       }
     }
@@ -321,33 +329,43 @@ function LocalComparison({ token, peer, scope, text, notes, revision, review, on
     // Collapsing a completed check must not reinstate a note the owner excluded.
     if (!e.currentTarget.open && !plan) clear()
   }}>
-    <summary>Compare meaning on this Mac</summary>
-    <p className="small">Choose one note to clarify in this tab. If you choose a model comparison, Apple’s on-device model receives your last message once with each selected note, up to three. No conversation is saved.</p>
+    <summary>{notes.length ? 'Compare meaning on this Mac' : 'Plan privately with Qwen'}</summary>
+    <p className="small">Qwen3.5-4B running offline on this Mac can use the message below{notes.length ? ' and up to three notes you select' : ''} for one plan. Nothing is sent to a peer or saved.</p>
+    {!!notes.length && <p className="small">Compare checks the message separately against each selected note. To clarify without Qwen, choose one note and select Clarify in this tab.</p>}
     <blockquote>{text}</blockquote>
     {notes.map(n => <label key={n.id} className="attest">
-      <input type="checkbox" checked={ids.includes(n.id)} disabled={running || (ids.length >= 3 && !ids.includes(n.id))}
+      <input type="checkbox" checked={ids.includes(n.id)} disabled={!!running || (ids.length >= 3 && !ids.includes(n.id))}
         onChange={e => {
           show()
           setError('')
           setIds(e.target.checked ? [...ids, n.id] : ids.filter(id => id !== n.id))
         }} />{n.text}
     </label>)}
-    <label className="attest">
-      <input type="checkbox" checked={clarify} disabled={running} onChange={event => {
+    {!!notes.length && <label className="attest">
+      <input type="checkbox" checked={clarify} disabled={!!running} onChange={event => {
         setClarify(event.target.checked)
         show()
       }} />Ask me about uncertain context
-    </label>
+    </label>}
     <div className="actions">
-      {running ? <Action secondary onClick={clear}>Cancel comparison</Action>
-        : <Action secondary disabled={!ids.length} onClick={compare}>Compare once on this Mac</Action>}
+      {running ? <Action secondary onClick={clear}>{running==='compare' ? 'Cancel comparison' : 'Cancel planning'}</Action>
+        : <>
+          <Action secondary disabled={ids.some(id=>withheld?.has(id))} onClick={()=>infer('privatePlan')}>Draft a private plan</Action>
+          {!!notes.length && <Action secondary disabled={!ids.length} onClick={()=>infer('compare')}>Compare once on this Mac</Action>}
+        </>}
       {!running && ids.length === 1 && <Action secondary onClick={() => {
         show({ suggested: [], withheld: ids, question: { id: ids[0], reason: 'context' } })
         setIds([])
       }}>Clarify in this tab</Action>}
     </div>
     <div role="status">
-      {running && 'Comparing selected notes…'}
+      {running && (running==='compare' ? 'Comparing selected notes…' : 'Drafting on this Mac…')}
+      {advice && <article>
+        <strong>Private Qwen suggestion</strong><p>{advice.proposal}</p>
+        <small>Check the evidence</small><p>{advice.evidence}</p>
+        <small>What might still be missing</small><p>{advice.question}</p>
+        <Action secondary onClick={clear}>Discard plan</Action>
+      </article>}
       {error}
       {plan && (suggested.length ? <>
         <strong>Possible connections</strong>

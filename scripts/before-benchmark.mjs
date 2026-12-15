@@ -195,7 +195,7 @@ async function run() {
     all.push(await controls(bank))
     console.error('controls', bank.name, bank.needs.length)
   }
-  for (const name of (mlx ? (demo ? ['elephant'] : ['apple', 'elephant']) : ['apple'])) {
+  for (const name of (mlx ? (demo ? ['elephant'] : ['qwen', 'elephant']) : ['qwen'])) {
     let worker
     try { worker = await beforeModel(name, mlx, signal) }
     catch {

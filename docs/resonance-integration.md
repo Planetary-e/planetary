@@ -62,7 +62,7 @@ Omit `--try` to reproduce [EXP-006](experiments/EXP-006.md). The [runner](../scr
 
 ## Evaluate a local language model
 
-This optional [experiment](experiments/EXP-007.md) uses the same three paths. It additionally requires a Mac with Swift, the Foundation Models framework, and an available on-device [SystemLanguageModel](https://developer.apple.com/documentation/foundationmodels/systemlanguagemodel). The tested machine already had the system model and developer tools. System model versions may change with OS updates. No external model key, separate server, installation or download was used.
+This optional [experiment](experiments/EXP-007.md) uses the same three paths. New runs require [offline Qwen](local-network.md#local-qwen-setup). EXP-007 records the historical system-model results.
 
 ```sh
 npm run reason -- ../resonance /path/to/prepared/resonance /path/to/model-root --pilot
@@ -71,7 +71,7 @@ npm run reason -- ../resonance /path/to/prepared/resonance /path/to/model-root
 
 The first command evaluates a 30-row sample of EXP-006. The second runs the frozen comparison on three new banks. Allow several minutes. Only synthetic bank data is supported. Launch from a trusted checkout in a session permitted to access the local model service. A sandbox can report the model as available yet block generation. Inspect call and failure counts before interpreting any quality score. A setup error exits 1. A completed full comparison below the quality thresholds exits 2. A pilot always reports its result without enforcing those thresholds.
 
-The [runner](../scripts/reason-benchmark.mjs) performs all retrieval with the pinned Resonance packages in memory and the existing Nomic model. The [Swift helper](../scripts/apple-reason.swift) only reviews permitted synthetic descriptions in a separate process. Review the [privacy assumptions](threat-model.md#on-device-language-model-experiment) before considering any extension. The ordinary network, browser and clarification paths do not launch the helper.
+The [runner](../scripts/reason-benchmark.mjs) performs all retrieval with the pinned Resonance packages in memory and the existing Nomic model. The [Qwen worker](../src/qwen.ts) reviews only permitted synthetic descriptions in a separate process. Review the [privacy assumptions](threat-model.md#on-device-language-model-experiment) before considering any extension. The browser uses Qwen for other approved tasks. This shortlist evaluator stays experimental.
 
 ## Review a search before retrieval
 
@@ -85,7 +85,7 @@ Try “I need help with a venue.” The local model may ask one question. If ask
 
 To try the same approval flow with the short-opening rule, append `--short` to the `--try` command above. It asks a general outcome question when the opening contains fewer than ten whitespace-separated words. It uses Nomic for the approved search and does not start either language model. This control is selected explicitly. The launcher never falls back to it after a failed model call.
 
-The following commands run the development sample, the full Apple comparison, or the full comparison with both models.
+The following commands run the development sample, the full Qwen comparison, or the full comparison with both models.
 
 ```sh
 npm run before -- ../resonance /path/to/prepared/resonance /path/to/model-root --pilot

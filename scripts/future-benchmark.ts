@@ -6,7 +6,7 @@ import { planReview } from '../src/personal-clarification.ts'
 import { compareNotes, personalModel } from '../src/personal-reasoning.ts'
 import { line, requireThat } from '../src/policy.ts'
 import type { Topic } from '../src/understanding.ts'
-import { restartableWorker } from './apple-reason.mjs'
+import { restartableWorker } from './model-worker.mjs'
 
 type Profile = { lang: 'es' | 'en', kind: Topic, original: string, clarified: string,
   followups: { input: string, expected: boolean }[] }

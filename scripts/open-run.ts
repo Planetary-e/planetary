@@ -8,7 +8,7 @@ import { assign, digest, pairs, type Brief } from './open-briefs.ts'
 import { begin, inputs, text } from '../src/collaboration.ts'
 import { prompt, reason, startReasoner, type Advice, type Context, type Task } from '../src/reason.ts'
 import { requireThat } from '../src/policy.ts'
-import { restartableWorker } from './apple-reason.mjs'
+import { restartableWorker } from './model-worker.mjs'
 
 const seed = process.argv[2]
 requireThat(process.argv.length === 3 && /^[0-9a-f]{32}$/.test(seed))

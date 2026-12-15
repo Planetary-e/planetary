@@ -135,4 +135,7 @@ for (const selected of workspaces.values()) {
 }
 server.requestTimeout = 10000
 server.listen(port, '127.0.0.1', () => process.send?.('ready'))
+// The normal demo shutdown signals the node while an owner may be thinking.
+// Run exit handlers so the private inference process cannot outlive this node.
+process.on('SIGTERM', () => process.exit())
 process.on('disconnect', () => process.exit())

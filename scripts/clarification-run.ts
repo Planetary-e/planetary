@@ -1,3 +1,4 @@
+import { modelId } from '../src/qwen.ts'
 import { readFileSync } from 'node:fs'
 import { solve } from '../src/arithmetic.ts'
 import { interpret } from '../src/quantities.ts'
@@ -8,13 +9,12 @@ import { owner, exchange, screen } from './study-owners.ts'
 import { inputs } from '../src/collaboration.ts'
 import { suggestQuestion } from '../src/question.ts'
 import { prompt, startReasoner, type Context } from '../src/reason.ts'
-import { restartableWorker } from './apple-reason.mjs'
+import { restartableWorker } from './model-worker.mjs'
 import { requireThat } from '../src/policy.ts'
 import { exact } from '../src/connection.ts'
 
 const args = process.argv.slice(2)
-const qwen = args.at(-1)==='--qwen'
-if (qwen) args.pop()
+if (args.at(-1)==='--qwen') args.pop()
 const [seed,path] = args
 if (seed==='compare' || seed==='models') {
   const read = (file:string) => JSON.parse(readFileSync(file,'utf8'))
@@ -28,8 +28,8 @@ if (seed==='compare' || seed==='models') {
   requireThat(args.length<=2 && (!path || fresh))
   const cases = fresh ? freshBank(seed) : bank(seed)
   const study:Study = { fresh,arithmetic,seed,hash:digest(cases),trials:[],calls:0,bytes:0,ms:0 }
-  const alternate = qwen ? await import('./qwen-study.ts') : undefined
-  const worker = await restartableWorker(AbortSignal.timeout(1800000),alternate?.startQwen ?? startReasoner)
+  const usage = { promptTokens:0, completionTokens:0, maxCompletion:0, completed:0 }
+  const worker = await restartableWorker(AbortSignal.timeout(1800000),signal=>startReasoner(signal,usage))
   const cache = new Map<string,string>()
   const metered = {
     async choose(input:unknown, signal:AbortSignal) {
@@ -103,5 +103,5 @@ if (seed==='compare' || seed==='models') {
     }
   } finally { await worker.close() }
   report(study)
-  console.log(JSON.stringify(screen(alternate ? { ...study, model:'Qwen3.5-4B-Q4_K_M',usage:alternate.usage } : study)))
+  console.log(JSON.stringify(screen({ ...study, model:modelId,usage })))
 }

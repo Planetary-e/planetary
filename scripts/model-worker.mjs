@@ -1,16 +1,4 @@
-import { spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
-import { fileURLToPath } from 'node:url'
-
-// No TCP endpoint, user-selected executable, command-line input or remote fallback.
-async function launch(shutdown) {
-  shutdown.throwIfAborted()
-  const script = fileURLToPath(new URL('./apple-reason.swift', import.meta.url))
-  const child = spawn('/usr/bin/swift', [script], {
-    stdio: ['pipe', 'pipe', 'ignore'], env: { PATH: '/usr/bin:/bin' }
-  })
-  return connectWorker(child, shutdown)
-}
 
 export async function connectWorker(child, shutdown) {
   const stream = createInterface({ input: child.stdout, crlfDelay: Infinity })
@@ -66,10 +54,6 @@ export async function connectWorker(child, shutdown) {
 
 // A timed-out job is never resubmitted. Give the next approved job a fresh
 // helper so that one broken pipe does not silently suppress the entire bank.
-export function appleReason(signal) {
-  return restartableWorker(signal, launch)
-}
-
 export async function restartableWorker(signal, start) {
   const lifetime = new AbortController()
   const shutdown = AbortSignal.any([signal, lifetime.signal])

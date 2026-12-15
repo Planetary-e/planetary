@@ -1,12 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { formatJob, decode } from '../scripts/qwen-study.ts'
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { prompt, startReasoner } from '../src/reason.ts'
+import { revisePrompt } from '../src/reconciliation.ts'
+import { formatJob, decode } from '../src/qwen.ts'
 import { compareModels, type Study } from '../scripts/clarification-score.ts'
 
 const ask = { instructions:'Inspect only the shared message.', data:'{"request":"What is missing?"}', gap:true }
 
-test('the offline study accepts exactly the three benchmark formats and fixes the decoding budget',()=>{
+test('the offline worker accepts only declared job shapes and fixes the decoding budget',()=>{
   const job = formatJob(ask)
   assert.equal(job.max_tokens,192)
   assert.equal(job.temperature,0)
@@ -76,4 +81,65 @@ test('EXP-030 reproduces the matched budgets, paired effects, safety controls an
   assert.deepEqual(results.map(r=>r.next.metrics.fixed.valid),[44,43,17])
   assert.deepEqual(results.map(r=>[r.base.metrics.guided.valid,r.candidateQuestionsOnly.valid,
     r.candidatePlanningOnly.valid,r.next.metrics.guided.valid]),[[0,0,7,44],[3,3,4,31],[4,12,0,10]])
+})
+
+test('Qwen validates model decisions and never treats output fields as permissions', () => {
+  const context = { objective:'Write a poem', knowledge:['A short one'] }
+  const reply = (value:unknown) => ({
+    choices:[{finish_reason:'stop',message:{content:JSON.stringify(value)}}],
+    usage:{prompt_tokens:160,completion_tokens:40}
+  })
+  const valid = {proposal:'Try a sonnet.',evidence:'Short',question:'Which style?'}
+  for (const task of ['plan','combine','contribute','assess'] as const) {
+    const job = formatJob(prompt(task,context))
+    assert.deepEqual(JSON.parse(decode(job,reply(valid)).text),valid)
+    for (const extra of [{approved:true},{send:true},{evidence:[]},{proposal:2}]) {
+      assert.throws(()=>decode(job,reply({...valid,...extra})))
+    }
+    const tool = reply(valid)
+    Object.assign(tool.choices[0].message,{tool_calls:[{name:'send'}]})
+    assert.throws(()=>decode(job,tool))
+    assert.throws(()=>decode(job,{...tool,choices:[...tool.choices,...reply(valid).choices]}))
+  }
+  const review = formatJob(revisePrompt(context,valid.proposal,'independent'))
+  assert.throws(()=>decode(review,reply(valid)))
+  const plan = {review:'Review',plan:'Draft a verse.',check:'Check length.'}
+  assert.deepEqual(JSON.parse(decode(review,reply(plan)).text),plan)
+  const options = formatJob(prompt('plan',context,true))
+  for (const [a,b,c,expected] of [[true,false,true,'A,C'],[false,true,false,'B'],[false,false,false,'X']]) {
+    const raw = decode(options,reply({a,b,c,evidence:'Synthetic'}))
+    assert.equal(JSON.parse(raw.text).proposal,expected)
+  }
+  const relevance = formatJob({instructions:'Compare',data:'{}',relevance:true})
+  const note = {sharedIntent:'Related',relevance:'clearlyRelevant'}
+  assert.throws(()=>decode(relevance,reply({...note,relevance:'yes'})))
+  assert.throws(()=>decode(relevance,reply({...note,ids:['unselected']})))
+  assert.deepEqual(JSON.parse(decode(relevance,reply(note)).text),note)
+  for (const kind of ['shortlist','opening']) {
+    const job = formatJob({instructions:'Decide',data:'{}',[kind]:true})
+    assert.throws(()=>decode(job,reply({choice:'send'})))
+    assert.equal(JSON.parse(decode(job,reply({choice:'A'})).text).choice,'A')
+  }
+})
+
+test('missing or altered artifacts fail privately, with no automatic fallback',async t=>{
+  const root = mkdtempSync(join(tmpdir(),'planetary-no-model-'))
+  t.after(()=>rmSync(root,{recursive:true,force:true}))
+  const folder = join(root,'project','src')
+  mkdirSync(folder,{recursive:true})
+  for (const name of ['qwen','connection','policy','venue','relevance']) {
+    copyFileSync(new URL('../src/'+name+'.ts',import.meta.url),join(folder,name+'.ts'))
+  }
+  const { startQwen,modelId } = await import(pathToFileURL(join(folder,'qwen.ts')).href)
+  const attempt = () => assert.rejects(startQwen(AbortSignal.timeout(2000)),(error:Error)=>{
+    assert.match(error.message,/Offline Qwen is unavailable.*continue manually/)
+    assert(!error.message.includes(root))
+    return true
+  })
+  await attempt()
+  const directory = join(root,'models','exp030')
+  mkdirSync(directory,{recursive:true})
+  writeFileSync(join(directory,modelId+'.gguf'),'tampered')
+  await attempt()
+  await assert.rejects(startReasoner(AbortSignal.abort()),{name:'AbortError'})
 })
