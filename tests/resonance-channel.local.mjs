@@ -2,14 +2,14 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { setTimeout as wait } from 'node:timers/promises'
 import { prepareDemo, loadIdentity } from '../src/identity.ts'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, renameSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { advise, newAdvisor, organize } from '../src/workflow.ts'
 import { incoming, parseResult } from '../src/transport.ts'
 import { checkedConnection, reference } from '../src/connection.ts'
 import { store } from '../src/storage.ts'
-import { acceptVisit, frame, policy, contact, visit, stopChannel } from '../src/resonance-handoff.mjs'
+import { acceptVisit, frame, policy, contact, control, visit, stopChannel } from '../src/resonance-handoff.mjs'
 import { trial, aggregate, load, observations, bind, deliver } from './resonance-fixture.mjs'
 
 async function pendingClose(a, b, id, server) {
@@ -78,7 +78,9 @@ async function verify(a, b, id, server, core) {
   const replaced = contact(core, () => a.manager, id, { ...identities[0], peerHash: 'untrusted' }, deadline)
   const wrongKey = await y.answer(replaced.challenge)
   assert.throws(() => replaced.verify(wrongKey))
-  const [left, right] = await bind(core, a, b, id, identities, deadline)
+  // Each receiver is disconnected during deposit of all three control frames.
+  const [left, right] = await bind(core, a, b, id, identities, deadline, true)
+  observations.offlineProof = true
   assert.deepEqual(await deliver(a, b, id, visit, { test: 'Riverside' }, deadline, true), { test: 'Riverside' })
   for (const p of [a, b]) {
     p.stop()
@@ -94,6 +96,43 @@ async function verify(a, b, id, server, core) {
   observations.pinnedContact = observations.handoffReleased = true
 }
 
+
+async function withdrawDuringProof(a, b, id, server, core) {
+  const deadline = Date.now() + 30000
+  for (const p of [a, b]) p.manager.setApplicationPolicy(id, policy(control))
+  const x = contact(core, () => a.manager, id, loadIdentity('a'), deadline)
+  const y = contact(core, () => b.manager, id, loadIdentity('b'), deadline)
+  const challenge = await deliver(a, b, id, control, x.challenge, deadline, true)
+  const proof = await y.answer(challenge)
+  a.stop()
+  await b.manager.sendApplication(id, frame(control, proof), deadline)
+  await a.open()
+  await stopChannel(a.manager, id)
+  await a.receive()
+  assert.deepEqual(a.manager.listApplicationMessages(id), [])
+  assert.throws(() => x.verify(proof))
+  await b.receive()
+  assert.equal(b.manager.getByChannelId(id).status, 'closed')
+  observations.withdrawDuringProof = true
+}
+
+async function restoredKey(a, b, id, server, core) {
+  const identity = loadIdentity('a')
+  const deadline = Date.now() + 30000
+  const [left] = await bind(core, a, b, id, [identity, loadIdentity('b')], deadline)
+  // This is the last trial in a disposable, freshly generated demo profile.
+  const key = join(process.env.PLANETARY_RUNTIME, 'node-a', 'identity', 'private.json')
+  renameSync(key, key + '.backup')
+  try { assert.equal(identity.active(), false) }
+  finally { renameSync(key + '.backup', key) }
+  a.stop()
+  await a.open()
+  assert.equal(a.manager.getByChannelId(id).status, 'active')
+  assert.equal(loadIdentity('a'), undefined)
+  assert.throws(() => left.check())
+  assert.throws(() => contact(core, () => a.manager, id, identity, deadline))
+  observations.restoredKeyBlocked = true
+}
 
 async function restartHandoff(a, b, id, server, core) {
   const pair = [loadIdentity('a'), loadIdentity('b')]
@@ -252,8 +291,9 @@ await aggregate(async () => {
   process.env.PLANETARY_RUNTIME = root
   try {
     prepareDemo()
-    for (const scenario of [pendingClose, crossedClose, expiry, verify, restartHandoff]) await trial(api, scenario)
+    for (const scenario of [pendingClose, crossedClose, expiry, verify, withdrawDuringProof, restartHandoff]) await trial(api, scenario)
     if (!controls) await trial(api, collaboration)
+    await trial(api, restoredKey)
     return { revision: api.revision, ...observations }
   } finally { rmSync(root, { recursive: true, force: true }) }
 })

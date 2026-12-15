@@ -147,18 +147,18 @@ export async function deliver(from, to, id, protocol, data, deadline, reopen = f
 
 // Two independent local pins. Even the fresh challenges and proofs use the
 // encrypted application path. No access to anyone else's private key.
-export async function bind(core, a, b, id, identities, deadline) {
+export async function bind(core, a, b, id, identities, deadline, reopen = false) {
   const [x, y] = [a, b].map((p, i) => {
     p.manager.setApplicationPolicy(id, policy(control))
     return contact(core, () => p.manager, id, identities[i], deadline)
   })
   const until = Math.min(x.until, y.until)
   assert.throws(() => x.check())
-  const q = await deliver(a, b, id, control, x.challenge, until)
-  const reply = await deliver(b, a, id, control, { challenge: y.challenge, proof: await y.answer(q) }, until)
+  const q = await deliver(a, b, id, control, x.challenge, until, reopen)
+  const reply = await deliver(b, a, id, control, { challenge: y.challenge, proof: await y.answer(q) }, until, reopen)
   x.verify(reply.proof)
   assert.throws(() => x.verify(reply.proof))
-  y.verify(await deliver(a, b, id, control, await x.answer(reply.challenge), until))
+  y.verify(await deliver(a, b, id, control, await x.answer(reply.challenge), until, reopen))
   for (const p of [a, b]) p.manager.setApplicationPolicy(id, policy(visit))
   x.check()
   y.check()
