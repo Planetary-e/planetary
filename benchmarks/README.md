@@ -172,3 +172,30 @@ node scripts/open-review.ts --field finish "$RUN"
 ```
 
 Before grading, show each consecutive twelve-row block with offsets 1, 13, 25 and 37. Use the [scoring rubric](../docs/experiments/EXP-026.md#scoring-and-decision) to assign 48 space-separated codes to `CODES` per pass. Record four passes separately, replacing the pass number for both show and grade. Finish only after all four passes. Keep just costs, codes, model identity, usage totals, seed and bank hash for publication. Discard local drafts and the assignment key.
+
+## Reciprocal challenge
+
+[EXP-032](../docs/experiments/EXP-032.md) compares ordinary contribution plus simple synthesis against two challenges and conditional planning. Replay the masked ratings and costs without a model.
+
+```sh
+node scripts/challenge-review.ts report tests/fixtures/challenge-scores.json
+node scripts/challenge-review.ts pairs tests/fixtures/challenge-pairs.json
+```
+
+For a new measurement, use the [pinned offline Mac worker](#comparing-local-reasoning-models). The 72 synthetic briefs are now regression data. No participant records or remote APIs are required. The runner prints a private temporary directory. Set `RUN` to that directory.
+
+```sh
+node scripts/challenge-run.ts db44d85e631bc0adb94705a3ccc57e68
+node scripts/challenge-review.ts show "$RUN" 1 1
+node scripts/challenge-review.ts grade "$RUN" 1 "$CODES"
+node scripts/challenge-review.ts finish "$RUN"
+```
+
+Inspect consecutive blocks starting at 1, 13, 25, 37, 49 and 61. Each row gives the objective, the two records and two shuffled pieces of output. Grade against the goal and both records. The initial tactic is optional. Assign J for a workable plan that uses both records, P for an incomplete or unsupported plan, V for an explicit violation, H for stopping without committing, F for missing output. An apparent check does not rescue an invalid action. Use 72 space-separated codes per pass. Finish the first pass before viewing the second. Repeat show and grade with pass 2. Run finish only after locking both passes. Keep just the validated score file. Delete the temporary review materials when done.
+
+This reproduces the first comparison, including the original requester prompt in the research runner. To run the revised product on the six diagnostic pairs and the subsequent 26 paired requests, use the commands below. The second command reports findings and decisions only. Add `--review` to print the synthetic plans for grading. Never substitute participant data.
+
+```sh
+node scripts/challenge-gate.ts
+node scripts/challenge-confirm.ts
+```

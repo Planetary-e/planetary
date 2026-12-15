@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-032](EXP-032.md) tests reciprocal assumption checks against simple synthesis on 72 new synthetic challenges, then checks a revised procedure on another 26 requests with 52 private contexts.
+
 [EXP-031](EXP-031.md) tests the integrated Qwen worker on new open-ended collaboration tasks across six domains.
 
 [EXP-030](EXP-030.md) compares Qwen3.5-4B and Apple's on-device model on the identical clarification benchmarks, including wrong answers and refusal handling.

@@ -17,7 +17,11 @@ const examples = [
     'How do I say come in using the informal plural in Spain?', 'Our translation glossary lists pasad as the informal plural.', 'Pasad.', 'Exhibition glossary'],
   ['publishing','Split a booklet between text pages and photo pages. Give text pages first, photo pages second.',
     'Use all pages.', 'I can confirm the text allocation.', 'How many pages must contain text?',
-    'Editor reserved eight text pages for the lead article.', 'I can check the text pages.', 'Layout log']
+    'Editor reserved eight text pages for the lead article.', 'I can check the text pages.', 'Layout log'],
+  ['challenge','Give the visiting group a guided tour of the mill.', 'Keep the original machinery stationary.',
+    'I can check access to the mill.', 'Can we show visitors how the mill works by running its original wheel?',
+    'The original wheel is locked. The guide has a working scale model.',
+    '', 'Guide inventory. The original is locked. The scale model works.']
 ]
 const click = async (p: Page, name: string) => {
   console.log(name)
@@ -67,6 +71,36 @@ async function think(p: Page, note: string, action: string, options = false, pee
   }
   await p.getByRole('heading', { name: action === 'Draft privately and reconcile' ? 'Proposed joint plan' : 'Model suggestion' }).waitFor()
 }
+async function checkAssumption(p:Page,note:string,requester:boolean) {
+  await click(p,'Review private inputs')
+  const label = requester ? 'Challenge reply before planning' : 'Challenge the request'
+  assert(await p.getByRole('button',{name:label}).isDisabled())
+  await p.getByLabel(note,{exact:true}).check()
+  await allowance(p)
+  const pending = p.waitForResponse(r=>r.url().endsWith('/api/memory') &&
+    r.request().postDataJSON().command.task==='challenge')
+  await click(p,label)
+  const response=await pending
+  if(!response.ok()) assert.fail((await response.json()).error)
+  const {review}=await response.json()
+  await p.getByRole('heading',{name:'Assumption under review'}).waitFor()
+  assert.equal(response.request().postDataJSON().command.ids.length,1)
+  const plan=p.getByRole('heading',{name:'Proposed joint plan'})
+  assert.equal(await plan.count(),0)
+  assert.equal(await p.getByRole('button',{name:'Inspect proposed plan'}).count(),Number(review.outcome==='proposal'))
+  if(review.outcome==='proposal') {
+    await p.getByText('Record cited by Qwen',{exact:true}).waitFor()
+    await p.getByText(/Qwen can miss an explicit prohibition/).waitFor()
+    await click(p,'Inspect proposed plan')
+    await plan.waitFor()
+  }
+  if(requester) {
+    assert(['hold','proposal'].includes(review.outcome))
+    if(review.outcome==='hold') await p.getByText('Pause for review',{exact:true}).waitFor()
+  } else assert.equal(review.outcome,'review')
+  console.log('Private review',review.challenge.finding,review.outcome)
+}
+
 for (const [index, [domain, objective, criteria, offer, request, knowledge, answer, source]] of examples.entries()) {
   test('One collaboration workflow · ' + domain, { timeout: 390000 }, async t => {
     const root = await mkdtemp(join(tmpdir(), 'planetary-work-'))
@@ -74,7 +108,8 @@ for (const [index, [domain, objective, criteria, offer, request, knowledge, answ
     assert(checkout)
     const demo = spawn(process.execPath, ['--experimental-transform-types', 'scripts/demo.ts', '--collaborate',
       checkout, process.env.RESONANCE_DEPENDENCIES || checkout], {
-      env: { ...process.env, PLANETARY_RUNTIME: root, PLANETARY_PORT: String(5035 + index * 6) },
+      env: { ...process.env, PLANETARY_RUNTIME: root, // Keep all three browser ports away from the reserved SIP ports 5060 and 5061.
+        PLANETARY_PORT: String(5035 + index * 6 + (index>=4 ? 6 : 0)) },
       stdio: ['ignore', 'pipe', 'pipe'] })
     const done = once(demo, 'close')
     t.after(async () => { demo.kill(); await done; await rm(root, { force: true, recursive: true }) })
@@ -103,7 +138,9 @@ for (const [index, [domain, objective, criteria, offer, request, knowledge, answ
     await a.getByLabel('Private objective').fill(objective + ' A_PRIVATE')
     await a.getByLabel('What would count as success?').fill(criteria)
     await submit(a, 'Save objective')
-    const preference = index === 0 ? 'Duration in seconds A=60, B=45, C=30.' : index === 3 ? 'The total is 32 pages.' : 'I prefer a concise recommendation with evidence.'
+    const preference = index === 4 ? 'The original must stay still. The scale model is allowed in the tour room.' :
+      index === 0 ? 'Duration in seconds A=60, B=45, C=30.' :
+      index === 3 ? 'The total is 32 pages.' : 'I prefer a concise recommendation with evidence.'
     await add(a, preference)
     await add(b, knowledge)
     await think(a, preference, 'Think through objective')
@@ -123,19 +160,46 @@ for (const [index, [domain, objective, criteria, offer, request, knowledge, answ
     await a.getByLabel(/Allow the recipient/).check()
     await submit(a, 'Queue request')
     await b.getByLabel('Exact answer for Alex').waitFor({ timeout: 85000 })
-    await think(b, knowledge, 'Suggest an answer', index === 0)
-    assert.equal(await b.getByLabel('Exact answer for Alex').inputValue(), '')
-    await click(b, 'Copy proposal into draft')
-    assert((await b.getByLabel('Exact answer for Alex').inputValue()).length)
+    let reviewed = answer
+    if (index === 4) {
+      await checkAssumption(b,knowledge,false)
+      assert.equal(await b.getByLabel('Exact answer for Alex').inputValue(),'')
+      assert.equal(await b.getByLabel('Supporting evidence or limitation').inputValue(),'')
+      assert(!await b.getByLabel(/Allow the recipient/).isChecked())
+      await click(b,'Copy objection into draft')
+      assert((await b.getByLabel('Exact answer for Alex').inputValue()).length)
+      assert(!await b.getByLabel(/Allow the recipient/).isChecked())
+      assert.equal(await a.getByLabel('Verdict').count(),0)
+      assert(!(await b.locator('body').innerText()).includes(preference))
+      // Synthetic owner approves the reviewed objection with an independently
+      // entered source. Never infer permission from copying into the editor.
+      reviewed = await b.getByLabel('Exact answer for Alex').inputValue()
+      assert(!reviewed.includes('A_PRIVATE'))
+      await click(b,'Copy objection into draft')
+      await b.getByText('Clear your current draft before copying a suggestion.').waitFor()
+      assert.equal(await b.getByLabel('Exact answer for Alex').inputValue(),reviewed)
+    } else {
+      await think(b, knowledge, 'Suggest an answer', index === 0)
+      assert.equal(await b.getByLabel('Exact answer for Alex').inputValue(), '')
+      await click(b, 'Copy proposal into draft')
+      assert((await b.getByLabel('Exact answer for Alex').inputValue()).length)
+      await b.getByLabel('Exact answer for Alex').fill(answer)
+    }
     assert(!(await a.locator('body').innerText()).includes(knowledge))
-    await b.getByLabel('Exact answer for Alex').fill(answer)
     await b.getByLabel('Supporting evidence or limitation').fill(source)
     await b.getByLabel(/Allow the recipient/).check()
     await submit(b, 'Queue contribution')
     await a.getByLabel('Your private assessment', { exact: false }).waitFor()
     const followText = index === 3 ? 'What is the exact count of text pages?' : index === 1 ? 'How much direct sunlight did it receive?' : 'Can you confirm the regional source?'
     const extra = index === 3 ? 'There must be 8 text pages.' : 'It received one hour of direct sun daily.'
-    if (index !== 0) {
+    if (index === 4) {
+      await checkAssumption(a,preference,true)
+      assert.equal(await a.getByLabel('Verdict').inputValue(),'')
+      assert.equal(await a.getByLabel('Exact follow-up for Lee').inputValue(),'')
+      assert(!(await b.locator('body').innerText()).includes(preference))
+      await click(a,'Discard challenge')
+      assert.equal(await a.getByText('Assumption under review').count(),0)
+    } else if (index !== 0) {
       await allowance(a)
       const checked = a.waitForResponse(r => r.url().endsWith('/api/memory') && r.request().postDataJSON().command.action === 'reason')
       await click(a,index === 3 ? 'Ask about a missing number' : 'Suggest a follow-up')
@@ -168,8 +232,8 @@ for (const [index, [domain, objective, criteria, offer, request, knowledge, answ
       assert.equal(await a.getByLabel('Exact follow-up for Lee').count(),0)
       assert((await a.locator('body').innerText()).includes(index !== 2 ? extra : 'Lee declined the follow-up'))
     }
-    await think(a, preference, index === 0 ? 'Cross-check independently' : 'Draft privately and reconcile', false, index === 2)
-    if (index !== 0) {
+    if (index !== 4) await think(a, preference, index === 0 ? 'Cross-check independently' : 'Draft privately and reconcile', false, index === 2)
+    if (index !== 0 && index !== 4) {
       await a.getByRole('heading', { name:'Independent draft' }).waitFor()
       assert.equal(await a.getByLabel('Verdict').inputValue(),'')
       assert(!(await b.locator('body').innerText()).includes('A_PRIVATE'))
@@ -193,10 +257,10 @@ for (const [index, [domain, objective, criteria, offer, request, knowledge, answ
       assert.equal(await a.getByLabel('Verdict').inputValue(),'')
     }
     if (index === 0) await a.getByRole('heading', { name: 'Independent comparison' }).waitFor()
-    assert((await a.locator('body').innerText()).includes(answer))
+    assert((await a.locator('body').innerText()).includes(reviewed))
     assert(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-    await a.getByLabel('Your private assessment', { exact: false }).fill('This resolves the stated question.')
-    await a.getByLabel('Verdict').selectOption('accept')
+    await a.getByLabel('Your private assessment', { exact: false }).fill(index===4 ? 'Request a rehearsal before accepting the tour plan.' : 'This resolves the stated question.')
+    await a.getByLabel('Verdict').selectOption(index===4 ? 'reject' : 'accept')
     await allowance(a)
     await submit(a, 'Record decision')
     await a.getByRole('combobox', { name: /Scope/ }).selectOption('relationship')
@@ -215,11 +279,11 @@ for (const [index, [domain, objective, criteria, offer, request, knowledge, answ
     // Local revocation is immediate. The peer may have to wait for
     // the same 61-second relay window as a queued contribution.
     await b.getByRole('heading', { name: 'Collaboration closed' }).waitFor()
-    assert(!(await b.locator('body').innerText()).includes(answer))
+    assert(!(await b.locator('body').innerText()).includes(reviewed))
     await a.getByRole('heading', { name: 'Collaboration closed' }).waitFor({timeout:85000})
     assert(!(await a.locator('body').innerText()).includes(followText))
     assert(!(await a.locator('body').innerText()).includes(extra))
-    assert(!(await a.locator('body').innerText()).includes(answer))
+    assert(!(await a.locator('body').innerText()).includes(reviewed))
     await submit(a, 'Clear workspace')
     if (index === 0) {
       const sam = await open('Sam')
@@ -242,7 +306,7 @@ for (const [index, [domain, objective, criteria, offer, request, knowledge, answ
     for (const entry of await readdir(join(dir,'relay'), { recursive: true, withFileTypes: true })) {
       if (!entry.isFile()) continue
       const bytes = await readFile(join(entry.parentPath, entry.name))
-      for (const marker of ['A_PRIVATE', preference, knowledge, request, followText, extra, ...(answer.length > 4 ? [answer] : []), 'MAIL_PRIVATE']) {
+      for (const marker of ['A_PRIVATE', preference, knowledge, request, followText, extra, ...(reviewed.length > 4 ? [reviewed] : []), 'MAIL_PRIVATE']) {
         assert(!bytes.includes(marker), 'Marker in relay files')
       }
     }

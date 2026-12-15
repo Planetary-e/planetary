@@ -4,6 +4,7 @@ import { inputs, liveWork, text, type Work, type Side, type WorkCommand } from '
 import { experience, selectLessons } from './experience.ts'
 import { interpret } from './quantities.ts'
 import { suggestQuestion } from './question.ts'
+import { challengeReview, displayReview } from './challenge.ts'
 import { reconcile } from './reconciliation.ts'
 import { localComparison } from './personal-reasoning.ts'
 import { reason, startReasoner } from './reason.ts'
@@ -63,6 +64,9 @@ export function workAgent(role: Side, db: DatabaseSync, binding: string, key: (e
         return { question }
       } finally { await worker.close() }
     }
+    const challenging = cmd.task === 'challenge'
+    if (challenging) requireThat(cmd.action === 'reason' && !cmd.options && refresh &&
+      cmd.ids.length>0 && Array.isArray(cmd.lessons) && !cmd.lessons.length)
     const calculating = cmd.task === 'calculate'
     if (calculating) requireThat(cmd.action === 'reason' && role === 'a' && !cmd.options &&
       cmd.ids.length === 1 && Array.isArray(cmd.lessons) && !cmd.lessons.length)
@@ -73,7 +77,9 @@ export function workAgent(role: Side, db: DatabaseSync, binding: string, key: (e
       const now = Date.now()
       const work = current()
       liveWork(work, now)
-      const context = inputs(work, role, order || calculating ? 'combine' : cmd.task, now)
+      const task = challenging ? (role === 'a' ? 'combine' : 'contribute') :
+        order || calculating ? 'combine' : cmd.task
+      const context = inputs(work, role, task, now)
       if (cmd.task !== 'plan') requireThat(ready())
       const notes = book()
       requireThat(notes.revision === cmd.book)
@@ -83,6 +89,7 @@ export function workAgent(role: Side, db: DatabaseSync, binding: string, key: (e
         requireThat(note && !note.paused && note.updated <= now && now < note.expires)
         context.knowledge.push(note.text)
       }
+      if (challenging) return context
       return { ...context, ...selectLessons(history.list(now), cmd.lessons, mutual(), now) }
     }
     if (cmd.action === 'workRelevance') {
@@ -97,6 +104,13 @@ export function workAgent(role: Side, db: DatabaseSync, binding: string, key: (e
     requireThat(!independent || cmd.options)
     context()
     const worker = await startReasoner(signal)
+    if (challenging && refresh) {
+      let review
+      try { review = await challengeReview(worker,role,context,refresh,signal) }
+      finally { await worker.close() }
+      context()
+      return { review:displayReview(review) }
+    }
     try {
       if (calculating) {
         const calculation = await interpret(worker,context(),signal)

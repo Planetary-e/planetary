@@ -32,6 +32,25 @@ const schemas = {
     evidence:string('One short supporting fact from the supplied data. Say unknown if missing.'),
     question:string('One remaining uncertainty or clarification question. Say none if resolved.')
   },
+  challenge: {
+    assumption:string('One concrete assumption in the proposal to test, under 15 words.'),
+    record:{type:'integer',description:'1-based index of the decisive local record. Use 0 if no record applies.'},
+    finding:{type:'string',enum:['conflict','supported','uncertain'],
+      description:'Does the proposed approach conflict with a record, have local support, or need a missing fact?'},
+    objection:string('In at most 32 words explain the constraint and what it rules out. Include a supported alternative if known or ask a precise question. No joint plan.')
+  },
+  countercheck: {
+    assumption:string('One concrete condition needed by the best available approach, under 15 words.'),
+    record:{type:'integer',description:'Most relevant private knowledge record, numbered from 1. Zero only if unrelated.'},
+    objection:string('In 25 words compare the best available approach with the constraint. State the specific blocker or explain why it works.'),
+    finding:{type:'string',enum:['supported','conflict','uncertain'],
+      description:'supported if compatible, conflict if a hard constraint still blocks it, uncertain if an essential fact is missing.'}
+  },
+  resolution: {
+    feasible:bool('Can a concrete plan meet ALL constraints using only verified resources? False if impossible or unresolved.'),
+    plan:string('One feasible action sequence in at most 36 words. If infeasible leave empty.'),
+    check:string('One concrete verification step or a single question about the blocking fact, under 18 words.')
+  },
   revision: {
     review:string('Complete the requested review in under 20 words, citing specific facts.'),
     plan:string('One concrete executable plan in at most 36 words. Specify steps in order. If impossible, pause and ask for the missing decision.'),

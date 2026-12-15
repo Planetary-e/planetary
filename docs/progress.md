@@ -12,6 +12,8 @@
 
 **Open-ended Qwen study.** [EXP-031](experiments/EXP-031.md) found 21 usable plans from simple synthesis, 17 from independent drafts and 15 each from frozen and evolving review on 36 fresh tasks. Keep human review. Review order alone did not establish a learning advantage.
 
+**Challenge assumptions.** The [optional review](decisions/031-reciprocal-challenge.md) tests a tentative tactic against Lee’s records, then checks the available alternative against Alex’s constraints. [EXP-032](experiments/EXP-032.md) found 19 usable plans for the first procedure against 49 for simple synthesis on 60 feasible tasks. On a separate set of 26 pairs, the revised review produced a usable action and stopped on its veto counterpart nine times. Four vetoes were missed. Keep the existing default and review original evidence.
+
 **Deterministic regression with synthetic participants.** A repeatable visit workflow runs on one machine. Two users have rule-based agents. One person uses independent test mail. This is the first N-000 engineering increment. Community selection, the wider research review and end-user demand remain open. No field or anonymity claim is supported.
 
 Start with [the rehearsal](local-network.md), [Decision 007](decisions/007-local-network.md), [transport evidence](resonance-integration.md), [privacy risks](threat-model.md) and [EXP-002](experiments/EXP-002.md). The [roadmap](../ROADMAP.md) governs product priorities.
