@@ -14,7 +14,10 @@ const examples = [
   ['gardening', 'Plan a balcony garden', 'Choose a plant for a shaded container.', 'I grow herbs on shaded balconies.',
     'Which herb tolerated shade in your containers?', 'Mint survived last year in shade while my basil failed.', 'Mint tolerated shade.', 'Last season’s garden diary'],
   ['translation', 'Translate a museum sign into Spanish', 'Keep the informal plural used by our group.', 'I review public signs in Spanish.',
-    'How do I say come in using the informal plural in Spain?', 'Our translation glossary lists pasad as the informal plural.', 'Pasad.', 'Exhibition glossary']
+    'How do I say come in using the informal plural in Spain?', 'Our translation glossary lists pasad as the informal plural.', 'Pasad.', 'Exhibition glossary'],
+  ['publishing','Split a booklet between text pages and photo pages. Give text pages first, photo pages second.',
+    'Use all pages.', 'I can confirm the text allocation.', 'How many pages must contain text?',
+    'Editor reserved eight text pages for the lead article.', 'I can check the text pages.', 'Layout log']
 ]
 const click = async (p: Page, name: string) => {
   console.log(name)
@@ -34,6 +37,9 @@ async function add(p: Page, note: string) {
   await p.getByText('Remembered in this workspace.').waitFor()
   await click(p, 'Close private agent')
 }
+async function allowance(p:Page) {
+  await p.getByText('Peer verified',{exact:true}).waitFor({timeout:85000})
+}
 async function think(p: Page, note: string, action: string, options = false, peerFirst = false) {
   await click(p, 'Review private inputs')
   await p.getByLabel(note, { exact: true }).check()
@@ -50,6 +56,7 @@ async function think(p: Page, note: string, action: string, options = false, pee
     await p.getByLabel(/Compare options labelled/).check()
     await p.getByLabel(note, { exact: true }).check()
   }
+  if (action !== 'Think through objective') await allowance(p)
   const response = p.waitForResponse(r => r.url().endsWith('/api/memory') && r.request().postData()?.includes('"reason"') === true)
   await click(p, action)
   const result = await response
@@ -60,7 +67,7 @@ async function think(p: Page, note: string, action: string, options = false, pee
   await p.getByRole('heading', { name: action === 'Draft privately and reconcile' ? 'Proposed joint plan' : 'Model suggestion' }).waitFor()
 }
 for (const [index, [domain, objective, criteria, offer, request, knowledge, answer, source]] of examples.entries()) {
-  test('One collaboration workflow · ' + domain, { timeout: 240000 }, async t => {
+  test('One collaboration workflow · ' + domain, { timeout: 390000 }, async t => {
     const root = await mkdtemp(join(tmpdir(), 'planetary-work-'))
     const checkout = process.env.RESONANCE_CHECKOUT!
     assert(checkout)
@@ -95,7 +102,7 @@ for (const [index, [domain, objective, criteria, offer, request, knowledge, answ
     await a.getByLabel('Private objective').fill(objective + ' A_PRIVATE')
     await a.getByLabel('What would count as success?').fill(criteria)
     await submit(a, 'Save objective')
-    const preference = index === 0 ? 'Duration in seconds A=60, B=45, C=30.' : 'I prefer a concise recommendation with evidence.'
+    const preference = index === 0 ? 'Duration in seconds A=60, B=45, C=30.' : index === 3 ? 'The total is 32 pages.' : 'I prefer a concise recommendation with evidence.'
     await add(a, preference)
     await add(b, knowledge)
     await think(a, preference, 'Think through objective')
@@ -125,17 +132,71 @@ for (const [index, [domain, objective, criteria, offer, request, knowledge, answ
     await b.getByLabel(/Allow the recipient/).check()
     await submit(b, 'Queue contribution')
     await a.getByLabel('Your private assessment', { exact: false }).waitFor()
+    const followText = index === 3 ? 'What is the exact count of text pages?' : index === 1 ? 'How much direct sunlight did it receive?' : 'Can you confirm the regional source?'
+    const extra = index === 3 ? 'There must be 8 text pages.' : 'It received one hour of direct sun daily.'
+    if (index !== 0) {
+      await allowance(a)
+      const checked = a.waitForResponse(r => r.url().endsWith('/api/memory') && r.request().postDataJSON().command.action === 'reason')
+      await click(a,index === 3 ? 'Ask about a missing number' : 'Suggest a follow-up')
+      const response = await checked
+      if (!response.ok()) assert.fail((await response.json()).error)
+      assert.deepEqual(response.request().postDataJSON().command.ids,[])
+      assert.equal(await a.getByLabel('Exact follow-up for Lee').inputValue(),'')
+      if (index === 1) await submit(a,'Pause sync')
+      await a.getByLabel('Exact follow-up for Lee').fill(followText)
+      assert(!await a.getByLabel(/Allow the recipient/).isChecked())
+      if (index === 2) await a.getByLabel(/Allow the recipient/).check()
+      await submit(a,'Queue follow-up')
+      await a.getByRole('heading',{ name:'Waiting for clarification' }).waitFor()
+      assert.equal(await a.getByLabel('Verdict').count(),0)
+      if (index === 1) {
+        assert(!(await b.locator('body').innerText()).includes(followText))
+        await submit(a,'Resume sync')
+      }
+      await b.getByLabel('Exact clarification for Alex').waitFor({timeout:85000})
+      assert(!await b.getByLabel(/Allow the recipient/).isChecked())
+      if (index !== 2) {
+        await click(b,'Review private inputs')
+        await b.getByText(/explicit permission are required/).waitFor()
+        await b.getByLabel('Exact clarification for Alex').fill(extra)
+        await b.getByLabel('Source or limitation').fill(index === 3 ? 'Editor' : 'Light meter')
+        await b.getByLabel(/Allow the recipient/).check()
+        await submit(b,'Queue clarification')
+      } else await submit(b,'Decline clarification')
+      await a.getByLabel('Verdict').waitFor({timeout:85000})
+      assert.equal(await a.getByLabel('Exact follow-up for Lee').count(),0)
+      assert((await a.locator('body').innerText()).includes(index !== 2 ? extra : 'Lee declined the follow-up'))
+    }
     await think(a, preference, index === 0 ? 'Cross-check independently' : 'Draft privately and reconcile', false, index === 2)
     if (index !== 0) {
       await a.getByRole('heading', { name:'Independent draft' }).waitFor()
       assert.equal(await a.getByLabel('Verdict').inputValue(),'')
       assert(!(await b.locator('body').innerText()).includes('A_PRIVATE'))
     }
+    if (index === 3) {
+      await allowance(a)
+      await a.getByText('Check two quantities',{exact:true}).click()
+      const calculation = a.waitForResponse(r => r.url().endsWith('/api/memory') && r.request().postDataJSON().command.task === 'calculate')
+      await click(a,'Calculate locally')
+      const r = await calculation
+      if (!r.ok()) assert.fail((await r.json()).error)
+      const value = (await r.json()).calculation
+      assert.equal(value.local,32)
+      assert.equal(value.supplied,8)
+      await a.getByRole('heading',{name:'Check the model’s assumptions'}).waitFor()
+      await a.getByLabel('What does your 32 represent?').selectOption('sum')
+      await a.getByLabel('Which value is Lee’s 8?').selectOption('first')
+      await a.getByText('First · 8 · Second · 24').waitFor()
+      await a.getByLabel('Which value is Lee’s 8?').selectOption('second')
+      await a.getByText('First · 24 · Second · 8').waitFor()
+      assert.equal(await a.getByLabel('Verdict').inputValue(),'')
+    }
     if (index === 0) await a.getByRole('heading', { name: 'Independent comparison' }).waitFor()
     assert((await a.locator('body').innerText()).includes(answer))
     assert(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await a.getByLabel('Your private assessment', { exact: false }).fill('This resolves the stated question.')
     await a.getByLabel('Verdict').selectOption('accept')
+    await allowance(a)
     await submit(a, 'Record decision')
     await a.getByRole('combobox', { name: /Scope/ }).selectOption('relationship')
     if (index === 1) {
@@ -143,13 +204,20 @@ for (const [index, [domain, objective, criteria, offer, request, knowledge, answ
       assert.equal(await a.getByLabel('What should change?').inputValue(), 'Check the contributor’s evidence first')
     } else await a.getByLabel('What should change?').fill('Ask for the observation before drawing a conclusion.')
     await a.getByLabel('What did you observe?').fill('The source allowed me to check the proposal.')
+    await allowance(a)
     const saved = a.waitForResponse(r => r.url().endsWith('/api/memory') && r.request().postData()?.includes('"learnLesson"') === true)
     await click(a, 'Save private version')
     const result = await saved
     if (!result.ok()) assert.fail('Saving a lesson failed · ' + (await result.json()).error)
     await a.getByText(/Saved locally for 24 hours/).waitFor()
     await submit(b, 'Revoke contribution')
-    await a.getByRole('heading', { name: 'Collaboration closed' }).waitFor()
+    // Local revocation is immediate. The peer may have to wait for
+    // the same 61-second relay window as a queued contribution.
+    await b.getByRole('heading', { name: 'Collaboration closed' }).waitFor()
+    assert(!(await b.locator('body').innerText()).includes(answer))
+    await a.getByRole('heading', { name: 'Collaboration closed' }).waitFor({timeout:85000})
+    assert(!(await a.locator('body').innerText()).includes(followText))
+    assert(!(await a.locator('body').innerText()).includes(extra))
     assert(!(await a.locator('body').innerText()).includes(answer))
     await submit(a, 'Clear workspace')
     if (index === 0) {
@@ -173,7 +241,7 @@ for (const [index, [domain, objective, criteria, offer, request, knowledge, answ
     for (const entry of await readdir(join(dir,'relay'), { recursive: true, withFileTypes: true })) {
       if (!entry.isFile()) continue
       const bytes = await readFile(join(entry.parentPath, entry.name))
-      for (const marker of ['A_PRIVATE', preference, knowledge, request, ...(answer.length > 4 ? [answer] : []), 'MAIL_PRIVATE']) {
+      for (const marker of ['A_PRIVATE', preference, knowledge, request, followText, extra, ...(answer.length > 4 ? [answer] : []), 'MAIL_PRIVATE']) {
         assert(!bytes.includes(marker), 'Marker in relay files')
       }
     }

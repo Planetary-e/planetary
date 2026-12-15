@@ -1,5 +1,9 @@
 # Experiments
 
+[EXP-029](EXP-029.md) compares direct generation and a local arithmetic check across 72 further cases, including refusals.
+
+[EXP-028](EXP-028.md) evaluates a single clarification against hidden numerical constraints using 24 pairs of incompatible plans and 24 controls.
+
 [EXP-027](EXP-027.md) compares private drafting, simple synthesis and a review order learned from earlier disagreements. The reviewers disagree on which fixed strategy works best.
 
 [EXP-026](EXP-026.md) compares adaptive handoffs with independent agents and fixed strategies on open-ended briefs requiring complementary personal knowledge.

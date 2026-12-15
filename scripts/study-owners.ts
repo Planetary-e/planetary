@@ -36,7 +36,8 @@ export function owner(role: 'a' | 'b') {
 
 // No sockets. Exercise the same owner decisions and projections as a single
 // approved handoff, assuming the enrolled participants are authenticated.
-export function handoff(goal: string, answer: Pick<Advice, 'proposal' | 'evidence'>, criterion: string) {
+export function exchange(goal: string, answer: Pick<Advice, 'proposal' | 'evidence'>, criterion: string,
+  request = goal) {
   const now = Date.now(), nonce = randomUUID()
   const a = begin('a', { action: 'objective', objective: goal, criteria: criterion }, now)
   const b = begin('b', { action: 'offerWork', text: 'I can contribute a local observation.', model: false }, now)
@@ -49,8 +50,13 @@ export function handoff(goal: string, answer: Pick<Advice, 'proposal' | 'evidenc
   send('b')
   send('a',{ action: 'inviteWork', history: true })
   send('b',{ action: 'decideWork', accept: true, history: true })
-  send('a',{ action: 'askWork', text: goal, model: true })
+  send('a',{ action: 'askWork', text: request, model: true })
   send('b',{ action: 'replyWork', text: answer.proposal, source: answer.evidence, model: true })
   requireThat(a.mutual && b.mutual)
+  return { a,b,send }
+}
+
+export function handoff(goal: string, answer: Pick<Advice, 'proposal' | 'evidence'>, criterion: string) {
+  const { a } = exchange(goal,answer,criterion)
   return inputs(a,'a','combine',Date.now())
 }

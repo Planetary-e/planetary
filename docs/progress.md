@@ -6,6 +6,8 @@
 
 **Two-draft review.** Owners can draft privately, compare a permitted contribution, record a decision and reuse an editable review order under renewed mutual consent. [EXP-027](experiments/EXP-027.md) found 25 usable plans for direct synthesis, 21 for evolving review order and 17 for independent agents on 36 fresh briefs. The secondary reviewer reversed that ordering. Hard constraints need verifiable checks before using model feedback to steer collaboration.
 
+**One optional clarification.** [Decision 029](decisions/029-follow-up.md) covers the new question, independent model grants and a local arithmetic check. In [EXP-028](experiments/EXP-028.md) even always asking yielded no feasible plans on 48 incomplete cases. [EXP-029](experiments/EXP-029.md) tested 48 new incomplete cases and 24 controls. Selective questioning with arithmetic produced four feasible plans, four wrong plans and 40 abstentions. Always asking yielded 13 feasible and 16 wrong. Human correction is available in the browser. The experiments did not measure its effect.
+
 **Deterministic regression with synthetic participants.** A repeatable visit workflow runs on one machine. Two users have rule-based agents. One person uses independent test mail. This is the first N-000 engineering increment. Community selection, the wider research review and end-user demand remain open. No field or anonymity claim is supported.
 
 Start with [the rehearsal](local-network.md), [Decision 007](decisions/007-local-network.md), [transport evidence](resonance-integration.md), [privacy risks](threat-model.md) and [EXP-002](experiments/EXP-002.md). The [roadmap](../ROADMAP.md) governs product priorities.

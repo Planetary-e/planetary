@@ -4,6 +4,7 @@ import { labels, overlap } from '../src/choices.ts'
 import type { Work, Side } from '../src/collaboration.ts'
 import type { ChannelView } from '../src/contracts.ts'
 import type { Lesson } from '../src/experience.ts'
+import { solve, type Interpretation } from '../src/arithmetic.ts'
 import type { Revision } from '../src/reconciliation.ts'
 import type { Advice, Task } from '../src/reason.ts'
 import type { Notebook } from '../src/understanding.ts'
@@ -105,12 +106,58 @@ function Next(props: Props) {
       f => perform({ action: 'replyWork', text: field(f, 'text'), source: field(f, 'source'), model: toggle(f, 'model') }),
       <><p>For an independent comparison, send only eligible labels such as A,C or X for none. Check that the evidence is safe to share.</p><label>Supporting evidence or limitation<input name="source" maxLength={140} required/></label>{model}
         <Action secondary onClick={() => perform({ action: 'declineWork' })}>Decline request</Action></>, 400, props.draft)
+  const follow = w.clarification
+  if (follow && follow.answer === undefined) {
+    if (a) return <Card title="Waiting for clarification">
+      <p>{c.queued ? 'Queued on your device.' : 'Lee can answer or decline.'} The original deadline still applies. You can close the collaboration at any time.</p>
+    </Card>
+    return editor('Clarify your contribution', 'Exact clarification for Alex', 'Queue clarification',
+      f => perform({ action:'answerWork', text:field(f,'text'), source:field(f,'source'), model:toggle(f,'model') }),
+      <><label>Source or limitation<input name="source" maxLength={80} required/></label>{model}
+        <p>Declining leaves your first answer in place. Revoke the contribution to end access.</p>
+        <Action secondary onClick={() => perform({ action:'declineClarification' })}>Decline clarification</Action></>,240,props.draft)
+  }
+  if (!a && follow) return <Card title={follow.answer ? 'Clarification approved' : 'Clarification declined'}>
+    <p>{c.queued ? 'Queued on your device.' : 'Deposited for Alex.'} You can still withdraw future access.</p>
+  </Card>
   if (!a) return <Card title="Contribution approved"><p>{c.queued ? 'Waiting for relay delivery.' : 'Deposited for Alex.'} You can still withdraw future access.</p></Card>
   if (w.outcome) return <Card title={w.outcome === 'accepted' ? 'Outcome accepted' : 'More work needed'}><p>{w.review}</p></Card>
-  return editor('Evaluate the result', 'Your private assessment against the success criterion', 'Record decision',
+  return <>
+    {!follow && editor('Need one more fact?', 'Exact follow-up for Lee', 'Queue follow-up',
+      f => perform({ action:'clarifyWork', text:field(f,'text'), model:toggle(f,'model') }),
+      <><p>Ask one optional question before deciding. Share only the missing detail. Lee can decline. This does not extend the deadline.</p>{model}</>,240,props.draft)}
+    {editor('Evaluate the result', 'Your private assessment against the success criterion', 'Record decision',
     f => perform({ action: 'reviewWork', accept: field(f, 'verdict') === 'accept', reason: field(f, 'text') }),
     <label>Verdict<select name="verdict" defaultValue="" required><option value="" disabled>Choose an outcome</option>
-      <option value="accept">Meets the criterion</option><option value="reject">Needs revision</option></select></label>, 180)
+      <option value="accept">Meets the criterion</option><option value="reject">Needs revision</option></select></label>, 180)}
+  </>
+}
+
+function CalculationReview({ reading }: { reading: Interpretation }) {
+  const [relation,setRelation] = useState(reading.relation)
+  const [given,setGiven] = useState(reading.given)
+  const value = solve({...reading,relation,given})
+  return <div className="finding">
+    <h3>Check the model’s assumptions</h3>
+    <p>Verify the order, units and sources. Changes stay in this view and do not record a decision.</p>
+    <label>What does your {reading.local} represent?
+      <select value={relation} onChange={e=>setRelation(e.target.value as Interpretation['relation'])}>
+        <option value="unknown">Unsure</option><option value="sum">Sum</option>
+        <option value="difference">Difference · second minus first</option><option value="product">Product</option>
+      </select>
+    </label>
+    <label>Which value is Lee’s {reading.supplied}?
+      <select value={given} onChange={e=>setGiven(e.target.value as Interpretation['given'])}>
+        <option value="unknown">Unsure</option><option value="first">First</option><option value="second">Second</option>
+      </select>
+    </label>
+    {value ? <><p>First · {value.first} · Second · {value.second}</p>
+      <p>{relation === 'difference' ? value.second+' − '+value.first :
+        value.first+(relation === 'sum' ? ' + ' : ' × ')+value.second} = {reading.local}</p></> :
+      <p>No positive whole-number result for this interpretation.</p>}
+    {(relation !== reading.relation || given !== reading.given) &&
+      <Action secondary onClick={()=>{setRelation(reading.relation); setGiven(reading.given)}}>Restore model assumptions</Action>}
+  </div>
 }
 
 function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Props) {
@@ -127,6 +174,8 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
   const preset = w?.mutual && savedOrder(versions.find(v => v.type === 'relationship' &&
     lessons.includes(v.id) && v.expires > Date.now())?.text)
   const order = override ?? (preset || 'simple')
+  const [calculation, setCalculation] = useState<Interpretation>()
+  const [question, setQuestion] = useState<string>()
   const [independent, setIndependent] = useState(false)
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
@@ -134,10 +183,13 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
   useEffect(() => () => controller.current?.abort(), [])
   const a = role === 'a'
   const task: Task = !a ? 'contribute' : w?.response ? 'combine' : w?.offer && !w.invitation ? 'assess' : 'plan'
+  const follow = w?.clarification
+  const canAnswer = follow ? follow.answer === undefined && follow.question.model : w?.request?.model && !w?.response
+  const canCombine = w?.response?.model && (!follow || follow.answer === null || follow.answer?.model)
   const permitted = w && !w.closed && !w.outcome && !w.declined && w.decision !== 'declined' &&
     (task === 'plan' || (!channel.paused && (task === 'assess' ? w.offer?.model :
-      task === 'contribute' ? w.request?.model && !w.response : w.response?.model)))
-  const objective = a && w ? w.objective + ' Success criterion: ' + w.criteria : permitted ? w?.request?.text : undefined
+      task === 'contribute' ? canAnswer : canCombine)))
+  const objective = a && w ? w.objective + ' Success criterion: ' + w.criteria : permitted ? (follow?.question ?? w?.request)?.text : undefined
   async function local(command: Record<string, unknown>, version: number | undefined = revision) {
     const signal = AbortSignal.timeout(28000)
     const result = await fetch('/api/memory', { method: 'POST', credentials: 'omit', redirect: 'error',
@@ -150,10 +202,19 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
   }
   async function run(fn: () => Promise<void>) {
     if (busy) return
-    setIndependent(false); setBusy(true); setStatus(''); setAdvice(undefined)
+    setCalculation(undefined); setQuestion(undefined); setIndependent(false); setBusy(true); setStatus(''); setAdvice(undefined)
     controller.current = new AbortController()
     try { await fn() } catch (error) { setStatus(error instanceof Error ? error.message : 'Local analysis unavailable.') }
     finally { setBusy(false); controller.current = null }
+  }
+  function checkGap(numerical:boolean) {
+    return run(async () => {
+      const value = await local({ action:'reason', approved:true, book:0, task:numerical ? 'numberGap' : 'gap',
+        ids:[], lessons:[], options:false })
+      if (value.question) setQuestion(value.question)
+      else setStatus(numerical ? 'No question suggested. Check any number already in the answer and source.' :
+        'The model found no specific gap. Check the original evidence yourself.')
+    })
   }
   const pick = (items: string[], id: string) => items.includes(id) ? items.filter(n => n !== id) : [...items, id]
   const notes = book?.notes.filter(n => !n.paused && n.expires > Date.now()) ?? []
@@ -165,10 +226,24 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
       setBook(current); setIds([]); setLessons([]); setOverride(undefined)
       setVersions((await local({ action: 'history' })).versions)
     })}>Review private inputs</Action>
+    {permitted && task === 'combine' && !follow && <div className="lesson">
+      <p>Check for missing facts using only the shared question and Lee’s approved answer with evidence. Your private inputs stay out of this check.</p>
+      <div className="actions">
+        <Action secondary disabled={busy} onClick={() => checkGap(false)}>Suggest a follow-up</Action>
+        <Action secondary disabled={busy} onClick={() => checkGap(true)}>Ask about a missing number</Action>
+      </div>
+      {question && <><p>{question}</p><p>Check for private details before sharing.</p>
+        <Action secondary onClick={() => {
+          const field = draft?.current
+          if (!field || field.value) return setStatus('Clear your current draft before copying a suggestion.')
+          field.value = question
+          field.focus()
+        }}>Copy question into draft</Action></>}
+    </div>}
     {book && <>
       {notes.length === 0 && <p className="small muted">Add knowledge in Your private agent, then refresh these inputs.</p>}
       {notes.map(n => <label className="attest" key={n.id}><input type="checkbox" checked={ids.includes(n.id)}
-        disabled={busy || (!ids.includes(n.id) && ids.length === 3)} onChange={() => { setAdvice(undefined); setIds(pick(ids,n.id)) }}/>{n.text}</label>)}
+        disabled={busy || (!ids.includes(n.id) && ids.length === 3)} onChange={() => { setCalculation(undefined); setAdvice(undefined); setIds(pick(ids,n.id)) }}/>{n.text}</label>)}
       {!!ids.length && objective && <Action secondary disabled={busy} onClick={() => run(async () => {
         const { matches } = await local({ action: 'workRelevance', approved: true, book: book.revision, task: a ? 'plan' : 'contribute', ids, lessons: [], options: false })
         const plan = planReview(objective, notes.filter(n => ids.includes(n.id)), matches, Date.now())
@@ -179,7 +254,7 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
       })}>Check relevance locally</Action>}
       {versions.filter(v => v.expires > Date.now()).map(v => <div key={v.id} className="lesson">
         <label className="attest"><input type="checkbox" disabled={busy || (v.type === 'relationship' && !w?.mutual)}
-          checked={lessons.includes(v.id)} onChange={() => { setAdvice(undefined)
+          checked={lessons.includes(v.id)} onChange={() => { setCalculation(undefined); setAdvice(undefined)
             if (v.type === 'relationship') setOverride(undefined)
             setLessons(lessons.includes(v.id) ?
             lessons.filter(id => id !== v.id) : [...lessons.filter(id => versions.find(x => x.id === id)?.type !== v.type), v.id]) }}/>
@@ -190,12 +265,13 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
           setLessons(lessons.filter(id => id !== v.id))
         })}>Forget version</Action>
       </div>)}
-      {permitted ? <><p className="small muted">Includes {task === 'contribute' ? 'the approved request' :
-        task === 'combine' ? 'your objective, criterion and the approved answer with evidence' :
+      {permitted ? <><p className="small muted">Includes {task === 'contribute' ? (follow ? 'only the approved follow-up' : 'the approved request') :
+        task === 'combine' ? (follow ? 'your objective, criterion, approved answer and follow-up exchange' :
+          'your objective, criterion and the approved answer with evidence') :
         task === 'assess' ? 'your objective, criterion and the approved offer' : 'your objective and criterion'} plus your selections.</p>
         <label className="attest"><input type="checkbox" checked={options} disabled={busy}
-          onChange={event => { setOptions(event.target.checked); setAdvice(undefined) }}/>Compare options labelled A, B and C in these records. X means no supported option.</label>
-        {task === 'combine' && w?.response && labels(w.response.text) && <>
+          onChange={event => { setOptions(event.target.checked); setAdvice(undefined); setCalculation(undefined) }}/>Compare options labelled A, B and C in these records. X means no supported option.</label>
+        {task === 'combine' && !follow && w?.response && labels(w.response.text) && <>
           <p>Check only your part of the shared question using your selections. The model won’t see Lee’s answer or evidence. Compare the two sets afterwards.</p>
           <Action secondary disabled={busy} onClick={() => run(async () => {
             const value = await local({ action: 'reason', approved: true, book: book.revision, task: 'check', ids, lessons, options: true })
@@ -208,7 +284,7 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
           <p>Two local steps. Draft from your objective, criterion, selected notes and method. Then review that draft alongside Lee’s approved answer, evidence and any selected coordination lesson.</p>
           {preset && <p>Selected lesson suggests checking {preset === 'peer' ? 'Lee’s' : 'your'} evidence first. You can change the order for this review.</p>}
           <label>Review order<select disabled={busy} value={order}
-            onChange={e => { setOverride(e.target.value); setAdvice(undefined) }}>
+            onChange={e => { setOverride(e.target.value); setAdvice(undefined); setCalculation(undefined) }}>
             <option value="simple">Combine both drafts directly</option>
             <option value="local">Check my evidence first for conflicts</option>
             <option value="peer">Check Lee’s evidence first for conflicts</option>
@@ -219,6 +295,15 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
             setAdvice(revisionPlan)
           })}>Draft privately and reconcile</Action>
         </div>}
+        {task === 'combine' && !options && follow?.answer !== null && <details className="lesson">
+          <summary>Check two quantities</summary>
+          <p>Use this when your objective names two positive whole numbers in order. Select one note giving their total, difference or product, and no lessons. Lee must supply one of the numbers. Use digits and check units yourself.</p>
+          <Action secondary disabled={busy || ids.length !== 1 || lessons.length !== 0} onClick={() => run(async () => {
+            const value = await local({ action:'reason', approved:true, book:book.revision, task:'calculate', ids, lessons:[], options:false })
+            if (value.calculation) setCalculation(value.calculation)
+            else setStatus('No calculation available. Check both records for one clear positive integer each.')
+          })}>Calculate locally</Action>
+        </details>}
         <Action disabled={busy} onClick={() => run(async () => {
           const value = await local({ action: 'reason', approved: true, book: book.revision, task, ids, lessons, options })
           setAdvice(value.advice)
@@ -227,6 +312,7 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
     </>}
     {busy && <Action secondary onClick={() => controller.current?.abort()}>Stop analysis</Action>}
     {status && <p role="status">{status}</p>}
+    {calculation && permitted && <CalculationReview reading={calculation}/>}
     {suggestion && 'draft' in suggestion && permitted && <div className="finding">
       <h3>Independent draft</h3><p>{suggestion.draft}</p>
       <h3>Model review</h3><p>{suggestion.review}</p>
@@ -245,7 +331,7 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
         <Action secondary onClick={() => {
           const field = draft?.current
           if (!field || field.value) return setStatus('Clear your current draft before copying a suggestion.')
-          if (new TextEncoder().encode(JSON.stringify(advice.proposal)).length > 402) return setStatus('Summarize this suggestion in your own words.')
+          if (new TextEncoder().encode(JSON.stringify(advice.proposal)).length > field.maxLength + 2) return setStatus('Summarize this suggestion in your own words.')
           field.value = advice.proposal
           field.focus()
           setStatus('Draft copied locally. Review it before sharing.')
@@ -290,6 +376,9 @@ export function Collaboration(props: Props) {
           {w.offer && <blockquote>Lee · {w.offer.text}</blockquote>}
           {w.request && <blockquote>Alex · {w.request.text}</blockquote>}
           {w.response && <blockquote>Lee · {w.response.text}<br/>Source · {w.response.source}</blockquote>}
+          {w.clarification && <blockquote>Alex · {w.clarification.question.text}</blockquote>}
+          {w.clarification?.answer && <blockquote>Lee · {w.clarification.answer.text}<br/>Source · {w.clarification.answer.source}</blockquote>}
+          {w.clarification?.answer === null && <p>Lee declined the follow-up. Treat the missing information as unknown.</p>}
         </Card>}
         <Next {...props} draft={draft}/>
         {w && !w.closed && !w.human && <Action danger onClick={() => perform({ action: 'closeWork' })}>

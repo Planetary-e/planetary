@@ -6,12 +6,17 @@ import { labels } from './choices.ts'
 import type { Context, Task } from './reason.ts'
 
 export type Side = 'a' | 'b'
+type Clarification = {
+  id: string, question: Disclosure,
+  answer?: Disclosure & { source: string } | null
+}
 type Disclosure = { text: string, model: boolean }
 export type Work = {
   id: string, expires: number, objective?: string, criteria?: string,
   offer?: Disclosure & { id: string }, invitation?: string, requestedHistory?: boolean,
   decision?: 'accepted' | 'declined', mutual?: boolean, task?: string,
   request?: Disclosure, response?: Disclosure & { source: string }, declined?: boolean,
+  clarification?: Clarification,
   outcome?: 'accepted' | 'rejected', review?: string, closed?: 'withdrawn' | 'expired',
   human?: { link: MailLink, body: string, sent?: boolean, uncertain?: boolean, closing?: boolean }
 }
@@ -20,6 +25,9 @@ export type WorkCommand =
   | { action: 'objective', objective: string, criteria: string }
   | { action: 'offerWork' | 'askWork', text: string, model: boolean }
   | { action: 'replyWork', text: string, source: string, model: boolean }
+  | { action: 'clarifyWork', text: string, model: boolean }
+  | { action: 'answerWork', text: string, source: string, model: boolean }
+  | { action: 'declineClarification' }
   | { action: 'inviteWork', history: boolean }
   | { action: 'decideWork', accept: boolean, history: boolean }
   | { action: 'reviewWork', accept: boolean, reason: string }
@@ -39,6 +47,12 @@ function flag(value: unknown) {
 }
 function disclosure(value: Disclosure) {
   return { text: text(value.text), model: flag(value.model) }
+}
+function question(value: Disclosure) {
+  return { text: text(value.text,240), model: flag(value.model) }
+}
+function answer(value: Disclosure & { source: string }) {
+  return { ...question(value), source:text(value.source,80) }
 }
 export function liveWork(work: Work | undefined, now: number): asserts work is Work {
   requireThat(work && !work.closed && work.expires > now && work.expires <= now + visitWindow + 120000)
@@ -82,9 +96,27 @@ export function decide(work: Work, role: Side, cmd: WorkCommand, now: number) {
     return 'exchange'
   }
   requireThat(work.task && work.request)
+  if (cmd.action === 'clarifyWork') {
+    exact(cmd,'action,model,text')
+    requireThat(role === 'a' && work.response && !work.clarification)
+    work.clarification = { id:randomUUID(), question:question(cmd) }
+    return 'clarification'
+  }
+  if (cmd.action === 'answerWork' || cmd.action === 'declineClarification') {
+    const follow = work.clarification
+    requireThat(role === 'b' && work.response && follow && follow.answer === undefined)
+    if (cmd.action === 'declineClarification') {
+      exact(cmd,'action')
+      follow.answer = null
+    } else {
+      exact(cmd,'action,model,source,text')
+      follow.answer = answer(cmd)
+    }
+    return 'clarified'
+  }
   if (cmd.action === 'reviewWork') {
     exact(cmd, 'accept,action,reason')
-    requireThat(role === 'a' && work.response)
+    requireThat(role === 'a' && work.response && (!work.clarification || work.clarification.answer !== undefined))
     work.outcome = flag(cmd.accept) ? 'accepted' : 'rejected'
     work.review = text(cmd.reason, 180)
     return
@@ -129,7 +161,19 @@ export function projectMessage(w: Work, role: Side, kind: string, nonce: string,
     requireThat(role === 'a' && !w.response && !w.declined)
     return { ...link, task: w.task, request: disclosure(w.request) }
   }
-  requireThat(kind === 'result' && role === 'b' && (w.declined || w.response))
+  if (kind === 'clarification' || kind === 'clarified') {
+    const follow = w.clarification
+    requireThat(w.response && follow && !w.outcome && !w.declined)
+    identifier(follow.id)
+    const ref = { ...link, task:w.task, follow:follow.id }
+    if (kind === 'clarification') {
+      requireThat(role === 'a' && follow.answer === undefined)
+      return { ...ref, question:question(follow.question) }
+    }
+    requireThat(role === 'b' && follow.answer !== undefined)
+    return { ...ref, answer:follow.answer === null ? null : answer(follow.answer) }
+  }
+  requireThat(!w.clarification && kind === 'result' && role === 'b' && (w.declined || w.response))
   return { ...link, task: w.task, response: w.response ?
     { ...disclosure(w.response), source: text(w.response.source, 140) } : null }
 }
@@ -180,6 +224,26 @@ export function applyMessage(w: Work, role: Side, body: any, now: number) {
     w.request = disclosure(body.request)
     return
   }
+  if (body.kind === 'clarification' || body.kind === 'clarified') {
+    requireThat(w.task === body.task && w.request && w.response)
+    identifier(body.follow)
+    if (body.kind === 'clarification') {
+      requireThat(role === 'b' && !w.clarification)
+      exact(body,'follow,invitation,kind,nonce,offer,question,task')
+      exact(body.question,'model,text')
+      w.clarification = { id:body.follow, question:question(body.question) }
+    } else {
+      const follow = w.clarification
+      requireThat(role === 'a' && follow && follow.id === body.follow && follow.answer === undefined)
+      exact(body,'answer,follow,invitation,kind,nonce,offer,task')
+      if (body.answer === null) follow.answer = null
+      else {
+        exact(body.answer,'model,source,text')
+        follow.answer = answer(body.answer)
+      }
+    }
+    return
+  }
   requireThat(role === 'a' && body.kind === 'result' && w.task === body.task && !w.response)
   exact(body, 'invitation,kind,nonce,offer,response,task')
   if (body.response === null) w.declined = true
@@ -189,11 +253,16 @@ export function applyMessage(w: Work, role: Side, body: any, now: number) {
   }
 }
 
-export function inputs(w: Work, role: Side, task: Task | 'check', now: number): Context {
+export function inputs(w: Work, role: Side, task: Task | 'check' | 'gap', now: number): Context {
   liveWork(w, now)
   requireThat(!w.human && !w.outcome && !w.declined && w.decision !== 'declined')
   if (role === 'b') {
-    requireThat(task === 'contribute' && w.decision === 'accepted' && w.request?.model && !w.response)
+    requireThat(task === 'contribute' && w.decision === 'accepted')
+    if (w.clarification) {
+      requireThat(w.clarification.answer === undefined && w.clarification.question.model)
+      return { objective:w.clarification.question.text, knowledge:[] }
+    }
+    requireThat(w.request?.model && !w.response)
     return { objective: w.request.text, knowledge: [] }
   }
   const objective = w.objective + ' Success criterion: ' + w.criteria
@@ -203,10 +272,20 @@ export function inputs(w: Work, role: Side, task: Task | 'check', now: number): 
     return { objective, knowledge: [], contribution: w.offer.text }
   }
   requireThat(w.decision === 'accepted' && w.response?.model && w.request)
+  const contribution = w.response.text + ' Evidence: ' + w.response.source
+  if (task === 'gap') {
+    requireThat(!w.clarification)
+    return { objective:w.request.text, contribution, knowledge:[] }
+  }
   if (task === 'check') {
-    requireThat(labels(w.response.text))
+    requireThat(!w.clarification && labels(w.response.text))
     return { objective: w.request.text, knowledge: [] }
   }
   requireThat(task === 'combine')
-  return { objective, knowledge: [], contribution: w.response.text + ' Evidence: ' + w.response.source }
+  const follow = w.clarification
+  if (!follow) return { objective, knowledge:[], contribution }
+  requireThat(follow.answer === null || follow.answer?.model)
+  return { objective, knowledge:[], contribution, clarification:follow.answer ?
+    { question:follow.question.text, answer:follow.answer.text, source:follow.answer.source } :
+    { question:follow.question.text, declined:true } }
 }

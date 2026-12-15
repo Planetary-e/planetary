@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { exact, identifier } from './connection.ts'
 import { inputs, liveWork, text, type Work, type Side, type WorkCommand } from './collaboration.ts'
 import { experience, selectLessons } from './experience.ts'
+import { interpret } from './quantities.ts'
+import { suggestQuestion } from './question.ts'
 import { reconcile } from './reconciliation.ts'
 import { localComparison } from './personal-reasoning.ts'
 import { reason, startReasoner } from './reason.ts'
@@ -44,6 +46,26 @@ export function workAgent(role: Side, db: DatabaseSync, binding: string, key: (e
     exact(cmd, 'action,approved,book,ids,lessons,options,task')
     requireThat(['reason', 'workRelevance'].includes(cmd.action) && typeof cmd.options === 'boolean' && cmd.approved === true && Array.isArray(cmd.ids) &&
       cmd.ids.length <= 3 && new Set(cmd.ids).size === cmd.ids.length)
+    if (cmd.task === 'gap' || cmd.task === 'numberGap') {
+      requireThat(role === 'a' && cmd.action === 'reason' && !cmd.options &&
+        cmd.ids.length === 0 && Array.isArray(cmd.lessons) && !cmd.lessons.length)
+      const shared = () => {
+        const work = current()
+        liveWork(work,Date.now())
+        requireThat(ready())
+        return inputs(work,role,'gap',Date.now())
+      }
+      shared()
+      const worker = await startReasoner(signal)
+      try {
+        const question = await suggestQuestion(worker,shared(),signal,cmd.task === 'numberGap')
+        shared()
+        return { question }
+      } finally { await worker.close() }
+    }
+    const calculating = cmd.task === 'calculate'
+    if (calculating) requireThat(cmd.action === 'reason' && role === 'a' && !cmd.options &&
+      cmd.ids.length === 1 && Array.isArray(cmd.lessons) && !cmd.lessons.length)
     const order = cmd.task === 'synthesize' ? 'simple' :
       cmd.task === 'reconcileLocal' ? 'local' : cmd.task === 'reconcilePeer' ? 'peer' : undefined
     if (order) requireThat(cmd.action === 'reason' && role === 'a' && !cmd.options && refresh)
@@ -51,7 +73,7 @@ export function workAgent(role: Side, db: DatabaseSync, binding: string, key: (e
       const now = Date.now()
       const work = current()
       liveWork(work, now)
-      const context = inputs(work, role, order ? 'combine' : cmd.task, now)
+      const context = inputs(work, role, order || calculating ? 'combine' : cmd.task, now)
       if (cmd.task !== 'plan') requireThat(ready())
       const notes = book()
       requireThat(notes.revision === cmd.book)
@@ -76,6 +98,11 @@ export function workAgent(role: Side, db: DatabaseSync, binding: string, key: (e
     context()
     const worker = await startReasoner(signal)
     try {
+      if (calculating) {
+        const calculation = await interpret(worker,context(),signal)
+        context()
+        return { calculation }
+      }
       if (order && refresh) return { revisionPlan: await reconcile(worker,context,refresh,order,signal) }
       const advice = await reason(worker, independent ? 'contribute' : cmd.task, context(), signal, cmd.options)
       context()

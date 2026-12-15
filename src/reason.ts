@@ -6,6 +6,7 @@ import { line, requireThat } from './policy.ts'
 
 export type Advice = { proposal: string, evidence: string, question: string }
 export type Context = {
+  clarification?: { question:string, answer:string, source:string } | { question:string, declined:true }
   objective: string, knowledge: string[], method?: string, relationship?: string, contribution?: string
 }
 export type Task = 'plan' | 'contribute' | 'combine' | 'assess'
@@ -21,6 +22,7 @@ export function prompt(task: Task, context: Context, options = false) {
   requireThat(Object.hasOwn(jobs, task) && Array.isArray(context.knowledge) && context.knowledge.length <= 4)
   const data = JSON.stringify({ objective: line(context.objective, 700),
     knowledge: context.knowledge.map(value => line(value, 550)),
+    clarification: context.clarification,
     method: context.method && line(context.method, 240),
     relationship: context.relationship && line(context.relationship, 240),
     contribution: context.contribution && line(context.contribution, 900) })

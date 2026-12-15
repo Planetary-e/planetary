@@ -16,6 +16,8 @@ From the Git root with Node 24.15+ on the 24 series, installed project dependenc
 
 **Draft privately and reconcile** lets the requester combine two proposals or check one side first for conflicts. The owner can record an overlooked constraint as a process lesson and choose whether to reuse it with renewed consent.
 
+Before deciding, the requester can [ask for one missing fact](docs/decisions/029-follow-up.md). A contributor can decline or provide an answer with fresh permission. For a pair of related quantities, the requester can check the arithmetic and correct the model's interpretation locally. [Tests on 48 incomplete numerical cases](docs/experiments/EXP-029.md) found four correct and four wrong plans with guided questions. Review both sources yourself.
+
 [The experiments](docs/experiments/README.md) compare independent checks, a solo local model and pairs with different histories. Following [the first open-ended study](docs/experiments/EXP-026.md), [36 fresh challenges](docs/experiments/EXP-027.md) yielded 25 usable plans for direct synthesis, 21 for evolving review order and 17 for independent agents in the primary assessment. A second model reviewer reversed the ranking. The evidence so far does not establish an advantage from learned relationships. Manual teams and a separately metered frontier run remain open.
 
 ## Run the deterministic local network

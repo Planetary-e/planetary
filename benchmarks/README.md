@@ -103,3 +103,25 @@ node scripts/open-review.ts --plans compare "$RUN"
 ```
 
 Set `RUN` to the printed directory. For each pass from 1 through 4, show pages starting at 1, 13, 25 and 37. Each row gives the objective, A’s observation, B’s observation and two shuffled parts of the proposed solution. Use the same rubric as EXP-026 on actions and checks. A row missing both parts gets F. Set `CODES` to 48 space-separated ratings for each pass before grading it. Lock all four passes before revealing any results. The secondary audit can run independently. Use `compare` only after a complete audit. Retain anonymous codes and cost counters alone. Remove temporary reviews, keys and outputs after verification.
+
+## Checking clarification
+
+[EXP-028](../docs/experiments/EXP-028.md) and [EXP-029](../docs/experiments/EXP-029.md) use paired synthetic cases with exact feasibility checks. Replay the stored numeric results without any model, relay or private files.
+
+```sh
+node --test tests/follow-up.test.ts
+node scripts/clarification-run.ts report tests/fixtures/clarification-scores.json
+node scripts/clarification-run.ts report tests/fixtures/clarification-direct.json
+node scripts/clarification-run.ts report tests/fixtures/clarification-arithmetic.json
+node scripts/clarification-run.ts compare tests/fixtures/clarification-arithmetic.json tests/fixtures/clarification-direct.json
+```
+
+For new inference use the same equipped Mac setup as the open-ended study. Standard output contains synthetic numeric predictions, status codes, the bank fingerprint and cost totals. Progress goes to standard error. Keep any run files outside the checkout. The first command uses the original bank. The next two use the second bank with identical assignments. Reusing these seeds replays known challenges.
+
+```sh
+node scripts/clarification-run.ts d99ff189b0b880de0784b983af0d065b
+node scripts/clarification-run.ts ffccb5d8c3a49e50848b14a08a00ce12 direct
+node scripts/clarification-run.ts ffccb5d8c3a49e50848b14a08a00ce12 arithmetic
+```
+
+The [bank and checker](../scripts/clarification-bank.ts) are test-only. No application command accepts a study template, target equation or expected answer. In the [replay](../scripts/clarification-score.ts), a guided policy uses the fixed answer only for a specific question. Otherwise it retains the initial plan. The exact same assessed inputs share inference in memory. A failed plan stays in the denominator. The paired interval is in feasible cases out of 48.
