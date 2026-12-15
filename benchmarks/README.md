@@ -81,3 +81,25 @@ npm run study:review -- report tests/fixtures/open-relationship-scores.json
 ```
 
 Rows follow the seed order within each pair. The three entries in each rating, cost or repetition vector refer to independent, A then B and B then A respectively. The secondary array contains the alternate review codes. Only invented cases and non-textual measurements are published.
+
+## Open-ended reconciliation
+
+Replay [EXP-027](../docs/experiments/EXP-027.md) locally without a model.
+
+```sh
+node --test tests/reconciliation.test.ts
+node scripts/open-review.ts --plans report tests/fixtures/reconciliation-scores.json
+```
+
+For fresh inference on the equipped Mac, use the assignment below or supply a fresh random 32-character lowercase hexadecimal seed. Changing the seed shuffles and assigns the same synthetic briefs. New challenges require a new bank. Keep the printed run directory private.
+
+```sh
+npm run study:reconcile -- 8ec71f4b419232fda50e28e4b443bb85
+node scripts/open-review.ts --plans show "$RUN" 1 1
+node scripts/open-review.ts --plans grade "$RUN" 1 "$CODES"
+node scripts/open-review.ts --plans audit "$RUN"
+node scripts/open-review.ts --plans finish "$RUN"
+node scripts/open-review.ts --plans compare "$RUN"
+```
+
+Set `RUN` to the printed directory. For each pass from 1 through 4, show pages starting at 1, 13, 25 and 37. Each row gives the objective, A’s observation, B’s observation and two shuffled parts of the proposed solution. Use the same rubric as EXP-026 on actions and checks. A row missing both parts gets F. Set `CODES` to 48 space-separated ratings for each pass before grading it. Lock all four passes before revealing any results. The secondary audit can run independently. Use `compare` only after a complete audit. Retain anonymous codes and cost counters alone. Remove temporary reviews, keys and outputs after verification.

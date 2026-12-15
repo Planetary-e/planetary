@@ -25,6 +25,7 @@
     "test:future": "node scripts/future-benchmark.ts",
     "benchmark:transport": "node --experimental-transform-types tests/transport-benchmark.local.mjs",
     "collaborate": "vite build web && node --experimental-transform-types scripts/demo.ts --collaborate",
+    "study:reconcile": "node scripts/reconciliation-run.ts",
     "study:open": "node scripts/open-run.ts",
     "study:review": "node scripts/open-review.ts",
     "study:manual": "node scripts/manual.ts",

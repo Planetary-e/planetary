@@ -146,6 +146,22 @@ test('relevance checks inherit the sender grant, even with owner-selected knowle
   db.close()
 })
 
+test('no two-step review can read a note before a contributor authorizes model use', async () => {
+  const { a, deliver } = pair()
+  deliver('a', { action:'inviteWork', history:true })
+  deliver('b', { action:'decideWork', accept:true, history:true })
+  deliver('a', { action:'askWork', text:'Any advice?', model:true })
+  deliver('b', { action:'replyWork', text:'For you only', source:'Diary', model:false })
+  const db = new DatabaseSync(':memory:')
+  const agent = workAgent('a', db, 'one', () => randomBytes(32), () => ({ work:a,revision:1 }),
+    () => { throw Error('Should never read notebook') }, () => true)
+  for (const task of ['synthesize','reconcilePeer','reconcileLocal']) {
+    const cmd = { action:'reason', task, approved:true, book:0, ids:[], lessons:[], options:false }
+    await assert.rejects(agent(cmd,1,AbortSignal.timeout(100),async () => {}),/unavailable at this step/)
+  }
+  db.close()
+})
+
 test('human mail stays separate, blocks premature release and reconciles a lost receipt', async () => {
   const w = begin('a', { action: 'objective', objective: 'Hidden goal', criteria: 'Private' }, Date.now())
   let consent = false, delivered = false, sends = 0

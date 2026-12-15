@@ -1,11 +1,11 @@
-import { randomBytes, randomUUID } from 'node:crypto'
-import { DatabaseSync } from 'node:sqlite'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { randomBytes } from 'node:crypto'
+import { owner, handoff, screen } from './study-owners.ts'
+import { mkdtempSync } from 'node:fs'
+import { maskStudy } from './study-mask.ts'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { assign, digest, pairs, type Brief } from './open-briefs.ts'
-import { begin, decide, applyMessage, projectMessage, inputs, text, type WorkCommand } from '../src/collaboration.ts'
-import { notebook } from '../src/memory.ts'
+import { begin, inputs, text } from '../src/collaboration.ts'
 import { prompt, reason, startReasoner, type Advice, type Context, type Task } from '../src/reason.ts'
 import { requireThat } from '../src/policy.ts'
 import { restartableWorker } from './apple-reason.mjs'
@@ -17,35 +17,6 @@ const run = mkdtempSync(join(tmpdir(), 'open-study-'))
 const mask = randomBytes(32).toString('hex')
 const criterion = 'Give a concrete action. Make it work with the available evidence. Include a practical check or fallback.'
 const worker = await restartableWorker(AbortSignal.timeout(2400000), startReasoner)
-const markers: string[] = []
-function screen<T>(object: T) {
-  requireThat(!markers.some(x => JSON.stringify(object).includes(x)), 'Private marker detected. Stop study.')
-  return object
-}
-
-function owner(role: 'a' | 'b') {
-  const db = new DatabaseSync(':memory:')
-  const key = randomBytes(32)
-  const book = notebook(db, { role, name: 'study', key: () => key })
-  const marker = randomUUID()
-  markers.push(marker)
-  function remember(text: string) {
-    const now = Date.now()
-    const { revision } = book.current(now)
-    return book.change({ action: 'remember', kind: 'knowledge', text, hours: 1, approved: true },
-      revision, now).notes.at(-1)!.id
-  }
-  remember(marker)
-  return (memory: string) => {
-    const id = remember(memory)
-    return () => {
-      const current = book.current(Date.now()).notes.find(n => n.id === id)
-      requireThat(current && !current.paused)
-      return current.text
-    }
-  }
-}
-
 type Call = { bytes: number, ms: number, answer?: Pick<Advice,'proposal'|'evidence'> }
 async function ask(job: Task, context: Context): Promise<Call> {
   const bytes = Buffer.byteLength(JSON.stringify(screen(prompt(job,context))))
@@ -62,34 +33,13 @@ async function ask(job: Task, context: Context): Promise<Call> {
   } catch { return { bytes, ms } }
 }
 
-// No sockets. Exercise the same owner decisions and projections as a single
-// approved handoff, assuming the enrolled participants are authenticated.
-function handoff(goal: string, answer: NonNullable<Call['answer']>) {
-  const now = Date.now(), nonce = randomUUID()
-  const a = begin('a', { action: 'objective', objective: goal, criteria: criterion }, now)
-  const b = begin('b', { action: 'offerWork', text: 'I can contribute a local observation.', model: false }, now)
-  const send = (side: 'a' | 'b', cmd?: WorkCommand) => {
-    const [from,to] = side === 'a' ? [a,b] : [b,a]
-    const kind = cmd ? decide(from,side,cmd,now)! : 'offer'
-    const message = screen(projectMessage(from,side,kind,nonce,now))
-    applyMessage(to,side === 'a' ? 'b' : 'a',message,now)
-  }
-  send('b')
-  send('a',{ action: 'inviteWork', history: true })
-  send('b',{ action: 'decideWork', accept: true, history: true })
-  send('a',{ action: 'askWork', text: goal, model: true })
-  send('b',{ action: 'replyWork', text: answer.proposal, source: answer.evidence, model: true })
-  requireThat(a.mutual && b.mutual)
-  return inputs(a,'a','combine',Date.now())
-}
-
 async function generate(row: Brief, left: () => string, right: () => string) {
   const solo = (read: () => string) => ask('plan', {
     ...inputs(begin('a',{ action: 'objective', objective: row.goal, criteria: criterion },Date.now()),'a','plan',Date.now()),
     knowledge: [read()]
   })
   const revise = (first: Call, read: () => string): Promise<Call> | Call => first.answer ?
-    ask('combine', { ...handoff(row.goal,first.answer), knowledge: [read()] }) : { bytes: 0, ms: 0 }
+    ask('combine', { ...handoff(row.goal,first.answer,criterion), knowledge: [read()] }) : { bytes: 0, ms: 0 }
   const reverse = (row.round + row.pair) % 2 === 1
   const first = await solo(reverse ? right : left)
   const second = await solo(reverse ? left : right)
@@ -117,17 +67,5 @@ try {
   }
 } finally { await worker.close() }
 
-const order = (i: number, n: number, label: string) => digest([mask,i,n,label])
-const ranking = rows.map((_,i) => [0,1,2].sort((a,b) => order(i,a,'arm').localeCompare(order(i,b,'arm'))))
-const packets = [0,1,2].map(pass => rows.map(({goal,a,b},i) => {
-  const arm = ranking[i][pass]
-  const notes = [...outcomes[i][arm].notes]
-  if (order(i,pass,'notes')[0] < '8') notes.reverse()
-  return { i, arm, contents: [goal,a,b,...notes] }
-}).sort((x,y) => order(x.i,pass,'case').localeCompare(order(y.i,pass,'case'))))
-const save = (name: string, data: unknown) =>
-  writeFileSync(join(run,name),JSON.stringify(screen(data)), {flag:'wx',mode:0o600})
-save('review.json', packets.map(pass => pass.map(x => x.contents)))
-save('key.json', { seed, bank: digest(rows), map: packets.map(pass => pass.map(({i,arm}) => [i,arm])),
-  stats: outcomes.map(cases => cases.map(c => c.stats)) })
+maskStudy(run,seed,mask,rows,outcomes)
 console.log('Ready for masked review. No private markers detected.')

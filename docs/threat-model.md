@@ -158,6 +158,8 @@ The [personal agent](decisions/021-personal-agent.md) accepts owner-entered text
 
 Choosing a comparison sends the displayed last message to the local node. Only this message and one selected note per model session go to the installed model. The app does not persist the comparison. A malicious instruction can distort a suggestion. The model has no tools or access to owner commands. Cancellation prevents applying late results and cannot retract text already processed. The OS and its model service are trusted. Diagnostic retention and all host traffic were not audited.
 
+In [two-step reconciliation](decisions/028-general-collaboration.md#optional-review-of-two-drafts), Planetary keeps the independent draft and proposed plan in memory. The second session sees both the private draft and an approved disclosure. A misleading contribution can affect the result. A recorded lesson is a separate owner decision. Never paste another person’s disclosure into that record. Withdrawal checks cannot catch a remote change that has yet to reach the node. Neither stage authorizes any action.
+
 [Clarification](decisions/024-personal-clarification.md) runs in the owner tab. The reply never goes to the inference service or peer. Only an explicitly reviewed correction can replace saved wording. The owner can inspect a proposed interpretation, override it or skip. Answers can be misunderstood or expose context if copied into an approved note.
 
 The developer, a compromised browser or local account, accessibility tools or device input services could observe content. Hardware signing protection does not encrypt this database. An owner can paste third-party text. Rules for reported speech and quotes are incomplete, so the owner must check every extract.

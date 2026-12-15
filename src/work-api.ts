@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { exact, identifier } from './connection.ts'
 import { inputs, liveWork, text, type Work, type Side, type WorkCommand } from './collaboration.ts'
 import { experience, selectLessons } from './experience.ts'
+import { reconcile } from './reconciliation.ts'
 import { localComparison } from './personal-reasoning.ts'
 import { reason, startReasoner } from './reason.ts'
 import { alexAddress, samAddress, mailboxWindow, type mailClient } from './mail.ts'
@@ -14,7 +15,7 @@ type State = { work?: Work, revision: number }
 export function workAgent(role: Side, db: DatabaseSync, binding: string, key: (existing: boolean) => Buffer,
   read: () => State, book: () => Notebook, ready: () => boolean) {
   const history = experience(db, key, binding)
-  return async function local(cmd: any, revision: number, signal: AbortSignal) {
+  return async function local(cmd: any, revision: number, signal: AbortSignal, refresh?: () => Promise<void>) {
     const current = () => {
       signal.throwIfAborted()
       const state = read()
@@ -43,11 +44,14 @@ export function workAgent(role: Side, db: DatabaseSync, binding: string, key: (e
     exact(cmd, 'action,approved,book,ids,lessons,options,task')
     requireThat(['reason', 'workRelevance'].includes(cmd.action) && typeof cmd.options === 'boolean' && cmd.approved === true && Array.isArray(cmd.ids) &&
       cmd.ids.length <= 3 && new Set(cmd.ids).size === cmd.ids.length)
+    const order = cmd.task === 'synthesize' ? 'simple' :
+      cmd.task === 'reconcileLocal' ? 'local' : cmd.task === 'reconcilePeer' ? 'peer' : undefined
+    if (order) requireThat(cmd.action === 'reason' && role === 'a' && !cmd.options && refresh)
     const context = () => {
       const now = Date.now()
       const work = current()
       liveWork(work, now)
-      const context = inputs(work, role, cmd.task, now)
+      const context = inputs(work, role, order ? 'combine' : cmd.task, now)
       if (cmd.task !== 'plan') requireThat(ready())
       const notes = book()
       requireThat(notes.revision === cmd.book)
@@ -72,6 +76,7 @@ export function workAgent(role: Side, db: DatabaseSync, binding: string, key: (e
     context()
     const worker = await startReasoner(signal)
     try {
+      if (order && refresh) return { revisionPlan: await reconcile(worker,context,refresh,order,signal) }
       const advice = await reason(worker, independent ? 'contribute' : cmd.task, context(), signal, cmd.options)
       context()
       return { advice }

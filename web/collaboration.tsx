@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { reviewOrder, savedOrder } from '../src/review-order.ts'
 import { labels, overlap } from '../src/choices.ts'
 import type { Work, Side } from '../src/collaboration.ts'
 import type { ChannelView } from '../src/contracts.ts'
 import type { Lesson } from '../src/experience.ts'
+import type { Revision } from '../src/reconciliation.ts'
 import type { Advice, Task } from '../src/reason.ts'
 import type { Notebook } from '../src/understanding.ts'
 import type { Message } from '../src/mail.ts'
@@ -117,7 +119,14 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
   const [versions, setVersions] = useState<Lesson[]>([])
   const [ids, setIds] = useState<string[]>([])
   const [lessons, setLessons] = useState<string[]>([])
-  const [advice, setAdvice] = useState<Advice>()
+  const [suggestion, setAdvice] = useState<Advice | (Revision & { draft:string })>()
+  const advice = suggestion && 'proposal' in suggestion ? suggestion : undefined
+  const [override, setOverride] = useState<string>()
+  const [pairLesson, setPairLesson] = useState(false)
+  const [lesson, setLesson] = useState('')
+  const preset = w?.mutual && savedOrder(versions.find(v => v.type === 'relationship' &&
+    lessons.includes(v.id) && v.expires > Date.now())?.text)
+  const order = override ?? (preset || 'simple')
   const [independent, setIndependent] = useState(false)
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
@@ -153,7 +162,7 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
     <p>Choose private inputs for one on-device analysis. Suggestions are never sent or saved automatically.</p>
     <Action secondary disabled={busy} onClick={() => run(async () => {
       const current = await local({ action: 'read' })
-      setBook(current); setIds([]); setLessons([])
+      setBook(current); setIds([]); setLessons([]); setOverride(undefined)
       setVersions((await local({ action: 'history' })).versions)
     })}>Review private inputs</Action>
     {book && <>
@@ -170,11 +179,14 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
       })}>Check relevance locally</Action>}
       {versions.filter(v => v.expires > Date.now()).map(v => <div key={v.id} className="lesson">
         <label className="attest"><input type="checkbox" disabled={busy || (v.type === 'relationship' && !w?.mutual)}
-          checked={lessons.includes(v.id)} onChange={() => { setAdvice(undefined); setLessons(lessons.includes(v.id) ?
+          checked={lessons.includes(v.id)} onChange={() => { setAdvice(undefined)
+            if (v.type === 'relationship') setOverride(undefined)
+            setLessons(lessons.includes(v.id) ?
             lessons.filter(id => id !== v.id) : [...lessons.filter(id => versions.find(x => x.id === id)?.type !== v.type), v.id]) }}/>
           {v.type} · {v.text}</label><p className="small muted">{v.outcome} · {v.reason} · {new Date(v.expires).toLocaleString()}</p>
         <Action secondary disabled={busy} onClick={() => run(async () => {
           setVersions((await local({ action: 'forgetLesson', id: v.id })).versions)
+          if (v.type === 'relationship') setOverride(undefined)
           setLessons(lessons.filter(id => id !== v.id))
         })}>Forget version</Action>
       </div>)}
@@ -191,6 +203,22 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
             setAdvice(value.advice)
           })}>Cross-check independently</Action>
         </>}
+        {task === 'combine' && !options && <div className="lesson">
+          <h3>Compare two drafts</h3>
+          <p>Two local steps. Draft from your objective, criterion, selected notes and method. Then review that draft alongside Lee’s approved answer, evidence and any selected coordination lesson.</p>
+          {preset && <p>Selected lesson suggests checking {preset === 'peer' ? 'Lee’s' : 'your'} evidence first. You can change the order for this review.</p>}
+          <label>Review order<select disabled={busy} value={order}
+            onChange={e => { setOverride(e.target.value); setAdvice(undefined) }}>
+            <option value="simple">Combine both drafts directly</option>
+            <option value="local">Check my evidence first for conflicts</option>
+            <option value="peer">Check Lee’s evidence first for conflicts</option>
+          </select></label>
+          <Action secondary disabled={busy} onClick={() => run(async () => {
+            const { revisionPlan } = await local({ action:'reason', approved:true, book:book.revision,
+              task:order === 'simple' ? 'synthesize' : order === 'peer' ? 'reconcilePeer' : 'reconcileLocal', ids, lessons, options:false })
+            setAdvice(revisionPlan)
+          })}>Draft privately and reconcile</Action>
+        </div>}
         <Action disabled={busy} onClick={() => run(async () => {
           const value = await local({ action: 'reason', approved: true, book: book.revision, task, ids, lessons, options })
           setAdvice(value.advice)
@@ -199,6 +227,13 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
     </>}
     {busy && <Action secondary onClick={() => controller.current?.abort()}>Stop analysis</Action>}
     {status && <p role="status">{status}</p>}
+    {suggestion && 'draft' in suggestion && permitted && <div className="finding">
+      <h3>Independent draft</h3><p>{suggestion.draft}</p>
+      <h3>Model review</h3><p>{suggestion.review}</p>
+      <h3>Proposed joint plan</h3><p>{suggestion.plan}</p>
+      <p>Check · {suggestion.check}</p>
+      <p>Confirm both people’s constraints yourself. No decision has been recorded.</p>
+    </div>}
     {advice && permitted && <div className="finding"><h3>Model suggestion</h3><p>{advice.proposal}</p>
       {common && <><h3>Independent comparison</h3>
         <p>Local · {advice.proposal} · Lee · {w?.response?.text}</p>
@@ -227,8 +262,13 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
     }}>
       <h3>Keep a lesson</h3><p>Write your own process correction. Exclude peer content and personal details.</p>
       {!a && <label>Your assessment<select name="rating"><option value="accepted">Useful</option><option value="rejected">Needs revision</option></select></label>}
-      <label>Scope<select name="type"><option value="method">My method</option>{w.mutual && <option value="relationship">Coordination with this peer</option>}</select></label>
-      <label>What should change?<input name="lesson" maxLength={240} required/></label>
+      <label>Scope<select name="type" onChange={e => setPairLesson(e.target.value === 'relationship')}><option value="method">My method</option>{w.mutual && <option value="relationship">Coordination with this peer</option>}</select></label>
+      {a && pairLesson && w.mutual && !lesson && <>
+        <p>Was evidence overlooked? Choose a starting point or write your own lesson.</p>
+        <Action secondary disabled={busy} onClick={() => setLesson(reviewOrder.local)}>My evidence was overlooked</Action>
+        <Action secondary disabled={busy} onClick={() => setLesson(reviewOrder.peer)}>Lee’s evidence was overlooked</Action>
+      </>}
+      <label>What should change?<input name="lesson" value={lesson} onChange={e => setLesson(e.target.value)} maxLength={240} required/></label>
       <label>What did you observe?<input name="why" maxLength={180} required/></label>
       <Action submit disabled={busy}>Save private version</Action>
     </form>}

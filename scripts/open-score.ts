@@ -108,7 +108,7 @@ function permutations(items: number[]): number[][] {
     permutations(items.filter(j => i !== j)).map(t => [i,...t]))
 }
 
-function interval(sums: number[], n: number) {
+export function interval(sums: number[], n: number) {
   // All 6^6 resamples with replacement. Keep correlated rounds together.
   let values = [0]
   for (let i=0; i<sums.length; i++) values = values.flatMap(x => sums.map(y => x+y))

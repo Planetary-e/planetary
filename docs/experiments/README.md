@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-027](EXP-027.md) compares private drafting, simple synthesis and a review order learned from earlier disagreements. The reviewers disagree on which fixed strategy works best.
+
 [EXP-026](EXP-026.md) compares adaptive handoffs with independent agents and fixed strategies on open-ended briefs requiring complementary personal knowledge.
 
 [EXP-025](EXP-025.md) tests whether selecting a collaboration method from earlier outcomes improves later decisions.

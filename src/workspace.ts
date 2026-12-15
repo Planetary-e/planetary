@@ -157,12 +157,16 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
         const controller = pending = new AbortController()
         const signal = AbortSignal.any([controller.signal, disconnected, AbortSignal.timeout(25000)])
         try {
-          if (cmd.task !== 'plan' || (cmd.lessons?.length && channel!.view().verified)) {
-            const check = queue.then(() => channel!.checkWork())
+          const refresh = async () => {
+            const check = queue.then(() => {
+              signal.throwIfAborted()
+              return channel!.checkWork()
+            })
             queue = check.catch(() => undefined)
             await check
           }
-          return await agent(cmd, data.revision, signal)
+          if (cmd.task !== 'plan' || (cmd.lessons?.length && channel!.view().verified)) await refresh()
+          return await agent(cmd, data.revision, signal, refresh)
         } finally { pending = undefined }
       }
       if (data.command.action === 'compare') {

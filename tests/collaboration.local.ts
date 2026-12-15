@@ -34,9 +34,13 @@ async function add(p: Page, note: string) {
   await p.getByText('Remembered in this workspace.').waitFor()
   await click(p, 'Close private agent')
 }
-async function think(p: Page, note: string, action: string, options = false) {
+async function think(p: Page, note: string, action: string, options = false, peerFirst = false) {
   await click(p, 'Review private inputs')
   await p.getByLabel(note, { exact: true }).check()
+  if (action === 'Draft privately and reconcile') {
+    assert.equal(await p.getByLabel('Review order').inputValue(), 'simple')
+    if (peerFirst) await p.getByLabel('Review order').selectOption('peer')
+  }
   if (options) {
     const comparison = p.waitForResponse(r => r.url().endsWith('/api/memory') && r.request().postData()?.includes('"workRelevance"') === true)
     await click(p, 'Check relevance locally')
@@ -50,7 +54,10 @@ async function think(p: Page, note: string, action: string, options = false) {
   await click(p, action)
   const result = await response
   if (!result.ok()) assert.fail(action + ': ' + (await result.json()).error)
-  await p.getByRole('heading', { name: 'Model suggestion' }).waitFor()
+  if (action === 'Draft privately and reconcile') {
+    assert.equal(result.request().postDataJSON().command.task, peerFirst ? 'reconcilePeer' : 'synthesize')
+  }
+  await p.getByRole('heading', { name: action === 'Draft privately and reconcile' ? 'Proposed joint plan' : 'Model suggestion' }).waitFor()
 }
 for (const [index, [domain, objective, criteria, offer, request, knowledge, answer, source]] of examples.entries()) {
   test('One collaboration workflow · ' + domain, { timeout: 240000 }, async t => {
@@ -118,7 +125,12 @@ for (const [index, [domain, objective, criteria, offer, request, knowledge, answ
     await b.getByLabel(/Allow the recipient/).check()
     await submit(b, 'Queue contribution')
     await a.getByLabel('Your private assessment', { exact: false }).waitFor()
-    await think(a, preference, index === 0 ? 'Cross-check independently' : 'Compare with objective')
+    await think(a, preference, index === 0 ? 'Cross-check independently' : 'Draft privately and reconcile', false, index === 2)
+    if (index !== 0) {
+      await a.getByRole('heading', { name:'Independent draft' }).waitFor()
+      assert.equal(await a.getByLabel('Verdict').inputValue(),'')
+      assert(!(await b.locator('body').innerText()).includes('A_PRIVATE'))
+    }
     if (index === 0) await a.getByRole('heading', { name: 'Independent comparison' }).waitFor()
     assert((await a.locator('body').innerText()).includes(answer))
     assert(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
@@ -126,9 +138,15 @@ for (const [index, [domain, objective, criteria, offer, request, knowledge, answ
     await a.getByLabel('Verdict').selectOption('accept')
     await submit(a, 'Record decision')
     await a.getByRole('combobox', { name: /Scope/ }).selectOption('relationship')
-    await a.getByLabel('What should change?').fill('Ask for the observation before drawing a conclusion.')
+    if (index === 1) {
+      await click(a, 'Lee’s evidence was overlooked')
+      assert.equal(await a.getByLabel('What should change?').inputValue(), 'Check the contributor’s evidence first')
+    } else await a.getByLabel('What should change?').fill('Ask for the observation before drawing a conclusion.')
     await a.getByLabel('What did you observe?').fill('The source allowed me to check the proposal.')
+    const saved = a.waitForResponse(r => r.url().endsWith('/api/memory') && r.request().postData()?.includes('"learnLesson"') === true)
     await click(a, 'Save private version')
+    const result = await saved
+    if (!result.ok()) assert.fail('Saving a lesson failed · ' + (await result.json()).error)
     await a.getByText(/Saved locally for 24 hours/).waitFor()
     await submit(b, 'Revoke contribution')
     await a.getByRole('heading', { name: 'Collaboration closed' }).waitFor()

@@ -18,6 +18,12 @@ For questions involving three labelled alternatives, contributors can disclose a
 
 [Local lessons](../../src/experience.ts) are owner-written changes to a method or a coordination convention, with evidence, verdict and a 24-hour limit. Each is a separate encrypted version. Select an earlier one or forget it. Saving a coordination convention and later applying it require both parties to opt in on their connection. The original enrollment must match. A note confers no authority to contact, disclose or run a model. Only its instruction is input to inference. Owners can retain their own process feedback after the task closes. There is no peer rating or shared history service.
 
+### Optional review of two drafts
+
+[EXP-026](../experiments/EXP-026.md) found repeated proposals in sequential handoffs. Offer [a private draft followed by reconciliation](../../src/reconciliation.ts) alongside the ordinary comparison. The first call sees only the objective, criterion, selected notes and personal method. Refresh the channel and check the participant, disclosure, notebook and lesson versions before comparing against an approved answer. Validate the local state again on completion. The second call can combine the proposals directly or look for a conflict first and request clarification. Direct combination is the initial selection within this optional review. Only a person can start a new exchange.
+
+A requester can record which evidence to check first as an editable coordination lesson. Selecting a matching version sets a visible, overridable order. The preset controls the prompt order instruction once. A custom lesson remains untrusted context. Keep this optional while [EXP-027](../experiments/EXP-027.md) evaluates the strategy. The simulated reviewer in that study has access to synthetic evidence from both sides. The live application has no such reviewer.
+
 ## Consequences and review
 
 The optional Mac worker and model-free review use the same commands and transport. The deterministic rehearsal remains available separately. The prototype supports one pair per workspace, one question and no direct external actions. It cannot verify human-written evidence, prevent deliberate copying or assure delivery during a partition. See the [walkthrough](../local-network.md#collaborate-on-an-open-objective), [limitations](../threat-model.md) and [experiments](../experiments/README.md). Revisit the default procedure after comparing genuinely open-ended outcomes, voluntary human teams and a separately metered frontier model.
