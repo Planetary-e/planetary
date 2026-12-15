@@ -1,6 +1,6 @@
 # Integrating Planetary with Resonance
 
-Planetary owns the collaboration workflow, permissions and learning. The running demo uses Resonance for optional signed discovery. A [separate assessment](experiments/EXP-017.md) evaluates its Node API for private communication. A match is an unverified suggestion. It grants no permission to contact a peer or disclose an original. The [Planetary handshake](decisions/014-mutual-connection.md) requires an invitation and acceptance before task communication. Alex separately releases the reviewed task. Sam controls a different mailbox connection. Neither consent flow uses Resonance. The working reference is `development` at `bfa248da85b1784ba3713c9a0b7d2c5bbe7143be`, with a clean tracked checkout. [Resonance source](https://github.com/Planetary-e/resonance/tree/bfa248da85b1784ba3713c9a0b7d2c5bbe7143be) · [Planetary repository boundary](decisions/001-repositories.md)
+Planetary owns the collaboration workflow, permissions and learning. The running demo uses Resonance for optional signed discovery. A [separate assessment](experiments/EXP-017.md) evaluates its Node API for private communication. A match is an unverified suggestion. It grants no permission to contact a peer or disclose an original. The [Planetary handshake](decisions/014-mutual-connection.md) requires an invitation and acceptance before task communication. Alex separately releases the reviewed task. Sam controls a different mailbox connection. The browser uses native communication. In the [independent node trial](experiments/EXP-020.md), Resonance carries the private peer exchange and Planetary enforces consent. The working reference is `development` at `bfa248da85b1784ba3713c9a0b7d2c5bbe7143be`, with a clean tracked checkout. [Resonance source](https://github.com/Planetary-e/resonance/tree/bfa248da85b1784ba3713c9a0b7d2c5bbe7143be) · [Planetary repository boundary](decisions/001-repositories.md)
 
 ## Run the signed index in the browser demo
 
@@ -120,6 +120,12 @@ npm run benchmark:transport -- ../resonance /path/to/prepared/resonance
 ```
 
 The optional direct trial needs worker dependencies available under the source tree. Use an isolated copy as described in [EXP-017](experiments/EXP-017.md). Never turn on ICE for a participant based on a match alone.
+
+The [independent node rehearsal](experiments/EXP-020.md) uses the encrypted mailbox on one Mac and an offline Linux container. Each endpoint owns its database, pins, signing keys and consent. The runner explicitly selects this route. It never falls back to native TLS or initiates direct address negotiation.
+
+```sh
+npm run test:resonance-nodes -- ../resonance /path/to/prepared/resonance
+```
 
 ## Capability map
 

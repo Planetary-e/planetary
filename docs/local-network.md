@@ -180,6 +180,7 @@ To add a second organizer, repeat the process from a fresh organizer root and ad
 | `npm test` | Policies, workflow faults, real loopback SMTP and benchmark regressions |
 | `npm run test:tpm` | Linux system TPM checks using the configured kernel device. Requires Linux and TPM access. |
 | `npm run test:channel -- ../resonance /path/to/prepared/resonance` | [Updated controls and mailbox workflow](experiments/EXP-017.md). Allow over three minutes for normal relay quotas. |
+| `npm run test:resonance-nodes -- ../resonance /path/to/prepared/resonance` | [Independent macOS and Linux processes](experiments/EXP-020.md) on one Mac with a local relay, hardware-backed Mac keys and simulated Linux TPM. Allow about six minutes. |
 | `npm run benchmark:transport -- ../resonance /path/to/prepared/resonance` | [Paired transport comparison](experiments/EXP-017.md) with synthetic tasks. |
 | `npm run test:future` | [Reviewed corrections on future messages](experiments/EXP-019.md), using the installed Apple model. |
 | `npm run test:clarification` | [Owner-assisted recall comparison](experiments/EXP-018.md) on an equipped Mac. |

@@ -20,4 +20,6 @@ Using ordinary chat would preserve additional content and miss application-level
 
 ## Review
 
+[Decision 025](025-resonance-session.md) extends this work to separate processes and durable receipts.
+
 [EXP-017](../experiments/EXP-017.md) reports paired results and limitations. Before adoption, extend the SQLite reopen control to a durable, idempotent application handoff across process failure, safely bind restored sessions to current enrollment and consent, test new participants and revocation across independent nodes and operating systems, and qualify address disclosure, latency and quotas. Keep private agent memory outside all transports.

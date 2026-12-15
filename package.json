@@ -24,6 +24,7 @@
     "demo:resonance": "vite build web && node --experimental-transform-types scripts/demo.ts",
     "resonance": "node --experimental-transform-types scripts/resonance-probe.mjs",
     "test:channel": "node --experimental-transform-types tests/resonance-channel.local.mjs",
+    "test:resonance-nodes": "node --experimental-transform-types tests/resonance-nodes.local.mjs",
     "semantic": "node --experimental-transform-types --experimental-import-meta-resolve scripts/semantic-discovery.mjs",
     "text": "node --experimental-transform-types --experimental-import-meta-resolve scripts/text-benchmark.mjs",
     "clarify": "node --experimental-transform-types --experimental-import-meta-resolve scripts/dialogue-benchmark.mjs",

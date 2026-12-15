@@ -14,7 +14,7 @@ const contentMarkers = /Riverside|CANCELED_PROBE|LATE_PROBE|planetary-trial/
 export const observations = {}
 export let phase = 'checkout'
 
-function inspectFiles(dir) {
+export function inspectFiles(dir) {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name)
     if (statSync(path).isDirectory()) inspectFiles(path)

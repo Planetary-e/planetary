@@ -26,6 +26,7 @@
 | [022](022-encrypted-recall.md) | Local rehearsal | Encrypt personal notes and compare meaning on demand within one owner workspace |
 | [023](023-resonance-handoff.md) | Local comparison | Verify Resonance handoffs and compare direct and asynchronous delivery |
 | [024](024-personal-clarification.md) | Local rehearsal | Clarify uncertainty with the owner and review any persistent correction |
+| [025](025-resonance-session.md) | Local rehearsal | Bind a single visit to one verified Resonance relationship across restarts |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

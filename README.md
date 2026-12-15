@@ -6,6 +6,8 @@ Planetary is an open network where people can find the collaborators they need t
 
 The [private-machine rehearsal](docs/machine-trial.md) covers opt-in private routing, outage recovery and lost keys. Every peer route requires [hybrid key exchange and ML-DSA-65 identity proofs](docs/post-quantum.md) alongside classical certificate pins. Independent nodes default to Apple Secure Enclave on macOS and TPM 2.0 protection at rest on Linux. Linux currently supports loopback trials only. The combined loopback demo stores software keys for synthetic testing only. The [complete collaboration test](docs/experiments/EXP-012.md) covers both peer roles on one Mac and an isolated Linux container with an emulated TPM.
 
+The [Resonance communication rehearsal](docs/experiments/EXP-020.md) runs separate agents on macOS and Linux using one local relay. It tests recovery after process failure, cancellation while offline and renewed enrollment. The browser continues to use the native peer transport.
+
 ## Try the local network
 
 Run these commands from the Git root with Node 24.15+ on the 24 series, npm and the OpenSSL command line available. No model, account or real mailbox is needed.
