@@ -41,10 +41,14 @@ async function click(page: Page, name: string) {
 }
 
 async function reloadView(page: Page) {
-  const [response] = await Promise.all([
-    page.waitForResponse(item => new URL(item.url()).pathname === '/api' && item.request().method() === 'GET'),
-    page.reload(),
-  ])
+  // A poll from the old document can finish while Chromium is navigating.
+  // Read only a request started by the newly committed page.
+  const navigation = page.waitForEvent('framenavigated', frame => frame === page.mainFrame())
+  const fresh = navigation.then(() => page.waitForRequest(item =>
+    new URL(item.url()).pathname === '/api' && item.method() === 'GET'))
+  const [request] = await Promise.all([fresh, page.reload()])
+  const response = await request.response()
+  assert.ok(response)
   assert.ok(response.ok())
   return ((await response.json()) as { view: View }).view
 }

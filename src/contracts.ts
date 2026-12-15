@@ -1,3 +1,4 @@
+import type { Work, WorkCommand } from './collaboration.ts'
 import type { Channel, MailLink, Message } from './mail.ts'
 
 export type Role = 'a' | 'b' | 'c'
@@ -24,14 +25,16 @@ export type Project = {
   invitation?: Message, sent?: boolean, replies?: Message[], confirmed?: boolean,
   confirmation?: Message, reviewedReply?: string, ended?: boolean
 }
-export type Organizer = { role: 'a', project?: Project }
+export type Organizer = { work?: Work, role: 'a', project?: Project }
 export type Advisor = {
+  work?: Work
   role: 'b', connection?: Connection, canceledInvites?: string[], offer?: Offer, request?: Ask, result?: Result, draft?: Finding,
   versions: Revision[], active: number, privateNote: string
 }
-export type Inbox = { role: 'c', messages: Message[], connections: MailLink[] }
+export type Inbox = { general?: boolean, role: 'c', messages: Message[], connections: MailLink[] }
 export type View = Organizer | Advisor | Inbox
 export type ChannelView = {
+  general?: boolean
   deferred?: boolean
   paused?: boolean
   queued?: boolean
@@ -44,7 +47,7 @@ export type ChannelView = {
   pending: boolean
   expires?: number
 }
-export type Command =
+export type Command = WorkCommand
   | { action: 'pauseSync' | 'resumeSync' }
   | { action: 'requestChannel' | 'acceptChannel' | 'declineChannel' | 'verifyChannel' | 'stopChannel' | 'retryChannel' | 'checkTask' | 'checkDelivery' }
   | { action: 'start', goal: string }

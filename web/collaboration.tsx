@@ -1,0 +1,261 @@
+import { useEffect, useRef, useState } from 'react'
+import { labels, overlap } from '../src/choices.ts'
+import type { Work, Side } from '../src/collaboration.ts'
+import type { ChannelView } from '../src/contracts.ts'
+import type { Lesson } from '../src/experience.ts'
+import type { Advice, Task } from '../src/reason.ts'
+import type { Notebook } from '../src/understanding.ts'
+import type { Message } from '../src/mail.ts'
+import { planReview, promptFor } from '../src/personal-clarification.ts'
+import { Action, Card, Disclosure, Intro, expiration, type Perform } from './shared.tsx'
+
+type Props = { draft?: React.RefObject<HTMLTextAreaElement | null>, notebookEdit: number, role: Side, w?: Work, channel: ChannelView, perform: Perform, token: string,
+  scope: string, peer: string, revision: number, humanReplies?: Message[] }
+const toggle = (form: FormData, key: string) => form.get(key) === 'on'
+const field = (form: FormData, key: string) => String(form.get(key) || '').trim()
+const model = <label className="attest"><input name="model" type="checkbox"/>Allow the recipient’s on-device model to use this text for this task until closure or expiry.</label>
+const agreement = <label className="attest"><input type="checkbox" name="history"/>Allow each of us to keep a private coordination lesson for 24 hours. Future use needs mutual consent again.</label>
+function editor(title: string, label: string, button: string, submit: (f: FormData) => void, extra?: React.ReactNode, max = 400, draft?: Props['draft']) {
+  return <Card title={title}><form onSubmit={e => { e.preventDefault(); submit(new FormData(e.currentTarget)) }}>
+    <label>{label}<textarea ref={draft} name="text" rows={3} maxLength={max} required/></label>{extra}
+    <div className="actions"><Action submit>{button}</Action></div>
+  </form></Card>
+}
+
+function Human({ w, perform, humanReplies }: Props & { w: Work }) {
+  const h = w.human!
+  const [replies, setReplies] = useState<Message[]>([])
+  useEffect(() => { if (humanReplies) setReplies(humanReplies) }, [humanReplies])
+  const active = !w.closed && h.link.expires > Date.now() && h.link.status === 'connected'
+  return <Card title="Private test email">
+    <p>Sam · {h.link.status} · {expiration(h.link.expires)}</p>
+    <Disclosure title={h.sent ? 'Sent to Sam' : 'Exact message for Sam'}><p>{h.body}</p></Disclosure>
+    {active && replies.map(reply => <blockquote key={reply.id}>{reply.body}</blockquote>)}
+    <p>Replies are for you alone. They never enter your agent’s context.</p>
+    <div className="actions">
+      {h.uncertain && <Action onClick={() => perform({ action: 'receiptHuman' })}>Check delivery receipt</Action>}
+      {active && !h.uncertain && !h.sent && <Action onClick={() => perform({ action: 'sendHuman' })}>Send reviewed email</Action>}
+      {!w.closed && <Action secondary onClick={() => perform({ action: 'checkHuman' })}>{h.sent ? 'Check for replies' : 'Check consent'}</Action>}
+      <Action danger onClick={() => perform({ action: 'closeHuman' })}>{h.closing ? 'Retry withdrawal' : 'Close email thread'}</Action>
+    </div>
+  </Card>
+}
+
+function Next(props: Props) {
+  const { w, channel: c, perform, role } = props
+  const a = role === 'a'
+  if (!w) return a ? editor('Start with your own words', 'Private objective', 'Save objective',
+    f => perform({ action: 'objective', objective: field(f, 'text'), criteria: field(f, 'criteria') }),
+    <><label>What would count as success?<input name="criteria" maxLength={180} required/></label>
+      <p className="small muted">This stays on your node. You’ll write a separate request if you need help.</p></>, 460)
+    : editor('Offer your knowledge', 'What could you contribute?', 'Publish availability',
+      f => perform({ action: 'offerWork', text: field(f, 'text'), model: toggle(f, 'model') }),
+      <>{model}<p>Only a general availability signal goes to the local relay. Your exact description goes to the verified peer after you allow a channel.</p></>)
+  if (w.human) return <Human {...props} w={w}/>
+  if (w.closed) return <Card title={w.closed === 'expired' ? 'Permission expired' : 'Collaboration closed'}>
+    <p>Future use has stopped here. Recipients may retain earlier copies.</p>
+    <Action disabled={c.closing} onClick={() => perform({ action: 'clearWork' })}>Clear workspace</Action>
+  </Card>
+  if (a && ['idle','stopped'].includes(c.stage)) return <>
+    <Card title="Choose how to proceed">
+      <p>Work privately with your agent or look for a contributor. Resonance sees one general collaboration signal and its deadline. Matching is limited to this enrolled pair.</p>
+      <div className="actions"><Action onClick={() => perform({ action: 'findWork' })}>Find a collaborator</Action></div>
+    </Card>
+    {editor('Ask a person directly', 'Your email to Sam', 'Invite Sam to connect',
+      f => perform({ action: 'inviteHuman', body: field(f, 'text') }),
+      <p>Sam needs no agent or Planetary account. The invitation contains only the thread and deadline. Review the message again after acceptance.</p>, 700)}
+  </>
+  if (c.stage === 'matched') return <Card title="A contributor is available">
+    <p>Request a private channel to verify the peer and inspect their offer. No task details will be shared.</p>
+    <Action onClick={() => perform({ action: 'requestChannel' })}>Request private channel</Action>
+  </Card>
+  if (c.stage === 'review') return <Card title="Review a channel request">
+    <p>After mutual key verification, share only this offer with Alex.</p><blockquote>{w.offer?.text}</blockquote>
+    <div className="actions"><Action onClick={() => perform({ action: 'acceptChannel' })}>Allow private channel</Action>
+      <Action secondary onClick={() => perform({ action: 'declineChannel' })}>Pass silently</Action></div>
+  </Card>
+  if (c.stage !== 'active') return <Card title="Waiting for a match or review"><p>Sync runs automatically. Your private notes stay here.</p></Card>
+  if (a && !w.offer) return <Card title="Check the contributor">
+    {c.awaitingOffer ? <p>Waiting for the signed offer.</p> :
+      <Action onClick={() => perform({ action: 'inspectWork' })}>Verify and read offer</Action>}
+  </Card>
+  if (w.decision === 'declined' || w.declined) return <Card title="Contribution declined"><p>No further task details will be sent.</p></Card>
+  if (!w.decision) {
+    if (a ? !!w.invitation : !w.invitation) return <Card title="Waiting for a connection decision"><p>Both people must agree before the task can leave Alex’s workspace.</p></Card>
+    return <Card title={a ? 'Invite Lee to collaborate' : 'Alex wants to collaborate'}>
+      <form onSubmit={e => {
+        e.preventDefault()
+        const history = toggle(new FormData(e.currentTarget), 'history')
+        perform(a ? { action: 'inviteWork', history } : { action: 'decideWork', accept: true, history })
+      }}>
+        <p>Only the offer reference and your decision travel now. A request still needs separate approval.</p>
+        {(a || w.requestedHistory) && agreement}
+        <div className="actions"><Action submit>{a ? 'Invite Lee' : 'Accept connection'}</Action>
+          {!a && <Action secondary onClick={() => perform({ action: 'decideWork', accept: false, history: false })}>Decline connection</Action>}</div>
+      </form>
+    </Card>
+  }
+  if (!w.request) return a ? editor('Release a specific request', 'Exact question for Lee', 'Queue request',
+    f => perform({ action: 'askWork', text: field(f, 'text'), model: toggle(f, 'model') }), model)
+    : <Card title="Connected"><p>Waiting for Alex to release a request.</p></Card>
+  if (!w.response) return a ? <Card title="Waiting for a contribution"><p>{c.queued ? 'Queued on your device.' : 'Awaiting Lee’s decision. A relay receipt does not prove delivery.'}</p></Card>
+    : editor('Contribute what you know', 'Exact answer for Alex', 'Queue contribution',
+      f => perform({ action: 'replyWork', text: field(f, 'text'), source: field(f, 'source'), model: toggle(f, 'model') }),
+      <><p>For an independent comparison, send only eligible labels such as A,C or X for none. Check that the evidence is safe to share.</p><label>Supporting evidence or limitation<input name="source" maxLength={140} required/></label>{model}
+        <Action secondary onClick={() => perform({ action: 'declineWork' })}>Decline request</Action></>, 400, props.draft)
+  if (!a) return <Card title="Contribution approved"><p>{c.queued ? 'Waiting for relay delivery.' : 'Deposited for Alex.'} You can still withdraw future access.</p></Card>
+  if (w.outcome) return <Card title={w.outcome === 'accepted' ? 'Outcome accepted' : 'More work needed'}><p>{w.review}</p></Card>
+  return editor('Evaluate the result', 'Your private assessment against the success criterion', 'Record decision',
+    f => perform({ action: 'reviewWork', accept: field(f, 'verdict') === 'accept', reason: field(f, 'text') }),
+    <label>Verdict<select name="verdict" defaultValue="" required><option value="" disabled>Choose an outcome</option>
+      <option value="accept">Meets the criterion</option><option value="reject">Needs revision</option></select></label>, 180)
+}
+
+function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Props) {
+  const [options, setOptions] = useState(false)
+  const [book, setBook] = useState<Notebook>()
+  const [versions, setVersions] = useState<Lesson[]>([])
+  const [ids, setIds] = useState<string[]>([])
+  const [lessons, setLessons] = useState<string[]>([])
+  const [advice, setAdvice] = useState<Advice>()
+  const [independent, setIndependent] = useState(false)
+  const [status, setStatus] = useState('')
+  const [busy, setBusy] = useState(false)
+  const controller = useRef<AbortController | null>(null)
+  useEffect(() => () => controller.current?.abort(), [])
+  const a = role === 'a'
+  const task: Task = !a ? 'contribute' : w?.response ? 'combine' : w?.offer && !w.invitation ? 'assess' : 'plan'
+  const permitted = w && !w.closed && !w.outcome && !w.declined && w.decision !== 'declined' &&
+    (task === 'plan' || (!channel.paused && (task === 'assess' ? w.offer?.model :
+      task === 'contribute' ? w.request?.model && !w.response : w.response?.model)))
+  const objective = a && w ? w.objective + ' Success criterion: ' + w.criteria : permitted ? w?.request?.text : undefined
+  async function local(command: Record<string, unknown>, version: number | undefined = revision) {
+    const signal = AbortSignal.timeout(28000)
+    const result = await fetch('/api/memory', { method: 'POST', credentials: 'omit', redirect: 'error',
+      headers: { authorization: 'Bearer ' + token, 'Planetary-Peer': peer, 'content-type': 'application/json' },
+      body: JSON.stringify({ scope, command, revision: command.action === 'read' ? undefined : version }),
+      signal: controller.current ? AbortSignal.any([signal, controller.current.signal]) : signal })
+    const value = await result.json()
+    if (!result.ok || value.scope !== scope || value.peer !== peer) throw Error(value.error || 'Check this workspace again.')
+    return value
+  }
+  async function run(fn: () => Promise<void>) {
+    if (busy) return
+    setIndependent(false); setBusy(true); setStatus(''); setAdvice(undefined)
+    controller.current = new AbortController()
+    try { await fn() } catch (error) { setStatus(error instanceof Error ? error.message : 'Local analysis unavailable.') }
+    finally { setBusy(false); controller.current = null }
+  }
+  const pick = (items: string[], id: string) => items.includes(id) ? items.filter(n => n !== id) : [...items, id]
+  const notes = book?.notes.filter(n => !n.paused && n.expires > Date.now()) ?? []
+  const common = independent && advice && w?.response ? overlap(advice.proposal, w.response.text) : undefined
+  return <Card title="Local reasoning" icon="lock">
+    <p>Choose private inputs for one on-device analysis. Suggestions are never sent or saved automatically.</p>
+    <Action secondary disabled={busy} onClick={() => run(async () => {
+      const current = await local({ action: 'read' })
+      setBook(current); setIds([]); setLessons([])
+      setVersions((await local({ action: 'history' })).versions)
+    })}>Review private inputs</Action>
+    {book && <>
+      {notes.length === 0 && <p className="small muted">Add knowledge in Your private agent, then refresh these inputs.</p>}
+      {notes.map(n => <label className="attest" key={n.id}><input type="checkbox" checked={ids.includes(n.id)}
+        disabled={busy || (!ids.includes(n.id) && ids.length === 3)} onChange={() => { setAdvice(undefined); setIds(pick(ids,n.id)) }}/>{n.text}</label>)}
+      {!!ids.length && objective && <Action secondary disabled={busy} onClick={() => run(async () => {
+        const { matches } = await local({ action: 'workRelevance', approved: true, book: book.revision, task: a ? 'plan' : 'contribute', ids, lessons: [], options: false })
+        const plan = planReview(objective, notes.filter(n => ids.includes(n.id)), matches, Date.now())
+        setIds(plan.suggested)
+        const q = plan.question
+        setStatus(q ? notes.find(n => n.id === q.id)!.text + ' · ' + promptFor(objective, notes.find(n => n.id === q.id)!, q.reason).question + ' Select again only if it applies.' :
+          'Only relevant notes remain selected. Review the selection before use.')
+      })}>Check relevance locally</Action>}
+      {versions.filter(v => v.expires > Date.now()).map(v => <div key={v.id} className="lesson">
+        <label className="attest"><input type="checkbox" disabled={busy || (v.type === 'relationship' && !w?.mutual)}
+          checked={lessons.includes(v.id)} onChange={() => { setAdvice(undefined); setLessons(lessons.includes(v.id) ?
+            lessons.filter(id => id !== v.id) : [...lessons.filter(id => versions.find(x => x.id === id)?.type !== v.type), v.id]) }}/>
+          {v.type} · {v.text}</label><p className="small muted">{v.outcome} · {v.reason} · {new Date(v.expires).toLocaleString()}</p>
+        <Action secondary disabled={busy} onClick={() => run(async () => {
+          setVersions((await local({ action: 'forgetLesson', id: v.id })).versions)
+          setLessons(lessons.filter(id => id !== v.id))
+        })}>Forget version</Action>
+      </div>)}
+      {permitted ? <><p className="small muted">Includes {task === 'contribute' ? 'the approved request' :
+        task === 'combine' ? 'your objective, criterion and the approved answer with evidence' :
+        task === 'assess' ? 'your objective, criterion and the approved offer' : 'your objective and criterion'} plus your selections.</p>
+        <label className="attest"><input type="checkbox" checked={options} disabled={busy}
+          onChange={event => { setOptions(event.target.checked); setAdvice(undefined) }}/>Compare options labelled A, B and C in these records. X means no supported option.</label>
+        {task === 'combine' && w?.response && labels(w.response.text) && <>
+          <p>Check only your part of the shared question using your selections. The model won’t see Lee’s answer or evidence. Compare the two sets afterwards.</p>
+          <Action secondary disabled={busy} onClick={() => run(async () => {
+            const value = await local({ action: 'reason', approved: true, book: book.revision, task: 'check', ids, lessons, options: true })
+            setIndependent(true)
+            setAdvice(value.advice)
+          })}>Cross-check independently</Action>
+        </>}
+        <Action disabled={busy} onClick={() => run(async () => {
+          const value = await local({ action: 'reason', approved: true, book: book.revision, task, ids, lessons, options })
+          setAdvice(value.advice)
+        })}>{({ plan: 'Think through objective', assess: 'Assess fit', contribute: 'Suggest an answer', combine: 'Compare with objective' })[task]}</Action>
+      </> : <p>A current task and explicit permission are required for analysis.</p>}
+    </>}
+    {busy && <Action secondary onClick={() => controller.current?.abort()}>Stop analysis</Action>}
+    {status && <p role="status">{status}</p>}
+    {advice && permitted && <div className="finding"><h3>Model suggestion</h3><p>{advice.proposal}</p>
+      {common && <><h3>Independent comparison</h3>
+        <p>Local · {advice.proposal} · Lee · {w?.response?.text}</p>
+        <p>{common.length === 0 ? 'No overlap. Ask for clarification before deciding.' :
+          common.length === 1 ? 'Shared option · ' + common[0] : 'Several possibilities remain · ' + common.join(', ')}</p>
+        <p>Check the original evidence. Agreement can still be wrong.</p></>}
+      <p>Basis · {advice.evidence}</p><p>Open question · {advice.question}</p>
+      {task === 'contribute' && <><p>Suggestions can include private details. Check the draft and enter your own evidence before sharing.</p>
+        <Action secondary onClick={() => {
+          const field = draft?.current
+          if (!field || field.value) return setStatus('Clear your current draft before copying a suggestion.')
+          if (new TextEncoder().encode(JSON.stringify(advice.proposal)).length > 402) return setStatus('Summarize this suggestion in your own words.')
+          field.value = advice.proposal
+          field.focus()
+          setStatus('Draft copied locally. Review it before sharing.')
+        }}>Copy proposal into draft</Action></>}
+    </div>}
+    {w?.response && !w.closed && (!a || w.outcome) && <form onSubmit={e => {
+      e.preventDefault()
+      const f = new FormData(e.currentTarget)
+      void run(async () => {
+        const result = await local({ action: 'learnLesson', approved: true, type: field(f,'type'),
+          text: field(f,'lesson'), reason: field(f,'why'), outcome: w.outcome ?? field(f,'rating') })
+        setVersions(result.versions); setStatus('Saved locally for 24 hours. Select a version explicitly on a future task.')
+      })
+    }}>
+      <h3>Keep a lesson</h3><p>Write your own process correction. Exclude peer content and personal details.</p>
+      {!a && <label>Your assessment<select name="rating"><option value="accepted">Useful</option><option value="rejected">Needs revision</option></select></label>}
+      <label>Scope<select name="type"><option value="method">My method</option>{w.mutual && <option value="relationship">Coordination with this peer</option>}</select></label>
+      <label>What should change?<input name="lesson" maxLength={240} required/></label>
+      <label>What did you observe?<input name="why" maxLength={180} required/></label>
+      <Action submit disabled={busy}>Save private version</Action>
+    </form>}
+  </Card>
+}
+
+export function Collaboration(props: Props) {
+  const { role, w, perform } = props
+  const draft = useRef<HTMLTextAreaElement>(null)
+  return <div className="open-work">
+    <Intro eyebrow={role === 'a' ? 'Alex · Requester' : 'Lee · Contributor'}
+      title={role === 'a' ? 'What would you like to achieve?' : 'What can you help with?'}>
+      Work privately, compare evidence and decide what to share. Use invented details only.
+    </Intro>
+    <div className="workspace">
+      <div className="main-column">
+        {w && !w.closed && <Card title={w.objective || 'Your offer'}><p className="small muted">{expiration(w.expires)}</p>
+          {w.criteria && <p>Success · {w.criteria}</p>}
+          {w.offer && <blockquote>Lee · {w.offer.text}</blockquote>}
+          {w.request && <blockquote>Alex · {w.request.text}</blockquote>}
+          {w.response && <blockquote>Lee · {w.response.text}<br/>Source · {w.response.source}</blockquote>}
+        </Card>}
+        <Next {...props} draft={draft}/>
+        {w && !w.closed && !w.human && <Action danger onClick={() => perform({ action: 'closeWork' })}>
+          {w.response && role === 'b' ? 'Revoke contribution' : 'Close collaboration'}</Action>}
+      </div>
+      {(!w?.human && !w?.closed) && <aside><Reasoning draft={draft} key={props.revision + '/' + props.notebookEdit} {...props}/></aside>}
+    </div>
+  </div>
+}

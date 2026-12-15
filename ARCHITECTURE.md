@@ -4,6 +4,8 @@ See [Decision 007](docs/decisions/007-local-network.md) for the implemented loca
 
 **Planetary** organizes goals, decisions and learning on each node. **Resonance** supplies peer discovery. Planetary keeps the channel for task communication separate from matching. [Decision 025](docs/decisions/025-resonance-session.md) adds an isolated Resonance mailbox route between independent agents. Planetary controls each task decision and [Decision 026](docs/decisions/026-browser-channel.md) offers the route in the browser with isolated workspaces. Native TLS remains the default. Each node selects **inference** resources for a specific operation.
 
+[Decision 028](docs/decisions/028-general-collaboration.md) adds an open-objective workflow on the deferred Resonance channel. One shared state machine validates offers, decisions and released evidence. The node selects its own private inputs and rechecks consent around inference. The model returns suggestions only. Owner actions and the signed transport operate independently of the model. The same interface supports a separate human-only mail conversation.
+
 ## Current capabilities and remaining work
 
 | Component | Starting point and responsibility |

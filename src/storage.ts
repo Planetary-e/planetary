@@ -19,7 +19,7 @@ export function databasePath(role: Role, name?: string) {
   return file
 }
 
-export function store(role: Role, name?: string) {
+export function store(role: Role, name?: string, general = false) {
   const file = databasePath(role, name)
   if (!lstatSync(file, { throwIfNoEntry: false })) closeSync(openSync(file, 'wx', 0o600))
   const db = new DatabaseSync(file)
@@ -33,7 +33,7 @@ export function store(role: Role, name?: string) {
   else requireThat(schema === 1, 'Unknown database version.')
   if (!db.prepare('SELECT role FROM profile').get()) {
     db.prepare('INSERT INTO profile VALUES (?, 0, ?)').run(role,
-      JSON.stringify(role === 'b' ? newAdvisor() : role === 'c' ? { role, next: randomUUID() } : { role }))
+      JSON.stringify(role === 'b' && !general ? newAdvisor() : role === 'c' ? { role, next: randomUUID() } : { role }))
   }
   const read = db.prepare('SELECT revision, snapshot FROM profile WHERE role=?')
   const update = db.prepare('UPDATE profile SET revision=revision+1, snapshot=? WHERE role=? AND revision=?')
@@ -67,6 +67,9 @@ export function store(role: Role, name?: string) {
       const v = state.view
       const before = JSON.stringify(v)
       const removedOffer = v.role === 'b' && !!v.offer && changed
+      if (changed && v.role !== 'c' && v.work && !v.work.human && (v.role === 'b' || v.work.offer)) {
+        v.work = { id: v.work.id, expires: v.work.expires, closed: 'withdrawn' }
+      }
       if (v.role === 'b') {
         if (changed) db.exec('DELETE FROM retired')
         else if (caller) {

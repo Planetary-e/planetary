@@ -15,6 +15,10 @@ import { authenticated } from './peer-tls.ts'
 import { incoming, collaboration } from './transport.ts'
 import { advise, expireProject, organize } from './workflow.ts'
 
+export function inferenceAction(action: unknown) {
+  return action === 'compare' || action === 'reason' || action === 'workRelevance'
+}
+
 // One local owner, one independently consented relationship. Nothing here
 // routes on identifiers supplied by another peer. Mail has its own process.
 export async function workspace(role: Role, name: string, scoped: boolean, base: number,
@@ -25,7 +29,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
     ? await (await import('./resonance.mjs')).resonanceDiscovery(
         process.env.RESONANCE_CHECKOUT, process.env.RESONANCE_DEPENDENCIES)
     : undefined
-  const local = store(role, name)
+  const local = store(role, name, !!PLANETARY_CHANNEL && JSON.parse(PLANETARY_CHANNEL).general === true)
   if (role !== 'c') {
     // Refuse route changes even when someone manually points the native
     // launcher at a channel profile or a previously consented workspace.
@@ -65,6 +69,15 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
   const peer = role === 'a' ? channel?.peer ?? collaboration(peerPort, identity) : undefined
   const mail = role === 'a' ? mailClient(base + 3, base + 2, MAIL!) : undefined
 
+  const general = channel?.view().general ? await import('./work-api.ts') : undefined
+  const agent = general && role !== 'c' && memory ? general.workAgent(role, local.db,
+    identity?.binding ?? '', existing => memoryKey(role, name, localProtection(role, name), existing),
+    () => {
+      const { view, revision } = local.load()
+      requireThat(view.role !== 'c')
+      return { work: view.work, revision }
+    }, () => memory().current(Date.now()), () => !!identity?.active() && !!channel?.view().verified && !channel?.view().paused)
+    : undefined
   // Human inbox previews live only in this process. Never serialize them into
   // the organizer's persistent objective or pass them to a planner.
   let preview: Message[] | undefined
@@ -89,6 +102,15 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
   function snapshot() {
     syncPairing()
     const state = load()
+    if (general && state.view.role !== 'c') {
+      const { role, work } = state.view
+      if (work && !work.closed && work.expires <= Date.now() && channel?.stopped()) {
+        state.view.work = { id: work.id, closed: 'expired', expires: work.expires }
+        save(state)
+        return snapshot()
+      }
+      return { revision: state.revision, view: { role, work }, peerReady: !!pairing?.active(), channel: channel?.view() }
+    }
     if (state.view.role !== 'c') {
       const before = JSON.stringify(state.view)
       if (state.view.role === 'b') expire(state.view, Date.now())
@@ -107,7 +129,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
         state.view.next = randomUUID()
         save(state)
       }
-      return { revision: state.revision, view: { role, messages, connections: box.connections() } }
+      return { revision: state.revision, view: { role, messages, connections: box.connections(), general: process.env.PLANETARY_GENERAL === '1' } }
     }
     return { ...state, peerReady: pairing?.active() ?? false, channel: channel?.view() }
   }
@@ -124,6 +146,25 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
     if (path === '/api/memory') {
       requireThat(!remote && memory && method === 'POST' && data.scope === scope)
       exact(data, data.command.action === 'read' ? 'command,scope' : 'command,revision,scope')
+      if (agent && ['history', 'learnLesson', 'forgetLesson', 'reason', 'workRelevance'].includes(data.command.action)) {
+        const cmd = data.command
+        if (cmd.action !== 'reason' && cmd.action !== 'workRelevance') {
+          if (cmd.action !== 'history') pending?.abort()
+          if (cmd.action === 'learnLesson' && cmd.type === 'relationship') await channel!.checkWork()
+          return agent(cmd, data.revision, AbortSignal.timeout(12000))
+        }
+        requireThat(disconnected && !pending)
+        const controller = pending = new AbortController()
+        const signal = AbortSignal.any([controller.signal, disconnected, AbortSignal.timeout(25000)])
+        try {
+          if (cmd.task !== 'plan' || (cmd.lessons?.length && channel!.view().verified)) {
+            const check = queue.then(() => channel!.checkWork())
+            queue = check.catch(() => undefined)
+            await check
+          }
+          return await agent(cmd, data.revision, signal)
+        } finally { pending = undefined }
+      }
       if (data.command.action === 'compare') {
         requireThat(!pending && disconnected, 'A comparison is already in progress.')
         pending = new AbortController()
@@ -148,6 +189,14 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
       const { revision, command } = data
       const state = load()
       requireThat(revision === state.revision, 'This view has changed. Check the latest details and try again.')
+      if (general) {
+        pending?.abort()
+        if (['inviteHuman', 'sendHuman', 'checkHuman', 'receiptHuman', 'closeHuman'].includes(command.action)) {
+          requireThat(channel?.stopped() && state.view.role === 'a' && state.view.work && mail)
+          const replies = await general.human(state.view.work, command, mail, () => save(state))
+          return { ...snapshot(), humanReplies: replies }
+        }
+      }
       if (channel && await channel.command(command)) return snapshot()
       if (state.view.role === 'a') {
         await organize(state.view, command, peer!, mail!, Date.now, () => save(state))
@@ -227,7 +276,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
   let queue = Promise.resolve<unknown>(null)
   function dispatch(path: string, method: string, data: unknown, remote?: IncomingMessage, disconnected?: AbortSignal) {
     // Never queue a pause, correction or deletion behind model inference.
-    if (!remote && path === '/api/memory' && (data as {command?: {action?: string}})?.command?.action === 'compare') {
+    if (!remote && path === '/api/memory' && inferenceAction((data as {command?: {action?: string}})?.command?.action)) {
       return route(path, method, data, remote, disconnected)
     }
     const run = queue.then(() => route(path, method, data, remote))

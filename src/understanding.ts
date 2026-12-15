@@ -1,5 +1,5 @@
 // Runs in the owner's tab. A suggestion is an extract, never an instruction.
-export const kinds = ['goal', 'preference', 'need'] as const
+export const kinds = ['goal', 'preference', 'need', 'knowledge'] as const
 export type Topic = typeof kinds[number]
 export type Thought = { kind: Topic, text: string }
 export type Turn = { text: string, answering?: Topic }

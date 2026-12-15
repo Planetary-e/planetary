@@ -1,3 +1,4 @@
+import { begin, liveWork } from './collaboration.ts'
 // Synthetic loopback route. The supervisor supplies a public relay pin only.
 // Owner commands, private snapshots and mail never pass through the relay.
 import { randomBytes, randomUUID } from 'node:crypto'
@@ -17,7 +18,7 @@ import { deferredProtocol, deferredRoute, pacedClient } from './resonance-deferr
 const load = (checkout, dependencies = checkout) =>
   packages(realpathSync(checkout), realpathSync(dependencies), desktopRevision)
 
-export async function startRelay(root, checkout, dependencies, deferred = true) {
+export async function startRelay(root, checkout, dependencies, deferred = true, general = false) {
   const { core, relay } = await load(checkout, dependencies)
   const persistDir = join(root, 'relay')
   const key = relay.loadOrCreateRelayIdentity(persistDir)
@@ -27,7 +28,7 @@ export async function startRelay(root, checkout, dependencies, deferred = true) 
   const server = relay.createRelayServer({ host: '127.0.0.1', port: 0, persistDir, hybridResponses: true,
     ...(deferred ? {} : { maxPublishesPerMin: 180, maxSearchesPerMin: 900 }) })
   await server.start()
-  return { settings: JSON.stringify({ port: server.getListeningPort(), pin, deferred }), close: () => server.stop({ graceful: false }) }
+  return { settings: JSON.stringify({ port: server.getListeningPort(), pin, deferred, general }), close: () => server.stop({ graceful: false }) }
 }
 
 function privateKey(dir) {
@@ -46,7 +47,8 @@ export async function browserRoute(local, identity, name, settings) {
   const { db } = local
   const role = local.load().view.role
   requireThat(name === 'default' && (role === 'a' || role === 'b') && !identity?.address)
-  const { port, pin, deferred = false } = JSON.parse(settings)
+  const { port, pin, deferred = false, general = false } = JSON.parse(settings)
+  requireThat(!general || deferred)
   const protocol = deferred ? deferredProtocol : 'planetary.browser'
   requireThat(Number.isInteger(port) && port > 0 && port <= 65535)
   const relayUrl = 'ws://127.0.0.1:' + port
@@ -65,12 +67,12 @@ export async function browserRoute(local, identity, name, settings) {
   db.exec('CREATE TABLE IF NOT EXISTS browser_route (slot INTEGER PRIMARY KEY CHECK(slot=1), state TEXT NOT NULL) STRICT')
   const write = db.prepare('INSERT OR REPLACE INTO browser_route VALUES (1,?)')
   let state = JSON.parse(db.prepare('SELECT state FROM browser_route').get()?.state ?? '{"stage":"idle"}')
-  if (state.stage !== 'idle') requireThat(!!state.deferred === deferred, 'Use the original channel mode.')
+  if (state.stage !== 'idle') requireThat(!!state.deferred === deferred && !!state.general === general, 'Use the original channel mode.')
   let retryable, proof, verifiedUntil = 0, challenge, unavailable = false, nextPoll = 0
   const channel = () => state.id && manager.getByChannelId(state.id)
   const listing = () => state.item && store.getPublicationForItem(state.item)
   function persist(next, snapshot, receipt) {
-    next = { ...next, deferred }
+    next = { ...next, deferred, general }
     if (next.stage === 'stopped') {
       delete next.outbox
       delete next.nonce
@@ -104,7 +106,7 @@ export async function browserRoute(local, identity, name, settings) {
     proof.check()
   }
   function view() {
-    return { stage: state.stage, expires: state.expires, deferred,
+    return { stage: state.stage, expires: state.expires, deferred, general,
       paused: !!state.paused, queued: !!state.outbox, awaitingOffer: !!state.nonce && !state.authenticated,
       resumeAt: budget && Math.max(budget.ready('read', 2), state.outbox || state.closing ? budget.ready('write') : 0),
       verified: deferred ? !!state.authenticated && trusted() && state.expires > Date.now() : !!proof && trusted() && Date.now() < verifiedUntil,
@@ -149,11 +151,11 @@ export async function browserRoute(local, identity, name, settings) {
     const type = role === 'a' ? 'need' : 'offer'
     const item = randomUUID()
     const now = Date.now()
-    const expires = snapshot.view.offer?.expires ?? now + visitWindow
+    const expires = snapshot.view.work?.expires ?? snapshot.view.offer?.expires ?? now + visitWindow
     const keys = core.generatePublicationKeyMaterial()
     const record = core.createPublicationRecord({ groupId: 'public', fingerprintEpoch: 'pilot-static-v1',
-      fingerprint: new Uint8Array(64).fill(42), itemType: type, createdAt: now, expiresAt: expires }, keys)
-    store.insertItem({ id: item, type, rawText: 'Synthetic venue category',
+      fingerprint: new Uint8Array(64).fill(general ? 117 : 42), itemType: type, createdAt: now, expiresAt: expires }, keys)
+    store.insertItem({ id: item, type, rawText: general ? 'Open collaboration' : 'Synthetic venue category',
       embedding: new Float32Array([1, 0]), privacyLevel: 'medium' })
     store.insertPublication(item, record, keys)
     manager.setInvitationPolicy(record.publicationId, 'review')
@@ -179,7 +181,9 @@ export async function browserRoute(local, identity, name, settings) {
       selectRelationship(local, identity, manager, id)
       const next = { ...state, id, stage: 'active', retry: undefined, expires: Math.min(state.expires, c.offer.expiresAt) }
       write.run(JSON.stringify(next))
-      local.save(local.load())
+      const snapshot = local.load()
+      if (general) snapshot.view.work.expires = next.expires
+      local.save(snapshot)
     })
     state = JSON.parse(db.prepare('SELECT state FROM browser_route').get().state)
     await withdraw()
@@ -306,7 +310,9 @@ export async function browserRoute(local, identity, name, settings) {
   async function remoteStop(trustLost = false) {
     const snapshot = local.load()
     const { view: owner } = snapshot
-    if (role === 'b') {
+    if (general) {
+      owner.work = { id: owner.work.id, expires: owner.work.expires, closed: 'withdrawn' }
+    } else if (role === 'b') {
       disconnect(owner, 'withdrawn')
       delete owner.offer
     } else if (owner.project && !owner.project.confirmed) {
@@ -375,7 +381,8 @@ export async function browserRoute(local, identity, name, settings) {
     if (!accept) {
       manager.declineInvitation(state.match, state.offer)
       const snapshot = local.load()
-      delete snapshot.view.offer
+      if (general) snapshot.view.work = { id: snapshot.view.work.id, expires: state.expires, closed: 'withdrawn' }
+      else delete snapshot.view.offer
       persist({ ...state, stage: 'stopped', closing: true }, snapshot)
       return stop()
     }
@@ -415,6 +422,52 @@ export async function browserRoute(local, identity, name, settings) {
     await withdraw()
     if (role === 'a') await verify()
   }
+  async function checkWork() {
+    requireThat(general && !state.paused && state.authenticated)
+    active()
+    if (!await pull()) {
+      await remoteStop()
+      throw new Blocked('The other participant closed this collaboration.')
+    }
+    active()
+  }
+
+  async function generalCommand(cmd, snapshot) {
+    const owner = snapshot.view
+    const w = owner.work
+    const idle = ['idle', 'stopped'].includes(state.stage) && !state.closing
+    if (['objective', 'offerWork'].includes(cmd.action)) {
+      requireThat(idle && !w)
+      owner.work = begin(role, cmd, Date.now())
+      if (role === 'a') local.save(snapshot)
+      else await publish(snapshot)
+    } else if (cmd.action === 'closeWork') {
+      exact(cmd, 'action')
+      requireThat(w && !w.human)
+      owner.work = { id: w.id, expires: w.expires, closed: 'withdrawn' }
+      if (idle) local.save(snapshot)
+      else {
+        persist({ ...state, stage: 'stopped', closing: true }, snapshot)
+        try { await stop() } catch { unavailable = true }
+      }
+    } else if (cmd.action === 'clearWork') {
+      exact(cmd, 'action')
+      requireThat(idle && w?.closed && !w.human?.closing)
+      delete owner.work
+      local.save(snapshot)
+    } else if (cmd.action === 'findWork') {
+      exact(cmd, 'action')
+      liveWork(w, Date.now())
+      requireThat(role === 'a' && idle && !w.human && !w.offer)
+      await publish(snapshot)
+    } else {
+      requireThat(state.stage === 'active')
+      if (cmd.action === 'reviewWork') await checkWork()
+      await delayed.command(cmd, snapshot)
+      nextPoll = 0
+    }
+    return true
+  }
   async function command(cmd) {
     const snapshot = local.load()
     const { view: owner } = snapshot
@@ -432,6 +485,9 @@ export async function browserRoute(local, identity, name, settings) {
     }
     if (state.paused) requireThat(action !== 'retryChannel',
       'Resume synchronization to finish this operation.')
+    if (general && !['retryChannel', 'requestChannel', 'acceptChannel', 'declineChannel'].includes(action)) {
+      return generalCommand(cmd, snapshot)
+    }
     if (delayed && role === 'b' && action === 'revoke') {
       advise(owner, cmd, Date.now())
       disconnect(owner, 'withdrawn')
@@ -499,7 +555,7 @@ export async function browserRoute(local, identity, name, settings) {
     return true
   }
   async function tick() {
-    if (delayed && state.stage === 'stopped' && !state.closing && role === 'a') {
+    if (!general && delayed && state.stage === 'stopped' && !state.closing && role === 'a') {
       const snapshot = local.load()
       const p = snapshot.view.project
       if (p?.closePending && !['pending', 'connected'].includes(p.mailLink?.status)) {
@@ -522,7 +578,9 @@ export async function browserRoute(local, identity, name, settings) {
     }
     if (state.expires <= Date.now()) {
       const snapshot = local.load()
-      if (role === 'b') {
+      if (general) {
+        snapshot.view.work = { id: snapshot.view.work.id, expires: state.expires, closed: 'expired' }
+      } else if (role === 'b') {
         disconnect(snapshot.view, 'expired')
         delete snapshot.view.offer
       } else if (snapshot.view.project && !snapshot.view.project.confirmed) {
@@ -534,7 +592,7 @@ export async function browserRoute(local, identity, name, settings) {
       persist({ ...state, stage: 'stopped', closing: true }, snapshot)
       return stop()
     }
-    if (delayed && role === 'a') {
+    if (!general && delayed && role === 'a') {
       const p = local.load().view.project
       if (!p || p.canceled || p.ended || p.closePending) return stop()
     }
@@ -553,5 +611,5 @@ export async function browserRoute(local, identity, name, settings) {
       nextPoll = Date.now() + (delayed ? 10_000 : 2000)
     }
   }
-  return { peer: delayed ? delayed.peer : peer, view, command, tick, stop, stopped: () => ['idle', 'stopped'].includes(state.stage) && !state.closing }
+  return { checkWork, peer: delayed ? delayed.peer : peer, view, command, tick, stop, stopped: () => ['idle', 'stopped'].includes(state.stage) && !state.closing }
 }

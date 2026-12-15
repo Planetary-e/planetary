@@ -231,3 +231,12 @@ blockquote { padding: 13px 15px; margin: 14px 0; color: var(--ink); background: 
 .channel-status span { padding-left: 10px; margin-left: 3px; border-left: 1px solid #b2c5ad; }
 .channel-status p { flex: 1 1 280px; margin: 0; line-height: 1.5; }
 .channel-status .button { padding: 9px 14px; min-height: 42px; }
+
+.open-work .intro { margin-top: 26px; }
+.open-work .intro h1 { font-size: clamp(40px, 5vw, 66px); max-width: 20ch; }
+.open-work .card { overflow-wrap: anywhere; }
+.open-work .card > .button, .open-work .card > form, .open-work .lesson { margin-top: 16px; }
+.open-work .lesson { border-top: 1px solid var(--line); padding-top: 12px; }
+.open-work .lesson .button { margin-top: 8px; padding: 8px 12px; font-size: 13px; }
+.open-work .attest { align-items: flex-start; margin: 15px 0; overflow-wrap: anywhere; }
+.open-work blockquote { white-space: pre-wrap; }

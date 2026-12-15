@@ -2,7 +2,9 @@
 
 ## Current milestone · 15 December 2026
 
-**Locally demonstrated with synthetic participants.** A repeatable visit workflow runs on one machine. Two users have rule-based agents. One person uses independent test mail. This is the first N-000 engineering increment. Community selection, the wider research review and end-user demand remain open. No field or anonymity claim is supported.
+**Product priority.** [Open objectives](local-network.md#collaborate-on-an-open-objective) now run over Resonance with private knowledge, local inference, an optional human-only path and owner-reviewed methods. Audio restoration, container gardening and translation share one flow. [EXP-023](experiments/EXP-023.md), [EXP-024](experiments/EXP-024.md) and [EXP-025](experiments/EXP-025.md) distinguish the effects of feedback and independent verification. Evidence for the central hypothesis remains inconclusive.
+
+**Deterministic regression with synthetic participants.** A repeatable visit workflow runs on one machine. Two users have rule-based agents. One person uses independent test mail. This is the first N-000 engineering increment. Community selection, the wider research review and end-user demand remain open. No field or anonymity claim is supported.
 
 Start with [the rehearsal](local-network.md), [Decision 007](decisions/007-local-network.md), [transport evidence](resonance-integration.md), [privacy risks](threat-model.md) and [EXP-002](experiments/EXP-002.md). The [roadmap](../ROADMAP.md) governs product priorities.
 
@@ -42,7 +44,9 @@ Run the [verification commands](local-network.md#verification) from the Git root
 
 ## Next session and backlog
 
-1. **Highest value** — Compare a directory and email with a consent-based discovery flow for an unfamiliar organizer and multiple candidate advisers. Include a newcomer, no relevant offer, refusal, silence and an unnecessary introduction. Hold time and follow-ups constant. Count unwanted requests and abstentions. Never select a contact by score alone.
+Prioritize distributed reasoning over further infrastructure unless a concrete blocker emerges. Next, compare outcome quality on open-ended, independently judged challenges with multiple plausible solutions. Include a metered isolated frontier reference and consenting human teams. Track private disclosures, time, interventions, false commitments and useful refusals. Keep the fixed independent strategy as a control.
+
+1. **Discovery** — Compare a directory and email with a consent-based discovery flow for an unfamiliar organizer and multiple candidate advisers. Include a newcomer, no relevant offer, refusal, silence and an unnecessary introduction. Hold time and follow-ups constant. Count unwanted requests and abstentions. Never select a contact by score alone.
 2. **Integration** — Evaluate [the deferred browser route](decisions/027-deferred-collaboration.md) with competing invitations, several owners behind one address and mismatched clocks before replacing native delivery. Keep physical trials separate until authorized.
 3. **Reliability** — Support editing and post-confirmation amendments, bilateral cancellation and explicit disposition of retained evidence. Evaluate platform key storage and recovery after device loss. Exercise crash points, resource ceilings and migration before independent-device trials. Revisit the single-request snapshot and polling before concurrent use.
 4. **Research** — Reserve unfamiliar cases. Separate relationship from procedure effects. Compare provider quality only on approved fixtures with budgets and accounting. No autonomous tools, private model inputs or universal reputation.

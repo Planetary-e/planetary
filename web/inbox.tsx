@@ -34,11 +34,11 @@ export function Mailbox({ view, perform, busy }: { view: Inbox; perform: Perform
         {threads.length === 0 && <p>No conversations yet.</p>}
         {threads.map(messages => {
           const first = messages[0]
-          return <button type="button" className={`thread-button${current === messages ? ' selected' : ''}`} key={conversation(first)} onClick={() => setSelected(conversation(first))} aria-current={current === messages ? 'true' : undefined}><Icon name="mail" size={18}/><span><strong>Alex</strong><span>Venue visit · {channelName[first.channel]}</span><span>{first.body.slice(0, 68)}…</span></span></button>
+          return <button type="button" className={`thread-button${current === messages ? ' selected' : ''}`} key={conversation(first)} onClick={() => setSelected(conversation(first))} aria-current={current === messages ? 'true' : undefined}><Icon name="mail" size={18}/><span><strong>Alex</strong><span>{view.general ? 'Collaboration' : 'Venue visit'} · {channelName[first.channel]}</span><span>{first.body.slice(0, 68)}…</span></span></button>
         })}
       </aside>
       <section className="mail-thread">
-        {current ? <><h2>Venue visit</h2>{current.map(message => <MessagePreview key={message.id} message={message} showTo={false} />)}
+        {current ? <><h2>{view.general ? 'Collaboration' : 'Venue visit'}</h2>{current.map(message => <MessagePreview key={message.id} message={message} showTo={false} />)}
           {connected ? <>
             <Reply key={conversation(current[0])} messages={current} perform={perform} busy={busy} />
             <div className="mail-connection-footer"><Action danger onClick={() => disconnect(connected, perform)}>Disconnect from Alex</Action></div>

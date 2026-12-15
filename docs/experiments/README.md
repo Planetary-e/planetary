@@ -1,5 +1,11 @@
 # Experiments
 
+[EXP-025](EXP-025.md) tests whether selecting a collaboration method from earlier outcomes improves later decisions.
+
+[EXP-024](EXP-024.md) compares six local conditions on 30 new tasks with a common structured response.
+
+[EXP-023](EXP-023.md) evaluates transfer of owner corrections and relationship conventions on 24 unseen decisions.
+
 [EXP-022](EXP-022.md) exercises deferred collaboration with default quotas, process loss, expiry and human withdrawal.
 
 [EXP-021](EXP-021.md) exercises the Resonance browser flow, three forced restarts and offline cancellation.

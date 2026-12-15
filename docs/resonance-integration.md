@@ -4,6 +4,8 @@ Planetary owns the collaboration workflow, permissions and learning. The running
 
 The [asynchronous browser variant](local-network.md#collaborate-across-disconnections) uses the same pinned Node API with default relay quotas. It supports non-overlapping availability for requests, findings and human decisions. See [EXP-022](experiments/EXP-022.md).
 
+[Open collaboration](local-network.md#collaborate-on-an-open-objective) uses the same relay defaults and signed handoff. Its generic category is shared by the enrolled pair. No objective or notebook is embedded in the publication. Both owners decide whether to collaborate after inspecting the proposed relationship. Semantic ranking across a population is outside this rehearsal.
+
 ## Run the signed index in the browser demo
 
 For a prepared sibling with installed dependencies, run the following from the Planetary root.

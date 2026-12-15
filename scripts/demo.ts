@@ -7,12 +7,13 @@ import { prepareDemo } from '../src/identity.ts'
 
 process.umask(0o077)
 const args = process.argv.slice(2)
-const deferred = args[0] === '--async'
+const general = args[0] === '--collaborate'
+const deferred = general || args[0] === '--async'
 const channel = deferred || args[0] === '--channel'
 if (channel) {
   args.shift()
   if (!args[0]) throw Error('Supply the pinned Resonance checkout for this mode.')
-  process.env.PLANETARY_RUNTIME = join(runtime(), deferred ? 'resonance-async' : 'resonance-visit')
+  process.env.PLANETARY_RUNTIME = join(runtime(), general ? 'collaboration' : deferred ? 'resonance-async' : 'resonance-visit')
 }
 const independent = !channel && args[0] === '--node'
 const selected = independent ? args[1] : undefined
@@ -30,7 +31,7 @@ if (!Number.isInteger(peerPort) || peerPort < 1024 || peerPort > 65535 ||
 if (independent && !process.env.PLANETARY_RUNTIME) throw Error('Set a separate PLANETARY_RUNTIME for this node.')
 const root = runtime()
 if (!independent) prepareDemo()
-const relay = channel ? await (await import('../src/resonance-browser.mjs')).startRelay(root, checkout, dependencies, deferred) : undefined
+const relay = channel ? await (await import('../src/resonance-browser.mjs')).startRelay(root, checkout, dependencies, deferred, general) : undefined
 const key = () => randomBytes(32).toString('hex')
 const mail = key()
 const children: ChildProcess[] = []
@@ -49,7 +50,7 @@ for (const [i, role] of ['a','b','c'].entries()) {
   if (independent && (selected === 'b' ? role !== 'b' : role === 'b')) continue
   const token = key()
   const child = fork(new URL('../src/server.ts', import.meta.url), [role], {
-    env: { OWNER: token, BASE: String(base), PLANETARY_RUNTIME: root,
+    env: { OWNER: token, PLANETARY_GENERAL: general ? '1' : undefined, BASE: String(base), PLANETARY_RUNTIME: root,
       PLANETARY_CHANNEL: role !== 'c' ? relay?.settings : undefined,
       RESONANCE_CHECKOUT: role === 'b' || (channel && role === 'a') ? checkout : undefined,
       RESONANCE_DEPENDENCIES: role === 'b' || (channel && role === 'a') ? dependencies : undefined,
@@ -59,7 +60,7 @@ for (const [i, role] of ['a','b','c'].entries()) {
   children.push(child)
   child.once('exit', () => stop(1))
   await new Promise<void>(ready => child.once('message', () => ready()))
-  const label = ['Alex · Organize a visit', 'Lee · Offer venue advice', 'Sam · Open test mail'][i]
+  const label = general ? ['Alex · Start a collaboration', 'Lee · Offer knowledge', 'Sam · Open test mail'][i] : ['Alex · Organize a visit', 'Lee · Offer venue advice', 'Sam · Open test mail'][i]
   links.push(`<p><a target="_blank" rel="noreferrer" href="http://127.0.0.1:${base + i}/#${token}">${label}</a></p>`)
 }
 const file = join(root, selected ? 'planetary-' + selected + '.html' : 'planetary-demo.html')
@@ -70,6 +71,7 @@ a{display:block;color:white;background:#235849;border-radius:12px;padding:1rem;t
 a:hover,a:focus{background:#173830}</style>
 <h1>Planetary</h1><p>Local rehearsal · Synthetic data only${channel ? ' · Resonance channel' : ''}</p>
 <p>${independent ? 'Select the intended peer workspace before publishing, connecting or sharing a task.' :
+  general ? 'Use separate tabs. Set a private objective, offer knowledge or participate by test email.' :
   'Open each perspective in a separate tab. Publish Lee’s offer, then start a project as Alex.'}</p>
 ${links.join('')}<small>Developer access to the listed roles. Keep this page private. Reopen it after each restart.</small></html>`)
 console.log('Open the private local launcher:', pathToFileURL(file).href)

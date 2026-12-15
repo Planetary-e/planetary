@@ -24,7 +24,7 @@ export function ChannelStatus({ channel, organizer, perform }: {
       : pending ? <p>The last operation may have arrived. Retry only the original operation, or stop locally. Expired messages cannot be resent.</p>
       : unavailable ? <p>Check the local relay. Your decisions stay in this workspace.</p>
       : delayed && stage === 'active' ? <p>{verified
-        ? 'Requests and decisions can arrive while a peer is away. Using advice for mail needs both agents online.'
+        ? channel.general ? 'Only approved text travels. You can close the collaboration at any time.' : 'Requests and decisions can arrive while a peer is away. Using advice for mail needs both agents online.'
         : 'No task details are released during key verification.'}</p>
       : stage === 'active' && !verified ? <p>{organizer
         ? 'Verify both signing keys again. This cannot renew consent or send a task.'

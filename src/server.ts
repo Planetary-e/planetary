@@ -8,7 +8,7 @@ import { loopback, routeEnabled } from './peer-route.ts'
 import { databasePath } from './storage.ts'
 import { readPairing, type Identity } from './identity.ts'
 import { authenticated, peerListener, supportsHybrid } from './peer-tls.ts'
-import { workspace } from './workspace.ts'
+import { inferenceAction, workspace } from './workspace.ts'
 
 process.umask(0o077)
 const role = process.argv[2] as Role
@@ -103,7 +103,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, remote?: Worksp
     // is bound to the workspace that accepted the socket, never a header.
     const selected = remote ?? workspaces.get(requested ?? peers[0])
     requireThat(selected)
-    const comparison = notes && data?.command?.action === 'compare' ? new AbortController() : undefined
+    const comparison = notes && inferenceAction(data?.command?.action) ? new AbortController() : undefined
     if (comparison) res.once('close', () => comparison.abort())
     const result = await selected.dispatch(path, req.method!, data, remote ? req : undefined, comparison?.signal)
     if (remote) requireThat(remote.identity && authenticated(req.socket, remote.identity))

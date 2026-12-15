@@ -8,7 +8,15 @@ The [private-machine rehearsal](docs/machine-trial.md) covers opt-in private rou
 
 The [Resonance communication rehearsal](docs/experiments/EXP-020.md) runs separate agents on macOS and Linux using one local relay. It tests recovery after process failure, cancellation while offline and renewed enrollment. Use [Resonance in the browser](docs/local-network.md#use-resonance-for-the-entire-peer-exchange) to review channel invitations, arrange a visit through test mail and recover interrupted deliveries. The [asynchronous rehearsal](docs/local-network.md#collaborate-across-disconnections) allows delayed tasks and replies under default relay quotas. Native TLS remains the default.
 
-## Try the local network
+## Collaborate on your own objective
+
+From the Git root with Node 24.15+ on the 24 series, installed project dependencies and a [prepared Resonance checkout](docs/resonance-integration.md), run `npm run collaborate -- ../resonance`. For dependencies installed separately, pass the matching installation as a second path. Open the private launcher. Use invented details only.
+
+[Try the general workflow](docs/local-network.md#collaborate-on-an-open-objective) to plan privately, exchange evidence over Resonance and assess a result. Each owner decides which knowledge, if any, their on-device model can use. A participant can also reply by test email without an agent. The same browser flow handles audio restoration, gardening and translation.
+
+[The experiments](docs/experiments/README.md) compare independent checks, a solo local model and pairs with different histories. The evidence so far does not establish an advantage from learned relationships over a fixed independent check. Manual teams and a separately metered frontier run remain open.
+
+## Run the deterministic local network
 
 Run these commands from the Git root with Node 24.15+ on the 24 series, npm and the OpenSSL command line available. No model, account or real mailbox is needed.
 

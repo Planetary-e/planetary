@@ -1,3 +1,4 @@
+import { projectMessage, applyMessage, decide, liveWork } from './collaboration.ts'
 import { createHash, randomUUID } from 'node:crypto'
 import { setTimeout as wait } from 'node:timers/promises'
 import { checkedConnection, exact, identifier, reference, same } from './connection.ts'
@@ -87,6 +88,10 @@ export function projection(owner, state) {
   const { kind } = state.outbox
   const { nonce } = state
   identifier(nonce)
+  if (state.general) {
+    requireThat(state.authenticated || kind === 'hello')
+    return projectMessage(owner.work, owner.role, kind, nonce, Date.now())
+  }
   const a = owner.role === 'a'
   const p = a ? openProject(owner.project) : owner
   if (a && kind === 'hello') {
@@ -177,6 +182,22 @@ export function deferredRoute({ core, identity, local, channel, current, persist
     const { kind, nonce } = body
     const snapshot = local.load()
     const owner = snapshot.view
+    if (state.general) {
+      requireThat(!state.outbox)
+      let next = state
+      if (kind === 'hello') {
+        requireThat(!state.nonce && role === 'b')
+        next = queue({ ...state, nonce, authenticated: true }, 'offer')
+      } else {
+        requireThat(state.nonce === nonce && (state.authenticated || kind === 'offer'))
+        if (kind === 'offer') next = { ...state, authenticated: true }
+      }
+      applyMessage(owner.work, role, body, Date.now())
+      active()
+      requireThat(row.expiresAt === state.expires && Date.now() < row.expiresAt)
+      persist(next, snapshot, row.messageId)
+      return
+    }
     const p = role === 'a' ? openProject(owner.project) : owner
     let next = state
     let reply
@@ -311,6 +332,21 @@ export function deferredRoute({ core, identity, local, channel, current, persist
     const owner = snapshot.view
     const state = current()
     const { action } = cmd
+    if (state.general) {
+      active()
+      liveWork(owner.work, Date.now())
+      requireThat(!state.outbox)
+      if (action === 'inspectWork') {
+        exact(cmd, 'action')
+        requireThat(role === 'a' && !state.nonce)
+        persist(queue({ ...state, nonce: randomUUID() }, 'hello'), snapshot)
+      } else {
+        requireThat(state.authenticated)
+        const kind = decide(owner.work, role, cmd, Date.now())
+        persist(kind ? queue(state, kind) : state, snapshot)
+      }
+      return true
+    }
     if (role === 'a' && ['search', 'verifyChannel', 'connect', 'contact'].includes(action)) {
       active()
       const p = openProject(owner.project)

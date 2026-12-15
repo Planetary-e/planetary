@@ -17,3 +17,25 @@ For [EXP-001](../docs/experiments/EXP-001.md), keep held-out cases outside the a
 [EXP-008](../docs/experiments/EXP-008.md) contains 960 additional synthetic requests across three banks of 80 offers each. Each bank has 270 unique openings, including 50 that appear twice with disjoint outcomes. The [manifest](../scripts/before-corpus.mjs) pins all three. The model sees only the opening. The scorer compares approved search wording with or without the scripted reply. Full evaluation assumes the same reply to any follow-up and approval without editing. Run [the rehearsal](../docs/resonance-integration.md#review-a-search-before-retrieval) to exercise actual editing or cancellation.
 
 [EXP-009](../docs/experiments/EXP-009.md) adds three [hash-checked banks](../scripts/rank-corpus.mjs) with 96 offers and 400 requests each. A request has free-text opening and reply fields and zero or more acceptable indexes local to the bank. Compare both rankers over the same signed hits and scripted responses. The [commands](../docs/resonance-integration.md#compare-local-ranking) also reproduce the development comparison with the previous 960 requests. Reserve fresh cases for future evaluations.
+
+## Transfer between objectives
+
+The [decision study](../scripts/transfer.ts) uses synthetic inputs and the same Apple worker as the [general browser flow](../docs/local-network.md#collaborate-on-an-open-objective). Use the pinned project dependencies and an equipped Mac. Each arm gets at most two tool-free sessions per decision, 192 output tokens and 25 seconds each, up to 3,600 UTF-8 bytes of data per session. A solo agent can revise using both inputs. Independent agents supply sets. A cooperating pair has one contribution of up to 480 bytes. Each condition has the same total evidence available. Exact prompts, history and actual costs differ. The scoring harness never passes the answer key to the model. The isolated reasoning runs exclude network and human time.
+
+```sh
+npm run study -- 74b8a4378b410793c385bc16d6071536
+npm run study -- 6c2f8fe6e03256ea8543cbf53e3be3e3 --sets
+npm run study -- d721d794b2f892bac5030aa8191aa4a8 --practice
+```
+
+See [EXP-023](../docs/experiments/EXP-023.md), [EXP-024](../docs/experiments/EXP-024.md) and [EXP-025](../docs/experiments/EXP-025.md). The last command reruns calibration on six prior examples. Reproduce the reference scores without inference using the commands below.
+
+```sh
+npm run study -- 74b8a4378b410793c385bc16d6071536 score tests/fixtures/transfer-reference.json
+npm run study -- 6c2f8fe6e03256ea8543cbf53e3be3e3 --sets score tests/fixtures/transfer-followup-reference.json
+npm run study -- d721d794b2f892bac5030aa8191aa4a8 --practice score tests/fixtures/transfer-practice-reference.json
+```
+
+For a new study, freeze the protocol first. Draw a new 32-digit hexadecimal seed, check against previous records, and keep the bank out of development. These published banks are now regression data. Export synthetic questions without keys using `node scripts/transfer.ts SEED --practice questions`. For an independently approved model run, give each isolated session only one case, no tools and the same caps as solo. Keep a versioned resource record including input bytes, calls, latency, output tokens, failures and cost. Use the same digest, a descriptive source, arm `frontier` and an ordered array of answers as in the fixtures. Use `!` for failures and `?` for unresolved cases. The importer validates bank identity and scores predictions. It cannot verify source independence or enforce provider budgets. There is no remote call in this harness.
+
+For two willing adults in a supervised session, run `npm run study:manual -- SEED --practice` in a private terminal with recording disabled. Omit the flag for EXP-023 or use `--sets` for EXP-024. Each must opt in first. Give each a separate record, one question and one answer up to 480 bytes each, with 50 seconds total including keyboard handoffs. No AI or side discussion. Look away during the other turn. Screen clearing does not guarantee deletion from terminal scrollback. Stop at any time with Ctrl+C. Report aggregate correct, unresolved, false commitments and elapsed time. The tool saves no transcript. Keep real participant records outside Git. No scripted control represents human performance.

@@ -1,4 +1,36 @@
-# A three-person visit in one browser
+# Local collaboration in one browser
+
+## Collaborate on an open objective
+
+Use Node 24.15+ on the 24 series, OpenSSL, installed Planetary dependencies and the [pinned Resonance checkout](resonance-integration.md). From the Git root, omit the second argument if the checkout already has its dependencies.
+
+```sh
+npm run collaborate -- ../resonance /path/to/prepared/resonance
+```
+
+Open the printed private launcher in a browser. Use separate tabs for the three synthetic participants. The processes, software keys, notebooks, local relay and mailbox use a separate `collaboration` directory under the runtime root. Stop with Ctrl+C. Keep the launcher private. Every role is accessible to the operator. Task data is readable on disk. Use invented details only.
+
+1. Alex saves a private objective and success criterion in ordinary language. Lee writes an offer independently. Under **Your private agent**, each owner can use **Review as knowledge** and approve a note with an expiry. Correct, pause or forget it there.
+2. On Macs with Swift, Foundation Models and an available on-device model, choose **Review private inputs**. Select up to three notes, optionally check relevance and review any uncertainty. Ask for a plan. The model has no tools or network fallback. You can continue manually if it is unavailable.
+3. Lee publishes availability. Alex chooses **Find a collaborator** and requests a channel. Lee can pass or allow the exchange of a signed offer. Alex can assess fit if Lee allows model use. Alex invites Lee and Lee chooses whether to accept. Only a general category and publication metadata are needed for matching. This prototype enrolls a single pair.
+4. Alex writes and queues the exact question. Lee decides whether to contribute, writes evidence and reviews the answer before queuing. Each sender controls use by the recipient’s model separately. Copying a proposal into a draft sends nothing. Check for private details before release. Normal relay quotas can cause a wait of about a minute. Pause, resume or withdraw in the workspace.
+5. Alex can compare a permitted answer against the objective. For labelled choices, Lee may send only the eligible letters separated by commas, or X for none. **Cross-check independently** withholds Lee’s conclusion and evidence from Alex’s model. Check the displayed overlap against both records before recording a private verdict.
+6. Each owner can save a private process lesson for 24 hours. Pair-specific lessons need mutual agreement when connecting and again for later reuse. Start a new exchange after closing and clearing both workspaces. Review and select a previous version explicitly. Earlier recipients may retain copies.
+7. For a human-only route, start with a fresh objective and invite Sam before matching. Sam can accept or decline in test mail. Alex checks consent and sends the reviewed question. Sam replies directly. Alex checks the reply personally and closes the thread. No reply is sent to a model.
+
+| Example objective | Alex’s private input | Lee’s private input |
+|---|---|---|
+| Restore a radio interview | Takes A, B and C last 60, 45 and 30 seconds. At least 40 seconds are needed. | Only take A clipped. |
+| Plan a balcony garden | The pot is shaded. | Mint survived in shade. Basil failed. |
+| Translate a museum sign | Use the informal plural in Spain. | The glossary uses “pasad” for “come in”. |
+
+The [browser test](../tests/collaboration.local.ts) uses the same controls and transport for all three examples. It runs actual inference and scripts the humans' final wording and decisions. It checks access boundaries, mobile layout, revocation, selected plaintext markers in the relay and a separate email exchange. Allow roughly five minutes. Set `CHROMIUM_PATH` if needed.
+
+```sh
+RESONANCE_CHECKOUT=../resonance RESONANCE_DEPENDENCIES=/path/to/prepared/resonance npm run e2e:collaboration
+```
+
+## Deterministic visit rehearsal
 
 Use only invented details. The operator has access to every role. No account, model, payment, real email or phone is needed.
 
@@ -231,6 +263,7 @@ To add a second organizer, repeat the process from a fresh organizer root and ad
 | `npm run integration` | Mutual TLS, ML-DSA-65 channel proofs, four independent nodes, cross-peer isolation, impersonation, replay, key changes, restart and withdrawal |
 | `npx playwright install chromium` | Install the test browser once if missing. Alternatively set CHROMIUM_PATH to an existing executable. |
 | `npm run test:async -- ../resonance /path/to/prepared/resonance` | [Default-quota process trials](experiments/EXP-022.md) with synthetic owners. Allow five minutes. Append a scenario name to isolate one trial. |
+| `npm run e2e:collaboration` | [Three open objectives](#collaborate-on-an-open-objective) with on-device inference, real Resonance and a separate human thread. |
 | `npm run e2e:async` | Deferred browser decisions, pause, recovery and withdrawal. Use the same environment variables as for the interactive channel. |
 | `npm run e2e:channel` | [Resonance visits and interruption recovery](experiments/EXP-021.md). Set the checkout and dependency paths as described above. |
 | `npm run e2e` | Build and run the visit and multi-peer Chromium journeys in temporary runtimes |

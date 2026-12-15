@@ -6,6 +6,14 @@ Assume one trusted developer controls the machine, clock, test mailboxes and
 participant switcher. That operator can impersonate every role and inspect stored
 data. Separate stores and views alone cannot protect real users on this host.
 
+## Open objectives and local inference
+
+The [general rehearsal](decisions/028-general-collaboration.md) uses one generic discovery category. The relay can observe publication and delivery metadata, including timing, sizes and linkable activity. Exact offers, released questions, answers, supporting evidence and consent flags traverse the verified encrypted channel. The requester’s original objective, success criterion and verdict have no wire fields. Scripted checks for selected plaintext markers in relay files cannot establish anonymity.
+
+The local process decrypts selected notebook entries and optional process lessons. The tool-free Apple model can see the disclosed inputs for one operation. An embedded instruction or hallucination can still influence a proposal. Copying it to a draft requires an explicit action. A person must check it before sending. A human may retype sensitive content. Neither model instructions nor provenance labels prevent that. Test email is a separate consent route, accessible to the local operator.
+
+Process lessons are encrypted with the owner’s local memory key and separate authenticated context. Expired lessons are excluded and pruned on access. Feedback text can itself contain identifying details. Use process observations only. Closure stops further task use when observed. Previously approved lessons can remain readable to their author up to their own deadline. Applying a relationship lesson requires renewed bilateral opt-in and matching enrollment. Task snapshots, local mailbox, browser memory and software keys remain accessible on the device. Logical removal provides no forensic deletion guarantee.
+
 ## What crosses a boundary
 
 | Observer or source | Exposure or failure | Required limit |

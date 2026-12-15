@@ -4,8 +4,8 @@ import { correctionDraft, planReview, promptFor, resolveAnswer, type Resolution,
 import { Icon } from './art.tsx'
 import { Action } from './shared.tsx'
 
-type Props = { peer: string, scope: string, token: string, goal?: string }
-const labels = { goal: 'Goal', preference: 'Preference', need: 'Need' }
+type Props = { peer: string, scope: string, token: string, goal?: string, onEdit?: () => void }
+const labels = { goal: 'Goal', preference: 'Preference', need: 'Need', knowledge: 'Knowledge' }
 const date = (time: number) => new Date(time).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
 export function PersonalAgent(props: Props) {
@@ -18,7 +18,7 @@ export function PersonalAgent(props: Props) {
   </>
 }
 
-function Conversation({ token, peer, scope, goal, close }: Props & { close: () => void }) {
+function Conversation({ token, peer, scope, goal, close, onEdit }: Props & { close: () => void }) {
   const modal = useRef<HTMLDialogElement>(null)
   const [input, setInput] = useState('')
   const [turns, setTurns] = useState<Turn[]>([])
@@ -70,6 +70,7 @@ function Conversation({ token, peer, scope, goal, close }: Props & { close: () =
       setBook({ revision: data.revision, notes: data.notes })
       setNow(Date.now())
       if (write) {
+        onEdit?.()
         setContext(undefined)
         setError('')
         setEditing(undefined)
@@ -182,6 +183,8 @@ function Conversation({ token, peer, scope, goal, close }: Props & { close: () =
               maxLength={700} onChange={event => setInput(event.target.value)}
               placeholder="I want to start a repair café. I need a quiet room. I prefer mornings."/>
             <div className="actions">
+              <Action secondary disabled={!book || !input.trim() || input.trim().length > 240}
+                onClick={() => review({ kind: 'knowledge', text: input.trim() })}>Review as knowledge</Action>
               <Action submit disabled={!input.trim() || conversation.length + input.length > 3000}>Think it through</Action>
               {goal && !input && !conversation && <Action secondary onClick={() => setInput(goal)}>Use my project goal</Action>}
               {(conversation || input) && <Action secondary onClick={() => { setInput(''); setTurns([]); setContext(undefined); setMessage('') }}>Clear conversation</Action>}
