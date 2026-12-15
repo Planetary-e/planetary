@@ -63,7 +63,7 @@ export function AdvisorHome({ view, peer, perform }: { view: Advisor; peer: stri
           </label>}
           {activeOffer ? <blockquote>{view.offer?.summary}</blockquote> :
             scope && <blockquote>{venueOffers[scope].summary}</blockquote>}
-          <p>{activeOffer && view.offer ? expiration(view.offer.expires) + '. ' : 'Your offer lasts one hour. '}
+          <p>{activeOffer && view.offer ? expiration(view.offer.expires) + '. ' : 'Your offer lasts 58 minutes. '}
             {peer} can see the summary only if your offer covers every requirement. You decide whether to connect.</p>
           <div className="actions">{activeOffer ? <Action secondary onClick={() => perform({ action: 'withdraw' })}>Withdraw offer</Action> : <Action disabled={!scope} onClick={() => {
             if (scope) { void perform({ action: 'publish', scope }); setScope('') }

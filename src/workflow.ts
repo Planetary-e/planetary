@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { baseline, correction, evaluate, localPlanner } from './agent.ts'
 import type { Advisor, Command, Organizer, Project } from './contracts.ts'
 import { alexAddress, isChannel, mailboxWindow, samAddress, type mailClient, type Message } from './mail.ts'
-import { authorize, hour, line, requireThat } from './policy.ts'
+import { authorize, visitWindow, line, requireThat } from './policy.ts'
 import { suitableForVisit, venueOffers } from './venue.ts'
 import { checkedConnection, disconnect, expire, reference } from './connection.ts'
 import { details, type Collaboration } from './transport.ts'
@@ -20,7 +20,7 @@ export function advise(b: Advisor, command: Command, now: number) {
       delete b.connection
       delete b.result
       requireThat(command.scope === 'full' || command.scope === 'capacity')
-      b.offer = { id: randomUUID(), summary: venueOffers[command.scope].summary, expires: now + hour }
+      b.offer = { id: randomUUID(), summary: venueOffers[command.scope].summary, expires: now + visitWindow }
       return
     case 'withdraw':
       requireThat(b.offer)

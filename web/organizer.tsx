@@ -88,7 +88,7 @@ function ProjectStep({ project, peer, perform }: { project: Project; peer: strin
           ? 'Delivery of the venue request could not be confirmed. Venue advice and a site visit remain unresolved.'
           : 'The venue request stayed in your workspace. Venue advice and a site visit remain unresolved.')
           : result?.status === 'declined' ? `${peer} chose to pass. Venue advice and a site visit remain unresolved.`
-          : result?.status === 'expired' ? 'The one-hour request window has closed.' : 'The project is closed. Messages already delivered may remain with their recipients.'}</p>}
+          : result?.status === 'expired' ? 'The request window has closed.' : 'The project is closed. Messages already delivered may remain with their recipients.'}</p>}
       {project.trustLost && <p>The connection ended locally. The previous node may retain its copy until expiry or longer. Remote closure was not confirmed.</p>}
       {project.closePending && <p>Withdrawal took effect locally. A participant’s workspace could not be reached to acknowledge it.</p>}
       {advice && <Facts finding={advice} />}

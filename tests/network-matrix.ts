@@ -94,8 +94,9 @@ export async function matrix(role: PeerRole, links: Link[], linux: number | unde
     }
     await sync()
 
-    // B1 publishes ninety seconds ahead. A0 must not extend a one-hour
-    // publication. A1 agrees with B1 and can also see B0's shorter lease.
+    // Opposite signs on the two cross-pair routes. Leave skew in place
+    // through both owner decisions and delivery, without republishing.
+    const deadlines = new Map<number, number>()
     phase = 'clock ahead'
     await nodes.get(1)?.clock(90000)
     await sync()
@@ -105,19 +106,11 @@ export async function matrix(role: PeerRole, links: Link[], linux: number | unde
     await run('skewed discovery', 'a', async ({ peer, edge, id }) => {
       await peer.act({ action: 'start', goal: 'GOAL_PRIVATE_' + edge + ' repair cafe' })
       await peer.act({ action: 'clarify', district: 'Riverside', size: size(edge) })
-      const tooLong = id === 0 && edge !== 0
-      await peer.act({ action: 'search' }, !tooLong)
-      assert.equal(!!(await peer.read()).project.offer, !tooLong)
+      const p = (await peer.act({ action: 'search' })).project
+      assert.ok(p.offer && p.offer.expires <= Date.now() + (id === 1 ? 90000 : 0) + hour)
+      deadlines.set(edge, p.offer.expires)
     })
     await isolation()
-    await nodes.get(1)?.clock(0)
-    await sync()
-    await run('renew publication', 'b', async ({ id, peer }) => {
-      if (id === 1) {
-        await peer.act({ action: 'withdraw' })
-        await peer.act({ action: 'publish', scope: 'full' })
-      }
-    })
 
     // Sample owner-to-owner discovery, including authentication and storage.
     // Timeouts count as failures. No retry is folded into a latency sample.
@@ -166,7 +159,10 @@ export async function matrix(role: PeerRole, links: Link[], linux: number | unde
     await run('release', 'a', async ({ peer, edge }) => {
       const p = (await peer.act({ action: 'contact' })).project
       assert.ok(p.ask.size === size(edge) && p.result.status === 'pending')
+      assert.equal(p.ask.expires, deadlines.get(edge))
     })
+    await nodes.get(1)?.clock(0)
+    await sync()
     await run('evaluate', 'b', async ({ peer, edge }) => {
       const v = await peer.act({ action: 'evaluate' })
       assert.ok(v.request.size === size(edge) && v.draft && v.result.status === 'pending')

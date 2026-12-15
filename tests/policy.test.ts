@@ -42,7 +42,7 @@ test('pending, declined, expired and withdrawn requests cannot disclose or teach
   for (const decision of ['decline','revoke','expire'] as const) {
     const b = newAdvisor()
     advise(b, {action:'publish',scope:'full'}, 0)
-    const ask = { id: randomUUID(), offer: b.offer!.id, size: 12, district:'Riverside', expires: hour } as const
+    const ask = { id: randomUUID(), offer: b.offer!.id, size: 12, district:'Riverside', expires: b.offer!.expires } as const
     const ref = establish(b)
     const exchange = {operation: 'exchange', ref, ask} as const
     incoming(b, exchange, 1)

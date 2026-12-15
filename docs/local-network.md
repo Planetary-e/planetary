@@ -155,7 +155,7 @@ To add a second organizer, repeat the process from a fresh organizer root and ad
 ## Rehearse a visit
 
 1. **Alex** enters “I want to run a neighborhood repair café” and saves 24 people in Riverside. Search once before Lee publishes. No one receives the goal. The rules ask for constraints and identify two gaps, venue advice and a caretaker's agreement.
-2. **Lee** chooses **Capacity and access**, reviews the summary and publishes a one-hour offer. Try **Capacity only** first to see the no-match outcome. Withdraw it and publish the full scope to continue.
+2. **Lee** chooses **Capacity and access**, reviews the summary and publishes a 58-minute offer. Try **Capacity only** first to see the no-match outcome. Withdraw it and publish the full scope to continue.
 3. **Alex** searches, reviews the connection invitation and selects **Send connection invitation**. **Lee** sees a connection invitation from Alex with no goal, group size or district. Try **Decline connection** to stop here. To continue, choose **Accept connection**.
 4. **Alex** selects **Check Lee’s connection**. Lee still has no venue request. Review the group size, district and purpose. Select **Send venue request**. **Lee** can decline the task even after accepting the connection. Evaluate locally, compare the proposed finding with Lee’s private note and share the advice. **Alex** checks for advice.
 5. **Alex** drafts a test email for Saturday at 10 and selects **Invite Sam to connect**. **Sam** opens Test Mail and chooses **Accept mailbox connection** or **Decline mailbox connection**. The mailbox receives only a thread reference, channel and deadline from the authenticated route. The venue, time and text stay on Alex’s node.
