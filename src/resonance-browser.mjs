@@ -12,23 +12,22 @@ import { contact, frame, policy, readFrame, stopChannel } from './resonance-hand
 import { selectRelationship, transaction, withdrawListing } from './resonance-session.mjs'
 import { collaborationOver, incoming } from './transport.ts'
 import { advise } from './workflow.ts'
+import { deferredProtocol, deferredRoute, pacedClient } from './resonance-deferred.mjs'
 
-const protocol = 'planetary.browser'
 const load = (checkout, dependencies = checkout) =>
   packages(realpathSync(checkout), realpathSync(dependencies), desktopRevision)
 
-export async function startRelay(root, checkout, dependencies) {
+export async function startRelay(root, checkout, dependencies, deferred = true) {
   const { core, relay } = await load(checkout, dependencies)
   const persistDir = join(root, 'relay')
   const key = relay.loadOrCreateRelayIdentity(persistDir)
   const pin = { did: key.did, mlDsa65: core.hybridPublicKey(key) }
   key.secretKey.fill(0)
-  // Two interactive clients share one loopback address. Keep the upstream
-  // default-quota qualification separate from this responsive UI fixture.
+  // Only the original interactive fixture overrides relay defaults.
   const server = relay.createRelayServer({ host: '127.0.0.1', port: 0, persistDir, hybridResponses: true,
-    maxPublishesPerMin: 180, maxSearchesPerMin: 900 })
+    ...(deferred ? {} : { maxPublishesPerMin: 180, maxSearchesPerMin: 900 }) })
   await server.start()
-  return { settings: JSON.stringify({ port: server.getListeningPort(), pin }), close: () => server.stop({ graceful: false }) }
+  return { settings: JSON.stringify({ port: server.getListeningPort(), pin, deferred }), close: () => server.stop({ graceful: false }) }
 }
 
 function privateKey(dir) {
@@ -47,7 +46,8 @@ export async function browserRoute(local, identity, name, settings) {
   const { db } = local
   const role = local.load().view.role
   requireThat(name === 'default' && (role === 'a' || role === 'b') && !identity?.address)
-  const { port, pin } = JSON.parse(settings)
+  const { port, pin, deferred = false } = JSON.parse(settings)
+  const protocol = deferred ? deferredProtocol : 'planetary.browser'
   requireThat(Number.isInteger(port) && port > 0 && port <= 65535)
   const relayUrl = 'ws://127.0.0.1:' + port
   const { RESONANCE_CHECKOUT: checkout, RESONANCE_DEPENDENCIES: deps } = process.env
@@ -58,34 +58,44 @@ export async function browserRoute(local, identity, name, settings) {
   const stat = lstatSync(path, { throwIfNoEntry: false })
   requireThat(!stat || stat.isFile() && stat.nlink === 1 && !(stat.mode & 0o077))
   const store = await node.openStoreAsync(path, privateKey(dir))
-  const client = node.createRelayClient({ relayUrl, hybridResponsePins: new Map([[relayUrl, pin]]) })
+  const relay = node.createRelayClient({ relayUrl, hybridResponsePins: new Map([[relayUrl, pin]]) })
+  const budget = deferred ? pacedClient(db, relay) : undefined
+  const client = budget?.client ?? relay
   const manager = node.createPairwiseChannelManagerV2(store, client)
   db.exec('CREATE TABLE IF NOT EXISTS browser_route (slot INTEGER PRIMARY KEY CHECK(slot=1), state TEXT NOT NULL) STRICT')
   const write = db.prepare('INSERT OR REPLACE INTO browser_route VALUES (1,?)')
   let state = JSON.parse(db.prepare('SELECT state FROM browser_route').get()?.state ?? '{"stage":"idle"}')
+  if (state.stage !== 'idle') requireThat(!!state.deferred === deferred, 'Use the original channel mode.')
   let retryable, proof, verifiedUntil = 0, challenge, unavailable = false, nextPoll = 0
   const channel = () => state.id && manager.getByChannelId(state.id)
   const listing = () => state.item && store.getPublicationForItem(state.item)
-  function persist(next, snapshot) {
+  function persist(next, snapshot, receipt) {
+    next = { ...next, deferred }
+    if (next.stage === 'stopped') {
+      delete next.outbox
+      delete next.nonce
+      delete next.authenticated
+    }
     transaction(db, () => {
       write.run(JSON.stringify(next))
       if (snapshot) local.save(snapshot)
+      if (receipt) db.prepare('INSERT INTO resonance_receipt VALUES (?)').run(receipt)
     })
     state = next
   }
   function trusted() {
-    return identity?.allowed && identity.active() && (!state.binding || state.binding === identity.binding) &&
+    return !!identity?.allowed && identity.active() && (!state.binding || state.binding === identity.binding) &&
       db.prepare('SELECT binding FROM pairing WHERE role=?').get(role)?.binding === identity.binding
   }
   function allowed() {
     requireThat(trusted() && state.stage !== 'stopped' && (!state.expires || state.expires > Date.now()),
       'Check the original pairing and deadline. You can still stop locally.')
   }
-  function active() {
+  function active(allowPending = false) {
     allowed()
     const c = channel()
     const selected = db.prepare('SELECT * FROM resonance_session WHERE slot=1').get()
-    requireThat(state.stage === 'active' && state.withdrawn && c?.status === 'active' && !c.pendingOutbound &&
+    requireThat(state.stage === 'active' && state.withdrawn && c?.status === 'active' && (allowPending || !c.pendingOutbound) &&
       selected?.channel === state.id && selected.enrollment === identity.binding && !selected.stopped)
   }
   function verified() {
@@ -94,7 +104,10 @@ export async function browserRoute(local, identity, name, settings) {
     proof.check()
   }
   function view() {
-    return { stage: state.stage, expires: state.expires, verified: !!proof && trusted() && Date.now() < verifiedUntil,
+    return { stage: state.stage, expires: state.expires, deferred,
+      paused: !!state.paused, queued: !!state.outbox, awaitingOffer: !!state.nonce && !state.authenticated,
+      resumeAt: budget && Math.max(budget.ready('read', 2), state.outbox || state.closing ? budget.ready('write') : 0),
+      verified: deferred ? !!state.authenticated && trusted() && state.expires > Date.now() : !!proof && trusted() && Date.now() < verifiedUntil,
       pending: !!channel()?.pendingOutbound || !!state.retry || (state.stage === 'active' && !state.withdrawn),
       unavailable, closing: !!state.closing }
   }
@@ -110,6 +123,7 @@ export async function browserRoute(local, identity, name, settings) {
     persist({ ...state, stage: 'stopped', closing: true, retry: undefined })
     if (state.id) {
       db.exec('UPDATE resonance_session SET stopped=1')
+      requireThat(!state.paused, 'Resume synchronization to send the withdrawal.')
       await stopChannel(manager, state.id)
       if (channel().pendingOutbound) {
         requireThat(channel().pendingOutbound.kind === 'channel-close')
@@ -289,14 +303,29 @@ export async function browserRoute(local, identity, name, settings) {
     verified()
     await send({ key, reply: result }, row.expiresAt)
   }
-  async function serve() {
-    if (!await pull()) {
-      const snapshot = local.load()
-      disconnect(snapshot.view, 'withdrawn')
-      delete snapshot.view.offer
-      persist({ ...state, stage: 'stopped', closing: true }, snapshot)
-      return stop()
+  async function remoteStop(trustLost = false) {
+    const snapshot = local.load()
+    const { view: owner } = snapshot
+    if (role === 'b') {
+      disconnect(owner, 'withdrawn')
+      delete owner.offer
+    } else if (owner.project && !owner.project.confirmed) {
+      const p = owner.project
+      if (trustLost) p.trustLost = true
+      if (p.connection) p.connection.status = 'withdrawn'
+      p.result = { status: 'withdrawn' }
+      if (!p.sent && !p.mailUncertain) delete p.invitation
+      if (!p.mailUncertain) delete p.confirmation
+      delete p.contacting
     }
+    persist({ ...state, stage: 'stopped', closing: true }, snapshot)
+    for (const row of rows()) forget(row)
+    await stop()
+  }
+  const delayed = deferred && deferredRoute({ core, identity, local, channel, current: () => state,
+    persist, active, pull, rows, forget, stop, remoteStop, manager, budget })
+  async function serve() {
+    if (!await pull()) return remoteStop()
     for (const row of rows()) {
       if (row.expiresAt <= Date.now() || db.prepare('SELECT 1 FROM resonance_receipt WHERE message=?').get(row.messageId)) {
         forget(row)
@@ -363,6 +392,10 @@ export async function browserRoute(local, identity, name, settings) {
     if (state.retry === 'request') return requestChannel()
     if (state.retry === 'accept') return decide(true)
     if (state.stage !== 'active') return discover()
+    if (delayed) {
+      await withdraw()
+      return delayed.sync()
+    }
     const c = channel()
     const op = c.pendingOutbound
     if (op) {
@@ -389,8 +422,34 @@ export async function browserRoute(local, identity, name, settings) {
     if (['requestChannel', 'acceptChannel', 'declineChannel', 'verifyChannel', 'stopChannel', 'retryChannel'].includes(action)) {
       exact(cmd, 'action')
     }
+    if (delayed && ['pauseSync', 'resumeSync'].includes(action)) {
+      exact(cmd, 'action')
+      const pause = action === 'pauseSync'
+      requireThat(pause ? state.stage === 'active' && !state.paused : state.paused)
+      persist({ ...state, paused: pause }, snapshot)
+      nextPoll = 0
+      return true
+    }
+    if (state.paused) requireThat(action !== 'retryChannel',
+      'Resume synchronization to finish this operation.')
+    if (delayed && role === 'b' && action === 'revoke') {
+      advise(owner, cmd, Date.now())
+      disconnect(owner, 'withdrawn')
+      persist({ ...state, stage: 'stopped', closing: true }, snapshot)
+      try { await stop() } catch { unavailable = true }
+      return true
+    }
+    if (delayed && state.stage === 'active' && await delayed.command(cmd, snapshot)) {
+      if (state.outbox || action === 'refresh') nextPoll = 0
+      return true
+    }
     if (action === 'stopChannel') {
       requireThat(role === 'b' && owner.connection?.status === 'declined')
+      if (delayed) {
+        persist({ ...state, stage: 'stopped', closing: true }, snapshot)
+        try { await stop() } catch { unavailable = true }
+        return true
+      }
       await stop()
       local.save(snapshot)
     } else if (action === 'retryChannel') {
@@ -440,7 +499,27 @@ export async function browserRoute(local, identity, name, settings) {
     return true
   }
   async function tick() {
-    if (state.stage === 'idle' || state.stage === 'stopped' || !trusted()) return
+    if (delayed && state.stage === 'stopped' && !state.closing && role === 'a') {
+      const snapshot = local.load()
+      const p = snapshot.view.project
+      if (p?.closePending && !['pending', 'connected'].includes(p.mailLink?.status)) {
+        if (p.connection && ['pending', 'connected', 'inviting'].includes(p.connection.status)) {
+          p.connection.status = 'withdrawn'
+        }
+        delete p.closePending
+        local.save(snapshot)
+      }
+      return
+    }
+    if (delayed && !state.paused && state.closing && Date.now() >= nextPoll && !budget.ready('write')) {
+      nextPoll = Date.now() + 10_000
+      return stop()
+    }
+    if (state.stage === 'idle' || state.stage === 'stopped') return
+    if (!trusted()) {
+      if (delayed) return state.id ? remoteStop(true) : stop()
+      return
+    }
     if (state.expires <= Date.now()) {
       const snapshot = local.load()
       if (role === 'b') {
@@ -455,18 +534,24 @@ export async function browserRoute(local, identity, name, settings) {
       persist({ ...state, stage: 'stopped', closing: true }, snapshot)
       return stop()
     }
-    if (Date.now() < nextPoll || state.retry || channel()?.pendingOutbound ||
+    if (delayed && role === 'a') {
+      const p = local.load().view.project
+      if (!p || p.canceled || p.ended || p.closePending) return stop()
+    }
+    if (state.paused || delayed && budget.ready('read', 2)) return
+    if (Date.now() < nextPoll || state.retry || (!delayed && channel()?.pendingOutbound) ||
       state.stage === 'active' && !state.withdrawn) return
     try {
-      if (role === 'b' && state.stage === 'active') await serve()
+      if (delayed && state.stage === 'active') await delayed.sync()
+      else if (role === 'b' && state.stage === 'active') await serve()
       else if (state.stage === 'listing' || state.stage === 'requested') await discover()
       else return
       unavailable = false
-      nextPoll = Date.now() + (state.stage === 'active' ? 100 : 900)
+      nextPoll = Date.now() + (delayed ? 5500 : state.stage === 'active' ? 100 : 900)
     } catch {
       unavailable = true
-      nextPoll = Date.now() + 2000
+      nextPoll = Date.now() + (delayed ? 10_000 : 2000)
     }
   }
-  return { peer, view, command, tick, stop, stopped: () => ['idle', 'stopped'].includes(state.stage) && !state.closing }
+  return { peer: delayed ? delayed.peer : peer, view, command, tick, stop, stopped: () => ['idle', 'stopped'].includes(state.stage) && !state.closing }
 }

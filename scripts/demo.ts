@@ -7,11 +7,12 @@ import { prepareDemo } from '../src/identity.ts'
 
 process.umask(0o077)
 const args = process.argv.slice(2)
-const channel = args[0] === '--channel'
+const deferred = args[0] === '--async'
+const channel = deferred || args[0] === '--channel'
 if (channel) {
   args.shift()
   if (!args[0]) throw Error('Supply the pinned Resonance checkout for this mode.')
-  process.env.PLANETARY_RUNTIME = join(runtime(), 'resonance-visit')
+  process.env.PLANETARY_RUNTIME = join(runtime(), deferred ? 'resonance-async' : 'resonance-visit')
 }
 const independent = !channel && args[0] === '--node'
 const selected = independent ? args[1] : undefined
@@ -29,7 +30,7 @@ if (!Number.isInteger(peerPort) || peerPort < 1024 || peerPort > 65535 ||
 if (independent && !process.env.PLANETARY_RUNTIME) throw Error('Set a separate PLANETARY_RUNTIME for this node.')
 const root = runtime()
 if (!independent) prepareDemo()
-const relay = channel ? await (await import('../src/resonance-browser.mjs')).startRelay(root, checkout, dependencies) : undefined
+const relay = channel ? await (await import('../src/resonance-browser.mjs')).startRelay(root, checkout, dependencies, deferred) : undefined
 const key = () => randomBytes(32).toString('hex')
 const mail = key()
 const children: ChildProcess[] = []

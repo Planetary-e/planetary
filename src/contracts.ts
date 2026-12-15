@@ -32,6 +32,11 @@ export type Advisor = {
 export type Inbox = { role: 'c', messages: Message[], connections: MailLink[] }
 export type View = Organizer | Advisor | Inbox
 export type ChannelView = {
+  deferred?: boolean
+  paused?: boolean
+  queued?: boolean
+  awaitingOffer?: boolean
+  resumeAt?: number
   stage: 'idle' | 'listing' | 'matched' | 'requested' | 'review' | 'active' | 'stopped'
   verified: boolean
   unavailable: boolean
@@ -40,6 +45,7 @@ export type ChannelView = {
   expires?: number
 }
 export type Command =
+  | { action: 'pauseSync' | 'resumeSync' }
   | { action: 'requestChannel' | 'acceptChannel' | 'declineChannel' | 'verifyChannel' | 'stopChannel' | 'retryChannel' | 'checkTask' | 'checkDelivery' }
   | { action: 'start', goal: string }
   | { action: 'clarify', district: District, size: number }

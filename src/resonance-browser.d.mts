@@ -3,7 +3,7 @@ import type { Identity } from './identity.ts'
 import type { store } from './storage.ts'
 import type { Collaboration } from './transport.ts'
 
-export function startRelay(root: string, checkout: string, dependencies?: string): Promise<{
+export function startRelay(root: string, checkout: string, dependencies?: string, deferred?: boolean): Promise<{
   settings: string, close(): Promise<void>
 }>
 export function browserRoute(local: ReturnType<typeof store>, identity: Identity | undefined,

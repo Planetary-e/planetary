@@ -122,7 +122,8 @@ function ProjectStep({ project, peer, perform, route }: { route?: ChannelView; p
     if (connection?.status === 'connected' && connection.expires > Date.now()) return <Card title={`Ask ${peer} for venue advice`} icon="people">
       <p>{peer} accepted your connection invitation. You can now choose whether to send the venue request.</p>
       <Disclosure title={`Review what ${peer} will receive`}><p>From Alex · {project.size} people · {project.district}</p><p>You’re asking for advice on venue capacity and access for a site visit.</p></Disclosure>
-      <div className="actions"><Action onClick={action({ action: 'contact' })}>Send venue request</Action></div>
+      {route?.deferred && <p>Your agent will send this request when the relay is available. You can cancel before dispatch. The adviser may retain any copy already sent.</p>}
+      <div className="actions"><Action onClick={action({ action: 'contact' })}>{route?.deferred ? 'Queue venue request' : 'Send venue request'}</Action></div>
     </Card>
     if (connection) return <Card title={`Waiting for ${peer} to connect`} icon="people">
       <p>{peer} can accept or decline. Your venue request stays in your workspace until you choose to send it.</p>
@@ -149,7 +150,8 @@ function ProjectStep({ project, peer, perform, route }: { route?: ChannelView; p
   }
   if (!advice) {
     return <Card title={`Waiting for ${peer}’s advice`} icon="people">
-      <p>{peer} received the request for {project.size} people in {project.district}. Check for updates after {peer} decides whether to share advice.</p>
+      {route?.deferred ? <p>{route.queued ? 'Your request is waiting for relay delivery.' : 'The relay accepted your request. Receipt by the adviser is still unconfirmed.'} Your agent checks automatically for a decision.</p> :
+      <p>{peer} received the request for {project.size} people in {project.district}. Check for updates after {peer} decides whether to share advice.</p>}
       <div className="actions"><Action onClick={action({ action: 'refresh' })}>Check for advice</Action></div>
     </Card>
   }

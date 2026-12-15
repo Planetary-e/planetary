@@ -28,6 +28,7 @@
 | [024](024-personal-clarification.md) | Local rehearsal | Clarify uncertainty with the owner and review any persistent correction |
 | [025](025-resonance-session.md) | Local rehearsal | Bind a single visit to one verified Resonance relationship across restarts |
 | [026](026-browser-channel.md) | Opt-in rehearsal | Run the owner-reviewed browser workflow over a pinned local Resonance relay |
+| [027](027-deferred-collaboration.md) | Opt-in rehearsal | Deliver owner-approved requests and decisions across outages under normal relay quotas |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

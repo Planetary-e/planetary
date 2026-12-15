@@ -45,13 +45,13 @@ export function AdvisorHome({ view, peer, perform, route }: { route?: ChannelVie
             <div className="actions"><Action onClick={() => perform({ action: 'evaluate' })}>Evaluate locally</Action><Action secondary onClick={() => perform({ action: 'decline' })}>Decline request</Action></div>
           </>}
           {view.draft && requestPending && <>
-            <Disclosure title={`Review what ${peer} will receive`}><p>{route ? `Sharing lets ${peer} retrieve the finding below over the verified channel.` : `Sharing sends the finding below to ${peer} for this venue request.`}</p></Disclosure>
+            <Disclosure title={`Review what ${peer} will receive`}><p>{route?.deferred ? `Queue this finding for automatic delivery to ${peer} when the relay is available. You can revoke it before dispatch.` : route ? `Sharing lets ${peer} retrieve the finding below over the verified channel.` : `Sharing sends the finding below to ${peer} for this venue request.`}</p></Disclosure>
             <Facts finding={view.draft} />
-            <div className="actions"><Action onClick={() => perform({ action: 'share' })}>Share advice</Action><Action secondary onClick={() => perform({ action: 'decline' })}>Decline request</Action></div>
+            <div className="actions"><Action onClick={() => perform({ action: 'share' })}>{route?.deferred ? 'Queue advice' : 'Share advice'}</Action><Action secondary onClick={() => perform({ action: 'decline' })}>Decline request</Action></div>
           </>}
           {view.result?.status === 'shared' && <>
             <Facts finding={view.result.finding} />
-            <p className="small muted">Revoking stops future use. {peer} may retain a finding already received.</p>
+            <p className="small muted">{route?.deferred ? 'Revoking closes this collaboration. A remote agent learns of the change after syncing.' : 'Revoking stops future use.'} {peer} may retain a finding already received.</p>
             {connected && <div className="actions"><Action danger onClick={() => perform({ action: 'revoke' })}>Revoke advice</Action></div>}
           </>}
         </Card>}

@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-022](EXP-022.md) exercises deferred collaboration with default quotas, process loss, expiry and human withdrawal.
+
 [EXP-021](EXP-021.md) exercises the Resonance browser flow, three forced restarts and offline cancellation.
 
 [EXP-020](EXP-020.md) checks independent macOS and Linux agents, crash recovery and cancellation over Resonance.

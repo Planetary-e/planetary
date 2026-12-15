@@ -11,7 +11,8 @@ import type { View } from '../src/contracts.ts'
 import type { Channel } from '../src/mail.ts'
 
 const repo = new URL('../', import.meta.url)
-const privateChannel = process.env.PLANETARY_TEST_CHANNEL === '1'
+const deferred = process.env.PLANETARY_TEST_CHANNEL === 'async'
+const privateChannel = deferred || process.env.PLANETARY_TEST_CHANNEL === '1'
 const launcherName = 'planetary-demo.html'
 const privateNote = 'LEE_PRIVATE_73'
 const privateGoal = 'ALEX_PRIVATE_42'
@@ -27,7 +28,7 @@ async function openPerspective(browser: Browser, launcher: string, name: string)
     tab.getByRole('link', { name, exact: true }).click(),
   ])
   await tab.close()
-  page.setDefaultTimeout(privateChannel ? 12000 : 5000)
+  page.setDefaultTimeout(deferred ? 90000 : privateChannel ? 12000 : 5000)
   return page
 }
 
@@ -105,6 +106,7 @@ async function inviteLee(alex: Page, lee: Page) {
   assert.equal(await alex.getByRole('button', { name: 'Send venue request', exact: true }).count(), 0)
   await click(alex, 'Send connection invitation')
   await heading(alex, 'Waiting for Lee to connect')
+  if (deferred) await heading(lee, 'Connection invitation from Alex')
   const pending = await reloadView(lee)
   assert(pending.role === 'b')
   assert.equal(pending.request, undefined)
@@ -119,14 +121,14 @@ async function openRequest(alex: Page, lee: Page) {
   await inviteLee(alex, lee)
   await click(lee, 'Accept connection')
   await heading(lee, 'Connected to Alex')
-  await click(alex, 'Check Lee’s connection')
+  if (!deferred) await click(alex, 'Check Lee’s connection')
   await heading(alex, 'Ask Lee for venue advice')
   await shows(alex, 'Review what Lee will receive')
   const connected = await reloadView(lee)
   assert(connected.role === 'b')
   assert.equal(connected.connection?.status, 'connected')
   assert.equal(connected.request, undefined)
-  await click(alex, 'Send venue request')
+  await click(alex, deferred ? 'Queue venue request' : 'Send venue request')
   await heading(alex, 'Waiting for Lee’s advice')
   await lee.reload()
   await heading(lee, 'Request from Alex')
@@ -162,15 +164,16 @@ async function connectSam(alex: Page, sam: Page, channel: Channel, ...privateDet
   assert.equal(connected.messages.some(message => message.thread === thread), false)
 }
 
-test('three people arrange a visit, transfer a revised method, and honor a refusal', { timeout: privateChannel ? 180000 : 90000 }, async t => {
+test(deferred ? 'deferred advice, quota wait and revocation before mail' :
+  'three people arrange a visit, transfer a revised method, and honor a refusal', { timeout: privateChannel ? 180000 : 90000 }, async t => {
   const runtime = await mkdtemp(join(tmpdir(), 'planetary-e2e-'))
-  const launcher = pathToFileURL(join(runtime, privateChannel ? 'resonance-visit' : '', launcherName)).href
+  const launcher = pathToFileURL(join(runtime, deferred ? 'resonance-async' : privateChannel ? 'resonance-visit' : '', launcherName)).href
   const checkout = process.env.RESONANCE_CHECKOUT
   const demoArgs = [fileURLToPath(new URL('scripts/demo.ts', repo))]
   if (checkout) demoArgs.unshift('--experimental-transform-types')
   if (privateChannel) {
     assert.ok(checkout)
-    demoArgs.push('--channel')
+    demoArgs.push(deferred ? '--async' : '--channel')
   }
   if (checkout) demoArgs.push(checkout, process.env.RESONANCE_DEPENDENCIES || checkout)
   const demo = spawn(process.execPath, demoArgs, {
@@ -230,6 +233,27 @@ test('three people arrange a visit, transfer a revised method, and honor a refus
   await alex.setViewportSize({ width: 1440, height: 1000 })
 
   await startProject(alex, `We want to organize a neighborhood repair café. ${privateGoal}`, 'Riverside', 24)
+  if (deferred) {
+    await openRequest(alex, lee)
+    await click(lee, 'Evaluate locally')
+    await excludes(alex, 'Willow Hall', privateNote)
+    await click(lee, 'Pause sync')
+    await click(lee, 'Queue advice')
+    await shows(lee, 'Sync paused')
+    await excludes(alex, 'Willow Hall')
+    await click(lee, 'Resume sync')
+    await heading(alex, 'Willow Hall')
+    await excludes(alex, privateNote)
+    await alex.getByLabel('Visit time', { exact: true }).fill('Saturday at 10:00')
+    await click(alex, 'Draft invitation')
+    await heading(alex, 'Connect with Sam')
+    await click(lee, 'Revoke advice')
+    await heading(alex, 'Lee withdrew the advice')
+    await excludes(alex, 'Willow Hall')
+    await heading(sam, 'You’re all caught up')
+    assert.deepEqual(browserErrors, [])
+    return
+  }
   await click(alex, 'Search for advice')
   await shows(alex, /No current offer found/)
   const scope = lee.getByRole('combobox', { name: /What can you check/ })

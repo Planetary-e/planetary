@@ -36,6 +36,23 @@ Run the two [browser fault and consent journeys](experiments/EXP-021.md) with an
 RESONANCE_CHECKOUT=../resonance RESONANCE_DEPENDENCIES=/path/to/prepared/resonance npm run e2e:channel
 ```
 
+## Collaborate across disconnections
+
+Use this variant for default Resonance quotas. The interactive launcher above uses a higher-quota local fixture. Each mode has separate profiles. Use the same clean checkout and prepared dependency directory described above.
+
+```sh
+npm run demo:async -- ../resonance /path/to/prepared/resonance
+```
+
+Open the new private launcher under `resonance-async`. Follow the same offer, channel review, verification and connection steps. A signed offer and each decision arrive on a later sync. Keep the launcher running. The two owners share ten writes and thirty reads per minute. Allow a minute for the first task to leave the queue.
+
+1. Once connected, select **Pause sync** as Lee. As Alex, review the exact group details and choose **Queue venue request**. The status distinguishes waiting locally from relay acceptance. Either owner can still stop locally.
+2. Pause Alex and resume Lee. Lee can evaluate locally and choose **Queue advice** or decline. Resume Alex to receive the decision. To test withdrawal, revoke as Lee before resuming Alex and allow the closure to reach the relay. Revocation ends this collaboration.
+3. Restart with the same runtime to recover a queued decision. A pause survives restart. Resume to propagate a local withdrawal. After a temporary failure during initial publication or channel setup, use **Retry channel operation**. An outage never resets the original deadline of at most 58 minutes. If permission expires, start again with new approvals.
+4. Keep both agents online to use advice for test mail. If the live check times out or capacity is exhausted, wait for the next window and review the action again. No message to Sam is sent in the background.
+
+The [process trials](experiments/EXP-022.md) kill individual owners with the relay still running. The combined browser launcher stops all its children on exit. Closing a tab leaves the agent running. Use **Pause sync** to hold all peer traffic for that owner.
+
 ## Try your private agent
 
 1. Open Alex or Lee, select the intended workspace and choose **Your private agent**. Sam’s mailbox stays independent. The demo interface is in English. Use fictional information.
@@ -213,6 +230,8 @@ To add a second organizer, repeat the process from a fresh organizer root and ad
 | `npm run test:hardware` | Real Apple Secure Enclave signing and TLS key protection, restart, tampering, cancellation and recovery. Requires compatible hardware. |
 | `npm run integration` | Mutual TLS, ML-DSA-65 channel proofs, four independent nodes, cross-peer isolation, impersonation, replay, key changes, restart and withdrawal |
 | `npx playwright install chromium` | Install the test browser once if missing. Alternatively set CHROMIUM_PATH to an existing executable. |
+| `npm run test:async -- ../resonance /path/to/prepared/resonance` | [Default-quota process trials](experiments/EXP-022.md) with synthetic owners. Allow five minutes. Append a scenario name to isolate one trial. |
+| `npm run e2e:async` | Deferred browser decisions, pause, recovery and withdrawal. Use the same environment variables as for the interactive channel. |
 | `npm run e2e:channel` | [Resonance visits and interruption recovery](experiments/EXP-021.md). Set the checkout and dependency paths as described above. |
 | `npm run e2e` | Build and run the visit and multi-peer Chromium journeys in temporary runtimes |
 | `npm run semantic -- <checkout> <dependency-checkout> <model-root>` | Optional [offline two-profile experiment](resonance-integration.md#run-semantic-discovery-offline). Read the relevance result separately from protocol status. |

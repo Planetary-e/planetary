@@ -2,6 +2,8 @@
 
 Planetary owns the collaboration workflow, permissions and learning. The running demo uses Resonance for optional signed discovery. A [separate assessment](experiments/EXP-017.md) evaluates its Node API for private communication. A match is an unverified suggestion. It grants no permission to contact a peer or disclose an original. The [Planetary handshake](decisions/014-mutual-connection.md) requires an invitation and acceptance before task communication. Alex separately releases the reviewed task. Sam controls a different mailbox connection. The default browser uses native communication. [Browser channel mode](local-network.md#use-resonance-for-the-entire-peer-exchange) uses Resonance for the full peer exchange. In the [independent node trial](experiments/EXP-020.md), Resonance carries the private peer exchange and Planetary enforces consent. The working reference is `development` at `bfa248da85b1784ba3713c9a0b7d2c5bbe7143be`, with a clean tracked checkout. [Resonance source](https://github.com/Planetary-e/resonance/tree/bfa248da85b1784ba3713c9a0b7d2c5bbe7143be) · [Planetary repository boundary](decisions/001-repositories.md)
 
+The [asynchronous browser variant](local-network.md#collaborate-across-disconnections) uses the same pinned Node API with default relay quotas. It supports non-overlapping availability for requests, findings and human decisions. See [EXP-022](experiments/EXP-022.md).
+
 ## Run the signed index in the browser demo
 
 For a prepared sibling with installed dependencies, run the following from the Planetary root.
@@ -166,7 +168,7 @@ The revised pin includes opt-in [hybrid channels](https://github.com/Planetary-e
 
 ### Communication boundary
 
-In the demo, Planetary handles identity enrollment, authentication, invitation, acceptance, refusal, closure and task transport. Node certificates, enrollment identifiers and task data stay outside Resonance. The local mailbox handles its own thread grants, message delivery and replies. The older compatibility experiment at Planetary `0cb5a52` exercised Resonance content delivery in isolation. That path has been removed from the current probe. Only the isolated channel assessment uses the pairwise API for synthetic task messages.
+In the default demo, Planetary handles identity enrollment, authentication, invitation, acceptance, refusal, closure and task transport. Node certificates, enrollment identifiers and task data stay outside Resonance. The local mailbox handles its own thread grants, message delivery and replies. The older compatibility experiment at Planetary `0cb5a52` exercised Resonance content delivery in isolation. That path has been removed from the current probe. The isolated channel trials and opt-in browser channels use the pairwise API for synthetic task messages.
 
 The updated desktop also offers one private refinement of a recent search ([upstream change](https://github.com/Planetary-e/resonance/pull/54)). The current Planetary reviewer continues to refine locally using already eligible candidates. Adopting a different discovery operation needs separate evaluation. [Planetary architecture](../ARCHITECTURE.md)
 
