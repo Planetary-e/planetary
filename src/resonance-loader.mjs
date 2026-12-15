@@ -17,7 +17,7 @@ export function within(directory, path) {
   return suffix !== '..' && !suffix.startsWith(`..${sep}`) && !isAbsolute(suffix);
 }
 
-function registerCheckoutExports(checkout, dependencyCheckout) {
+export function registerCheckoutExports(checkout, dependencyCheckout) {
   const packages = new Map(['core', 'node', 'relay'].map(name => {
     const root = join(checkout, 'packages', name);
     const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
@@ -61,7 +61,7 @@ function registerCheckoutExports(checkout, dependencyCheckout) {
   });
 }
 
-export const desktopRevision = '067a63256af3830f85d50b9f4f7d66494dddcfad'
+export const desktopRevision = 'bfa248da85b1784ba3713c9a0b7d2c5bbe7143be'
 
 export function prepareCheckout(checkout, dependencies, expected) {
   const revision = verifyCheckout(checkout);
