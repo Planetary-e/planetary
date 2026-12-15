@@ -8,6 +8,11 @@ export type Plan = [number,number] | 'wait' | 'failure'
 export type Trial = { signal:'specific'|'other'|'complete'|'failure', initial:Plan, fixed:Plan, proactive:Plan }
 export type Study = { fresh?:boolean, arithmetic?:boolean, seed:string, hash:string, trials:Trial[], calls:number, bytes:number, ms:number }
 
+function selected(t:Trial,p:Policy) {
+  const ask = p==='fixed' || (p==='guided' && t.signal==='specific')
+  return { ask, plan:p==='proactive' ? t.proactive : ask ? t.fixed : t.initial }
+}
+
 export function report(data:Study) {
   const cases = data.fresh ? freshBank(data.seed) : bank(data.seed)
   requireThat(data.hash === digest(cases) && cases.length === data.trials.length)
@@ -23,8 +28,7 @@ export function report(data:Study) {
       openings.set(c.group,signature)
     }
     const result = (p:Policy) => {
-      const ask = p==='fixed' || (p==='guided' && t.signal==='specific')
-      const plan = p==='proactive' ? t.proactive : ask ? t.fixed : t.initial
+      const {ask,plan} = selected(t,p)
       requireThat(plan==='wait' || plan==='failure' ||
         (Array.isArray(plan) && plan.length===2 && plan.every(Number.isSafeInteger)))
       const informed = c.mode==='complete' || (c.mode==='missing' && (ask || p==='proactive'))
@@ -86,4 +90,45 @@ export function compare(assisted:Study,direct:Study) {
     delta[row.group] += valid(assisted.trials[i])-valid(direct.trials[i])
   })
   return paired(delta)
+}
+
+// Use one paired draw per twin group. A model change may affect both the
+// decision to ask and the feasibility of the plan made after disclosure.
+export function compareModels(candidate:Study,reference:Study) {
+  requireThat(candidate.seed===reference.seed && candidate.hash===reference.hash &&
+    !!candidate.fresh===!!reference.fresh && !!candidate.arithmetic===!!reference.arithmetic)
+  const next = report(candidate), base = report(reference)
+  requireThat(candidate.calls===reference.calls && candidate.bytes===reference.bytes,
+    'Model comparisons require equal call counts and application input bytes.')
+  const cases = candidate.fresh ? freshBank(candidate.seed) : bank(candidate.seed)
+  function contrast(p:Policy) {
+    const delta = Array(24).fill(0)
+    let wins=0, losses=0, ties=0
+    cases.forEach((row,i)=>{
+      if (row.mode!=='missing') return
+      const valid = (t:Trial) => {
+        const {plan} = selected(t,p)
+        return Number(Array.isArray(plan) && feasible(row,...plan))
+      }
+      const change = valid(candidate.trials[i])-valid(reference.trials[i])
+      delta[row.group]+=change
+      if (change>0) wins++
+      else if (change<0) losses++
+      else ties++
+    })
+    const a=next.metrics[p], b=base.metrics[p]
+    return { ...paired(delta), wins,losses,ties,wrong:a.wrong-b.wrong,questions:a.questions-b.questions,
+      twins:a.twins-b.twins,unsupported:a.unsupported-b.unsupported,
+      complete:a.complete.valid-b.complete.valid, redundant:a.complete.questions-b.complete.questions,
+      refusalCommitments:(a.declined.valid+a.declined.wrong)-(b.declined.valid+b.declined.wrong) }
+  }
+  // Exploratory replay only. Swap the decision to ask across models while
+  // keeping each planner's outputs, including every abstention and failure.
+  function replay(assessor:Study,planner:Study) {
+    const trials = planner.trials.map((t,i)=>({...t,signal:assessor.trials[i].signal}))
+    return report({...planner,trials}).metrics.guided
+  }
+  return { effects:Object.fromEntries(policies.map(p=>[p,contrast(p)])), next, base,
+    candidateQuestionsOnly:replay(candidate,reference),
+    candidatePlanningOnly:replay(reference,candidate) }
 }

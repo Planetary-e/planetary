@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { solve } from '../src/arithmetic.ts'
 import { interpret } from '../src/quantities.ts'
 import { bank, freshBank } from './clarification-bank.ts'
-import { compare, report, type Trial, type Study, type Plan } from './clarification-score.ts'
+import { compare, compareModels, report, type Trial, type Study, type Plan } from './clarification-score.ts'
 import { digest } from './open-briefs.ts'
 import { owner, exchange, screen } from './study-owners.ts'
 import { inputs } from '../src/collaboration.ts'
@@ -12,19 +12,24 @@ import { restartableWorker } from './apple-reason.mjs'
 import { requireThat } from '../src/policy.ts'
 import { exact } from '../src/connection.ts'
 
-const [seed,path] = process.argv.slice(2)
-if (seed==='compare') {
+const args = process.argv.slice(2)
+const qwen = args.at(-1)==='--qwen'
+if (qwen) args.pop()
+const [seed,path] = args
+if (seed==='compare' || seed==='models') {
   const read = (file:string) => JSON.parse(readFileSync(file,'utf8'))
-  console.log(compare(read(path),read(process.argv[4])))
+  const score = seed==='models' ? compareModels : compare
+  console.log(JSON.stringify(score(read(path),read(process.argv[4])),null,2))
 } else if (seed==='report') {
   console.log(JSON.stringify(report(JSON.parse(readFileSync(path,'utf8'))),null,2))
 } else {
   const fresh = path==='direct' || path==='arithmetic'
   const arithmetic = path==='arithmetic'
-  requireThat(!path || fresh)
+  requireThat(args.length<=2 && (!path || fresh))
   const cases = fresh ? freshBank(seed) : bank(seed)
   const study:Study = { fresh,arithmetic,seed,hash:digest(cases),trials:[],calls:0,bytes:0,ms:0 }
-  const worker = await restartableWorker(AbortSignal.timeout(1800000),startReasoner)
+  const alternate = qwen ? await import('./qwen-study.ts') : undefined
+  const worker = await restartableWorker(AbortSignal.timeout(1800000),alternate?.startQwen ?? startReasoner)
   const cache = new Map<string,string>()
   const metered = {
     async choose(input:unknown, signal:AbortSignal) {
@@ -98,5 +103,5 @@ if (seed==='compare') {
     }
   } finally { await worker.close() }
   report(study)
-  console.log(JSON.stringify(screen(study)))
+  console.log(JSON.stringify(screen(alternate ? { ...study, model:'Qwen3.5-4B-Q4_K_M',usage:alternate.usage } : study)))
 }

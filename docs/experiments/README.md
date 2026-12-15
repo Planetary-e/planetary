@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-030](EXP-030.md) compares Qwen3.5-4B and Apple's on-device model on the identical clarification benchmarks, including wrong answers and refusal handling.
+
 [EXP-029](EXP-029.md) compares direct generation and a local arithmetic check across 72 further cases, including refusals.
 
 [EXP-028](EXP-028.md) evaluates a single clarification against hidden numerical constraints using 24 pairs of incompatible plans and 24 controls.

@@ -125,3 +125,31 @@ node scripts/clarification-run.ts ffccb5d8c3a49e50848b14a08a00ce12 arithmetic
 ```
 
 The [bank and checker](../scripts/clarification-bank.ts) are test-only. No application command accepts a study template, target equation or expected answer. In the [replay](../scripts/clarification-score.ts), a guided policy uses the fixed answer only for a specific question. Otherwise it retains the initial plan. The exact same assessed inputs share inference in memory. A failed plan stays in the denominator. The paired interval is in feasible cases out of 48.
+
+## Comparing local reasoning models
+
+[EXP-030](../docs/experiments/EXP-030.md) reuses both clarification banks. The score replay uses Node only. Each command compares one pair of runs and includes the per-policy results.
+
+```sh
+node scripts/clarification-run.ts models tests/fixtures/qwen-scores.json tests/fixtures/clarification-scores.json
+node scripts/clarification-run.ts models tests/fixtures/qwen-direct.json tests/fixtures/clarification-direct.json
+node scripts/clarification-run.ts models tests/fixtures/qwen-arithmetic.json tests/fixtures/clarification-arithmetic.json
+node --test tests/local-model.test.ts
+```
+
+On an Apple Silicon Mac with Node 24, the opt-in [benchmark worker](../scripts/qwen-study.ts) expects two files in `../models/exp030/` relative to the Git root. Keep that directory private and outside both repositories. The worker checks both SHA-256 digests before each launch.
+
+| Artifact | Local filename | SHA-256 |
+|---|---|---|
+| [Qwen3.5-4B, Unsloth Q4_K_M](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf) | `Qwen3.5-4B-Q4_K_M.gguf` | `00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4` |
+| [llama.cpp b13331, macOS ARM64](https://github.com/ggml-org/llama.cpp/releases/download/b13331/llama-b13331-bin-macos-arm64.tar.gz) | `runtime.tgz` | `70f1232461e26b002b1fe414e355fb4e5da89aac935632df3f035c683294881b` |
+
+No system installation is needed. The runner extracts a fresh runtime into a private temporary directory and removes it on ordinary shutdown. It starts llama.cpp in offline mode under macOS `sandbox-exec` with IP networking denied. Communication uses a Unix socket in that directory. There is no remote fallback. These commands exercise only the synthetic experiments. No browser setting or live model provider changes.
+
+```sh
+node scripts/clarification-run.ts d99ff189b0b880de0784b983af0d065b --qwen
+node scripts/clarification-run.ts ffccb5d8c3a49e50848b14a08a00ce12 direct --qwen
+node scripts/clarification-run.ts ffccb5d8c3a49e50848b14a08a00ce12 arithmetic --qwen
+```
+
+Omit `--qwen` to run the Apple baseline with the installed Foundation Models runtime. Use sequential runs to limit hardware contention. Preserve standard output outside the checkout for each run. Use the paired `models` command with those file paths to compare new measurements. The worker supplies the same three output schemas through constrained JSON decoding. Qwen records its own token usage. Apple's worker does not expose equivalent counts here. Input byte totals measure the common application jobs before provider-specific formatting.
