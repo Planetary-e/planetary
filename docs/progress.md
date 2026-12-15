@@ -2,7 +2,7 @@
 
 ## Current milestone · 15 December 2026
 
-**Product priority.** [Open objectives](local-network.md#collaborate-on-an-open-objective) now run over Resonance with private knowledge, local inference, an optional human-only path and owner-reviewed methods. Audio restoration, container gardening and translation share one flow. [EXP-023](experiments/EXP-023.md), [EXP-024](experiments/EXP-024.md) and [EXP-025](experiments/EXP-025.md) distinguish the effects of feedback and independent verification. Evidence for the central hypothesis remains inconclusive.
+**Product priority.** [Open objectives](local-network.md#collaborate-on-an-open-objective) now run over Resonance with private knowledge, local inference, an optional human-only path and owner-reviewed methods. Audio restoration, container gardening and translation share one flow. [EXP-023](experiments/EXP-023.md), [EXP-024](experiments/EXP-024.md) and [EXP-025](experiments/EXP-025.md) distinguish the effects of feedback and independent verification. [EXP-026](experiments/EXP-026.md) tested six pairs on open-ended briefs. Independent drafts yielded 31 usable plans out of 36, compared with 28 under evolving coordination. A second review tied the two approaches. Evidence for the central hypothesis remains inconclusive.
 
 **Deterministic regression with synthetic participants.** A repeatable visit workflow runs on one machine. Two users have rule-based agents. One person uses independent test mail. This is the first N-000 engineering increment. Community selection, the wider research review and end-user demand remain open. No field or anonymity claim is supported.
 
@@ -44,7 +44,7 @@ Run the [verification commands](local-network.md#verification) from the Git root
 
 ## Next session and backlog
 
-Prioritize distributed reasoning over further infrastructure unless a concrete blocker emerges. Next, compare outcome quality on open-ended, independently judged challenges with multiple plausible solutions. Include a metered isolated frontier reference and consenting human teams. Track private disclosures, time, interventions, false commitments and useful refusals. Keep the fixed independent strategy as a control.
+Prioritize distributed reasoning over further infrastructure unless a concrete blocker emerges. Next, cross partner identities and domains, then compare independent drafts with explicit reconciliation on a single executable outcome. Include a metered isolated frontier reference and consenting human teams. Track private disclosures, time, interventions, false commitments and useful refusals. Keep the fixed independent strategy as a control.
 
 1. **Discovery** — Compare a directory and email with a consent-based discovery flow for an unfamiliar organizer and multiple candidate advisers. Include a newcomer, no relevant offer, refusal, silence and an unnecessary introduction. Hold time and follow-ups constant. Count unwanted requests and abstentions. Never select a contact by score alone.
 2. **Integration** — Evaluate [the deferred browser route](decisions/027-deferred-collaboration.md) with competing invitations, several owners behind one address and mismatched clocks before replacing native delivery. Keep physical trials separate until authorized.

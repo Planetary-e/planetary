@@ -43,7 +43,7 @@ export function startReasoner(signal: AbortSignal) {
   }), signal)
 }
 
-export async function reason(worker: Awaited<ReturnType<typeof startReasoner>>, task: Task,
+export async function reason(worker: Pick<Awaited<ReturnType<typeof startReasoner>>, 'choose'>, task: Task,
   context: Context, signal: AbortSignal, options = false): Promise<Advice> {
   const raw = await worker.choose(prompt(task, context, options), signal)
   signal.throwIfAborted()

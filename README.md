@@ -14,7 +14,7 @@ From the Git root with Node 24.15+ on the 24 series, installed project dependenc
 
 [Try the general workflow](docs/local-network.md#collaborate-on-an-open-objective) to plan privately, exchange evidence over Resonance and assess a result. Each owner decides which knowledge, if any, their on-device model can use. A participant can also reply by test email without an agent. The same browser flow handles audio restoration, gardening and translation.
 
-[The experiments](docs/experiments/README.md) compare independent checks, a solo local model and pairs with different histories. The evidence so far does not establish an advantage from learned relationships over a fixed independent check. Manual teams and a separately metered frontier run remain open.
+[The experiments](docs/experiments/README.md) compare independent checks, a solo local model and pairs with different histories. [On 36 open-ended challenges](docs/experiments/EXP-026.md), the primary reviewer rated 31 independent plans and 28 adaptively coordinated plans usable. The second reviewer tied them. The evidence so far does not establish an advantage from learned relationships. Manual teams and a separately metered frontier run remain open.
 
 ## Run the deterministic local network
 

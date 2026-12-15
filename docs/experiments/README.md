@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-026](EXP-026.md) compares adaptive handoffs with independent agents and fixed strategies on open-ended briefs requiring complementary personal knowledge.
+
 [EXP-025](EXP-025.md) tests whether selecting a collaboration method from earlier outcomes improves later decisions.
 
 [EXP-024](EXP-024.md) compares six local conditions on 30 new tasks with a common structured response.
