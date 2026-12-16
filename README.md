@@ -8,6 +8,10 @@ The [private-machine rehearsal](docs/machine-trial.md) covers opt-in private rou
 
 The [Resonance communication rehearsal](docs/experiments/EXP-020.md) runs separate agents on macOS and Linux using one local relay. It tests recovery after process failure, cancellation while offline and renewed enrollment. Use [Resonance in the browser](docs/local-network.md#use-resonance-for-the-entire-peer-exchange) to review channel invitations, arrange a visit through test mail and recover interrupted deliveries. The [asynchronous rehearsal](docs/local-network.md#collaborate-across-disconnections) allows delayed tasks and replies under default relay quotas. Native TLS remains the default.
 
+## Evaluate a change
+
+Run `npm run eval` from the Git root to compare the current implementation with the local reference. See [Platform evaluation v1](benchmarks/README.md#platform-evaluation-v1) for live checks, cost comparisons and coverage.
+
 ## Collaborate on your own objective
 
 From the Git root with Node 24.15+ on the 24 series, installed project dependencies and a [prepared Resonance checkout](docs/resonance-integration.md), run `npm run collaborate -- ../resonance`. For dependencies installed separately, pass the matching installation as a second path. Open the private launcher. Use invented details only.

@@ -1,10 +1,22 @@
 # Architecture and privacy
 
+The [Planetary glossary](docs/glossary.md) names the people, agent roles, processes and shared services in the prototype.
+
 See [Decision 007](docs/decisions/007-local-network.md) for the implemented local boundaries and [engineering progress](docs/progress.md) for their verification status.
 
 **Planetary** organizes goals, decisions and learning on each node. **Resonance** supplies peer discovery. Planetary keeps the channel for task communication separate from matching. [Decision 025](docs/decisions/025-resonance-session.md) adds an isolated Resonance mailbox route between independent agents. Planetary controls each task decision and [Decision 026](docs/decisions/026-browser-channel.md) offers the route in the browser with isolated workspaces. Native TLS remains the default. Each node selects **inference** resources for a specific operation.
 
 [Decision 028](docs/decisions/028-general-collaboration.md) adds an open-objective workflow on the deferred Resonance channel. One shared state machine validates offers, decisions and released evidence. The node selects its own private inputs and rechecks consent around inference. The model returns suggestions only. Owner actions and the signed transport operate independently of the model. The same interface supports a separate human-only mail conversation.
+
+[Decision 039](docs/decisions/039-agent-messages.md) separates immediate interaction, routing judgment, reasoning and draft review inside a private workspace. Local messages identify each role and task. A proposed handoff still needs a separate owner action under the existing collaboration protocol.
+
+[Decision 040](docs/decisions/040-capability-learning.md) keeps capability evidence and optional overnight suggestions in a separate encrypted catalogue. The owner can approve a distinct discovery description for local semantic matching over Resonance.
+
+[Decision 041](docs/decisions/041-team.md) lets one owner coordinate three enrolled relationships concurrently. Each keeps its own Resonance route and consent history. Local synthesis requires a separate grant from each selected contributor and checks that every reply still serves the same objective and success criterion.
+
+[Decision 042](docs/decisions/042-offer-review.md) adds an optional private comparison of one need and one verified, model-approved offer. Similarity prioritizes review. Only the requester decides whether to invite.
+
+[Decision 043](docs/decisions/043-precontact.md) keeps clarification and candidate assessment separate. Local Qwen receives one requester-selected field before search. The browser compares current scores for identical wording. Owners retain control over discovery and every channel request.
 
 ## Current capabilities and remaining work
 

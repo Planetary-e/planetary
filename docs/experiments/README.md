@@ -1,5 +1,43 @@
 # Experiments
 
+[EXP-052](EXP-052.md) checks the platform evaluation reference, paired changes and reproduction with offline Qwen.
+
+[EXP-051](EXP-051.md) separates how private clarification and score filtering affect contacts, disclosures and missed collaborators on 80 previous and 80 new openings.
+
+[EXP-050](EXP-050.md) compares fingerprint thresholds, private Qwen review and optional additional thinking on 80 requests.
+
+[EXP-049](EXP-049.md) evaluates a stricter matching threshold and three concurrent collaboration workflows with independent contributors.
+
+[EXP-048](EXP-048.md) compares onboarding, daily observations and local overnight consolidation for discovery and tests collaboration through independent workspaces.
+
+[EXP-047](EXP-047.md) compares local reasoning effort and individual role replacements on fictional delegation requests.
+
+[EXP-046](EXP-046.md) compares one optional private choice with no input and full Astra owner review on three sets of fictional tasks.
+
+[EXP-045](EXP-045.md) measures the effect of progressively reducing simulated owner review on open-ended plans, withdrawals and missing facts.
+
+[EXP-044](EXP-044.md) compares direct Astra and simulated owners with and without local agents at low and high effort on 72 new synthetic decisions.
+
+[EXP-043](EXP-043.md) measures false stops, missing evidence, owner corrections and the quality of the resulting drafts.
+
+[EXP-042](EXP-042.md) completes the quick and high effort comparison on four local models with matched cases and caps.
+
+[EXP-041](EXP-041.md) compares local reasoning engines, thinking budgets and partner feedback on the same 24 decisions as EXP-039.
+
+[EXP-040](EXP-040.md) traces the 24 Qwen exchanges and tests individual decisions, additional thinking, owner clarifications and self-review.
+
+[EXP-039](EXP-039.md) measures whether revised coordination lessons improve free-text proposals on 18 new tasks and six matched withdrawals.
+
+[EXP-038](EXP-038.md) measures over-abstention, private label exchange and voluntary evidence sharing against the previous workflow and a pooled frontier reference on 30 new decisions.
+
+[EXP-037](EXP-037.md) compares isolated GPT-6.3 Astra with local Qwen, independent checks and Planetary pairs on 18 fresh decisions and revisits the prior natural-language tasks.
+
+[EXP-036](EXP-036.md) tests first-hand questions and owner corrections with matched vetoes.
+
+[EXP-035](EXP-035.md) compares six ways to involve simulated owners on 24 tasks and checks unnecessary interruptions on eight additional pairs.
+
+[EXP-034](EXP-034.md) tests thinking budgets and iterative review in paired repair and veto cases.
+
 [EXP-033](EXP-033.md) separates objective vetoes, blocked methods and missing facts in 120 contexts across 84 new natural-language objectives.
 
 [EXP-032](EXP-032.md) tests reciprocal assumption checks against simple synthesis on 72 new synthetic challenges, then checks a revised procedure on another 26 requests with 52 private contexts.

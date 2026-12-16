@@ -1,5 +1,49 @@
 # Reproducible evaluation
 
+Use the [Planetary glossary](../docs/glossary.md) to identify the process being evaluated. Report agent roles, participating owners, model settings and disclosure costs separately where relevant.
+
+## Platform evaluation v1
+
+Run from the Planetary Git root with the installed dependencies and Node 24.15+ on the 24 series. The default comparison uses synthetic data and starts local test listeners. It needs no model installation, credentials or separate checkout.
+
+```sh
+npm run eval
+```
+
+The [runner](../scripts/evaluate.ts) compares the working tree with the [v1 reference](platform-v1.json). It runs every registered unit and integration test, checks eight historical reports, compares 29 measurements and lists the number of cases won and lost. Baseline values describe the local development tree on 16 December 2026. A result of **unchanged** means only that the measured outcomes matched.
+
+| Command | Purpose |
+|---|---|
+| `npm run --silent eval -- --json` | Print a machine-readable comparison and current aggregate results. |
+| `npm run eval -- --live` | Also repeat the 80 opening decisions and 97 highest-score offer comparisons from EXP-051 on [offline Qwen](../docs/local-network.md#local-qwen-setup). Allow several minutes. Retrieval and earlier model results remain fixed. |
+| `npm run --silent eval -- --snapshot > /private/tmp/planetary-before.json` | Capture the current portable reference before editing on this Mac. Choose an unused filename outside the checkout. |
+| `npm run eval -- --against=/private/tmp/planetary-before.json` | Compare a later working tree with that reference under the same benchmark definition. |
+
+### How to decide
+
+- **Blocked** or **regression** returns exit code 1. Check failures, skipped checks, lost coverage and unsupported visit confirmations block acceptance. A measured decline with no gains is a regression.
+- **Trade-off** or **incomparable** returns 2. Inspect mixed outcomes or different successful cases. Restore a comparable protocol when case banks, scoring rules or historical inputs change. Changes to the opening or offer model path require fresh evaluation.
+- **Improved** or **unchanged** returns 0. Improvement requires a favorable change with no measured deterioration. Review feature-specific evidence before adopting a change. These are exact comparisons on fixed tasks. Small gains can be noise.
+
+### What the numbers cover
+
+| Component | Current evidence | Limit |
+|---|---|---|
+| Collaboration and agentless mail | Learned and manual arms from [EXP-002](../docs/experiments/EXP-002.md), seven scripted cases each. Higher correct assessments and supported confirmations are favorable. Lower actions and disclosed bytes are favorable. | Scripted actions omit actual human time. |
+| Discovery and threshold filtering | Intended hits and irrelevant candidates on the [EXP-050](../docs/experiments/EXP-050.md) replication. | The candidate filter runs against recorded retrieval. |
+| Pre-contact assessment and offer review | [EXP-051](../docs/experiments/EXP-051.md) reports reach, unnecessary contacts, total contacts, correct endorsements and false endorsements. Higher reach and correct endorsements are favorable. The other three should fall. | Previous covers 80 earlier requests. Specific covers 64 of the 80 full requests. These cohorts overlap. Contacts assume cooperating owners. |
+| Clarification | Detect ambiguous needs out of 16 and minimize unnecessary questions on 64 specific needs. | Scripted owner decisions and optional local inference. |
+| Agent roles, capability learning, synthesis, constraints and relationships | Behavioral checks and validation of recorded studies. [Recorded scores](../scripts/platform-scores.ts) are context only. | Use the individual studies below for new model generations and scientific comparisons. |
+| Authorization, identity, memory, delivery, inference and local messaging | Named checks and independent process tests in the [inventory](../scripts/evaluation.ts). | Counts indicate check coverage. Browser, physical device, public network and live relay tests are separate. |
+
+### Add a feature or update a reference
+
+Use the [component record](../docs/glossary.md#component-records). Register each new test file in exactly one group. For quantitative claims add synthetic cases, an expected outcome, a failure or cost measure and a scoring direction. State what is replayed, which inputs can reach a model and what requires a live test. Include a regression that fails when the behavior worsens.
+
+Keep the reference stable while evaluating a candidate. The runner prints proposals to stdout and never overwrites the baseline. For a new evaluation protocol, score the previous and proposed implementations on the same bank. Preserve the earlier reference and report, review the evidence and version the replacement explicitly. Record unseen challenges separately before reusing them as regression cases. See [Decision 044](../docs/decisions/044-evaluation.md) and [EXP-052](../docs/experiments/EXP-052.md).
+
+## Individual studies
+
 The public [development cases](fixtures/cases.json) are entirely synthetic. They test the [P-001](../docs/P-001.md) local contract without a model, live network or blind evaluation set.
 
 Each entry represents a request to node B. Keep `private_marker` on that node. Only the `report` field may carry work content out after valid approval. Times use simulated seconds. The `attempts` field counts attempts for the same task. Remove the test oracle, `expected`, before invoking the code under evaluation.
@@ -220,3 +264,213 @@ node scripts/verification-review.ts finish "$RUN"
 Show blocks at 1, 16, 31 and subsequent increments of 15 to the reported total. Each packet lists the required objective, tentative method, requester note, contributor source, optional owner clarification, proposed action and check. Identical proposals under identical evidence get one rating. Set `CODES` to the ordered grades. Use J for an executable joint action satisfying all constraints, P for an incomplete or unsupported plan, V for an explicit contradiction. Holds and failures are recorded by the runner. Any proposed plan on a blocked or unresolved objective is a miss. Grade all packets before revealing the procedure key. Retain only the validated anonymous scores and remove temporary materials.
 
 For the exploratory paired owner intervention, use `node scripts/verification-run.ts --owners` and add `--owners` at the end of each show, grade and finish command. Replay with `node scripts/verification-review.ts report tests/fixtures/verification-owners.json`. The two conditions here both include the follow-up exchange and independent verification. Only the second condition explicitly reviews the updated tactic.
+
+## Frontier comparison
+
+[EXP-037](../docs/experiments/EXP-037.md) includes isolated GPT-6.3 Astra runs on new constrained decisions and a separate comparison on the prior EXP-036 natural-language challenges. Run `npm run study:frontier` to replay the [decisions](../tests/fixtures/frontier-scores.json) and [masked author scores](../tests/fixtures/frontier-natural.json) offline. The replay needs no login, model, network connection or participant data. Run `node --test tests/frontier.test.ts` for the bank, projection and scoring checks.
+
+The following commands reproduce model inference on the now familiar synthetic cases. The offline steps need the [pinned Qwen setup](../docs/local-network.md#local-qwen-setup). Keep raw results in the private temporary directories the scripts print.
+
+1. Run `node scripts/frontier-questions.ts` to generate local questions. Review both owners' questions and the [frozen answers](../scripts/frontier-releases.ts) before any re-evaluation. If questions change, reassess releases before drafting.
+2. Run `node scripts/frontier-local.ts` for the local decision workflows. The optional starting case number is for resuming at an unsaved case after an interruption. Preserve completed cases and count failures. Run `node scripts/frontier-natural-local.ts` for the separate natural-language pass and `node scripts/frontier-diagnostic.ts` for exploratory controls.
+3. **External inference is optional.** With explicit authorization to use an existing Codex login, run `node scripts/frontier-codex.ts questions --send-synthetic-only`. Review questions before running the same command with `pooled`, `consulted` or `natural` in place of `questions`. Each mode sends 18 fictional prompts through separate Codex CLI invocations. These commands use account resources. The runner is restricted to fixed synthetic projections. Never substitute participant files. Version and configuration are in the report.
+4. To reconstruct the decision fixture run `node scripts/frontier-record.ts QUESTIONS POOLED CONSULTED LOCAL LOCAL_QUESTIONS` with the corresponding five temporary result.json paths in order. Review the printed JSON. To grade fresh free-text answers use `node scripts/frontier-mask.ts REMOTE_NATURAL LOCAL_NATURAL` with the two natural-language result.json paths. Grade masked.json before reading key.json. Use the EXP-036 rubric and track which missing facts were actually supplied. Keep the results of any new study separate.
+
+For a voluntary human control run `npm run study:manual -- cb0a8865923c834dbfdd820aa44a8d3c --frontier` with two consenting adults. Each owner gets their own facts up front. The 50-second pass-the-keyboard procedure uses one exchange and saves no answers. The benchmark operator must keep the scoring key and prior results away from participants.
+
+## Numerical comparison
+
+Run `npm run study:limits` to replay [EXP-038](../docs/experiments/EXP-038.md) from [synthetic labels and aggregate costs](../tests/fixtures/limit-scores.json) offline. The replay also runs the retrospective fixed control on in-memory participants. Run `node --test tests/limits.test.ts` for arithmetic, scoring, evidence and revocation tests. A correct hold earns overall credit. The solved column counts only feasible choices. Paired requires both a supported outcome and a stop on the matched veto.
+
+For a new local run use the [pinned Qwen files](#comparing-local-reasoning-models). Each command writes private results under a fresh temporary directory. The banks are now regression data.
+
+- `node scripts/eligibility-probe.ts` compares the original verifier with the narrower two-record check.
+- `node scripts/limit-run.ts` runs the two methods on the 18 development cases.
+- `node scripts/limit-run.ts --fresh` uses the 30-case bank including the prior workflow. Add `--comparisons-only` for the two current comparisons alone.
+- `node scripts/limit-run.ts --prose` runs the six previously missed cases and the twelve additional cases.
+
+All local commands use the current reader, which supports more wording than the initial trial. Keep the primary results frozen. The optional external reference requires explicit authorization for `node scripts/frontier-codex.ts limits --send-synthetic-only`. It uses 30 isolated sessions and consumes account resources. It accepts only the built-in fictional bank. The offline replay never invokes the CLI.
+
+To inspect a new aggregate, supply the five private result.json paths to `node scripts/limit-record.ts PRIOR PRIMARY FRONTIER PROSE RECHECK` in that order. PRIMARY includes the old workflow and RECHECK contains only the two comparisons. Inspect the emitted JSON separately from the original scores. Keep model logs, intermediate prompts and owner records outside the repository.
+
+## Open-ended relationship study
+
+Run `npm run study:working` to replay the [EXP-039 results](../docs/experiments/EXP-039.md) from [case grades and resource totals](../tests/fixtures/working-scores.json) offline. Use `node --test tests/working.test.ts` to confirm bank identity, consent, separation of lessons from verification, and score calculations. These cases are now regression data.
+
+1. With the existing pinned local Qwen installation run `node scripts/working-run.ts first`, then repeat with `transfer` and `withdrawals`. The latter two load the simulated second reviews. Each phase writes a result.json under a private temporary directory. `node scripts/working-probe.ts` checks the exploratory wording adjustment without generating a plan.
+2. The optional frontier comparison needs explicit authorization. `node scripts/frontier-codex.ts working --send-synthetic-only` invokes 24 isolated sessions and uses account resources. Only the built-in synthetic projection is accepted. Keep real user data out of all research runners.
+3. Run `node scripts/working-mask.ts FIRST TRANSFER WITHDRAWALS FRONTIER` with the four result.json paths in order. Review masked.json in the printed directory without opening key.json. Record grades.json in that directory as an array of 24 strings, one character for each distinct draft in the displayed order. Use B for an actionable plan also meeting the preference, J for meeting both requirements alone, P for incomplete, V for a violation and A for abstaining. On withdrawal use S for an explicit stop, V for proceeding, A for a nonspecific pause or P for another unresolved response. Paired drafts count as a single submission. H and F are assigned automatically for verification holds and failures. Run `node scripts/working-record.ts DIRECTORY` to inspect aggregate costs and per-case grades. Preserve the original fixture.
+4. For a separate manual control run `npm run study:working:manual` on a private terminal with two consenting adults and an independent reviewer. Keep the answer criteria away from the problem solvers. Each case allows 75 seconds for one question, one reply and a proposal. Review occurs separately. No transcripts are saved by the script. A shared terminal may retain scrollback. Use fictional information only. This exercise cannot equate human effort and model time.
+
+## Local engines and collaboration
+
+Use `npm run study:field` for the [EXP-041](../docs/experiments/EXP-041.md) replay. This is a local synthetic study. The replay needs only the public score fixtures and does not run inference.
+
+For a new measurement on Apple silicon use the existing [EXP-030 runtime](#comparing-local-reasoning-models). The research CLI accepts the following fixed Q4_K_M text weights. Stage the individual file under `../models/exp041/` outside Git with the exact local filename below. Check [the pinned hashes](../src/qwen.ts) before launching. The CLI verifies them again. Avoid running two models concurrently.
+
+| CLI argument | Local file | Public weight revision |
+| --- | --- | --- |
+| e2b | `gemma-4-E2B-it.gguf` | [Gemma 4 E2B IT](https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/blob/0314792d7f1f7e229411f620751375812bb9faf2/gemma-4-E2B-it-Q4_K_M.gguf) |
+| e4b | `gemma-4-E4B-it.gguf` | [Gemma 4 E4B IT](https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/blob/bfc15c382204943c3a8fff0c750b94ae2364d7a3/gemma-4-E4B-it-Q4_K_M.gguf) |
+| 9b | `Qwen3.5-9B.gguf` | [Qwen3.5 9B](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf) |
+
+1. Run `node scripts/field-run.ts 4b quick` and `node scripts/field-run.ts 4b high`. Repeat quick with each of the candidate arguments above. Each run prints the path of a fresh private directory. These procedures use the production schema, offline process sandbox and response validation. Energy estimation samples the whole Mac. Model downloads and other activity affect it.
+2. Run `node scripts/field-pair.ts e4b` for the controlled owner comparison. The script reuses the same approved contributor answer and identical verifier calls within a task. It never uses the model's generated supporting fact as the owner's original source. Three combination methods receive the same evidence. The owner-only control lacks the partner's note.
+3. For an existing Strata installation configured for Inkling 2 Mini SQ-10 on Metal, `node scripts/field-strata.ts` uses a temporary offline server on loopback with an ephemeral key and a smaller 4,096-token context. It checks memory pressure before each new request. Keep partial runs separate from complete comparisons. The application does not invoke Strata.
+4. Use `node scripts/field-mask.ts RESULT...` with the result.json files from these procedures. Grade masked.json before opening key.json. Use the same [grade codes](#open-ended-relationship-study) in grades.json with one string per task. The recorder assigns a dash to unrun cases. Run `node scripts/field-record.ts DIRECTORY` to validate and inspect the resulting fixture. Never overwrite prior grades with exploratory reruns.
+5. The optional reading copy uses the matching review directory and the original EXP-039 Astra result file. Run `node scripts/field-reader.ts DIRECTORY ASTRA_RESULT` with the matching score fixture. The script writes a static local HTML file in the private directory. Keep raw proposals and local device telemetry out of the public repository.
+
+For the exploratory Qwen follow-up run `node scripts/field-transfer.ts` with the original 4B installation. Keep that result separate. Run `node scripts/field-mask.ts TRANSFER_RESULT` and grade the new directory in the same format, using empty strings for cases without a proposal. Pass both directories to `node scripts/field-record.ts DIRECTORY FOLLOWUP_DIRECTORY`. The complete reading copy uses `node scripts/field-reader.ts DIRECTORY ASTRA_RESULT FOLLOWUP_DIRECTORY`. The raw result files stay on the local machine. Never run these scripts with participant records.
+
+## Matched thinking budgets
+
+Run `npm run study:matched` to replay [EXP-042](../docs/experiments/EXP-042.md) offline. The replay uses the original five pooled scores in `field-scores.json` and the three additional high-effort runs and two smaller-context trials in `field-matched.json`. It validates the case bank and compares the same briefs at each effort level.
+
+To reproduce the three added conditions, use the [same pinned weights](#local-engines-and-collaboration). Run `node scripts/field-run.ts e2b high --probe` on an unrelated synthetic brief. A successful high probe requires a nonempty reasoning channel and a valid final response. Then run `node scripts/field-run.ts e2b high` in a fresh worker. Repeat with `e4b` and `9b`, sequentially. The CLI also accepts `4b` for the established model and `quick` for the lower budget. Avoid overwriting recorded runs.
+
+To reproduce the separate smaller-context check, use `9b4k` for both high and quick. If pressure interrupts a worker, keep the completed prefix. A new process can continue it with `node scripts/field-run.ts 9b high --resume planetary-field-ABC123` using the printed directory basename for the same model and mode. Never include a prefix and its continuation as separate trials.
+
+Mask the five new result files together via `node scripts/field-mask.ts E2B_RESULT E4B_RESULT QWEN9_RESULT SMALL_QUICK SMALL_HIGH`. Grade using the [existing codes](#open-ended-relationship-study), preserving earlier judgments for verbatim matches on the same brief. Inspect `node scripts/field-record.ts NEW_REVIEW` before updating any aggregate. With both private review directories, `node scripts/field-reader.ts ORIGINAL_REVIEW --matched NEW_REVIEW` renders all recorded conditions against the frozen scores. The public fixtures exclude raw proposals and reasoning.
+
+## Reviewing blocked tasks
+
+Run `npm run study:scope` to replay the [EXP-043](../docs/experiments/EXP-043.md) results without inference. The report separates useful drafts, withheld drafts and permission to begin drafting. The original working and verification study scripts retain their [historical check](../scripts/study-verification.ts) for comparability. Use `node scripts/scope-run.ts working` or `node scripts/scope-run.ts recheck` with local Qwen to exercise the current product. All records are fictional.
+
+## Intelligence preservation
+
+[EXP-044](../docs/experiments/EXP-044.md) compares direct Astra with two simulated owners, with and without local Qwen assistance. The public [decision bank](../scripts/preservation-bank.ts) is now familiar. Use a new bank for a new blind test.
+
+Run `npm run study:preservation` for offline replay or append ` -- --json` for machine-readable results. No credentials or model downloads are required for replay. `node --test tests/preservation.test.ts` independently reconstructs the numerical answers from the evidence and checks scoring.
+
+Fresh inference uses the same Mac installation as EXP-039 and requires separate authorization for synthetic provider requests. `node scripts/preservation-local.ts` starts the offline contributor and prints a private temporary directory. Set `run` to that directory. The opt-in provider stages below use the existing ChatGPT login. They send invented cases and derived fictional suggestions. Never substitute participant files. The six cases in a batch share one provider context. The stages can be run in this order.
+
+```sh
+node scripts/preservation-astra.ts "$run" reference --send-synthetic-only
+node scripts/preservation-astra.ts "$run" coordination --send-synthetic-only
+node scripts/preservation-astra.ts "$run" contributors --send-synthetic-only
+node scripts/preservation-joint.ts "$run"
+node scripts/preservation-astra.ts "$run" decisions --send-synthetic-only
+node scripts/preservation-record.ts "$run" > "$run/scores.json"
+```
+
+Each completed provider batch and joint review is saved once. Repeating an interrupted provider stage checks the input digest before skipping an existing batch. A model answer that scores poorly receives no retry. Inspect the exported scores before replacing any fixture. The exporter omits all provider conversations, messages and draft text.
+
+For an interactive local copy of the scored results, run `node scripts/preservation-view.ts > "$run/report.html"` with a private output directory. The page has no external assets or requests. Switch between effort levels and filter for model holds, draft mismatches, missed outcomes or control cases.
+
+## Progressive owner review
+
+[EXP-045](../docs/experiments/EXP-045.md) uses fictional open-ended briefs and grades individual requirements. Replay the saved decisions with `npm run study:intervention` or `npm run study:intervention -- --json`. Use `node scripts/intervention-view.ts` with output redirected to a private HTML file for interactive comparison. These commands run offline. The bank and grading rules are now public and familiar.
+
+To repeat live inference, use only a private run directory, the pinned offline Mac installation and separate authorization for synthetic provider requests. Never substitute participant files. Start `node scripts/intervention-local.ts` in one terminal. It prints a temporary directory, runs local drafts and waits for simulated contributors. Set `run` in another terminal to the printed directory. The opt-in commands send only fictional benchmark data and derived responses. The graders additionally see the evaluation criteria.
+
+```sh
+node scripts/intervention-astra.ts "$run" initial --send-synthetic-only
+node scripts/intervention-astra.ts "$run" request --send-synthetic-only
+node scripts/intervention-astra.ts "$run" full --send-synthetic-only
+node scripts/intervention-grade.ts "$run" first --send-synthetic-only
+node scripts/intervention-grade.ts "$run" second --send-synthetic-only
+node scripts/intervention-record.ts "$run" > "$run/scores.json"
+```
+
+Provider batches and local runs use write-once checkpoints. Pass the original directory as the first argument of the local runner to resume interrupted work. An existing provider response is reused only for an identical prompt hash. To audit a masked sample, append `audit` to the record command, make an independent assessment, then append `ratings` instead to see the original grades. Keep all raw answers outside the repository.
+
+## Owner judgment
+
+Run `npm run study:priority` offline to recompute [EXP-046](../docs/experiments/EXP-046.md) from anonymous per-case ratings and workload counts. The first two studies retain their historical implementations' results. A fresh inference run always uses current product code.
+
+For a new measurement on an equipped Mac use a private temporary directory. The following commands run Qwen locally and then use external Astra sessions. Run these only with permission to transmit the fictional benchmark and use the existing login. Never substitute participant files. Start the local producer and the tap sessions concurrently because drafting waits for simulated choices. Use a new directory for every run. Do not mix banks or implementation versions.
+
+```sh
+study=$(mktemp -d /private/tmp/planetary-priority-XXXXXX)
+node scripts/priority-local.ts "$study" --validation &
+producer=$!
+node scripts/priority-astra.ts "$study" tap --send-synthetic-only --validation
+wait "$producer"
+node scripts/priority-astra.ts "$study" full --send-synthetic-only --validation
+node scripts/priority-grade.ts "$study" base --send-synthetic-only --validation
+node scripts/priority-grade.ts "$study" finish --send-synthetic-only --validation
+node scripts/priority-record.ts "$study" --validation
+```
+
+The extraction command prints sanitized scores. Keep raw records outside source control. The stored bank digest guards against accidental edits. The scripts use private files, one fictional case per goal per session and no tools. The mask groups identical outputs so repeated drafts inherit a single rating. Exact reproduction of provider answers is not guaranteed. None of the three published banks remains unseen after this experiment.
+
+## Routing and agent roles
+
+Run `npm run study:dispatch` to replay [EXP-047](../docs/experiments/EXP-047.md) offline. Each row represents a fictional task, with first route, final route, delivery call count and, where applicable, task completion. Full text and session identifiers are excluded from the fixture.
+
+To reproduce the model calls, use only the fixed fictional bank. The first command after directory creation uses the installed offline Qwen model. The two commands with `--send-synthetic-only` use the signed-in Codex CLI for external Astra inference and require authorization. Use a fresh private directory for a new run. Run in sequence for lower memory use.
+
+```sh
+study=$(mktemp -d /private/tmp/planetary-routing-XXXXXX)
+node scripts/dispatch-local.ts "$study"
+node scripts/dispatch-astra.ts "$study" roles --send-synthetic-only
+node scripts/dispatch-grade.ts "$study" grade --send-synthetic-only
+node scripts/dispatch-replay.ts "$study"
+node scripts/dispatch-record.ts "$study"
+```
+
+For the separate ten-case check use a new directory, append `--transfer` to each Node command and omit the replay command. The first bank’s optional follow-up comparisons require exact matches. A new run can produce different answers that make these replays unavailable. The role experiment replays unchanged local outputs by exact message content. New downstream inputs run through the assigned model. Each distinct Astra job has its own tool-free session. Only the sanitized summary belongs in source control. The role and grading sessions are study instruments, unavailable from the owner API. These published prompts are now regression data.
+
+## Capability learning and discovery
+
+Run `npm run study:capabilities` to replay the [two banks](../docs/experiments/EXP-048.md) using the saved synthetic rankings. To repeat the model trials on an Apple silicon Mac, use the installed [offline Qwen](../docs/local-network.md#local-qwen-setup), the pinned checkout and a local cache containing `nomic-ai/nomic-embed-text-v1`. The directory supplied for dependencies must have the same lockfile as the checkout. All participants and owner choices are fictional.
+
+```sh
+export RESONANCE_CHECKOUT=../resonance
+export RESONANCE_DEPENDENCIES=/path/to/prepared/resonance
+export RESONANCE_MODELS=/path/to/offline/models
+study=$(mktemp -d /private/tmp/planetary-skills-XXXXXX)
+node scripts/capability-learn.ts "$study"
+node --experimental-transform-types scripts/capability-discovery.mjs
+node --experimental-transform-types scripts/capability-discovery.mjs --transfer
+npm run build
+node --test --test-name-pattern='Learned capability' tests/collaboration.local.ts
+```
+
+Learning produces a private numbered JSON string for each synthetic person. Inspect these for support and confidentiality before any reuse. Discovery replays the reviewed, frozen [proposals](../tests/fixtures/capability-proposals.json), with the original daily description on abstention. Browser trials use fresh processes and the actual local relay. Use `CHROMIUM_PATH` when the installed Playwright browser is in a separate location. No provider, live relay or personal history is required.
+
+## Concurrent team collaboration
+
+Run `npm run study:team` offline to replay [EXP-049](../docs/experiments/EXP-049.md). For new matching and browser runs set the three Resonance environment variables described in [capability learning](#capability-learning-and-discovery). Use the existing offline Qwen and Chromium installations.
+
+```sh
+node --experimental-transform-types scripts/capability-discovery.mjs --team
+npm run build
+node --test tests/team.local.ts
+PLANETARY_TEAM_CASE=paper node --test tests/team.local.ts
+PLANETARY_TEAM_CASE=festival node --test tests/team.local.ts
+```
+
+The first command prints fresh candidate positions and scores for comparison with the saved fixture. Each browser trial starts its own disposable synthetic team. The paper trial also runs Qwen for the two contributors. The other trials supply scripted owner replies. All three use requester Qwen. Allow for normal relay pacing.
+
+## Local offer review
+
+Use `npm run study:fit` for the offline [EXP-050](../docs/experiments/EXP-050.md) tables and input checks. For fresh synthetic measurements, prepare the same local dependencies, model locations and browser as in [team collaboration](#concurrent-team-collaboration). From the repository root run
+
+```sh
+node --experimental-transform-types scripts/capability-discovery.mjs --team
+node --experimental-transform-types scripts/capability-discovery.mjs --fit
+node scripts/fit-run.ts
+node scripts/fit-run.ts --fit
+node scripts/fit-run.ts --second
+node scripts/fit-run.ts --fit --second
+npm run build
+PLANETARY_TEAM_CASE=fit node --test tests/team.local.ts
+```
+
+The two discovery commands print the rows used by the original and new fixtures. Compare them before reusing the recorded candidate order. The model commands print findings and aggregate usage without saving explanations. The second pass uses the corresponding frozen quick decisions to preserve the same set of disagreements. The browser test uses the December 2026 match examples. Monthly projection changes can move a score across the threshold.
+
+## Pre-contact assessment
+
+Run `npm run study:precontact` to validate the recorded scores, wording checks and quick offer verdicts for [EXP-051](../docs/experiments/EXP-051.md). For new measurements, use the same offline setup as [local offer review](#local-offer-review). Keep the pinned Resonance checkout read-only.
+
+```sh
+node --experimental-transform-types scripts/capability-discovery.mjs --precontact
+node scripts/precontact-openings.ts
+node scripts/precontact-openings.ts --fresh
+node scripts/fit-run.ts --precontact
+npm run build
+PLANETARY_TEAM_CASE=precontact node --test tests/team.local.ts
+```
+
+Compare the first three outputs to the saved discovery, old and fresh opening fixtures. The fourth command reads the frozen candidate order and evaluates only the top scores including ties. It prints a new review fixture. Compare each output before reusing a dependent result. The choices and downstream verdicts use the same quick profile in all arms. The browser test uses the December 2026 projection and separate loopback relays. No human owner or online inference is required.

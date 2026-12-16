@@ -20,6 +20,7 @@
     "e2e:channel": "vite build web && PLANETARY_TEST_CHANNEL=1 node --test --test-name-pattern='three people|Resonance recovers' tests/visit.e2e.ts",
     "e2e": "vite build web && node --test tests/*.e2e.ts",
     "benchmark": "node scripts/benchmark.ts",
+    "eval": "node scripts/evaluate.ts",
     "test:personal": "node scripts/personal-benchmark.ts",
     "test:clarification": "node scripts/clarification-benchmark.ts",
     "test:future": "node scripts/future-benchmark.ts",

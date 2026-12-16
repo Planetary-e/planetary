@@ -4,7 +4,56 @@
 
 On an Apple silicon Mac, place the [two pinned files](../benchmarks/README.md#comparing-local-reasoning-models) in `../models/exp030/` outside the Git checkout. An existing verified installation from EXP-030 works unchanged. Use Node 24.15+ on the 24 series. Each approved operation verifies the files and starts its own offline process. A restricted environment may prevent the macOS sandbox from starting. No API key, system language model, download at startup or persistent model server is needed. The browser questions and manual collaboration still work without Qwen. Use synthetic data only.
 
+### Delegate a private task
+
+Open **Your private agent** and choose **Delegate a task**. Enter a fictional request, optionally include up to three notes, then choose **Start private task**. Try “Calculate 837 × 49” for the local arithmetic tool, or “Fit a 22-minute class and a 20-minute rehearsal into 50 minutes with a five-minute break” for reasoning. Allow up to 210 seconds. You can type **status**, do a short integer calculation or type **stop** while a draft is being prepared. A new instruction during processing can be reviewed using **Stop and edit with this correction**. Restart it explicitly. Closing the dialog ends the task.
+
+If the agent needs one detail, answer privately, skip or select **Someone else knows**. In the general collaboration demo a requester with an empty objective can copy their request into that field. Inspect the wording before saving. Choose discovery or a separate invitation yourself. The generated question and notes never populate an outgoing message. External inference is disabled. See [Decision 039](decisions/039-agent-messages.md).
+
+### Try local review
+
+Open **Your private agent**, write a fictional objective, choose **Think it through** and open the Qwen section. In open collaboration choose **Review private inputs** and leave labelled comparison off. Set **Thinking effort** independently of **Review and revise locally**. Off, medium and high allow 0, 256 and 768 thinking tokens per call. The original quick mode remains selected initially.
+
+Before entering private context, either owner can choose **Check if you need my input** to ask Qwen for one private question. For a narrower check select a note, leave lessons unchecked and choose **Check selected notes for a gap**. Review the cited note. Skip unsafe or irrelevant questions with **Skip and clear answer**. Otherwise type an observation in **Extra private context** and start the named action separately. Review any draft before releasing it. See [the owner trial](experiments/EXP-035.md).
+
+**Check selected notes for a gap** now uses only the chosen notes. Choose relevant ones. After answering, write the facts you wish to share yourself in **Supporting evidence or limitation**. The independent check cannot read the original proposed answer. For example, a playback speed alone might omit which recording it applies to. The requester can enter a private observation, open **Review evidence before the independent check** and compare it with the original records before choosing **Compare with objective**. If the owner withholds a required detail, pause or decline. The model may guess incorrectly. See [Decision 035](decisions/035-owner-evidence.md).
+
+Qwen now has **16,384 tokens per call** including instructions, thinking and output. The private agent takes up to 10,000 encoded bytes per message. The tab can keep 30,000 characters while open. Only the displayed last message and selected notes are used for planning. Single-call plans show the actual prompt token count. The separate note comparison keeps its 700-character limit.
+
+Use **Extra private context** to add longer background to the named collaboration action. It is included in that action's joint constraint check and any local review rounds. It is excluded from other actions, including assumption checks and two-draft review. Only select inputs you want this agent to see. Review any copied suggestion for sensitive wording. Multibyte characters and JSON escapes consume more bytes. The message and evidence limits for sharing with someone else have not changed.
+
+For a private plan or the named open-ended action, the optional loop can check up to three drafts. You can cancel while it runs. A pause may show a question for you to resolve. Provide any new evidence yourself and start a fresh review if appropriate. Nothing is sent or saved by the loop. The separate constraint check stays on its original thinking setting. The displayed limit includes startup and relay waits. No permission is extended. See [the decision](decisions/033-local-deliberation.md) for scope and limits.
+
+### Choose a private priority
+
+As the requester, open **Review private inputs** while planning or comparing a contribution. Select one to three current notes. Leave extra context, lessons, labelled comparisons and iterative review off. Choose **Draft and ask only if needed**. For example, try a note saying “I am torn between a quieter room and a shorter walk.” Qwen can draft, pause, or show two short phrases from one note. Check the original note. Choose one phrase for this draft only, or use **Skip this choice**. Stop analysis at any time. Joint checks may wait a minute for ordinary relay allowance.
+
+A choice does not send anything, record a verdict or change a permission. Check the full proposal and evidence yourself. A model can miss a prohibition or choose the wrong option. If the choice is inappropriate, skip it and use manual review. See [Decision 038](decisions/038-owner-judgment.md).
+
+### Compare two numerical limits
+
+Start an [open collaboration](#collaborate-on-an-open-objective). Use the same names for the quantities and the same option labels on both sides. For example, Alex could ask “Select a package using width and cost.” Use “Choose one label only if both requirements hold.” as the success criterion. Each person saves their own synthetic note.
+
+- Alex records “Width B=10, A=11, C=9. Minimum width is 10.”
+- Lee records “We recorded 4 for C, 5 for B and 7 for A. Cost must be at most 5.”
+
+After both accept and Alex releases the question with model permission, Lee opens **Review private inputs**, enables **Compare options labelled A, B and C**, selects only the cost note and chooses **Check numerical limits**. Leave lessons and extra private context empty. The result should show B and C. Check that the assumptions, units and labels agree.
+
+Lee may use **Copy labels and statement to draft** with empty reply fields. Review the labels and “I checked cost locally.” Lee can instead enter the exact cost note as supporting evidence if willing to release it. Decide separately whether to allow model use and whether to queue the reply. A manual contribution is also possible. Either owner may stop here.
+
+If the reply permits model use, Alex can run the same check with the width note and review the common label B. Private measurements cannot be independently checked by Alex. If Lee supplies the measurements, Alex can inspect both calculations. A match never fills the verdict. Pause if the result conflicts with any restrictions. The check covers one nonnegative whole-number limit per note in a limited range of English wording. Use the ordinary review path for other tasks. See [EXP-038](experiments/EXP-038.md).
+
 ## Collaborate on an open objective
+
+### Learn and offer a capability
+
+In **Your private agent → My capabilities**, answer the opening question in your own words. Use fictional history only. Save a private observation, then confirm the wording you want to keep. During daily use, choose **Review this experience** when prompted, or open **My capabilities → Review my latest message** and select what to retain. No conversation is silently recorded.
+
+Choose **Review now with Qwen** or **Enable nightly review** for seven days. Leave the local node running for scheduled checks at 02:00 local time. If offline, it can catch up before permission expires. **Reload capabilities** shows new suggestions. Inspect the sources, correct, confirm, pause or forget. These actions have no publication authority. See [Decision 040](decisions/040-capability-learning.md).
+
+For optional capability discovery, set `RESONANCE_MODELS` to the local directory containing the verified `nomic-ai/nomic-embed-text-v1` folder before launching. Lee can copy confirmed wording into an empty offer, review it and choose **Publish a capability fingerprint**. Alex enters a separate description under **Search by capability** and chooses **Find by capability**. Both must opt into this mode. A fingerprint can reveal its topic. Default discovery still uses general availability. The demo supports one enrolled pair. Withdraw an independently published offer using **Close collaboration** or **Revoke contribution**. Editing private memory leaves that separate grant unchanged.
+
+### Launch the collaboration demo
 
 Use Node 24.15+ on the 24 series, OpenSSL, installed Planetary dependencies and the [pinned Resonance checkout](resonance-integration.md). From the Git root, omit the second argument if the checkout already has its dependencies.
 
@@ -18,7 +67,7 @@ Open the printed private launcher in a browser. Use separate tabs for the three 
 2. With [offline Qwen](#local-qwen-setup), choose **Review private inputs**. Select up to three notes, optionally check relevance and review any uncertainty. Ask for a plan. The model has no tools or network fallback. You can continue manually if it is unavailable.
 3. Lee publishes availability. Alex chooses **Find a collaborator** and requests a channel. Lee can pass or allow the exchange of a signed offer. Alex can assess fit if Lee allows model use. Alex invites Lee and Lee chooses whether to accept. Only a general category and publication metadata are needed for matching. This prototype enrolls a single pair.
 4. Alex writes and queues the exact question. Lee decides whether to contribute, writes evidence and reviews the answer before queuing. Each sender controls use by the recipient’s model separately. Copying a proposal into a draft sends nothing. Check for private details before release. Normal relay quotas can cause a wait of about a minute. Pause, resume or withdraw in the workspace.
-5. Alex can compare a permitted answer against the objective. Before joint planning, **Independent constraint check** shows whether Qwen thinks the goal or only the tactic is blocked. A blocked tactic requires evidence for an alternative. Inspect the cited records and all restrictions in the reply. A stop leaves manual decisions available. **Discard assessment** clears a standalone finding. A false stop can be reviewed by adding a fresh observation in **Your private agent** and selecting it alongside the original restrictions. Planning waits for enough ordinary relay allowance to check for withdrawals. For labelled choices, Lee may send only the eligible letters separated by commas, or X for none. **Cross-check independently** withholds Lee’s conclusion and evidence from Alex’s model. Check the displayed overlap against both records before recording a private verdict.
+5. Alex can compare a permitted answer against the objective. Before joint planning, **Independent constraint check** shows whether Qwen thinks the goal or only the tactic is blocked. Inspect the cited records and all restrictions in the reply. If only a method fails, check the suggested alternative or choose **Describe another method privately**. For an unresolved fact, choose **Add a private fact**. Then run **Compare with objective** again. Check that any reply actually answers the question. Acknowledging receipt or mentioning a related fact can mislead Qwen. **Write a follow-up for Lee** focuses an empty form for a separate, optional disclosure. If permission was withdrawn, stop and close the collaboration. **Discard assessment** clears a standalone finding. A false stop can be reviewed by adding a fresh observation in **Your private agent** and selecting it alongside the original restrictions. Planning waits for enough ordinary relay allowance to check for withdrawals. For labelled choices, Lee may send only the eligible letters separated by commas, or X for none. **Cross-check independently** withholds Lee’s conclusion and evidence from Alex’s model. Check the displayed overlap against both records before recording a private verdict.
 6. To [challenge an assumption](decisions/031-reciprocal-challenge.md), include an initial approach in Alex’s reviewed question. Each owner can choose **Review private inputs**, select one to three active notes, leave lessons unchecked and turn off labelled comparison. Lee can use **Challenge the request**. Review the referenced note privately. **Copy objection into draft** fills only an empty reply. Remove private details, add a source and choose separately whether Alex can use the reply with Qwen. Alex can then use **Challenge reply before planning**. Check the assumption against every selected record, including those Qwen did not cite. Discard the review if a restriction rules it out. Otherwise choose **Inspect proposed plan** when available and verify each step. If the review stops, decide manually or ask for one missing fact when available. **Discard challenge** clears the displayed review. A copied draft stays in the editor.
 7. For open questions, leave the labelled comparison off. With Lee’s permission, choose a **Review order** and **Draft privately and reconcile**. Alex’s model first drafts without Lee’s message. Then it sees Lee’s approved contribution and proposes a joint plan and check. Combine both drafts directly or ask it to look for missing evidence or conflicts starting with one side. Compare the suggestion with the records. Decide yourself or ask for clarification.
 8. Before a verdict, Alex can type one follow-up or choose **Suggest a follow-up**. The suggestion uses just the shared question and Lee’s approved answer with evidence. **Ask about a missing number** offers a narrower prompt when that answer and source contain no numerals. Review and edit the exact question, decide whether to allow model use and choose **Queue follow-up**. Lee can answer with a fresh source and permission, decline or withdraw. If Alex proposed a different method in the follow-up and both messages allow model use, Alex can select **Check revised approach** under **Challenge assumptions**. The check keeps the original goal, question and selected evidence in view. A refusal keeps the original answer. A pending question blocks a verdict. Close the collaboration to stop waiting.
@@ -38,6 +87,24 @@ The [browser test](../tests/collaboration.local.ts) uses the same controls and t
 ```sh
 RESONANCE_CHECKOUT=../resonance RESONANCE_DEPENDENCIES=/path/to/prepared/resonance npm run e2e:collaboration
 ```
+
+## Coordinate a local team
+
+Use the [collaboration prerequisites](#launch-the-collaboration-demo), verified Nomic model directory and [offline Qwen](#local-qwen-setup). From the Git root run
+
+```sh
+RESONANCE_MODELS=/path/to/offline/models npm run team -- ../resonance /path/to/prepared/resonance
+```
+
+Open the printed private launcher for Alex, Lee, Mina and Noa in separate tabs. This creates a separate `team` runtime with four owner processes on loopback ports 4830–4833 by default. Each of Alex’s three enrolled relationships uses its own local Resonance relay. Use fictional details only. The operator can open each role and read local task records. Discovery fingerprints can reveal topics.
+
+1. Each contributor can use **Your private agent → My capabilities** to prepare an offer or type directly into **What could you contribute?** Review the wording, select **Publish a capability fingerprint** and choose **Publish availability**.
+2. As Alex, enter a **Private team objective** and **Success criterion**. Under **Discovery wording for Lee** and the other names, describe the same need or complementary roles. Leave a field blank to skip that person. Optionally choose **Check wording privately** on one field. Qwen sees that field only. If it asks a question, edit the description, clear the field or choose **Keep my wording**. Stop a running check at any time. Choose **Search selected routes** after reviewing the final wording. [Pre-contact assessment v1](decisions/043-precontact.md) compares existing scores for identical wording. A weak lead may be a paraphrase. If the interface suggests holding off, you can wait, close the search and reword it, or inspect a match manually. Scores below 0.75 appear under **Weak match withheld**. If the need may have been paraphrased, expand it to review the warning. **Request channel for weak match** alerts that person. Nothing is requested automatically.
+3. For each promising match, choose **Request private channel**. If the contributor chooses **Allow private channel**, Alex can **Verify and read offer**. When the contributor permits model use, review **Need to compare privately** and choose **Check fit with Qwen**. Edits stay local and clear the previous result. Reloading may require entering the need again. If a strong match looks unsuitable or unclear, **Recheck with medium thinking** gives a second reading. Check both against the actual offer. Manual review is always possible. Choose **Invite to collaborate** only if you want to proceed. After **Accept connection**, review a separate question, decide whether to allow local inference and select **Queue question**. Normal relay quotas may delay delivery.
+4. Each contributor reviews an answer and evidence before release and decides separately whether Alex may use local Qwen and combine that reply with others. As Alex, select **Include … in private synthesis** for at least two permitted replies. Choose **Combine selected replies with Qwen** and check the private draft against the evidence. No draft is sent.
+5. Under **Review this contribution**, choose **Record private decision** to end local synthesis access to that reply. Closing a conversation or observing a withdrawal clears a draft that used it. Other conversations remain available. Stop the launcher with Ctrl+C.
+
+See [Decision 041](decisions/041-team.md) for consent boundaries and [EXP-049](experiments/EXP-049.md) for the three synthetic trials. [Decision 042](decisions/042-offer-review.md) and [EXP-050](experiments/EXP-050.md) cover private review and its cost.
 
 ## Deterministic visit rehearsal
 
@@ -255,6 +322,20 @@ To add a second organizer, repeat the process from a fresh organizer root and ad
 
 | Command | Evidence |
 |---|---|
+| `npm run eval` | [Platform evaluation v1](../benchmarks/README.md#platform-evaluation-v1), including paired gains and losses. |
+| `npm run study:precontact` | [Pre-contact assessment v1](experiments/EXP-051.md) with 80 prior and 80 new requests. |
+| `npm run study:fit` | [Private offer review](experiments/EXP-050.md) on 32 original and 48 new requests. |
+| `npm run study:intervention` | [Progressive owner review](experiments/EXP-045.md) on 48 open-ended fictional briefs and control variants. |
+| `npm run study:preservation` | [Intelligence preservation](experiments/EXP-044.md) with two Astra owner effort levels and exact paired results. |
+| `npm run study:scope` | [Goal restrictions, method changes and clarification](experiments/EXP-043.md) with recorded Qwen outcomes. |
+| `npm run study:matched` | [Matched thinking budgets](experiments/EXP-042.md) on the same 24 pooled decisions. |
+| `npm run study:field` | [Local engine and collaboration comparison](experiments/EXP-041.md) with recorded decisions and resource use. |
+| `npm run study:working` | [Open-ended relationship trial](experiments/EXP-039.md) with pooled, independent and fixed controls. |
+| `npm run study:limits` | [Numerical comparison](experiments/EXP-038.md) with the fixed arithmetic control and recorded model usage. |
+| `node --test tests/effort.local.ts` | High-effort Qwen correction with a synthetic long input. |
+| `node --test tests/consult.test.ts` | Private questions, consent checks and [owner trial replay](experiments/EXP-035.md#reproduction). |
+| `node scripts/owner-check.ts` | [Recording correction and refusal probes](experiments/EXP-036.md) with local Qwen. |
+| `node scripts/effort-run.ts` | Compare the four local reasoning modes on synthetic paired tasks. |
 | `npm run dev` | Same build and local startup as the demo |
 | `npm run build` | Strict TypeScript checks and production browser assets in ignored web/dist |
 | `npm test` | Policies, workflow faults, real loopback SMTP and benchmark regressions |
@@ -284,6 +365,8 @@ To add a second organizer, repeat the process from a fresh organizer root and ad
 | `npm run reason -- <checkout> <dependency-checkout> <model-root>` | [On-device language model evaluation](resonance-integration.md#evaluate-a-local-language-model) for an equipped Mac. Append `--pilot` for 30 development requests. |
 | `npm run before -- <checkout> <dependency-checkout> <model-root>` | [Pre-search comparison](resonance-integration.md#review-a-search-before-retrieval) with optional MLX installation. Append `--try` for the interactive rehearsal. |
 | `npm run rank -- <checkout> <dependency-checkout> <model-root>` | [Local ranking comparison](resonance-integration.md#compare-local-ranking) on 1,200 synthetic requests. Append `--development` for the previous 960. |
+| `npm run study:dispatch` | [Agent routing and role comparison](experiments/EXP-047.md) from recorded scores, offline |
+| `npm run study:priority` | [Private priority study](experiments/EXP-046.md) from recorded scores, offline |
 | `npm run benchmark` | Reproduce the [six-condition comparison](experiments/EXP-002.md) |
 | `python3 scripts/check.py` | Python 3.10+ documentation and original fixture checks |
 | `git diff --check` | Check unstaged whitespace |

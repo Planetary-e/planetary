@@ -2,6 +2,8 @@
 
 15 December 2026 · Accepted for the Mac prototype
 
+[Decision 033](033-local-deliberation.md) updates the context, thinking and caching limits for local deliberation.
+
 ## Context
 
 [EXP-030](../experiments/EXP-030.md) found a strong gain on two numerical studies alongside some additional wrong answers. The owner has retired Apple Foundation Models. This supersedes the engine choices in [011](011-local-language-judge.md) and [022](022-encrypted-recall.md). The consent and memory rules stand. [Decision 028](028-general-collaboration.md) continues to govern peer collaboration.

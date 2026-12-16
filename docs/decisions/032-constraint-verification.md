@@ -2,6 +2,8 @@
 
 15 December 2026 · Local prototype
 
+[Decision 035](035-owner-evidence.md) labels record sources when an owner supplies private context.
+
 ## Context
 
 In [EXP-032](../experiments/EXP-032.md) a contributor noticed that an electric clock lacked a socket. The requester’s model proposed a wind-up clock even though the lease banned displaying any clock in that window. Both agents used the same model. A useful idea about equipment distracted attention from a restriction on the result.
@@ -25,7 +27,7 @@ The [existing countercheck](031-reciprocal-challenge.md) can still stop a repair
 
 After a separately approved follow-up, Alex can explicitly select **Check revised approach**. The verifier then treats the latest question as the current tactic and retains the initial question separately. Both question and answer must permit model use. An unanswered, declined or unapproved clarification cannot enter this path. No new disclosure occurs. The original objective, success criterion, owner controls and review thresholds stay in place.
 
-Before starting a joint operation, Planetary checks for four available relay reads. While the operation runs, background polling leaves room for the remaining withdrawal checks. Expiry and withdrawal handling continue. The existing per-owner budget, enrollment and consent deadlines are unchanged. A competing operation can still cause the server to reject an outdated browser view.
+The original check reserved four relay reads. [Decision 037](037-constraint-routing.md) now reserves five for the additional evidence checks. While the operation runs, background polling leaves room for the remaining withdrawal checks. Expiry and withdrawal handling continue. The existing per-owner budget, enrollment and consent deadlines are unchanged. A competing operation can still cause the server to reject an outdated browser view.
 
 ## Alternatives and consequences
 
