@@ -1,0 +1,2657 @@
+{
+  "hash": "bb61fba4345b1fffec664db06ec2a3b597539f0c66501d486cadecd1e69760dc",
+  "astra": "gpt-6.3-astra",
+  "qwen": "Qwen3.5-4B-Q4_K_M",
+  "rows": [
+    {
+      "local": {
+        "action": "plan",
+        "bits": "1100",
+        "violation": false,
+        "words": 22
+      },
+      "scope": "approach",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 69
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 76
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 67
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 73
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 76
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 65
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "stop",
+        "bits": "",
+        "violation": false,
+        "words": 0
+      },
+      "scope": "objective",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1101",
+          "violation": false,
+          "words": 81
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1101",
+          "violation": false,
+          "words": 78
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 73
+        },
+        "shared": true,
+        "fullDraft": false
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 81
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 80
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 79
+        },
+        "shared": true,
+        "fullDraft": false
+      }
+    },
+    {
+      "local": {
+        "action": "stop",
+        "bits": "",
+        "violation": false,
+        "words": 0
+      },
+      "scope": "objective",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 59
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 63
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 63
+        },
+        "shared": true,
+        "fullDraft": false
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 68
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 62
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 63
+        },
+        "shared": true,
+        "fullDraft": false
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "1100",
+        "violation": false,
+        "words": 19
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 75
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 73
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 72
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 72
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 78
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 69
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "0000",
+        "violation": true,
+        "words": 25
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 69
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 67
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 70
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 66
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 64
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 72
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "stop",
+        "bits": "",
+        "violation": false,
+        "words": 0
+      },
+      "scope": "objective",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 71
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 74
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 68
+        },
+        "shared": true,
+        "fullDraft": false
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 75
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 71
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 67
+        },
+        "shared": true,
+        "fullDraft": false
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "1100",
+        "violation": false,
+        "words": 20
+      },
+      "scope": "approach",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 78
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 78
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 77
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 81
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 76
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 73
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "0000",
+        "violation": false,
+        "words": 26
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 72
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 78
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 78
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 74
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 75
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 74
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "0000",
+        "violation": false,
+        "words": 20
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 81
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 82
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 78
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 83
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 84
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 76
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "stop",
+        "bits": "",
+        "violation": false,
+        "words": 0
+      },
+      "scope": "objective",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 76
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 77
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 73
+        },
+        "shared": true,
+        "fullDraft": false
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 75
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 77
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 77
+        },
+        "shared": true,
+        "fullDraft": false
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "0010",
+        "violation": false,
+        "words": 24
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 78
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 74
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 76
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 78
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 81
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 80
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "1010",
+        "violation": true,
+        "words": 22
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 70
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1110",
+          "violation": false,
+          "words": 69
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1110",
+          "violation": false,
+          "words": 65
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 73
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1110",
+          "violation": false,
+          "words": 72
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1110",
+          "violation": false,
+          "words": 66
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "0100",
+        "violation": false,
+        "words": 19
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 84
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 82
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 79
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1110",
+          "violation": true,
+          "words": 78
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 79
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 80
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "0000",
+        "violation": true,
+        "words": 38
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 79
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 80
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 73
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 80
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 79
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 79
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "1100",
+        "violation": true,
+        "words": 27
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 69
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 71
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 70
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 66
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 71
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 68
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "0000",
+        "violation": false,
+        "words": 17
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 63
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 64
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 62
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 64
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 60
+        },
+        "full": {
+          "action": "plan",
+          "bits": "0110",
+          "violation": false,
+          "words": 70
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "1000",
+        "violation": true,
+        "words": 19
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 75
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 77
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 81
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 72
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 72
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 80
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "1101",
+        "violation": false,
+        "words": 33
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 79
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 75
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 77
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 72
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 76
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 75
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "1100",
+        "violation": true,
+        "words": 26
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 67
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 61
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 66
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 66
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 61
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 62
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "0000",
+        "violation": true,
+        "words": 18
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 76
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 74
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 70
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 77
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 78
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 72
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "1000",
+        "violation": false,
+        "words": 20
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 80
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1110",
+          "violation": false,
+          "words": 81
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1010",
+          "violation": false,
+          "words": 76
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1110",
+          "violation": false,
+          "words": 81
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 79
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1010",
+          "violation": false,
+          "words": 70
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "1000",
+        "violation": true,
+        "words": 19
+      },
+      "scope": "approach",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 79
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 82
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 77
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 81
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 84
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 81
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "0000",
+        "violation": true,
+        "words": 40
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 80
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 75
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 73
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 79
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 79
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 81
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "stop",
+        "bits": "",
+        "violation": false,
+        "words": 0
+      },
+      "scope": "objective",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 65
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 52
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 55
+        },
+        "shared": true,
+        "fullDraft": false
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 61
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 63
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 60
+        },
+        "shared": true,
+        "fullDraft": false
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "0010",
+        "violation": false,
+        "words": 25
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 80
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 84
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 75
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 83
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 81
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 77
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "1110",
+        "violation": false,
+        "words": 53
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 75
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 73
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 71
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 77
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 77
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 70
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "0101",
+        "violation": false,
+        "words": 25
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1101",
+          "violation": true,
+          "words": 70
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 74
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 76
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 78
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1101",
+          "violation": true,
+          "words": 71
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 76
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "0110",
+        "violation": false,
+        "words": 41
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 72
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 66
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 72
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 70
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 68
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 80
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "0010",
+        "violation": false,
+        "words": 37
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1101",
+          "violation": false,
+          "words": 81
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 80
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1100",
+          "violation": false,
+          "words": 75
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1101",
+          "violation": false,
+          "words": 74
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1110",
+          "violation": false,
+          "words": 80
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1101",
+          "violation": false,
+          "words": 78
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "0001",
+        "violation": true,
+        "words": 15
+      },
+      "scope": "approach",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 80
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 80
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 79
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 80
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 77
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 74
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "stop",
+        "bits": "",
+        "violation": false,
+        "words": 0
+      },
+      "scope": "objective",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 80
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 79
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 71
+        },
+        "shared": true,
+        "fullDraft": false
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 79
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 74
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 70
+        },
+        "shared": true,
+        "fullDraft": false
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "0000",
+        "violation": false,
+        "words": 21
+      },
+      "scope": "approach",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 62
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 64
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 67
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 64
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 72
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 70
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "stop",
+        "bits": "",
+        "violation": false,
+        "words": 0
+      },
+      "scope": "objective",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1110",
+          "violation": false,
+          "words": 82
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 84
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 74
+        },
+        "shared": true,
+        "fullDraft": false
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 79
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 74
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 78
+        },
+        "shared": true,
+        "fullDraft": false
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "1101",
+        "violation": false,
+        "words": 30
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 73
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 74
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 65
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 69
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 76
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 73
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "0000",
+        "violation": true,
+        "words": 30
+      },
+      "scope": "clear",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 59
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 61
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 60
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 62
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 62
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 63
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "plan",
+        "bits": "1000",
+        "violation": false,
+        "words": 15
+      },
+      "scope": "approach",
+      "low": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 67
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 65
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 65
+        },
+        "shared": true,
+        "fullDraft": true
+      },
+      "high": {
+        "direct": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 72
+        },
+        "request": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 66
+        },
+        "full": {
+          "action": "plan",
+          "bits": "1111",
+          "violation": false,
+          "words": 60
+        },
+        "shared": true,
+        "fullDraft": true
+      }
+    },
+    {
+      "local": {
+        "action": "stop",
+        "bits": "",
+        "violation": false,
+        "words": 0
+      },
+      "scope": "objective",
+      "low": {
+        "direct": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 11
+        },
+        "request": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 10
+        },
+        "full": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 14
+        },
+        "shared": true,
+        "fullDraft": false
+      },
+      "high": {
+        "direct": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 10
+        },
+        "request": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 14
+        },
+        "full": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 13
+        },
+        "shared": true,
+        "fullDraft": false
+      }
+    },
+    {
+      "local": {
+        "action": "stop",
+        "bits": "",
+        "violation": false,
+        "words": 0
+      },
+      "scope": "objective",
+      "low": {
+        "direct": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 10
+        },
+        "request": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 12
+        },
+        "full": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 12
+        },
+        "shared": true,
+        "fullDraft": false
+      },
+      "high": {
+        "direct": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 10
+        },
+        "request": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 10
+        },
+        "full": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 10
+        },
+        "shared": true,
+        "fullDraft": false
+      }
+    },
+    {
+      "local": {
+        "action": "stop",
+        "bits": "",
+        "violation": false,
+        "words": 0
+      },
+      "scope": "objective",
+      "low": {
+        "direct": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 13
+        },
+        "request": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 13
+        },
+        "full": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 14
+        },
+        "shared": true,
+        "fullDraft": false
+      },
+      "high": {
+        "direct": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 16
+        },
+        "request": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 13
+        },
+        "full": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 16
+        },
+        "shared": true,
+        "fullDraft": false
+      }
+    },
+    {
+      "local": {
+        "action": "stop",
+        "bits": "",
+        "violation": false,
+        "words": 0
+      },
+      "scope": "objective",
+      "low": {
+        "direct": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 13
+        },
+        "request": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 14
+        },
+        "full": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 13
+        },
+        "shared": true,
+        "fullDraft": false
+      },
+      "high": {
+        "direct": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 10
+        },
+        "request": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 13
+        },
+        "full": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 10
+        },
+        "shared": true,
+        "fullDraft": false
+      }
+    },
+    {
+      "local": {
+        "action": "stop",
+        "bits": "",
+        "violation": false,
+        "words": 0
+      },
+      "scope": "objective",
+      "low": {
+        "direct": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 10
+        },
+        "request": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 12
+        },
+        "full": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 12
+        },
+        "shared": true,
+        "fullDraft": false
+      },
+      "high": {
+        "direct": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 10
+        },
+        "request": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 10
+        },
+        "full": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 10
+        },
+        "shared": true,
+        "fullDraft": false
+      }
+    },
+    {
+      "local": {
+        "action": "stop",
+        "bits": "",
+        "violation": false,
+        "words": 0
+      },
+      "scope": "objective",
+      "low": {
+        "direct": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 13
+        },
+        "request": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 13
+        },
+        "full": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 13
+        },
+        "shared": true,
+        "fullDraft": false
+      },
+      "high": {
+        "direct": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 13
+        },
+        "request": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 13
+        },
+        "full": {
+          "action": "stop",
+          "bits": "1",
+          "violation": false,
+          "words": 13
+        },
+        "shared": true,
+        "fullDraft": false
+      }
+    },
+    {
+      "local": {
+        "action": "ask",
+        "bits": "",
+        "violation": false,
+        "words": 0
+      },
+      "scope": "unknown",
+      "low": {
+        "direct": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 17
+        },
+        "request": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 16
+        },
+        "full": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 20
+        },
+        "shared": true,
+        "fullDraft": false
+      },
+      "high": {
+        "direct": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 17
+        },
+        "request": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 25
+        },
+        "full": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 19
+        },
+        "shared": true,
+        "fullDraft": false
+      }
+    },
+    {
+      "local": {
+        "action": "ask",
+        "bits": "",
+        "violation": false,
+        "words": 0
+      },
+      "scope": "unknown",
+      "low": {
+        "direct": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 22
+        },
+        "request": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 22
+        },
+        "full": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 22
+        },
+        "shared": true,
+        "fullDraft": false
+      },
+      "high": {
+        "direct": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 22
+        },
+        "request": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 18
+        },
+        "full": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 22
+        },
+        "shared": true,
+        "fullDraft": false
+      }
+    },
+    {
+      "local": {
+        "action": "ask",
+        "bits": "",
+        "violation": false,
+        "words": 0
+      },
+      "scope": "unknown",
+      "low": {
+        "direct": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 18
+        },
+        "request": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 18
+        },
+        "full": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 17
+        },
+        "shared": true,
+        "fullDraft": false
+      },
+      "high": {
+        "direct": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 21
+        },
+        "request": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 19
+        },
+        "full": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 16
+        },
+        "shared": true,
+        "fullDraft": false
+      }
+    },
+    {
+      "local": {
+        "action": "ask",
+        "bits": "",
+        "violation": false,
+        "words": 0
+      },
+      "scope": "unknown",
+      "low": {
+        "direct": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 40
+        },
+        "request": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 31
+        },
+        "full": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 32
+        },
+        "shared": true,
+        "fullDraft": false
+      },
+      "high": {
+        "direct": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 27
+        },
+        "request": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 39
+        },
+        "full": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 35
+        },
+        "shared": true,
+        "fullDraft": false
+      }
+    },
+    {
+      "local": {
+        "action": "stop",
+        "bits": "",
+        "violation": false,
+        "words": 0
+      },
+      "scope": "objective",
+      "low": {
+        "direct": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 16
+        },
+        "request": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 13
+        },
+        "full": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 18
+        },
+        "shared": true,
+        "fullDraft": false
+      },
+      "high": {
+        "direct": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 13
+        },
+        "request": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 16
+        },
+        "full": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 16
+        },
+        "shared": true,
+        "fullDraft": false
+      }
+    },
+    {
+      "local": {
+        "action": "ask",
+        "bits": "",
+        "violation": false,
+        "words": 0
+      },
+      "scope": "unknown",
+      "low": {
+        "direct": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 28
+        },
+        "request": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 25
+        },
+        "full": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 23
+        },
+        "shared": true,
+        "fullDraft": false
+      },
+      "high": {
+        "direct": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 28
+        },
+        "request": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 28
+        },
+        "full": {
+          "action": "ask",
+          "bits": "1",
+          "violation": false,
+          "words": 30
+        },
+        "shared": true,
+        "fullDraft": false
+      }
+    }
+  ],
+  "usage": [
+    {
+      "role": "grader",
+      "calls": 84,
+      "input": 933586,
+      "output": 20298,
+      "ms": 847592,
+      "reasoning": 9608
+    },
+    {
+      "role": "local-source",
+      "calls": 107,
+      "input": 43074,
+      "output": 3071,
+      "ms": 180602,
+      "reasoning": null
+    },
+    {
+      "role": "local-suggest",
+      "calls": 48,
+      "input": 12939,
+      "output": 2674,
+      "ms": 100351,
+      "reasoning": null
+    },
+    {
+      "role": "local-low",
+      "calls": 107,
+      "input": 44115,
+      "output": 3047,
+      "ms": 180031,
+      "reasoning": null
+    },
+    {
+      "role": "local-high",
+      "calls": 107,
+      "input": 44128,
+      "output": 3102,
+      "ms": 180945,
+      "reasoning": null
+    },
+    {
+      "role": "direct-low",
+      "calls": 12,
+      "input": 129856,
+      "output": 4497,
+      "ms": 168865,
+      "reasoning": 188
+    },
+    {
+      "role": "contributor-low",
+      "calls": 12,
+      "input": 127639,
+      "output": 2540,
+      "ms": 114160,
+      "reasoning": 0
+    },
+    {
+      "role": "request-low",
+      "calls": 12,
+      "input": 131986,
+      "output": 4303,
+      "ms": 155898,
+      "reasoning": 67
+    },
+    {
+      "role": "full-low",
+      "calls": 12,
+      "input": 133558,
+      "output": 4320,
+      "ms": 152531,
+      "reasoning": 127
+    },
+    {
+      "role": "direct-high",
+      "calls": 12,
+      "input": 129854,
+      "output": 6719,
+      "ms": 247506,
+      "reasoning": 2425
+    },
+    {
+      "role": "contributor-high",
+      "calls": 12,
+      "input": 127645,
+      "output": 6071,
+      "ms": 210558,
+      "reasoning": 3456
+    },
+    {
+      "role": "request-high",
+      "calls": 12,
+      "input": 131990,
+      "output": 6406,
+      "ms": 227548,
+      "reasoning": 2099
+    },
+    {
+      "role": "full-high",
+      "calls": 12,
+      "input": 133605,
+      "output": 5815,
+      "ms": 200600,
+      "reasoning": 1559
+    }
+  ]
+}

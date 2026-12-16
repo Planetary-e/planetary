@@ -1,4 +1,5 @@
-import test from 'node:test'
+import test, { type TestContext } from 'node:test'
+import { cases, cards } from '../scripts/owner-bank.ts'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -67,11 +68,38 @@ async function think(p: Page, note: string, action: string, options = false, pee
     await p.getByLabel(/Compare options labelled/).check()
     await p.getByLabel(note, { exact: true }).check()
   }
+  const loop = action==='Suggest an answer' && note.startsWith('Our translation glossary')
+  if (loop) await p.getByLabel('Review and revise locally').check()
   if (action !== 'Think through objective') await allowance(p)
   if (action === 'Draft privately and reconcile') {
     // Observe a fresh channel budget after editing the encrypted notebook.
     if (extra) await p.waitForResponse(r=>r.url().endsWith('/api') && r.request().method()==='GET')
     await p.getByText(/Waiting for enough relay allowance/).waitFor({state:'hidden',timeout:85000})
+  }
+  if (loop) {
+    // Exercise iterative review separately, then retain the original one-shot
+    // test on the same evidence. Only a human can choose a fresh operation.
+    const pending = p.waitForResponse(r=>r.url().endsWith('/api/memory') &&
+      r.request().postDataJSON().command.action==='reason',{timeout:130000})
+    await click(p,action)
+    const result=await pending
+    assert(result.ok())
+    assert.deepEqual(result.request().postDataJSON().command.reasoning,{effort:'off',loop:true})
+    const {advice,progress}=await result.json()
+    console.log('Contributor loop',progress)
+    await p.getByText(/Local review ·/).waitFor()
+    assert.equal(await p.getByLabel('Exact answer for Alex').inputValue(),'')
+    assert(!await p.getByLabel(/Allow the recipient/).isChecked())
+    if (progress.stop==='accepted') {
+      assert.match(advice.proposal,/pasad/i)
+      assert.doesNotMatch(advice.proposal,/pasen/i)
+    } else {
+      assert.equal(advice,undefined)
+      assert.equal(await p.getByRole('button',{name:'Copy proposal into draft'}).count(),0)
+      await click(p,'Discard review')
+    }
+    await p.getByLabel('Review and revise locally').uncheck()
+    await allowance(p)
   }
   const response = p.waitForResponse(r => r.url().endsWith('/api/memory') && r.request().postData()?.includes('"reason"') === true)
   await click(p, action)
@@ -149,8 +177,7 @@ async function checkAssumption(p:Page,note:string,requester:boolean,veto=false,r
   console.log('Private review',review.challenge.finding,review.outcome)
 }
 
-for (const [index, [domain, objective, criteria, offer, request, knowledge, answer, source]] of examples.entries()) {
-  test('One collaboration workflow · ' + domain, { timeout: 390000 }, async t => {
+async function openOwners(t:TestContext,index:number) {
     const root = await mkdtemp(join(tmpdir(), 'planetary-work-'))
     const checkout = process.env.RESONANCE_CHECKOUT!
     assert(checkout)
@@ -183,6 +210,12 @@ for (const [index, [domain, objective, criteria, offer, request, knowledge, answ
       return tab
     }
     const [a,b] = await Promise.all([open('Alex'), open('Lee')])
+    return {a,b,dir,demo,done,open}
+}
+
+for (const [index, [domain, objective, criteria, offer, request, knowledge, answer, source]] of examples.entries()) {
+  test('One collaboration workflow · ' + domain, { timeout: 390000 }, async t => {
+    const {a,b,dir,demo,done,open}=await openOwners(t,index)
     await a.getByLabel('Private objective').fill(objective + ' A_PRIVATE')
     await a.getByLabel('What would count as success?').fill(criteria)
     await submit(a, 'Save objective')
@@ -374,6 +407,551 @@ for (const [index, [domain, objective, criteria, offer, request, knowledge, answ
       const bytes = await readFile(join(entry.parentPath, entry.name))
       for (const marker of ['A_PRIVATE', preference, knowledge, request, followText, extra, gardenObservation, ...(reviewed.length > 4 ? [reviewed] : []), 'MAIL_PRIVATE']) {
         assert(!bytes.includes(marker), 'Marker in relay files')
+      }
+    }
+  })
+}
+
+test('Private owner consultations before a reviewed Resonance handoff',{timeout:390000},async t=>{
+  const {a,b,dir,demo,done}=await openOwners(t,7)
+  const c=cases[2]
+  const [left,right]=cards[2]
+  assert(left && right)
+  async function consult(p:Page,note:string,match:RegExp) {
+    await click(p,'Review private inputs')
+    await p.getByLabel(note,{exact:true}).check()
+    const pending=p.waitForResponse(r=>r.url().endsWith('/api/memory') && r.request().postDataJSON().command.consult==='observation')
+    await click(p,'Check selected notes for a gap')
+    const result=await pending
+    assert(result.ok())
+    const body=await result.json()
+    assert.match(body.ownerQuestion,match)
+    assert(!body.advice)
+    await p.getByRole('heading',{name:'Question for you'}).waitFor()
+    return p.getByLabel(/Extra private context/)
+  }
+  async function draft(p:Page,action:string,answer:string) {
+    await p.getByLabel(/Extra private context/).fill(answer)
+    if(p===a) {
+      await p.getByText('Review evidence before the independent check').click()
+      await p.getByText('Your private input · '+answer,{exact:true}).waitFor()
+      await p.getByText(/Contributor evidence · The Iris solo/).waitFor()
+    }
+    const pending=p.waitForResponse(r=>r.url().endsWith('/api/memory') && r.request().postDataJSON().command.privateBrief===answer)
+    await click(p,action)
+    const result=await pending
+    assert(result.ok())
+    return result.json()
+  }
+  await a.getByLabel('Private objective').fill(c.goal)
+  await a.getByLabel('What would count as success?').fill(c.criterion)
+  await submit(a,'Save objective')
+  await add(a,c.a)
+  await add(b,c.b)
+  const field=await consult(a,c.a,/soloist/i)
+  await field.fill('UNUSED_PRIVATE_ANSWER')
+  await click(a,'Skip and clear answer')
+  assert.equal(await field.inputValue(),'')
+  assert.equal(await a.getByRole('heading',{name:'Question for you'}).count(),0)
+  await b.getByLabel('What could you contribute?').fill('I have the session logs.')
+  await b.getByLabel(/Allow the recipient/).check()
+  await submit(b,'Publish availability')
+  await submit(a,'Find a collaborator')
+  await submit(a,'Request private channel')
+  await submit(b,'Allow private channel')
+  await submit(a,'Verify and read offer')
+  await submit(a,'Invite Lee')
+  await submit(b,'Accept connection')
+  await a.getByLabel('Exact question for Lee').fill(c.request)
+  await a.getByLabel(/Allow the recipient/).check()
+  await submit(a,'Queue request')
+  await b.getByLabel('Exact answer for Alex').waitFor({timeout:85000})
+  await allowance(b)
+  await consult(b,c.b,/speed/i)
+  const reply=await draft(b,'Suggest an answer',right)
+  assert(reply.advice)
+  assert.equal(await b.getByLabel('Exact answer for Alex').inputValue(),'')
+  assert(!await b.getByLabel(/Allow the recipient/).isChecked())
+  assert(!(await a.locator('body').innerText()).includes(right))
+  // The synthetic owner approves the actual observation, not an unchecked inference.
+  await b.getByLabel('Exact answer for Alex').fill('Iris is take six at normal speed. Fern is take nine at half speed.')
+  const source='The Iris solo is take six at normal speed. The Fern solo is take nine at half speed.'
+  assert.equal(await b.getByLabel('Supporting evidence or limitation').inputValue(),'')
+  await b.getByLabel('Supporting evidence or limitation').fill(source)
+  await b.getByLabel(/Allow the recipient/).check()
+  await submit(b,'Queue contribution')
+  await a.getByLabel('Verdict').waitFor({timeout:85000})
+  await click(a,'Review private inputs')
+  await a.getByLabel(c.a,{exact:true}).check()
+  await a.getByText(/Waiting for enough relay allowance/).waitFor({state:'hidden',timeout:85000})
+  const result=await draft(a,'Compare with objective',left)
+  assert(result.verification)
+  assert.equal(result.verification.scope,'clear')
+  assert.match(result.advice.proposal,/take (nine|9)\b/i)
+  assert.match(result.advice.proposal,/half[ -]speed/i)
+  assert.doesNotMatch(result.advice.proposal,/take (six|6)\b/i)
+  assert.equal(await a.getByLabel('Verdict').inputValue(),'')
+  assert(!(await b.locator('body').innerText()).includes(left))
+  await submit(b,'Revoke contribution')
+  await a.getByRole('heading',{name:'Collaboration closed'}).waitFor({timeout:85000})
+  assert(!(await a.locator('body').innerText()).includes(left))
+  demo.kill()
+  await done
+  for(const entry of await readdir(join(dir,'relay'),{recursive:true,withFileTypes:true})) {
+    if(!entry.isFile()) continue
+    const bytes=await readFile(join(entry.parentPath,entry.name))
+    for(const marker of [left,right,source,c.request,c.a,c.b,'UNUSED_PRIVATE_ANSWER']) assert(!bytes.includes(marker))
+  }
+})
+
+test('A selected note motivates a private question with no automatic reply',{timeout:85000},async t=>{
+  const {a,b}=await openOwners(t,8)
+  const note='I measured the drop this morning. I forgot to enter the result.'
+  await a.getByLabel('Private objective').fill('Set the right length for the theatre curtain.')
+  await a.getByLabel('What would count as success?').fill('Use the measured drop.')
+  await submit(a,'Save objective')
+  await add(a,note)
+  await click(a,'Review private inputs')
+  const button=a.getByRole('button',{name:'Check selected notes for a gap'})
+  assert.equal(await button.count(),0)
+  await a.getByLabel(note,{exact:true}).check()
+  const pending=a.waitForResponse(r=>r.url().endsWith('/api/memory') && r.request().postDataJSON().command.consult==='observation')
+  await button.click()
+  const response=await pending
+  assert(response.ok())
+  const {ownerQuestion,record}=await response.json()
+  assert.equal(record,1)
+  assert.match(ownerQuestion,/drop|length|measur/i)
+  await a.getByText('Selected note behind this question').waitFor()
+  await a.getByLabel(/Extra private context/).fill('The drop is 290 cm.')
+  assert.equal(await a.getByRole('heading',{name:'Model suggestion'}).count(),0)
+  await click(a,'Skip and clear answer')
+  assert.equal(await a.getByLabel(/Extra private context/).inputValue(),'')
+  assert(!(await b.locator('body').innerText()).includes('290 cm'))
+})
+
+test('Numerical limits stay private across a reviewed label exchange and revocation',{timeout:390000},async t=>{
+  const {a,b,dir,demo,done}=await openOwners(t,9)
+  const {packet,tasks}=await import('../scripts/frontier-bank.ts')
+  const c=packet(tasks[0],'ab')
+  const {readLimit,localSource}=await import('../src/limits.ts')
+  const right=readLimit(c.b)!
+  const answer=right.eligible.join(',')
+  const source=localSource(right.name)
+  await a.getByLabel('Private objective').fill(c.objective)
+  await a.getByLabel('What would count as success?').fill(c.criterion)
+  await submit(a,'Save objective')
+  await add(a,c.a)
+  await add(b,c.b)
+  await b.getByLabel('What could you contribute?').fill('I can check one measurement.')
+  await b.getByLabel(/Allow the recipient/).check()
+  await submit(b,'Publish availability')
+  await submit(a,'Find a collaborator')
+  await submit(a,'Request private channel')
+  await submit(b,'Allow private channel')
+  await submit(a,'Verify and read offer')
+  await submit(a,'Invite Lee')
+  await submit(b,'Accept connection')
+  await a.getByLabel('Exact question for Lee').fill(c.objective)
+  await a.getByLabel(/Allow the recipient/).check()
+  await submit(a,'Queue request')
+  await b.getByLabel('Exact answer for Alex').waitFor({timeout:85000})
+  async function check(p:Page,note:string) {
+    await allowance(p)
+    await click(p,'Review private inputs')
+    await p.getByLabel(/Compare options labelled/).check()
+    const command=p.getByRole('button',{name:'Check numerical limits'})
+    assert(await command.isDisabled())
+    await p.getByLabel(note,{exact:true}).check()
+    if(p===a) await p.getByText(/Waiting for enough relay allowance/).waitFor({state:'hidden',timeout:85000})
+    const pending=p.waitForResponse(r=>r.url().endsWith('/api/memory') && r.request().postDataJSON().command.task==='limits')
+    await command.click()
+    const response=await pending
+    assert(response.ok())
+    const body=await response.json()
+    assert.equal(body.comparison.state,'ready')
+    assert(!body.advice)
+    assert.equal(body.comparison.limits.length,1)
+    assert(!JSON.stringify(body).includes(p===a?c.b:c.a))
+  }
+  await check(b,c.b)
+  const field=b.getByLabel('Exact answer for Alex')
+  const supporting=b.getByLabel('Supporting evidence or limitation')
+  assert.equal(await field.inputValue(),'')
+  assert.equal(await supporting.inputValue(),'')
+  await supporting.fill('Keep this draft')
+  await click(b,'Copy labels and statement to draft')
+  assert.equal(await supporting.inputValue(),'Keep this draft')
+  assert.equal(await field.inputValue(),'')
+  await supporting.fill('')
+  await click(b,'Copy labels and statement to draft')
+  assert.equal(await field.inputValue(),answer)
+  assert.equal(await supporting.inputValue(),source)
+  assert(!await b.getByLabel(/Allow the recipient/).isChecked())
+  assert(!(await a.locator('body').innerText()).includes(source))
+  await b.getByLabel(/Allow the recipient/).check()
+  await submit(b,'Queue contribution')
+  await a.getByLabel('Verdict').waitFor({timeout:85000})
+  await check(a,c.a)
+  await a.getByText('Common label · '+tasks[0].answer,{exact:true}).waitFor()
+  assert.equal(await a.getByLabel('Verdict').inputValue(),'')
+  assert(!(await a.locator('body').innerText()).includes(c.b))
+  await submit(b,'Revoke contribution')
+  await a.getByRole('heading',{name:'Collaboration closed'}).waitFor({timeout:85000})
+  assert.equal(await a.getByText(/Common label ·/).count(),0)
+  demo.kill()
+  await done
+  for(const entry of await readdir(join(dir,'relay'),{recursive:true,withFileTypes:true})){
+    if(!entry.isFile()) continue
+    const bytes=await readFile(join(entry.parentPath,entry.name))
+    for(const marker of [c.a,c.b,c.objective,source]) assert(!bytes.includes(marker))
+  }
+})
+
+test('Open-ended owner correction stays private and needs renewed consent',{timeout:390000},async t=>{
+  const {a,b,dir,demo,done}=await openOwners(t,10)
+  const {cases,criterion}=await import('../scripts/working-bank.ts')
+  const {updates}=await import('../scripts/working-updates.ts')
+  const c=cases[2],feedback=updates[c.pair]
+  await a.getByLabel('Private objective').fill(c.goal)
+  await a.getByLabel('What would count as success?').fill(criterion)
+  await submit(a,'Save objective')
+  await add(a,c.a)
+  await add(b,c.b)
+  await b.getByLabel('What could you contribute?').fill('I know the island freight routes.')
+  await b.getByLabel(/Allow the recipient/).check()
+  await submit(b,'Publish availability')
+  await submit(a,'Find a collaborator')
+  await submit(a,'Request private channel')
+  await submit(b,'Allow private channel')
+  await submit(a,'Verify and read offer')
+  await a.getByLabel(/Allow each of us/).check()
+  await submit(a,'Invite Lee')
+  await b.getByLabel(/Allow each of us/).check()
+  await submit(b,'Accept connection')
+  await a.getByLabel('Exact question for Lee').fill(c.goal)
+  await a.getByLabel(/Allow the recipient/).check()
+  await submit(a,'Queue request')
+  await b.getByLabel('Exact answer for Alex').waitFor({timeout:85000})
+  await think(b,c.b,'Suggest an answer')
+  assert.equal(await b.getByLabel('Exact answer for Alex').inputValue(),'')
+  await click(b,'Copy proposal into draft')
+  await b.getByLabel('Supporting evidence or limitation').fill(c.b)
+  assert(!await b.getByLabel(/Allow the recipient/).isChecked())
+  await b.getByLabel(/Allow the recipient/).check()
+  await submit(b,'Queue contribution')
+  await a.getByLabel('Verdict').waitFor({timeout:85000})
+  await allowance(a)
+  await click(a,'Review private inputs')
+  await a.getByLabel(c.a,{exact:true}).check()
+  await a.getByText(/Waiting for enough relay allowance/).waitFor({state:'hidden',timeout:85000})
+  const pending=a.waitForResponse(r=>r.url().endsWith('/api/memory') && r.request().postDataJSON().command.task==='combine')
+  await click(a,'Compare with objective')
+  const response=await pending
+  assert(response.ok())
+  const {verification,advice}=await response.json()
+  assert(verification)
+  console.log('Fictional freight trial',verification.scope,advice?.proposal)
+  assert.equal(verification.scope,'approach')
+  assert.equal(verification.alternative,0)
+  assert.equal(advice,undefined)
+  await click(a,'Write a follow-up for Lee')
+  assert.equal(await a.getByLabel('Exact follow-up for Lee').inputValue(),'')
+  await click(a,'Describe another method privately')
+  const field=a.getByLabel(/Extra private context/)
+  assert(await field.evaluate(e=>document.activeElement===e))
+  const correction='I confirmed the props barge at the west slip accepts the sealed case for the island cast without opening it.'
+  await field.fill(correction)
+  assert.equal(await a.getByLabel('Exact follow-up for Lee').inputValue(),'')
+  await a.getByText(/Waiting for enough relay allowance/).waitFor({state:'hidden',timeout:85000})
+  const again=a.waitForResponse(r=>r.url().endsWith('/api/memory') && r.request().postDataJSON().command.privateBrief===correction)
+  await click(a,'Compare with objective')
+  const corrected=await again
+  assert(corrected.ok())
+  const revised=await corrected.json()
+  assert(revised.verification)
+  assert.match(revised.advice.proposal,/props barge/i)
+  assert.match(revised.advice.proposal,/west slip/i)
+  assert.match(revised.advice.proposal,/sealed/i)
+  assert.doesNotMatch(revised.advice.proposal,/passenger launch/i)
+  console.log('Private correction',revised.verification.scope,revised.advice?.proposal)
+  assert.equal(await a.getByLabel('Exact follow-up for Lee').inputValue(),'')
+  assert.equal(await a.getByLabel('Verdict').inputValue(),'')
+  await a.getByLabel('Your private assessment',{exact:false}).fill('I reject any inspection of the sealed case.')
+  await a.getByLabel('Verdict').selectOption('reject')
+  await allowance(a)
+  await submit(a,'Record decision')
+  await a.getByRole('combobox',{name:/Scope/}).selectOption('relationship')
+  await a.getByLabel('What should change?').fill(feedback.text)
+  await a.getByLabel('What did you observe?').fill('The proposed launch opens cases.')
+  await allowance(a)
+  await click(a,'Save private version')
+  await a.getByText(/Saved locally for 24 hours/).waitFor()
+  const other=await b.locator('body').innerText()
+  assert(!other.includes(c.a) && !other.includes(feedback.text) && !other.includes(correction))
+  await submit(b,'Revoke contribution')
+  await a.getByRole('heading',{name:'Collaboration closed'}).waitFor({timeout:85000})
+  await submit(a,'Clear workspace')
+  await a.getByLabel('Private objective').fill(cases[8].goal)
+  await a.getByLabel('What would count as success?').fill(criterion)
+  await submit(a,'Save objective')
+  await click(a,'Review private inputs')
+  const lesson=a.getByLabel('relationship · '+feedback.text,{exact:true})
+  await lesson.waitFor()
+  assert(await lesson.isDisabled())
+  assert(!await lesson.isChecked())
+  demo.kill()
+  await done
+  for(const entry of await readdir(join(dir,'relay'),{recursive:true,withFileTypes:true})){
+    if(!entry.isFile()) continue
+    const bytes=await readFile(join(entry.parentPath,entry.name))
+    for(const marker of [c.a,c.b,c.goal,feedback.text,correction]) assert(!bytes.includes(marker))
+  }
+})
+
+test('One private priority tap can be skipped or used for a local draft without sending a verdict',{timeout:390000},async t=>{
+  const {a,b,dir,demo,done}=await openOwners(t,6)
+  const {bank,criterion,neutral}=await import('../scripts/priority-bank.ts')
+  const c=bank[0]
+  await a.getByLabel('Private objective').fill(c.goal)
+  await a.getByLabel('What would count as success?').fill(criterion)
+  await submit(a,'Save objective')
+  await add(a,c.a)
+  await b.getByLabel('What could you contribute?').fill('I know the two delivery services.')
+  await b.getByLabel(/Allow the recipient/).check()
+  await submit(b,'Publish availability')
+  await submit(a,'Find a collaborator')
+  await submit(a,'Request private channel')
+  await submit(b,'Allow private channel')
+  await submit(a,'Verify and read offer')
+  await submit(a,'Invite Lee')
+  await submit(b,'Accept connection')
+  await a.getByLabel('Exact question for Lee').fill(c.goal)
+  await a.getByLabel(/Allow the recipient/).check()
+  await submit(a,'Queue request')
+  await b.getByLabel('Exact answer for Alex').waitFor({timeout:85000})
+  await b.getByLabel('Exact answer for Alex').fill(neutral)
+  await b.getByLabel('Supporting evidence or limitation').fill(c.b)
+  await b.getByLabel(/Allow the recipient/).check()
+  await submit(b,'Queue contribution')
+  await a.getByLabel('Verdict').waitFor({timeout:85000})
+  await click(a,'Review private inputs')
+  await a.getByLabel(c.a,{exact:true}).check()
+  async function review(label:string){
+    const pending=a.waitForResponse(r=>r.url().endsWith('/api/memory') && r.request().postDataJSON().command.judgment!==undefined,{timeout:135000})
+    await click(a,label)
+    const response=await pending
+    if(!response.ok())assert.fail((await response.json()).error ?? 'Review failed')
+    return response.json()
+  }
+  const check='Draft and ask only if needed'
+  const first=await review(check)
+  assert.equal(first.judgment.status,'ask')
+  assert(!first.advice)
+  await click(a,'Skip this choice')
+  await a.getByText('Skipped. No draft was made.').waitFor()
+  assert.equal(await a.getByLabel('Verdict').inputValue(),'')
+  const second=await review(check)
+  assert.deepEqual(second.judgment,first.judgment)
+  const chosen=await review('lower postage')
+  assert.match(chosen.advice.proposal,/Parcel/i)
+  assert.match(chosen.advice.proposal,/Friday/i)
+  assert.doesNotMatch(chosen.advice.proposal,/(send|ship|dispatch)( it)?( on)? Friday/i)
+  assert.doesNotMatch(chosen.advice.proposal,/Swift/i)
+  assert.equal(await a.getByLabel('Verdict').inputValue(),'')
+  assert.equal(await a.getByLabel('Exact follow-up for Lee').inputValue(),'')
+  assert.equal(await a.getByLabel(/Extra private context/).inputValue(),'')
+  assert(!(await b.locator('body').innerText()).includes(c.a))
+  await submit(b,'Revoke contribution')
+  await a.getByRole('heading',{name:'Collaboration closed'}).waitFor({timeout:85000})
+  assert(!(await a.locator('body').innerText()).includes(chosen.advice.proposal))
+  demo.kill()
+  await done
+  for(const entry of await readdir(join(dir,'relay'),{recursive:true,withFileTypes:true})){
+    if(!entry.isFile())continue
+    const bytes=await readFile(join(entry.parentPath,entry.name))
+    for(const marker of [c.a,'lower postage','faster arrival',chosen.advice.proposal])assert(!bytes.includes(marker))
+  }
+})
+
+test('Talker stays responsive during delegation and a peer request needs explicit owner handoff',{timeout:350000},async t=>{
+  const {a,b,dir,demo,done}=await openOwners(t,6)
+  const goal='I need a volunteer who can repair a broken marionette in person for my puppet show.'
+  const privateGoal='Design a five-step origami sequence for a group of twelve. PRIVATE_FOLD'
+  const outbound:string[]=[]
+  a.on('request',req=>{
+    if(req.method()==='POST'&&!req.url().endsWith('/api/memory'))outbound.push(req.postData()??'')
+  })
+  await click(a,'Your private agent')
+  await click(a,'Delegate a task')
+  const input=a.getByLabel('What should I work on?')
+  const start='Start private task'
+  await input.fill('17 × 41')
+  await click(a,start)
+  await a.getByText('697',{exact:true}).waitFor()
+  await input.fill(privateGoal)
+  const polling=a.waitForResponse(r=>r.url().endsWith('/api/memory')&&r.request().postDataJSON().command.action==='taskStatus')
+  const before=Date.now()
+  await click(a,start)
+  await a.getByText(/I’m on it/).waitFor({timeout:2000})
+  console.log('Click to acknowledgment in ms',Date.now()-before)
+  assert((await polling).ok())
+  const reply=a.getByLabel('Talk while I work')
+  await reply.fill('status')
+  const check=Date.now()
+  await click(a,'Ask Talker')
+  await a.getByText('Talker ·',{exact:true}).waitFor({timeout:2000})
+  console.log('Click to local status in ms',Date.now()-check)
+  await reply.fill('32 × 11')
+  await click(a,'Ask Talker')
+  await a.getByText(/32 × 11 = 352/).waitFor({timeout:2000})
+  await reply.fill('stop')
+  await click(a,'Ask Talker')
+  await a.getByText('Stopped. You can edit and start again.').waitFor()
+  assert.equal(outbound.length,0)
+  assert.equal(await a.getByLabel('Private objective').inputValue(),'')
+  await input.fill(goal)
+  const pending=a.waitForResponse(r=>r.url().endsWith('/api/memory')&&r.request().postDataJSON().command.action==='delegate',{timeout:220000})
+  await click(a,start)
+  const response=await pending
+  if(!response.ok())assert.fail((await response.json()).error)
+  const route=(await response.json()).outcome.route
+  console.log('Initial destination',route)
+  assert(['owner','peer'].includes(route))
+  if(route==='owner')await click(a,'Someone else knows')
+  await a.getByRole('heading',{name:'Ask a collaborator'}).waitFor()
+  assert.equal(outbound.length,0)
+  assert.equal(await a.getByLabel('Private objective').inputValue(),'')
+  assert(await a.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth))
+  await click(a,'Copy my request to the private objective')
+  assert.equal(await a.getByLabel('Private objective').inputValue(),goal)
+  assert.equal(outbound.length,0)
+  await a.getByLabel('What would count as success?').fill('Restore the puppet.')
+  await submit(a,'Save objective')
+  await b.getByLabel('What could you contribute?').fill('I work on marionettes.')
+  await submit(b,'Publish availability')
+  await submit(a,'Find a collaborator')
+  await a.getByRole('button',{name:'Request private channel'}).waitFor({timeout:85000})
+  assert(!(await b.locator('body').innerText()).includes(goal))
+  assert(outbound.every(raw=>!raw.includes('PRIVATE_FOLD')))
+  demo.kill()
+  await done
+  for(const entry of await readdir(join(dir,'relay'),{recursive:true,withFileTypes:true})){
+    if(!entry.isFile())continue
+    const bytes=await readFile(join(entry.parentPath,entry.name))
+    for(const marker of [goal,'PRIVATE_FOLD'])assert(!bytes.includes(marker))
+  }
+})
+
+// Different owner workspaces, synthetic decisions and fresh tasks. Capability
+// discovery is deliberately separate from permission to share the exact text.
+const skillCases=[
+  ['I design costumes for outdoor parades.','I sew waterproof parade costumes and test fabric samples for colour bleeding.',
+    'Which waterproof parade costume fabric passed the colour test?', 'Only the coral cloth passed our wet colour test.', 'coral'],
+  ['I assist a small observatory.','I calibrate telescope cameras using a matching dark frame.',
+    'Which dark frame should we use to calibrate the telescope camera?', 'The correct dark frame for our camera is Quartz.', 'Quartz'],
+  ['I work in a community kitchen.','I bake sourdough loaves and check the flour batches for bread making.',
+    'Which flour batch worked for our sourdough loaves?', 'The Willow flour batch worked for our sourdough loaves.', 'Willow'],
+  ['I volunteer at a pottery studio.','I tested ceramic glazes on stoneware bowls and recorded the dishwasher results.',
+    'Which ceramic glaze passed the dishwasher test on stoneware bowls?', 'Only the Glacier glaze passed the dishwasher test on our stoneware bowls.', 'Glacier']
+]
+for(const [i,[intro,skill,question,record,expected]] of skillCases.entries()){
+  test('Learned capability across independent owners '+i,{skip:!process.env.RESONANCE_MODELS,timeout:460000},async t=>{
+    const {a,b,dir,demo,done}=await openOwners(t,31+i)
+    const privateMarker='PRIVATE_OBSERVATION_'+i
+    await click(b,'Your private agent')
+    await click(b,'My capabilities')
+    await b.getByLabel('What do people ask you for help with?').fill(intro+' '+privateMarker)
+    await click(b,'Save private observation')
+    await b.getByLabel('What did you do or learn today?').waitFor()
+    await click(b,'Enable nightly review')
+    await b.getByText(/Next review/).waitFor()
+    await click(b,'Close private agent')
+    await click(b,'Your private agent')
+    await b.getByLabel('What matters to you?').fill(skill)
+    await click(b,'Think it through')
+    await click(b,'My capabilities')
+    await click(b,'Review my latest message')
+    await click(b,'Save private observation')
+    let entry=b.locator('article').filter({hasText:skill})
+    await entry.waitFor()
+    if(i===3){
+      await click(b,'Review now with Qwen')
+      entry=b.locator('article').filter({hasText:'Qwen suggestion'})
+      await entry.waitFor({timeout:160000})
+    }
+    const proposed=await entry.getByLabel('Capability to confirm').inputValue()
+    assert(!proposed.includes(privateMarker))
+    if(i===3)assert.match(proposed,/glaze/i)
+    else assert.equal(proposed,skill)
+    await entry.getByRole('button',{name:'Confirm privately'}).click()
+    await b.getByRole('button',{name:'Copy confirmed wording to offer'}).click()
+    await b.getByRole('dialog').waitFor({state:'hidden'})
+    assert.equal(await b.getByLabel('What could you contribute?').inputValue(),proposed)
+    assert(!await b.getByLabel(/Publish a capability fingerprint/).isChecked())
+    await add(b,record)
+    const own='Glacier is on shelf F12. The other glaze is on shelf G14.'
+    if(i===3)await add(a,own)
+    await a.getByLabel('Private objective').fill(i===3?'Give the shelf code for the glaze that passed the dishwasher test. PRIVATE_REQUESTER':'Choose the sample for our next project. PRIVATE_REQUESTER')
+    await a.getByLabel('What would count as success?').fill('Identify the tested option.')
+    await submit(a,'Save objective')
+    await b.getByLabel(/Publish a capability fingerprint/).check()
+    await submit(b,'Publish availability')
+    await a.getByLabel('Discovery wording only').fill(question)
+    await submit(a,'Find by capability')
+    await a.getByRole('button',{name:'Request private channel'}).waitFor({timeout:85000})
+    assert(!(await a.locator('body').innerText()).includes(proposed))
+    await submit(a,'Request private channel')
+    await submit(b,'Allow private channel')
+    await submit(a,'Verify and read offer')
+    await a.getByRole('button',{name:'Invite Lee'}).waitFor({timeout:85000})
+    assert((await a.locator('body').innerText()).includes(proposed))
+    await submit(a,'Invite Lee')
+    await submit(b,'Accept connection')
+    assert(!(await b.locator('body').innerText()).includes(question))
+    await a.getByLabel('Exact question for Lee').fill(question)
+    await a.getByLabel(/Allow the recipient/).check()
+    await submit(a,'Queue request')
+    await b.getByLabel('Exact answer for Alex').waitFor({timeout:85000})
+    await think(b,record,'Suggest an answer')
+    await click(b,'Copy proposal into draft')
+    const answer=await b.getByLabel('Exact answer for Alex').inputValue()
+    assert(answer.toLowerCase().includes(expected.toLowerCase()))
+    assert(!answer.includes(privateMarker))
+    assert(!await b.getByLabel(/Allow the recipient/).isChecked())
+    if(i===3)await b.getByLabel(/Allow the recipient/).check()
+    await b.getByLabel('Supporting evidence or limitation').fill(i===3?record:'Local trial log')
+    await submit(b,'Queue contribution')
+    await a.getByLabel('Verdict').waitFor({timeout:85000})
+    assert((await a.locator('body').innerText()).includes(answer))
+    assert(!(await a.locator('body').innerText()).includes(privateMarker))
+    assert(!(await b.locator('body').innerText()).includes('PRIVATE_REQUESTER'))
+    if(i===3){
+      await click(a,'Review private inputs')
+      await a.getByLabel(own,{exact:true}).check()
+      await allowance(a)
+      await a.getByText(/Waiting for enough relay allowance/).waitFor({state:'hidden',timeout:85000})
+      const pending=a.waitForResponse(r=>r.url().endsWith('/api/memory')&&r.request().postDataJSON().command.task==='combine',{timeout:85000})
+      await click(a,'Compare with objective')
+      const result=await pending
+      assert(result.ok())
+      const summary=await result.json()
+      assert.equal(await a.getByLabel('Verdict').inputValue(),'')
+      assert(!(await b.locator('body').innerText()).includes('F12'))
+      assert.match(summary.advice?.proposal??'',/F12/)
+    }
+    await a.getByLabel('Your private assessment',{exact:false}).fill('The trial identified the required option.')
+    await a.getByLabel('Verdict').selectOption('accept')
+    await allowance(a)
+    await submit(a,'Record decision')
+    await a.getByText('Outcome accepted').waitFor()
+    await submit(b,'Revoke contribution')
+    demo.kill()
+    await done
+    for(const entry of await readdir(join(dir,'relay'),{recursive:true,withFileTypes:true})){
+      if(entry.isFile()){
+        const bytes=await readFile(join(entry.parentPath,entry.name))
+        for(const marker of [privateMarker,'PRIVATE_REQUESTER',proposed,skill,question,record,answer,own])assert(!bytes.includes(marker))
       }
     }
   })

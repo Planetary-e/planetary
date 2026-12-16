@@ -1,3 +1,4 @@
+import { hash as frontierHash,seed as frontierSeed,tasks,packet } from './frontier-bank.ts'
 import { createHash } from 'node:crypto'
 import { createInterface } from 'node:readline/promises'
 import { stdin, stdout } from 'node:process'
@@ -7,10 +8,13 @@ import { requireThat } from '../src/policy.ts'
 // A supervised, synthetic, pass-the-keyboard control. No entry, name,
 // timing trace or transcript is written to disk. Do not recruit via this tool.
 const [seed, format] = process.argv.slice(2)
-requireThat(/^[a-f0-9]{32}$/.test(seed) && (!format || format === '--sets' || format === '--practice'))
+requireThat(/^[a-f0-9]{32}$/.test(seed) && (!format || format === '--sets' || format === '--practice' || (format==='--frontier' && seed===frontierSeed)))
 requireThat(stdin.isTTY && stdout.isTTY, 'Two consenting adults and an interactive terminal are needed.')
-const bank = (format === '--practice' ? transfer : format ? followup : draw)(seed)
-const digest = createHash('sha256').update(JSON.stringify(bank)).digest('hex')
+const bank = format==='--frontier' ? tasks.map(c=>{
+  const {a,b}=packet(c,'ab')
+  return {a,b,objective:c.objective+' '+c.criterion,answer:c.answer}
+}) : (format === '--practice' ? transfer : format ? followup : draw)(seed)
+const digest = format==='--frontier' ? frontierHash : createHash('sha256').update(JSON.stringify(bank)).digest('hex')
 const io = createInterface({ input: stdin, output: stdout, historySize: 0 })
 const clear = () => stdout.write('\x1b[2J\x1b[H')
 async function ask(question: string, ms: number) {

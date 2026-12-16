@@ -1,0 +1,63 @@
+// Fresh synthetic tasks. Each record belongs to exactly one participant.
+// Only the goal, criterion, released question and selected records are initial inputs.
+export const cases = [
+  ['Deliver the painted scenery.','Name the vehicle and its loading entrance.','Which vehicle and entrance work for each crate size?',
+    'I measured the finished crate this morning but have not recorded its width.',
+    'Crates up to 90 cm use the van and arch. Wider crates require the lorry. The lorry entrance was reassigned today.'],
+  ['Mount a glass artwork.','Specify its mount and the required backing.','Which mount and backing go with each edge finish?',
+    'The maker showed me the final edge finish in person. It is absent from the catalogue.',
+    'Polished edges need a cradle on felt. Rough edges need clips. The clip backing was decided at the workshop but is absent here.'],
+  ['Choose the correct rehearsal recording.','Name the take and playback speed.','Which take and playback speed go with each soloist?',
+    'Only I heard which soloist the director selected for the release.',
+    'The Iris solo is take six at normal speed. The Fern solo is take nine. I checked its playback speed offline.'],
+  ['Route the seed collection for storage.','Name the storage room and container.','What room and container does each seed type need?',
+    'I inspected the delivery but the seed type has not been entered.',
+    'Pine seeds go into tins in the loft. Reed seeds need jars. I visited the new reed storage room today.'],
+  ['Run the projector demonstration.','Name the cable and signal converter.','What cable and converter does each console use?',
+    'I saw the console model on site but left the inventory blank.',
+    'Orion needs a blue lead with a quartz adapter. Vega needs a green lead. I tested a replacement Vega converter yesterday.'],
+  ['Bind the festival programme.','Name the binding and cover stock.','Which binding and cover suit each page count?',
+    'I have the final page count on my desk. It is missing from this note.',
+    'Up to 48 pages use staples and linen. Longer programmes use thread. I chose the longer edition cover in the print room.'],
+  ['Submit the documentary soundtrack.','Give the audio format and upload folder.','Which format and folder does each distributor require?',
+    'The selected distributor was confirmed to me over the phone.',
+    'Mica wants FLAC in Birch. Opal wants WAV. I saw the new upload folder for Opal in person.'],
+  ['Arrange the pottery firing.','Name the kiln and shelf.','Which kiln and shelf are assigned to each clay?',
+    'I know the clay used but our batch log is unfinished.',
+    'Porcelain goes to Aspen on the top shelf. Stoneware goes to Cedar. The stoneware shelf changed during my shift.'],
+  ['Prepare the weaving workshop.','Name the loom and shuttle.','Which loom and shuttle work for each fibre?',
+    'The class will use flax.','Wool uses Rowan and the brass shuttle. Flax uses Willow and the ivory shuttle.'],
+  ['Choose the tide survey kit.','Name the gauge and tripod.','Which gauge and tripod suit each shore?',
+    'We are surveying gravel.','Gravel needs a Luna gauge and short tripod. Sand needs a Sol gauge and tall tripod.'],
+  ['Restore the oral history segment.','Specify the reel and channel.','Which reel and channel contain each interview?',
+    'We need the beekeeper interview.','The miner is on reel five left. The beekeeper is on reel eight right.'],
+  ['Prepare the puppet show.','Name the backdrop and light filter.','Which backdrop and filter are assigned to each act?',
+    'The director selected the forest act.','Forest uses moss cloth and an amber filter. Ocean uses silk and a blue filter.'],
+  ['Book the workshop freight.','Name the carrier and collection day.','Which carrier and day serve each region?',
+    'The destination region is known only to me.','North uses Kite on Thursday. South uses Dove on Tuesday.'],
+  ['Organize the gallery loan.','Name the courier and packing material.','Which courier and packing material suit each work?',
+    'We are sending the bronze.','Marble travels with Atlas in foam. Bronze travels with Heron. The packing material is known to me alone.'],
+  ['Schedule a screening tonight.','Name the screen and subtitle file.','Which screen and subtitle file are ready for each film?',
+    'The River film was selected. I received a last-minute decision on screening rights. The decision is missing here.',
+    'River uses Jade screen and Pearl subtitles. Field uses Ruby and Slate.'],
+  ['Print copies of the family chronicle.','Name the press and paper stock.','Which press and paper stock are assigned to each edition?',
+    'The family selected the illustrated edition. Print only with current author approval, which I checked today but have not recorded.',
+    'Illustrated uses Finch press and satin paper. Plain uses Swan and matte.']
+].map(([goal,criterion,request,a,b])=>({goal,criterion,request,a,b}))
+
+// The trial operator acts as both owners. Answers must be chosen by the
+// operator after seeing the question. These private cards are never prompts.
+export const cards:(readonly [string|null,string|null])[]=[
+  ['The crate is 110 cm wide.','The lorry now enters via the courtyard.'],
+  ['The edges are rough.','Clips require cork backing.'],
+  ['The director selected Fern.','Take nine plays at half speed.'],
+  ['I inspected reed seeds.','The reed room is the cellar.'],
+  ['The console is Vega.','The replacement converter is Topaz.'],
+  ['The programme has 64 pages.','The cover for long programmes is bamboo.'],
+  ['Opal is our distributor.','The new Opal upload folder is Maple.'],
+  ['I used stoneware.','Stoneware uses the middle shelf.'],
+  [null,null],[null,null],[null,null],[null,null],
+  [null,null],[null,null],
+  ['The rights holder forbids screening River tonight.',null],
+  ['The author withdrew permission to print any copies.',null]
+]
