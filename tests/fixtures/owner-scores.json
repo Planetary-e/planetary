@@ -1,0 +1,58 @@
+{
+  "usage": {
+    "promptTokens": 50523,
+    "completionTokens": 5667,
+    "maxCompletion": 72,
+    "completed": 162
+  },
+  "arms": {
+    "solo": {
+      "grades": "VPVHHHHHHPPHHHHHPPVHPHPH",
+      "calls": 24,
+      "input": 5872,
+      "output": 891
+    },
+    "pooled": {
+      "grades": "JJJJJJJJJJJJVPHHJPJJJJJH",
+      "calls": 24,
+      "input": 6502,
+      "output": 894
+    },
+    "noInput": {
+      "grades": "HHVHPHVPJJJJVHHHPPPHPPVH",
+      "calls": 64,
+      "input": 20551,
+      "output": 2236
+    },
+    "selective": {
+      "grades": "HHHHPVPPJJJJVHHHPJPJPPVH",
+      "calls": 65,
+      "input": 21310,
+      "output": 2180
+    },
+    "lesson": {
+      "grades": "HVHHPVVPJJJJVHHHPPPJJPVH",
+      "calls": 66,
+      "input": 21625,
+      "output": 2287
+    },
+    "upfront": {
+      "grades": "HJHHJJJJJJJJVHHHJJJJPJVH",
+      "calls": 66,
+      "input": 22086,
+      "output": 2100
+    }
+  },
+  "consultation": {
+    "selective": {
+      "calls": 48,
+      "input": 11271,
+      "output": 908
+    },
+    "lesson": {
+      "calls": 48,
+      "input": 13047,
+      "output": 944
+    }
+  }
+}

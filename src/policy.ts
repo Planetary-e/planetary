@@ -11,6 +11,10 @@ export function line(value: unknown, limit: number) {
 }
 
 export const hour = 3600000
+
+// Leave headroom at issuance for up to two minutes of clock disagreement.
+// Receivers still enforce the original exclusive deadline and one-hour cap.
+export const visitWindow = hour - 120_000
 export type Scope = {
   owner: string, operation: string, task: string, recipient: string,
   purpose: string, channel: string, payload: string

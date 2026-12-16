@@ -8,6 +8,16 @@ Read [engineering progress](docs/progress.md) before resuming the local network.
 2. When asked to start development without a specific priority, consult [N-000](ROADMAP.md#first-priority-n-000) and [Decision 005](docs/decisions/005-network-first.md). Prioritize both participants' experiences. P-001 is an optional engineering exercise. For other tasks, follow the explicit request.
 3. Run `python3 scripts/check.py` from the root and record pre-existing failures. The check requires only Python 3.10+ and the standard library. The production language remains open.
 
+## Component vocabulary
+
+Use the [Planetary glossary](docs/glossary.md) in design discussions, code, documentation, progress updates and benchmarks. Distinguish agent roles, processes and shared substrates. When introducing or substantially changing a component, record its **name, responsibility, authority boundary, version and measurable performance indicator** in the glossary or a linked decision. Follow the [component example](docs/glossary.md#component-records).
+
+Keep names stable across model changes. Identify the component version evaluated, record model settings separately and link results to the relevant experiment. Mark unmeasured indicators explicitly.
+
+## Feature evaluation
+
+Use [Platform evaluation v1](benchmarks/README.md#platform-evaluation-v1) for feature changes. Register each new feature with a named test group, a quality indicator, a cost or failure indicator and a reproducible evaluation. Report missing live evidence explicitly. For component changes, extend [Component evaluation v1](benchmarks/README.md#component-evaluation-v1) with paired synthetic cases and run its comparator tests. Compare against the existing reference before considering a replacement. Preserve prior baselines and keep private traces outside the repository.
+
 ## Design criteria
 
 - Start with the person, with or without an agent. Test collaboration with someone replying through their own channel without a Planetary account. Explain each participant's human contribution, what they delegate and what they retain. Distinguish human corrections, model inferences and verifiable observations.

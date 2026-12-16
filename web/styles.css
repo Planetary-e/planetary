@@ -213,3 +213,50 @@ blockquote { padding: 13px 15px; margin: 14px 0; color: var(--ink); background: 
 .agent-review { display: grid; gap: 16px; }
 .agent-recall { border-left: 3px solid #91ac83; padding: 14px; background: var(--tint); line-height: 1.55; }
 .agent-question { margin-top: 12px; font-weight: 650; }
+
+.channel-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  margin-bottom: 22px;
+  padding: 14px 18px;
+  border: 1px solid #d5e0d1;
+  border-radius: 14px;
+  background: #edf2e8;
+  color: var(--accent-strong);
+  font-size: 14px;
+}
+.channel-status > div { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.channel-status span { padding-left: 10px; margin-left: 3px; border-left: 1px solid #b2c5ad; }
+.channel-status p { flex: 1 1 280px; margin: 0; line-height: 1.5; }
+.channel-status .button { padding: 9px 14px; min-height: 42px; }
+
+.open-work .intro { margin-top: 26px; }
+.open-work .intro h1 { font-size: clamp(40px, 5vw, 66px); max-width: 20ch; }
+.open-work .card { overflow-wrap: anywhere; }
+.open-work .card > .button, .open-work .card > form, .open-work .lesson { margin-top: 16px; }
+.open-work .lesson { border-top: 1px solid var(--line); padding-top: 12px; }
+.open-work .lesson .button { margin-top: 8px; padding: 8px 12px; font-size: 13px; }
+.open-work .attest { align-items: flex-start; margin: 15px 0; overflow-wrap: anywhere; }
+.open-work blockquote { white-space: pre-wrap; }
+.agent-dialog .interaction { min-inline-size: 0; }
+.agent-analysis, .open-work .finding { overflow-wrap: anywhere; }
+.agent-analysis blockquote, .open-work .finding blockquote { max-block-size: 16rem; overflow: auto; }
+
+.delegation { margin-top: 16px; min-width: 0; overflow-wrap: anywhere; }
+.delegation .finding { margin-top: 16px; }
+.delegation .finding p { margin: 10px 0; }
+.delegation .finding form { margin-top: 12px; }
+
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%, 19rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+  margin: 1.25rem 0;
+  overflow-wrap: anywhere;
+}
+.team-grid > *, .team-grid fieldset { min-width: 0; }
+.team-grid .card { margin: 0; }
+.team-grid .button { white-space: normal; }

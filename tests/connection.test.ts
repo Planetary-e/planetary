@@ -87,7 +87,7 @@ test('discovery and consent transmit no task information and require a separate 
 
 test('invitations are exact, single-use, cannot carry bodies or approve themselves', () => {
   const { b } = fixture()
-  const ref = { id: randomUUID(), offer: b.offer!.id, expires: hour }
+  const ref = { id: randomUUID(), offer: b.offer!.id, expires: b.offer!.expires }
   for (const packet of [{ operation: 'accept', ref }, { operation: 'invite', ref, body: 'hidden' },
     { operation: 'invite', ref: { ...ref, status: 'connected' } }, { operation: 'invite', ref: { ...ref, id: 'hidden' } }]) {
     assert.throws(() => incoming(b, packet as Parameters<typeof incoming>[1], 1))
@@ -229,4 +229,58 @@ test('the mailbox grant can expire before the venue grant and cannot be silently
   await assert.rejects(act({ action: 'connectMail' }))
   await act({ action: 'end' })
   assert.equal(p.connection!.status, 'withdrawn')
+})
+
+test('clock headroom shortens new offers without relaxing the deadline on any retry', () => {
+  const b = newAdvisor()
+  const issued = 90_000
+  advise(b, { action: 'publish', scope: 'full' }, issued)
+  const expires = b.offer!.expires
+  assert.equal(expires, issued + hour - 120_000)
+  assert.ok(expires <= hour)
+  const ref = { id: randomUUID(), offer: b.offer!.id, expires }
+  const invite = { operation: 'invite', ref } as const
+  assert.deepEqual(incoming(b, { ...invite, ref: { ...ref, expires: expires + 1 } }, issued),
+    { ...ref, expires: expires + 1, status: 'withdrawn' })
+  assert.deepEqual(incoming(b, invite, issued), { ...ref, status: 'pending' })
+  advise(b, { action: 'acceptConnection', id: ref.id }, issued)
+  assert.deepEqual(incoming(b, invite, expires - 1), { ...ref, status: 'connected' })
+  assert.deepEqual(incoming(b, invite, expires), { ...ref, status: 'expired' })
+  assert.deepEqual(incoming(b, invite, issued), { ...ref, status: 'withdrawn' })
+  assert.throws(() => incoming(b, { ...invite, ref: { ...ref, expires: hour + 1 } }, 0))
+})
+
+test('checking an uncertain task never resends, including when there is no receipt', async () => {
+  const { p, peer, control, act, connect } = fixture()
+  await connect()
+  await assert.rejects(act({ action: 'checkTask' }))
+  const exchange = peer.exchangeTask
+  peer.exchangeTask = async () => { throw Error('before dispatch') }
+  await assert.rejects(act({ action: 'contact' }))
+  const id = p.taskId
+  await act({ action: 'checkTask' })
+  assert.ok(p.contacting && p.receiptMissing && !p.ask)
+  assert.equal(control.sent, 0)
+  peer.exchangeTask = exchange
+  control.loseRequest = true
+  await assert.rejects(act({ action: 'contact' }))
+  await act({ action: 'checkTask' })
+  assert.ok(!p.receiptMissing && !p.contacting)
+  assert.equal(p.taskId, id)
+  assert.equal(control.sent, 1)
+})
+
+test('an uncertain email can be verified without a second dispatch', async () => {
+  const { p, mail, act, draft } = fixture()
+  await draft()
+  await act({ action: 'checkMail' })
+  let sent = 0
+  mail.send = async () => { sent++; throw Error('unknown outcome') }
+  await assert.rejects(act({ action: 'send' }))
+  await act({ action: 'checkDelivery' })
+  assert.ok(p.mailUncertain && p.receiptMissing && !p.sent)
+  mail.delivered = async (id, channel) => id === p.invitation?.id && channel === p.invitation.channel
+  await act({ action: 'checkDelivery' })
+  assert.ok(p.sent && !p.mailUncertain && !p.receiptMissing)
+  assert.equal(sent, 1)
 })

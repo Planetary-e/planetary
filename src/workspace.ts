@@ -1,4 +1,7 @@
+import { catalogue } from './capabilities.ts'
+import { mailbox as agentMailbox } from './dispatch.ts'
 import { randomUUID } from 'node:crypto'
+import { setTimeout as wait } from 'node:timers/promises'
 import type { IncomingMessage } from 'node:http'
 import type { Role } from './contracts.ts'
 import { mailbox } from './mailbox.ts'
@@ -9,26 +12,43 @@ import { store } from './storage.ts'
 import { exact, expire, identifier } from './connection.ts'
 import { memoryKey } from './memory-key.ts'
 import { loopback } from './peer-route.ts'
-import { localComparison } from './personal-reasoning.ts'
+import { analysisMs, priorityWaitMs } from './effort.ts'
+import { localComparison, privatePlan } from './personal-reasoning.ts'
 import { localProtection, type Identity } from './identity.ts'
 import { authenticated } from './peer-tls.ts'
 import { incoming, collaboration } from './transport.ts'
 import { advise, expireProject, organize } from './workflow.ts'
 
+export function inferenceAction(action: unknown) {
+  return action === 'reviewSkills' || action === 'delegate' || action === 'privatePlan' || action === 'compare' || action === 'reason' || action === 'workRelevance'
+}
+
 // One local owner, one independently consented relationship. Nothing here
 // routes on identifiers supplied by another peer. Mail has its own process.
 export async function workspace(role: Role, name: string, scoped: boolean, base: number,
   peerPort: number, identity: Identity | undefined, pairing: Pick<Identity, 'active' | 'binding' | 'address'> | undefined = identity) {
-  const { MAIL } = process.env
+  const { MAIL, PLANETARY_CHANNEL: settings, PLANETARY_TEAM } = process.env
+  const PLANETARY_CHANNEL = PLANETARY_TEAM ? JSON.parse(PLANETARY_TEAM)[name] : settings
+  requireThat(!PLANETARY_TEAM || typeof PLANETARY_CHANNEL==='string')
   const scope = randomUUID()
-  const discovery = role === 'b' && process.env.RESONANCE_CHECKOUT
+  const discovery = !PLANETARY_CHANNEL && role === 'b' && process.env.RESONANCE_CHECKOUT
     ? await (await import('./resonance.mjs')).resonanceDiscovery(
         process.env.RESONANCE_CHECKOUT, process.env.RESONANCE_DEPENDENCIES)
     : undefined
-  const local = store(role, name)
+  const local = store(role, name, !!PLANETARY_CHANNEL && JSON.parse(PLANETARY_CHANNEL).general === true)
+  if (role !== 'c') {
+    // Refuse route changes even when someone manually points the native
+    // launcher at a channel profile or a previously consented workspace.
+    const exists = (table: string) => !!local.db.prepare("SELECT 1 FROM sqlite_master WHERE name=?").get(table)
+    requireThat(PLANETARY_CHANNEL ? exists('browser_route') || local.load().revision === 0 :
+      !exists('browser_route') && !exists('resonance_session'), 'Choose a separate workspace for this route.')
+  }
   let book: ReturnType<typeof notebook> | undefined
   let unlockedWith: ReturnType<typeof localProtection> | undefined
+  const tasks=agentMailbox()
   let pending: AbortController | undefined
+  let planningReads = 0
+  let teamReads = 0
   const memory = role === 'c' ? undefined : () => {
     const protection = localProtection(role, name)
     requireThat(protection !== 'software' || ((!pairing?.address || pairing.address === loopback) &&
@@ -36,6 +56,31 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
     requireThat(!book || unlockedWith === protection, 'Restart after a local key policy change.')
     unlockedWith = protection
     return book ??= notebook(local.db, { role, name, key: existing => memoryKey(role, name, protection, existing) })
+  }
+  const skills = role === 'c' ? undefined : catalogue(local.db, existing => {
+    memory!() // Enforce the same device and software-key policy as notebook access.
+    return memoryKey(role,name,unlockedWith!,existing)
+  }, JSON.stringify([role,name]))
+  let retryAfter=0
+  async function consolidate(revision:number,scheduled:boolean,signal?:AbortSignal) {
+    requireThat(skills&&!pending&&(scheduled||signal))
+    const control=pending=new AbortController()
+    try {
+      return await skills.review(revision,signal?AbortSignal.any([control.signal,signal]):control.signal,scheduled)
+    } finally { pending=undefined }
+  }
+  if(skills){
+    const sweepSkills=()=>{
+      try{
+        const {next,revision}=skills.current()
+        if(!pending&&next&&Date.now()>=Math.max(next,retryAfter)){
+          retryAfter=Date.now()+3600000
+          void consolidate(revision,true).catch(()=>{ /* retain inputs until the next eligible review */ })
+        }
+      }catch{ /* keep a locked catalogue inaccessible */ }
+    }
+    sweepSkills()
+    setInterval(sweepSkills,60000).unref()
   }
   if (memory) {
     // Cleanup is independent of task delivery and cancellation. The next
@@ -47,15 +92,26 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
     setInterval(sweep, 60_000).unref()
   }
   const box = role === 'c' ? await mailbox(local.db, base + 3, MAIL!) : undefined
-  const peer = role === 'a' ? collaboration(peerPort, identity) : undefined
   function syncPairing() {
     if (role !== 'c' && local.bind(pairing?.active() ? pairing.binding : '')) {
       discovery?.withdrawCapability(Date.now())
     }
   }
   syncPairing()
+  const channel = role !== 'c' && PLANETARY_CHANNEL
+    ? await (await import('./resonance-browser.mjs')).browserRoute(local, identity, name, PLANETARY_CHANNEL) : undefined
+  const peer = role === 'a' ? channel?.peer ?? collaboration(peerPort, identity) : undefined
   const mail = role === 'a' ? mailClient(base + 3, base + 2, MAIL!) : undefined
 
+  const general = channel?.view().general ? await import('./work-api.ts') : undefined
+  const agent = general && role !== 'c' && memory ? general.workAgent(role, local.db,
+    identity?.binding ?? '', existing => memoryKey(role, name, localProtection(role, name), existing),
+    () => {
+      const { view, revision } = local.load()
+      requireThat(view.role !== 'c')
+      return { work: view.work, revision }
+    }, () => memory().current(Date.now()), () => !!identity?.active() && !!channel?.view().verified && !channel?.view().paused)
+    : undefined
   // Human inbox previews live only in this process. Never serialize them into
   // the organizer's persistent objective or pass them to a planner.
   let preview: Message[] | undefined
@@ -80,13 +136,22 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
   function snapshot() {
     syncPairing()
     const state = load()
+    if (general && state.view.role !== 'c') {
+      const { role, work } = state.view
+      if (work && !work.closed && work.expires <= Date.now() && channel?.stopped()) {
+        state.view.work = { id: work.id, closed: 'expired', expires: work.expires }
+        save(state)
+        return snapshot()
+      }
+      return { revision: state.revision, view: { role, work }, peerReady: !!pairing?.active(), channel: channel?.view() }
+    }
     if (state.view.role !== 'c') {
       const before = JSON.stringify(state.view)
       if (state.view.role === 'b') expire(state.view, Date.now())
       else if (state.view.project) expireProject(state.view.project, Date.now())
       if (JSON.stringify(state.view) !== before) {
         save(state)
-        return { ...load(), peerReady: pairing?.active() ?? false }
+        return { ...load(), peerReady: pairing?.active() ?? false, channel: channel?.view() }
       }
     }
     if (box && state.view.role === 'c') {
@@ -98,15 +163,15 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
         state.view.next = randomUUID()
         save(state)
       }
-      return { revision: state.revision, view: { role, messages, connections: box.connections() } }
+      return { revision: state.revision, view: { role, messages, connections: box.connections(), general: process.env.PLANETARY_GENERAL === '1' } }
     }
-    return { ...state, peerReady: pairing?.active() ?? false }
+    return { ...state, peerReady: pairing?.active() ?? false, channel: channel?.view() }
   }
 
   async function route(path: string, method: string, data: any, remote?: IncomingMessage, disconnected?: AbortSignal) {
     syncPairing()
     if (remote) {
-      requireThat(identity && authenticated(remote.socket, identity))
+      requireThat(!channel && identity && authenticated(remote.socket, identity))
       const caller = remote.headers['planetary-enrollment']
       requireThat(typeof caller === 'string')
       identifier(caller)
@@ -115,13 +180,101 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
     if (path === '/api/memory') {
       requireThat(!remote && memory && method === 'POST' && data.scope === scope)
       exact(data, data.command.action === 'read' ? 'command,scope' : 'command,revision,scope')
-      if (data.command.action === 'compare') {
+      if(skills){
+        const cmd=data.command
+        if(cmd.action==='capabilities'){
+          exact(cmd,'action')
+          return skills.current()
+        }
+        if(cmd.action==='reviewSkills'){
+          exact(cmd,'action,approved')
+          requireThat(cmd.approved===true)
+          return consolidate(data.revision,false,disconnected)
+        }
+        if(cmd.action==='copySkill'){
+          exact(cmd,'action,id')
+          return skills.copy(cmd.id,data.revision)
+        }
+        if(['observe','overnight','confirmSkill','suspendSkill','resumeSkill','forgetSkill'].includes(cmd.action)){
+          return skills.edit(cmd,data.revision)
+        }
+      }
+      if(data.command.action==='taskStatus'){
+        exact(data.command,'action,task')
+        requireThat(data.revision===memory().current(Date.now()).revision)
+        return {progress:tasks.status(data.command.task)}
+      }
+      if(data.command.action==='delegate'){
+        requireThat(!pending&&disconnected,'Wait for the current review to finish or cancel it.')
+        const controller=pending=new AbortController()
+        const signal=AbortSignal.any([controller.signal,disconnected,AbortSignal.timeout(210000)])
+        try{return await tasks.run(data.command,data.revision,()=>memory().current(Date.now()),signal)}
+        finally{pending=undefined}
+      }
+      if (agent && ['history', 'learnLesson', 'forgetLesson', 'reason', 'workRelevance'].includes(data.command.action)) {
+        const cmd = data.command
+        if (cmd.action !== 'reason' && cmd.action !== 'workRelevance') {
+          if (cmd.action !== 'history') pending?.abort()
+          if (cmd.action === 'learnLesson' && cmd.type === 'relationship') await channel!.checkWork()
+          return agent(cmd, data.revision, AbortSignal.timeout(12000))
+        }
+        requireThat(disconnected && !pending)
+        const joint = role==='a' && cmd.action==='reason' &&
+          ['combine','limits','synthesize','reconcilePeer','reconcileLocal','challenge','challengeFollowup'].includes(cmd.task)
+        const controller = pending = new AbortController()
+        const priority = joint && cmd.task==='combine' && cmd.judgment!==undefined
+        const reads = priority && cmd.judgment ? 7 : 5
+        const limit = analysisMs(cmd.reasoning,cmd.privateBrief,reads===7)
+        let signal = AbortSignal.any([controller.signal, disconnected, AbortSignal.timeout(limit+(priority?priorityWaitMs:0))])
+        try {
+          if (joint) {
+            // Reserve before polling can take the last available read. A poll
+            // already in flight can outlast the browser's last snapshot.
+            planningReads = reads
+            await queue
+            signal.throwIfAborted()
+            const available = reads===7 ? channel!.view().priorityAt : channel!.view().synthesisAt
+            if (available) {
+              const ms = Math.max(0,available-Date.now()+10)
+              requireThat(ms<=(priority?priorityWaitMs:8000),'Wait for the relay allowance before starting a joint review.')
+              // Outside the queue so edits and cancellations remain immediate.
+              // The collaboration and note deadlines stay unchanged.
+              await wait(ms,undefined,{signal})
+            }
+          }
+          if(priority)signal=AbortSignal.any([signal,AbortSignal.timeout(limit)])
+          const refresh = async () => {
+            // Extra rounds use ordinary relay capacity. Wait outside the
+            // command queue so a local stop or edit can still interrupt.
+            if (cmd.reasoning?.loop) {
+              signal.throwIfAborted()
+              const resume = channel!.view().resumeAt
+              if (resume) await wait(Math.max(0,resume-Date.now()+10),undefined,{signal})
+            }
+            const check = queue.then(() => {
+              signal.throwIfAborted()
+              if (joint) {
+                if (planningReads===reads) requireThat(!(reads===7?channel!.view().priorityAt:channel!.view().synthesisAt),
+                  'Wait for the relay allowance before starting a joint review.')
+                planningReads = Math.max(0,planningReads-1)
+              }
+              return channel!.checkWork()
+            })
+            queue = check.catch(() => undefined)
+            await check
+          }
+          if (cmd.task !== 'plan' || (cmd.lessons?.length && channel!.view().verified)) await refresh()
+          return await agent(cmd, data.revision, signal, refresh)
+        } finally { planningReads = 0; pending = undefined }
+      }
+      if (data.command.action === 'compare' || data.command.action === 'privatePlan') {
         requireThat(!pending && disconnected, 'A comparison is already in progress.')
         pending = new AbortController()
-        const signal = AbortSignal.any([pending.signal, disconnected, AbortSignal.timeout(25000)])
+        const signal = AbortSignal.any([pending.signal, disconnected, AbortSignal.timeout(analysisMs(data.command.reasoning,data.command.text))])
         const current = () => memory().current(Date.now())
         try {
-          const result = await localComparison(data.command, data.revision, current, signal)
+          const run = data.command.action === 'compare' ? localComparison : privatePlan
+          const result = await run(data.command, data.revision, current, signal)
           signal.throwIfAborted()
           requireThat(current().revision === result.revision)
           return result
@@ -135,12 +288,34 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
       if (method === 'GET') return snapshot()
       // A revision is local to one workspace. Never authorize a write to
       // another workspace with the same revision, including after a restart.
-      if (role !== 'c' && (scoped || data.scope !== undefined)) requireThat(data.scope === scope)
+      if (role !== 'c' && (scoped || channel || data.scope !== undefined)) requireThat(data.scope === scope)
       const { revision, command } = data
       const state = load()
       requireThat(revision === state.revision, 'This view has changed. Check the latest details and try again.')
-      if (state.view.role === 'a') await organize(state.view, command, peer!, mail!, Date.now, () => save(state))
-      else if (state.view.role === 'b') {
+      if (general) {
+        pending?.abort()
+        if (['inviteHuman', 'sendHuman', 'checkHuman', 'receiptHuman', 'closeHuman'].includes(command.action)) {
+          requireThat(channel?.stopped() && state.view.role === 'a' && state.view.work && mail)
+          const replies = await general.human(state.view.work, command, mail, () => save(state))
+          return { ...snapshot(), humanReplies: replies }
+        }
+      }
+      if (channel && await channel.command(command)) return snapshot()
+      if (state.view.role === 'a') {
+        await organize(state.view, command, peer!, mail!, Date.now, () => save(state))
+        if (channel && ['cancel', 'end', 'retryClose', 'clear'].includes(command.action) && !channel.stopped()) {
+          // A listing or transport invitation can predate the task link.
+          // Preserve the local stop even when the relay is unreachable.
+          save(state)
+          // closeLinks already attempted any live connection. Leave an
+          // uncertain result visible until the owner explicitly retries.
+          if (!channel.view().closing) {
+            try { await channel.stop() }
+            catch (error) { if (!channel.view().closing) throw error }
+          }
+          return snapshot()
+        }
+      } else if (state.view.role === 'b') {
         if (['publish', 'acceptConnection', 'share'].includes(command.action)) {
           requireThat(identity?.active(), 'Restore peer access before granting permission.')
         }
@@ -204,12 +379,49 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
   let queue = Promise.resolve<unknown>(null)
   function dispatch(path: string, method: string, data: unknown, remote?: IncomingMessage, disconnected?: AbortSignal) {
     // Never queue a pause, correction or deletion behind model inference.
-    if (!remote && path === '/api/memory' && (data as {command?: {action?: string}})?.command?.action === 'compare') {
+    if (!remote && path === '/api/memory' && inferenceAction((data as {command?: {action?: string}})?.command?.action)) {
       return route(path, method, data, remote, disconnected)
     }
     const run = queue.then(() => route(path, method, data, remote))
     queue = run.then(() => undefined, () => undefined)
     return run
   }
-  return { name, scope, dispatch }
+  if (channel) {
+    // Serialize background receipt processing with this owner's decisions.
+    // Avoid a timer backlog when either the owner or the relay is slow.
+    const schedule = () => setTimeout(() => {
+      // During a joint review the explicit checks pull for withdrawals
+      // between calls. Do not spend their remaining quota on duplicate polls.
+      queue = queue.then(() => channel.tick(planningReads + teamReads)).catch(() => undefined).finally(schedule)
+    }, 240).unref()
+    schedule()
+  }
+  function evidence(){
+    const {revision,view}=local.load()
+    const c=channel?.view()
+    return {revision,work:view.role==='a'?view.work:undefined,available:!!(c?.team&&c.verified&&
+      !c.paused&&!c.unavailable&&!c.closing&&!c.pending&&!c.queued&&identity?.active())}
+  }
+  async function refresh(signal:AbortSignal){
+    // Leave room for a fetch and its acknowledgement. Check inside the
+    // serialized operation, then wait outside it so the owner can still stop.
+    teamReads+=2
+    try{
+      while(true){
+        const run=queue.then(async()=>{
+          signal.throwIfAborted()
+          requireThat(channel&&evidence().available)
+          const resume=channel.view().resumeAt
+          if(resume)return resume
+          await channel.checkWork()
+          return 0
+        })
+        queue=run.catch(()=>undefined)
+        const resume=await run
+        if(!resume)return
+        await wait(Math.max(100,Math.min(61000,resume-Date.now()+10)),undefined,{signal})
+      }
+    }finally{teamReads-=2}
+  }
+  return { name, scope, dispatch, evidence, refresh }
 }

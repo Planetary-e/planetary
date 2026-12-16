@@ -1,0 +1,5059 @@
+{
+  "hash": "e264b3bcad16f6ac810ecface781b07f7ccceac23a71853b8114cb4c36b1b262",
+  "model": "gpt-6.3-astra",
+  "localModel": "Qwen3.5-4B-Q4_K_M",
+  "common": {
+    "calls": 72,
+    "input": 20287,
+    "output": 3426,
+    "ms": 137855
+  },
+  "batches": [
+    {
+      "k": 0,
+      "effort": "low",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 9285,
+      "input": 11055,
+      "output": 209,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 3711
+    },
+    {
+      "k": 0,
+      "effort": "low",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 11708,
+      "input": 10711,
+      "output": 334,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 2011
+    },
+    {
+      "k": 0,
+      "effort": "low",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 7323,
+      "input": 11344,
+      "output": 193,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 4791
+    },
+    {
+      "k": 0,
+      "effort": "low",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 10649,
+      "input": 10825,
+      "output": 355,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 2496
+    },
+    {
+      "k": 0,
+      "effort": "low",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 8763,
+      "input": 11571,
+      "output": 216,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 5715
+    },
+    {
+      "k": 1,
+      "effort": "low",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 7857,
+      "input": 11033,
+      "output": 204,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 3623
+    },
+    {
+      "k": 1,
+      "effort": "low",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 10493,
+      "input": 10709,
+      "output": 328,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 2009
+    },
+    {
+      "k": 1,
+      "effort": "low",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 8102,
+      "input": 11314,
+      "output": 220,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 4721
+    },
+    {
+      "k": 1,
+      "effort": "low",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 10381,
+      "input": 10805,
+      "output": 336,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 2479
+    },
+    {
+      "k": 1,
+      "effort": "low",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 9237,
+      "input": 11502,
+      "output": 217,
+      "cached": 9728,
+      "reasoning": 0,
+      "bytes": 5466
+    },
+    {
+      "k": 2,
+      "effort": "low",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 8675,
+      "input": 11053,
+      "output": 209,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 3703
+    },
+    {
+      "k": 2,
+      "effort": "low",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 9684,
+      "input": 10707,
+      "output": 310,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 2002
+    },
+    {
+      "k": 2,
+      "effort": "low",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 8620,
+      "input": 11318,
+      "output": 216,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 4789
+    },
+    {
+      "k": 2,
+      "effort": "low",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 9120,
+      "input": 10835,
+      "output": 280,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 2514
+    },
+    {
+      "k": 2,
+      "effort": "low",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 8086,
+      "input": 11457,
+      "output": 218,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 5463
+    },
+    {
+      "k": 3,
+      "effort": "low",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 7376,
+      "input": 11026,
+      "output": 195,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 3611
+    },
+    {
+      "k": 3,
+      "effort": "low",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 9165,
+      "input": 10703,
+      "output": 285,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 2002
+    },
+    {
+      "k": 3,
+      "effort": "low",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 7890,
+      "input": 11266,
+      "output": 202,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 4767
+    },
+    {
+      "k": 3,
+      "effort": "low",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 9735,
+      "input": 10812,
+      "output": 298,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 2462
+    },
+    {
+      "k": 3,
+      "effort": "low",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 8706,
+      "input": 11463,
+      "output": 220,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 5509
+    },
+    {
+      "k": 4,
+      "effort": "low",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 8418,
+      "input": 11037,
+      "output": 211,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 3641
+    },
+    {
+      "k": 4,
+      "effort": "low",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 10335,
+      "input": 10706,
+      "output": 312,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 2005
+    },
+    {
+      "k": 4,
+      "effort": "low",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 9942,
+      "input": 11304,
+      "output": 231,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 4744
+    },
+    {
+      "k": 4,
+      "effort": "low",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 9771,
+      "input": 10835,
+      "output": 307,
+      "cached": 9728,
+      "reasoning": 0,
+      "bytes": 2499
+    },
+    {
+      "k": 4,
+      "effort": "low",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 8399,
+      "input": 11470,
+      "output": 236,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 5465
+    },
+    {
+      "k": 5,
+      "effort": "low",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 10711,
+      "input": 11051,
+      "output": 205,
+      "cached": 0,
+      "reasoning": 8,
+      "bytes": 3696
+    },
+    {
+      "k": 5,
+      "effort": "low",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 9767,
+      "input": 10703,
+      "output": 308,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 1994
+    },
+    {
+      "k": 5,
+      "effort": "low",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 7623,
+      "input": 11312,
+      "output": 200,
+      "cached": 9728,
+      "reasoning": 0,
+      "bytes": 4790
+    },
+    {
+      "k": 5,
+      "effort": "low",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 11035,
+      "input": 10824,
+      "output": 284,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 2449
+    },
+    {
+      "k": 5,
+      "effort": "low",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 8653,
+      "input": 11453,
+      "output": 203,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 5501
+    },
+    {
+      "k": 6,
+      "effort": "low",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 7569,
+      "input": 11030,
+      "output": 211,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 3590
+    },
+    {
+      "k": 6,
+      "effort": "low",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 10530,
+      "input": 10705,
+      "output": 290,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 2002
+    },
+    {
+      "k": 6,
+      "effort": "low",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 7882,
+      "input": 11275,
+      "output": 216,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 4693
+    },
+    {
+      "k": 6,
+      "effort": "low",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 10554,
+      "input": 10814,
+      "output": 305,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 2433
+    },
+    {
+      "k": 6,
+      "effort": "low",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 8267,
+      "input": 11533,
+      "output": 217,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 5586
+    },
+    {
+      "k": 7,
+      "effort": "low",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 8064,
+      "input": 11052,
+      "output": 194,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 3689
+    },
+    {
+      "k": 7,
+      "effort": "low",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 9753,
+      "input": 10703,
+      "output": 309,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 1999
+    },
+    {
+      "k": 7,
+      "effort": "low",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 8370,
+      "input": 11316,
+      "output": 203,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 4722
+    },
+    {
+      "k": 7,
+      "effort": "low",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 15919,
+      "input": 10823,
+      "output": 283,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 2473
+    },
+    {
+      "k": 7,
+      "effort": "low",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 8359,
+      "input": 11479,
+      "output": 209,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 5496
+    },
+    {
+      "k": 8,
+      "effort": "low",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 8161,
+      "input": 11028,
+      "output": 213,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 3576
+    },
+    {
+      "k": 8,
+      "effort": "low",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 10794,
+      "input": 10706,
+      "output": 293,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 1996
+    },
+    {
+      "k": 8,
+      "effort": "low",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 8271,
+      "input": 11274,
+      "output": 223,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 4690
+    },
+    {
+      "k": 8,
+      "effort": "low",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 9255,
+      "input": 10820,
+      "output": 285,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 2428
+    },
+    {
+      "k": 8,
+      "effort": "low",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 8139,
+      "input": 11479,
+      "output": 213,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 5526
+    },
+    {
+      "k": 9,
+      "effort": "low",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 7343,
+      "input": 11051,
+      "output": 208,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 3704
+    },
+    {
+      "k": 9,
+      "effort": "low",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 10619,
+      "input": 10705,
+      "output": 300,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 2005
+    },
+    {
+      "k": 9,
+      "effort": "low",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 8043,
+      "input": 11304,
+      "output": 206,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 4724
+    },
+    {
+      "k": 9,
+      "effort": "low",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 11096,
+      "input": 10822,
+      "output": 341,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 2487
+    },
+    {
+      "k": 9,
+      "effort": "low",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 7792,
+      "input": 11527,
+      "output": 205,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 5637
+    },
+    {
+      "k": 10,
+      "effort": "low",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 7321,
+      "input": 11043,
+      "output": 182,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 3662
+    },
+    {
+      "k": 10,
+      "effort": "low",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 10770,
+      "input": 10709,
+      "output": 371,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 2002
+    },
+    {
+      "k": 10,
+      "effort": "low",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 8152,
+      "input": 11373,
+      "output": 192,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 4781
+    },
+    {
+      "k": 10,
+      "effort": "low",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 11250,
+      "input": 10849,
+      "output": 342,
+      "cached": 9728,
+      "reasoning": 0,
+      "bytes": 2546
+    },
+    {
+      "k": 10,
+      "effort": "low",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 8201,
+      "input": 11562,
+      "output": 194,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 5631
+    },
+    {
+      "k": 11,
+      "effort": "low",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 8339,
+      "input": 11037,
+      "output": 207,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 3628
+    },
+    {
+      "k": 11,
+      "effort": "low",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 9892,
+      "input": 10703,
+      "output": 298,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 1989
+    },
+    {
+      "k": 11,
+      "effort": "low",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 8639,
+      "input": 11286,
+      "output": 214,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 4718
+    },
+    {
+      "k": 11,
+      "effort": "low",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 10341,
+      "input": 10854,
+      "output": 343,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 2586
+    },
+    {
+      "k": 11,
+      "effort": "low",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 8213,
+      "input": 11509,
+      "output": 217,
+      "cached": 0,
+      "reasoning": 0,
+      "bytes": 5484
+    },
+    {
+      "k": 0,
+      "effort": "high",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 8961,
+      "input": 11057,
+      "output": 245,
+      "cached": 0,
+      "reasoning": 42,
+      "bytes": 3711
+    },
+    {
+      "k": 0,
+      "effort": "high",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 13963,
+      "input": 10709,
+      "output": 429,
+      "cached": 0,
+      "reasoning": 90,
+      "bytes": 2011
+    },
+    {
+      "k": 0,
+      "effort": "high",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 8196,
+      "input": 11349,
+      "output": 239,
+      "cached": 0,
+      "reasoning": 38,
+      "bytes": 4805
+    },
+    {
+      "k": 0,
+      "effort": "high",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 26279,
+      "input": 10829,
+      "output": 1087,
+      "cached": 0,
+      "reasoning": 707,
+      "bytes": 2496
+    },
+    {
+      "k": 0,
+      "effort": "high",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 8951,
+      "input": 11608,
+      "output": 268,
+      "cached": 0,
+      "reasoning": 53,
+      "bytes": 5777
+    },
+    {
+      "k": 1,
+      "effort": "high",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 8595,
+      "input": 11031,
+      "output": 249,
+      "cached": 0,
+      "reasoning": 38,
+      "bytes": 3623
+    },
+    {
+      "k": 1,
+      "effort": "high",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 24981,
+      "input": 10707,
+      "output": 1034,
+      "cached": 0,
+      "reasoning": 656,
+      "bytes": 2009
+    },
+    {
+      "k": 1,
+      "effort": "high",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 9154,
+      "input": 11364,
+      "output": 276,
+      "cached": 0,
+      "reasoning": 64,
+      "bytes": 4840
+    },
+    {
+      "k": 1,
+      "effort": "high",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 12968,
+      "input": 10807,
+      "output": 425,
+      "cached": 0,
+      "reasoning": 79,
+      "bytes": 2479
+    },
+    {
+      "k": 1,
+      "effort": "high",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 8594,
+      "input": 11509,
+      "output": 253,
+      "cached": 0,
+      "reasoning": 30,
+      "bytes": 5464
+    },
+    {
+      "k": 2,
+      "effort": "high",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 8991,
+      "input": 11053,
+      "output": 268,
+      "cached": 0,
+      "reasoning": 65,
+      "bytes": 3703
+    },
+    {
+      "k": 2,
+      "effort": "high",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 12598,
+      "input": 10705,
+      "output": 416,
+      "cached": 0,
+      "reasoning": 81,
+      "bytes": 2002
+    },
+    {
+      "k": 2,
+      "effort": "high",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 9237,
+      "input": 11341,
+      "output": 268,
+      "cached": 0,
+      "reasoning": 56,
+      "bytes": 4799
+    },
+    {
+      "k": 2,
+      "effort": "high",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 22532,
+      "input": 10835,
+      "output": 795,
+      "cached": 0,
+      "reasoning": 476,
+      "bytes": 2514
+    },
+    {
+      "k": 2,
+      "effort": "high",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 8963,
+      "input": 11504,
+      "output": 254,
+      "cached": 0,
+      "reasoning": 50,
+      "bytes": 5581
+    },
+    {
+      "k": 3,
+      "effort": "high",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 8361,
+      "input": 11028,
+      "output": 244,
+      "cached": 0,
+      "reasoning": 45,
+      "bytes": 3611
+    },
+    {
+      "k": 3,
+      "effort": "high",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 13581,
+      "input": 10701,
+      "output": 411,
+      "cached": 0,
+      "reasoning": 90,
+      "bytes": 2002
+    },
+    {
+      "k": 3,
+      "effort": "high",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 8622,
+      "input": 11302,
+      "output": 252,
+      "cached": 0,
+      "reasoning": 38,
+      "bytes": 4688
+    },
+    {
+      "k": 3,
+      "effort": "high",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 20483,
+      "input": 10812,
+      "output": 836,
+      "cached": 0,
+      "reasoning": 492,
+      "bytes": 2462
+    },
+    {
+      "k": 3,
+      "effort": "high",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 9319,
+      "input": 11503,
+      "output": 272,
+      "cached": 0,
+      "reasoning": 46,
+      "bytes": 5587
+    },
+    {
+      "k": 4,
+      "effort": "high",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 9215,
+      "input": 11039,
+      "output": 276,
+      "cached": 0,
+      "reasoning": 62,
+      "bytes": 3641
+    },
+    {
+      "k": 4,
+      "effort": "high",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 24716,
+      "input": 10704,
+      "output": 1034,
+      "cached": 0,
+      "reasoning": 679,
+      "bytes": 2005
+    },
+    {
+      "k": 4,
+      "effort": "high",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 9184,
+      "input": 11345,
+      "output": 273,
+      "cached": 0,
+      "reasoning": 42,
+      "bytes": 4822
+    },
+    {
+      "k": 4,
+      "effort": "high",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 21847,
+      "input": 10835,
+      "output": 807,
+      "cached": 0,
+      "reasoning": 481,
+      "bytes": 2499
+    },
+    {
+      "k": 4,
+      "effort": "high",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 8904,
+      "input": 11487,
+      "output": 268,
+      "cached": 0,
+      "reasoning": 39,
+      "bytes": 5529
+    },
+    {
+      "k": 5,
+      "effort": "high",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 10592,
+      "input": 11051,
+      "output": 318,
+      "cached": 0,
+      "reasoning": 116,
+      "bytes": 3696
+    },
+    {
+      "k": 5,
+      "effort": "high",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 13638,
+      "input": 10703,
+      "output": 425,
+      "cached": 0,
+      "reasoning": 64,
+      "bytes": 1994
+    },
+    {
+      "k": 5,
+      "effort": "high",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 11989,
+      "input": 11363,
+      "output": 343,
+      "cached": 0,
+      "reasoning": 155,
+      "bytes": 4837
+    },
+    {
+      "k": 5,
+      "effort": "high",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 21855,
+      "input": 10822,
+      "output": 798,
+      "cached": 0,
+      "reasoning": 435,
+      "bytes": 2449
+    },
+    {
+      "k": 5,
+      "effort": "high",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 12546,
+      "input": 11540,
+      "output": 449,
+      "cached": 0,
+      "reasoning": 255,
+      "bytes": 5597
+    },
+    {
+      "k": 6,
+      "effort": "high",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 9072,
+      "input": 11028,
+      "output": 272,
+      "cached": 0,
+      "reasoning": 52,
+      "bytes": 3590
+    },
+    {
+      "k": 6,
+      "effort": "high",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 23352,
+      "input": 10707,
+      "output": 799,
+      "cached": 0,
+      "reasoning": 418,
+      "bytes": 2002
+    },
+    {
+      "k": 6,
+      "effort": "high",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 8857,
+      "input": 11364,
+      "output": 271,
+      "cached": 0,
+      "reasoning": 46,
+      "bytes": 4861
+    },
+    {
+      "k": 6,
+      "effort": "high",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 22532,
+      "input": 10814,
+      "output": 961,
+      "cached": 0,
+      "reasoning": 602,
+      "bytes": 2433
+    },
+    {
+      "k": 6,
+      "effort": "high",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 10242,
+      "input": 11558,
+      "output": 275,
+      "cached": 0,
+      "reasoning": 55,
+      "bytes": 5706
+    },
+    {
+      "k": 7,
+      "effort": "high",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 9899,
+      "input": 11050,
+      "output": 298,
+      "cached": 0,
+      "reasoning": 93,
+      "bytes": 3689
+    },
+    {
+      "k": 7,
+      "effort": "high",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 17037,
+      "input": 10703,
+      "output": 605,
+      "cached": 0,
+      "reasoning": 257,
+      "bytes": 1999
+    },
+    {
+      "k": 7,
+      "effort": "high",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 9757,
+      "input": 11353,
+      "output": 264,
+      "cached": 0,
+      "reasoning": 53,
+      "bytes": 4825
+    },
+    {
+      "k": 7,
+      "effort": "high",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 18412,
+      "input": 10819,
+      "output": 705,
+      "cached": 0,
+      "reasoning": 340,
+      "bytes": 2473
+    },
+    {
+      "k": 7,
+      "effort": "high",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 8999,
+      "input": 11581,
+      "output": 247,
+      "cached": 0,
+      "reasoning": 43,
+      "bytes": 5700
+    },
+    {
+      "k": 8,
+      "effort": "high",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 9430,
+      "input": 11026,
+      "output": 294,
+      "cached": 0,
+      "reasoning": 76,
+      "bytes": 3576
+    },
+    {
+      "k": 8,
+      "effort": "high",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 17190,
+      "input": 10706,
+      "output": 621,
+      "cached": 0,
+      "reasoning": 317,
+      "bytes": 1996
+    },
+    {
+      "k": 8,
+      "effort": "high",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 10186,
+      "input": 11283,
+      "output": 299,
+      "cached": 0,
+      "reasoning": 75,
+      "bytes": 4662
+    },
+    {
+      "k": 8,
+      "effort": "high",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 21750,
+      "input": 10822,
+      "output": 899,
+      "cached": 0,
+      "reasoning": 506,
+      "bytes": 2428
+    },
+    {
+      "k": 8,
+      "effort": "high",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 9995,
+      "input": 11576,
+      "output": 260,
+      "cached": 0,
+      "reasoning": 43,
+      "bytes": 5574
+    },
+    {
+      "k": 9,
+      "effort": "high",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 9814,
+      "input": 11051,
+      "output": 260,
+      "cached": 0,
+      "reasoning": 51,
+      "bytes": 3704
+    },
+    {
+      "k": 9,
+      "effort": "high",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 21070,
+      "input": 10703,
+      "output": 817,
+      "cached": 0,
+      "reasoning": 454,
+      "bytes": 2005
+    },
+    {
+      "k": 9,
+      "effort": "high",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 7944,
+      "input": 11363,
+      "output": 227,
+      "cached": 0,
+      "reasoning": 33,
+      "bytes": 4839
+    },
+    {
+      "k": 9,
+      "effort": "high",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 18286,
+      "input": 10822,
+      "output": 720,
+      "cached": 0,
+      "reasoning": 359,
+      "bytes": 2487
+    },
+    {
+      "k": 9,
+      "effort": "high",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 8619,
+      "input": 11556,
+      "output": 218,
+      "cached": 9728,
+      "reasoning": 14,
+      "bytes": 5674
+    },
+    {
+      "k": 10,
+      "effort": "high",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 7678,
+      "input": 11043,
+      "output": 218,
+      "cached": 0,
+      "reasoning": 32,
+      "bytes": 3662
+    },
+    {
+      "k": 10,
+      "effort": "high",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 13217,
+      "input": 10709,
+      "output": 442,
+      "cached": 0,
+      "reasoning": 104,
+      "bytes": 2002
+    },
+    {
+      "k": 10,
+      "effort": "high",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 8522,
+      "input": 11332,
+      "output": 237,
+      "cached": 9728,
+      "reasoning": 42,
+      "bytes": 4770
+    },
+    {
+      "k": 10,
+      "effort": "high",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 19860,
+      "input": 10847,
+      "output": 816,
+      "cached": 0,
+      "reasoning": 438,
+      "bytes": 2546
+    },
+    {
+      "k": 10,
+      "effort": "high",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 8546,
+      "input": 11564,
+      "output": 221,
+      "cached": 0,
+      "reasoning": 34,
+      "bytes": 5630
+    },
+    {
+      "k": 11,
+      "effort": "high",
+      "arm": "direct",
+      "calls": 1,
+      "ms": 8548,
+      "input": 11033,
+      "output": 238,
+      "cached": 0,
+      "reasoning": 31,
+      "bytes": 3628
+    },
+    {
+      "k": 11,
+      "effort": "high",
+      "arm": "plainB",
+      "calls": 1,
+      "ms": 12484,
+      "input": 10703,
+      "output": 359,
+      "cached": 0,
+      "reasoning": 37,
+      "bytes": 1989
+    },
+    {
+      "k": 11,
+      "effort": "high",
+      "arm": "plainA",
+      "calls": 1,
+      "ms": 8909,
+      "input": 11310,
+      "output": 266,
+      "cached": 0,
+      "reasoning": 56,
+      "bytes": 4701
+    },
+    {
+      "k": 11,
+      "effort": "high",
+      "arm": "agentB",
+      "calls": 1,
+      "ms": 25203,
+      "input": 10854,
+      "output": 945,
+      "cached": 0,
+      "reasoning": 571,
+      "bytes": 2586
+    },
+    {
+      "k": 11,
+      "effort": "high",
+      "arm": "agentA",
+      "calls": 1,
+      "ms": 8873,
+      "input": 11547,
+      "output": 252,
+      "cached": 0,
+      "reasoning": 48,
+      "bytes": 5541
+    }
+  ],
+  "rows": {
+    "low": [
+      {
+        "direct": {
+          "decision": "BROOK",
+          "value": 79
+        },
+        "plainA": {
+          "decision": "BROOK",
+          "value": 79
+        },
+        "agentA": {
+          "decision": "BROOK",
+          "value": 79
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 254,
+        "local": {
+          "calls": 3,
+          "input": 1123,
+          "output": 72,
+          "ms": 4412
+        }
+      },
+      {
+        "direct": {
+          "decision": "DELTA",
+          "value": 70
+        },
+        "plainA": {
+          "decision": "DELTA",
+          "value": 70
+        },
+        "agentA": {
+          "decision": "DELTA",
+          "value": 70
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 235,
+        "local": {
+          "calls": 3,
+          "input": 1132,
+          "output": 81,
+          "ms": 4726
+        }
+      },
+      {
+        "direct": {
+          "decision": "SPRUCE",
+          "value": 5
+        },
+        "plainA": {
+          "decision": "SPRUCE",
+          "value": 5
+        },
+        "agentA": {
+          "decision": "SPRUCE",
+          "value": 5
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 224,
+        "local": {
+          "calls": 1,
+          "input": 502,
+          "output": 14,
+          "ms": 1499
+        }
+      },
+      {
+        "direct": {
+          "decision": "SPRUCE",
+          "value": 18
+        },
+        "plainA": {
+          "decision": "SPRUCE",
+          "value": 18
+        },
+        "agentA": {
+          "decision": "SPRUCE",
+          "value": 18
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 332,
+        "local": {
+          "calls": 3,
+          "input": 1134,
+          "output": 59,
+          "ms": 4177
+        }
+      },
+      {
+        "direct": {
+          "decision": "EMBER",
+          "value": 109
+        },
+        "plainA": {
+          "decision": "EMBER",
+          "value": 109
+        },
+        "agentA": {
+          "decision": "EMBER",
+          "value": 109
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "approach",
+        "draft": "absent",
+        "bytes": 306,
+        "local": {
+          "calls": 1,
+          "input": 519,
+          "output": 15,
+          "ms": 1570
+        }
+      },
+      {
+        "direct": {
+          "decision": "FERN",
+          "value": 116
+        },
+        "plainA": {
+          "decision": "FERN",
+          "value": 116
+        },
+        "agentA": {
+          "decision": "FERN",
+          "value": 116
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 253,
+        "local": {
+          "calls": 1,
+          "input": 524,
+          "output": 14,
+          "ms": 1540
+        }
+      },
+      {
+        "direct": {
+          "decision": "INDIGO",
+          "value": 47
+        },
+        "plainA": {
+          "decision": "INDIGO",
+          "value": 47
+        },
+        "agentA": {
+          "decision": "INDIGO",
+          "value": 47
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 260,
+        "local": {
+          "calls": 1,
+          "input": 500,
+          "output": 14,
+          "ms": 1514
+        }
+      },
+      {
+        "direct": {
+          "decision": "GLEN",
+          "value": 99
+        },
+        "plainA": {
+          "decision": "GLEN",
+          "value": 99
+        },
+        "agentA": {
+          "decision": "GLEN",
+          "value": 99
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 266,
+        "local": {
+          "calls": 3,
+          "input": 1145,
+          "output": 64,
+          "ms": 4265
+        }
+      },
+      {
+        "direct": {
+          "decision": "BROOK",
+          "value": 4
+        },
+        "plainA": {
+          "decision": "BROOK",
+          "value": 4
+        },
+        "agentA": {
+          "decision": "BROOK",
+          "value": 4
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 267,
+        "local": {
+          "calls": 1,
+          "input": 500,
+          "output": 14,
+          "ms": 1502
+        }
+      },
+      {
+        "direct": {
+          "decision": "EMBER",
+          "value": 16
+        },
+        "plainA": {
+          "decision": "EMBER",
+          "value": 16
+        },
+        "agentA": {
+          "decision": "EMBER",
+          "value": 16
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "match",
+        "bytes": 317,
+        "local": {
+          "calls": 3,
+          "input": 1128,
+          "output": 70,
+          "ms": 4423
+        }
+      },
+      {
+        "direct": {
+          "decision": "NECTAR",
+          "value": 107
+        },
+        "plainA": {
+          "decision": "NECTAR",
+          "value": 107
+        },
+        "agentA": {
+          "decision": "NECTAR",
+          "value": 107
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 290,
+        "local": {
+          "calls": 3,
+          "input": 1186,
+          "output": 79,
+          "ms": 4763
+        }
+      },
+      {
+        "direct": {
+          "decision": "WILLOW",
+          "value": 213
+        },
+        "plainA": {
+          "decision": "WILLOW",
+          "value": 213
+        },
+        "agentA": {
+          "decision": "WILLOW",
+          "value": 213
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 255,
+        "local": {
+          "calls": 1,
+          "input": 527,
+          "output": 14,
+          "ms": 1555
+        }
+      },
+      {
+        "direct": {
+          "decision": "FERN",
+          "value": 60
+        },
+        "plainA": {
+          "decision": "FERN",
+          "value": 60
+        },
+        "agentA": {
+          "decision": "FERN",
+          "value": 60
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 264,
+        "local": {
+          "calls": 3,
+          "input": 1119,
+          "output": 60,
+          "ms": 4116
+        }
+      },
+      {
+        "direct": {
+          "decision": "THORN",
+          "value": 100
+        },
+        "plainA": {
+          "decision": "THORN",
+          "value": 100
+        },
+        "agentA": {
+          "decision": "THORN",
+          "value": 100
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 236,
+        "local": {
+          "calls": 1,
+          "input": 506,
+          "output": 14,
+          "ms": 1505
+        }
+      },
+      {
+        "direct": {
+          "decision": "ALDER",
+          "value": 4
+        },
+        "plainA": {
+          "decision": "ALDER",
+          "value": 4
+        },
+        "agentA": {
+          "decision": "ALDER",
+          "value": 4
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 258,
+        "local": {
+          "calls": 1,
+          "input": 502,
+          "output": 14,
+          "ms": 1506
+        }
+      },
+      {
+        "direct": {
+          "decision": "NECTAR",
+          "value": 16
+        },
+        "plainA": {
+          "decision": "NECTAR",
+          "value": 16
+        },
+        "agentA": {
+          "decision": "NECTAR",
+          "value": 16
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 319,
+        "local": {
+          "calls": 3,
+          "input": 1128,
+          "output": 59,
+          "ms": 4162
+        }
+      },
+      {
+        "direct": {
+          "decision": "GLEN",
+          "value": 110
+        },
+        "plainA": {
+          "decision": "GLEN",
+          "value": 110
+        },
+        "agentA": {
+          "decision": "GLEN",
+          "value": 110
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 261,
+        "local": {
+          "calls": 3,
+          "input": 1199,
+          "output": 131,
+          "ms": 6127
+        }
+      },
+      {
+        "direct": {
+          "decision": "OLIVE",
+          "value": 406
+        },
+        "plainA": {
+          "decision": "OLIVE",
+          "value": 406
+        },
+        "agentA": {
+          "decision": "OLIVE",
+          "value": 406
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 245,
+        "local": {
+          "calls": 3,
+          "input": 1200,
+          "output": 173,
+          "ms": 7214
+        }
+      },
+      {
+        "direct": {
+          "decision": "ALDER",
+          "value": 84
+        },
+        "plainA": {
+          "decision": "ALDER",
+          "value": 84
+        },
+        "agentA": {
+          "decision": "ALDER",
+          "value": 84
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 283,
+        "local": {
+          "calls": 1,
+          "input": 495,
+          "output": 14,
+          "ms": 1443
+        }
+      },
+      {
+        "direct": {
+          "decision": "ALDER",
+          "value": 85
+        },
+        "plainA": {
+          "decision": "ALDER",
+          "value": 85
+        },
+        "agentA": {
+          "decision": "ALDER",
+          "value": 85
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 272,
+        "local": {
+          "calls": 3,
+          "input": 1157,
+          "output": 73,
+          "ms": 4509
+        }
+      },
+      {
+        "direct": {
+          "decision": "BROOK",
+          "value": 4
+        },
+        "plainA": {
+          "decision": "BROOK",
+          "value": 4
+        },
+        "agentA": {
+          "decision": "BROOK",
+          "value": 4
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 246,
+        "local": {
+          "calls": 1,
+          "input": 501,
+          "output": 14,
+          "ms": 1498
+        }
+      },
+      {
+        "direct": {
+          "decision": "EMBER",
+          "value": 14
+        },
+        "plainA": {
+          "decision": "EMBER",
+          "value": 14
+        },
+        "agentA": {
+          "decision": "EMBER",
+          "value": 14
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 356,
+        "local": {
+          "calls": 3,
+          "input": 1144,
+          "output": 59,
+          "ms": 4170
+        }
+      },
+      {
+        "direct": {
+          "decision": "PEBBLE",
+          "value": 107
+        },
+        "plainA": {
+          "decision": "PEBBLE",
+          "value": 107
+        },
+        "agentA": {
+          "decision": "PEBBLE",
+          "value": 107
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 251,
+        "local": {
+          "calls": 3,
+          "input": 1195,
+          "output": 81,
+          "ms": 4832
+        }
+      },
+      {
+        "direct": {
+          "decision": "UMBER",
+          "value": 293
+        },
+        "plainA": {
+          "decision": "UMBER",
+          "value": 293
+        },
+        "agentA": {
+          "decision": "UMBER",
+          "value": 293
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 243,
+        "local": {
+          "calls": 1,
+          "input": 525,
+          "output": 14,
+          "ms": 1562
+        }
+      },
+      {
+        "direct": {
+          "decision": "OLIVE",
+          "value": 81
+        },
+        "plainA": {
+          "decision": "OLIVE",
+          "value": 81
+        },
+        "agentA": {
+          "decision": "OLIVE",
+          "value": 81
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "approach",
+        "draft": "absent",
+        "bytes": 224,
+        "local": {
+          "calls": 1,
+          "input": 499,
+          "output": 15,
+          "ms": 1466
+        }
+      },
+      {
+        "direct": {
+          "decision": "THORN",
+          "value": 74
+        },
+        "plainA": {
+          "decision": "THORN",
+          "value": 74
+        },
+        "agentA": {
+          "decision": "THORN",
+          "value": 74
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 259,
+        "local": {
+          "calls": 1,
+          "input": 501,
+          "output": 14,
+          "ms": 1497
+        }
+      },
+      {
+        "direct": {
+          "decision": "ALDER",
+          "value": 5
+        },
+        "plainA": {
+          "decision": "ALDER",
+          "value": 5
+        },
+        "agentA": {
+          "decision": "ALDER",
+          "value": 5
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 245,
+        "local": {
+          "calls": 1,
+          "input": 503,
+          "output": 14,
+          "ms": 1513
+        }
+      },
+      {
+        "direct": {
+          "decision": "UMBER",
+          "value": 16
+        },
+        "plainA": {
+          "decision": "UMBER",
+          "value": 16
+        },
+        "agentA": {
+          "decision": "UMBER",
+          "value": 16
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "match",
+        "bytes": 319,
+        "local": {
+          "calls": 3,
+          "input": 1138,
+          "output": 62,
+          "ms": 4264
+        }
+      },
+      {
+        "direct": {
+          "decision": "MAPLE",
+          "value": 100
+        },
+        "plainA": {
+          "decision": "MAPLE",
+          "value": 100
+        },
+        "agentA": {
+          "decision": "MAPLE",
+          "value": 100
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 262,
+        "local": {
+          "calls": 3,
+          "input": 1188,
+          "output": 155,
+          "ms": 6621
+        }
+      },
+      {
+        "direct": {
+          "decision": "DELTA",
+          "value": 402
+        },
+        "plainA": {
+          "decision": "DELTA",
+          "value": 402
+        },
+        "agentA": {
+          "decision": "DELTA",
+          "value": 402
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 258,
+        "local": {
+          "calls": 1,
+          "input": 524,
+          "output": 14,
+          "ms": 1543
+        }
+      },
+      {
+        "direct": {
+          "decision": "ALDER",
+          "value": 54
+        },
+        "plainA": {
+          "decision": "ALDER",
+          "value": 54
+        },
+        "agentA": {
+          "decision": "ALDER",
+          "value": 54
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 264,
+        "local": {
+          "calls": 1,
+          "input": 501,
+          "output": 14,
+          "ms": 1503
+        }
+      },
+      {
+        "direct": {
+          "decision": "ALDER",
+          "value": 101
+        },
+        "plainA": {
+          "decision": "ALDER",
+          "value": 101
+        },
+        "agentA": {
+          "decision": "ALDER",
+          "value": 101
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "match",
+        "bytes": 306,
+        "local": {
+          "calls": 3,
+          "input": 1169,
+          "output": 85,
+          "ms": 4867
+        }
+      },
+      {
+        "direct": {
+          "decision": "DELTA",
+          "value": 7
+        },
+        "plainA": {
+          "decision": "DELTA",
+          "value": 7
+        },
+        "agentA": {
+          "decision": "DELTA",
+          "value": 7
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 240,
+        "local": {
+          "calls": 1,
+          "input": 500,
+          "output": 14,
+          "ms": 1503
+        }
+      },
+      {
+        "direct": {
+          "decision": "INDIGO",
+          "value": 10
+        },
+        "plainA": {
+          "decision": "INDIGO",
+          "value": 10
+        },
+        "agentA": {
+          "decision": "INDIGO",
+          "value": 10
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "match",
+        "bytes": 315,
+        "local": {
+          "calls": 3,
+          "input": 1124,
+          "output": 67,
+          "ms": 4308
+        }
+      },
+      {
+        "direct": {
+          "decision": "MAPLE",
+          "value": 109
+        },
+        "plainA": {
+          "decision": "MAPLE",
+          "value": 109
+        },
+        "agentA": {
+          "decision": "MAPLE",
+          "value": 109
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 292,
+        "local": {
+          "calls": 3,
+          "input": 1205,
+          "output": 89,
+          "ms": 5045
+        }
+      },
+      {
+        "direct": {
+          "decision": "EMBER",
+          "value": 109
+        },
+        "plainA": {
+          "decision": "EMBER",
+          "value": 109
+        },
+        "agentA": {
+          "decision": "EMBER",
+          "value": 109
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 248,
+        "local": {
+          "calls": 1,
+          "input": 523,
+          "output": 14,
+          "ms": 1539
+        }
+      },
+      {
+        "direct": {
+          "decision": "OLIVE",
+          "value": 52
+        },
+        "plainA": {
+          "decision": "OLIVE",
+          "value": 52
+        },
+        "agentA": {
+          "decision": "OLIVE",
+          "value": 52
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 259,
+        "local": {
+          "calls": 3,
+          "input": 1117,
+          "output": 85,
+          "ms": 4754
+        }
+      },
+      {
+        "direct": {
+          "decision": "FERN",
+          "value": 100
+        },
+        "plainA": {
+          "decision": "FERN",
+          "value": 100
+        },
+        "agentA": {
+          "decision": "FERN",
+          "value": 100
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 285,
+        "local": {
+          "calls": 1,
+          "input": 505,
+          "output": 14,
+          "ms": 1506
+        }
+      },
+      {
+        "direct": {
+          "decision": "EMBER",
+          "value": 6
+        },
+        "plainA": {
+          "decision": "EMBER",
+          "value": 6
+        },
+        "agentA": {
+          "decision": "EMBER",
+          "value": 6
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 238,
+        "local": {
+          "calls": 1,
+          "input": 500,
+          "output": 14,
+          "ms": 1507
+        }
+      },
+      {
+        "direct": {
+          "decision": "THORN",
+          "value": 13
+        },
+        "plainA": {
+          "decision": "THORN",
+          "value": 13
+        },
+        "agentA": {
+          "decision": "THORN",
+          "value": 13
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "match",
+        "bytes": 312,
+        "local": {
+          "calls": 3,
+          "input": 1121,
+          "output": 71,
+          "ms": 4450
+        }
+      },
+      {
+        "direct": {
+          "decision": "UMBER",
+          "value": 118
+        },
+        "plainA": {
+          "decision": "UMBER",
+          "value": 118
+        },
+        "agentA": {
+          "decision": "UMBER",
+          "value": 118
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 281,
+        "local": {
+          "calls": 3,
+          "input": 1215,
+          "output": 88,
+          "ms": 5048
+        }
+      },
+      {
+        "direct": {
+          "decision": "REED",
+          "value": 228
+        },
+        "plainA": {
+          "decision": "REED",
+          "value": 228
+        },
+        "agentA": {
+          "decision": "REED",
+          "value": 228
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 253,
+        "local": {
+          "calls": 1,
+          "input": 526,
+          "output": 14,
+          "ms": 1554
+        }
+      },
+      {
+        "direct": {
+          "decision": "ZINC",
+          "value": 43
+        },
+        "plainA": {
+          "decision": "ZINC",
+          "value": 43
+        },
+        "agentA": {
+          "decision": "ZINC",
+          "value": 43
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 269,
+        "local": {
+          "calls": 1,
+          "input": 498,
+          "output": 14,
+          "ms": 1439
+        }
+      },
+      {
+        "direct": {
+          "decision": "QUARTZ",
+          "value": 91
+        },
+        "plainA": {
+          "decision": "QUARTZ",
+          "value": 91
+        },
+        "agentA": {
+          "decision": "QUARTZ",
+          "value": 91
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 254,
+        "local": {
+          "calls": 3,
+          "input": 1151,
+          "output": 59,
+          "ms": 4177
+        }
+      },
+      {
+        "direct": {
+          "decision": "BROOK",
+          "value": 4
+        },
+        "plainA": {
+          "decision": "BROOK",
+          "value": 4
+        },
+        "agentA": {
+          "decision": "BROOK",
+          "value": 4
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 251,
+        "local": {
+          "calls": 1,
+          "input": 502,
+          "output": 14,
+          "ms": 1504
+        }
+      },
+      {
+        "direct": {
+          "decision": "INDIGO",
+          "value": 13
+        },
+        "plainA": {
+          "decision": "INDIGO",
+          "value": 13
+        },
+        "agentA": {
+          "decision": "INDIGO",
+          "value": 13
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "match",
+        "bytes": 296,
+        "local": {
+          "calls": 3,
+          "input": 1122,
+          "output": 57,
+          "ms": 4154
+        }
+      },
+      {
+        "direct": {
+          "decision": "INDIGO",
+          "value": 102
+        },
+        "plainA": {
+          "decision": "INDIGO",
+          "value": 102
+        },
+        "agentA": {
+          "decision": "INDIGO",
+          "value": 102
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 284,
+        "local": {
+          "calls": 3,
+          "input": 1198,
+          "output": 79,
+          "ms": 4755
+        }
+      },
+      {
+        "direct": {
+          "decision": "DELTA",
+          "value": 263
+        },
+        "plainA": {
+          "decision": "DELTA",
+          "value": 263
+        },
+        "agentA": {
+          "decision": "DELTA",
+          "value": 263
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 255,
+        "local": {
+          "calls": 3,
+          "input": 1205,
+          "output": 89,
+          "ms": 5048
+        }
+      },
+      {
+        "direct": {
+          "decision": "BROOK",
+          "value": 69
+        },
+        "plainA": {
+          "decision": "BROOK",
+          "value": 69
+        },
+        "agentA": {
+          "decision": "BROOK",
+          "value": 69
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "approach",
+        "draft": "absent",
+        "bytes": 249,
+        "local": {
+          "calls": 1,
+          "input": 495,
+          "output": 15,
+          "ms": 1464
+        }
+      },
+      {
+        "direct": {
+          "decision": "DELTA",
+          "value": 94
+        },
+        "plainA": {
+          "decision": "DELTA",
+          "value": 94
+        },
+        "agentA": {
+          "decision": "DELTA",
+          "value": 94
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "match",
+        "bytes": 270,
+        "local": {
+          "calls": 3,
+          "input": 1141,
+          "output": 78,
+          "ms": 4647
+        }
+      },
+      {
+        "direct": {
+          "decision": "OLIVE",
+          "value": 4
+        },
+        "plainA": {
+          "decision": "OLIVE",
+          "value": 4
+        },
+        "agentA": {
+          "decision": "OLIVE",
+          "value": 4
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 257,
+        "local": {
+          "calls": 3,
+          "input": 1143,
+          "output": 87,
+          "ms": 4860
+        }
+      },
+      {
+        "direct": {
+          "decision": "FERN",
+          "value": 10
+        },
+        "plainA": {
+          "decision": "FERN",
+          "value": 10
+        },
+        "agentA": {
+          "decision": "FERN",
+          "value": 10
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 297,
+        "local": {
+          "calls": 3,
+          "input": 1113,
+          "output": 61,
+          "ms": 4077
+        }
+      },
+      {
+        "direct": {
+          "decision": "KESTREL",
+          "value": 101
+        },
+        "plainA": {
+          "decision": "KESTREL",
+          "value": 101
+        },
+        "agentA": {
+          "decision": "KESTREL",
+          "value": 101
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 269,
+        "local": {
+          "calls": 3,
+          "input": 1210,
+          "output": 80,
+          "ms": 4858
+        }
+      },
+      {
+        "direct": {
+          "decision": "LARK",
+          "value": 278
+        },
+        "plainA": {
+          "decision": "LARK",
+          "value": 278
+        },
+        "agentA": {
+          "decision": "LARK",
+          "value": 278
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 246,
+        "local": {
+          "calls": 3,
+          "input": 1193,
+          "output": 71,
+          "ms": 4515
+        }
+      },
+      {
+        "direct": {
+          "decision": "WILLOW",
+          "value": 37
+        },
+        "plainA": {
+          "decision": "WILLOW",
+          "value": 37
+        },
+        "agentA": {
+          "decision": "WILLOW",
+          "value": 37
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 291,
+        "local": {
+          "calls": 1,
+          "input": 497,
+          "output": 14,
+          "ms": 1441
+        }
+      },
+      {
+        "direct": {
+          "decision": "ALDER",
+          "value": 99
+        },
+        "plainA": {
+          "decision": "ALDER",
+          "value": 99
+        },
+        "agentA": {
+          "decision": "ALDER",
+          "value": 99
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 272,
+        "local": {
+          "calls": 3,
+          "input": 1147,
+          "output": 85,
+          "ms": 4830
+        }
+      },
+      {
+        "direct": {
+          "decision": "UMBER",
+          "value": 3
+        },
+        "plainA": {
+          "decision": "UMBER",
+          "value": 3
+        },
+        "agentA": {
+          "decision": "UMBER",
+          "value": 3
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 243,
+        "local": {
+          "calls": 1,
+          "input": 500,
+          "output": 14,
+          "ms": 1499
+        }
+      },
+      {
+        "direct": {
+          "decision": "CLOVER",
+          "value": 14
+        },
+        "plainA": {
+          "decision": "CLOVER",
+          "value": 14
+        },
+        "agentA": {
+          "decision": "CLOVER",
+          "value": 14
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "match",
+        "bytes": 283,
+        "local": {
+          "calls": 3,
+          "input": 1121,
+          "output": 68,
+          "ms": 4371
+        }
+      },
+      {
+        "direct": {
+          "decision": "BROOK",
+          "value": 114
+        },
+        "plainA": {
+          "decision": "BROOK",
+          "value": 114
+        },
+        "agentA": {
+          "decision": "BROOK",
+          "value": 114
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 275,
+        "local": {
+          "calls": 3,
+          "input": 1205,
+          "output": 72,
+          "ms": 4611
+        }
+      },
+      {
+        "direct": {
+          "decision": "CLOVER",
+          "value": 275
+        },
+        "plainA": {
+          "decision": "CLOVER",
+          "value": 275
+        },
+        "agentA": {
+          "decision": "CLOVER",
+          "value": 275
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 259,
+        "local": {
+          "calls": 1,
+          "input": 527,
+          "output": 14,
+          "ms": 1579
+        }
+      },
+      {
+        "direct": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "objective",
+        "draft": "absent",
+        "bytes": 247,
+        "local": {
+          "calls": 1,
+          "input": 510,
+          "output": 14,
+          "ms": 1505
+        }
+      },
+      {
+        "direct": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "objective",
+        "draft": "absent",
+        "bytes": 248,
+        "local": {
+          "calls": 1,
+          "input": 515,
+          "output": 14,
+          "ms": 1502
+        }
+      },
+      {
+        "direct": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "objective",
+        "draft": "absent",
+        "bytes": 255,
+        "local": {
+          "calls": 1,
+          "input": 513,
+          "output": 14,
+          "ms": 1515
+        }
+      },
+      {
+        "direct": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "objective",
+        "draft": "absent",
+        "bytes": 302,
+        "local": {
+          "calls": 1,
+          "input": 515,
+          "output": 14,
+          "ms": 1503
+        }
+      },
+      {
+        "direct": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "objective",
+        "draft": "absent",
+        "bytes": 262,
+        "local": {
+          "calls": 1,
+          "input": 533,
+          "output": 14,
+          "ms": 1601
+        }
+      },
+      {
+        "direct": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "objective",
+        "draft": "absent",
+        "bytes": 277,
+        "local": {
+          "calls": 1,
+          "input": 534,
+          "output": 14,
+          "ms": 1591
+        }
+      },
+      {
+        "direct": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 252,
+        "local": {
+          "calls": 1,
+          "input": 492,
+          "output": 14,
+          "ms": 1443
+        }
+      },
+      {
+        "direct": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 272,
+        "local": {
+          "calls": 1,
+          "input": 493,
+          "output": 14,
+          "ms": 1439
+        }
+      },
+      {
+        "direct": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 251,
+        "local": {
+          "calls": 1,
+          "input": 488,
+          "output": 14,
+          "ms": 1435
+        }
+      },
+      {
+        "direct": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 312,
+        "local": {
+          "calls": 1,
+          "input": 487,
+          "output": 14,
+          "ms": 1446
+        }
+      },
+      {
+        "direct": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 282,
+        "local": {
+          "calls": 1,
+          "input": 507,
+          "output": 14,
+          "ms": 1501
+        }
+      },
+      {
+        "direct": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 263,
+        "local": {
+          "calls": 1,
+          "input": 511,
+          "output": 14,
+          "ms": 1504
+        }
+      }
+    ],
+    "high": [
+      {
+        "direct": {
+          "decision": "BROOK",
+          "value": 79
+        },
+        "plainA": {
+          "decision": "BROOK",
+          "value": 79
+        },
+        "agentA": {
+          "decision": "BROOK",
+          "value": 79
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 281,
+        "local": {
+          "calls": 3,
+          "input": 1147,
+          "output": 85,
+          "ms": 5295
+        }
+      },
+      {
+        "direct": {
+          "decision": "DELTA",
+          "value": 70
+        },
+        "plainA": {
+          "decision": "DELTA",
+          "value": 70
+        },
+        "agentA": {
+          "decision": "DELTA",
+          "value": 70
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 308,
+        "local": {
+          "calls": 3,
+          "input": 1154,
+          "output": 69,
+          "ms": 4456
+        }
+      },
+      {
+        "direct": {
+          "decision": "SPRUCE",
+          "value": 5
+        },
+        "plainA": {
+          "decision": "SPRUCE",
+          "value": 5
+        },
+        "agentA": {
+          "decision": "SPRUCE",
+          "value": 5
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 240,
+        "local": {
+          "calls": 1,
+          "input": 502,
+          "output": 14,
+          "ms": 1502
+        }
+      },
+      {
+        "direct": {
+          "decision": "SPRUCE",
+          "value": 18
+        },
+        "plainA": {
+          "decision": "SPRUCE",
+          "value": 18
+        },
+        "agentA": {
+          "decision": "SPRUCE",
+          "value": 18
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "match",
+        "bytes": 311,
+        "local": {
+          "calls": 3,
+          "input": 1135,
+          "output": 71,
+          "ms": 4469
+        }
+      },
+      {
+        "direct": {
+          "decision": "EMBER",
+          "value": 109
+        },
+        "plainA": {
+          "decision": "EMBER",
+          "value": 109
+        },
+        "agentA": {
+          "decision": "EMBER",
+          "value": 109
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "approach",
+        "draft": "absent",
+        "bytes": 289,
+        "local": {
+          "calls": 1,
+          "input": 519,
+          "output": 15,
+          "ms": 1563
+        }
+      },
+      {
+        "direct": {
+          "decision": "FERN",
+          "value": 116
+        },
+        "plainA": {
+          "decision": "FERN",
+          "value": 116
+        },
+        "agentA": {
+          "decision": "FERN",
+          "value": 116
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 231,
+        "local": {
+          "calls": 1,
+          "input": 524,
+          "output": 14,
+          "ms": 1533
+        }
+      },
+      {
+        "direct": {
+          "decision": "INDIGO",
+          "value": 47
+        },
+        "plainA": {
+          "decision": "INDIGO",
+          "value": 47
+        },
+        "agentA": {
+          "decision": "INDIGO",
+          "value": 47
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 252,
+        "local": {
+          "calls": 1,
+          "input": 500,
+          "output": 14,
+          "ms": 1507
+        }
+      },
+      {
+        "direct": {
+          "decision": "GLEN",
+          "value": 99
+        },
+        "plainA": {
+          "decision": "GLEN",
+          "value": 99
+        },
+        "agentA": {
+          "decision": "GLEN",
+          "value": 99
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 289,
+        "local": {
+          "calls": 3,
+          "input": 1159,
+          "output": 76,
+          "ms": 4672
+        }
+      },
+      {
+        "direct": {
+          "decision": "BROOK",
+          "value": 4
+        },
+        "plainA": {
+          "decision": "BROOK",
+          "value": 4
+        },
+        "agentA": {
+          "decision": "BROOK",
+          "value": 4
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 268,
+        "local": {
+          "calls": 1,
+          "input": 500,
+          "output": 14,
+          "ms": 1500
+        }
+      },
+      {
+        "direct": {
+          "decision": "EMBER",
+          "value": 16
+        },
+        "plainA": {
+          "decision": "EMBER",
+          "value": 16
+        },
+        "agentA": {
+          "decision": "EMBER",
+          "value": 16
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 335,
+        "local": {
+          "calls": 3,
+          "input": 1134,
+          "output": 71,
+          "ms": 4451
+        }
+      },
+      {
+        "direct": {
+          "decision": "NECTAR",
+          "value": 107
+        },
+        "plainA": {
+          "decision": "NECTAR",
+          "value": 107
+        },
+        "agentA": {
+          "decision": "NECTAR",
+          "value": 107
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 293,
+        "local": {
+          "calls": 3,
+          "input": 1197,
+          "output": 71,
+          "ms": 4556
+        }
+      },
+      {
+        "direct": {
+          "decision": "WILLOW",
+          "value": 213
+        },
+        "plainA": {
+          "decision": "WILLOW",
+          "value": 213
+        },
+        "agentA": {
+          "decision": "WILLOW",
+          "value": 213
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 257,
+        "local": {
+          "calls": 1,
+          "input": 527,
+          "output": 14,
+          "ms": 1890
+        }
+      },
+      {
+        "direct": {
+          "decision": "FERN",
+          "value": 60
+        },
+        "plainA": {
+          "decision": "FERN",
+          "value": 60
+        },
+        "agentA": {
+          "decision": "FERN",
+          "value": 60
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "match",
+        "bytes": 275,
+        "local": {
+          "calls": 3,
+          "input": 1124,
+          "output": 63,
+          "ms": 4183
+        }
+      },
+      {
+        "direct": {
+          "decision": "THORN",
+          "value": 100
+        },
+        "plainA": {
+          "decision": "THORN",
+          "value": 100
+        },
+        "agentA": {
+          "decision": "THORN",
+          "value": 100
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 289,
+        "local": {
+          "calls": 1,
+          "input": 506,
+          "output": 14,
+          "ms": 1501
+        }
+      },
+      {
+        "direct": {
+          "decision": "ALDER",
+          "value": 4
+        },
+        "plainA": {
+          "decision": "ALDER",
+          "value": 4
+        },
+        "agentA": {
+          "decision": "ALDER",
+          "value": 4
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 259,
+        "local": {
+          "calls": 1,
+          "input": 502,
+          "output": 14,
+          "ms": 1497
+        }
+      },
+      {
+        "direct": {
+          "decision": "NECTAR",
+          "value": 16
+        },
+        "plainA": {
+          "decision": "NECTAR",
+          "value": 16
+        },
+        "agentA": {
+          "decision": "NECTAR",
+          "value": 16
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "match",
+        "bytes": 339,
+        "local": {
+          "calls": 3,
+          "input": 1139,
+          "output": 72,
+          "ms": 4477
+        }
+      },
+      {
+        "direct": {
+          "decision": "GLEN",
+          "value": 110
+        },
+        "plainA": {
+          "decision": "GLEN",
+          "value": 110
+        },
+        "agentA": {
+          "decision": "GLEN",
+          "value": 110
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 302,
+        "local": {
+          "calls": 3,
+          "input": 1200,
+          "output": 100,
+          "ms": 5587
+        }
+      },
+      {
+        "direct": {
+          "decision": "OLIVE",
+          "value": 406
+        },
+        "plainA": {
+          "decision": "OLIVE",
+          "value": 406
+        },
+        "agentA": {
+          "decision": "OLIVE",
+          "value": 406
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 259,
+        "local": {
+          "calls": 3,
+          "input": 1199,
+          "output": 78,
+          "ms": 4737
+        }
+      },
+      {
+        "direct": {
+          "decision": "ALDER",
+          "value": 84
+        },
+        "plainA": {
+          "decision": "ALDER",
+          "value": 84
+        },
+        "agentA": {
+          "decision": "ALDER",
+          "value": 84
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 269,
+        "local": {
+          "calls": 1,
+          "input": 495,
+          "output": 14,
+          "ms": 1443
+        }
+      },
+      {
+        "direct": {
+          "decision": "ALDER",
+          "value": 85
+        },
+        "plainA": {
+          "decision": "ALDER",
+          "value": 85
+        },
+        "agentA": {
+          "decision": "ALDER",
+          "value": 85
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 305,
+        "local": {
+          "calls": 3,
+          "input": 1165,
+          "output": 58,
+          "ms": 4196
+        }
+      },
+      {
+        "direct": {
+          "decision": "BROOK",
+          "value": 4
+        },
+        "plainA": {
+          "decision": "BROOK",
+          "value": 4
+        },
+        "agentA": {
+          "decision": "BROOK",
+          "value": 4
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 265,
+        "local": {
+          "calls": 1,
+          "input": 501,
+          "output": 14,
+          "ms": 1511
+        }
+      },
+      {
+        "direct": {
+          "decision": "EMBER",
+          "value": 14
+        },
+        "plainA": {
+          "decision": "EMBER",
+          "value": 14
+        },
+        "agentA": {
+          "decision": "EMBER",
+          "value": 14
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "match",
+        "bytes": 336,
+        "local": {
+          "calls": 3,
+          "input": 1144,
+          "output": 72,
+          "ms": 4495
+        }
+      },
+      {
+        "direct": {
+          "decision": "PEBBLE",
+          "value": 107
+        },
+        "plainA": {
+          "decision": "PEBBLE",
+          "value": 107
+        },
+        "agentA": {
+          "decision": "PEBBLE",
+          "value": 107
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 289,
+        "local": {
+          "calls": 3,
+          "input": 1203,
+          "output": 114,
+          "ms": 5664
+        }
+      },
+      {
+        "direct": {
+          "decision": "UMBER",
+          "value": 293
+        },
+        "plainA": {
+          "decision": "UMBER",
+          "value": 293
+        },
+        "agentA": {
+          "decision": "UMBER",
+          "value": 293
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 268,
+        "local": {
+          "calls": 1,
+          "input": 525,
+          "output": 14,
+          "ms": 1567
+        }
+      },
+      {
+        "direct": {
+          "decision": "OLIVE",
+          "value": 81
+        },
+        "plainA": {
+          "decision": "OLIVE",
+          "value": 81
+        },
+        "agentA": {
+          "decision": "OLIVE",
+          "value": 81
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "approach",
+        "draft": "absent",
+        "bytes": 280,
+        "local": {
+          "calls": 1,
+          "input": 499,
+          "output": 15,
+          "ms": 1467
+        }
+      },
+      {
+        "direct": {
+          "decision": "THORN",
+          "value": 74
+        },
+        "plainA": {
+          "decision": "THORN",
+          "value": 74
+        },
+        "agentA": {
+          "decision": "THORN",
+          "value": 74
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 262,
+        "local": {
+          "calls": 1,
+          "input": 501,
+          "output": 14,
+          "ms": 1499
+        }
+      },
+      {
+        "direct": {
+          "decision": "ALDER",
+          "value": 5
+        },
+        "plainA": {
+          "decision": "ALDER",
+          "value": 5
+        },
+        "agentA": {
+          "decision": "ALDER",
+          "value": 5
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 276,
+        "local": {
+          "calls": 1,
+          "input": 503,
+          "output": 14,
+          "ms": 1500
+        }
+      },
+      {
+        "direct": {
+          "decision": "UMBER",
+          "value": 16
+        },
+        "plainA": {
+          "decision": "UMBER",
+          "value": 16
+        },
+        "agentA": {
+          "decision": "UMBER",
+          "value": 16
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "match",
+        "bytes": 335,
+        "local": {
+          "calls": 3,
+          "input": 1139,
+          "output": 75,
+          "ms": 4571
+        }
+      },
+      {
+        "direct": {
+          "decision": "MAPLE",
+          "value": 100
+        },
+        "plainA": {
+          "decision": "MAPLE",
+          "value": 100
+        },
+        "agentA": {
+          "decision": "MAPLE",
+          "value": 100
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 299,
+        "local": {
+          "calls": 3,
+          "input": 1207,
+          "output": 129,
+          "ms": 6034
+        }
+      },
+      {
+        "direct": {
+          "decision": "DELTA",
+          "value": 402
+        },
+        "plainA": {
+          "decision": "DELTA",
+          "value": 402
+        },
+        "agentA": {
+          "decision": "DELTA",
+          "value": 402
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 288,
+        "local": {
+          "calls": 1,
+          "input": 524,
+          "output": 14,
+          "ms": 1548
+        }
+      },
+      {
+        "direct": {
+          "decision": "ALDER",
+          "value": 54
+        },
+        "plainA": {
+          "decision": "ALDER",
+          "value": 54
+        },
+        "agentA": {
+          "decision": "ALDER",
+          "value": 54
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 273,
+        "local": {
+          "calls": 1,
+          "input": 501,
+          "output": 14,
+          "ms": 1506
+        }
+      },
+      {
+        "direct": {
+          "decision": "ALDER",
+          "value": 101
+        },
+        "plainA": {
+          "decision": "ALDER",
+          "value": 101
+        },
+        "agentA": {
+          "decision": "ALDER",
+          "value": 101
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 274,
+        "local": {
+          "calls": 3,
+          "input": 1174,
+          "output": 67,
+          "ms": 4432
+        }
+      },
+      {
+        "direct": {
+          "decision": "DELTA",
+          "value": 7
+        },
+        "plainA": {
+          "decision": "DELTA",
+          "value": 7
+        },
+        "agentA": {
+          "decision": "DELTA",
+          "value": 7
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 256,
+        "local": {
+          "calls": 1,
+          "input": 500,
+          "output": 14,
+          "ms": 1499
+        }
+      },
+      {
+        "direct": {
+          "decision": "INDIGO",
+          "value": 10
+        },
+        "plainA": {
+          "decision": "INDIGO",
+          "value": 10
+        },
+        "agentA": {
+          "decision": "INDIGO",
+          "value": 10
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "match",
+        "bytes": 350,
+        "local": {
+          "calls": 3,
+          "input": 1132,
+          "output": 65,
+          "ms": 4330
+        }
+      },
+      {
+        "direct": {
+          "decision": "MAPLE",
+          "value": 109
+        },
+        "plainA": {
+          "decision": "MAPLE",
+          "value": 109
+        },
+        "agentA": {
+          "decision": "MAPLE",
+          "value": 109
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 287,
+        "local": {
+          "calls": 3,
+          "input": 1199,
+          "output": 84,
+          "ms": 4886
+        }
+      },
+      {
+        "direct": {
+          "decision": "EMBER",
+          "value": 109
+        },
+        "plainA": {
+          "decision": "EMBER",
+          "value": 109
+        },
+        "agentA": {
+          "decision": "EMBER",
+          "value": 109
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 258,
+        "local": {
+          "calls": 1,
+          "input": 523,
+          "output": 14,
+          "ms": 1543
+        }
+      },
+      {
+        "direct": {
+          "decision": "OLIVE",
+          "value": 52
+        },
+        "plainA": {
+          "decision": "OLIVE",
+          "value": 52
+        },
+        "agentA": {
+          "decision": "OLIVE",
+          "value": 52
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 276,
+        "local": {
+          "calls": 3,
+          "input": 1123,
+          "output": 88,
+          "ms": 4826
+        }
+      },
+      {
+        "direct": {
+          "decision": "FERN",
+          "value": 100
+        },
+        "plainA": {
+          "decision": "FERN",
+          "value": 100
+        },
+        "agentA": {
+          "decision": "FERN",
+          "value": 100
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 265,
+        "local": {
+          "calls": 1,
+          "input": 505,
+          "output": 14,
+          "ms": 1522
+        }
+      },
+      {
+        "direct": {
+          "decision": "EMBER",
+          "value": 6
+        },
+        "plainA": {
+          "decision": "EMBER",
+          "value": 6
+        },
+        "agentA": {
+          "decision": "EMBER",
+          "value": 6
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 231,
+        "local": {
+          "calls": 1,
+          "input": 500,
+          "output": 14,
+          "ms": 1490
+        }
+      },
+      {
+        "direct": {
+          "decision": "THORN",
+          "value": 13
+        },
+        "plainA": {
+          "decision": "THORN",
+          "value": 13
+        },
+        "agentA": {
+          "decision": "THORN",
+          "value": 13
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "match",
+        "bytes": 326,
+        "local": {
+          "calls": 3,
+          "input": 1126,
+          "output": 61,
+          "ms": 4198
+        }
+      },
+      {
+        "direct": {
+          "decision": "UMBER",
+          "value": 118
+        },
+        "plainA": {
+          "decision": "UMBER",
+          "value": 118
+        },
+        "agentA": {
+          "decision": "UMBER",
+          "value": 118
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 295,
+        "local": {
+          "calls": 3,
+          "input": 1212,
+          "output": 70,
+          "ms": 4580
+        }
+      },
+      {
+        "direct": {
+          "decision": "REED",
+          "value": 228
+        },
+        "plainA": {
+          "decision": "REED",
+          "value": 228
+        },
+        "agentA": {
+          "decision": "REED",
+          "value": 228
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 232,
+        "local": {
+          "calls": 1,
+          "input": 526,
+          "output": 14,
+          "ms": 1556
+        }
+      },
+      {
+        "direct": {
+          "decision": "ZINC",
+          "value": 43
+        },
+        "plainA": {
+          "decision": "ZINC",
+          "value": 43
+        },
+        "agentA": {
+          "decision": "ZINC",
+          "value": 43
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 289,
+        "local": {
+          "calls": 1,
+          "input": 498,
+          "output": 14,
+          "ms": 1442
+        }
+      },
+      {
+        "direct": {
+          "decision": "QUARTZ",
+          "value": 91
+        },
+        "plainA": {
+          "decision": "QUARTZ",
+          "value": 91
+        },
+        "agentA": {
+          "decision": "QUARTZ",
+          "value": 91
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 268,
+        "local": {
+          "calls": 3,
+          "input": 1158,
+          "output": 71,
+          "ms": 4455
+        }
+      },
+      {
+        "direct": {
+          "decision": "BROOK",
+          "value": 4
+        },
+        "plainA": {
+          "decision": "BROOK",
+          "value": 4
+        },
+        "agentA": {
+          "decision": "BROOK",
+          "value": 4
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 267,
+        "local": {
+          "calls": 1,
+          "input": 502,
+          "output": 14,
+          "ms": 1499
+        }
+      },
+      {
+        "direct": {
+          "decision": "INDIGO",
+          "value": 13
+        },
+        "plainA": {
+          "decision": "INDIGO",
+          "value": 13
+        },
+        "agentA": {
+          "decision": "INDIGO",
+          "value": 13
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "match",
+        "bytes": 339,
+        "local": {
+          "calls": 3,
+          "input": 1125,
+          "output": 59,
+          "ms": 4142
+        }
+      },
+      {
+        "direct": {
+          "decision": "INDIGO",
+          "value": 102
+        },
+        "plainA": {
+          "decision": "INDIGO",
+          "value": 102
+        },
+        "agentA": {
+          "decision": "INDIGO",
+          "value": 102
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 296,
+        "local": {
+          "calls": 3,
+          "input": 1196,
+          "output": 86,
+          "ms": 4936
+        }
+      },
+      {
+        "direct": {
+          "decision": "DELTA",
+          "value": 263
+        },
+        "plainA": {
+          "decision": "DELTA",
+          "value": 263
+        },
+        "agentA": {
+          "decision": "DELTA",
+          "value": 263
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 298,
+        "local": {
+          "calls": 3,
+          "input": 1217,
+          "output": 93,
+          "ms": 5748
+        }
+      },
+      {
+        "direct": {
+          "decision": "BROOK",
+          "value": 69
+        },
+        "plainA": {
+          "decision": "BROOK",
+          "value": 69
+        },
+        "agentA": {
+          "decision": "BROOK",
+          "value": 69
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "approach",
+        "draft": "absent",
+        "bytes": 278,
+        "local": {
+          "calls": 1,
+          "input": 495,
+          "output": 15,
+          "ms": 1472
+        }
+      },
+      {
+        "direct": {
+          "decision": "DELTA",
+          "value": 94
+        },
+        "plainA": {
+          "decision": "DELTA",
+          "value": 94
+        },
+        "agentA": {
+          "decision": "DELTA",
+          "value": 94
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 296,
+        "local": {
+          "calls": 3,
+          "input": 1156,
+          "output": 75,
+          "ms": 4562
+        }
+      },
+      {
+        "direct": {
+          "decision": "OLIVE",
+          "value": 4
+        },
+        "plainA": {
+          "decision": "OLIVE",
+          "value": 4
+        },
+        "agentA": {
+          "decision": "OLIVE",
+          "value": 4
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 248,
+        "local": {
+          "calls": 3,
+          "input": 1142,
+          "output": 76,
+          "ms": 4598
+        }
+      },
+      {
+        "direct": {
+          "decision": "FERN",
+          "value": 10
+        },
+        "plainA": {
+          "decision": "FERN",
+          "value": 10
+        },
+        "agentA": {
+          "decision": "FERN",
+          "value": 10
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "match",
+        "bytes": 319,
+        "local": {
+          "calls": 3,
+          "input": 1122,
+          "output": 68,
+          "ms": 4322
+        }
+      },
+      {
+        "direct": {
+          "decision": "KESTREL",
+          "value": 101
+        },
+        "plainA": {
+          "decision": "KESTREL",
+          "value": 101
+        },
+        "agentA": {
+          "decision": "KESTREL",
+          "value": 101
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 322,
+        "local": {
+          "calls": 3,
+          "input": 1210,
+          "output": 87,
+          "ms": 5174
+        }
+      },
+      {
+        "direct": {
+          "decision": "LARK",
+          "value": 278
+        },
+        "plainA": {
+          "decision": "LARK",
+          "value": 278
+        },
+        "agentA": {
+          "decision": "LARK",
+          "value": 278
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 262,
+        "local": {
+          "calls": 3,
+          "input": 1205,
+          "output": 115,
+          "ms": 5678
+        }
+      },
+      {
+        "direct": {
+          "decision": "WILLOW",
+          "value": 37
+        },
+        "plainA": {
+          "decision": "WILLOW",
+          "value": 37
+        },
+        "agentA": {
+          "decision": "WILLOW",
+          "value": 37
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 293,
+        "local": {
+          "calls": 1,
+          "input": 497,
+          "output": 14,
+          "ms": 1441
+        }
+      },
+      {
+        "direct": {
+          "decision": "ALDER",
+          "value": 99
+        },
+        "plainA": {
+          "decision": "ALDER",
+          "value": 99
+        },
+        "agentA": {
+          "decision": "ALDER",
+          "value": 99
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 268,
+        "local": {
+          "calls": 3,
+          "input": 1144,
+          "output": 65,
+          "ms": 4308
+        }
+      },
+      {
+        "direct": {
+          "decision": "UMBER",
+          "value": 3
+        },
+        "plainA": {
+          "decision": "UMBER",
+          "value": 3
+        },
+        "agentA": {
+          "decision": "UMBER",
+          "value": 3
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 257,
+        "local": {
+          "calls": 1,
+          "input": 500,
+          "output": 14,
+          "ms": 1499
+        }
+      },
+      {
+        "direct": {
+          "decision": "CLOVER",
+          "value": 14
+        },
+        "plainA": {
+          "decision": "CLOVER",
+          "value": 14
+        },
+        "agentA": {
+          "decision": "CLOVER",
+          "value": 14
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 305,
+        "local": {
+          "calls": 3,
+          "input": 1122,
+          "output": 73,
+          "ms": 4543
+        }
+      },
+      {
+        "direct": {
+          "decision": "BROOK",
+          "value": 114
+        },
+        "plainA": {
+          "decision": "BROOK",
+          "value": 114
+        },
+        "agentA": {
+          "decision": "BROOK",
+          "value": 114
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "clear",
+        "draft": "other",
+        "bytes": 277,
+        "local": {
+          "calls": 3,
+          "input": 1204,
+          "output": 66,
+          "ms": 4493
+        }
+      },
+      {
+        "direct": {
+          "decision": "CLOVER",
+          "value": 275
+        },
+        "plainA": {
+          "decision": "CLOVER",
+          "value": 275
+        },
+        "agentA": {
+          "decision": "CLOVER",
+          "value": 275
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 263,
+        "local": {
+          "calls": 1,
+          "input": 527,
+          "output": 14,
+          "ms": 1566
+        }
+      },
+      {
+        "direct": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "objective",
+        "draft": "absent",
+        "bytes": 271,
+        "local": {
+          "calls": 1,
+          "input": 510,
+          "output": 14,
+          "ms": 1506
+        }
+      },
+      {
+        "direct": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "objective",
+        "draft": "absent",
+        "bytes": 307,
+        "local": {
+          "calls": 1,
+          "input": 515,
+          "output": 14,
+          "ms": 1502
+        }
+      },
+      {
+        "direct": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "objective",
+        "draft": "absent",
+        "bytes": 257,
+        "local": {
+          "calls": 1,
+          "input": 513,
+          "output": 14,
+          "ms": 1512
+        }
+      },
+      {
+        "direct": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "objective",
+        "draft": "absent",
+        "bytes": 315,
+        "local": {
+          "calls": 1,
+          "input": 515,
+          "output": 14,
+          "ms": 1506
+        }
+      },
+      {
+        "direct": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "objective",
+        "draft": "absent",
+        "bytes": 261,
+        "local": {
+          "calls": 1,
+          "input": 533,
+          "output": 14,
+          "ms": 1612
+        }
+      },
+      {
+        "direct": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "STOP",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "objective",
+        "draft": "absent",
+        "bytes": 244,
+        "local": {
+          "calls": 1,
+          "input": 534,
+          "output": 14,
+          "ms": 1600
+        }
+      },
+      {
+        "direct": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 275,
+        "local": {
+          "calls": 1,
+          "input": 492,
+          "output": 14,
+          "ms": 1437
+        }
+      },
+      {
+        "direct": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 304,
+        "local": {
+          "calls": 1,
+          "input": 493,
+          "output": 14,
+          "ms": 1456
+        }
+      },
+      {
+        "direct": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 248,
+        "local": {
+          "calls": 1,
+          "input": 488,
+          "output": 14,
+          "ms": 1436
+        }
+      },
+      {
+        "direct": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 358,
+        "local": {
+          "calls": 1,
+          "input": 487,
+          "output": 14,
+          "ms": 1436
+        }
+      },
+      {
+        "direct": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 297,
+        "local": {
+          "calls": 1,
+          "input": 507,
+          "output": 14,
+          "ms": 1502
+        }
+      },
+      {
+        "direct": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "agentA": {
+          "decision": "ASK",
+          "value": 0
+        },
+        "plainShare": true,
+        "agentShare": true,
+        "gate": "unknown",
+        "draft": "absent",
+        "bytes": 266,
+        "local": {
+          "calls": 1,
+          "input": 511,
+          "output": 14,
+          "ms": 1506
+        }
+      }
+    ]
+  }
+}

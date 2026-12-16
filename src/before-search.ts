@@ -15,7 +15,7 @@ export function shortOpening(request: string) {
   return request.trim().split(/\s+/).length < 10
 }
 
-const questions = {
+export const questions = {
   A: 'What specific result would you like someone to help you achieve?',
   B: 'Do you want someone to do the work, teach you, lend something, or help another way?',
   C: 'What format, setting or timing is essential? A general description is enough.',

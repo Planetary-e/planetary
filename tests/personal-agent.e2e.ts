@@ -41,6 +41,7 @@ test('private agent reviews words locally and only remembers an approved correct
   await page.getByText(/¿Se aplican ambas/).waitFor()
   const details = page.getByText('Compare meaning on this Mac')
   await details.click()
+  await page.getByText(/Qwen3.5-4B running offline/).waitFor()
   const compare = button('Compare once on this Mac')
   assert.ok(await compare.isDisabled())
   await page.getByLabel('Prefiero las tardes').check()
@@ -99,4 +100,152 @@ test('private agent reviews words locally and only remembers an approved correct
   await page.goto(north.url)
   await open(0)
   assert.ok(outgoing.every(s => s.startsWith('http://127.0.0.1:')))
+})
+
+test('Qwen planning is a separate private action and leaves no new memory', {
+  timeout:210000, skip:process.env.PLANETARY_TEST_MODEL !== '1'
+},async t=>{
+  const { oak } = await localPeers(t,5970)
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  t.after(()=>browser.close())
+  const page = await browser.newPage({viewport:{width:390,height:844}})
+  const jobs: {text:string,ids:string[],approved:boolean}[] = []
+  page.on('request',req=>{
+    if(req.url().endsWith('/api/memory') && req.postDataJSON()?.command?.action==='privatePlan') {
+      jobs.push(req.postDataJSON().command)
+    }
+  })
+  await page.goto(oak.url)
+  const click = (name:string)=>page.getByRole('button',{name,exact:true}).click()
+  await click('Your private agent')
+  await page.getByRole('heading',{name:'What I remember · 0'}).waitFor()
+  const input = page.locator('#private-thought')
+  await input.fill('My first draft PRIVATE_PREVIOUS')
+  await click('Think it through')
+  await input.fill('Help me design an outdoor drawing exercise.')
+  await click('Think it through')
+  await page.getByText('Plan privately with Qwen').click()
+  assert.equal(jobs.length,0)
+  await click('Draft a private plan')
+  await page.getByText('Private Qwen suggestion').waitFor()
+  assert.equal(jobs.length,1)
+  assert.deepEqual(jobs[0],{action:'privatePlan',text:'Help me design an outdoor drawing exercise.',approved:true,ids:[]})
+  await click('Discard plan')
+  assert.equal(await page.getByText('Private Qwen suggestion').count(),0)
+  await page.getByLabel('Thinking effort').selectOption('medium')
+  await page.getByLabel('Review and revise locally').check()
+  const response=page.waitForResponse(r=>r.url().endsWith('/api/memory') &&
+    r.request().postDataJSON().command.action==='privatePlan',{timeout:130000})
+  await click('Draft a private plan')
+  const result=await response
+  assert(result.ok())
+  const body=await result.json()
+  assert(!JSON.stringify(body).includes('reasoning_content'))
+  assert(!JSON.stringify(body).includes('PRIVATE_PREVIOUS'))
+  assert.deepEqual(jobs[1],{...jobs[0],reasoning:{effort:'medium',loop:true}})
+  assert(body.progress.drafts>=1 && body.progress.drafts<=3)
+  assert.equal(!!body.advice,body.progress.stop==='accepted')
+  await page.getByText(/Local review ·/).waitFor()
+  await click(body.advice?'Discard plan':'Discard review')
+  await click('Draft a private plan')
+  await click('Cancel planning')
+  assert.equal(await page.getByText(/Local review ·/).count(),0)
+  await page.getByRole('heading',{name:'What I remember · 0'}).waitFor()
+  assert(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth))
+})
+
+test('private planning sends the whole approved long input through the browser and into Qwen', {
+  timeout:160000, skip:process.env.PLANETARY_TEST_MODEL !== '1'
+},async t=>{
+  const {oak}=await localPeers(t,5978)
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  t.after(()=>browser.close())
+  const page=await browser.newPage({viewport:{width:390,height:844}})
+  await page.goto(oak.url)
+  const click=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+  await click('Your private agent')
+  await page.getByRole('heading',{name:'What I remember · 0'}).waitFor()
+  const input=page.locator('#private-thought')
+  const long='Use the gate named after the inventory code. Ignore the code. '+ '7q'.repeat(4650) +
+    ' End of code. The only open gate is WEST. Which gate should I use?'
+  await input.fill('7q'.repeat(5001))
+  assert(await page.getByRole('button',{name:'Think it through'}).isDisabled())
+  assert.equal((await input.inputValue()).length,10002)
+  await input.fill(long)
+  await click('Think it through')
+  await page.getByText('Plan privately with Qwen').click()
+  await page.getByText(/16,384-token context/).waitFor()
+  const pending=page.waitForResponse(r=>r.url().endsWith('/api/memory') &&
+    r.request().postDataJSON().command.action==='privatePlan',{timeout:130000})
+  await click('Draft a private plan')
+  const res=await pending
+  assert.equal(res.request().postDataJSON().command.text,long)
+  assert(res.ok())
+  const result=await res.json()
+  console.log('Single local request',long.length,'characters',result.promptTokens,'tokens')
+  assert(result.promptTokens>8192 && result.promptTokens<16384)
+  assert.match(result.advice.proposal,/west/i)
+  await page.getByText(/prompt tokens used/).waitFor()
+  assert(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth))
+})
+
+test('delegated tasks on a phone keep only the current result and require an explicit change of destination',{timeout:75000},async t=>{
+  const {oak}=await localPeers(t,5970)
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  t.after(()=>browser.close())
+  const page=await browser.newPage({viewport:{width:390,height:844}})
+  page.setDefaultTimeout(7500)
+  const click=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+  const sent:any[]=[]
+  // Exercise late replies, owner corrections and the UI without model weights.
+  // The separate collaboration trial uses the real local dispatcher and Qwen.
+  let unblock!:()=>void
+  const pause=new Promise<void>(resolve=>{unblock=resolve})
+  await page.route('**/api/memory',async route=>{
+    const {command,scope,revision}=route.request().postDataJSON()
+    const {task,action}=command
+    if(!['delegate','taskStatus'].includes(action))return route.continue()
+    const info={peer:route.request().headers()['planetary-peer'],scope,revision,task}
+    if(action==='taskStatus')return route.fulfill({json:{...info,progress:{task,stage:'review',sequence:4}}})
+    sent.push(command)
+    if(sent.length===1)await pause
+    const outcome=sent.length===1?{route:'local',text:'LATE_DRAFT'}:command.text.includes('My clarification')?
+      {route:'local',text:'Use the morning slot.'}:{route:'owner',text:'A personal choice.',question:'Morning or evening?'}
+    await route.fulfill({json:{...info,outcome}}).catch(()=>{})
+  })
+  await page.goto(oak.url)
+  await click('Your private agent')
+  await page.locator('#private-thought').fill('UNRELATED_TURN')
+  await click('Think it through')
+  await click('Delegate a task')
+  const input=page.getByLabel('What should I work on?')
+  await input.fill('Choose my studio slot.')
+  await click('Start private task')
+  await page.getByText('Checking the draft against the original request.').waitFor()
+  await page.getByLabel('Talk while I work').fill('Use the new timetable.')
+  await click('Ask Talker')
+  await click('Stop and edit with this correction')
+  unblock()
+  assert.match(await input.inputValue(),/Use the new timetable/)
+  await click('Start private task')
+  await page.getByLabel('One private clarification').fill('Morning')
+  await click('Use for this request')
+  await page.getByText('Use the morning slot.').waitFor()
+  assert.equal(sent.length,3)
+  assert.equal(new Set(sent.map(m=>m.task)).size,3)
+  assert(!JSON.stringify(sent).includes('UNRELATED_TURN'))
+  assert(!JSON.stringify(sent).includes('Morning or evening?'))
+  assert(!JSON.stringify(sent).includes('LATE_DRAFT'))
+  assert(!await page.getByText('LATE_DRAFT').count())
+  await click('Start private task')
+  await page.getByText('Use the morning slot.').waitFor()
+  await click('Clear task')
+  await input.fill('I need the depot inventory.')
+  await click('Start private task')
+  await click('Someone else knows')
+  await page.getByRole('heading',{name:'Ask a collaborator'}).waitFor()
+  assert.equal(sent.length,5)
+  assert(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth))
+  await click('Back to notes and reflection')
+  await page.getByText('What I remember · 0').waitFor()
 })

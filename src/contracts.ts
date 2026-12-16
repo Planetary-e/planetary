@@ -1,3 +1,4 @@
+import type { Work, WorkCommand } from './collaboration.ts'
 import type { Channel, MailLink, Message } from './mail.ts'
 
 export type Role = 'a' | 'b' | 'c'
@@ -19,19 +20,42 @@ export type Revision = { version: number, source: string, at: number, checkAcces
 export type Project = {
   id: string, goal: string, question: string, size?: number, district?: District,
   connection?: ConnectionRef & { status: Connection['status'] | 'inviting' }, taskId?: string,
-  mailLink?: MailLink, invitingMail?: boolean,
+  mailLink?: MailLink, invitingMail?: boolean, mailUncertain?: 'send' | 'confirm', receiptMissing?: boolean,
   offer?: Offer, searched?: boolean, ask?: Ask, result?: Result, canceled?: boolean, closePending?: boolean, trustLost?: boolean, contacting?: boolean,
   invitation?: Message, sent?: boolean, replies?: Message[], confirmed?: boolean,
   confirmation?: Message, reviewedReply?: string, ended?: boolean
 }
-export type Organizer = { role: 'a', project?: Project }
+export type Organizer = { work?: Work, role: 'a', project?: Project }
 export type Advisor = {
+  work?: Work
   role: 'b', connection?: Connection, canceledInvites?: string[], offer?: Offer, request?: Ask, result?: Result, draft?: Finding,
   versions: Revision[], active: number, privateNote: string
 }
-export type Inbox = { role: 'c', messages: Message[], connections: MailLink[] }
+export type Inbox = { general?: boolean, role: 'c', messages: Message[], connections: MailLink[] }
 export type View = Organizer | Advisor | Inbox
-export type Command =
+export type ChannelView = {
+  team?: string
+  weak?: boolean
+  fit?: number
+  capabilitySearch?: boolean
+  general?: boolean
+  deferred?: boolean
+  paused?: boolean
+  queued?: boolean
+  awaitingOffer?: boolean
+  resumeAt?: number
+  synthesisAt?: number
+  priorityAt?: number
+  stage: 'idle' | 'listing' | 'matched' | 'requested' | 'review' | 'active' | 'stopped'
+  verified: boolean
+  unavailable: boolean
+  closing: boolean
+  pending: boolean
+  expires?: number
+}
+export type Command = WorkCommand
+  | { action: 'pauseSync' | 'resumeSync' }
+  | { action: 'requestWeakChannel' | 'requestChannel' | 'acceptChannel' | 'declineChannel' | 'verifyChannel' | 'stopChannel' | 'retryChannel' | 'checkTask' | 'checkDelivery' }
   | { action: 'start', goal: string }
   | { action: 'clarify', district: District, size: number }
   | { action: 'search' | 'connect' | 'connectMail' | 'checkMail' | 'contact' | 'refresh' | 'cancel' | 'clear' | 'retryClose' }

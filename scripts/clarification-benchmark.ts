@@ -7,7 +7,7 @@ import * as focused from '../src/personal-clarification.ts'
 import { compareNotes, personalModel } from '../src/personal-reasoning.ts'
 import { line, requireThat } from '../src/policy.ts'
 import { kinds, type Thought } from '../src/understanding.ts'
-import { restartableWorker } from './apple-reason.mjs'
+import { restartableWorker } from './model-worker.mjs'
 
 type Query = { input: string, expected: boolean, ambiguous: boolean, answer: string | null }
 type Profile = { lang: 'en' | 'es', note: Thought, queries: Query[] }

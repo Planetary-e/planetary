@@ -35,7 +35,7 @@ export function stopChannel(manager, id) {
   return manager.close(id)
 }
 
-export function contact(core, manager, id, identity, deadline) {
+export function contact(core, manager, id, identity, deadline, application = visit) {
   requireThat(Number.isSafeInteger(deadline) && deadline > Date.now() && identity.allowed && identity.active())
   const until = Math.min(Date.now() + 60000, deadline)
   const role = identity.role === 'a' ? 'initiator' : 'responder'
@@ -81,7 +81,7 @@ export function contact(core, manager, id, identity, deadline) {
       requireThat(verified)
       check()
       const current = manager().getByChannelId(id).application
-      requireThat(current?.protocol === visit && current.version === 1 && current.retention === 'handoff')
+      requireThat(current?.protocol === application && current.version === 1 && current.retention === 'handoff')
     },
     handoff(messageId) {
       this.check()

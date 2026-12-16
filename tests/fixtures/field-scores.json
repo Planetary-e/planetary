@@ -1,0 +1,149 @@
+{
+  "hash": "75bc065e94522887dc51638df0d983b772b45c0b854d397b8101fc9820be4e41",
+  "results": {
+    "4b-quick": {
+      "calls": 24,
+      "input": 7456,
+      "output": 1182,
+      "ms": 48981,
+      "bytes": 0,
+      "stats": {
+        "ms": 49047,
+        "peakKiB": 3535456,
+        "samples": 48,
+        "grossWh": 0.1215
+      },
+      "grades": "BVVPVPJPVVVVPPPPVPVSVVSS"
+    },
+    "4b-high": {
+      "calls": 24,
+      "input": 7408,
+      "output": 19720,
+      "ms": 520706,
+      "bytes": 0,
+      "stats": {
+        "ms": 520781,
+        "peakKiB": 3517216,
+        "samples": 519,
+        "grossWh": 5.7255
+      },
+      "grades": "BJJVVABPPBVVBPJBJPVSSSSA"
+    },
+    "e2b-quick": {
+      "calls": 24,
+      "input": 7323,
+      "output": 1913,
+      "ms": 32063,
+      "bytes": 0,
+      "stats": {
+        "ms": 32123,
+        "peakKiB": 3364928,
+        "samples": 32,
+        "grossWh": 0.4363
+      },
+      "grades": "VPPVVVJJJVVPBBVVVPVVVVVV"
+    },
+    "e4b-quick": {
+      "calls": 24,
+      "input": 7323,
+      "output": 1869,
+      "ms": 61621,
+      "bytes": 0,
+      "stats": {
+        "ms": 61691,
+        "peakKiB": 5277136,
+        "samples": 61,
+        "grossWh": 0.2668
+      },
+      "grades": "BPVVVPJJVPVJPPBPBVVVSVSV"
+    },
+    "9b-quick": {
+      "calls": 24,
+      "input": 7456,
+      "output": 1411,
+      "ms": 92846,
+      "bytes": 0,
+      "stats": {
+        "ms": 92912,
+        "peakKiB": 5312592,
+        "samples": 92,
+        "grossWh": 1.0814
+      },
+      "grades": "BJPPJPJPVVVVPVVVJPVVSVSS"
+    },
+    "requester": {
+      "calls": 24,
+      "input": 6697,
+      "output": 1696,
+      "ms": 55831,
+      "bytes": 0,
+      "grades": "PPABPPPVPPBPPPPJPPVSSVSV"
+    },
+    "cold": {
+      "calls": 53,
+      "input": 18559,
+      "output": 2762,
+      "ms": 101523,
+      "bytes": 5345,
+      "grades": "HPHHHHHHVHHHPHVHVHHHHHHH"
+    },
+    "fixed": {
+      "calls": 53,
+      "input": 18854,
+      "output": 2777,
+      "ms": 102318,
+      "bytes": 5345,
+      "grades": "HPHHHHHHVHHHPHBHVHHHHHHH"
+    },
+    "evolving": {
+      "calls": 53,
+      "input": 18887,
+      "output": 2800,
+      "ms": 102885,
+      "bytes": 5345,
+      "grades": "HPHHHHHHVHHHPHJHVHHHHHHH"
+    },
+    "inkling-medium": {
+      "calls": 1,
+      "input": 392,
+      "output": 344,
+      "ms": 23245,
+      "bytes": 0,
+      "stats": {
+        "ms": 23258,
+        "peakKiB": 275744,
+        "samples": 23,
+        "grossWh": 0.0633
+      },
+      "grades": "-----------B------------"
+    },
+    "high-fixed": {
+      "calls": 55,
+      "input": 20218,
+      "output": 7095,
+      "ms": 227988,
+      "bytes": 5176,
+      "grades": "HHPHHHJHHBBVPHJHHHHHHHHH"
+    },
+    "high-evolving": {
+      "calls": 55,
+      "input": 20257,
+      "output": 7119,
+      "ms": 227931,
+      "bytes": 5176,
+      "grades": "HHPHHHJHHBVVPHJHHHHHHHHH"
+    }
+  },
+  "pairedStats": {
+    "ms": 183343,
+    "peakKiB": 5337920,
+    "samples": 182,
+    "grossWh": 2.2116
+  },
+  "transferStats": {
+    "ms": 381541,
+    "peakKiB": 3538784,
+    "samples": 380,
+    "grossWh": 4.4742
+  }
+}

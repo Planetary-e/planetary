@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { PassThrough } from 'node:stream'
 import { EventEmitter } from 'node:events'
-import { connectWorker } from '../scripts/apple-reason.mjs'
+import { connectWorker } from '../scripts/model-worker.mjs'
 
 function mockChild() {
   const child = new EventEmitter()
@@ -43,7 +43,7 @@ test('interruption during inference drops the pending response and waits for chi
 })
 
 test('a broken worker is replaced only for the next authorized input', async () => {
-  const { restartableWorker } = await import('../scripts/apple-reason.mjs')
+  const { restartableWorker } = await import('../scripts/model-worker.mjs')
   const stop = new AbortController()
   let launches = 0
   const seen = []

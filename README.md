@@ -6,7 +6,33 @@ Planetary is an open network where people can find the collaborators they need t
 
 The [private-machine rehearsal](docs/machine-trial.md) covers opt-in private routing, outage recovery and lost keys. Every peer route requires [hybrid key exchange and ML-DSA-65 identity proofs](docs/post-quantum.md) alongside classical certificate pins. Independent nodes default to Apple Secure Enclave on macOS and TPM 2.0 protection at rest on Linux. Linux currently supports loopback trials only. The combined loopback demo stores software keys for synthetic testing only. The [complete collaboration test](docs/experiments/EXP-012.md) covers both peer roles on one Mac and an isolated Linux container with an emulated TPM.
 
-## Try the local network
+The [Resonance communication rehearsal](docs/experiments/EXP-020.md) runs separate agents on macOS and Linux using one local relay. It tests recovery after process failure, cancellation while offline and renewed enrollment. Use [Resonance in the browser](docs/local-network.md#use-resonance-for-the-entire-peer-exchange) to review channel invitations, arrange a visit through test mail and recover interrupted deliveries. The [asynchronous rehearsal](docs/local-network.md#collaborate-across-disconnections) allows delayed tasks and replies under default relay quotas. Native TLS remains the default.
+
+## Evaluate a change
+
+Run `npm run eval` from the Git root to compare the current implementation with the local reference. See [Platform evaluation v1](benchmarks/README.md#platform-evaluation-v1) for live checks, cost comparisons and coverage. Run the [component evaluation](benchmarks/README.md#component-evaluation-v1) for fresh measurements of each agent role, process and shared service.
+
+## Collaborate on your own objective
+
+From the Git root with Node 24.15+ on the 24 series, installed project dependencies and a [prepared Resonance checkout](docs/resonance-integration.md), run `npm run collaborate -- ../resonance`. For dependencies installed separately, pass the matching installation as a second path. Open the private launcher. Use invented details only.
+
+[Try the general workflow](docs/local-network.md#collaborate-on-an-open-objective) to plan privately, exchange evidence over Resonance and assess a result. Each owner decides which knowledge, if any, their on-device model can use. A participant can also reply by test email without an agent. The same browser flow handles audio restoration, gardening and translation.
+
+**Draft privately and reconcile** lets the requester combine two proposals or check one side first for conflicts. The owner can record an overlooked constraint as a process lesson and choose whether to reuse it with renewed consent.
+
+To test a tentative approach, [challenge assumptions](docs/decisions/031-reciprocal-challenge.md) on both sides. The contributor can challenge the request with private evidence and decide what to disclose. The requester can challenge the reply before planning. Qwen may pause for clarification. Only a person can approve the result. The previous check [missed four of 26 private vetoes](docs/experiments/EXP-032.md).
+
+Before joint planning, a [separate check](docs/decisions/032-constraint-verification.md) compares your goal with the original evidence without seeing a proposed solution. If only a method is blocked, the model needs a source for an alternative. If the goal is blocked or evidence is insufficient, it withholds the plan. Review the cited records yourself. See [the paired evaluation](docs/experiments/EXP-033.md).
+
+Before deciding, the requester can [ask for one missing fact](docs/decisions/029-follow-up.md). A contributor can decline or provide an answer with fresh permission. For a pair of related quantities, the requester can check the arithmetic and correct the model's interpretation locally. [Tests on 48 incomplete numerical cases](docs/experiments/EXP-029.md) found four correct and four wrong plans with guided questions. Review both sources yourself.
+
+In a [local model comparison](docs/experiments/EXP-030.md), Qwen3.5-4B solved 75 of 96 incomplete numerical cases with guided questions and direct generation. It also returned nine wrong plans. Personal agents now use [offline Qwen](docs/local-network.md#local-qwen-setup) on supported Macs. Use **Draft a private plan** to reason over the displayed message and only the notes you select. No model runs automatically.
+
+In [36 new open-ended Qwen challenges](docs/experiments/EXP-031.md), simple synthesis produced 21 usable plans, independent work 17 and evolving review 15. These internal ratings leave the advantage of coordination uncertain.
+
+[The experiments](docs/experiments/README.md) compare independent checks, a solo local model and pairs with different histories. Following [the first open-ended study](docs/experiments/EXP-026.md), [36 fresh challenges](docs/experiments/EXP-027.md) yielded 25 usable plans for direct synthesis, 21 for evolving review order and 17 for independent agents in the primary assessment. A second model reviewer reversed the ranking. The evidence so far does not establish an advantage from learned relationships. Manual teams and a separately metered frontier run remain open.
+
+## Run the deterministic local network
 
 Run these commands from the Git root with Node 24.15+ on the 24 series, npm and the OpenSSL command line available. No model, account or real mailbox is needed.
 

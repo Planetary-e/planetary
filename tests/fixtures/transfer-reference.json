@@ -1,0 +1,6 @@
+{
+  "arm": "frontier",
+  "source": "GPT-6 Codex session, one batch of public synthetic questions. Author context includes protocol and case generator. No explicit answer key, isolated session or token accounting.",
+  "digest": "9ac59daa46e4ef03e785cf1b6f5467276f442b129487b71cc39e84ccf12cf921",
+  "answers": ["C","X","A","A","C","X","C","X","B","B","A","A","A","X","A","C","C","B","X","A","A","X","A","B"]
+}

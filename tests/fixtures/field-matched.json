@@ -1,0 +1,75 @@
+{
+  "hash": "75bc065e94522887dc51638df0d983b772b45c0b854d397b8101fc9820be4e41",
+  "results": {
+    "e2b-high": {
+      "calls": 24,
+      "input": 7371,
+      "output": 13471,
+      "ms": 202796,
+      "bytes": 0,
+      "stats": {
+        "ms": 202872,
+        "peakKiB": 3377328,
+        "samples": 202,
+        "grossWh": 2.0695
+      },
+      "grades": "JBVVVPJPJVVBPPJBVVVVVVVV"
+    },
+    "e4b-high": {
+      "calls": 24,
+      "input": 7371,
+      "output": 10810,
+      "ms": 302633,
+      "bytes": 0,
+      "stats": {
+        "ms": 302724,
+        "peakKiB": 5282480,
+        "samples": 302,
+        "grossWh": 3.3457
+      },
+      "grades": "BJJVVPJPJBBBBPBVBPVSSSSV"
+    },
+    "9b-high": {
+      "calls": 1,
+      "input": 303,
+      "output": 848,
+      "ms": 37861,
+      "bytes": 0,
+      "stats": {
+        "ms": 37868,
+        "peakKiB": 5816368,
+        "samples": 37,
+        "grossWh": 0.2405
+      },
+      "grades": "-----------V------------"
+    },
+    "9b4k-quick": {
+      "calls": 2,
+      "input": 631,
+      "output": 114,
+      "ms": 8173,
+      "bytes": 0,
+      "stats": {
+        "ms": 38471,
+        "peakKiB": 5536816,
+        "samples": 38,
+        "grossWh": 0.1322
+      },
+      "grades": "-----------V---------V--"
+    },
+    "9b4k-high": {
+      "calls": 1,
+      "input": 303,
+      "output": 848,
+      "ms": 38248,
+      "bytes": 0,
+      "stats": {
+        "ms": 68572,
+        "peakKiB": 4549952,
+        "samples": 68,
+        "grossWh": 0.8233
+      },
+      "grades": "-----------V------------"
+    }
+  }
+}

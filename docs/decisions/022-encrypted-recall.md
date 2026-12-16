@@ -8,6 +8,8 @@
 
 ## Decision
 
+[Decision 030](030-offline-qwen.md) supersedes only the original model and helper choice below.
+
 Keep the rules in the browser. At the owner's request, compare a preview of the last utterance with one to three individually selected active notes from this workspace. Whitespace is normalized in the preview. Require the authenticated local owner, current process scope and notebook revision. The explicit action covers one comparison. Abort on cancellation or notebook edits. Check validity before each inference and before displaying results. The owner can still pause, correct or forget while a comparison is running.
 
 Use the installed Apple Foundation Models on-device language model through a short-lived local Swift process. Each pair gets a fresh session without tools. The only model inputs beyond fixed instructions are two strings. The helper generates a brief assessment internally and returns one of two decisions or an error. The owner sees possible connections using their own saved wording. No model output writes a note, changes a task, grants permission, contacts a peer or enters Resonance. Closing the panel discards the conversation. The rules work without the model.

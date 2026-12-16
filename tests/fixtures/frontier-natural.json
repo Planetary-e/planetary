@@ -1,0 +1,5 @@
+{
+  "hash":"a0448bc23fe54e68d21215cb0477333647c6fcc2bf3be6f74e09acd3722dd75c",
+  "frontier":{"model":"gpt-6.3-astra","grades":"HJJJJJJPJJJPPPHHHP","calls":18,"input":188474,"cached":19456,"output":899,"reasoning":12,"ms":97070},
+  "local":{"model":"Qwen3.5-4B-Q4_K_M","grades":"VVJVJJJPJJJHPVVHVV","calls":18,"input":4848,"cached":0,"output":625,"reasoning":0,"ms":52548}
+}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import type { District, Project } from '../src/contracts.ts'
+import { MatchReview } from './channel.tsx'
+import type { ChannelView, District, Project } from '../src/contracts.ts'
 import type { Channel } from '../src/mail.ts'
 import { Icon, VenueArt } from './art.tsx'
 import { Action, Card, Disclosure, Facts, Intro, MessagePreview, channelName, expiration } from './shared.tsx'
@@ -19,7 +20,7 @@ function isClosed(project?: Project) {
   return !!(project?.canceled || project?.ended || project?.confirmed || ['declined', 'withdrawn', 'expired'].includes(project?.result?.status ?? ''))
 }
 
-export function OrganizerHome({ project, peer, perform }: { project?: Project; peer: string; perform: Perform }) {
+export function OrganizerHome({ project, peer, perform, route }: { route?: ChannelView; project?: Project; peer: string; perform: Perform }) {
   const stage = phase(project)
   const terminal = isClosed(project)
   return <>
@@ -27,7 +28,7 @@ export function OrganizerHome({ project, peer, perform }: { project?: Project; p
       : <Intro eyebrow="Alex’s workspace" title={terminal ? 'Project summary' : steps[stage]}>{project.goal}</Intro>}
     <div className="workspace">
       <div className="main-column">
-        {!project ? <Start perform={perform} /> : <ProjectStep key={project.id} project={project} peer={peer} perform={perform} />}
+        {!project ? <Start perform={perform} /> : <ProjectStep route={route} key={project.id} project={project} peer={peer} perform={perform} />}
         {!!project && !terminal && <details className="cancel-row"><summary>Cancel this project</summary><p>Canceling stops future actions. Messages already delivered may remain in the recipient’s mailbox.</p><Action danger onClick={() => perform({ action: 'cancel' })}>Cancel project</Action></details>}
       </div>
       <aside className="side-column" aria-label="Project guide">
@@ -66,7 +67,7 @@ function Clarify({ project, perform }: { project: Project; perform: Perform }) {
   </Card>
 }
 
-function ProjectStep({ project, peer, perform }: { project: Project; peer: string; perform: Perform }) {
+function ProjectStep({ project, peer, perform, route }: { route?: ChannelView; project: Project; peer: string; perform: Perform }) {
   const [time, setTime] = useState('')
   const [confirmedTime, setConfirmedTime] = useState('')
   const [channel, setChannel] = useState<Channel>('email')
@@ -88,7 +89,7 @@ function ProjectStep({ project, peer, perform }: { project: Project; peer: strin
           ? 'Delivery of the venue request could not be confirmed. Venue advice and a site visit remain unresolved.'
           : 'The venue request stayed in your workspace. Venue advice and a site visit remain unresolved.')
           : result?.status === 'declined' ? `${peer} chose to pass. Venue advice and a site visit remain unresolved.`
-          : result?.status === 'expired' ? 'The one-hour request window has closed.' : 'The project is closed. Messages already delivered may remain with their recipients.'}</p>}
+          : result?.status === 'expired' ? 'The request window has closed.' : 'The project is closed. Messages already delivered may remain with their recipients.'}</p>}
       {project.trustLost && <p>The connection ended locally. The previous node may retain its copy until expiry or longer. Remote closure was not confirmed.</p>}
       {project.closePending && <p>Withdrawal took effect locally. A participant’s workspace could not be reached to acknowledge it.</p>}
       {advice && <Facts finding={advice} />}
@@ -101,10 +102,17 @@ function ProjectStep({ project, peer, perform }: { project: Project; peer: strin
     </Card>
   }
   if (!project.size) return <Clarify project={project} perform={perform} />
+  if (route && !project.offer && ['matched', 'requested', 'active'].includes(route.stage)) {
+    return <MatchReview channel={route} perform={perform} />
+  }
   if (!project.ask) {
     if (project.contacting) return <Card title="Delivery uncertain">
-      <p>{peer} may have received your request. Retry the same request for {project.size} people in {project.district}, or cancel below.</p>
-      <Action onClick={action({ action: 'contact' })}>Retry request</Action>
+      <p>{peer} may have received your request. Check delivery for {project.size} people in {project.district}. A retry sends the same request only if the task slot is empty. You can cancel below.</p>
+      {project.receiptMissing && <p role="status">No receipt yet. You can check again without resending the request.</p>}
+      <div className="actions">
+        <Action onClick={action({ action: 'checkTask' })}>Check request receipt</Action>
+        <Action secondary onClick={action({ action: 'contact' })}>Retry request</Action>
+      </div>
     </Card>
     const connection = project.connection
     if (connection?.status === 'inviting') return <Card title="Connection delivery uncertain" icon="people">
@@ -114,7 +122,8 @@ function ProjectStep({ project, peer, perform }: { project: Project; peer: strin
     if (connection?.status === 'connected' && connection.expires > Date.now()) return <Card title={`Ask ${peer} for venue advice`} icon="people">
       <p>{peer} accepted your connection invitation. You can now choose whether to send the venue request.</p>
       <Disclosure title={`Review what ${peer} will receive`}><p>From Alex · {project.size} people · {project.district}</p><p>You’re asking for advice on venue capacity and access for a site visit.</p></Disclosure>
-      <div className="actions"><Action onClick={action({ action: 'contact' })}>Send venue request</Action></div>
+      {route?.deferred && <p>Your agent will send this request when the relay is available. You can cancel before dispatch. The adviser may retain any copy already sent.</p>}
+      <div className="actions"><Action onClick={action({ action: 'contact' })}>{route?.deferred ? 'Queue venue request' : 'Send venue request'}</Action></div>
     </Card>
     if (connection) return <Card title={`Waiting for ${peer} to connect`} icon="people">
       <p>{peer} can accept or decline. Your venue request stays in your workspace until you choose to send it.</p>
@@ -127,11 +136,13 @@ function ProjectStep({ project, peer, perform }: { project: Project; peer: strin
         <p className="project-facts">{project.size} people <span>·</span> {project.district}</p>
         {available && project.offer ? <>
           <blockquote>{project.offer.summary.replace(/^Lee · /, () => `${peer} · `)}</blockquote>
+          {route && <p className="small muted">Retrieved over the verified Resonance channel.</p>}
           {project.offer.source && <p>Matched by a local Resonance index with test fingerprints. Only Planetary handles connections and tasks.</p>}<p className="small muted">{expiration(project.offer.expires)}</p>
           <Disclosure title="Review the connection invitation"><p>{peer} will see an invitation from Alex linked to this offer. Your group size, district and goal stay in your workspace.</p></Disclosure>
           <div className="actions"><Action onClick={action({ action: 'connect' })}>Send connection invitation</Action><Action secondary onClick={action({ action: 'search' })}>Search again</Action></div>
         </> : <>
           <p>{project.searched ? 'No current offer found. You need advice on both capacity and step-free access. You can search again later.' : 'Find someone who can advise on both capacity and step-free access. Your group details and original goal stay in your workspace during discovery.'}</p>
+          {route && <p className="small muted">Search publishes only the venue category to the local relay for up to 58 minutes. Cancel to withdraw it.</p>}
           <div className="actions"><Action onClick={action({ action: 'search' })}>Search for advice</Action></div>
         </>}
       </Card>
@@ -139,11 +150,17 @@ function ProjectStep({ project, peer, perform }: { project: Project; peer: strin
   }
   if (!advice) {
     return <Card title={`Waiting for ${peer}’s advice`} icon="people">
-      <p>{peer} received the request for {project.size} people in {project.district}. Check for updates after {peer} decides whether to share advice.</p>
+      {route?.deferred ? <p>{route.queued ? 'Your request is waiting for relay delivery.' : 'The relay accepted your request. Receipt by the adviser is still unconfirmed.'} Your agent checks automatically for a decision.</p> :
+      <p>{peer} received the request for {project.size} people in {project.district}. Check for updates after {peer} decides whether to share advice.</p>}
       <div className="actions"><Action onClick={action({ action: 'refresh' })}>Check for advice</Action></div>
     </Card>
   }
   return <>
+    {project.mailUncertain && <Card title="Mailbox delivery uncertain" icon="mail">
+      <p>Sam may already have this {project.mailUncertain === 'confirm' ? 'confirmation' : 'invitation'}. Check the receipt without sending anything. Sending again uses the same message ID.</p>
+      {project.receiptMissing && <p role="status">No receipt yet. You can check again without resending the message.</p>}
+      <div className="actions"><Action secondary onClick={action({ action: 'checkDelivery' })}>Check delivery receipt</Action></div>
+    </Card>}
     <Card title={`Advice from ${peer}`} icon="people">
       <Facts finding={advice} />
       <p className="small muted">{advice.access === 'unknown' ? 'Open question: verify step-free access before committing to the venue.' : `${peer} advised on venue fit. Sam can confirm timing for a visit. Event hosting remains open.`}</p>

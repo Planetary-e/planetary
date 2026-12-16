@@ -1,14 +1,17 @@
+import { TeamBoard } from './team.tsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import type { Advisor, Command, Inbox, Organizer } from '../src/contracts.ts'
+import type { Advisor, ChannelView, Command, Inbox, Organizer } from '../src/contracts.ts'
+import { Collaboration } from './collaboration.tsx'
 import { PersonalAgent } from './personal-agent.tsx'
 import { AdvisorHome } from './advisor.tsx'
 import { Icon, PlanetMark } from './art.tsx'
 import { Mailbox } from './inbox.tsx'
 import { OrganizerHome } from './organizer.tsx'
+import { ChannelStatus } from './channel.tsx'
 import './styles.css'
 
-type PeerSession = { view: Organizer | Advisor; revision: number; peer: string; peers: string[]; scope: string; peerReady: boolean; protection?: 'enclave' | 'tpm' | 'software'; routeOffline: boolean }
+type PeerSession = { humanReplies?: import('../src/mail.ts').Message[]; channel?: ChannelView; view: Organizer | Advisor; revision: number; peer: string; peers: string[]; scope: string; peerReady: boolean; protection?: 'enclave' | 'tpm' | 'software'; routeOffline: boolean }
 type Session = PeerSession | { view: Inbox; revision: number }
 type Workspace = { role: 'a' | 'b'; peer: string; peers: string[] }
 type Payload = { revision: number; command: Command; scope?: string }
@@ -56,6 +59,7 @@ async function request(peer?: string, payload?: Payload, signal?: AbortSignal): 
 function App() {
   const [session, setSession] = useState<Session>()
   const [workspace, setWorkspace] = useState<Workspace>()
+  const [notebookEdit, setNotebookEdit] = useState(0)
   const [epoch, setEpoch] = useState(0)
   const [problem, setProblem] = useState('')
   const [offline, setOffline] = useState(false)
@@ -63,6 +67,8 @@ function App() {
   const [help, setHelp] = useState(false)
   const snapshot = useRef<Session | undefined>(undefined)
   const selectedPeer = useRef<string | undefined>(undefined)
+  const offer=useRef<HTMLTextAreaElement>(null)
+  const objective=useRef<HTMLTextAreaElement>(null)
   const selection = useRef(0)
   const writing = useRef(false)
   const writes = useRef(0)
@@ -137,9 +143,12 @@ function App() {
     } finally { writing.current = false; setBusy(false) }
   }
   const role = session?.view.role ?? workspace?.role
+  const team=session&&'channel' in session?session.channel?.team:undefined
   const mailbox = role === 'c'
+  const general = session && ('peer' in session ? session.channel?.general : session.view.general)
   useEffect(() => { document.title = mailbox ? 'Sam’s Test Mail' : 'Planetary · Local Collaboration' }, [mailbox])
   useEffect(() => { if (help) helpClose.current?.focus() }, [help])
+  if(team&&role==='a'&&workspace&&token)return <div className="app"><TeamBoard names={workspace.peers} request={request} token={token}/></div>
   const closeHelp = () => { setHelp(false); helpButton.current?.focus() }
   return <div className={mailbox ? 'app app-mail' : 'app'}>
     <a className="skip-link" href="#workspace">Skip to workspace</a>
@@ -147,12 +156,12 @@ function App() {
       <div className="wordmark">{mailbox ? <><span className="mail-mark"><Icon name="mail" size={21}/></span> Test Mail</> : <><PlanetMark /> Planetary</>}</div>
       <div className="header-actions">
         <button ref={helpButton} type="button" className="help-button" aria-expanded={help} aria-controls="session-help" onClick={() => help ? closeHelp() : setHelp(true)}><Icon name="help" size={18} /><span>Demo guide</span></button>
-        {role && <div className="profile"><span className={`avatar avatar-${role}`}>{role === 'a' ? 'A' : role === 'b' ? 'L' : 'S'}</span><span>{role === 'a' ? 'Alex' : role === 'b' ? 'Lee' : 'Sam'}</span></div>}
+        {role && <div className="profile"><span className={`avatar avatar-${role}`}>{role === 'a' ? 'A' : role === 'b' ? team?.[0]?.toUpperCase()??'L' : 'S'}</span><span>{role === 'a' ? 'Alex' : role === 'b' ? team??'Lee' : 'Sam'}</span></div>}
       </div>
     </div></header>
     {help && <aside id="session-help" className="session-help" onKeyDown={event => { if (event.key === 'Escape') closeHelp() }}>
       <div><h2>Explore the three workspaces</h2><p>Open the Alex, Lee, and Sam addresses from the demo launcher in separate tabs. Each address grants access to one participant.</p>
-        <ul><li><strong>Alex</strong> sets up a project, invites each person to connect and reviews each request or message before sending it.</li><li><strong>Lee</strong> chooses whether to connect, offer advice or change the venue checklist.</li><li><strong>Sam</strong> chooses whether to connect and reply directly in the independent test mailbox.</li></ul>
+        <ul><li><strong>Alex</strong> sets up a project, invites each person to connect and reviews each request or message before sending it.</li><li><strong>Lee</strong> chooses whether to connect, {general ? 'share evidence or keep a private method.' : 'offer advice or change the venue checklist.'}</li><li><strong>Sam</strong> chooses whether to connect and reply directly in the independent test mailbox.</li></ul>
         <p>All data is synthetic. Clear a closed project to remove it from Alex’s workspace, or reset the demo to archive its current stores outside the repository.</p></div>
       <button ref={helpClose} type="button" className="help-close" onClick={closeHelp} aria-label="Close demo guide">×</button>
     </aside>}
@@ -173,11 +182,14 @@ function App() {
         <div className="alerts" aria-live="polite">{'routeOffline' in session && session.routeOffline && <div className="notice" role="status">Peer route offline. Check the network settings and restart this node. You can still cancel locally.</div>}{'peerReady' in session && !session.peerReady && <div className="notice" role="status">Peer access is off. Check the local key and pairing. Legacy keys require rotation.</div>}{offline && <div className="notice" role="status">Connection interrupted. The workspace will reconnect automatically.</div>}{problem && <div className="notice notice-error" role="alert"><span>{problem}</span><button type="button" className="help-close" onClick={() => setProblem('')} aria-label="Dismiss error">×</button></div>}</div>
         <fieldset className="interaction" key={'scope' in session ? JSON.stringify([session.peer, session.scope]) : 'mailbox'} disabled={busy} aria-busy={busy}>
           {'peer' in session ? <main className="planetary-main">
-            {token && <PersonalAgent peer={session.peer} scope={session.scope} token={token}
-              goal={session.view.role === 'a' ? session.view.project?.goal : undefined}/>}
-            {session.view.role === 'a'
-            ? <OrganizerHome project={session.view.project} peer={peerName(session.peer, 'a')} perform={perform} />
-            : <AdvisorHome view={session.view} peer={peerName(session.peer, 'b')} perform={perform} />}</main>
+            {session.channel && <ChannelStatus channel={session.channel} organizer={session.view.role === 'a'} perform={perform} />}
+            {token && <PersonalAgent offer={session.channel?.general && session.view.role==='b' && !session.view.work ? offer : undefined} objective={session.channel?.general && session.view.role==='a' && !session.view.work ? objective : undefined} onEdit={() => setNotebookEdit(n => n + 1)} peer={session.peer} scope={session.scope} token={token}
+              goal={session.view.role === 'a' ? session.view.work?.objective ?? session.view.project?.goal : undefined}/>}
+            {session.channel?.general && token ? <Collaboration offer={offer} objective={objective} notebookEdit={notebookEdit} key={session.view.work?.id} role={session.view.role}
+              w={session.view.work} channel={session.channel} perform={perform} token={token} scope={session.scope}
+              peer={session.peer} revision={session.revision} humanReplies={session.humanReplies}/> : session.view.role === 'a'
+            ? <OrganizerHome route={session.channel} project={session.view.project} peer={peerName(session.peer, 'a')} perform={perform} />
+            : <AdvisorHome route={session.channel} view={session.view} peer={peerName(session.peer, 'b')} perform={perform} />}</main>
             : <Mailbox view={session.view} perform={perform} busy={busy} />}
         </fieldset>
       </>}
@@ -186,7 +198,7 @@ function App() {
       <p>Local signing key · {session.protection === 'enclave' ? 'Apple Secure Enclave' :
         session.protection === 'tpm' ? 'Linux TPM 2.0 at rest · Software signing on loopback' : 'Software for local testing only'}</p>
     </div>}
-    <footer className="site-footer"><div><span className="local-dot" /> {mailbox ? 'Isolated mailbox' : 'Local demo'}<span className="footer-separator" />{mailbox ? 'Test email & simulated WhatsApp' : 'Mutual TLS + ML-DSA-65 · Synthetic data'}</div></footer>
+    <footer className="site-footer"><div><span className="local-dot" /> {mailbox ? 'Isolated mailbox' : 'Local demo'}<span className="footer-separator" />{mailbox ? 'Test email & simulated WhatsApp' : session && 'channel' in session && session.channel ? 'Resonance · Hybrid channel · Synthetic data' : 'Mutual TLS + ML-DSA-65 · Synthetic data'}</div></footer>
   </div>
 }
 

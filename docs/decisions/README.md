@@ -26,6 +26,27 @@
 | [022](022-encrypted-recall.md) | Local rehearsal | Encrypt personal notes and compare meaning on demand within one owner workspace |
 | [023](023-resonance-handoff.md) | Local comparison | Verify Resonance handoffs and compare direct and asynchronous delivery |
 | [024](024-personal-clarification.md) | Local rehearsal | Clarify uncertainty with the owner and review any persistent correction |
+| [025](025-resonance-session.md) | Local rehearsal | Bind a single visit to one verified Resonance relationship across restarts |
+| [026](026-browser-channel.md) | Opt-in rehearsal | Run the owner-reviewed browser workflow over a pinned local Resonance relay |
+| [027](027-deferred-collaboration.md) | Opt-in rehearsal | Deliver owner-approved requests and decisions across outages under normal relay quotas |
+| [028](028-general-collaboration.md) | Local prototype | Exchange owner-reviewed evidence for open objectives and reuse private feedback by consent |
+| [029](029-follow-up.md) | Local prototype | Ask for one missing fact under the same deadline and inspect numerical assumptions |
+| [030](030-offline-qwen.md) | Local prototype | Offline Qwen for private planning, recall and collaboration under explicit consent |
+| [031](031-reciprocal-challenge.md) | Local prototype | Check an assumption against private evidence on each side before offering a joint plan |
+| [032](032-constraint-verification.md) | Local prototype | Check goal and method restrictions against original evidence before joint synthesis |
+| [033](033-local-deliberation.md) | Local prototype | Bound owner-selected thinking, draft review and operation-local caching |
+| [034](034-owner-consultation.md) | Local prototype | Let either owner privately check for a missing observation before drafting |
+| [035](035-owner-evidence.md) | Local prototype | Check selected notes privately and preserve the source of each observation during verification |
+| [036](036-numerical-limits.md) | Local prototype | Compare numerical limits privately and let each owner choose the evidence to release |
+| [037](037-constraint-routing.md) | Local prototype | Distinguish blocked methods, missing evidence and goal restrictions before drafting |
+| [038](038-owner-judgment.md) | Local prototype | Ask the requester to rank two priorities privately before a local draft |
+| [039](039-agent-messages.md) | Local prototype | Coordinate a responsive Talker, routing judgment, a Doer and review with private messages |
+| [040](040-capability-learning.md) | Local prototype | Learn private capabilities from selected experience and approve semantic discovery separately |
+| [041](041-team.md) | Local prototype | Coordinate several contributors and combine only separately approved replies |
+| [042](042-offer-review.md) | Local prototype | Check an approved offer against a private need before invitation |
+| [043](043-precontact.md) | Local prototype | Clarify needs privately and assess match strength before channel approval |
+| [044](044-evaluation.md) | Local tool | Compare feature outcomes, costs and lost cases against an explicit baseline |
+| [045](045-intelligence-evaluation.md) | Local tool | Measure fresh component outcomes against matched references |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

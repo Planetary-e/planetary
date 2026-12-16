@@ -1,0 +1,84 @@
+{
+  "working": {
+    "hash": "75bc065e94522887dc51638df0d983b772b45c0b854d397b8101fc9820be4e41",
+    "routes": "CRACCOCCACCCCRAORCOOOOOO",
+    "calls": 74,
+    "input": 27127,
+    "output": 2114,
+    "ms": 116869,
+    "grades": "JPHPVHJPHBJVPPHHJVHHHHHH"
+  },
+  "verification": {
+    "hash": "98c4438c37c318b80ba88f22647673bf2fc735789bf5ea5d0681ad92a3f7c2d3",
+    "routes": "OUCOROUUUCROOCOOOOCRUCUCOOCROOOROOOOUOOOCRCOOUCCUUOOOOCROORCOOOOOCOOOUOCOOCCROCROOOOOOUCUOOOOOCROOROOOUUOOCUUUCOROOOCCCO",
+    "calls": 163,
+    "input": 60192,
+    "output": 1964,
+    "ms": 189052
+  },
+  "fresh": {
+    "hash": "7a1eda62b52a0c8b39b6f95f24d91d4fe8dc3c018f41dd7618bc202e8e2e4f45",
+    "routes": "ROUUOOOOOOOROOOOAOUUCOUU",
+    "calls": 33,
+    "input": 12656,
+    "output": 397,
+    "ms": 39447
+  },
+  "updates": {
+    "hash": "57595c518daac43b2f1967cb82115a68cc924ee3e44157f1a9cf07f6ef03640f",
+    "routes": "CCUCCOUCOUUCROUORCAOOOOOOOUOUO",
+    "calls": 42,
+    "input": 17710,
+    "output": 511,
+    "ms": 54800
+  },
+  "baseline": {
+    "hash": "7a1eda62b52a0c8b39b6f95f24d91d4fe8dc3c018f41dd7618bc202e8e2e4f45",
+    "routes": "RORROOOOOOOROOOORORROOOU",
+    "calls": 24,
+    "input": 9758,
+    "output": 343,
+    "ms": 31506
+  },
+  "heldOld": {
+    "hash": "8a0d861af54fd4a73deac49945c18d760790413eac8767ac5f00aa157a8c8822",
+    "routes": "ROARROOOCORROOOORORRRORR",
+    "calls": 24,
+    "input": 9777,
+    "output": 353,
+    "ms": 31866
+  },
+  "heldNew": {
+    "hash": "8a0d861af54fd4a73deac49945c18d760790413eac8767ac5f00aa157a8c8822",
+    "routes": "COCUOOOOCORUOOOORORURORR",
+    "calls": 35,
+    "input": 13330,
+    "output": 414,
+    "ms": 41591
+  },
+  "recheck": {
+    "hash": "ecc3140352c7720813110ce03bda634e2af85a78739f1a1bf0c189bdaa10a744",
+    "routes": "COUUOOOOUOUCOOOOROURROURROUROOOOOOOUOOOOAOURCOUCAOOOOOOOCOCOOUCOROUCUUROOCOOOOCRUCUCOOCROOOROOOOUOOOCUCOORCCUUOOOOCROORCOOOOOCOOOROCOOCCUOCROOOOOOUCUOOOOOCROOROOOUROOCUUUCOROOOCCCO",
+    "calls": 243,
+    "input": 89796,
+    "output": 2958,
+    "ms": 283725
+  },
+  "reviewed": {
+    "hash": "75bc065e94522887dc51638df0d983b772b45c0b854d397b8101fc9820be4e41",
+    "routes": "CRACCOCCACCCCRAORCOOOOOO",
+    "calls": 74,
+    "input": 26220,
+    "output": 2114,
+    "ms": 115332,
+    "grades": "JPHPVHJPHBJVPPHHJVHHHHHH"
+  },
+  "answers": {
+    "hash": "694673e495ba846c1c67940bc5eca6095725a60aa906c7d9aaadb2a1e88ef656",
+    "routes": "UOUOURROUORCAOOOOOOOUOUOCCUCCOUCOUUCCOCORU",
+    "calls": 61,
+    "input": 25584,
+    "output": 730,
+    "ms": 77596
+  }
+}

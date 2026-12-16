@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { compareNotes, type Comparison, type Judge } from '../src/personal-reasoning.ts'
+import { privatePlan, compareNotes, type Comparison, type Judge } from '../src/personal-reasoning.ts'
 import type { Memory } from '../src/understanding.ts'
 
 function fixture() {
@@ -71,5 +71,55 @@ test('revocation, expiry and cancellation invalidate the whole result during or 
       }))
       assert.equal(calls, when)
     }
+  }
+})
+
+test('private planning sends just the preview and explicitly selected notes, with no writes',async()=>{
+  const { book, notes, controller } = fixture()
+  const original = structuredClone(book)
+  const advice = {proposal:'Try this',evidence:'One note',question:'Which day?'}
+  const command = {action:'privatePlan',text:'My current message',approved:true,ids:[notes[1].id]} as const
+  const jobs:unknown[] = []
+  let starts=0, closes=0
+  const start = async () => {
+    starts++
+    return {closed:false, async close(){closes++},async choose(input:unknown) {
+      jobs.push(JSON.parse((input as {data:string}).data))
+      return JSON.stringify(advice)
+    }}
+  }
+  const run = (override:object={})=>privatePlan({...command,ids:[...command.ids],...override},4,
+    ()=>book,controller.signal,start,()=>10)
+  for (const bad of [{approved:false},{ids:[randomUUID()]},{ids:notes.map(n=>n.id)},
+    {ids:[notes[0].id,notes[0].id]},{action:'compare'},{transcript:'previous content'}]) {
+    await assert.rejects(run(bad))
+  }
+  assert.equal(starts,0)
+  assert.deepEqual(await run(),{advice,revision:4})
+  await run({ids:[]})
+  assert.deepEqual(jobs,[{objective:command.text,knowledge:['second']},{objective:command.text,knowledge:[]}])
+  assert.equal(closes,2)
+  assert.deepEqual(book,original)
+})
+
+test('private plan permission is checked after startup, inference and shutdown',async()=>{
+  for (const stage of ['startup','generation','shutdown']) {
+    const {book,notes,controller} = fixture()
+    let calls=0,closed=false
+    const start = async ()=>{
+      if (stage==='startup') notes[0].paused=true
+      return {closed:false,async close(){
+        closed=true
+        if(stage==='shutdown') notes[0].expires=10
+      },async choose(){
+        calls++
+        if(stage==='generation') controller.abort()
+        return JSON.stringify({proposal:'Try this',evidence:'Source',question:'Which one?'})
+      }}
+    }
+    await assert.rejects(privatePlan({action:'privatePlan',approved:true,text:'Plan',ids:[notes[0].id]},
+      4,()=>book,controller.signal,start,()=>10))
+    assert.equal(calls,stage==='startup'?0:1)
+    assert(closed)
   }
 })

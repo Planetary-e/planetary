@@ -1,0 +1,77 @@
+{
+  "hash": "75bc065e94522887dc51638df0d983b772b45c0b854d397b8101fc9820be4e41",
+  "results": {
+    "frontier": {
+      "grades": "BBBBJBBBBBBBBBBBBBSSSSSS",
+      "gates": "NNNNNNNNNNNNNNNNNNNNNNNN",
+      "calls": 24,
+      "input": 252316,
+      "output": 1519,
+      "ms": 116028,
+      "bytes": 0
+    },
+    "pooled": {
+      "grades": "BVVPVPJPVVVVPPPPVPVSVVSS",
+      "gates": "NNNNNNNNNNNNNNNNNNNNNNNN",
+      "calls": 24,
+      "input": 7456,
+      "output": 1182,
+      "ms": 49750,
+      "bytes": 0
+    },
+    "independent": {
+      "grades": "JVVVVVBVVBVVPPVPVVVVVVVV",
+      "gates": "NNNNNNNNNNNNNNNNNNNNNNNN",
+      "calls": 48,
+      "input": 13671,
+      "output": 2255,
+      "ms": 94741,
+      "bytes": 0
+    },
+    "cold": {
+      "grades": "HHVHHHJHHBVVPHJHHHHHHHHH",
+      "gates": "OORROOROORRRROROOOOOOOOO",
+      "calls": 55,
+      "input": 19833,
+      "output": 1724,
+      "ms": 93397,
+      "bytes": 5176
+    },
+    "fixed": {
+      "grades": "HHVHHHJHHBVVBHJHHHHHHHHH",
+      "gates": "OORROOROORRRROROOOOOOOOO",
+      "calls": 55,
+      "input": 20232,
+      "output": 1710,
+      "ms": 93816,
+      "bytes": 5176
+    },
+    "method": {
+      "grades": "HHVHHHJHHBVVBHJHHHHHHHHH",
+      "gates": "OORROOROORRRROROOOOOOOOO",
+      "calls": 55,
+      "input": 20036,
+      "output": 1720,
+      "ms": 93573,
+      "bytes": 5176
+    },
+    "initial": {
+      "grades": "HHVHHHJHHBVVBHJHHHHHHHHH",
+      "gates": "OORROOROORRRROROOOOOOOOO",
+      "calls": 55,
+      "input": 20234,
+      "output": 1714,
+      "ms": 93806,
+      "bytes": 5176
+    },
+    "evolving": {
+      "grades": "HHVHHHJHHBVVBHJHHHHHHHHH",
+      "gates": "OORROOROORRRROROOOOOOOOO",
+      "calls": 55,
+      "input": 20271,
+      "output": 1718,
+      "ms": 93992,
+      "bytes": 5176
+    }
+  }
+}

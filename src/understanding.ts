@@ -1,5 +1,5 @@
 // Runs in the owner's tab. A suggestion is an extract, never an instruction.
-export const kinds = ['goal', 'preference', 'need'] as const
+export const kinds = ['goal', 'preference', 'need', 'knowledge'] as const
 export type Topic = typeof kinds[number]
 export type Thought = { kind: Topic, text: string }
 export type Turn = { text: string, answering?: Topic }
@@ -135,4 +135,13 @@ export function reflect(input: string | (string | Turn)[], notes: Memory[], now:
     : nextQuestion([...suggestions, ...related], es)
   const asking = observations.at(-1)?.unclear || review ? undefined : missing([...suggestions, ...related])
   return { suggestions, related, question, asking }
+}
+
+// A conversational cue only. Preserve the whole statement including limits.
+// Unrecognized experience can still be selected by its author.
+export function capabilityCue(raw:string){
+  const value=raw.trim().replace(/\s+/gu,' ')
+  if(!value||value.length>240||uncertain.test(value)||/["“”«»]|\b(?:never|not|no|cannot|can't|can’t|nunca|jamás|pretend|imagine|imagina)\b/iu.test(value))return
+  if(/^(?:I (?:can|know how to|have experience (?:with|in)|speciali[sz]e in|work as|help|volunteer|regularly|recently|[a-z]{3,}ed)|(?:yo )?(?:sé|puedo|trabajo como|me especializo en|tengo experiencia en|ayudo a))\s+/iu.test(value)
+    && !/^I (?:need|wanted|wished|hoped|planned|asked|tried|failed|pretended|expected|needed|decided|learned about|started learning)\b/iu.test(value))return value
 }

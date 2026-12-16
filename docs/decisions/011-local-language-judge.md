@@ -8,6 +8,8 @@ The [one-question policy](010-local-clarification.md) can miss useful matches an
 
 ## Decision
 
+[Decision 030](030-offline-qwen.md) supersedes the original engine choice below.
+
 Keep the [language model comparison](../experiments/EXP-007.md) optional and isolated from ordinary discovery. Continue to run the existing baseline before any experimental judgment. Compare direct model choice with accepting a suggestion only when both methods select it. Both choices are unverified. Keep fixed permission checks and the human decision to contact a participant independent of either output.
 
 Use an [injected local evaluator](../../src/local-reasoning.ts) with a small list of permitted options, each tied to an approved publication. Keep the Apple implementation behind a separate helper. Never require that runtime for other nodes or redirect data to a remote model on failure. Retain the same user-facing question and evaluate the impact of its wording separately.
