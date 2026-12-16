@@ -240,3 +240,23 @@ blockquote { padding: 13px 15px; margin: 14px 0; color: var(--ink); background: 
 .open-work .lesson .button { margin-top: 8px; padding: 8px 12px; font-size: 13px; }
 .open-work .attest { align-items: flex-start; margin: 15px 0; overflow-wrap: anywhere; }
 .open-work blockquote { white-space: pre-wrap; }
+.agent-dialog .interaction { min-inline-size: 0; }
+.agent-analysis, .open-work .finding { overflow-wrap: anywhere; }
+.agent-analysis blockquote, .open-work .finding blockquote { max-block-size: 16rem; overflow: auto; }
+
+.delegation { margin-top: 16px; min-width: 0; overflow-wrap: anywhere; }
+.delegation .finding { margin-top: 16px; }
+.delegation .finding p { margin: 10px 0; }
+.delegation .finding form { margin-top: 12px; }
+
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%, 19rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+  margin: 1.25rem 0;
+  overflow-wrap: anywhere;
+}
+.team-grid > *, .team-grid fieldset { min-width: 0; }
+.team-grid .card { margin: 0; }
+.team-grid .button { white-space: normal; }

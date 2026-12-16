@@ -1,11 +1,16 @@
+import type { Assessment, Selection } from '../src/judgment.ts'
+import { analysisMs, priorityWaitMs, briefBytes, briefSize, quick } from '../src/effort.ts'
+import { EffortControls, LoopResult } from './effort.tsx'
+import type { Progress } from '../src/deliberation.ts'
 import { useEffect, useRef, useState } from 'react'
 import { reviewOrder, savedOrder } from '../src/review-order.ts'
+import { localSource, type Comparison } from '../src/limits.ts'
 import { labels, overlap } from '../src/choices.ts'
 import type { Work, Side } from '../src/collaboration.ts'
 import type { ChannelView } from '../src/contracts.ts'
 import type { Lesson } from '../src/experience.ts'
 import { solve, type Interpretation } from '../src/arithmetic.ts'
-import type { Verification } from '../src/verification.ts'
+import { nextStep,type Verification } from '../src/constraint-step.ts'
 import type { displayReview } from '../src/challenge.ts'
 import type { Revision } from '../src/reconciliation.ts'
 import type { Advice, Task } from '../src/reason.ts'
@@ -14,7 +19,7 @@ import type { Message } from '../src/mail.ts'
 import { planReview, promptFor } from '../src/personal-clarification.ts'
 import { Action, Card, Disclosure, Intro, expiration, type Perform } from './shared.tsx'
 
-type Props = { draft?: React.RefObject<HTMLTextAreaElement | null>, notebookEdit: number, role: Side, w?: Work, channel: ChannelView, perform: Perform, token: string,
+type Props = { offer?:React.RefObject<HTMLTextAreaElement|null>, objective?:React.RefObject<HTMLTextAreaElement|null>, draft?: React.RefObject<HTMLTextAreaElement | null>, notebookEdit: number, role: Side, w?: Work, channel: ChannelView, perform: Perform, token: string,
   scope: string, peer: string, revision: number, humanReplies?: Message[] }
 const toggle = (form: FormData, key: string) => form.get(key) === 'on'
 const field = (form: FormData, key: string) => String(form.get(key) || '').trim()
@@ -46,16 +51,28 @@ function Human({ w, perform, humanReplies }: Props & { w: Work }) {
   </Card>
 }
 
+function ReplyConsent(){
+  const [allowed,setAllowed]=useState(false)
+  return <>
+    <label className="attest"><input name="model" type="checkbox" checked={allowed}
+      onChange={event=>setAllowed(event.target.checked)}/>Allow Alex’s local Qwen to use this answer and evidence for this task until withdrawal or expiry.</label>
+    {allowed&&<label className="attest"><input name="team" type="checkbox"/>Also allow Alex to combine it locally with other approved replies for this task. Other contributors receive nothing.</label>}
+  </>
+}
+
 function Next(props: Props) {
   const { w, channel: c, perform, role } = props
   const a = role === 'a'
   if (!w) return a ? editor('Start with your own words', 'Private objective', 'Save objective',
     f => perform({ action: 'objective', objective: field(f, 'text'), criteria: field(f, 'criteria') }),
     <><label>What would count as success?<input name="criteria" maxLength={180} required/></label>
-      <p className="small muted">This stays on your node. You’ll write a separate request if you need help.</p></>, 460)
+      <p className="small muted">This stays on your node. You’ll write a separate request if you need help.</p></>, 460,props.objective)
     : editor('Offer your knowledge', 'What could you contribute?', 'Publish availability',
-      f => perform({ action: 'offerWork', text: field(f, 'text'), model: toggle(f, 'model') }),
-      <>{model}<p>Only a general availability signal goes to the local relay. Your exact description goes to the verified peer after you allow a channel.</p></>)
+      f => perform(toggle(f,'semantic') ? {action:'offerSkill',text:field(f,'text'),model:toggle(f,'model'),approved:true} :
+        { action: 'offerWork', text: field(f, 'text'), model: toggle(f, 'model') }),
+      <>{model}<p>Use My capabilities in your private agent to copy a confirmed draft. Your exact description goes to the verified peer after you allow a channel.</p>
+        {c.capabilitySearch?<><label className="attest"><input name="semantic" required={!!c.team} type="checkbox"/>Publish a capability fingerprint of this wording to the local Resonance relay instead of a general signal.</label>
+        <p className="small">The relay may infer the topic. Use fictional wording only. Both participants must choose the same discovery mode. Withdraw this separate offer here.</p></>:<p>Only general availability goes to the local relay. Capability search needs the offline matching files.</p>}</>,400,props.offer)
   if (w.human) return <Human {...props} w={w}/>
   if (w.closed) return <Card title={w.closed === 'expired' ? 'Permission expired' : 'Collaboration closed'}>
     <p>Future use has stopped here. Recipients may retain earlier copies.</p>
@@ -63,9 +80,12 @@ function Next(props: Props) {
   </Card>
   if (a && ['idle','stopped'].includes(c.stage)) return <>
     <Card title="Choose how to proceed">
-      <p>Work privately with your agent or look for a contributor. Resonance sees one general collaboration signal and its deadline. Matching is limited to this enrolled pair.</p>
+      <p>Work privately with your agent or look for a contributor. The default search sends a general signal and deadline to Resonance. Matching is limited to this enrolled pair.</p>
       <div className="actions"><Action onClick={() => perform({ action: 'findWork' })}>Find a collaborator</Action></div>
     </Card>
+    {c.capabilitySearch&&editor('Search by capability','Discovery wording only','Find by capability',
+      f=>perform({action:'findSkill',approved:true,wording:field(f,'text')}),
+      <p>Send a fingerprint of this wording to the local Resonance relay. It may reveal the topic. Your private objective stays here. Matches only offers using capability fingerprints.</p>,240)}
     {editor('Ask a person directly', 'Your email to Sam', 'Invite Sam to connect',
       f => perform({ action: 'inviteHuman', body: field(f, 'text') }),
       <p>Sam needs no agent or Planetary account. The invitation contains only the thread and deadline. Review the message again after acceptance.</p>, 700)}
@@ -106,8 +126,11 @@ function Next(props: Props) {
     : <Card title="Connected"><p>Waiting for Alex to release a request.</p></Card>
   if (!w.response) return a ? <Card title="Waiting for a contribution"><p>{c.queued ? 'Queued on your device.' : 'Awaiting Lee’s decision. A relay receipt does not prove delivery.'}</p></Card>
     : editor('Contribute what you know', 'Exact answer for Alex', 'Queue contribution',
-      f => perform({ action: 'replyWork', text: field(f, 'text'), source: field(f, 'source'), model: toggle(f, 'model') }),
-      <><p>For an independent comparison, send only eligible labels such as A,C or X for none. Check that the evidence is safe to share.</p><label>Supporting evidence or limitation<input name="source" maxLength={140} required/></label>{model}
+      f => perform({ action: 'replyWork', text: field(f, 'text'), source: field(f, 'source'), model: toggle(f, 'model'), ...(toggle(f,'team')?{team:true as const}:{}) }),
+      <><p>For an independent comparison, send only eligible labels such as A,C or X for none. Check that the evidence is safe to share.</p>
+        <p className="small">Alex’s separate check reads the supporting evidence without your draft. Include just the facts and restrictions you choose to release. If a necessary detail must stay private, say what remains unresolved or decline.</p>
+        <label>Supporting evidence or limitation<input name="source" maxLength={140} required/></label>
+        {c.team?<ReplyConsent/>:model}
         <Action secondary onClick={() => perform({ action: 'declineWork' })}>Decline request</Action></>, 400, props.draft)
   const follow = w.clarification
   if (follow && follow.answer === undefined) {
@@ -163,9 +186,43 @@ function CalculationReview({ reading }: { reading: Interpretation }) {
   </div>
 }
 
-function ConstraintFinding({value,records}:{value:Verification,records:(string|undefined)[]}) {
+function LimitFinding({result,contributor,copy}:{result:Comparison,contributor:boolean,copy:(answer:string,source:string)=>void}) {
+  if(result.state!=='ready') return <section className="finding" role="status">
+    <h3>Pause the comparison</h3>
+    <p>{{
+      prohibited:'Qwen found a possible restriction. Check the original terms.',
+      incomplete:'A required fact appears to be missing. Respect any withheld information.',
+      unsupported:'The records could not be checked safely. Check for restrictions, missing values or unsupported wording.',
+      disagreement:'The evidence conflicts with a limit or a shared label. Check with the contributor before proceeding.'
+    }[result.state]}</p>
+    <p>No option was selected.</p>
+  </section>
+  const answer=result.matches.join(',')||'X'
+  const source=localSource(result.limits[0].name)
+  return <section className="finding" role="status">
+    <h3>{contributor?'Your eligible labels':'Comparison of limits'}</h3>
+    {result.limits.map((limit,i)=><div key={limit.name}>
+      <strong>{i?'Contributor':'Your note'} · {limit.name} {limit.operator} {limit.bound}</strong>
+      <p>{Object.entries(limit.values).sort().map(([k,v])=>k+' = '+v+
+        (limit.eligible.includes(k)?' passes':' fails')).join(' · ')}</p>
+    </div>)}
+    {!contributor && !result.shared && <p>The contributor kept the measurements private. You are relying on their reported labels.</p>}
+    <strong>{contributor?'Eligible labels · '+answer:result.matches.length===1?'Common label · '+answer:
+      result.matches.length?'Several matches · '+answer:'No common label'}</strong>
+    <p>Verify the units, labels and restrictions yourself. This calculation cannot grant permission or record a decision.</p>
+    {contributor && <>
+      <p>Only these labels and the following statement will be copied into an empty draft. They can reveal your preferences.</p>
+      <blockquote>{source}</blockquote>
+      <Action secondary onClick={()=>copy(answer,source)}>Copy labels and statement to draft</Action>
+    </>}
+  </section>
+}
+
+function ConstraintFinding({value,records,local,ask,declined}:{
+  value:Verification,records:(string|undefined)[],local?:()=>void,ask?:()=>void,declined:boolean
+}) {
   const {scope,record,alternative}=value
-  const stop=scope==='objective' || scope==='unknown' || (scope==='approach' && !alternative)
+  const step=nextStep(value)
   return <section className="finding" role="status">
     <h3>Independent constraint check</h3>
     <strong>{{
@@ -177,16 +234,38 @@ function ConstraintFinding({value,records}:{value:Verification,records:(string|u
     {record>0 && <><p className="small">Evidence cited by Qwen</p><blockquote>{records[record-1]}</blockquote></>}
     {alternative>0 && <><p className="small">Evidence for a different method</p>
       {alternative===record ? <p>Qwen cites the same record above.</p> : <blockquote>{records[alternative-1]}</blockquote>}</>}
-    {stop ? <p>No joint plan was generated. {scope==='objective' ?
-      'Changing the method cannot resolve a restriction on the goal. Review the original terms.' :
-      'Review what is missing before deciding. Never infer consent from silence.'}</p> :
-      <p>Check all restrictions yourself. The model can miss a veto or cite the wrong record.</p>}
-    {stop && <p>If Qwen misread a fact, you can add an observation in <strong>Your private agent</strong>. Select it alongside the original restrictions and run the check again. A new observation cannot grant someone else’s permission.</p>}
+    {step==='review' && <>
+      <p>No joint plan was generated. Check whether the restriction covers the entire result. If permission was withdrawn, stop and close the collaboration.</p>
+      <p>If the goal is impossible, review it with its owner. Only the owner can choose a different objective.</p>
+    </>}
+    {(step==='seek' || step==='clarify') && <>
+      <p>No joint plan was generated. The objective remains open.</p>
+      <strong>{step==='seek'?'What other method could satisfy the same requirements?':'Which missing fact would resolve this uncertainty?'}</strong>
+      {local && <p>Add only what you know, then choose Compare with objective to recheck the original restrictions. A new fact cannot grant permission.</p>}
+      <div className="actions">
+        {local && <Action secondary onClick={local}>{step==='seek'?'Describe another method privately':'Add a private fact'}</Action>}
+        {ask && <Action secondary onClick={ask}>Write a follow-up for Lee</Action>}
+      </div>
+      {declined && <p>Lee declined the follow-up. Respect that choice and leave unresolved facts open.</p>}
+    </>}
+    {step==='replace' && <p>Discard the blocked method. Check the suggested alternative against each original requirement before deciding.</p>}
+    {step==='draft' && <p>Check all restrictions yourself. The model can miss a veto or cite the wrong record.</p>}
     <p className="small">Private assessment only. No permission or decision has changed.</p>
   </section>
 }
 
 function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Props) {
+  const briefField=useRef<HTMLTextAreaElement>(null)
+  const [brief,setBrief] = useState('')
+  const [ownerQuestion,setOwnerQuestion] = useState<string|null>()
+  const [ownerRecord,setOwnerRecord] = useState<number>()
+  const [judgment,setJudgment] = useState<Assessment>()
+  const [priority,setPriority] = useState<string>()
+  const privateBrief = brief.trim().replace(/\s+/gu,' ') || undefined
+  const size = briefSize(privateBrief ?? '')
+  const [reasoning,setReasoning] = useState(quick)
+  const [loopResult,setLoopResult] = useState<{progress:Progress,question?:string}>()
+  const effortOnly = reasoning.effort==='off' ? undefined : {...reasoning,loop:false}
   const [options, setOptions] = useState(false)
   const [book, setBook] = useState<Notebook>()
   const [versions, setVersions] = useState<Lesson[]>([])
@@ -195,8 +274,15 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
   const [showPlan,setShowPlan] = useState(false)
   type Suggestion = Advice | ReturnType<typeof displayReview> | (Revision & { draft:string })
   const [suggestion,setSuggestion] = useState<Suggestion>()
+  const [comparison,setComparison] = useState<Comparison>()
   const [verification,setVerification] = useState<Verification>()
   function setAdvice(value?:Suggestion,checked?:Verification) {
+    setComparison(undefined)
+    setJudgment(undefined)
+    setPriority(undefined)
+    setOwnerQuestion(undefined)
+    setOwnerRecord(undefined)
+    setLoopResult(undefined)
     setSuggestion(value)
     setVerification(checked)
   }
@@ -217,6 +303,7 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
   useEffect(() => () => controller.current?.abort(), [])
   const a = role === 'a'
   const task: Task = !a ? 'contribute' : w?.response ? 'combine' : w?.offer && !w.invitation ? 'assess' : 'plan'
+  const actionName = ({ plan:'Think through objective', assess:'Assess fit', contribute:'Suggest an answer', combine:'Compare with objective' })[task]
   const follow = w?.clarification
   const canAnswer = follow ? follow.answer === undefined && follow.question.model : w?.request?.model && !w?.response
   const canCombine = w?.response?.model && (!follow || follow.answer === null || follow.answer?.model)
@@ -225,7 +312,8 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
       task === 'contribute' ? canAnswer : canCombine)))
   const objective = a && w ? w.objective + ' Success criterion: ' + w.criteria : permitted ? (follow?.question ?? w?.request)?.text : undefined
   async function local(command: Record<string, unknown>, version: number | undefined = revision) {
-    const signal = AbortSignal.timeout(28000)
+    const reserve = command.judgment!==undefined && command.task==='combine' ? priorityWaitMs : 0
+    const signal = AbortSignal.timeout(reserve+analysisMs(command.reasoning as typeof reasoning | undefined,command.privateBrief as string | undefined,!!reserve && !!command.judgment)+5000)
     const result = await fetch('/api/memory', { method: 'POST', credentials: 'omit', redirect: 'error',
       headers: { authorization: 'Bearer ' + token, 'Planetary-Peer': peer, 'content-type': 'application/json' },
       body: JSON.stringify({ scope, command, revision: command.action === 'read' ? undefined : version }),
@@ -244,6 +332,28 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
     try { await fn() } catch (error) { setStatus(error instanceof Error ? error.message : 'Local analysis unavailable.') }
     finally { setBusy(false); controller.current = null }
   }
+  function consult(observation=false) {
+    return run(async()=>{
+      if (!book || privateBrief) return
+      const value=await local({action:'reason',approved:true,consult:observation?'observation':true,task,book:book.revision,
+        ids,lessons,options:false})
+      setOwnerQuestion(value.ownerQuestion)
+      setOwnerRecord(value.record)
+    })
+  }
+  function draftWithPriority(selection:Selection|null) {
+    return run(async()=>{
+      if (!book || !reviewCurrent()) return
+      if(task==='combine')setStatus('Checking for withdrawals. This may take a minute. You can stop at any time.')
+      const result=await local({action:'reason',approved:true,task,book:book.revision,ids,lessons:[],
+        options:false,reasoning,judgment:selection})
+      setAdvice(result.advice,result.verification)
+      setStatus('')
+      setJudgment(result.judgment)
+      if(selection && result.verification)setPriority(selection[selection.pick])
+      if(selection && result.advice)setStatus('Your priority was used for this private draft only. Check it before sharing.')
+    })
+  }
   function checkGap(numerical:boolean) {
     return run(async () => {
       const value = await local({ action:'reason', approved:true, book:0, task:numerical ? 'numberGap' : 'gap',
@@ -258,6 +368,7 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
   const selected = ids.map(id=>notes.find(n=>n.id===id))
   const cited = review && selected[review.challenge.record-1]
   const reviewLive = permitted && channel.verified && selected.every(Boolean)
+  const resultLive = permitted && selected.every(Boolean) && (task==='plan' || channel.verified)
   const waitingForQuota = !!channel.resumeAt && channel.resumeAt > Date.now()
   const waitForSynthesis = task==='combine' && !!channel.synthesisAt
   function reviewCurrent() {
@@ -275,11 +386,24 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
     field.focus()
     setStatus('Draft copied locally. Review it before sharing.')
   }
+  function copyComparison(answer:string,source:string) {
+    if (!reviewCurrent() || task!=='contribute' || !reviewLive || follow) return
+    const field=draft?.current
+    const evidence=field?.form?.elements.namedItem('source')
+    const permission=field?.form?.elements.namedItem('model')
+    if(!field || !(evidence instanceof HTMLInputElement) || !(permission instanceof HTMLInputElement) ||
+      field.value || evidence.value || permission.checked || briefSize(source)>evidence.maxLength) {
+      setStatus('Clear both draft fields and uncheck model permission before copying.')
+      return
+    }
+    evidence.value=source
+    copyToDraft(answer)
+  }
   function challengeReply(updated=false) {
     return run(async()=>{
       if (!book) return
       const result = await local({action:'reason',approved:true,book:book.revision,
-        task:updated?'challengeFollowup':'challenge',ids,lessons:[],options:false})
+        task:updated?'challengeFollowup':'challenge',ids,lessons:[],options:false,reasoning:effortOnly})
       setAdvice(result.review,result.verification)
     })
   }
@@ -338,6 +462,18 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
         {task==='combine' && <p className="small">Before joint planning, Qwen separately checks your objective, success criterion, released question, selected notes, Lee’s source and any approved follow-up answer with its source. It cannot see either draft or your lessons during that check.</p>}
         <label className="attest"><input type="checkbox" checked={options} disabled={busy}
           onChange={event => { setOptions(event.target.checked); setAdvice(undefined); setCalculation(undefined) }}/>Compare options labelled A, B and C in these records. X means no supported option.</label>
+        {options && !follow && (task==='combine' || task==='contribute') && <div className="lesson">
+          <h3>Compare numerical limits</h3>
+          <p>Use this when each person checks one quantity. Select one complete note with whole numbers and no lessons. For example, “Width A=8, B=12, C=9. Minimum width is 9.”</p>
+          <p>{a?'Use the approved labels with Lee’s statement or check them against the measurements Lee chose to share.':
+            'You can share just the eligible labels and the quantity name, or write your supporting measurements yourself.'}</p>
+          {privateBrief && <p>Private context is present. Turn off labelled comparison to review it before continuing.</p>}
+          <Action secondary disabled={busy || waitForSynthesis || !!privateBrief || ids.length!==1 || !!lessons.length}
+            onClick={()=>run(async()=>{
+              const result=await local({action:'reason',approved:true,task:'limits',ids,lessons:[],options:true,book:book.revision})
+              setComparison(result.comparison)
+            })}>Check numerical limits</Action>
+        </div>}
         {task === 'combine' && !follow && w?.response && labels(w.response.text) && <>
           <p>Check only your part of the shared question using your selections. The model won’t see Lee’s answer or evidence. Compare the two sets afterwards.</p>
           <Action secondary disabled={busy} onClick={() => run(async () => {
@@ -346,6 +482,68 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
             setAdvice(value.advice)
           })}>Cross-check independently</Action>
         </>}
+        {!options && <>
+          {!privateBrief && ownerQuestion===undefined && a && (task==='plan'||task==='combine') &&
+            !!ids.length && !lessons.length && !reasoning.loop && <div className="lesson">
+            {!judgment && <>
+              <h3>Let me choose the priority</h3>
+              <p>Qwen can draft privately and pause for one choice if two priorities in a selected note compete. It may miss a conflict. Review the result yourself.</p>
+              <Action secondary disabled={busy} onClick={()=>draftWithPriority(null)}>Draft and ask only if needed</Action>
+            </>}
+            {judgment?.status==='ask' && resultLive && <div role="status">
+              <h3>Which matters more here?</h3>
+              <p>Choose once to draft privately. Nothing is sent, saved as a preference or authorized.</p>
+              <div className="actions">
+                {(['left','right'] as const).map(pick=><Action key={pick} secondary disabled={busy}
+                  onClick={()=>draftWithPriority({...judgment.choice,pick})}>{judgment.choice[pick]}</Action>)}
+                <Action secondary disabled={busy} onClick={()=>{setAdvice();setStatus('Skipped. No draft was made.')}}>Skip this choice</Action>
+              </div>
+              <details><summary>Check the original note</summary><blockquote>{selected[judgment.choice.record-1]?.text}</blockquote></details>
+            </div>}
+            {judgment?.status==='pause' && resultLive && <div role="status">
+              <p>Qwen paused. Check the original restrictions and any missing evidence. A preference cannot grant permission.</p>
+              <Action secondary onClick={()=>setAdvice()}>Dismiss pause</Action>
+            </div>}
+          </div>}
+          {!privateBrief && !judgment && ownerQuestion===undefined && <>
+            <h3>Ask me privately</h3>
+            <p className="small">Check for one missing fact. Questions may be wrong. Skip requests for personal details or credentials.</p>
+            {!!ids.length && !lessons.length && <>
+              <Action secondary disabled={busy || waitForSynthesis} onClick={()=>consult(true)}>Check selected notes for a gap</Action>
+              <p className="small">Uses only your selected notes. Choose notes relevant to this task. You can ignore an unrelated question.</p>
+            </>}
+            <Action secondary disabled={busy || waitForSynthesis} onClick={()=>consult()}>Check if you need my input</Action>
+            <p className="small">Uses all inputs listed above. The question stays here.</p>
+          </>}
+          {ownerQuestion!==undefined && resultLive && <div className="finding" role="status">
+            {ownerRecord && <><p className="small">Selected note behind this question</p><blockquote>{selected[ownerRecord-1]?.text}</blockquote></>}
+            {ownerQuestion ? <><h3>Question for you</h3><blockquote>{ownerQuestion}</blockquote>
+              <p>Answer only what you choose in the private context below. Review it before selecting <strong>{actionName}</strong>. You can skip this question.</p></> :
+              <p>Qwen found no question for you. Check the facts yourself before proceeding.</p>}
+            <Action secondary disabled={busy} onClick={()=>{setAdvice(); setBrief('')}}>
+              {ownerQuestion?'Skip and clear answer':'Dismiss check'}
+            </Action>
+          </div>}
+          <label>Extra private context for {actionName}
+            <textarea ref={briefField} autoComplete="off" spellCheck={false} rows={3} disabled={busy} value={brief}
+              onChange={e=>{setBrief(e.target.value); if (ownerQuestion===undefined) setAdvice()}}/>
+          </label>
+          <p className="small">{size.toLocaleString('en-US')} / 10,000 bytes. Only this action uses this context{task==='combine'?' including its constraint check':''}. It stays local. Check suggestions for private details before sharing.</p>
+          {privateBrief && task==='combine' && w?.response && reviewLive && <details className="finding">
+            <summary>Review evidence before the independent check</summary>
+            <p>Goal · {w.objective}</p><p>Success · {w.criteria}</p>
+            <p>Original request · {w.request?.text}</p>
+            {selected.map(n=><p key={n!.id}>Selected note · {n!.text}</p>)}
+            <p>Contributor evidence · {w.response.source}</p>
+            {follow?.answer && <p>Approved follow-up · {follow.answer.text} · {follow.answer.source}</p>}
+            <p>Your private input · {privateBrief}</p>
+            <p>Check that your answer names what changed. All restrictions still apply. If the evidence is incomplete, pause or ask for clarification.</p>
+          </details>}
+          {size>briefBytes && <p role="alert">Shorten the private context. Nothing has been submitted.</p>}
+        </>}
+        {!options && <EffortControls value={reasoning} busy={busy} text={privateBrief} action={actionName}
+          change={value=>{setReasoning(value); setAdvice()}}/>}
+        {!options && (task==='combine' || task==='contribute') && <p className="small">Thinking effort also applies to assumption checks and two-draft reviews. Those keep their own review steps.</p>}
         {!options && (task==='combine' || task==='contribute') && <div className="lesson">
           <h3>Challenge assumptions</h3>
           <p>{a ? 'Test Lee’s reply against your records. If there is enough evidence, Qwen then looks for a plan that respects both sides.' :
@@ -372,7 +570,7 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
           </select></label>
           <Action secondary disabled={busy || waitForSynthesis} onClick={() => run(async () => {
             const {revisionPlan,verification} = await local({ action:'reason', approved:true, book:book.revision,
-              task:order === 'simple' ? 'synthesize' : order === 'peer' ? 'reconcilePeer' : 'reconcileLocal', ids, lessons, options:false })
+              task:order === 'simple' ? 'synthesize' : order === 'peer' ? 'reconcilePeer' : 'reconcileLocal', ids, lessons, options:false, reasoning:effortOnly })
             setAdvice(revisionPlan,verification)
           })}>Draft privately and reconcile</Action>
         </div>}
@@ -385,18 +583,28 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
             else setStatus('No calculation available. Check both records for one clear positive integer each.')
           })}>Calculate locally</Action>
         </details>}
-        <Action disabled={busy || waitForSynthesis} onClick={() => run(async () => {
-          const value = await local({ action: 'reason', approved: true, book: book.revision, task, ids, lessons, options })
+        <Action disabled={busy || waitForSynthesis || (!options && size>briefBytes)} onClick={() => run(async () => {
+          const value = await local({ action: 'reason', approved: true, book: book.revision, task, ids, lessons, options,
+            reasoning:options ? undefined : reasoning, privateBrief:options ? undefined : privateBrief })
           setAdvice(value.advice,value.verification)
-        })}>{({ plan: 'Think through objective', assess: 'Assess fit', contribute: 'Suggest an answer', combine: 'Compare with objective' })[task]}</Action>
+          if (value.progress) setLoopResult({progress:value.progress,question:value.question})
+        })}>{actionName}</Action>
       </> : <p>A current task and explicit permission are required for analysis.</p>}
     </>}
     {busy && <Action secondary onClick={() => controller.current?.abort()}>Stop analysis</Action>}
     {status && <p role="status">{status}</p>}
+    {loopResult && resultLive && <>
+      <LoopResult {...loopResult}/>
+      {!suggestion && !verification && <Action secondary onClick={()=>setAdvice()}>Discard review</Action>}
+    </>}
+    {comparison && reviewLive && <LimitFinding result={comparison} contributor={!a} copy={copyComparison}/>}
     {calculation && permitted && <CalculationReview reading={calculation}/>}
     {verification && reviewLive && <>
-      <ConstraintFinding value={verification} records={[...selected.map(n=>n?.text),w?.response?.source,
-        follow?.answer?.text,follow?.answer?.source]}/>
+      <ConstraintFinding value={verification} declined={follow?.answer===null}
+        local={!options && !busy ? ()=>{if(reviewCurrent())briefField.current?.focus()}:undefined}
+        ask={!follow && !busy ? ()=>{if(reviewCurrent())draft?.current?.focus()}:undefined}
+        records={[...selected.map(n=>n?.text),w?.response?.source,
+         ...(follow?.answer ? [follow.answer.text,follow.answer.source] : []),priority ? 'Your choice for this draft · '+priority : privateBrief]}/>
       {!suggestion && <Action secondary onClick={()=>setAdvice()}>Discard assessment</Action>}
     </>}
     {review && reviewLive && <div className="finding" role="status">
@@ -436,15 +644,16 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
       <p>Check · {suggestion.check}</p>
       <p>Confirm both people’s constraints yourself. No decision has been recorded.</p>
     </div>}
-    {advice && permitted && (!verification || reviewLive) && <div className="finding"><h3>Model suggestion</h3><p>{advice.proposal}</p>
+    {advice && resultLive && <div className="finding"><h3>Model suggestion</h3><p>{advice.proposal}</p>
       {common && <><h3>Independent comparison</h3>
         <p>Local · {advice.proposal} · Lee · {w?.response?.text}</p>
         <p>{common.length === 0 ? 'No overlap. Ask for clarification before deciding.' :
           common.length === 1 ? 'Shared option · ' + common[0] : 'Several possibilities remain · ' + common.join(', ')}</p>
         <p>Check the original evidence. Agreement can still be wrong.</p></>}
-      <p>Basis · {advice.evidence}</p><p>Open question · {advice.question}</p>
+      <p>Basis · {advice.evidence}</p>
+      {!/^none[.]?$/i.test(advice.question) && <p>Open question · {advice.question}</p>}
       {task === 'contribute' && <><p>Suggestions can include private details. Check the draft and enter your own evidence before sharing.</p>
-        <Action secondary onClick={()=>copyToDraft(advice.proposal)}>Copy proposal into draft</Action></>}
+        <Action secondary onClick={()=>{ if (reviewCurrent()) copyToDraft(advice.proposal) }}>Copy proposal into draft</Action></>}
     </div>}
     {w?.response && !w.closed && (!a || w.outcome) && <form onSubmit={e => {
       e.preventDefault()
@@ -474,7 +683,7 @@ export function Collaboration(props: Props) {
   const { role, w, perform } = props
   const draft = useRef<HTMLTextAreaElement>(null)
   return <div className="open-work">
-    <Intro eyebrow={role === 'a' ? 'Alex · Requester' : 'Lee · Contributor'}
+    <Intro eyebrow={role === 'a' ? 'Alex · Requester' : (props.channel.team??'Lee')+' · Contributor'}
       title={role === 'a' ? 'What would you like to achieve?' : 'What can you help with?'}>
       Work privately, compare evidence and decide what to share. Use invented details only.
     </Intro>
@@ -482,9 +691,9 @@ export function Collaboration(props: Props) {
       <div className="main-column">
         {w && !w.closed && <Card title={w.objective || 'Your offer'}><p className="small muted">{expiration(w.expires)}</p>
           {w.criteria && <p>Success · {w.criteria}</p>}
-          {w.offer && <blockquote>Lee · {w.offer.text}</blockquote>}
+          {w.offer && <blockquote>{props.channel.team??'Lee'} · {w.offer.text}</blockquote>}
           {w.request && <blockquote>Alex · {w.request.text}</blockquote>}
-          {w.response && <blockquote>Lee · {w.response.text}<br/>Source · {w.response.source}</blockquote>}
+          {w.response && <blockquote>{props.channel.team??'Lee'} · {w.response.text}<br/>Source · {w.response.source}</blockquote>}
           {w.clarification && <blockquote>Alex · {w.clarification.question.text}</blockquote>}
           {w.clarification?.answer && <blockquote>Lee · {w.clarification.answer.text}<br/>Source · {w.clarification.answer.source}</blockquote>}
           {w.clarification?.answer === null && <p>Lee declined the follow-up. Treat the missing information as unknown.</p>}

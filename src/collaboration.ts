@@ -15,7 +15,7 @@ export type Work = {
   id: string, expires: number, objective?: string, criteria?: string,
   offer?: Disclosure & { id: string }, invitation?: string, requestedHistory?: boolean,
   decision?: 'accepted' | 'declined', mutual?: boolean, task?: string,
-  request?: Disclosure, response?: Disclosure & { source: string }, declined?: boolean,
+  request?: Disclosure, response?: Disclosure & { source: string, team?:true }, declined?: boolean,
   clarification?: Clarification,
   outcome?: 'accepted' | 'rejected', review?: string, closed?: 'withdrawn' | 'expired',
   human?: { link: MailLink, body: string, sent?: boolean, uncertain?: boolean, closing?: boolean }
@@ -23,8 +23,10 @@ export type Work = {
 
 export type WorkCommand =
   | { action: 'objective', objective: string, criteria: string }
+  | { action: 'offerSkill', text: string, model: boolean, approved:true }
+  | { action: 'findSkill', wording:string, approved:true }
   | { action: 'offerWork' | 'askWork', text: string, model: boolean }
-  | { action: 'replyWork', text: string, source: string, model: boolean }
+  | { action: 'replyWork', text: string, source: string, model: boolean, team?:true }
   | { action: 'clarifyWork', text: string, model: boolean }
   | { action: 'answerWork', text: string, source: string, model: boolean }
   | { action: 'declineClarification' }
@@ -47,6 +49,10 @@ function flag(value: unknown) {
 }
 function disclosure(value: Disclosure) {
   return { text: text(value.text), model: flag(value.model) }
+}
+function response(value:Disclosure & {source:string,team?:true}){
+  requireThat(value.team===undefined||value.team===true&&value.model===true)
+  return {...disclosure(value),source:text(value.source,140),...(value.team?{team:true as const}:{})}
 }
 function question(value: Disclosure) {
   return { text: text(value.text,240), model: flag(value.model) }
@@ -127,8 +133,8 @@ export function decide(work: Work, role: Side, cmd: WorkCommand, now: number) {
     work.declined = true
   } else {
     requireThat(cmd.action === 'replyWork')
-    exact(cmd, 'action,model,source,text')
-    work.response = { ...disclosure(cmd), source: text(cmd.source, 140) }
+    exact(cmd, cmd.team===true?'action,model,source,team,text':'action,model,source,text')
+    work.response = response(cmd)
   }
   return 'result'
 }
@@ -175,7 +181,7 @@ export function projectMessage(w: Work, role: Side, kind: string, nonce: string,
   }
   requireThat(!w.clarification && kind === 'result' && role === 'b' && (w.declined || w.response))
   return { ...link, task: w.task, response: w.response ?
-    { ...disclosure(w.response), source: text(w.response.source, 140) } : null }
+    response(w.response) : null }
 }
 
 // Call only after checking the signed transport, nonce and peer enrollment.
@@ -248,8 +254,8 @@ export function applyMessage(w: Work, role: Side, body: any, now: number) {
   exact(body, 'invitation,kind,nonce,offer,response,task')
   if (body.response === null) w.declined = true
   else {
-    exact(body.response, 'model,source,text')
-    w.response = { ...disclosure(body.response), source: text(body.response.source, 140) }
+    exact(body.response, body.response.team===true?'model,source,team,text':'model,source,text')
+    w.response = response(body.response)
   }
 }
 

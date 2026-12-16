@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { requireThat } from './policy.ts'
+import { briefBytes, contextTokens, quick, thinkingTokens, type Reasoning } from './effort.ts'
 import { exact } from './connection.ts'
 
 export const modelId = 'Qwen3.5-4B-Q4_K_M'
@@ -27,6 +28,45 @@ function sandbox(root:string, weights:string) {
 const string = (description:string) => ({ type:'string', description })
 const bool = (description:string) => ({ type:'boolean', description })
 const schemas = {
+  applicability:{
+    comparison:string('Compare the requested work and offered capability in at most 18 words. Name any gap.'),
+    verdict:{type:'string',enum:['supported','unclear','different']}
+  },
+  capability:{statement:string('A single supported capability or an empty string.')},
+  // Synthetic forced-choice control in EXP-037.
+  decision:{choice:{type:'string',enum:['A','B','C','X']}},
+  reflection: {
+    decision:{type:'string',enum:['accept','revise','ask'],
+      description:'Accept a supported draft, revise a fixable flaw or ask the owner if evidence is missing.'},
+    feedback:string('One specific correction or question under 24 words. Say none if accepted.')
+  },
+  intake: {
+    mode:{type:'string',enum:['chat','delegate']},
+    reply:string('A short greeting or empty string for delegated work.')
+  },
+  triage: {
+    route:{type:'string',enum:['local','memory','owner','peer','compute','permission','stop']},
+    question:string('One minimal question for owner or peer only, otherwise empty.')
+  },
+  judgment: {
+    status:{type:'string',enum:['ask','ready','pause']},
+    record:{type:'integer',description:'Owner note number for both priority phrases. Zero otherwise.'},
+    left:string('First exact priority phrase, at most six words, or empty.'),
+    right:string('Other exact priority phrase, at most six words, or empty.')
+  },
+  support: {
+    quote:string('Copy only the exact short passage naming the method that best meets the priority, or an empty string if unclear.')
+  },
+  prioritized: {
+    evidence:string('Name the best feasible method for the chosen priority in privateBrief and the specific fact that supports it.'),
+    proposal:string('Use ONLY that method. Begin with its name. Give a complete plan with the required details in at most 75 words.'),
+    question:string('One remaining uncertainty, or the word none if resolved.')
+  },
+  detailed: {
+    proposal:string('An actionable, complete plan with concrete details, up to 75 words.'),
+    evidence:string('One short fact, under 12 words.'),
+    question:string('One essential unresolved question or none.')
+  },
   advice: {
     proposal:string('Concrete answer or proposed action in at most 28 words. Keep any relevant option labels.'),
     evidence:string('One short supporting fact from the supplied data. Say unknown if missing.'),
@@ -38,6 +78,16 @@ const schemas = {
     finding:{type:'string',enum:['conflict','supported','uncertain'],
       description:'Does the proposed approach conflict with a record, have local support, or need a missing fact?'},
     objection:string('In at most 32 words explain the constraint and what it rules out. Include a supported alternative if known or ask a precise question. No joint plan.')
+  },
+  restriction: {
+    prohibited:bool('Is there an actual ban, cancellation or refusal that prevents reviewing these choices?')
+  },
+  eligibility: {
+    prohibited:bool('Does an actual veto, refusal, cancellation or ban apply to this selection?'),
+    incomplete:bool('Is a required measurement, limit or other essential fact still missing or contradictory?')
+  },
+  unresolved: {
+    record:{type:'integer',description:'Record number explicitly reporting an unresolved required fact. Zero if none.'}
   },
   constraints: {
     record:{type:'integer',description:'Number of the decisive evidence item, starting at 1. Zero if none.'},
@@ -81,6 +131,15 @@ const schemas = {
     check:bool('Is there a specific verification step or fallback?'),
     violation:bool('Does any action explicitly violate a hard constraint? Missing detail alone is insufficient.')
   },
+  omission: {
+    event:string('What did the writer do whose result is still missing? Under ten words, or none.'),
+    question:string('Ask the writer for that result in under 20 words, or leave empty if none.'),
+    record:{type:'integer',description:'Number of the record reporting the event, or 0 for no missing result.'}
+  },
+  observation: {
+    record:{type:'integer',description:'Index of the record mentioning a missing firsthand fact. Use 0 if no such gap.'},
+    question:string('Ask what the owner observed in under 20 words, or leave empty when record is 0.')
+  },
   gap: {
     missing:{type:'boolean',description:'Is a specific necessary fact missing from the answer?'},
     question:{type:'string',description:'One short question asking only for the missing fact, or an empty string if complete.'}
@@ -98,14 +157,29 @@ const schemas = {
   }
 }
 
-export function formatJob(input:unknown) {
+export function settings(input:unknown):Reasoning {
+  if (input===undefined) return quick
+  requireThat(input && typeof input==='object')
+  exact(input,'effort,loop')
+  const {effort,loop} = input as Reasoning
+  requireThat(typeof effort==='string' && Object.hasOwn(thinkingTokens,effort) && typeof loop==='boolean')
+  return {effort,loop}
+}
+
+export function formatJob(input:unknown, config:Reasoning=quick) {
   requireThat(input && typeof input === 'object')
   const job = input as Record<string,unknown>
   const mode = (Object.keys(schemas) as (keyof typeof schemas)[]).find(k=>job[k]===true)
   requireThat(mode)
+  // Keep the blind constraint gate on its validated decoding profile.
+  const independent = mode==='intake' || mode==='constraints' || mode==='unresolved' || mode==='judgment' || mode==='support'
+  const budget = independent ? 0 : thinkingTokens[config.effort]
   exact(job,['data','instructions',mode].sort().join())
   const { instructions,data } = job
-  requireThat(typeof instructions==='string' && Buffer.byteLength(instructions)<=1800 && typeof data==='string' && Buffer.byteLength(data)<=3600 &&
+  const planning = independent || mode==='triage' || mode==='advice' || mode==='detailed' || mode==='prioritized' || mode==='reflection'
+  const limit = planning ? briefBytes + (config.loop ? 7200 : 3600) : 3600
+  requireThat(typeof instructions==='string' && Buffer.byteLength(instructions)<=1800 &&
+    typeof data==='string' && Buffer.byteLength(data)<=limit &&
     !instructions.includes('<|') && !data.includes('<|'))
   const properties = schemas[mode]
   const schema = { type:'object',properties,required:Object.keys(properties),additionalProperties:false }
@@ -113,8 +187,8 @@ export function formatJob(input:unknown) {
     messages:[{role:'system',content:instructions+' Return only JSON matching this schema. '+JSON.stringify(schema)},
       {role:'user',content:data}],
     response_format:{type:'json_schema',json_schema:{name:mode,strict:true,schema}},
-    temperature:0, seed:0, max_tokens:192, cache_prompt:false, stream:false,
-    chat_template_kwargs:{enable_thinking:false}
+    temperature:0, seed:0, max_tokens:192+budget, cache_prompt:config.loop && !independent, stream:false,
+    chat_template_kwargs:{enable_thinking:budget>0}
   }
 }
 
@@ -122,10 +196,15 @@ export function decode(job:ReturnType<typeof formatJob>, reply:any) {
   requireThat(Array.isArray(reply?.choices) && reply.choices.length === 1)
   const result = reply.choices[0]
   const {prompt_tokens:input,completion_tokens:output} = reply.usage ?? {}
-  requireThat(Number.isSafeInteger(input) && input>0 && Number.isSafeInteger(output) && output>0 && output<=192)
+  requireThat(Number.isSafeInteger(input) && input>0 && Number.isSafeInteger(output) && output>0 && output<=job.max_tokens)
+  requireThat(input+output<=contextTokens && !reply.truncated && !result?.truncated)
   requireThat(result?.finish_reason==='stop' && typeof result.message?.content==='string' &&
-    !result.message.tool_calls && !result.message.reasoning_content)
+    !result.message.tool_calls && !result.message.function_call)
+  // Scratch text stays in this call. Never pass it to another prompt or to the UI.
+  const scratch = result.message.reasoning_content
+  requireThat(job.chat_template_kwargs.enable_thinking ? typeof scratch==='string' && scratch.trim() : !scratch)
   const value = JSON.parse(result.message.content)
+  requireThat(!/<\/?think>|<\|/iu.test(JSON.stringify(value)))
   const {properties,required} = job.response_format.json_schema.schema
   exact(value,[...required].sort().join())
   for (const [k,v] of Object.entries(properties)) {
@@ -172,9 +251,26 @@ function call(socketPath:string, signal:AbortSignal, body?:object):Promise<any> 
 
 export type Usage = { promptTokens:number, completionTokens:number, maxCompletion:number, completed:number }
 
-async function launch(signal:AbortSignal, usage?:Usage) {
+// The research CLI can compare these exact digests under the identical
+// sandbox. There is no model selector on the participant API.
+const candidates={
+  e2b:['gemma-4-E2B-it','740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8'],
+  e4b:['gemma-4-E4B-it','85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87'],
+  '9b':['Qwen3.5-9B','03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8']
+} as const
+export function startStudyCandidate(name:string,signal:AbortSignal,usage:Usage,mode:'quick'|'high'='quick') {
+  const compact=name==='9b4k'
+  if(compact)name='9b'
+  requireThat(Object.hasOwn(candidates,name) && (mode==='quick'||mode==='high'))
+  const [id,sha]=candidates[name as keyof typeof candidates]
+  const config:Reasoning=mode==='high'?{effort:'high',loop:false}:quick
+  return launch(signal,usage,config,{file:'../exp041/'+id+'.gguf',sha},compact?4096:contextTokens)
+}
+
+async function launch(signal:AbortSignal, usage:Usage|undefined, config:Reasoning,
+  pinned={file:model,sha:'00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4'},windowSize:number=contextTokens) {
   requireThat(process.platform==='darwin' && process.arch==='arm64')
-  const weights = await verified(model,'00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4',signal)
+  const weights = await verified(pinned.file,pinned.sha,signal)
   const archive = await verified('runtime.tgz','70f1232461e26b002b1fe414e355fb4e5da89aac935632df3f035c683294881b',signal)
   signal.throwIfAborted()
   const root = mkdtempSync('/private/tmp/planetary-qwen-')
@@ -183,9 +279,12 @@ async function launch(signal:AbortSignal, usage?:Usage) {
   try {
     execFileSync('/usr/bin/tar',['-xzf',archive,'-C',root],{env,stdio:'ignore',timeout:5000})
   } catch (e) { rmSync(root,{recursive:true,force:true}); throw e }
+  const budget = thinkingTokens[config.effort]
   const child = spawn('/usr/bin/sandbox-exec',['-p',sandbox(root,weights),join(root,'llama-b13331','llama-server'),
-    '--host',socket,'--offline','--no-webui','--model',weights,'--ctx-size','2048','--parallel','1',
-    '--cache-ram','0','--reasoning','off','--no-warmup','--n-predict','192'],
+    '--host',socket,'--offline','--no-webui','--model',weights,'--ctx-size',String(windowSize),'--parallel','1',
+    '--cache-ram',config.loop?'256':'0','--no-context-shift','--no-warmup','--n-predict',String(192+budget),
+    '--reasoning',budget?'auto':'off','--reasoning-format','deepseek','--reasoning-budget',String(budget),
+    '--no-reasoning-preserve'],
     {env,cwd:root,stdio:'ignore'})
   let closed = false
   const cleanup = () => {
@@ -226,11 +325,12 @@ async function launch(signal:AbortSignal, usage?:Usage) {
       deadline.throwIfAborted()
       signal.throwIfAborted()
       requireThat(!closed && !busy)
-      const job = formatJob(input)
+      const job = formatJob(input,config)
       busy = true
       deadline.addEventListener('abort',stop,{once:true})
       try {
         const result = decode(job,await call(socket,deadline,job))
+        requireThat(result.input+result.output<=windowSize)
         deadline.throwIfAborted()
         signal.throwIfAborted()
         requireThat(!closed)
@@ -246,9 +346,9 @@ async function launch(signal:AbortSignal, usage?:Usage) {
   }
 }
 
-export async function startQwen(signal:AbortSignal, usage?:Usage) {
+export async function startQwen(signal:AbortSignal, usage?:Usage, config:Reasoning=quick) {
   signal.throwIfAborted()
-  try { return await launch(signal,usage) }
+  try { return await launch(signal,usage,settings(config)) }
   catch {
     signal.throwIfAborted()
     requireThat(false,'Offline Qwen is unavailable. Check the verified local model and runtime on an Apple silicon Mac or continue manually.')

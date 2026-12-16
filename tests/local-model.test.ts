@@ -127,7 +127,7 @@ test('missing or altered artifacts fail privately, with no automatic fallback',a
   t.after(()=>rmSync(root,{recursive:true,force:true}))
   const folder = join(root,'project','src')
   mkdirSync(folder,{recursive:true})
-  for (const name of ['qwen','connection','policy','venue','relevance']) {
+  for (const name of ['qwen','effort','connection','policy','venue','relevance']) {
     copyFileSync(new URL('../src/'+name+'.ts',import.meta.url),join(folder,name+'.ts'))
   }
   const { startQwen,modelId } = await import(pathToFileURL(join(folder,'qwen.ts')).href)

@@ -1,3 +1,5 @@
+import { checkWording } from './precontact.ts'
+import { assessOffer, combine } from './team.ts'
 import { readFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { resolve } from 'node:path'
@@ -69,6 +71,7 @@ async function json(req: IncomingMessage) {
   return JSON.parse(Buffer.concat(chunks).toString())
 }
 
+let combining=false
 async function handle(req: IncomingMessage, res: ServerResponse, remote?: Workspace) {
   res.setHeader('Cache-Control', 'no-store')
   res.setHeader('X-Content-Type-Options', 'nosniff')
@@ -85,7 +88,8 @@ async function handle(req: IncomingMessage, res: ServerResponse, remote?: Worksp
     }
     const notes = path === '/api/memory'
     if (notes) requireThat(!remote && role !== 'c' && req.method === 'POST')
-    const owner = !remote && (path === '/api' || notes)
+    const team = path === '/api/team' && role === 'a' && !!process.env.PLANETARY_TEAM
+    const owner = !remote && (path === '/api' || notes || team)
     if (remote) {
       requireThat(role === 'b' && path === '/peer' && !req.headers.authorization && !req.headers['planetary-peer'])
     } else {
@@ -96,6 +100,20 @@ async function handle(req: IncomingMessage, res: ServerResponse, remote?: Worksp
     if (owner && req.method === 'POST') requireThat(req.headers.origin === origin)
     if (!owner) requireThat(!req.headers.origin)
     const data = req.method === 'POST' ? await json(req) : null
+    if(team){
+      requireThat(owner&&req.method==='POST'&&!combining)
+      combining=true
+      const control=new AbortController()
+      res.once('close',()=>control.abort())
+      try{
+        const run=data?.offer===undefined?combine:assessOffer
+        const result=data?.action==='checkWording' ? await checkWording(data,control.signal) :
+          await run(data,workspaces,control.signal)
+        res.setHeader('Content-Type','application/json')
+        res.end(JSON.stringify(result))
+      }finally{combining=false}
+      return
+    }
     const requested = req.headers['planetary-peer']
     requireThat(requested === undefined || (owner && role !== 'c' && typeof requested === 'string'))
     if (owner && (scoped || notes) && req.method === 'POST') requireThat(requested)
@@ -120,7 +138,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, remote?: Worksp
 }
 const server = createServer((req, res) => handle(req, res))
 for (const selected of workspaces.values()) {
-  if (process.env.PLANETARY_CHANNEL || role !== 'b' || !selected.enabled || !selected.identity?.active()) continue
+  if (process.env.PLANETARY_TEAM || process.env.PLANETARY_CHANNEL || role !== 'b' || !selected.enabled || !selected.identity?.active()) continue
   const secure = peerListener(selected.identity, (req, res) => handle(req, res, selected))
   // A missing interface or busy peer port must not prevent local cancellation.
   // Never substitute another address or change the owner's enrollment.

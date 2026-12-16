@@ -1,4 +1,6 @@
-import { begin, liveWork } from './collaboration.ts'
+import { strongMatch, weakMatch } from './team.ts'
+import { matcher } from './offline-embedding.mjs'
+import { begin, liveWork, text } from './collaboration.ts'
 // Synthetic loopback route. The supervisor supplies a public relay pin only.
 // Owner commands, private snapshots and mail never pass through the relay.
 import { randomBytes, randomUUID } from 'node:crypto'
@@ -46,8 +48,9 @@ function privateKey(dir) {
 export async function browserRoute(local, identity, name, settings) {
   const { db } = local
   const role = local.load().view.role
-  requireThat(name === 'default' && (role === 'a' || role === 'b') && !identity?.address)
-  const { port, pin, deferred = false, general = false } = JSON.parse(settings)
+  const { port, pin, deferred = false, general = false, team } = JSON.parse(settings)
+  requireThat((role === 'a' || role === 'b') && !identity?.address)
+  requireThat(team ? general && team === name && name !== 'default' : name === 'default')
   requireThat(!general || deferred)
   const protocol = deferred ? deferredProtocol : 'planetary.browser'
   requireThat(Number.isInteger(port) && port > 0 && port <= 65535)
@@ -67,12 +70,12 @@ export async function browserRoute(local, identity, name, settings) {
   db.exec('CREATE TABLE IF NOT EXISTS browser_route (slot INTEGER PRIMARY KEY CHECK(slot=1), state TEXT NOT NULL) STRICT')
   const write = db.prepare('INSERT OR REPLACE INTO browser_route VALUES (1,?)')
   let state = JSON.parse(db.prepare('SELECT state FROM browser_route').get()?.state ?? '{"stage":"idle"}')
-  if (state.stage !== 'idle') requireThat(!!state.deferred === deferred && !!state.general === general, 'Use the original channel mode.')
+  if (state.stage !== 'idle') requireThat(!!state.deferred === deferred && !!state.general === general && state.team === team, 'Use the original channel mode.')
   let retryable, proof, verifiedUntil = 0, challenge, unavailable = false, nextPoll = 0
   const channel = () => state.id && manager.getByChannelId(state.id)
   const listing = () => state.item && store.getPublicationForItem(state.item)
   function persist(next, snapshot, receipt) {
-    next = { ...next, deferred, general }
+    next = { ...next, deferred, general, team }
     if (next.stage === 'stopped') {
       delete next.outbox
       delete next.nonce
@@ -107,9 +110,13 @@ export async function browserRoute(local, identity, name, settings) {
   }
   function view() {
     return { stage: state.stage, expires: state.expires, deferred, general,
+      team, fit: state.fit, weak: !!team && weakMatch(state.fit),
+      capabilitySearch: general && !!process.env.RESONANCE_MODELS,
       paused: !!state.paused, queued: !!state.outbox, awaitingOffer: !!state.nonce && !state.authenticated,
-      // Owner planning can require four withdrawal checks in one operation.
-      synthesisAt: general && role === 'a' ? budget?.ready('read', 4) : undefined,
+      // A new priority also revalidates the question before checking the
+      // updated and original records. No extra quota is granted.
+      priorityAt: general && role === 'a' ? budget?.ready('read', 7) : undefined,
+      synthesisAt: general && role === 'a' ? budget?.ready('read', 5) : undefined,
       resumeAt: budget && Math.max(budget.ready('read', 2), state.outbox || state.closing ? budget.ready('write') : 0),
       verified: deferred ? !!state.authenticated && trusted() && state.expires > Date.now() : !!proof && trusted() && Date.now() < verifiedUntil,
       pending: !!channel()?.pendingOutbound || !!state.retry || (state.stage === 'active' && !state.withdrawn),
@@ -148,15 +155,22 @@ export async function browserRoute(local, identity, name, settings) {
     persist({ stage: 'stopped' })
     unavailable = false
   }
-  async function publish(snapshot) {
+  async function publish(snapshot, wording) {
     requireThat(trusted() && ['idle', 'stopped'].includes(state.stage) && !state.closing)
     const type = role === 'a' ? 'need' : 'offer'
     const item = randomUUID()
     const now = Date.now()
     const expires = snapshot.view.work?.expires ?? snapshot.view.offer?.expires ?? now + visitWindow
+    let signature = { fingerprintEpoch: 'pilot-static-v1', fingerprint: new Uint8Array(64).fill(general ? 117 : 42) }
+    if (wording !== undefined) {
+      requireThat(general && process.env.RESONANCE_MODELS, 'Start with verified offline matching files to use capability discovery.')
+      const engine = await matcher(core, realpathSync(checkout), realpathSync(deps ?? checkout), process.env.RESONANCE_MODELS)
+      try { signature = await engine.signal(type, wording, now) }
+      finally { await engine.close() }
+      requireThat(trusted() && Date.now() < expires && core.currentFingerprintEpochV2() === signature.fingerprintEpoch)
+    }
     const keys = core.generatePublicationKeyMaterial()
-    const record = core.createPublicationRecord({ groupId: 'public', fingerprintEpoch: 'pilot-static-v1',
-      fingerprint: new Uint8Array(64).fill(general ? 117 : 42), itemType: type, createdAt: now, expiresAt: expires }, keys)
+    const record = core.createPublicationRecord({ groupId: 'public', ...signature, itemType: type, createdAt: now, expiresAt: expires }, keys)
     store.insertItem({ id: item, type, rawText: general ? 'Open collaboration' : 'Synthetic venue category',
       embedding: new Float32Array([1, 0]), privacyLevel: 'medium' })
     store.insertPublication(item, record, keys)
@@ -206,7 +220,12 @@ export async function browserRoute(local, identity, name, settings) {
     } else {
       const matches = store.listMailboxMatches().filter(m => m.publicationId === publicationId &&
         m.notice.payload.expiresAt > Date.now())
-      if (matches.length === 1) persist({ ...state, stage: 'matched', match: matches[0].matchId }, local.load())
+      if (matches.length === 1) {
+        const match = matches[0]
+        const fit = match.notice.payload.similarity
+        if (team && !strongMatch(fit) && !weakMatch(fit)) return
+        persist({ ...state, stage: 'matched', match: match.matchId, ...(team ? { fit } : {}) }, local.load())
+      }
     }
   }
 
@@ -370,10 +389,17 @@ export async function browserRoute(local, identity, name, settings) {
     }
   })
 
-  async function requestChannel() {
+  async function requestChannel(weak = false) {
     allowed()
     requireThat(role === 'a' && state.stage === 'matched')
-    persist({ ...state, retry: 'request' }, local.load())
+    requireThat(weak ? team && weakMatch(state.fit) : !team || strongMatch(state.fit))
+    if (team) {
+      const current = store.listMailboxMatches().filter(m => m.publicationId === listing().publicationId &&
+        m.notice.payload.expiresAt > Date.now())
+      requireThat(current.length === 1 && current[0].matchId === state.match &&
+        current[0].notice.payload.similarity === state.fit, 'Match changed. Close this search and review again.')
+    }
+    persist({ ...state, retry: weak ? 'weakRequest' : 'request' }, local.load())
     await manager.initiate(state.match)
     persist({ ...state, stage: 'requested', retry: undefined })
   }
@@ -398,6 +424,7 @@ export async function browserRoute(local, identity, name, settings) {
     if (state.closing) return stop()
     allowed()
     if (state.retry === 'publish') return submit()
+    if (state.retry === 'weakRequest') return requestChannel(true)
     if (state.retry === 'request') return requestChannel()
     if (state.retry === 'accept') return decide(true)
     if (state.stage !== 'active') return discover()
@@ -438,7 +465,18 @@ export async function browserRoute(local, identity, name, settings) {
     const owner = snapshot.view
     const w = owner.work
     const idle = ['idle', 'stopped'].includes(state.stage) && !state.closing
-    if (['objective', 'offerWork'].includes(cmd.action)) {
+    if (team) requireThat(!['offerWork','findWork'].includes(cmd.action),'Use reviewed capability discovery for this group.')
+    if (cmd.action === 'offerSkill') {
+      exact(cmd, 'action,approved,model,text')
+      requireThat(role === 'b' && idle && !w && cmd.approved === true)
+      owner.work = begin(role, { action:'offerWork', text:cmd.text, model:cmd.model }, Date.now())
+      await publish(snapshot, owner.work.offer.text)
+    } else if (cmd.action === 'findSkill') {
+      exact(cmd, 'action,approved,wording')
+      liveWork(w, Date.now())
+      requireThat(role === 'a' && idle && !w.human && !w.offer && cmd.approved === true)
+      await publish(snapshot, text(cmd.wording,240))
+    } else if (['objective', 'offerWork'].includes(cmd.action)) {
       requireThat(idle && !w)
       owner.work = begin(role, cmd, Date.now())
       if (role === 'a') local.save(snapshot)
@@ -474,7 +512,7 @@ export async function browserRoute(local, identity, name, settings) {
     const snapshot = local.load()
     const { view: owner } = snapshot
     const action = cmd.action
-    if (['requestChannel', 'acceptChannel', 'declineChannel', 'verifyChannel', 'stopChannel', 'retryChannel'].includes(action)) {
+    if (['requestWeakChannel', 'requestChannel', 'acceptChannel', 'declineChannel', 'verifyChannel', 'stopChannel', 'retryChannel'].includes(action)) {
       exact(cmd, 'action')
     }
     if (delayed && ['pauseSync', 'resumeSync'].includes(action)) {
@@ -487,7 +525,7 @@ export async function browserRoute(local, identity, name, settings) {
     }
     if (state.paused) requireThat(action !== 'retryChannel',
       'Resume synchronization to finish this operation.')
-    if (general && !['retryChannel', 'requestChannel', 'acceptChannel', 'declineChannel'].includes(action)) {
+    if (general && !['retryChannel', 'requestWeakChannel', 'requestChannel', 'acceptChannel', 'declineChannel'].includes(action)) {
       return generalCommand(cmd, snapshot)
     }
     if (delayed && role === 'b' && action === 'revoke') {
@@ -512,8 +550,8 @@ export async function browserRoute(local, identity, name, settings) {
       local.save(snapshot)
     } else if (action === 'retryChannel') {
       await retry()
-    } else if (action === 'requestChannel') {
-      await requestChannel()
+    } else if (action === 'requestChannel' || action === 'requestWeakChannel') {
+      await requestChannel(action === 'requestWeakChannel')
     } else if (action === 'acceptChannel' || action === 'declineChannel') {
       await decide(action === 'acceptChannel')
     } else if (action === 'verifyChannel') {

@@ -34,6 +34,10 @@ export type Advisor = {
 export type Inbox = { general?: boolean, role: 'c', messages: Message[], connections: MailLink[] }
 export type View = Organizer | Advisor | Inbox
 export type ChannelView = {
+  team?: string
+  weak?: boolean
+  fit?: number
+  capabilitySearch?: boolean
   general?: boolean
   deferred?: boolean
   paused?: boolean
@@ -41,6 +45,7 @@ export type ChannelView = {
   awaitingOffer?: boolean
   resumeAt?: number
   synthesisAt?: number
+  priorityAt?: number
   stage: 'idle' | 'listing' | 'matched' | 'requested' | 'review' | 'active' | 'stopped'
   verified: boolean
   unavailable: boolean
@@ -50,7 +55,7 @@ export type ChannelView = {
 }
 export type Command = WorkCommand
   | { action: 'pauseSync' | 'resumeSync' }
-  | { action: 'requestChannel' | 'acceptChannel' | 'declineChannel' | 'verifyChannel' | 'stopChannel' | 'retryChannel' | 'checkTask' | 'checkDelivery' }
+  | { action: 'requestWeakChannel' | 'requestChannel' | 'acceptChannel' | 'declineChannel' | 'verifyChannel' | 'stopChannel' | 'retryChannel' | 'checkTask' | 'checkDelivery' }
   | { action: 'start', goal: string }
   | { action: 'clarify', district: District, size: number }
   | { action: 'search' | 'connect' | 'connectMail' | 'checkMail' | 'contact' | 'refresh' | 'cancel' | 'clear' | 'retryClose' }

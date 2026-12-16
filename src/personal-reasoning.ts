@@ -1,5 +1,7 @@
-import { startQwen } from './qwen.ts'
-import { reason } from './reason.ts'
+import { deliberate } from './deliberation.ts'
+import type { Reasoning } from './effort.ts'
+import { settings, startQwen } from './qwen.ts'
+import { privateText, reason } from './reason.ts'
 import { exact, identifier } from './connection.ts'
 import { line, requireThat } from './policy.ts'
 import type { Notebook } from './understanding.ts'
@@ -14,15 +16,16 @@ export type Comparison = { action: 'compare', approved: true, text: string, ids:
 export type Judge = (input: { instruction: string, request: string },
   signal: AbortSignal, validate: () => void) => Promise<string>
 
-type PrivatePlan = Omit<Comparison,'action'> & { action:'privatePlan' }
+type PrivatePlan = Omit<Comparison,'action'> & { action:'privatePlan', reasoning?:Reasoning }
 
 function selection(command: Comparison | PrivatePlan, revision:number, current:()=>Notebook,
   signal:AbortSignal, clock:()=>number) {
-  exact(command, 'action,approved,ids,text')
+  exact(command, command.action==='privatePlan' && command.reasoning!==undefined
+    ? 'action,approved,ids,reasoning,text' : 'action,approved,ids,text')
   requireThat(command.approved === true && Array.isArray(command.ids) &&
     command.ids.length <= 3 && new Set(command.ids).size === command.ids.length)
   command.ids.forEach(identifier)
-  const text = line(command.text, 700)
+  const text = command.action==='privatePlan' ? privateText(command.text) : line(command.text, 700)
   function checked() {
     signal.throwIfAborted()
     const book = current()
@@ -43,14 +46,19 @@ export async function privatePlan(command:PrivatePlan, revision:number, current:
   signal:AbortSignal, start:typeof startQwen = startQwen, clock = Date.now) {
   requireThat(command.action === 'privatePlan')
   const { text, checked } = selection(command, revision, current, signal, clock)
+  const config = settings(command.reasoning)
+  const read = () => ({ objective:text, knowledge:checked().map(n=>n.text) })
   checked()
-  const worker = await start(signal)
-  let advice
+  const usage = {promptTokens:0,completionTokens:0,maxCompletion:0,completed:0}
+  const worker = await start(signal,usage,config)
   try {
-    advice = await reason(worker,'plan',{ objective:text, knowledge:checked().map(n=>n.text) },signal)
-  } finally { await worker.close() }
-  checked()
-  return { advice, revision }
+    const result = config.loop ? await deliberate(worker,'plan',read,async()=>{},signal)
+      : { advice:await reason(worker,'plan',read(),signal) }
+    return { ...result, revision, ...(usage.completed===1 ? {promptTokens:usage.promptTokens} : {}) }
+  } finally {
+    await worker.close()
+    checked()
+  }
 }
 
 // Only a relevance decision can cross back from each comparison.

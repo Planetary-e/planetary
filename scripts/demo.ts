@@ -52,6 +52,7 @@ for (const [i, role] of ['a','b','c'].entries()) {
   const child = fork(new URL('../src/server.ts', import.meta.url), [role], {
     env: { OWNER: token, PLANETARY_GENERAL: general ? '1' : undefined, BASE: String(base), PLANETARY_RUNTIME: root,
       PLANETARY_CHANNEL: role !== 'c' ? relay?.settings : undefined,
+      RESONANCE_MODELS: general && role !== 'c' ? process.env.RESONANCE_MODELS : undefined,
       RESONANCE_CHECKOUT: role === 'b' || (channel && role === 'a') ? checkout : undefined,
       RESONANCE_DEPENDENCIES: role === 'b' || (channel && role === 'a') ? dependencies : undefined,
       PLANETARY_PRIVATE_NETWORK: privateNetwork && role !== 'c' ? '1' : undefined,

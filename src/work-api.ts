@@ -1,14 +1,19 @@
+import { judgmentDraft } from './judgment.ts'
 import { randomUUID } from 'node:crypto'
 import { exact, identifier } from './connection.ts'
 import { inputs, liveWork, text, type Work, type Side, type WorkCommand } from './collaboration.ts'
 import { experience, selectLessons } from './experience.ts'
+import { compareLimits } from './eligibility.ts'
 import { interpret } from './quantities.ts'
 import { suggestQuestion } from './question.ts'
 import { beforeSynthesis } from './verification.ts'
 import { challengeReview, displayReview } from './challenge.ts'
 import { reconcile } from './reconciliation.ts'
 import { localComparison } from './personal-reasoning.ts'
-import { reason, startReasoner } from './reason.ts'
+import { consultOwner, consultObservation } from './consult.ts'
+import { deliberate } from './deliberation.ts'
+import { settings } from './qwen.ts'
+import { privateText, reason, startReasoner } from './reason.ts'
 import { alexAddress, samAddress, mailboxWindow, type mailClient } from './mail.ts'
 import { requireThat } from './policy.ts'
 import type { Notebook } from './understanding.ts'
@@ -17,7 +22,7 @@ import type { DatabaseSync } from 'node:sqlite'
 type State = { work?: Work, revision: number }
 
 export function workAgent(role: Side, db: DatabaseSync, binding: string, key: (existing: boolean) => Buffer,
-  read: () => State, book: () => Notebook, ready: () => boolean) {
+  read: () => State, book: () => Notebook, ready: () => boolean, start = startReasoner) {
   const history = experience(db, key, binding)
   return async function local(cmd: any, revision: number, signal: AbortSignal, refresh?: () => Promise<void>) {
     const current = () => {
@@ -45,7 +50,25 @@ export function workAgent(role: Side, db: DatabaseSync, binding: string, key: (e
         outcome: cmd.outcome, approved: cmd.approved }, mutual(), Date.now())
       return { versions: history.list(Date.now()) }
     }
-    exact(cmd, 'action,approved,book,ids,lessons,options,task')
+    const config = settings(cmd.reasoning)
+    const brief = cmd.privateBrief===undefined ? undefined : privateText(cmd.privateBrief)
+    if (brief) requireThat(cmd.reasoning!==undefined)
+    const judgment=cmd.judgment!==undefined
+    if(judgment)requireThat(role==='a' && cmd.action==='reason' && ['plan','combine'].includes(cmd.task) &&
+      cmd.options===false && Array.isArray(cmd.ids) && cmd.ids.length>0 && Array.isArray(cmd.lessons) &&
+      !cmd.lessons.length && !config.loop && cmd.privateBrief===undefined && cmd.consult===undefined)
+    const consultation=cmd.consult!==undefined
+    if(consultation) requireThat((cmd.consult===true || (cmd.consult==='observation' &&
+      Array.isArray(cmd.ids) && cmd.ids.length>0 && Array.isArray(cmd.lessons) && !cmd.lessons.length)) &&
+      cmd.action==='reason' && cmd.reasoning===undefined &&
+      cmd.options===false && ['plan','assess','contribute','combine'].includes(cmd.task))
+    exact(cmd, 'action,approved,book,' + (consultation?'consult,':'') + 'ids,' + (judgment?'judgment,':'') + 'lessons,options,' + (brief?'privateBrief,':'') +
+      (cmd.reasoning===undefined?'':'reasoning,') + 'task')
+    if (cmd.reasoning!==undefined) {
+      const primary = ['plan','assess','combine','contribute'].includes(cmd.task)
+      requireThat(cmd.action==='reason' && !cmd.options && (primary || (!brief && !config.loop &&
+        ['challenge','challengeFollowup','synthesize','reconcilePeer','reconcileLocal'].includes(cmd.task))))
+    }
     requireThat(['reason', 'workRelevance'].includes(cmd.action) && typeof cmd.options === 'boolean' && cmd.approved === true && Array.isArray(cmd.ids) &&
       cmd.ids.length <= 3 && new Set(cmd.ids).size === cmd.ids.length)
     if (cmd.task === 'gap' || cmd.task === 'numberGap') {
@@ -58,7 +81,7 @@ export function workAgent(role: Side, db: DatabaseSync, binding: string, key: (e
         return inputs(work,role,'gap',Date.now())
       }
       shared()
-      const worker = await startReasoner(signal)
+      const worker = await start(signal)
       try {
         const question = await suggestQuestion(worker,shared(),signal,cmd.task === 'numberGap')
         shared()
@@ -70,6 +93,9 @@ export function workAgent(role: Side, db: DatabaseSync, binding: string, key: (e
     const challenging = cmd.task === 'challenge' || updated
     if (challenging) requireThat(cmd.action === 'reason' && !cmd.options && refresh &&
       cmd.ids.length>0 && Array.isArray(cmd.lessons) && !cmd.lessons.length)
+    const limits = cmd.task==='limits'
+    if (limits) requireThat(cmd.action==='reason' && cmd.options===true && refresh && !w.clarification &&
+      cmd.ids.length===1 && Array.isArray(cmd.lessons) && !cmd.lessons.length)
     const calculating = cmd.task === 'calculate'
     if (calculating) requireThat(cmd.action === 'reason' && role === 'a' && !cmd.options &&
       cmd.ids.length === 1 && Array.isArray(cmd.lessons) && !cmd.lessons.length)
@@ -80,9 +106,10 @@ export function workAgent(role: Side, db: DatabaseSync, binding: string, key: (e
       const now = Date.now()
       const work = current()
       liveWork(work, now)
-      const task = challenging ? (role === 'a' ? 'combine' : 'contribute') :
+      const task = challenging || limits ? (role === 'a' ? 'combine' : 'contribute') :
         order || calculating ? 'combine' : cmd.task
       const context = inputs(work, role, task, now)
+      if (brief) context.privateBrief = brief
       if (cmd.task !== 'plan') requireThat(ready())
       const notes = book()
       requireThat(notes.revision === cmd.book)
@@ -107,15 +134,34 @@ export function workAgent(role: Side, db: DatabaseSync, binding: string, key: (e
     requireThat(!independent || cmd.options)
     const joint = role==='a' && (challenging || order || cmd.task==='combine')
     if (joint) requireThat(refresh)
-    context()
-    const worker = await startReasoner(signal)
+    const initial = context()
+    const peer = cmd.task!=='plan' || !!initial.relationship
+    if ((consultation || config.loop || config.effort!=='off') && peer) requireThat(refresh)
+    const sync = peer && refresh ? refresh : async()=>{}
+    const worker = await start(signal,undefined,config)
     try {
+      if(judgment){
+        const read=()=>({work:current()!,context:context()})
+        return await judgmentDraft(worker,cmd.task,read,sync,signal,cmd.judgment)
+      }
+      // A consultation can only return a question to this owner. A later
+      // request must rebuild the evidence and pass all synthesis gates.
+      if (cmd.consult==='observation') {
+        const observation=await consultObservation(worker,cmd.task,context,sync,signal)
+        return {ownerQuestion:observation?.question??null,record:observation?.record}
+      }
+      if (consultation) return {ownerQuestion:await consultOwner(worker,cmd.task,context,sync,signal)}
+      if (limits && refresh) {
+        const read = () => ({work:current()!,context:context()})
+        return {comparison:await compareLimits(worker,role,read,refresh,signal)}
+      }
       if (joint && refresh) {
         // Verification is computed from the current workspace, never from a
         // client assertion or an earlier decision on another set of records.
         const read = () => ({work:current()!,context:context()})
         const {verification,worker:verified} = await beforeSynthesis(worker,read,refresh,signal,updated?'followup':'initial')
         if (!verified) return {verification}
+        if (config.loop) return { verification,...await deliberate(verified,'combine',context,sync,signal) }
         if (challenging) {
           const review = await challengeReview(verified,role,context,refresh,signal)
           return {verification,review:displayReview(review)}
@@ -126,11 +172,14 @@ export function workAgent(role: Side, db: DatabaseSync, binding: string, key: (e
         await refresh()
         return {verification,...result}
       }
+      if (config.loop) return await deliberate(worker,cmd.task,context,sync,signal)
       if (challenging && refresh) {
         return {review:displayReview(await challengeReview(worker,role,context,refresh,signal))}
       }
       if (calculating) return {calculation:await interpret(worker,context(),signal)}
-      return {advice:await reason(worker,independent?'contribute':cmd.task,context(),signal,cmd.options)}
+      const advice=await reason(worker,independent?'contribute':cmd.task,context(),signal,cmd.options)
+      if (config.effort!=='off' && peer) await sync()
+      return {advice}
     } finally {
       await worker.close()
       context()

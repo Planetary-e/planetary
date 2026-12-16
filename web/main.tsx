@@ -1,3 +1,4 @@
+import { TeamBoard } from './team.tsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Advisor, ChannelView, Command, Inbox, Organizer } from '../src/contracts.ts'
@@ -66,6 +67,8 @@ function App() {
   const [help, setHelp] = useState(false)
   const snapshot = useRef<Session | undefined>(undefined)
   const selectedPeer = useRef<string | undefined>(undefined)
+  const offer=useRef<HTMLTextAreaElement>(null)
+  const objective=useRef<HTMLTextAreaElement>(null)
   const selection = useRef(0)
   const writing = useRef(false)
   const writes = useRef(0)
@@ -140,10 +143,12 @@ function App() {
     } finally { writing.current = false; setBusy(false) }
   }
   const role = session?.view.role ?? workspace?.role
+  const team=session&&'channel' in session?session.channel?.team:undefined
   const mailbox = role === 'c'
   const general = session && ('peer' in session ? session.channel?.general : session.view.general)
   useEffect(() => { document.title = mailbox ? 'Sam’s Test Mail' : 'Planetary · Local Collaboration' }, [mailbox])
   useEffect(() => { if (help) helpClose.current?.focus() }, [help])
+  if(team&&role==='a'&&workspace&&token)return <div className="app"><TeamBoard names={workspace.peers} request={request} token={token}/></div>
   const closeHelp = () => { setHelp(false); helpButton.current?.focus() }
   return <div className={mailbox ? 'app app-mail' : 'app'}>
     <a className="skip-link" href="#workspace">Skip to workspace</a>
@@ -151,7 +156,7 @@ function App() {
       <div className="wordmark">{mailbox ? <><span className="mail-mark"><Icon name="mail" size={21}/></span> Test Mail</> : <><PlanetMark /> Planetary</>}</div>
       <div className="header-actions">
         <button ref={helpButton} type="button" className="help-button" aria-expanded={help} aria-controls="session-help" onClick={() => help ? closeHelp() : setHelp(true)}><Icon name="help" size={18} /><span>Demo guide</span></button>
-        {role && <div className="profile"><span className={`avatar avatar-${role}`}>{role === 'a' ? 'A' : role === 'b' ? 'L' : 'S'}</span><span>{role === 'a' ? 'Alex' : role === 'b' ? 'Lee' : 'Sam'}</span></div>}
+        {role && <div className="profile"><span className={`avatar avatar-${role}`}>{role === 'a' ? 'A' : role === 'b' ? team?.[0]?.toUpperCase()??'L' : 'S'}</span><span>{role === 'a' ? 'Alex' : role === 'b' ? team??'Lee' : 'Sam'}</span></div>}
       </div>
     </div></header>
     {help && <aside id="session-help" className="session-help" onKeyDown={event => { if (event.key === 'Escape') closeHelp() }}>
@@ -178,9 +183,9 @@ function App() {
         <fieldset className="interaction" key={'scope' in session ? JSON.stringify([session.peer, session.scope]) : 'mailbox'} disabled={busy} aria-busy={busy}>
           {'peer' in session ? <main className="planetary-main">
             {session.channel && <ChannelStatus channel={session.channel} organizer={session.view.role === 'a'} perform={perform} />}
-            {token && <PersonalAgent onEdit={() => setNotebookEdit(n => n + 1)} peer={session.peer} scope={session.scope} token={token}
+            {token && <PersonalAgent offer={session.channel?.general && session.view.role==='b' && !session.view.work ? offer : undefined} objective={session.channel?.general && session.view.role==='a' && !session.view.work ? objective : undefined} onEdit={() => setNotebookEdit(n => n + 1)} peer={session.peer} scope={session.scope} token={token}
               goal={session.view.role === 'a' ? session.view.work?.objective ?? session.view.project?.goal : undefined}/>}
-            {session.channel?.general && token ? <Collaboration notebookEdit={notebookEdit} key={session.view.work?.id} role={session.view.role}
+            {session.channel?.general && token ? <Collaboration offer={offer} objective={objective} notebookEdit={notebookEdit} key={session.view.work?.id} role={session.view.role}
               w={session.view.work} channel={session.channel} perform={perform} token={token} scope={session.scope}
               peer={session.peer} revision={session.revision} humanReplies={session.humanReplies}/> : session.view.role === 'a'
             ? <OrganizerHome route={session.channel} project={session.view.project} peer={peerName(session.peer, 'a')} perform={perform} />

@@ -1,11 +1,16 @@
+import { Capabilities } from './capabilities.tsx'
+import { Delegation } from './delegation.tsx'
+import { analysisMs, briefBytes, briefSize, quick } from '../src/effort.ts'
+import { EffortControls, LoopResult } from './effort.tsx'
+import type { Progress } from '../src/deliberation.ts'
 import { useEffect, useRef, useState } from 'react'
-import { kinds, reflect, type Memory, type MemoryCommand, type Notebook, type Thought, type Topic, type Turn } from '../src/understanding.ts'
+import { capabilityCue, kinds, reflect, type Memory, type MemoryCommand, type Notebook, type Thought, type Topic, type Turn } from '../src/understanding.ts'
 import { correctionDraft, planReview, promptFor, resolveAnswer, type Resolution, type ReviewPlan } from '../src/personal-clarification.ts'
 import type { Advice } from '../src/reason.ts'
 import { Icon } from './art.tsx'
 import { Action } from './shared.tsx'
 
-type Props = { peer: string, scope: string, token: string, goal?: string, onEdit?: () => void }
+type Props = { offer?:React.RefObject<HTMLTextAreaElement|null>, objective?:React.RefObject<HTMLTextAreaElement|null>, peer: string, scope: string, token: string, goal?: string, onEdit?: () => void }
 const labels = { goal: 'Goal', preference: 'Preference', need: 'Need', knowledge: 'Knowledge' }
 const date = (time: number) => new Date(time).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
@@ -19,12 +24,17 @@ export function PersonalAgent(props: Props) {
   </>
 }
 
-function Conversation({ token, peer, scope, goal, close, onEdit }: Props & { close: () => void }) {
+function Conversation({ token, peer, scope, goal, objective, offer, close, onEdit }: Props & { close: () => void }) {
   const modal = useRef<HTMLDialogElement>(null)
   const [input, setInput] = useState('')
+  const [suggested,setSuggested]=useState('')
+  const [skills,setSkills]=useState(false)
+  const [delegating,setDelegating]=useState(false)
   const [turns, setTurns] = useState<Turn[]>([])
   const [recall, setRecall] = useState(true)
   const conversation = turns.map(t => t.text).join('\n')
+  const inputSize = briefSize(input.trim().replace(/\s+/gu,' '))
+  const conversationFull = conversation.length + input.length > 30_000
   const [book, setBook] = useState<Notebook>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -126,6 +136,7 @@ function Conversation({ token, peer, scope, goal, close, onEdit }: Props & { clo
     })
   }
   const usable = active.filter(n => !checked?.withheld.has(n.id))
+  const cue=capabilityCue(turns.at(-1)?.text??'')
   const analysis = reflect(turns, recall ? usable : [], instant, checked?.confirmed)
   const selected = editing?.id ? notes.find(n => n.id === editing.id) : undefined
   function review(thought: Thought, id?: string, reply?: string) {
@@ -134,7 +145,7 @@ function Conversation({ token, peer, scope, goal, close, onEdit }: Props & { clo
     setEditing({ thought, id, reply })
   }
   function submit() {
-    if (!input.trim()) return
+    if (!input.trim() || inputSize>briefBytes || conversationFull) return
     setContext(undefined)
     setTurns([...turns, { text: input.trim(), answering: turns.length ? analysis.asking : undefined }])
     setInput('')
@@ -146,10 +157,17 @@ function Conversation({ token, peer, scope, goal, close, onEdit }: Props & { clo
         <h2 id="agent-title">Your private agent</h2></div>
       <button className="help-close" type="button" onClick={close} aria-label="Close private agent">×</button>
     </header>
-    <p className="small">Try a fictional example in English or Spanish. Local rules read only what you enter here. Closing clears this conversation. Saving a note never grants permission to act.</p>
+    <p className="small">Try a fictional example in English or Spanish. Only selected inputs go to local Qwen. Closing clears this conversation. Saving a note never grants permission to act.</p>
     {error && <p className="notice notice-error" role="alert">{error}</p>}
     <fieldset className="interaction" disabled={busy}>
-      {editing && (!editing.id || selected)
+      {!editing && <div className="actions">
+        {!delegating&&<Action secondary onClick={()=>{setSuggested('');setSkills(v=>!v)}}>{skills?'Back to notes and reflection':'My capabilities'}</Action>}
+        {!skills&&<Action secondary disabled={!book} onClick={()=>setDelegating(v=>!v)}>{delegating?'Back to notes and reflection':'Delegate a task'}</Action>}
+      </div>}
+      {skills ? <Capabilities suggestion={suggested} token={token} peer={peer} scope={scope} latest={(input||turns.at(-1)?.text||'').trim().replace(/\s+/gu,' ')} offer={offer} close={close}/> :
+      delegating ? book && <Delegation key={key} token={token} scope={scope} peer={peer} revision={book.revision}
+        notes={recall?usable:[]} initial={input||goal||''} objective={objective} close={close}/> :
+      editing && (!editing.id || selected)
         ? <Review key={editing.id ?? 'new'} initial={editing.thought} note={selected} reply={editing.reply}
           save={command => update(command, book?.revision)} cancel={() => setEditing(undefined)} />
         : <>
@@ -158,6 +176,9 @@ function Conversation({ token, peer, scope, goal, close, onEdit }: Props & { clo
           {conversation && <section className="agent-analysis">
             <h3>What I understood</h3>
             <details><summary>Your words</summary><p>{conversation}</p></details>
+            {cue&&<article><p>Would you like to keep this experience as a possible capability?</p>
+              <Action secondary onClick={()=>{setSuggested(cue);setSkills(true)}}>Review this experience</Action>
+            </article>}
             {analysis.suggestions.map(s => {
               const known = notes.find(n => n.kind === s.kind && n.text === s.text)
               return <article key={s.text}>
@@ -181,16 +202,18 @@ function Conversation({ token, peer, scope, goal, close, onEdit }: Props & { clo
           <form onSubmit={event => { event.preventDefault(); submit() }}>
             <label htmlFor="private-thought">{conversation ? 'Continue in your own words' : 'What matters to you?'}</label>
             <textarea autoFocus autoComplete="off" spellCheck={false} id="private-thought" value={input} rows={3}
-              maxLength={700} onChange={event => setInput(event.target.value)}
+              onChange={event => setInput(event.target.value)}
               placeholder="I want to start a repair café. I need a quiet room. I prefer mornings."/>
             <div className="actions">
               <Action secondary disabled={!book || !input.trim() || input.trim().length > 240}
                 onClick={() => review({ kind: 'knowledge', text: input.trim() })}>Review as knowledge</Action>
-              <Action submit disabled={!input.trim() || conversation.length + input.length > 3000}>Think it through</Action>
+              <Action submit disabled={!input.trim() || conversationFull || inputSize>briefBytes}>Think it through</Action>
               {goal && !input && !conversation && <Action secondary onClick={() => setInput(goal)}>Use my project goal</Action>}
               {(conversation || input) && <Action secondary onClick={() => { setInput(''); setTurns([]); setContext(undefined); setMessage('') }}>Clear conversation</Action>}
             </div>
-            {conversation.length + input.length > 3000 && <p>Clear this conversation to start another.</p>}
+            <p className="small">{inputSize.toLocaleString('en-US')} / 10,000 bytes for the latest message. Only this message and your selected notes go to Qwen.</p>
+            {inputSize>briefBytes && <p role="alert">Shorten the message. Nothing has been submitted.</p>}
+            {conversationFull && <p>Clear this conversation to start another.</p>}
           </form>
           <div className="agent-notes">
             <h3>What I remember{book && ' · ' + notes.length}</h3>
@@ -255,7 +278,9 @@ function LocalComparison({ token, peer, scope, text, notes, revision, review, on
 }) {
   const [ids, setIds] = useState<string[]>([])
   const [clarify, setClarify] = useState(false)
-  const [advice, setAdvice] = useState<Advice>()
+  const [reasoning,setReasoning] = useState(quick)
+  const [loopResult,setLoopResult] = useState<{progress:Progress,question?:string}>()
+  const [advice, setAdvice] = useState<Advice & {promptTokens?:number}>()
   const [plan, setPlan] = useState<ReviewPlan>()
   const [reply, setReply] = useState('')
   const [answer, setAnswer] = useState<Resolution>()
@@ -265,6 +290,7 @@ function LocalComparison({ token, peer, scope, text, notes, revision, review, on
   const suggested = notes.filter(n => plan?.suggested.includes(n.id) && !withheld?.has(n.id))
   function show(next?: ReviewPlan) {
     setAdvice(undefined)
+    setLoopResult(undefined)
     setPlan(next)
     setAnswer(undefined)
     setReply('')
@@ -291,6 +317,7 @@ function LocalComparison({ token, peer, scope, text, notes, revision, review, on
     if (pending.current || (action === 'compare' && !ids.length)) return
     const controller = new AbortController()
     pending.current = controller
+    const config = action==='privatePlan' && (reasoning.loop || reasoning.effort!=='off') ? reasoning : undefined
     setRunning(action)
     show()
     setError('')
@@ -298,8 +325,8 @@ function LocalComparison({ token, peer, scope, text, notes, revision, review, on
       const response = await fetch('/api/memory', {
         method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store',
         headers: { authorization: 'Bearer ' + token, 'Planetary-Peer': peer, 'content-type': 'application/json' },
-        body: JSON.stringify({ scope, revision, command: { action, text, ids, approved: true } }),
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30000)])
+        body: JSON.stringify({ scope, revision, command: { action, text, ids, approved: true, reasoning:config } }),
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(analysisMs(config,text)+5000)])
       })
       const data = await response.json()
       if (controller.signal.aborted) return
@@ -308,8 +335,12 @@ function LocalComparison({ token, peer, scope, text, notes, revision, review, on
       const now = Date.now()
       if (selected.length !== ids.length || selected.some(n=>n.updated > now || n.expires <= now)) throw Error()
       if (action === 'privatePlan') {
+        if (data.progress) {
+          setLoopResult({progress:data.progress,question:data.question})
+          if (!data.advice) return
+        }
         if (![data.advice?.proposal,data.advice?.evidence,data.advice?.question].every(x=>typeof x==='string' && x.trim())) throw Error()
-        setAdvice(data.advice)
+        setAdvice({...data.advice,promptTokens:data.promptTokens})
         return
       }
       if (!Array.isArray(data.matches) || !data.matches.every((id: string) => ids.includes(id))) throw Error()
@@ -347,11 +378,14 @@ function LocalComparison({ token, peer, scope, text, notes, revision, review, on
         show()
       }} />Ask me about uncertain context
     </label>}
+    <EffortControls value={reasoning} busy={!!running} text={text} action="Draft a private plan"
+      change={value=>{setReasoning(value); setAdvice(undefined); setLoopResult(undefined)}}/>
     <div className="actions">
       {running ? <Action secondary onClick={clear}>{running==='compare' ? 'Cancel comparison' : 'Cancel planning'}</Action>
         : <>
           <Action secondary disabled={ids.some(id=>withheld?.has(id))} onClick={()=>infer('privatePlan')}>Draft a private plan</Action>
-          {!!notes.length && <Action secondary disabled={!ids.length} onClick={()=>infer('compare')}>Compare once on this Mac</Action>}
+          {!!notes.length && text.length>700 && <p>Note comparison needs a message of 700 characters or fewer. Planning uses the full preview.</p>}
+          {!!notes.length && <Action secondary disabled={text.length>700 || !ids.length} onClick={()=>infer('compare')}>Compare once on this Mac</Action>}
         </>}
       {!running && ids.length === 1 && <Action secondary onClick={() => {
         show({ suggested: [], withheld: ids, question: { id: ids[0], reason: 'context' } })
@@ -360,8 +394,11 @@ function LocalComparison({ token, peer, scope, text, notes, revision, review, on
     </div>
     <div role="status">
       {running && (running==='compare' ? 'Comparing selected notes…' : 'Drafting on this Mac…')}
+      {loopResult && <><LoopResult {...loopResult}/>
+        {!advice && <Action secondary onClick={clear}>Discard review</Action>}</>}
       {advice && <article>
         <strong>Private Qwen suggestion</strong><p>{advice.proposal}</p>
+        {advice.promptTokens && <small>{advice.promptTokens.toLocaleString('en-US')} prompt tokens used</small>}
         <small>Check the evidence</small><p>{advice.evidence}</p>
         <small>What might still be missing</small><p>{advice.question}</p>
         <Action secondary onClick={clear}>Discard plan</Action>
