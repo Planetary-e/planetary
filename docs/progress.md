@@ -2,6 +2,8 @@
 
 ## Current milestone · 16 December 2026
 
+**Component evaluation v1.** [Decision 045](decisions/045-intelligence-evaluation.md) adds a [local run](../benchmarks/README.md#component-evaluation-v1) with 53 measurements across 26 components. [EXP-053](experiments/EXP-053.md) found two false holds on valid alternatives and one additional correct selection with a method. The relationship note added no further successes on these six tasks. Keep the platform and component references separate.
+
 **Platform evaluation v1.** [Decision 044](decisions/044-evaluation.md) adds a local [comparison command](../benchmarks/README.md#platform-evaluation-v1). [EXP-052](experiments/EXP-052.md) checks 15 groups and 29 measurements, separating replayed model evidence from fresh inference. On the full EXP-051 cohort four newly reached contributors and three losses explain the one-case net gain.
 
 **Pre-contact assessment v1.** [Decision 043](decisions/043-precontact.md) adds an optional wording check and advisory score comparison. On 80 new openings in [EXP-051](experiments/EXP-051.md), simulated contacts fell from 79 to 57, unnecessary ones from 48 to 25, and intended contributors reached rose from 31 to 32 of 40. Scripted owners fielded 19 questions, five unnecessary. The filter alone reached 28. On the 80 earlier requests reach fell from 40 to 38. Keep weak results accessible. [Replay](../benchmarks/README.md#pre-contact-assessment).

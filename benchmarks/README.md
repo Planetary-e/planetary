@@ -42,6 +42,28 @@ Use the [component record](../docs/glossary.md#component-records). Register each
 
 Keep the reference stable while evaluating a candidate. The runner prints proposals to stdout and never overwrites the baseline. For a new evaluation protocol, score the previous and proposed implementations on the same bank. Preserve the earlier reference and report, review the evidence and version the replacement explicitly. Record unseen challenges separately before reusing them as regression cases. See [Decision 044](../docs/decisions/044-evaluation.md) and [EXP-052](../docs/experiments/EXP-052.md).
 
+## Component evaluation v1
+
+Run from the same Git root on an Apple silicon Mac with the verified offline Qwen installation. Supply the pinned Resonance checkout, its installed dependencies or a separate matching dependency tree, and the local model cache containing the embedding model. The checkout defaults to the sibling repository and dependencies default to that checkout. Set these variables to existing local directories. The runner never installs models or falls back to a hosted provider.
+
+```sh
+export RESONANCE_CHECKOUT=../resonance
+export RESONANCE_DEPENDENCIES=/path/to/verified/dependency/tree
+export RESONANCE_MODELS=/path/to/local/model/cache
+npm run test:intelligence
+npm run eval:intelligence
+npm run --silent eval:intelligence -- --json
+```
+
+The test command checks the comparator without starting models. Each evaluation command runs the complete study, including live platform v1. Choose one output format. Expect local listeners, disposable stores and several minutes of offline inference. The JSON report includes synthetic pass flags and aggregate resource use. It excludes prompts, completions, reasoning, keys and private workspace data. Child failures report the stage only.
+
+- Compare each metric by fixed case position under the same [contract](../scripts/intelligence/compare.ts). Higher success rates are better. A loss and a gain require review even when the totals match. Thinking and lesson contrasts compare arms within a run. A label mention is diagnostic only.
+- Exit 0 means unchanged or improved measured quality. Exit 2 means mixed outcomes or incompatible evidence. Exit 1 means a regression or blocked evaluation. Treat privacy, authority and control failures as blockers. Review completion tokens, duration and delivery attempts separately. Timing is descriptive and never breaks a tie.
+- The [original reference](platform-v1.json) retains its own comparisons and recorded cohorts. The [component reference](intelligence-v1.json) covers the new probes. New discovery is scored separately from the fixed lists used for platform v1. Delivery order is online, interrupted, lost acknowledgement, alternating, outbound only, route lost after task, relay down and partition. Each has five trials per protocol. Counts within a condition are unpaired.
+- For a deliberately revised workload, preserve earlier references. Run `npm run --silent eval:intelligence -- --snapshot` on the reference product and review stdout privately before versioning a new file. The command runs live, does not overwrite a reference and requires an unchanged platform v1 result. Never generate a replacement on a candidate to bypass a regression.
+
+See [Decision 045](../docs/decisions/045-intelligence-evaluation.md) and [EXP-053](../docs/experiments/EXP-053.md) for what each probe tests, model budgets, baseline results and limits.
+
 ## Individual studies
 
 The public [development cases](fixtures/cases.json) are entirely synthetic. They test the [P-001](../docs/P-001.md) local contract without a model, live network or blind evaluation set.

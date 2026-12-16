@@ -320,6 +320,8 @@ To add a second organizer, repeat the process from a fresh organizer root and ad
 
 ## Verification
 
+For fresh per-component measurements see the [component evaluation prerequisites and commands](../benchmarks/README.md#component-evaluation-v1).
+
 | Command | Evidence |
 |---|---|
 | `npm run eval` | [Platform evaluation v1](../benchmarks/README.md#platform-evaluation-v1), including paired gains and losses. |

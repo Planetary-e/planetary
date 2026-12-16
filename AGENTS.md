@@ -16,7 +16,7 @@ Keep names stable across model changes. Identify the component version evaluated
 
 ## Feature evaluation
 
-Use [Platform evaluation v1](benchmarks/README.md#platform-evaluation-v1) for feature changes. Register each new feature with a named test group, a quality indicator, a cost or failure indicator and a reproducible evaluation. Report missing live evidence explicitly. Compare against the existing reference before considering a replacement. Preserve prior baselines and keep private traces outside the repository.
+Use [Platform evaluation v1](benchmarks/README.md#platform-evaluation-v1) for feature changes. Register each new feature with a named test group, a quality indicator, a cost or failure indicator and a reproducible evaluation. Report missing live evidence explicitly. For component changes, extend [Component evaluation v1](benchmarks/README.md#component-evaluation-v1) with paired synthetic cases and run its comparator tests. Compare against the existing reference before considering a replacement. Preserve prior baselines and keep private traces outside the repository.
 
 ## Design criteria
 

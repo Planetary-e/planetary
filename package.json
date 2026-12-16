@@ -21,6 +21,8 @@
     "e2e": "vite build web && node --test tests/*.e2e.ts",
     "benchmark": "node scripts/benchmark.ts",
     "eval": "node scripts/evaluate.ts",
+    "eval:intelligence": "node scripts/intelligence/run.ts",
+    "test:intelligence": "node --test scripts/intelligence/*.test.ts",
     "test:personal": "node scripts/personal-benchmark.ts",
     "test:clarification": "node scripts/clarification-benchmark.ts",
     "test:future": "node scripts/future-benchmark.ts",

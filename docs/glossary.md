@@ -57,6 +57,8 @@ A substrate is a shared service or resource that several processes rely on.
 
 ## Evaluation
 
+[Component evaluation v1](decisions/045-intelligence-evaluation.md) measures success rates and paired changes with fictional evidence only. It can run isolated local models and loopback tests. It cannot grant permissions or promote a baseline. See [EXP-053](experiments/EXP-053.md).
+
 [Platform evaluation v1](decisions/044-evaluation.md) compares feature behavior and costs against a versioned reference. It reports trade-offs and coverage gaps for human review. See the [run guide](../benchmarks/README.md#platform-evaluation-v1).
 
 ## Component records

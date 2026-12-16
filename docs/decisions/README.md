@@ -46,6 +46,7 @@
 | [042](042-offer-review.md) | Local prototype | Check an approved offer against a private need before invitation |
 | [043](043-precontact.md) | Local prototype | Clarify needs privately and assess match strength before channel approval |
 | [044](044-evaluation.md) | Local tool | Compare feature outcomes, costs and lost cases against an explicit baseline |
+| [045](045-intelligence-evaluation.md) | Local tool | Measure fresh component outcomes against matched references |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-053](EXP-053.md) measures each component with synthetic local inputs and compares quick and high thinking on common cases.
+
 [EXP-052](EXP-052.md) checks the platform evaluation reference, paired changes and reproduction with offline Qwen.
 
 [EXP-051](EXP-051.md) separates how private clarification and score filtering affect contacts, disclosures and missed collaborators on 80 previous and 80 new openings.

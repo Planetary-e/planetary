@@ -10,7 +10,7 @@ The [Resonance communication rehearsal](docs/experiments/EXP-020.md) runs separa
 
 ## Evaluate a change
 
-Run `npm run eval` from the Git root to compare the current implementation with the local reference. See [Platform evaluation v1](benchmarks/README.md#platform-evaluation-v1) for live checks, cost comparisons and coverage.
+Run `npm run eval` from the Git root to compare the current implementation with the local reference. See [Platform evaluation v1](benchmarks/README.md#platform-evaluation-v1) for live checks, cost comparisons and coverage. Run the [component evaluation](benchmarks/README.md#component-evaluation-v1) for fresh measurements of each agent role, process and shared service.
 
 ## Collaborate on your own objective
 

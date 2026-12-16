@@ -15,6 +15,8 @@ assert.equal(hash,'e6754d5da9c0ecf0a26704881d286d9113f4efaddbaecd023268140783c0b
 const check=process.argv.includes('--transfer')
 const fit=process.argv.includes('--fit')
 const fresh=process.argv.includes('--precontact')
+const audit=process.argv.includes('--audit')
+const withdrawals=[],opaque=[]
 const team=fresh||fit||process.argv.includes('--team')
 const {offers:newOffers,requests}=fresh?{offers:freshOffers,requests:allQueries}:fit?replication:original
 const teamHash=createHash('sha256').update(readFileSync(new URL(fresh?'./precontact-bank.ts':fit?'./fit-bank.ts':'./team-bank.ts',import.meta.url))).digest('hex')
@@ -37,7 +39,8 @@ async function publish(wording,index){
   const record=core.createLeasedIndexV1({...signal,itemType:'offer',groupId:'public',derivationId:'capability-study',
     originalCommitment,createdAt,expiresAt:createdAt+600000},keys)
   const data=core.serializeLeasedIndexOperationV1(record)
-  assert(!Buffer.from(data).includes(wording))
+  opaque.push(!Buffer.from(data).includes(wording))
+  assert(opaque.at(-1))
   assert.equal(index.apply(data,createdAt).status,'accepted')
   return {id:record.publicationId,withdraw(){
     const now=Date.now()
@@ -64,8 +67,11 @@ try{
       return team?[i,Math.round(hit.similarity*512)]:i
     }))
     for(const offer of offers)offer.withdraw()
-    for(const query of queries)assert.equal(search(query).length,0)
+    for(const query of queries){
+      withdrawals.push(search(query).length===0)
+      assert(withdrawals.at(-1))
+    }
     scores[arm]=rows
   }
-  console.log(JSON.stringify(team?{hash:teamHash,rows:scores.team}:{hash,transferHash:check?transferHash:undefined,scores}))
+  console.log(JSON.stringify(team?{hash:teamHash,rows:scores.team,...(audit?{withdrawals,opaque}:{})}:{hash,transferHash:check?transferHash:undefined,scores}))
 }finally{await model.close()}
