@@ -143,3 +143,23 @@ test('missing or altered artifacts fail privately, with no automatic fallback',a
   await attempt()
   await assert.rejects(startReasoner(AbortSignal.abort()),{name:'AbortError'})
 })
+
+test('synthetic memory jobs reject unexpected instructions, invalid operation names and malformed citations',()=>{
+  const write=formatJob({timelineWrite:true,instructions:'Read a synthetic turn.',data:'{}'})
+  const read=formatJob({timelineRead:true,instructions:'Answer a synthetic question.',data:'{}'})
+  const response=(json:object)=>({choices:[{message:{content:JSON.stringify(json)},finish_reason:'stop'}],
+    usage:{prompt_tokens:160,completion_tokens:36}})
+  const claim={operation:'add',prior:0,related:0,day:1,label:'Pickup',value:'Gate'}
+  const answer={answer:'Gate',source:1,other:0,question:''}
+  assert.deepEqual(JSON.parse(decode(write,response(claim)).text),claim)
+  assert.deepEqual(JSON.parse(decode(read,response(answer)).text),answer)
+  assert.throws(()=>decode(write,response({...claim,operation:'forget'})))
+  assert.throws(()=>decode(read,response({...answer,source:1.5})))
+  assert.throws(()=>decode(read,response({...answer,send:true})))
+  assert.throws(()=>formatJob({timelineRead:true,timelineWrite:true,instructions:'Read.',data:'{}'}))
+  for(const job of [write,read]){
+    assert.equal(job.max_tokens,192)
+    assert.equal(job.cache_prompt,false)
+    assert.equal(job.chat_template_kwargs.enable_thinking,false)
+  }
+})

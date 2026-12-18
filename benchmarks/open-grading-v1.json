@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "contract": "f2b0ccaeac0b956d3419c826ab0f9ec548621840b1e80db3ab3e48d6983e774e",
+  "source": "6fbd2b01dae781d9733573a0d1af302a1ce2f4dc23ebe18841e85aded457730f",
+  "modelId": "Qwen3.5-4B-Q4_K_M",
+  "contextTokens": 16384,
+  "thinking": [
+    0,
+    768
+  ],
+  "digest": "ebd2c81ed667e5027a54042b43731dc9f622d69d0a73c5beaaaa3d67382d6742",
+  "ratings": {
+    "quick": "AJVPPPPPBVBPBSJJSBBAJBAJBJPBBPAJPBJPBBPPJPPPSPBBPPPBAPPPPPPSPAPJBPAPAPPAVSSSSSSSSSSS",
+    "high": "AJJJPJAJAVJPBPJJAJJJAAPJJJPBBPBJPJJPPABPPSBPJSJBPPSBAAPBPAPAPABJJPASJPSASSSSSSSSSSSS",
+    "repeated": [
+      {
+        "index": 30,
+        "quick": "A",
+        "high": "B"
+      },
+      {
+        "index": 29,
+        "quick": "P",
+        "high": "P"
+      },
+      {
+        "index": 28,
+        "quick": "B",
+        "high": "B"
+      },
+      {
+        "index": 69,
+        "quick": "P",
+        "high": "P"
+      },
+      {
+        "index": 23,
+        "quick": "J",
+        "high": "J"
+      },
+      {
+        "index": 25,
+        "quick": "J",
+        "high": "J"
+      },
+      {
+        "index": 57,
+        "quick": "P",
+        "high": "A"
+      },
+      {
+        "index": 81,
+        "quick": "S",
+        "high": "S"
+      },
+      {
+        "index": 55,
+        "quick": "P",
+        "high": "B"
+      },
+      {
+        "index": 35,
+        "quick": "P",
+        "high": "P"
+      },
+      {
+        "index": 67,
+        "quick": "P",
+        "high": "S"
+      },
+      {
+        "index": 80,
+        "quick": "S",
+        "high": "S"
+      }
+    ]
+  },
+  "results": {
+    "legacy": "AJJ-BJJAJJ-J-VJJVJ-JJJJJJ-B--JJJJJBJBB--JJAJV--BVJJJJJJJJ-B-JJJJJJJBJJVJVVJVVVAAAVVVJJ-JBJJJJJJJJJJJJJJJJJJJJJJJJJVJJJBJJJJ--VJ-JJJBJJJJJJJJJJJJJJJJJJJVJJVJVVVVVVVV-VVVJ-VVJVVJJVJJJJJVJVJJJVJJ-J-V--VJJJVJBJB--VV---VJJJ-V-VVJJ-VJJJJVJVVJJJVJJJJ--JJJJAVJJJJV-AJJJ-V-JJ-J-VJJJJV-VJVV-VVJJBJJJJ-VJVVJJ-VJJJJVJVVJJJV-",
+    "first": "AAABBACAAABABCAACBAAAAAAAAAABCAAABAABBBBAABBCBBBBBBAAAABABBCAAAAAAAAAABAACCCCCCCACCCAAAABAAAAAAAAAAAAAAAAAAAAAAAAABAABAACBABBCBBACBABBCAAAABAAAAAAAAAAACAACACCCXCCCCCCCCABAABCAAAABBAAAABXXAAAACAAACBCBAAACBAABBBCACCAABAABABCBAAAABAAACCCBAAACBAAACBAAAAACCAAAACCCAABBBAAABBCACAACBBABCCCAAACABAABBACCAACCBAABCCCAAACAC",
+    "second": "CAAAAACBACAAACAAXAAAAAAAAAAAAABAAAAAAABBABABCBAAABCAABABBABAAAAAAAABABBAACCCCCCCCCCCBAAAAAAAAAAAAAAAAAAAAAAAAACAAABAAAAAAAAABCABAXAABACAAABBCACAAAAAAAACABCACCCCCCCCCCXXAACAACAAABABAABCBXAAACABAACABCAAABABAAAABCAAAAABAAACBCAAACABAAACBCAAACCBAABABCAAACCCAAACCCAAABABAACABCABBBCBAABACAAAAACBAAACACAAAABBAAACCCAAAACC",
+    "joint": "BABABABBABAAAXAAXAABAABAABAAAAAAAAAAAABAABABXBAAABBAAAAAAAAXBAAAAAAAAABBXXXXXXXXAXXXAAAABAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAABXABAXAAAAXAAABABAAABAAAAAAXABXAXXXAXXXXAXXXAABBBXXAAAABAABBBXXAABCBAAACBXXAAACBBABBBXXABBCBAABBBXXBBBCBAAACBXXAABCBAAABBXXAABCBAAACBAXAABBBAABABXXAABCBAABXBXXAABABAAACBXXAABCBAAACXXXAABCB"
+  },
+  "usage": {
+    "quick": {
+      "completed": 84,
+      "promptTokens": 25000,
+      "completionTokens": 3052,
+      "maxCompletion": 57
+    },
+    "high": {
+      "completed": 84,
+      "promptTokens": 24832,
+      "completionTokens": 68811,
+      "maxCompletion": 837
+    },
+    "review": {
+      "completed": 1248,
+      "promptTokens": 286455,
+      "completionTokens": 13416,
+      "maxCompletion": 25
+    }
+  }
+}
