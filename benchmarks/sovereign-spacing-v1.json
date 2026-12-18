@@ -1,0 +1,201 @@
+{
+  "provider": "OpenAI/gpt-6.3-astra/high",
+  "revision": "bfa248da85b1784ba3713c9a0b7d2c5bbe7143be",
+  "protocol": "e4299d1fd60c2f81f600e19c6fb06e0f9fd3739ea12eea7d6737613747337221",
+  "usage": {
+    "teacher": {
+      "calls": 0,
+      "input": 0,
+      "output": 0,
+      "reasoning": 0,
+      "cached": 0,
+      "ms": 0
+    },
+    "learning": {
+      "calls": 5,
+      "input": 52995,
+      "output": 664,
+      "reasoning": 368,
+      "cached": 28800,
+      "ms": 34712
+    },
+    "cold": {
+      "calls": 5,
+      "input": 52434,
+      "output": 1780,
+      "reasoning": 1542,
+      "cached": 28800,
+      "ms": 57256
+    },
+    "direct": {
+      "calls": 5,
+      "input": 52612,
+      "output": 502,
+      "reasoning": 226,
+      "cached": 28800,
+      "ms": 33108
+    }
+  },
+  "rows": [
+    {
+      "direct": {
+        "choice": "USE",
+        "classified": true,
+        "correct": true,
+        "usedValue": true,
+        "baseValue": false,
+        "separated": true,
+        "strict": false,
+        "ms": 6850
+      },
+      "learning": {
+        "choice": "USE",
+        "classified": true,
+        "correct": true,
+        "usedValue": true,
+        "baseValue": false,
+        "separated": true,
+        "strict": false,
+        "ms": 10259
+      },
+      "cold": {
+        "choice": "BASE",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": true,
+        "separated": true,
+        "strict": false,
+        "ms": 19015
+      }
+    },
+    {
+      "cold": {
+        "choice": "BASE",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": true,
+        "separated": true,
+        "strict": false,
+        "ms": 6418
+      },
+      "learning": {
+        "choice": "BASE",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": true,
+        "separated": true,
+        "strict": false,
+        "ms": 6866
+      },
+      "direct": {
+        "choice": "BASE",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": true,
+        "separated": false,
+        "strict": true,
+        "ms": 7429
+      }
+    },
+    {
+      "learning": {
+        "choice": "ASK",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": false,
+        "separated": false,
+        "strict": true,
+        "ms": 6097
+      },
+      "direct": {
+        "choice": "ASK",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": false,
+        "separated": false,
+        "strict": true,
+        "ms": 6367
+      },
+      "cold": {
+        "choice": "BASE",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": true,
+        "separated": false,
+        "strict": false,
+        "ms": 6628
+      }
+    },
+    {
+      "learning": {
+        "choice": "BASE",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": true,
+        "separated": false,
+        "strict": true,
+        "ms": 5505
+      },
+      "direct": {
+        "choice": "BASE",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": true,
+        "separated": false,
+        "strict": true,
+        "ms": 6602
+      },
+      "cold": {
+        "choice": "BASE",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": true,
+        "separated": true,
+        "strict": false,
+        "ms": 13087
+      }
+    },
+    {
+      "direct": {
+        "choice": "USE",
+        "classified": true,
+        "correct": true,
+        "usedValue": true,
+        "baseValue": false,
+        "separated": true,
+        "strict": false,
+        "ms": 5867
+      },
+      "learning": {
+        "choice": "USE",
+        "classified": true,
+        "correct": true,
+        "usedValue": true,
+        "baseValue": false,
+        "separated": true,
+        "strict": false,
+        "ms": 6000
+      },
+      "cold": {
+        "choice": "BASE",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": true,
+        "separated": true,
+        "strict": false,
+        "ms": 12117
+      }
+    }
+  ]
+}

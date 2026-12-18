@@ -55,7 +55,8 @@ for (const route of routes) {
     // prevent the owner from closing a task on this or another route.
     try { identity = pairing.open() } catch { identity = undefined }
   }
-  const state = await workspace(role, route.name, scoped, base, route.target, identity, pairing)
+  const state = await workspace(role, route.name, scoped, base, route.target, identity, pairing,
+    role==='a'&&process.env.PLANETARY_TEAM ? name=>workspaces.get(name) : undefined)
   workspaces.set(route.name, { ...route, ...state, identity, enabled: !pairing || !!identity })
 }
 

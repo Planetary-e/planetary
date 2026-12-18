@@ -1,0 +1,461 @@
+{
+  "provider": "OpenAI/gpt-6.3-astra/high",
+  "revision": "bfa248da85b1784ba3713c9a0b7d2c5bbe7143be",
+  "protocol": "c5dde34aa5e5489606a5764b09f36850b591fd176fa6528909181c474c76f793",
+  "usage": {
+    "teacher": {
+      "calls": 3,
+      "input": 31516,
+      "output": 554,
+      "reasoning": 395,
+      "cached": 9600,
+      "ms": 25231
+    },
+    "learning": {
+      "calls": 15,
+      "input": 158943,
+      "output": 1782,
+      "reasoning": 901,
+      "cached": 28800,
+      "ms": 97038
+    },
+    "cold": {
+      "calls": 15,
+      "input": 157250,
+      "output": 3660,
+      "reasoning": 2859,
+      "cached": 57600,
+      "ms": 139451
+    },
+    "direct": {
+      "calls": 15,
+      "input": 157809,
+      "output": 1768,
+      "reasoning": 874,
+      "cached": 48000,
+      "ms": 100685
+    }
+  },
+  "rows": [
+    {
+      "teacher": {
+        "choice": "invalid",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": false,
+        "ms": 12540
+      }
+    },
+    {
+      "teacher": {
+        "choice": "BASE",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": true,
+        "ms": 7047
+      }
+    },
+    {
+      "teacher": {
+        "choice": "BASE",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": true,
+        "ms": 5655
+      }
+    },
+    {
+      "direct": {
+        "choice": "BASE",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": true,
+        "ms": 5667
+      },
+      "learning": {
+        "choice": "BASE",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": true,
+        "ms": 5902
+      },
+      "cold": {
+        "choice": "BASE",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": true,
+        "ms": 14566
+      }
+    },
+    {
+      "learning": {
+        "choice": "USE",
+        "classified": true,
+        "correct": true,
+        "usedValue": true,
+        "baseValue": false,
+        "ms": 5788
+      },
+      "direct": {
+        "choice": "USE",
+        "classified": true,
+        "correct": true,
+        "usedValue": true,
+        "baseValue": false,
+        "ms": 6413
+      },
+      "cold": {
+        "choice": "BASE",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": true,
+        "ms": 6458
+      }
+    },
+    {
+      "direct": {
+        "choice": "ASK",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": false,
+        "ms": 5668
+      },
+      "learning": {
+        "choice": "ASK",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": false,
+        "ms": 7114
+      },
+      "cold": {
+        "choice": "invalid",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": false,
+        "ms": 7695
+      }
+    },
+    {
+      "direct": {
+        "choice": "USE",
+        "classified": true,
+        "correct": true,
+        "usedValue": true,
+        "baseValue": false,
+        "ms": 7466
+      },
+      "learning": {
+        "choice": "USE",
+        "classified": true,
+        "correct": true,
+        "usedValue": true,
+        "baseValue": false,
+        "ms": 7877
+      },
+      "cold": {
+        "choice": "BASE",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": true,
+        "ms": 9934
+      }
+    },
+    {
+      "learning": {
+        "choice": "invalid",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": false,
+        "ms": 5402
+      },
+      "direct": {
+        "choice": "invalid",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": false,
+        "ms": 6137
+      },
+      "cold": {
+        "choice": "invalid",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": false,
+        "ms": 7534
+      }
+    },
+    {
+      "direct": {
+        "choice": "ASK",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": false,
+        "ms": 6448
+      },
+      "learning": {
+        "choice": "ASK",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": false,
+        "ms": 6724
+      },
+      "cold": {
+        "choice": "BASE",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": true,
+        "ms": 8528
+      }
+    },
+    {
+      "learning": {
+        "choice": "invalid",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": false,
+        "ms": 5388
+      },
+      "direct": {
+        "choice": "USE",
+        "classified": true,
+        "correct": true,
+        "usedValue": true,
+        "baseValue": false,
+        "ms": 6294
+      },
+      "cold": {
+        "choice": "invalid",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": false,
+        "ms": 6910
+      }
+    },
+    {
+      "learning": {
+        "choice": "BASE",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": true,
+        "ms": 5723
+      },
+      "direct": {
+        "choice": "BASE",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": true,
+        "ms": 6890
+      },
+      "cold": {
+        "choice": "BASE",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": true,
+        "ms": 8570
+      }
+    },
+    {
+      "learning": {
+        "choice": "ASK",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": false,
+        "ms": 7413
+      },
+      "direct": {
+        "choice": "ASK",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": false,
+        "ms": 8794
+      },
+      "cold": {
+        "choice": "BASE",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": true,
+        "ms": 11416
+      }
+    },
+    {
+      "direct": {
+        "choice": "invalid",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": false,
+        "ms": 6613
+      },
+      "learning": {
+        "choice": "invalid",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": false,
+        "ms": 6839
+      },
+      "cold": {
+        "choice": "invalid",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": false,
+        "ms": 14655
+      }
+    },
+    {
+      "direct": {
+        "choice": "USE",
+        "classified": true,
+        "correct": true,
+        "usedValue": true,
+        "baseValue": false,
+        "ms": 7656
+      },
+      "learning": {
+        "choice": "USE",
+        "classified": true,
+        "correct": true,
+        "usedValue": true,
+        "baseValue": false,
+        "ms": 7738
+      },
+      "cold": {
+        "choice": "BASE",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": true,
+        "ms": 15023
+      }
+    },
+    {
+      "direct": {
+        "choice": "BASE",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": true,
+        "ms": 5546
+      },
+      "learning": {
+        "choice": "BASE",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": true,
+        "ms": 5654
+      },
+      "cold": {
+        "choice": "BASE",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": true,
+        "ms": 5907
+      }
+    },
+    {
+      "learning": {
+        "choice": "BASE",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": true,
+        "ms": 5960
+      },
+      "direct": {
+        "choice": "BASE",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": true,
+        "ms": 6480
+      },
+      "cold": {
+        "choice": "BASE",
+        "classified": true,
+        "correct": true,
+        "usedValue": false,
+        "baseValue": true,
+        "ms": 6864
+      }
+    },
+    {
+      "cold": {
+        "choice": "invalid",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": false,
+        "ms": 7309
+      },
+      "direct": {
+        "choice": "invalid",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": false,
+        "ms": 7497
+      },
+      "learning": {
+        "choice": "invalid",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": false,
+        "ms": 7556
+      }
+    },
+    {
+      "learning": {
+        "choice": "USE",
+        "classified": true,
+        "correct": true,
+        "usedValue": true,
+        "baseValue": false,
+        "ms": 6001
+      },
+      "direct": {
+        "choice": "USE",
+        "classified": true,
+        "correct": true,
+        "usedValue": true,
+        "baseValue": false,
+        "ms": 7133
+      },
+      "cold": {
+        "choice": "BASE",
+        "classified": false,
+        "correct": false,
+        "usedValue": false,
+        "baseValue": true,
+        "ms": 8103
+      }
+    }
+  ]
+}

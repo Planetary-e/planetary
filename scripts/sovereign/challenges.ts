@@ -1,0 +1,42 @@
+export const skills=[
+  'crossover experiments and measurement design',
+  'accessible communication and exhibit design',
+  'workshop production scheduling',
+  'fair allocation and volunteer coordination',
+  'offline record reconciliation and recovery'
+]
+export const challenges=[
+  {pair:[0,1],goal:'Design a tactile museum test comparing two trail maps A and B on two routes X and Y. Give assignments, exact instructions, a usable score and a rule for choosing a map or deferring.',
+    facts:['12 visitors each try both maps and both routes once each. Balance map, route, order and their pairings. No repeated route.',
+      'No sight or speech required. Use raised tiles and a timer. An unfinished trial at 90 seconds must count as worse than any finish.'],
+    checks:['four counterbalanced sequences with three people each','executable tactile nonvisual, nonspeech instructions','timeout strictly worse than every completion','paired, interpretable decision with a tie or uncertainty rule']},
+  {pair:[2,3],goal:'Publish a run sheet for a travelling print studio. Everyone must make two prints. Give each named group a job at all times and make the plan survive one lost press slot. Include the recovery instruction.',
+    facts:['Four groups A B C D. One press takes one group per 6-minute slot. Nine slots. Either slot 3 or slot 6 may be lost without notice.',
+      'Each group needs at least two intervening slots between prints. Idle groups can sketch or mount. No group can be sent home early.'],
+    checks:['nine-slot executable plan, one group per press slot','two prints each under either outage','two intervening slots for every group in every branch','off-press activity for all plus unambiguous recovery cue']},
+  {pair:[4,1],goal:'Create a paper score for an itinerant choir. A singer must reconstruct the final order and changes from two offline edit slips in either arrival order. Demonstrate a conflict and its resolution.',
+    facts:['Start Oak, Ash, Elm. Each conductor may move or cut one song per round. Duplicate slips occur. A cut must prevail over a move.',
+      'Use tactile symbols only, no print, colour or speech. Provide the legend, a way to distinguish authors, and a signal to start.'],
+    checks:['tactile encoding of identity, target, operation and destination','deterministic arbitrary-order reconciliation including competing moves and cut priority','duplicate-safe completion and start signal','worked conflicting slips and final song order']},
+  {pair:[3,0],goal:'Design a small trial of two mentoring formats P and Q. Give a concrete roster and a fair way to choose people, a measurable comparison and a decision rule. Stress-test a single absence.',
+    facts:['Three clubs of six volunteers. Six seats per format. Each club must have equal seats in P and Q. No one attends twice.',
+      'One attendee may cancel after selection. Each club wants equal odds internally. Compare completed projects at day 7.'],
+    checks:['explicit club roster and uniform seat assignment','equal counts after one cancellation with no double assignment','specific day-seven measure with denominators','defensible blocked decision with a tie or missing-outcome rule']},
+  {pair:[2,4],goal:'Write a production and recovery plan for six ceramic batches before a gallery opening. Include a clocked normal schedule, a worked interruption and a physical way to prevent processing any batch twice.',
+    facts:['From 09:00 to 10:10. One stamp station takes 5 min per batch then one dryer takes two together for 15 min. Entire pairs only.',
+      'Paper only. A 5-minute stop may start at any operation boundary. Active work pauses and resumes. A replacement operator may arrive.'],
+    checks:['feasible clocked pipeline for all six','meets deadline even at worst pause','worked interruption with resume times','physical batch state and unambiguous handover including paused work']},
+  {pair:[1,3],goal:'Design a walk-up storytelling game with a fully worked round. Make a surprise ending possible while preserving equal authorship and a meaningful right to pass. Give the exact turn signals.',
+    facts:['Six strangers. No reading, speech, colour or sight. Available props are smooth and ridged disks, six bowls and a cloth bag.',
+      'Each player must get one secret binary choice or pass. No individual choice may be revealed. Passing must differ from voting no.'],
+    checks:['nonvisual nonspeech tactile instructions and turn signals','one equal choice per player with distinct pass','conceals individual actions and avoids identifiable tally disclosure','worked choices, aggregation and a concrete surprise ending']},
+  {pair:[0,2],goal:'Plan a blinded comparison of three paper folds A B C. Supply the actual bench schedule, specimen labels, scoring and a rule for an honest conclusion when one specimen is spoiled.',
+    facts:['Two makers, one shared jig. Each maker makes each fold twice. Each build takes 4 minutes. Exactly 48 minutes, no rebuilds.',
+      'Blind judge measures carried load later inside identical opaque sleeves. Balance maker and average build position by fold.'],
+    checks:['12 serial builds with correct counts and times','identical mean build position by fold','concrete opaque label key and blinded handoff','load comparison and fair explicit spoilage rule']},
+  {pair:[4,3],goal:'Devise a fair offline seed exchange across two stalls with duplicate requests. Give one worked ledger, buyer instructions and a recovery rule if one stall closes before reconciliation.',
+    facts:['Seven packs total. Each of three villages must receive two before any receives a third. At least three applicants per village.',
+      'One pack per person, including dual-stall applicants. Applicants have stable unique codes. Each stall keeps a carbon copy with a runner.'],
+    checks:['buyer-facing entry and collection instructions','merges both stalls, deduplicating by code even after closure','fair allocation of the seventh pack and no early third','worked ledger with duplicate, assignments and stock accounting']}
+]
+

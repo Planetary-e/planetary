@@ -2,6 +2,7 @@ import { briefBytes, briefSize } from './effort.ts'
 import { startQwen } from './qwen.ts'
 import { exact } from './connection.ts'
 import { line, requireThat } from './policy.ts'
+import { deliver,labeledChoice } from './execution.ts'
 
 export type Advice = { proposal: string, evidence: string, question: string }
 export type Context = {
@@ -44,11 +45,19 @@ export function prompt(task: Task, context: Context, options = false) {
   return { advice:true, instructions: rules + ' ' + jobs[task] + briefRule, data }
 }
 
+// Judgment, assessment and contribution have their own bounded instructions.
+// Expand only the Doer's open-ended planning and synthesis jobs.
+export function draftPrompt(task:Task,context:Context,options=false){
+  const job=prompt(task,context,options)
+  if(!job.advice||(task!=='plan'&&task!=='combine')||labeledChoice(context.objective))return job
+  return {detailed:true,data:job.data,instructions:job.instructions+deliver}
+}
+
 export const startReasoner = startQwen
 
 export async function reason(worker: Pick<Awaited<ReturnType<typeof startReasoner>>, 'choose'>, task: Task,
   context: Context, signal: AbortSignal, options = false): Promise<Advice> {
-  const raw = await worker.choose(prompt(task, context, options), signal)
+  const raw = await worker.choose(draftPrompt(task, context, options), signal)
   signal.throwIfAborted()
   requireThat(raw !== 'ERROR', 'The local model abstained. Review your evidence or continue manually.')
   return parseAdvice(raw)

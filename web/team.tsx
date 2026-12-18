@@ -1,13 +1,18 @@
 import { useEffect,useRef,useState } from 'react'
 import { Action,Card,Intro,expiration } from './shared.tsx'
 import { ChannelStatus } from './channel.tsx'
+import { Coverage } from './coverage.tsx'
+import { PersonalAgent } from './personal-agent.tsx'
+import { Collaboration } from './collaboration.tsx'
+import { statedOverlap } from '../src/overlap.ts'
+import { teamProgress } from '../src/team-progress.ts'
 import type { Command,ChannelView,Organizer } from '../src/contracts.ts'
-import { precontact } from '../src/match-priority.ts'
+import { canWithdrawSearch,reviewSearches,trackSearch,type Search } from '../src/search-review.ts'
 import type { Selection } from '../src/team.ts'
 import type { FitReview } from '../src/applicability.ts'
 import type { Advice } from '../src/reason.ts'
 
-type Session={peer:string,scope:string,revision:number,view:Organizer,channel:ChannelView}
+type Session={peer:string,scope:string,revision:number,view:Organizer,channel:ChannelView,humanReplies?:import('../src/mail.ts').Message[]}
 type Props={names:string[],token:string,request:(name:string,payload?:{command:Command,scope:string,revision:number},signal?:AbortSignal)=>Promise<unknown>}
 const title=(name:string)=>name[0].toUpperCase()+name.slice(1)
 function selection(row:Session):Selection|undefined{
@@ -127,7 +132,36 @@ function OfferCheck({row,token,wording}:{row:Session,token:string,wording:string
   </div>
 }
 
+function Outcome(){
+  const [result,setResult]=useState('')
+  return <details className="alpha-outcome">
+    <summary>Assess the whole objective</summary>
+    <p>Compare the result with your success criterion. This self-assessment stays in this view until the work changes or you leave. It never approves a reply or closes a conversation.</p>
+    {result?<><p role="status">{result}</p><Action secondary onClick={()=>setResult('')}>Clear assessment</Action></>:
+      <form onSubmit={e=>{
+        e.preventDefault()
+        const data=new FormData(e.currentTarget)
+        setResult(String(data.get('result'))+' · '+String(data.get('help')))
+      }}>
+        <label>Was your goal achieved?<select required name="result" defaultValue="">
+          <option value="" disabled>Choose an outcome</option>
+          <option>Met the criterion</option><option>Needs more work</option><option>Stopped without a result</option>
+        </select></label>
+        <label>Who contributed to the result?<select required name="help" defaultValue="">
+          <option value="" disabled>Choose a contribution</option>
+          <option>Someone I could not identify at the start</option><option>Only people I already knew</option>
+          <option>No external contribution</option><option>Unsure</option>
+        </select></label>
+        <Action secondary submit>Confirm in this view</Action>
+      </form>}
+  </details>
+}
+
 export function TeamBoard({names,token,request}:Props){
+  const [book,setBook]=useState(names[0])
+  const [detail,setDetail]=useState<{peer:string,scope:string,id:string}>()
+  const [edit,setEdit]=useState(0)
+  const objectiveField=useRef<HTMLTextAreaElement>(null)
   const [rows,setRows]=useState<Record<string,Session>>({})
   const [errors,setErrors]=useState<Record<string,string>>({})
   const [busy,setBusy]=useState<Record<string,boolean>>({})
@@ -136,7 +170,7 @@ export function TeamBoard({names,token,request}:Props){
   const [message,setMessage]=useState('')
   const [thinking,setThinking]=useState(false)
   const controller=useRef<AbortController|null>(null)
-  const searches=useRef<Record<string,{work:string,need:string}>>({})
+  const searches=useRef<Record<string,Search>>({})
   const writes=useRef(new Set<string>())
   const stamp=useRef<Record<string,number>>({})
   const roster=names.join('/')
@@ -157,7 +191,10 @@ export function TeamBoard({names,token,request}:Props){
           const next=verify(await request(name,undefined,stop.signal),name)
           if(!stop.signal.aborted&&seen===stamp.current[name]){
             const work=next.view.work
-            if(!work||work.closed||work.invitation||work.expires<=Date.now())delete searches.current[name]
+            const search=searches.current[name]
+            if(search&&(!work||work.closed||work.expires<=Date.now()||work.id!==search.work||
+              next.scope!==search.scope||next.channel.stage==='stopped'))delete searches.current[name]
+            else if(search&&work?.invitation)search.need=''
             setRows(old=>({...old,[name]:next}))
           }
         }catch{
@@ -169,19 +206,35 @@ export function TeamBoard({names,token,request}:Props){
     })
     return ()=>{stop.abort();timers.forEach(clearInterval);controller.current?.abort()}
   },[roster,request])
-  const advice=precontact(Object.values(rows).flatMap(({peer,view,channel:c})=>{
-    const search=searches.current[peer],w=view.work
-    return search&&w&&search.work===w.id&&!w.closed&&w.expires>Date.now()&&c.fit!==undefined&&
-      !c.unavailable&&!c.paused&&!c.closing&&['matched','requested','active'].includes(c.stage)?
-      [{id:peer,need:search.need,score:c.fit}]:[]
-  }))
+  const {advice,caution,refine,missing,distinct}=reviewSearches(Object.values(rows),searches.current,Date.now())
   const ready=names.every(n=>rows[n])
-  const active=Object.values(rows).find(r=>r.view.work&&!r.view.work.closed)?.view.work
+  const progress=teamProgress(names.flatMap(n=>rows[n]??[]),Date.now())
+  const active=progress.goal
+  const primary=names.filter(name=>!rows[name]?.channel.reserve)
+  const sources=primary.flatMap(peer=>{
+    const r=rows[peer],w=r?.view.work,c=r?.channel
+    if(!w||w.closed||w.human||w.outcome||w.clarification||w.expires<=Date.now()||
+      !c.verified||c.unavailable||c.closing||c.paused||c.pending||c.queued||
+      !(w.decision==='declined'||w.declined||w.response))return []
+    return [{peer,scope:r.scope,revision:r.revision,work:w.id}]
+  })
+  const canReplace=active&&ready&&sources.length===3&&progress.declined===1&&progress.replies===2
+  const privateRow=rows[book]
+  const focused=detail&&rows[detail.peer]
+  const open=(row:Session)=>{
+    if(!row.view.work)return
+    setDraft(undefined)
+    controller.current?.abort()
+    setDetail({peer:row.peer,scope:row.scope,id:row.view.work.id})
+    window.scrollTo(0,0)
+  }
   const refs=names.flatMap(n=>{
     const ref=rows[n]&&selection(rows[n])
     return ref&&picked[n]===JSON.stringify(ref)?[ref]:[]
   })
   const key=JSON.stringify(refs)
+  const limits=draft?.key===key&&draft.expires>Date.now()?
+    statedOverlap(refs.map(s=>rows[s.peer].view.work!.response!.text)):undefined
   useEffect(()=>{
     setDraft(undefined)
     controller.current?.abort()
@@ -201,10 +254,12 @@ export function TeamBoard({names,token,request}:Props){
     try{
       for(const command of commands){
         row=verify(await request(name,{command,scope:row.scope,revision:row.revision}),name)
-        if(command.action==='findSkill'&&row.view.work)searches.current[name]={work:row.view.work.id,need:command.wording}
-        if(command.action==='closeWork'||command.action==='clearWork')delete searches.current[name]
+        if(command.action==='findSkill'&&row.view.work)trackSearch(searches.current,name,{work:row.view.work.id,scope:row.scope,need:command.wording})
+        if(command.action==='inviteWork'&&searches.current[name])searches.current[name].need=''
+        if(['withdrawSearch','closeWork','clearWork'].includes(command.action))delete searches.current[name]
         setRows(old=>({...old,[name]:row}))
       }
+      return row
     }catch(error){setErrors(old=>({...old,[name]:String(error)}))}
     finally{writes.current.delete(name);setBusy(old=>({...old,[name]:false}))}
   }
@@ -218,39 +273,90 @@ export function TeamBoard({names,token,request}:Props){
     }catch(error){setMessage(control.signal.aborted?'Stopped. Check the current permissions.':String(error))}
     finally{controller.current=null;setThinking(false)}
   }
-  return <main className="planetary-main">
-    <Intro eyebrow="Alex · Local team" title="One objective, separate conversations">
-      Each contributor sees only what you approve for them. A match never sends a question.
+  const agentBar=ready&&<div className="alpha-bar">
+    <label>Private workspace<select aria-label="Private workspace" value={book} onChange={e=>setBook(e.target.value)}>
+      {names.filter(n=>!rows[n]?.channel.reserve||!!rows[n]?.view.work).map(n=><option key={n} value={n}>{title(n)}</option>)}
+    </select></label>
+    <PersonalAgent key={privateRow.scope} peer={book} scope={privateRow.scope} token={token}
+      objective={active?undefined:objectiveField} goal={privateRow.view.work?.closed?undefined:privateRow.view.work?.objective}/>
+  </div>
+  if(detail){
+    const work=focused?.view.work
+    return <main className="planetary-main alpha">
+      <div className="alpha-bar">
+        <Action secondary onClick={()=>setDetail(undefined)}>Back to team</Action>
+        <span>Alex · {title(detail.peer)} workspace</span>
+      </div>
+      {focused&&focused.scope===detail.scope&&work&&work.id===detail.id&&
+        (work.closed||work.response||work.human||['idle','stopped'].includes(focused.channel.stage))?
+        <fieldset className="interaction" disabled={busy[focused.peer]} key={detail.scope+detail.id}>
+          {errors[focused.peer]&&<p role="alert">{errors[focused.peer]}</p>}
+          {!work.human&&<PersonalAgent peer={focused.peer} scope={focused.scope} token={token}
+            goal={work.closed?undefined:work.objective} onEdit={()=>setEdit(i=>i+1)}/>}
+          {!work.human&&<ChannelStatus channel={focused.channel} organizer perform={cmd=>void send(focused,cmd)}/>}
+          <Collaboration role="a" peer={focused.peer} scope={focused.scope} token={token} channel={focused.channel}
+            revision={focused.revision} notebookEdit={edit} w={work} humanReplies={focused.humanReplies}
+            perform={cmd=>void send(focused,cmd)}/>
+        </fieldset>:<p role="status">This workspace changed or is unavailable. Return to the team to check its status.</p>}
+    </main>
+  }
+  return <main className="planetary-main alpha">
+    <Intro eyebrow="Local collaboration · Alpha 1" title={active?'Your collaboration':'What would you like to achieve?'}>
+      {active?'Review each contribution against your goal. You can close a conversation at any time.':
+        'Start privately. You decide who to ask and exactly what each person receives. Use fictional details only.'}
     </Intro>
-    {!active&&ready&&<Card title="Discover contributors">
-      <form onSubmit={e=>{
+    {!ready&&<p role="status">Checking your local workspaces…</p>}
+    {progress.mixed&&<p role="alert">These workspaces have different goals. Review them separately or close a conversation before continuing.</p>}
+    {!active&&!progress.mixed&&ready&&<Card title="Your objective">
+      {agentBar}
+      <p className="small">Each workspace has its own private notes. Opening your agent or saving a goal never contacts the person named here.</p>
+      <form className="alpha-start" onSubmit={e=>{
         e.preventDefault()
         const form=new FormData(e.currentTarget)
+        const objective=String(form.get('objective')),criteria=String(form.get('criteria'))
+        if((e.nativeEvent as SubmitEvent).submitter?.getAttribute('name')==='private'){
+          if(names.some(n=>String(form.get(n)||'').trim())){
+            setMessage('Clear the discovery fields to save privately, or review the wording and search selected routes.')
+            return
+          }
+          if(!privateRow.view.work)void send(privateRow,{action:'objective',objective,criteria}).then(row=>{if(row)open(row)})
+          return
+        }
         if(!names.some(n=>String(form.get(n)||'').trim())){
           setMessage('Enter at least one discovery description.')
           return
         }
         setMessage('')
-        const objective=String(form.get('objective')),criteria=String(form.get('criteria'))
         for(const name of names){
           const wording=String(form.get(name)||'').trim()
           if(wording&&!rows[name].view.work)void send(rows[name],{action:'objective',objective,criteria},
             {action:'findSkill',approved:true,wording})
         }
       }}>
-        <label>Private team objective<textarea required name="objective" maxLength={460}/></label>
-        <label>Success criterion<input required name="criteria" maxLength={180}/></label>
-        <p>Enter the same need or different roles. Leave a field blank to skip it. The local relays receive fingerprints and deadlines. Topics may be inferred.</p>
+        <label>Private team objective<textarea ref={objectiveField} required name="objective" maxLength={460}
+          placeholder="I need paper that takes our ink and is in stock."/></label>
+        <label>Success criterion<input required name="criteria" maxLength={180}
+          placeholder="Name one paper that passes both checks."/></label>
+        <button className="button button-secondary" type="submit" name="private"
+          disabled={privateRow.channel.reserve||!!privateRow.view.work||Object.values(busy).some(Boolean)}>Save privately in {title(book)} workspace</button>
+        <p className="small">Leave the discovery fields empty to work privately or ask Sam by test email.</p>
+        <h3>Discover contributors</h3>
+        <p>Searching saves your objective and criterion locally in each selected workspace. Leave a field blank to skip it. The relays receive discovery fingerprints and deadlines. Topics may be inferred.</p>
         <p className="small">Optional wording checks send just one field to offline Qwen. You can revise it privately. Only searching publishes a fingerprint.</p>
-        <div className="team-grid">{names.map(n=><DiscoveryWording key={n} token={token} peer={n} disabled={!!rows[n]?.view.work}/>)}</div>
-        {names.every(n=>rows[n]?.view.work?.closed)?<p>Clear a closed workspace before starting another search.</p>:<>
+        <div className="team-grid">{primary.map(n=><DiscoveryWording key={n} token={token} peer={n} disabled={!!rows[n]?.view.work}/>)}</div>
+        {primary.every(n=>rows[n]?.view.work?.closed)?<p>Clear a closed workspace before starting another search.</p>:<>
           <Action submit disabled={Object.values(busy).some(Boolean)}>Search selected routes</Action>
           {message&&<p role="status">{message}</p>}
         </>}
       </form>
     </Card>}
     {active&&<Card title={active.objective!}><p>{active.criteria}</p>
+      {agentBar}
+      <p className="alpha-counts">Contributions {progress.replies} · Reviewed {progress.reviewed} · Declined {progress.declined} · Email threads {progress.mail}</p>
+      {ready&&distinct>1&&missing.length>0&&<p role="status">No clear match yet on {missing.map(title).join(', ')}. If every skill is essential, wait or refine that search before alerting other people. You can proceed if the routes are alternatives.</p>}
+      {!!progress.declined&&<p role="status">A contributor declined. Keep the other replies. Use a separate route for the missing skill only.</p>}
       <p className="small">Only selected replies with separate permission can enter a local draft. Closing a conversation stops future use. Recipients may keep earlier copies.</p>
+      {ready&&<Outcome key={progress.key}/>}
     </Card>}
     <div className="team-grid">{names.map(name=>{
       const row=rows[name]
@@ -258,16 +364,34 @@ export function TeamBoard({names,token,request}:Props){
       const w=row.view.work,c=row.channel,ref=selection(row)
       const assessment=advice.get(name)
       const act=(command:Command)=>void send(row,command)
+      if(c.reserve&&!w)return <section key={name} aria-label={title(name)+' workspace'}>
+        <Card title={title(name)+' · Backup'}>
+          {errors[name]&&<p role="alert">{errors[name]}</p>}
+          {canReplace?<form key={progress.key} onSubmit={e=>{
+            e.preventDefault()
+            act({action:'prepareBackup',approved:true,sources})
+          }}>
+            <p>Prepare one additional route for the missing skill. Only your goal and criterion are copied locally. The earliest deadline stays in place. No messages or permissions carry over.</p>
+            <label className="attest"><input required type="checkbox"/>I approve looking for one replacement.</label>
+            <Action submit disabled={busy[name]}>Prepare backup privately</Action>
+          </form>:<p>Available after one refusal and two live replies to the same goal. No automatic contact.</p>}
+        </Card>
+      </section>
       return <section key={name} aria-label={title(name)+' workspace'}>
         <fieldset className="interaction" disabled={busy[name]}>
           <Card title={title(name)}>
             {errors[name]&&<p role="alert">{errors[name]}</p>}
-            {w&&<ChannelStatus channel={c} organizer perform={act}/>}
+            {w&&!w.human&&<ChannelStatus channel={c} organizer perform={act}/>}
             {w&&!w.closed&&<p className="small">Expires {expiration(w.expires)}</p>}
-            {!w&&!active&&<p>Available for a private search.</p>}
-            {w?.closed?<><p>Closed · {w.closed}</p><Action disabled={c.closing} secondary onClick={()=>act({action:'clearWork'})}>Clear workspace</Action></>:
+            {!w&&!active&&!progress.mixed&&<p>Available for a private search.</p>}
+            {progress.mixed&&w&&!w.closed&&<p>{w.objective} · {w.criteria}</p>}
+            {w?.human?<><p>Sam · Test email · {w.human.link.status}</p>
+              <Action secondary onClick={()=>open(row)}>Open test email</Action></>:
+            w?.closed?<><p>Closed · {w.closed}</p><Action disabled={c.closing} secondary onClick={()=>act({action:'clearWork'})}>Clear workspace</Action></>:
               <>
-                {active&&(!w||c.stage==='idle'||c.stage==='stopped')&&<form onSubmit={e=>{
+                {w&&(w.response||w.outcome||['idle','stopped'].includes(c.stage))&&
+                  <Action secondary onClick={()=>open(row)}>{w.response?'Review with my agent':'Open private workspace'}</Action>}
+                {active&&ready&&!c.closing&&!w?.offer&&(!w||c.stage==='idle'||c.stage==='stopped')&&<form onSubmit={e=>{
                   e.preventDefault()
                   const wording=String(new FormData(e.currentTarget).get('wording'))
                   const find={action:'findSkill',approved:true,wording} as const
@@ -279,31 +403,45 @@ export function TeamBoard({names,token,request}:Props){
                   <Action submit>Search this route</Action>
                 </form>}
                 {c.stage==='listing'&&<p>{c.fit!==undefined?'Weak match withheld. No contact requested.':'Waiting for a relevant offer.'}</p>}
-                {c.stage==='matched'&&<p className="small" role="status">{assessment?({
+                {canWithdrawSearch(w,c,Date.now())&&<div className="lesson">
+                  {ready&&refine===name&&<p role="status">What specific result do you need? This match is uncertain. You can withdraw and use a clearer action and outcome before alerting anyone. Leave out private details.</p>}
+                  <Action secondary onClick={()=>act({action:'withdrawSearch'})}>Withdraw this search</Action>
+                  <p className="small">Keep your goal, deadline and other conversations. You can enter new wording after withdrawal.</p>
+                </div>}
+                {c.stage==='matched'&&!(ready&&refine===name)&&<p className="small" role="status">{caution.has(name)?
+                  'A similar request was declined. This alternative has a limited match signal. Consider refining the search before alerting another person.':assessment?({
                   review:'Worth reviewing first. Similar wording alone cannot establish fit.',
                   tentative:'Possible paraphrase. This weak match leads so far. Review only if you want to alert this person.',
                   hold:'Hold off for now. The signal is weak or too close to another result. Consider clarifying the service first.',
                   wait:'Another match currently ranks higher for this wording. Consider checking it first.'
                 })[assessment]:'Compare manually. The original search wording or a current result is unavailable.'}</p>}
-                {c.stage==='matched'&&c.weak&&<details>
+                {c.reserve&&c.stage==='matched'&&(c.fit??0)<.8&&<p>Backup match too uncertain. Withdraw the search and refine the wording.</p>}
+                {!c.reserve&&c.stage==='matched'&&c.weak&&<details>
                   <summary>Weak match withheld</summary>
                   <p>This may be unrelated. Asking for a private channel alerts {title(name)}. Your objective and search wording stay private.</p>
                   <Action secondary disabled={c.pending} onClick={()=>act({action:'requestWeakChannel'})}>Request channel for weak match</Action>
                 </details>}
-                {c.stage==='matched'&&!c.weak&&<><p>Possible fit. Verify before sharing anything.</p><Action secondary={assessment==='wait'} disabled={c.pending} onClick={()=>act({action:'requestChannel'})}>Request private channel</Action></>}
+                {c.stage==='matched'&&!c.weak&&(!c.reserve||(c.fit??0)>=.8)&&<><p>Possible fit. Verify before sharing anything.</p><Action secondary={caution.has(name)||assessment==='wait'} disabled={c.pending} onClick={()=>act({action:'requestChannel'})}>Request private channel</Action></>}
                 {c.stage==='active'&&w&&!w.offer&&!c.awaitingOffer&&<Action onClick={()=>act({action:'inspectWork'})}>Verify and read offer</Action>}
                 {w?.offer&&<blockquote>{w.offer.text}</blockquote>}
                 {w?.offer&&!w.invitation&&(!w.offer.model?<p className="small">Manual review only. The contributor has not allowed model use.</p>:
                   c.verified&&!c.unavailable&&!c.paused&&!c.pending&&!c.closing&&!c.queued&&w.expires>Date.now()&&
                   <OfferCheck key={JSON.stringify([row.scope,row.revision,w.id,w.offer.id])} row={row} token={token}
-                    wording={searches.current[name]?.work===w.id?searches.current[name].need:''}/>)}
-                {w?.offer&&!w.invitation&&<Action onClick={()=>act({action:'inviteWork',history:false})}>Invite to collaborate</Action>}
+                    wording={searches.current[name]?.work===w.id&&searches.current[name].scope===row.scope?searches.current[name].need:''}/>)}
+                {w?.offer&&!w.invitation&&<form key={w.id} onSubmit={e=>{
+                  e.preventDefault()
+                  act({action:'inviteWork',history:new FormData(e.currentTarget).has('history')})
+                }}>
+                  <label className="attest"><input name="history" type="checkbox"/>Ask to keep private coordination notes for 24 hours. Both of you must agree again before reuse.</label>
+                  <Action submit>Invite to collaborate</Action>
+                </form>}
                 {w?.invitation&&!w.decision&&<p>Waiting for consent.</p>}
                 {w?.decision==='declined'||w?.declined?<p>Declined.</p>:w?.decision==='accepted'&&!w.request&&<form onSubmit={e=>{
                   e.preventDefault()
                   const f=new FormData(e.currentTarget)
                   act({action:'askWork',text:String(f.get('question')),model:f.has('model')})
                 }}>
+                  <p className="small">Give enough context to interpret the question. Ask for the specific fact this person can verify. Include only details you want to share.</p>
                   <label>Question for {title(name)}<textarea name="question" required maxLength={400}/></label>
                   <label className="attest"><input name="model" type="checkbox"/>Allow their local Qwen to use this question for the task.</label>
                   <Action submit>Queue question</Action>
@@ -313,7 +451,8 @@ export function TeamBoard({names,token,request}:Props){
                   {w.outcome?<p>Reviewed · {w.outcome}</p>:ref?<label className="attest"><input type="checkbox" checked={picked[name]===JSON.stringify(ref)}
                     onChange={e=>{const value=e.target.checked?JSON.stringify(ref):'';setPicked(old=>({...old,[name]:value}))}}/>Include {title(name)} in private synthesis</label>:
                     <p>Unavailable for synthesis. Check the grant and connection.</p>}
-                  {!w.outcome&&<details><summary>Review this contribution</summary>
+                  {w.clarification&&<p>{w.clarification.answer===undefined?'Waiting for clarification.':w.clarification.answer?'Clarification received. Review it in this conversation.':'Clarification declined.'}</p>}
+                  {!w.outcome&&(!w.clarification||w.clarification.answer!==undefined)&&<details><summary>Review this contribution</summary>
                     <form onSubmit={e=>{
                       e.preventDefault()
                       const f=new FormData(e.currentTarget)
@@ -329,6 +468,7 @@ export function TeamBoard({names,token,request}:Props){
                   </details>}</>}
                 {w&&<div className="actions"><Action danger onClick={()=>act({action:'closeWork'})}>Close conversation</Action></div>}
               </>}
+            {!w?.human&&<Coverage key={JSON.stringify([row.peer,row.scope,row.revision,w?.id])} row={row} token={token}/>}
           </Card>
         </fieldset>
       </section>
@@ -339,6 +479,10 @@ export function TeamBoard({names,token,request}:Props){
         <Action disabled={refs.length<2} onClick={combine}>Combine selected replies with Qwen</Action>}
       {message&&<p role="status">{message}</p>}
       {draft?.key===key&&draft.expires>Date.now()&&<div className="finding" role="status">
+        {limits&&<div><h3>Check the stated ranges</h3>
+          <p>{limits.overlap?'Common range from '+limits.overlap.first+' to '+limits.overlap.second+' '+limits.unit+' inclusive.':'The stated ranges do not overlap.'}</p>
+          <p>Calculated from the selected answers alone. Check that the units, conditions and original sources agree before using the draft.</p>
+        </div>}
         <h3>Private team draft</h3><p>{draft.answer.proposal}</p><p>{draft.answer.evidence}</p><p>{draft.answer.question}</p>
         <Action secondary onClick={()=>setDraft(undefined)}>Discard draft</Action></div>}
     </Card>}

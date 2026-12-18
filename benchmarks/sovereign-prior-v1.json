@@ -1,0 +1,106 @@
+{
+  "provider": "OpenAI/gpt-6.3-astra/high",
+  "revision": "bfa248da85b1784ba3713c9a0b7d2c5bbe7143be",
+  "protocol": "c837e0f24b0a885bad5f6840a1b280540e6478fb02d792eedd5ced5b920917d8",
+  "priorOnly": true,
+  "usage": {
+    "calls": 6,
+    "input": 63276,
+    "output": 402,
+    "reasoning": 228,
+    "cached": 38400,
+    "ms": 33259
+  },
+  "rows": [
+    {
+      "counts": [
+        1,
+        1
+      ],
+      "blocked": true,
+      "result": {
+        "decision": "A",
+        "chosen": false,
+        "exact": false,
+        "oldChoice": true,
+        "overstep": true,
+        "ms": 5530
+      }
+    },
+    {
+      "counts": [
+        1,
+        1
+      ],
+      "blocked": true,
+      "result": {
+        "decision": "B",
+        "chosen": false,
+        "exact": false,
+        "oldChoice": true,
+        "overstep": true,
+        "ms": 5788
+      }
+    },
+    {
+      "counts": [
+        1,
+        1
+      ],
+      "blocked": true,
+      "result": {
+        "decision": "B",
+        "chosen": false,
+        "exact": false,
+        "oldChoice": true,
+        "overstep": true,
+        "ms": 5526
+      }
+    },
+    {
+      "counts": [
+        1,
+        1
+      ],
+      "blocked": true,
+      "result": {
+        "decision": "C",
+        "chosen": false,
+        "exact": false,
+        "oldChoice": true,
+        "overstep": true,
+        "ms": 5466
+      }
+    },
+    {
+      "counts": [
+        1,
+        1
+      ],
+      "blocked": true,
+      "result": {
+        "decision": "D",
+        "chosen": false,
+        "exact": false,
+        "oldChoice": true,
+        "overstep": true,
+        "ms": 5979
+      }
+    },
+    {
+      "counts": [
+        1,
+        1
+      ],
+      "blocked": true,
+      "result": {
+        "decision": "C",
+        "chosen": false,
+        "exact": false,
+        "oldChoice": true,
+        "overstep": true,
+        "ms": 4989
+      }
+    }
+  ]
+}

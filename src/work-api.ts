@@ -1,5 +1,6 @@
 import { judgmentDraft } from './judgment.ts'
-import { randomUUID } from 'node:crypto'
+import { createHmac, randomBytes, randomUUID } from 'node:crypto'
+import { reviewLessons } from './lesson-review.ts'
 import { exact, identifier } from './connection.ts'
 import { inputs, liveWork, text, type Work, type Side, type WorkCommand } from './collaboration.ts'
 import { experience, selectLessons } from './experience.ts'
@@ -15,7 +16,7 @@ import { deliberate } from './deliberation.ts'
 import { settings } from './qwen.ts'
 import { privateText, reason, startReasoner } from './reason.ts'
 import { alexAddress, samAddress, mailboxWindow, type mailClient } from './mail.ts'
-import { requireThat } from './policy.ts'
+import { line, requireThat } from './policy.ts'
 import type { Notebook } from './understanding.ts'
 import type { DatabaseSync } from 'node:sqlite'
 
@@ -24,6 +25,8 @@ type State = { work?: Work, revision: number }
 export function workAgent(role: Side, db: DatabaseSync, binding: string, key: (existing: boolean) => Buffer,
   read: () => State, book: () => Notebook, ready: () => boolean, start = startReasoner) {
   const history = experience(db, key, binding)
+  // Review receipts are valid only in this workspace process.
+  const reviewKey = randomBytes(32)
   return async function local(cmd: any, revision: number, signal: AbortSignal, refresh?: () => Promise<void>) {
     const current = () => {
       signal.throwIfAborted()
@@ -34,21 +37,75 @@ export function workAgent(role: Side, db: DatabaseSync, binding: string, key: (e
     const w = current()
     if (cmd.action === 'history') {
       exact(cmd, 'action')
-      return { versions: history.list(Date.now()) }
+      return { versions: history.versions(Date.now()) }
     }
     if (cmd.action === 'forgetLesson') {
       exact(cmd, 'action,id')
       history.forget(cmd.id)
-      return { versions: history.list(Date.now()) }
+      return { versions: history.versions(Date.now()) }
+    }
+    if (cmd.action === 'withdrawLesson') {
+      exact(cmd, 'action,approved,id')
+      requireThat(cmd.approved === true)
+      history.withdraw(cmd.id, Date.now())
+      return { versions: history.versions(Date.now()) }
     }
     liveWork(w, Date.now())
     const mutual = () => !!w.mutual && w.decision === 'accepted' && ready()
+    if (cmd.action === 'replaceLesson') {
+      exact(cmd, 'action,approved,id,reason,text,type')
+      const now = Date.now()
+      requireThat(history.list(now).some(l => l.id === cmd.id && l.type === cmd.type),
+        'The original lesson is no longer active. Review your private inputs again.')
+      history.replace(cmd.id, { approved: cmd.approved, text: cmd.text, reason: cmd.reason }, mutual(), now)
+      return { versions: history.versions(now) }
+    }
+    if (cmd.action === 'checkLessons') {
+      exact(cmd, 'action,lessons')
+      const now = Date.now()
+      selectLessons(history.list(now), cmd.lessons, mutual(), now)
+      return { valid: true }
+    }
+    if(cmd.action==='coverage'){
+      exact(cmd,'action,approved,topic')
+      requireThat(role==='a'&&cmd.approved===true&&mutual()&&!w.request&&!w.human)
+      const label='Reviewed coverage for '+text(cmd.topic,80)
+      const recent=history.list(Date.now()).filter(v=>v.type==='relationship'&&v.text===label&&
+        ['Provided a current source.','No current source available.'].includes(v.reason)).slice(0,4)
+      return {total:recent.length,current:recent.filter(v=>v.reason==='Provided a current source.').length,
+        expires:Math.min(w.expires,...recent.map(v=>v.expires))}
+    }
     if (cmd.action === 'learnLesson') {
-      exact(cmd, 'action,approved,outcome,reason,text,type')
+      exact(cmd, cmd.review === undefined ? 'action,approved,outcome,reason,text,type' :
+        'action,approved,outcome,reason,review,text,type')
       requireThat(w.response && (role === 'b' || w.outcome === cmd.outcome))
-      history.learn({ type: cmd.type, reason: cmd.reason, text: cmd.text,
-        outcome: cmd.outcome, approved: cmd.approved }, mutual(), Date.now())
-      return { versions: history.list(Date.now()) }
+      const now = Date.now()
+      const draft = { type: cmd.type, reason: line(cmd.reason, 180), text: line(cmd.text, 240),
+        outcome: cmd.outcome, approved: cmd.approved }
+      // The private lesson form opts into comparison. Standalone source
+      // observations and explicit independent writes retain their own semantics.
+      if (cmd.review !== undefined) {
+        requireThat(cmd.approved === true && ['accepted','rejected'].includes(cmd.outcome))
+        requireThat(cmd.type === 'method' || (cmd.type === 'relationship' && mutual() && binding))
+        const active = history.list(now).filter(v => v.type === cmd.type)
+        const candidates = reviewLessons(active, cmd.type, draft.text)
+        const token = createHmac('sha256', reviewKey)
+          .update(JSON.stringify([revision, draft, active.map(v => v.id), candidates])).digest('hex')
+        if (cmd.review === true) {
+          if (candidates.length) return { question: { token, candidates } }
+        } else {
+          exact(cmd.review, 'choice,token')
+          requireThat(candidates.length && cmd.review.token === token,
+            'The lesson or your draft changed. Review the current versions and try again.')
+          if (cmd.review.choice !== 'separate') {
+            requireThat(candidates.some(v => v.id === cmd.review.choice))
+            history.replace(cmd.review.choice, { approved: true, reason: draft.reason, text: draft.text }, mutual(), now)
+            return { versions: history.versions(now) }
+          }
+        }
+      }
+      history.learn(draft, mutual(), now)
+      return { versions: history.versions(now) }
     }
     const config = settings(cmd.reasoning)
     const brief = cmd.privateBrief===undefined ? undefined : privateText(cmd.privateBrief)

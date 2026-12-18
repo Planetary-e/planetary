@@ -260,3 +260,30 @@ blockquote { padding: 13px 15px; margin: 14px 0; color: var(--ink); background: 
 .team-grid > *, .team-grid fieldset { min-width: 0; }
 .team-grid .card { margin: 0; }
 .team-grid .button { white-space: normal; }
+.alpha { flex: 1; overflow-wrap: anywhere; }
+.alpha .intro { margin-bottom: 28px; }
+.alpha .intro h1 { max-width: 22ch; }
+.alpha-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; margin: 0 0 20px; }
+.alpha-bar label { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0; }
+.alpha-bar select { width: auto; margin: 0; }
+.alpha-bar .agent-launch { margin: 0; }
+.alpha form > h3 { margin: 28px 0 8px; padding-top: 20px; border-top: 1px solid var(--line); }
+.alpha .card .button { white-space: normal; }
+.alpha .card .button + p { margin-top: 12px; }
+.alpha .card > .button { margin-top: 12px; }
+.alpha .card > p + .alpha-bar { margin-top: 20px; }
+.alpha-start > label, .alpha-outcome label { display: block; margin-bottom: 18px; }
+.alpha-start textarea, .alpha .team-grid textarea { margin-top: 7px; }
+.alpha-start .team-grid .button { margin-top: 9px; }
+.alpha-start input, .alpha-start textarea { font-weight: 400; }
+.alpha-start input::placeholder, .alpha-start textarea::placeholder { color: #647064; }
+.alpha .team-grid form > label { display: block; margin: 14px 0; }
+.alpha .team-grid form > label.attest { display: flex; }
+
+.open-work .lesson-fields { min-width: 0; border: 0; margin: 0; padding: 0; display: grid; gap: 12px; }
+
+.alpha-counts { font-weight: 600; font-variant-numeric: tabular-nums; }
+.alpha-outcome { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 16px; }
+.alpha-outcome summary { color: var(--accent-strong); font-weight: 650; }
+.alpha-outcome p { margin: 12px 0; }
+.alpha-outcome label { max-width: 100%; }

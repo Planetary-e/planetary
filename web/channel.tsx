@@ -10,6 +10,7 @@ export function ChannelStatus({ channel, organizer, perform }: {
   const pause = !channel.paused && channel.resumeAt && channel.resumeAt > Date.now() ? channel.resumeAt : undefined
   const status = channel.paused ? 'Sync paused' : closing ? 'Stopped locally' : pending ? 'Delivery uncertain' :
     channel.queued ? 'Queued locally' : pause ? 'Waiting for relay quota' : unavailable ? 'Relay unavailable' :
+    channel.offerPaused ? 'Offer withdrawn' :
     stage === 'active' ? verified ? 'Peer verified' : channel.awaitingOffer ? 'Waiting for signed offer' : 'Verification needed' :
     ({ idle: 'Local only', listing: 'Matching', matched: 'Match to review', requested: 'Awaiting review',
       review: 'Invitation to review', stopped: 'Channel closed' })[stage]

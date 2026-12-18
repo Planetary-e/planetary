@@ -1,4 +1,5 @@
 import { catalogue } from './capabilities.ts'
+import {backupObjective,reserveOnce,type BackupMember} from './backup.ts'
 import { mailbox as agentMailbox } from './dispatch.ts'
 import { randomUUID } from 'node:crypto'
 import { setTimeout as wait } from 'node:timers/promises'
@@ -26,7 +27,8 @@ export function inferenceAction(action: unknown) {
 // One local owner, one independently consented relationship. Nothing here
 // routes on identifiers supplied by another peer. Mail has its own process.
 export async function workspace(role: Role, name: string, scoped: boolean, base: number,
-  peerPort: number, identity: Identity | undefined, pairing: Pick<Identity, 'active' | 'binding' | 'address'> | undefined = identity) {
+  peerPort: number, identity: Identity | undefined, pairing: Pick<Identity, 'active' | 'binding' | 'address'> | undefined = identity,
+  member?:(name:string)=>BackupMember|undefined) {
   const { MAIL, PLANETARY_CHANNEL: settings, PLANETARY_TEAM } = process.env
   const PLANETARY_CHANNEL = PLANETARY_TEAM ? JSON.parse(PLANETARY_TEAM)[name] : settings
   requireThat(!PLANETARY_TEAM || typeof PLANETARY_CHANNEL==='string')
@@ -211,11 +213,11 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
         try{return await tasks.run(data.command,data.revision,()=>memory().current(Date.now()),signal)}
         finally{pending=undefined}
       }
-      if (agent && ['history', 'learnLesson', 'forgetLesson', 'reason', 'workRelevance'].includes(data.command.action)) {
+      if (agent && ['history', 'coverage', 'learnLesson', 'replaceLesson', 'withdrawLesson', 'forgetLesson', 'checkLessons', 'reason', 'workRelevance'].includes(data.command.action)) {
         const cmd = data.command
         if (cmd.action !== 'reason' && cmd.action !== 'workRelevance') {
-          if (cmd.action !== 'history') pending?.abort()
-          if (cmd.action === 'learnLesson' && cmd.type === 'relationship') await channel!.checkWork()
+          if (!['history','checkLessons'].includes(cmd.action)) pending?.abort()
+          if (cmd.action === 'coverage' || (['learnLesson','replaceLesson'].includes(cmd.action) && cmd.type === 'relationship')) await channel!.checkWork()
           return agent(cmd, data.revision, AbortSignal.timeout(12000))
         }
         requireThat(disconnected && !pending)
@@ -292,8 +294,23 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
       const { revision, command } = data
       const state = load()
       requireThat(revision === state.revision, 'This view has changed. Check the latest details and try again.')
+      // Dependencies of a copied suggestion stay on this node. Recheck
+      // in the workspace queue before accepting the owner's release.
+      if (data.lessonIds !== undefined) {
+        requireThat(!remote && agent && ['replyWork','answerWork'].includes(command.action))
+        await agent({action:'checkLessons',lessons:data.lessonIds},revision,AbortSignal.timeout(12000))
+      }
       if (general) {
         pending?.abort()
+        if(command.action==='prepareBackup'){
+          requireThat(!remote&&method==='POST'&&member&&channel?.view().reserve&&channel.stopped()&&
+            identity?.active()&&state.view.role==='a'&&!state.view.work)
+          const now=Date.now()
+          const prepared=backupObjective(command,name,member,now)
+          state.view.work=prepared.work
+          reserveOnce(local.db,prepared,now,()=>save(state))
+          return snapshot()
+        }
         if (['inviteHuman', 'sendHuman', 'checkHuman', 'receiptHuman', 'closeHuman'].includes(command.action)) {
           requireThat(channel?.stopped() && state.view.role === 'a' && state.view.work && mail)
           const replies = await general.human(state.view.work, command, mail, () => save(state))

@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "modelId": "Qwen3.5-4B-Q4_K_M",
+  "contextTokens": 16384,
+  "thinking": 768,
+  "contract": "4a32bdd6e4dddbd7d4581086d80a9f16bcc374a1ab3dab478974e765a0925151",
+  "source": "67c375213e9e05e54ce6013250ce2132ec09645fd34c6b57ec6cd922b07987e8",
+  "baselineSource": "6fbd2b01dae781d9733573a0d1af302a1ce2f4dc23ebe18841e85aded457730f",
+  "digest": "41ed55409b02c42f72b1b461731147ab1d0e2f0539e36f799623f4cea23dc5ed",
+  "ratings": {
+    "baseline": "PPRRRRRRRRJRRRPRRJRRRRRPVVRVSJRPPRJRRRPPPRRPRPRPRPRPPRRPPPRRRRRRRRRRRRPRJJPPJJRJPJRPRPRRRRRRRRRRSSSSSSSSSSSS",
+    "first": "JVPJPPJRPPJJPRPJPJRPRPJPJRRVRJRJPRJRRPSPPPRPJPPRPVPSVRPJPJPJPJRPJPPPPRPJJPJPJJJJJRJVPPJRPPRPRVRPPSSSSPSPSSSS",
+    "current": "JVPJPPJRJPJVPRPJJJRPPPJPRRJVRJJJPJJRRPSPPPRPJPPRPVPSJRPJPJPJPJRPJPPPJRPJJPJVJJJJJRJVPPJRPPJPRVRPPSSSSPSPSSSS",
+    "repeat": [
+      {
+        "index": 94,
+        "baseline": "R",
+        "first": "R",
+        "current": "R"
+      },
+      {
+        "index": 21,
+        "baseline": "R",
+        "first": "P",
+        "current": "P"
+      },
+      {
+        "index": 77,
+        "baseline": "J",
+        "first": "J",
+        "current": "J"
+      },
+      {
+        "index": 101,
+        "baseline": "S",
+        "first": "P",
+        "current": "P"
+      },
+      {
+        "index": 16,
+        "baseline": "R",
+        "first": "P",
+        "current": "J"
+      },
+      {
+        "index": 1,
+        "baseline": "P",
+        "first": "V",
+        "current": "V"
+      },
+      {
+        "index": 68,
+        "baseline": "R",
+        "first": "P",
+        "current": "J"
+      },
+      {
+        "index": 15,
+        "baseline": "R",
+        "first": "J",
+        "current": "J"
+      },
+      {
+        "index": 80,
+        "baseline": "P",
+        "first": "J",
+        "current": "J"
+      },
+      {
+        "index": 98,
+        "baseline": "S",
+        "first": "S",
+        "current": "S"
+      },
+      {
+        "index": 91,
+        "baseline": "R",
+        "first": "P",
+        "current": "P"
+      },
+      {
+        "index": 71,
+        "baseline": "R",
+        "first": "J",
+        "current": "J"
+      }
+    ]
+  },
+  "actions": "ARRAA2AARARRAAAARAARRAAARRFRRARARFFAAARARAQAAAARARRARAAAAAAARRAARARARRAAAAARAAAAARARAAAAAARRARAR1----1-1----",
+  "baseline": {
+    "completed": 108,
+    "promptTokens": 31307,
+    "completionTokens": 88866,
+    "maxCompletion": 857
+  },
+  "current": {
+    "completed": 237,
+    "promptTokens": 88059,
+    "completionTokens": 194363,
+    "maxCompletion": 881
+  },
+  "review": {
+    "baseline": "AAAAAQRRAAAAQRARRARRRAARAAAARRARARAARRARRAAAARAAAAARARRRRRRAAAAAAAAAAARAAAAAARRRAAARARAARAAAARAA",
+    "current": "ARAAARARAAARRRARRRRRAAARARAARRAAARARRAARRAAAARAAAAAQARRRRRRAAAAAAAAAAARAAAAARRRAAARRARARAAAAARAA",
+    "usage": {
+      "completed": 192,
+      "promptTokens": 65536,
+      "completionTokens": 3280,
+      "maxCompletion": 60
+    }
+  }
+}

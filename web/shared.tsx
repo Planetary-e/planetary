@@ -3,7 +3,7 @@ import type { Command, Finding } from '../src/contracts.ts'
 import type { Channel, Message } from '../src/mail.ts'
 import { Icon } from './art.tsx'
 
-export type Perform = (command: Command) => void
+export type Perform = (command: Command, lessonIds?: string[]) => void
 
 export function Action({ children, onClick, secondary = false, danger = false, submit = false, disabled = false }: { children: ReactNode; onClick?: () => void; secondary?: boolean; danger?: boolean; submit?: boolean; disabled?: boolean }) {
   const className = danger ? 'button button-danger' : secondary ? 'button button-secondary' : 'button button-primary'

@@ -28,6 +28,21 @@ function sandbox(root:string, weights:string) {
 const string = (description:string) => ({ type:'string', description })
 const bool = (description:string) => ({ type:'boolean', description })
 const schemas = {
+  // Synthetic memory study. No participant action routes to these jobs.
+  timelineWrite: {
+    operation:{type:'string',enum:['add','replace','dispute','skip']},
+    prior:{type:'integer',description:'Source number changed or disputed, otherwise 0.'},
+    related:{type:'integer',description:'Different fact introducing the named person or organization this depends on, otherwise 0.'},
+    day:{type:'integer',description:'First effective day of this fact. Use the reporting day if unspecified.'},
+    label:string('Short description of the attribute including its subject, excluding the answer.'),
+    value:string('Copy the exact short answer span from the new turn, without punctuation. Empty for skip.')
+  },
+  timelineRead: {
+    answer:string('Only the short answer phrase in the evidence, without explanation. Empty if unknown or disputed.'),
+    source:{type:'integer',description:'Supporting source number. Zero if missing.'},
+    other:{type:'integer',description:'Second necessary source number for a connection or conflict. Otherwise zero.'},
+    question:string('If missing or disputed, ask one short clarification about that attribute, otherwise empty.')
+  },
   applicability:{
     comparison:string('Compare the requested work and offered capability in at most 18 words. Name any gap.'),
     verdict:{type:'string',enum:['supported','unclear','different']}
@@ -228,10 +243,10 @@ async function verified(name:string,sha:string,signal:AbortSignal) {
   return path
 }
 
-function call(socketPath:string, signal:AbortSignal, body?:object):Promise<any> {
+function call(socketPath:string, signal:AbortSignal, body?:object,tokenize=false):Promise<any> {
   return new Promise((resolve,reject)=>{
     const req = request({socketPath,signal,agent:false,method:body?'POST':'GET',
-      path:body?'/v1/chat/completions':'/health',headers:{'content-type':'application/json'}},res=>{
+      path:tokenize?'/tokenize':body?'/v1/chat/completions':'/health',headers:{'content-type':'application/json'}},res=>{
       let value = ''
       res.setEncoding('utf8')
       res.on('error',reject)
@@ -267,8 +282,20 @@ export function startStudyCandidate(name:string,signal:AbortSignal,usage:Usage,m
   return launch(signal,usage,config,{file:'../exp041/'+id+'.gguf',sha},compact?4096:contextTokens)
 }
 
+// Offline synthetic research only. No participant API accepts these controls.
+export type StudyMeter={
+  thinking:number,margin:number,cache:boolean,
+  measure:(row:{input:number,output:number,cached:number,thinking:number,answer:number,
+    finish:number,truncated:number,ms:number,rssKiB:number,requestBytes:number,system:number,data:number,
+    messageTokens:number,recordTokens:number,historyTokens:number,answerBytes:number})=>void
+}
+export function startBudgetStudy(signal:AbortSignal,windowSize:number,study:StudyMeter){
+  requireThat([4096,16384,32768].includes(windowSize)&&[256,768,1536,3072].includes(study.thinking)&&
+    [192,512,1024].includes(study.margin)&&typeof study.cache==='boolean'&&study.thinking+study.margin<windowSize)
+  return launch(signal,undefined,{effort:'high',loop:false},undefined,windowSize,{...study})
+}
 async function launch(signal:AbortSignal, usage:Usage|undefined, config:Reasoning,
-  pinned={file:model,sha:'00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4'},windowSize:number=contextTokens) {
+  pinned={file:model,sha:'00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4'},windowSize:number=contextTokens,study?:StudyMeter) {
   requireThat(process.platform==='darwin' && process.arch==='arm64')
   const weights = await verified(pinned.file,pinned.sha,signal)
   const archive = await verified('runtime.tgz','70f1232461e26b002b1fe414e355fb4e5da89aac935632df3f035c683294881b',signal)
@@ -279,10 +306,11 @@ async function launch(signal:AbortSignal, usage:Usage|undefined, config:Reasonin
   try {
     execFileSync('/usr/bin/tar',['-xzf',archive,'-C',root],{env,stdio:'ignore',timeout:5000})
   } catch (e) { rmSync(root,{recursive:true,force:true}); throw e }
-  const budget = thinkingTokens[config.effort]
+  const budget = study?.thinking??thinkingTokens[config.effort]
+  const maximum = (study?.margin??192)+budget
   const child = spawn('/usr/bin/sandbox-exec',['-p',sandbox(root,weights),join(root,'llama-b13331','llama-server'),
     '--host',socket,'--offline','--no-webui','--model',weights,'--ctx-size',String(windowSize),'--parallel','1',
-    '--cache-ram',config.loop?'256':'0','--no-context-shift','--no-warmup','--n-predict',String(192+budget),
+    '--cache-ram',(study?.cache??config.loop)?'256':'0','--no-context-shift','--no-warmup','--n-predict',String(maximum),
     '--reasoning',budget?'auto':'off','--reasoning-format','deepseek','--reasoning-budget',String(budget),
     '--no-reasoning-preserve'],
     {env,cwd:root,stdio:'ignore'})
@@ -326,10 +354,38 @@ async function launch(signal:AbortSignal, usage:Usage|undefined, config:Reasonin
       signal.throwIfAborted()
       requireThat(!closed && !busy)
       const job = formatJob(input,config)
+      if(study){
+        requireThat(job.response_format.json_schema.name==='measure')
+        job.max_tokens=maximum
+        job.cache_prompt=study.cache
+      }
       busy = true
       deadline.addEventListener('abort',stop,{once:true})
       try {
-        const result = decode(job,await call(socket,deadline,job))
+        const start=performance.now()
+        const reply=await call(socket,deadline,job)
+        if(study){
+          const ms=Math.round(performance.now()-start)
+          const choice=reply.choices?.[0]
+          const fields=JSON.parse(job.messages[1].content)
+          // Re-tokenize in the same isolated process. Only lengths leave this scope.
+          async function count(content:unknown){
+            if(typeof content!=='string')return -1
+            const result=await call(socket,deadline,{content,add_special:false,parse_special:false},true)
+            return result.tokens?.length??-1
+          }
+          const rssKiB=Number(execFileSync('/bin/ps',['-o','rss=','-p',String(child.pid)],{encoding:'utf8'}).trim())
+          study.measure({input:reply.usage?.prompt_tokens??-1,output:reply.usage?.completion_tokens??-1,
+            cached:reply.timings?.cache_n??reply.usage?.prompt_tokens_details?.cached_tokens??-1,
+            thinking:await count(choice?.message?.reasoning_content),answer:await count(choice?.message?.content),
+            finish:choice?.finish_reason==='stop'?1:choice?.finish_reason==='length'?2:0,
+            truncated:Number(!!(reply.truncated||choice?.truncated)),ms,rssKiB,requestBytes:Buffer.byteLength(JSON.stringify(job)),
+            system:await count(job.messages[0].content),data:await count(job.messages[1].content),
+            messageTokens:await count(JSON.stringify(fields.request??fields.replies)),
+            recordTokens:await count(JSON.stringify(fields.record??fields.approvedRecords)),
+            historyTokens:await count(JSON.stringify(fields.history)),answerBytes:Buffer.byteLength(choice?.message?.content??'')})
+        }
+        const result = decode(job,reply)
         requireThat(result.input+result.output<=windowSize)
         deadline.throwIfAborted()
         signal.throwIfAborted()

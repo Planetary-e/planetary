@@ -207,3 +207,154 @@ test('the frozen study includes unsatisfiable and solvable tasks across every do
     }
   }
 })
+
+test('corrections are explicit, atomic, encrypted, peer-bound and cannot extend retention or revive a predecessor',()=>{
+  const db=new DatabaseSync(':memory:'),key=randomBytes(32)
+  try {
+    const store=experience(db,()=>key,'original'),other=experience(db,()=>key,'other')
+    const info={approved:true as const,text:'PRIVATE updated',reason:'Changed conditions'}
+    const old=store.learn({...info,type:'relationship',outcome:'accepted',text:'PRIVATE obsolete'},true,100)
+    const separate=store.learn({...info,type:'relationship',outcome:'accepted',text:'unrelated'},true,101)
+    assert.throws(()=>other.replace(old.id,info,true,102))
+    assert.throws(()=>other.withdraw(old.id,102))
+    assert.throws(()=>other.forget(old.id))
+    assert.throws(()=>store.replace(old.id,info,false,102))
+    assert.throws(()=>store.replace(old.id,{...info,text:''},true,102))
+    db.exec("CREATE TRIGGER stop_revision BEFORE UPDATE ON lessons BEGIN SELECT RAISE(ABORT,'test rollback'); END")
+    assert.throws(()=>store.replace(old.id,info,true,102),/rollback/)
+    db.exec('DROP TRIGGER stop_revision')
+    assert.deepEqual(store.list(102),[separate,old])
+    const next=store.replace(old.id,info,true,103)
+    assert.equal(next.expires,old.expires)
+    assert.equal(next.replaces,old.id)
+    assert.equal(next.type,old.type)
+    assert.throws(()=>store.replace(old.id,info,true,104))
+    assert.throws(()=>selectLessons(store.versions(104),[old.id],true,104),/changed or expired/)
+    assert.equal(selectLessons(store.list(104),[next.id],true,104).relationship,info.text)
+    assert.throws(()=>selectLessons(store.list(104),[next.id],false,104))
+    const third=store.replace(next.id,{...info,text:'PRIVATE final'},true,105)
+    assert.equal(third.lineage,old.id)
+    store.forget(next.id)
+    const reopened=experience(db,()=>key,'original')
+    assert.deepEqual(reopened.list(106),[third,separate])
+    reopened.withdraw(third.id,107)
+    assert.throws(()=>reopened.replace(third.id,info,true,108))
+    assert.deepEqual(reopened.list(109),[separate])
+    assert.equal(reopened.versions(109).find(v=>v.id===old.id)?.replacedBy,next.id)
+    for(const row of db.prepare('SELECT sealed FROM lessons').all()){
+      const bytes=Buffer.from(row.sealed as Uint8Array)
+      for(const token of ['PRIVATE',next.id,old.id,'replacedBy','withdrawn'])assert(!bytes.includes(token))
+    }
+    reopened.forget(third.id)
+    assert.deepEqual(reopened.list(110),[separate])
+    assert.deepEqual(reopened.versions(old.expires),[separate])
+  } finally {db.close()}
+})
+
+test('work API rejects stale draft dependencies and discards an in-flight correction race',async()=>{
+  const db=new DatabaseSync(':memory:'),key=randomBytes(32)
+  try{
+    const {b,deliver}=pair()
+    deliver('a',{action:'inviteWork',history:true})
+    deliver('b',{action:'decideWork',accept:true,history:true})
+    deliver('a',{action:'askWork',text:'Which plan?',model:true})
+    const store=experience(db,()=>key,'one')
+    const old=store.learn({approved:true,type:'relationship',text:'Original terms',reason:'Initial',outcome:'accepted'},true,Date.now())
+    let calls=0
+    const agent=workAgent('b',db,'one',()=>key,()=>({work:b,revision:1}),()=>({revision:0,notes:[]}),()=>true,
+      async()=>({closed:false,async close(){},async choose(){
+        calls++
+        store.replace(old.id,{approved:true,text:'Corrected terms',reason:'Changed'},true,Date.now())
+        return JSON.stringify({proposal:'Stale',evidence:'Earlier terms',question:'None'})
+      }}))
+    const run=(cmd:object)=>agent(cmd,1,AbortSignal.timeout(1000))
+    const reason={action:'reason',approved:true,book:0,task:'contribute',ids:[],lessons:[old.id],options:false}
+    const check={action:'checkLessons',lessons:[old.id]}
+    assert.deepEqual(await run(check),{valid:true})
+    await assert.rejects(run(reason),/changed or expired/)
+    await assert.rejects(run(check),/changed or expired/)
+    await assert.rejects(run(reason),/changed or expired/)
+    assert.equal(calls,1)
+    const id=store.list(Date.now())[0].id
+    const edit={action:'replaceLesson',type:'relationship',approved:true,id,text:'New terms',reason:'Review'}
+    for(const bad of [{approved:false},{type:'method'},{expires:Date.now()+1},{id:old.id}])
+      await assert.rejects(run({...edit,...bad}))
+    await run(edit)
+    const fresh=store.list(Date.now())[0].id
+    const use={...check,lessons:[fresh]}
+    await run(use)
+    b.mutual=false
+    await assert.rejects(run(use))
+    await assert.rejects(run({...edit,id:fresh}))
+    await run({action:'withdrawLesson',approved:true,id:fresh})
+    b.mutual=true
+    await assert.rejects(run(use))
+    assert.equal(store.list(Date.now()).length,0)
+  }finally{db.close()}
+})
+
+test('lesson review is private, requires the unchanged owner choice and never picks between competing rules',async t=>{
+  const db=new DatabaseSync(':memory:'),key=randomBytes(32)
+  try{
+    const {b,deliver}=pair()
+    deliver('a',{action:'inviteWork',history:true})
+    deliver('b',{action:'decideWork',accept:true,history:true})
+    deliver('a',{action:'askWork',text:'Stock check?',model:false})
+    deliver('b',{action:'replyWork',text:'Confirmed',source:'Stock sheet',model:false})
+    const store=experience(db,()=>key,'original'),now=Date.now()
+    const prior={approved:true as const,type:'relationship' as const,outcome:'accepted' as const,
+      text:'Hold 4 boxes',reason:'PRIVATE source'}
+    const first=store.learn(prior,true,now)
+    const second=store.learn({...prior,text:'Hold 5 boxes'},true,now)
+    const method=store.learn({...prior,type:'method'},true,now)
+    const gone=store.learn({...prior,text:'Hold 1 boxes'},true,now)
+    store.withdraw(gone.id,now)
+    experience(db,()=>key,'other').learn({...prior,text:'Hold 8 boxes'},true,now)
+    let ready=true
+    const make=()=>workAgent('b',db,'original',()=>key,()=>({work:b,revision:1}),
+      ()=>({notes:[],revision:0}),()=>ready,async()=>{throw Error('Unexpected inference')})
+    const agent=make()
+    const draft={...prior,action:'learnLesson',text:'Hold 6 boxes',reason:'Count changed',review:true}
+    const run=(cmd:object)=>agent(cmd,1,AbortSignal.timeout(1000))
+    const preview=await run(draft)
+    assert('question' in preview&&preview.question&&typeof preview.question==='object')
+    const {token,candidates}=preview.question
+    assert.deepEqual(candidates.map(c=>c.id),[second.id,first.id])
+    assert(!JSON.stringify(preview).includes('PRIVATE'))
+    assert.deepEqual(store.list(Date.now()),[method,second,first])
+    const confirm={...draft,review:{token,choice:first.id}}
+    for(const bad of [{approved:false},{reason:'Changed'},{text:'Hold 7 boxes'},{type:'method'},{outcome:'rejected'},
+      {review:{token,choice:method.id}},{review:{token:'invalid',choice:first.id}},{review:{token,choice:gone.id}}])
+      await assert.rejects(run({...confirm,...bad}))
+    await assert.rejects(make()(confirm,1,AbortSignal.timeout(1000)))
+    ready=false
+    await assert.rejects(run(draft))
+    await assert.rejects(run(confirm))
+    ready=true
+    b.mutual=false
+    await assert.rejects(run(confirm))
+    b.mutual=true
+    await run(confirm)
+    const [fresh,...others]=store.list(Date.now())
+    assert.equal(fresh.replaces,first.id)
+    assert.equal(fresh.expires,first.expires)
+    assert.equal(fresh.text,draft.text)
+    assert.deepEqual(others,[method,second])
+    await assert.rejects(run(confirm))
+    const next={...draft,text:'Hold 7 boxes'}
+    const again=await run(next)
+    assert('question' in again&&again.question&&typeof again.question==='object')
+    const keep={...next,review:{token:again.question.token,choice:'separate'}}
+    store.withdraw(second.id,Date.now())
+    await assert.rejects(run(keep))
+    const latest=await run(next)
+    assert('question' in latest&&latest.question&&typeof latest.question==='object')
+    await run({...next,review:{token:latest.question.token,choice:'separate'}})
+    assert.deepEqual(store.list(Date.now()).map(l=>l.text),[next.text,fresh.text,method.text])
+    const final=await run(draft)
+    assert('question' in final&&final.question&&typeof final.question==='object')
+    t.mock.method(Date,'now',()=>fresh.expires)
+    await assert.rejects(run({...draft,review:{token:final.question.token,choice:fresh.id}}))
+    assert(!store.list(Date.now()).some(v=>v.id===fresh.id))
+  }finally{db.close()}
+})

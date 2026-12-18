@@ -1,5 +1,8 @@
 # Planetary
 
+[Try Planetary Alpha 1](docs/alpha.md) · [All 67 prior studies and product decisions](docs/alpha.md#how-the-experiments-inform-this-release) · [Research report through EXP-058](docs/research-report.md)
+
+
 Planetary is an open network where people can find the collaborators they need to turn an idea into reality, even if they have no contacts or experience setting up an AI agent. Each person controls their knowledge, participation and delegation. Our hypothesis is that collective intelligence can grow as individual nodes and their relationships evolve, even with a fixed AI model.
 
 [Universal participation](MISSION.md#universal-participation) means someone should be able to complete a collaboration entirely through WhatsApp or email without creating a Planetary account or using AI. Both channels are [strategic product priorities](ROADMAP.md#universal-participation).
@@ -8,9 +11,21 @@ The [private-machine rehearsal](docs/machine-trial.md) covers opt-in private rou
 
 The [Resonance communication rehearsal](docs/experiments/EXP-020.md) runs separate agents on macOS and Linux using one local relay. It tests recovery after process failure, cancellation while offline and renewed enrollment. Use [Resonance in the browser](docs/local-network.md#use-resonance-for-the-entire-peer-exchange) to review channel invitations, arrange a visit through test mail and recover interrupted deliveries. The [asynchronous rehearsal](docs/local-network.md#collaborate-across-disconnections) allows delayed tasks and replies under default relay quotas. Native TLS remains the default.
 
+## Start the local alpha
+
+The [Alpha guide](docs/alpha.md) combines the private assistant, team discovery, human-only test email, authorized contributions and owner review. Use fictional details on a prepared Mac. The private launcher opens separate participant sessions. From the Git root run
+
+```sh
+RESONANCE_MODELS=/path/to/offline/models npm run alpha -- ../resonance /path/to/prepared/resonance
+```
+
 ## Evaluate a change
 
-Run `npm run eval` from the Git root to compare the current implementation with the local reference. See [Platform evaluation v1](benchmarks/README.md#platform-evaluation-v1) for live checks, cost comparisons and coverage. Run the [component evaluation](benchmarks/README.md#component-evaluation-v1) for fresh measurements of each agent role, process and shared service.
+Run `npm run study:sovereign` to replay the [first comparison with local network control and optional reasoning](docs/experiments/EXP-059.md). The browser remains local. [Reproduction and privacy](benchmarks/README.md#sovereign-reasoning-v1).
+
+The [primary investigation](docs/experiments/EXP-057.md) asks when learning together improves results and where available intelligence gets lost. Run `npm run study:collective` to replay the paired comparisons.
+
+Run `npm run eval` from the Git root to compare the current implementation with the local reference. See [Platform evaluation v1](benchmarks/README.md#platform-evaluation-v1) for live checks, cost comparisons and coverage. Run the [component evaluation](benchmarks/README.md#component-evaluation-v1) for fresh measurements of each agent role, process and shared service. Use [synthesis grading](benchmarks/README.md#synthesis-grading-v1) to compare recommendation accuracy with formatting compliance. Use [open collaboration grading](benchmarks/README.md#open-collaboration-grading-v1) for free-form proposals with several possible solutions. [Executable drafts](benchmarks/README.md#executable-drafts-v1) tracks whether the Doer and Reviewer supply the missing steps.
 
 ## Collaborate on your own objective
 
