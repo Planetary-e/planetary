@@ -47,6 +47,20 @@
 | [043](043-precontact.md) | Local prototype | Clarify needs privately and assess match strength before channel approval |
 | [044](044-evaluation.md) | Local tool | Compare feature outcomes, costs and lost cases against an explicit baseline |
 | [045](045-intelligence-evaluation.md) | Local tool | Measure fresh component outcomes against matched references |
+| [046](046-synthesis-grading.md) | Local tool | Compare blinded recommendation grading with leading-label scores |
+| [047](047-open-grading.md) | Local tool | Grade open-ended responses against two requirements and joint feasibility |
+| [048](048-executable-drafts.md) | Local prototype | Produce usable answers and review for missing steps before handoff |
+| [049](049-collective-learning.md) | Local prototype | Check source availability privately and compare explicit team limits |
+| [050](050-sovereign-reasoning.md) | Synthetic prototype | Keep network operation local and allow one approved reasoning call |
+| [051](051-lesson-lifecycle.md) | Local prototype | Retire obsolete lessons through explicit owner corrections |
+| [052](052-lesson-review.md) | Local prototype | Ask the owner about possible changes before saving a private lesson |
+| [053](053-personal-memory-evaluation.md) | Local tool | Compare personal memory retrieval, permission boundaries and cost |
+| [054](054-conversation-memory.md) | Local tool | Isolate writing, retrieval and reading losses in fictional conversations |
+| [055](055-memory-revision.md) | Local tool | Check memory revisions and source attribution within one owner’s authorized evidence |
+| [056](056-alpha.md) | Local prototype | Consolidate the private assistant, team workflow, test email and objective review in Alpha 1 |
+| [057](057-community.md) | Simulation | Measure completion and volunteer burden in dense neighborhoods |
+| [058](058-backup.md) | Local prototype | Prepare a separately approved replacement after a refusal |
+| [059](059-availability.md) | Local prototype | Keep invitation limits and availability under contributor control |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

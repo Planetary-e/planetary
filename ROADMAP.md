@@ -2,6 +2,14 @@
 
 **Agreed December 12, 2026 and expanded December 13.** Help people without technical expertise achieve something together, even when they start without knowing who can help. The planning horizon is approximately 18 months from kickoff. Workstreams overlap. Timing, community selection and thresholds depend on evidence and team capacity.
 
+## Primary research and engineering objective · 16 December 2026
+
+**18 December · Product consolidation.** Use [Planetary Alpha 1](docs/alpha.md) as the primary local product trial. Apply the existing outcome measure across the whole collaboration. Prioritize obstacles observed in the integrated experience. Keep experimental memory changes, autonomous decisions and provider calls out of this trial. See [Decision 056](docs/decisions/056-alpha.md).
+
+Can individually learning assistants become collectively more capable over time with the same underlying model? Identify where an available solution is lost between finding a participant and returning joint work. Prioritize a controlled comparison of one model instance and a longitudinal network under matched budgets. Separate personal learning from relationship history and compare both against manual coordination. Preserve private ownership, revocability and agentless participation. Defer unrelated infrastructure. Integrate improvements only in the scope supported by evidence.
+
+[EXP-057](docs/experiments/EXP-057.md) is the first controlled investigation. The original product outcome and field validation milestones below remain in force.
+
 ## What we measure
 
 For each community and cohort, measure the share of eligible goals that reach a verifiable outcome by the agreed deadline with a contribution from someone the requester could not identify at the outset. Define eligibility and deadlines before searching. Include abandoned searches and unanswered requests in the denominator. Report existing relationships, strangers, individual goals and tasks requiring multiple contributions separately.

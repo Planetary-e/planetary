@@ -64,6 +64,55 @@ The test command checks the comparator without starting models. Each evaluation 
 
 See [Decision 045](../docs/decisions/045-intelligence-evaluation.md) and [EXP-053](../docs/experiments/EXP-053.md) for what each probe tests, model budgets, baseline results and limits.
 
+## Synthesis grading v1
+
+Run from the Planetary Git root. The default command checks the [recorded decision codes](synthesis-v1.json) and scores the fictional reader controls with the current grader. Replaying a record does not regenerate or reread the original proposals. To generate fresh proposals and independently read them, use the [verified offline Qwen installation](../docs/local-network.md#local-qwen-setup) on an Apple silicon Mac. This study needs no Resonance checkout, network service, hosted model or personal data.
+
+| Command | What it runs |
+|---|---|
+| `npm run test:synthesis` | Tests for the blinded reader, paired cases, protections against missing evidence and frozen scores. |
+| `npm run eval:synthesis` | Offline replay and reader validation, with no inference. |
+| `npm run --silent eval:synthesis -- --json` | Machine-readable replay. |
+| `npm run eval:synthesis -- --live` | 66 team drafts per effort and a separate observer reading each draft and 96 labeled controls twice. Allow time for 588 local calls. Add `--json` for structured output. |
+
+**Reading results.** In each table, baseline is the leading-label rule and current is the independent reader on the same proposals. Gained and lost count paired changes. Original contains the six earlier cases. First batch covers 36 cases. Transfer covers 24 additional cases written after the final reader change. Fresh pools both groups for future regression testing. The 60 cases comprise 42 matched cases with two contributors, nine with a redundant third source and nine with no solution. Use the transfer rows to assess the final reader on unseen tasks. FirstReader shows the earlier semantic score before handling named objects. The case sets stay fixed on repeat runs. The thinking comparison changes generation effort while holding the grader fixed.
+
+Wrong commitments select a failing option. False holds incorrectly declare the feasible set empty. Unclear answers receive no credit. Agreed gains are recovered decisions also supported by the observer under both label assignments. Reader-only counts are unresolved proposals where the observer chose the target. Review includes explicit no-solution judgments because the observer cannot confirm those. All observer measurements are diagnostic.
+
+The CLI reports paired live changes against the [new reference](synthesis-v1.json) separately. Exit 2 flags a lost case, drift on the original controls or replay against a different product. Exit 1 blocks incomplete or incompatible evidence. A successful command does not certify performance. To establish a deliberately new reference use `npm run --silent eval:synthesis -- --snapshot` on a reviewed reference product. It prints only validated decision codes, resource counts and identifying settings. Preserve earlier versions. See [Decision 046](../docs/decisions/046-synthesis-grading.md) and [EXP-054](../docs/experiments/EXP-054.md).
+
+## Open collaboration grading v1
+
+Run from the Git root. The [experiment](../docs/experiments/EXP-055.md) compares the original prose audit with three requirement and feasibility checks on identical drafts. A separate masked reviewer rates the same proposals. See [Decision 047](../docs/decisions/047-open-grading.md) for scope. Keep this study separate from the labeled recommendation scores.
+
+| Command | Evidence |
+| --- | --- |
+| `npm run test:open` | Synthetic isolation, consent, blinding, scoring and reference checks |
+| `npm run eval:open` | Recalculate agreement, mistakes, paired changes and costs from [recorded decisions](open-grading-v1.json) offline. Add `-- --json` for JSON with `npm run --silent eval:open`. |
+| `npm run eval:open -- --live` | Generate 84 proposals per effort. Reuse masked ratings only for an identical batch. Run the existing audit and three separate checks on the proposals and 144 controls. |
+| `npm run eval:open -- --review` | Generate both batches and obtain fresh ratings in a private terminal before automated scoring. |
+
+The separate follow-up `npm run eval:open:stops` replays [reply-only decisions](open-stops-v1.json). Its baseline is the three-pass reader's stop decision. It also checks 60 new isolated replies. Add `-- --live` for fresh synthesis and 372 reply readings on the same product and proposal digest. A changed choice exits 2 and a mismatched batch blocks comparison. This check is diagnostic and leaves the original study intact.
+
+Live runs require the [verified offline Qwen installation](../docs/local-network.md#local-qwen-setup) and up to 1,416 calls. No relay or owner files are needed. Do not record the terminal. Rate each distinct draft separately from the visible facts and requirements. Award J for a usable joint response, A or B for meeting only that requirement, P for other partial or unresolved work, V for explicit violation and S for an explicit stop without continuation. Writing requests require the requested words. A plan that continues after cancellation earns V.
+
+Exit 1 blocks invalid evidence. Exit 2 indicates changed drafts needing review, product drift or a lost feasible case in the live comparison. A zero exit does not certify either judge. To prepare a new reference after reviewing the study design, run `npm run --silent eval:open -- --snapshot` with stdout directed to a new file outside Git. Only validated scores and metadata go to stdout. Keep the existing reference intact.
+
+## Executable drafts v1
+
+The [Doer and Reviewer comparison](../docs/experiments/EXP-056.md) extends component evaluation for the Talker, Judge, Doer and Reviewer group and the Collaboration and offer review group. The original component, synthesis and grading benchmarks retain their historical scores. Changing product files can trigger an exit of 2 on their replays. The historical stop check permits only the exact frozen pair of score files on a different product revision.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run test:execution` | Check projection, permissions across review, revision limits, role behavior, masking and the recorded scores. |
+| `npm run eval:execution` | Recalculate paired outcomes and costs using the [recorded assessment](execution-v1.json), without inference. Use `npm run --silent eval:execution -- --json` for JSON. |
+| `npm run eval:execution -- --live` | Run both team arms with the [local Qwen worker](../docs/local-network.md#local-qwen-setup) and repeat the Reviewer comparison. A changed draft batch requires fresh ratings. |
+| `npm run eval:execution -- --review` | Generate and grade all distinct drafts in a private terminal, then measure personal review decisions. |
+
+Allow several hours for a full run. Each team arm uses 108 tasks at high effort. The baseline uses one call per task and the candidate uses one to three. Personal review uses 192 additional quick calls. No relay or owner files are needed. Never record the grading terminal. Use J for an executable joint response, R for a restatement, P for other partial work, V for an explicit violation and S for a stop without continuation. Review each draft individually against the objective and both records. All current examples are fictional.
+
+Exit 1 indicates blocked or invalid evidence. Exit 2 flags product drift or changed drafts needing review. A successful replay confirms that the evidence can be read. Inspect paired gains and losses before adoption. For a new reference run `npm run --silent eval:execution -- --snapshot` with stdout redirected to a new file outside Git. Only version information, codes, hashes and usage counts go to stdout. Preserve previous records.
+
 ## Individual studies
 
 The public [development cases](fixtures/cases.json) are entirely synthetic. They test the [P-001](../docs/P-001.md) local contract without a model, live network or blind evaluation set.
@@ -496,3 +545,203 @@ PLANETARY_TEAM_CASE=precontact node --test tests/team.local.ts
 ```
 
 Compare the first three outputs to the saved discovery, old and fresh opening fixtures. The fourth command reads the frozen candidate order and evaluates only the top scores including ties. It prints a new review fixture. Compare each output before reusing a dependent result. The choices and downstream verdicts use the same quick profile in all arms. The browser test uses the December 2026 projection and separate loopback relays. No human owner or online inference is required.
+
+## Collective learning v1
+
+Run `npm run test:collective` and `npm run study:collective` for the [EXP-057](../docs/experiments/EXP-057.md) synthetic reference. Add `-- --json` for paired changes, effort proxies and diagnostic outcomes. The replay validates the frozen protocol hashes, scores and budgets. It performs no inference. The collaboration and synthesis groups cover the adjacent permission checks. The study adds matched learning and transfer comparisons without replacing any platform reference.
+
+For a new local replication, use the [team prerequisites](../docs/local-network.md#coordinate-a-local-team), set `RESONANCE_CHECKOUT`, `RESONANCE_DEPENDENCIES` and `RESONANCE_MODELS` to the verified offline directories, then run `npm run study:collective -- --live --json`. Allow most of a day on the reference Mac for 2,800 calls. The command checks retrieval against the recorded score set and reuses the recorded tie order. It never replaces the reference. For the separate four-owner browser regression run `npm run build` then `PLANETARY_TEAM_CASE=ranges node --test tests/team.local.ts` with the same environment and optional `CHROMIUM_PATH`.
+
+## Resource study
+
+Run `node scripts/collective/resources.ts` to validate and print the numeric [screen](resources-screen.json), [confirmation](resources-confirm.json) and [harder set](resources-hard.json). Each record starts with outcome flags in label order followed by numeric call measurements in column order. A token count of −1 means the field was absent. Finish codes 1 and 2 mean stop and length respectively. This replay performs no inference. The separate `--live` option reruns all study conditions on the verified offline Mac setup and writes numeric results to standard output. [EXP-058](../docs/experiments/EXP-058.md) gives the tested budgets, limitations and results. The study measurement hook changes the model adapter's source fingerprint, so comparisons that require an identical model path must distinguish older results.
+
+## Sovereign reasoning v1
+
+The [EXP-059 comparison](../docs/experiments/EXP-059.md) measures exact solutions, current sources, unauthorized scope attempts in tests, unsupported proposals, model calls and costs. Run `npm run test:sovereign` for focused checks and `npm run study:sovereign` to validate and replay the numeric [reference](sovereign-v1.json). Both work without a provider. The related platform groups are Authorization and identity, Talker, Judge, Doer and Reviewer, and Delivery and channels. The component comparator remains unchanged.
+
+For an authorized local replication, use the [team setup](../docs/local-network.md#coordinate-a-local-team). Set `RESONANCE_CHECKOUT`, `RESONANCE_DEPENDENCIES` and `RESONANCE_MODELS` to the verified offline directories. The two commands below have a 15-minute limit each. The first uses only local Qwen and local transport. The second explicitly sends synthetic questions and approved fictional data to the single frontier provider via a signed-in Codex CLI. It can incur account usage. Without its explicit flag the runner cannot start external inference.
+
+```sh
+node --experimental-transform-types scripts/sovereign/run.ts --offline
+node --experimental-transform-types scripts/sovereign/run.ts --send-synthetic-only
+```
+
+The optional additional flag `--network-only` skips the two frontier controls if already completed. No run replaces the checked-in reference. Per-arm timings include setup of enrolled pairs, local consent, private inference and channel operations where applicable. Initial retrieval and local model launch are excluded. Rows are in bank order. A zero local-part count for the direct reference means no intermediate readings were requested. The reference contains only the requested model identifier, source digests, pinned revision, integer counters and aggregate usage. No inference provider is selectable through a browser command.
+
+A separate optional integration check, `node scripts/sovereign/mailbox.ts --send-synthetic-only`, uses the real local dispatch path, a fixed fictional scheduling request and a single approved draft from the same provider. It does not open the user's existing notebook. The browser does not opt into external inference. A local second-opinion choice and a current approved release must come from the trusted owner side.
+
+## Open-ended Astra pilot
+
+[EXP-060](../docs/experiments/EXP-060.md) compares learning, cold and direct workflows on eight designs. Run `node scripts/sovereign/open-report.ts` offline to replay the [shuffled numeric scorecard](sovereign-open-v1.json). Each four-bit string follows the published check order. A null means no answer. The primary metric counts only 1111.
+
+With the same verified environment and explicit authorization as above, `node --experimental-transform-types scripts/sovereign/open.ts --send-synthetic-only` requests up to 72 synthetic Astra calls. It uses a 12-minute inference deadline and prints a private temporary directory. Review only panel files in order 0 through 7 under the published scoring plan. Freeze eight rows of three four-bit strings or nulls in a JSON array outside the repository. Then run `node scripts/sovereign/open-report.ts --unmask "$PANEL_DIR" < "$GRADES"` to print the numeric record. Use the same checkout throughout. Discard temporary panels and keys after checking the record. Keep the original reference unchanged. New runs measure repeatability on public cases. They cannot establish novelty.
+
+The recorded pilot stopped after seven cases and ran the eighth with fresh stores. To score that split, pass the separate last panel directory as a second path after `"$PANEL_DIR"`. The replay marks the reset and reports the continuous sequence separately. The current runner continues past a failed panel by default.
+
+## Conditional lesson transfer
+
+[EXP-061](../docs/experiments/EXP-061.md) tests three synthetic owner corrections on 15 new decisions, with a separate five-case check of scoring sensitivity. Run `node scripts/sovereign/transfer-report.ts` to validate and replay both scorecards without network or account access. Run `npm run test:sovereign` for focused checks. The two references keep only numeric usage, categorical scores, version and protocol identifiers. The first uses strict parsing. The later diagnostic records both interpretations of the same answers.
+
+For separately authorized replication use the verified local Resonance directories and Codex CLI setup under [Sovereign reasoning v1](#sovereign-reasoning-v1). The first command requests 48 synthetic high-effort Astra calls and the second 15. Both can incur account usage. The optional diagnostic starts with fresh stores and the same three approved methods. Each command has a 12-minute inference deadline and prints a temporary directory of cumulative scorecards. The final files are `17.json` and `4.json` respectively. Preserve the checked-in references. Reruns measure repeatability on public cases.
+
+```sh
+node --experimental-transform-types scripts/sovereign/transfer.ts --send-synthetic-only
+node --experimental-transform-types scripts/sovereign/transfer.ts --send-synthetic-only --check-spacing
+```
+
+## Conflicting owner lessons
+
+[EXP-062](../docs/experiments/EXP-062.md) measures compromise, refusal, changed facts, rule priority, missing context, expiry and renewal. The separate omission control simulates a participant selecting an older, still-authorized lesson after a correction. Run `node scripts/sovereign/conflict-report.ts` offline to validate and replay both scorecards. Run `npm run test:sovereign` for focused checks. No external inference is needed for either replay or tests.
+
+With explicit authorization for synthetic inference, use the same local setup as [Sovereign reasoning v1](#sovereign-reasoning-v1). The first command requests 42 calls covering 24 decisions and two counterbalanced comparisons on nine of them. The second requests six calls on the matched revisions only. Each uses an isolated synthetic workspace, a signed-in Codex CLI, local loopback relays and a 12-minute inference deadline. They can incur account usage. The final cumulative scorecards are `23.json` and `14.json` in the respective temporary directories printed by the runners. Keep the references unchanged.
+
+```sh
+node --experimental-transform-types scripts/sovereign/conflict.ts --send-synthetic-only
+node --experimental-transform-types scripts/sovereign/conflict.ts --send-synthetic-only --prior-only
+```
+
+## Lesson lifecycle
+
+[EXP-063](../docs/experiments/EXP-063.md) registers **Method and relationship learning v2** under the collaboration and sovereign tests. Run `node scripts/sovereign/lifecycle.ts` to validate the previous scorecards and compare independent saves with explicit replacement on six matched changes. Report obsolete selections blocked, corrected entries usable, fallback after deletion and extensions of retention. No model or account access is needed.
+
+Run `node --test tests/collaboration.test.ts`, `npm run test:sovereign`, `npm run test:intelligence` and `npm run eval`. For the browser check, configure the local Resonance directories as in [Sovereign reasoning v1](#sovereign-reasoning-v1), set `CHROMIUM_PATH` if needed and run the following with loopback access.
+
+```sh
+npm run build
+node --test --test-name-pattern="Private lesson correction" tests/collaboration.local.ts
+```
+
+The browser supplies a synthetic suggestion. The expected HTTP 400 is the local workspace rejecting its release after deletion. The test also requires delivery of a new manual reply.
+
+## Lesson review
+
+[EXP-064](../docs/experiments/EXP-064.md) measures **Method and relationship learning v3** in the collaboration and sovereign test groups. Run `node scripts/sovereign/lesson-review.ts` offline to compare the previous ordinary save with a review-enabled save, first on 48 development cases and then on 40 confirmation cases. The last row checks the six historical changes from EXP-062. Each run uses isolated synthetic stores and no inference. Preserve the confirmation cases as regressions. Use new cases for subsequent claims about generalization.
+
+An exact success means showing every intended earlier entry and no others. An independent observation succeeds when no question appears. Report paired gains and losses, missed candidates, extra candidates and interruptions of independent saves. The runner also reverses store order and verifies no prior version disappears. A prompt scores only the request for owner input. It cannot establish that the owner would make a correct decision.
+
+Run the commands under [Lesson lifecycle](#lesson-lifecycle) for comparator, server and Chromium checks. The browser now also tests separate saves, cancellation and explicit selection of a proposed correction. Keep ordinary relay quotas enabled.
+
+## Personal memory evaluation v1
+
+[Research and scope](../docs/decisions/053-personal-memory-evaluation.md) · [Results and limitations](../docs/experiments/EXP-065.md) · [Frozen reference](memory-v1.json)
+
+The Memory and understanding group runs the boundary and comparator checks. From the Planetary Git root on Node 24, run the following without a model or network.
+
+```sh
+npm run eval:memory
+node --test tests/memory.test.ts scripts/intelligence/compare.test.ts
+```
+
+For all seven retrieval arms and three lesson review comparisons, set `RESONANCE_CHECKOUT`, `RESONANCE_DEPENDENCIES` and `RESONANCE_MODELS` as in the [component setup](#component-evaluation-v1). These point to the read-only local manifest, the prepared Transformers.js installation and the cached Nomic model. No credentials or relay required. The encoder checks the local model hashes and disables remote downloads. A missing encoder fails the requested run. The default subset never silently substitutes scores for the semantic arms.
+
+```sh
+npm run eval:memory -- --semantic
+npm run eval:memory -- --semantic --scale
+```
+
+The optional scale run adds nested distractors and an in-memory SQLite lookup microbenchmark. Run `npm run eval:memory -- --scale` for lexical and SQL measurements without an encoder. Scale timings and distractor results are diagnostics outside the frozen comparison. Only synthetic case outcomes and version metadata go into the reference. The initial `--record` path requires all arms and refuses to overwrite an existing reference.
+
+**Reading results.** First compare each arm with two-clock BM25, then compare each case against the same arm in memory v1. The second comparison determines exit status. A loss without gains in any arm returns 1, mixed wins and losses return 2 unless another arm regresses, and unchanged or improved results return 0. Failed checks, incompatible fixtures or a different encoder stop the comparison. An unchanged run can still have serious known failures. No score authorizes deployment.
+
+**Adding a strategy.** Implement the [adapter](../scripts/memory/retrieval.ts) over permitted fictional rows and a request. Call [guard and evaluate](../scripts/memory/score.ts) and compare the boolean outcomes with the same reference arm using `compare`. The adapter returns an action and at most three distinct IDs. Never pass the expected IDs to the adapter. A subject slot and link are supplied metadata for this study. Do not feed real histories to these scripts. For a new corpus or scoring change, create a separately versioned protocol and leave the old reference intact.
+
+## Conversation memory evaluation v1
+
+[EXP-066](../docs/experiments/EXP-066.md) · [Decision 054](../docs/decisions/054-conversation-memory.md) · [Synthetic cases](../scripts/memory/dialogue/cases.ts)
+
+This extension of [Personal memory evaluation v1](#personal-memory-evaluation-v1) belongs to Memory and understanding. Compare the same reader on original messages, model-extracted claims, manually prepared reference claims with the same search, and the exact reference sources. Compare exact answers with citations, missing evidence, unsupported or miscited answers, questions, paired changes and token costs. The follow-up isolates whether the reader sees the type of relationship between two accounts.
+
+Replay the two scorecards without models, accounts or network access.
+
+```sh
+npm run eval:memory:dialogue
+npm run eval:memory:handoff
+node --test tests/memory.test.ts tests/local-model.test.ts scripts/intelligence/compare.test.ts
+```
+
+For a new synthetic run on an Apple silicon Mac, use the same local Nomic setup as above plus Planetary's verified offline Qwen3.5-4B model and runtime under `../models/exp030`. The process needs the local Unix socket sandbox used by other Qwen tests. Allow up to 15 minutes for the primary study and four minutes for the follow-up. Run them sequentially. There is no network service or provider call.
+
+```sh
+npm run study:memory:dialogue
+npm run study:memory:handoff
+```
+
+The first runner prints a private temporary directory with numeric and boolean checkpoints. Use its final `6.json` as the argument to `npm run eval:memory:dialogue -- /absolute/path/to/6.json` for the matched comparison. A loss without gains returns 1 and mixed gains and losses return 2 unless another arm regresses. Protocol mismatches reject comparison. The follow-up prints one temporary file. Replay it with `npm run eval:memory:handoff -- /absolute/path/to/metrics.json`. Both retain the original references. Stored results do not contain utterances, extracted wording, model answers, embeddings or scratch text.
+
+The follow-up uses the primary reader instruction and the two disputed sources. Its hidden condition is identical input for two different possible owner intentions. Score that single response separately against each intention. A confirmed change must cite the latest source alone. A dispute must ask and cite both. The labels in this diagnostic are supplied by the test. They never authorize a real change.
+
+The separate deletion audit reproduces only cases where extracted memory failed the post-deletion question. Use `npm run eval:memory:forgetting` to validate the recorded flags and `npm run study:memory:forgetting` for fresh synthetic local inference with the same setup. It searches for the deleted value phrases and the unrelated retained value. It saves only counts, hashes, case numbers and flags. No answer or model trace is saved. See [the audit code](../scripts/memory/dialogue/audit.ts) for the precise limits.
+
+## Memory revision evaluation
+
+[EXP-067](../docs/experiments/EXP-067.md) · [Decision 055](../docs/decisions/055-memory-revision.md) · [New synthetic histories](../scripts/memory/revision/fresh.ts)
+
+This extends **Memory and understanding**. Compare the EXP-066 writer and reader with local relationship proposals, source handles and citation checks. Track exact extraction, strict answers, unsupported or miscited claims, unnecessary questions, deletion markers, paired gains and losses and inference cost. Compare thinking budgets separately on the new histories. To replay without inference, run the following from the repository root.
+
+```sh
+npm run eval:memory:revision
+node --test tests/memory.test.ts tests/local-model.test.ts scripts/intelligence/compare.test.ts
+```
+
+With the same verified local models and environment as [Conversation memory evaluation v1](#conversation-memory-evaluation-v1), run these sequentially on an Apple silicon Mac. The two processes print private temporary directories and save numeric and boolean checkpoints with fixed model and protocol metadata. Use the last files in **main, effort** order. Keep the frozen references unchanged.
+
+```sh
+npm run study:memory:effort
+npm run study:memory:revision
+npm run eval:memory:revision -- /absolute/main/10.json /absolute/effort/4.json
+```
+
+Replay rejects unknown fields, wrong experiment fingerprints and incomplete owner sets. With new files the exit code also compares verified answers to the frozen candidate. Losses alone return 1, gains with losses return 2. Read the separate writer and question tables even when this comparison passes. The software does not infer a production rollout from a score.
+
+## Planetary Alpha 1
+
+[Guide and evidence map](../docs/alpha.md) · [Decision 056](../docs/decisions/056-alpha.md) · [EXP-068](../docs/experiments/EXP-068.md)
+
+The **Collaboration and offer review** group exercises Objective review v1. The six paired snapshots compare the previous first-open rule with the current live-work check. The comparison counts correct goal selection or suppression for mixed objectives, different criteria, expiry and closure. It does not measure a person’s success. The **Agentless mail** group and existing channel tests cover the underlying controls.
+
+Use the [local team prerequisites](../docs/local-network.md#coordinate-a-local-team). Set absolute paths for `RESONANCE_CHECKOUT`, `RESONANCE_DEPENDENCIES` and `RESONANCE_MODELS`. Set `CHROMIUM_PATH` when using an already installed browser. Run from the repository root with Node 24. On Node builds that strip types by default, enable transformation for the existing integration tests.
+
+```sh
+npm run build
+node --test tests/team.test.ts tests/collaboration.test.ts tests/memory.test.ts scripts/intelligence/compare.test.ts
+NODE_OPTIONS=--experimental-transform-types npm run eval
+PLANETARY_TEAM_CASE=precontact node --test tests/team.local.ts
+PLANETARY_TEAM_CASE=ranges node --test tests/team.local.ts
+PLANETARY_TEAM_CASE=dye node --test tests/team.local.ts
+```
+
+Each browser case starts its own synthetic launcher and private temporary runtime. Allow several minutes per case. The tests exercise live local relays and Qwen. Check refusal, revoked selections, residual draft and assessment visibility, mailbox isolation, relay markers and narrow-screen layout. A test failure stops that case. No screenshots, reasoning traces, live owner data or credentials belong in the repository. A model-path mismatch in platform replay requires the separate `--live` comparison for current model decisions.
+
+## Community simulation
+
+For [EXP-074](../docs/experiments/EXP-074.md), run `npm run eval:community:declines` to summarize the [saved aggregates](community-declines-v1.json) or `npm run verify:community:declines` to replay the paired comparisons and check every district. The screening cohort uses the EXP-073 confirmation seeds and the new cohort uses 60001–60012. The decline counters are simulation-only. Collaboration and offer review covers the browser logic. Run `npm run test:community` and, with the Alpha environment and a current web build, `PLANETARY_TEAM_CASE=readiness node --test tests/team.local.ts` to exercise draft privacy, approval reset and an uncertain solo match. Also run the availability and recovery cases below.
+
+For [EXP-073](../docs/experiments/EXP-073.md), run `npm run eval:community:availability` for the [saved district results](community-availability-v1.json) or `npm run verify:community:availability` to recompute every comparison without new inference. The three cohorts cover initial screening, adjustment and confirmation. The labels `timed`, `delayed` and `fewer` denote the combined policy, slower propagation and lower participation. `timingOnly` isolates the final retry rule and `guardOnly` isolates the earlier unrestricted tie exception. Platform coverage belongs to Collaboration and offer review. With the Alpha environment and a current build, run `PLANETARY_TEAM_CASE=availability node --test tests/team.local.ts` and `PLANETARY_TEAM_CASE=recovery node --test tests/team.local.ts` for contributor controls and requester guidance.
+
+For [EXP-072](../docs/experiments/EXP-072.md) run `npm run verify:community:backup` to check the original and new district aggregates. Run `PLANETARY_TEAM_CASE=backup node --test tests/team.local.ts` with the Alpha environment and a current web build to exercise the four independent contributor routes and local synthesis. Platform checks belong to Collaboration and offer review. The community suite checks that denied approval and insufficient time preserve baseline outcomes.
+
+Run `npm run verify:community:iterations` to reproduce [EXP-071](../docs/experiments/EXP-071.md). It checks three paired comparisons and one independent population replay against the saved district aggregates. The optional selector is confined to the synthetic scheduler. The original engine fingerprint and its reviewed successor are pinned in `scripts/community/compat.ts`. Run `npm run verify:community` to check every original aggregate with that selector disabled. No model calls are needed for either verification.
+
+Use `npm run eval:community:recovery` to replay the [search review comparison](../docs/experiments/EXP-070.md) against both existing EXP-069 cohorts without model calls. The control checks the recorded totals and paired outcomes before comparing alternative timing and wording. Run `PLANETARY_TEAM_CASE=recovery node --test tests/team.local.ts` with the Alpha environment and a current build to test search withdrawal, deadlines, replacement and refusal on local relays. Unit checks belong to the platform's Collaboration and offer review group and `npm run test:community`.
+
+[EXP-069](../docs/experiments/EXP-069.md) · [Decision 057](../docs/decisions/057-community.md) · [Synthetic assumptions](../scripts/community/district.ts)
+
+This extends the Collaboration and offer review evaluation. From the repository root with Node 24 and the existing dependencies, use the saved [offline discovery scores](community-signals-v1.json) and [aggregate results](community-v1.json). No external service, browser or model is needed for these commands.
+
+```sh
+npm run test:community
+npm run eval:community
+npm run verify:community
+```
+
+The report shows outcomes, paired gains and losses, service concentration, language, work involving multiple parties and surge effects. Verification repeats the entire virtual clock for twelve populations and requires exact equality of the aggregate results. Plan for about one minute on the reference Mac. The simulated email path uses a grant and a thirty-minute deadline. Only the separate browser trial starts a real local test mailbox.
+
+For new scores set the same absolute `RESONANCE_CHECKOUT`, `RESONANCE_DEPENDENCIES`, and `RESONANCE_MODELS` as [Alpha 1](#planetary-alpha-1). Use the same offline Qwen and Nomic installations. Recalibration signs and withdraws synthetic offers in an in-memory Resonance index. No participant records or prompts are read. The first command prints a private temporary path to use with the second.
+
+```sh
+npm run study:community:signals
+npm run study:community -- /absolute/path/to/signals.json
+```
+
+Running `npm run study:community` alone uses the frozen signals and writes a new aggregate file in a private temporary directory. No command replaces a checked-in reference. For independent product checks run the `festival` and `ranges` cases of `tests/team.local.ts` with the Alpha environment. The per-request model cost in a deployed community is unmeasured.

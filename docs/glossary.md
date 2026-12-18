@@ -4,6 +4,17 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+- [Availability v1](decisions/059-availability.md) manages draft holds, optional invitation limits and listing pauses on a contributor’s own workspace. It cannot grant consent or automatically publish. Measure busy attempts, mismatches, declines and timely completions in [EXP-073](experiments/EXP-073.md) and [EXP-074](experiments/EXP-074.md).
+
+- [Backup contributor v1](decisions/058-backup.md) opens a private replacement workspace after an explicit refusal, two live replies and coordinator approval. It cannot inherit permission or initiate contact. Measure completed teams and extra attempts in [EXP-072](experiments/EXP-072.md).
+
+- [Search review v1](experiments/EXP-070.md) groups current discovery results by the coordinator’s exact goal, criterion and approved wording. It flags gaps before contact. Only the owner can withdraw a search or approve a replacement. Measure completion, wrong-skill contacts and attempts per goal.
+
+- [Community simulation v1](decisions/057-community.md) measures timely completion, contact burden and displacement across fictional neighborhoods. It reuses local discovery and clarification scores and cannot act for a resident. See [EXP-069](experiments/EXP-069.md).
+- [Objective review v1](decisions/056-alpha.md) lets the coordinator assess the whole goal separately from individual replies. This view cannot grant access, send messages or record a completed task. Measure correct counts, mixed-goal handling and stale assessment removal in [EXP-068](experiments/EXP-068.md).
+
+- [Source history v1 and Range comparison v1](decisions/049-collective-learning.md) help the organizer check earlier availability and compare stated limits under active grants.
+
 - **Owner** — the person who controls their assistant, knowledge, delegation and disclosures.
 - **Personal assistant** — the whole system serving one owner, including its agent roles, memory, tools and controls. In the current interface, **Your private agent** opens the personal assistant.
 - **Requester** and **contributor** — positions in one collaboration. A person can take either position and can participate without an assistant.
@@ -20,9 +31,13 @@ These are the four roles addressed by the [private message protocol](../src/agen
 | Doer | What can I produce with the approved evidence and tools? | Task success and unsupported claims |
 | Reviewer | Is the draft ready, does it need revision, or is evidence missing? | Errors caught and valid drafts rejected |
 
+[Doer v2 and Reviewer v2](decisions/048-executable-drafts.md) produce a concrete private draft and check that it supplies the requested method or text. Track usable first and final answers, restatements, valid answers sent back and cost in [EXP-056](experiments/EXP-056.md).
+
 The Judge recommends a route. The Reviewer evaluates a draft. The owner decides what may leave the workspace. A model recommendation never grants permission.
 
 ## Processes
+
+- **Guardian v1** — verifies one owner-authorized reasoning request and checks the result before local use. It cannot grant permissions or send peer messages. [Decision 050](decisions/050-sovereign-reasoning.md) lists its failure and quality indicators.
 
 These names describe work performed by models, people or software. Only some workflows use each process. For example, a team can review an offer without running the four-role delegation loop.
 
@@ -41,7 +56,7 @@ These names describe work performed by models, people or software. Only some wor
 | [Assumption challenge](decisions/031-reciprocal-challenge.md) | A participant tests a proposed approach against selected evidence. | Was a hidden dependency found? |
 | [Constraint verification](decisions/032-constraint-verification.md) | Check whether a restriction blocks the objective, one approach or neither. | Did a prohibited plan pass or a feasible goal get rejected? |
 | [Synthesis](decisions/041-team.md) | Combine permitted evidence into a private draft for owner review. | Does the result use complementary evidence and respect every hard constraint? |
-| [Method and relationship learning](../src/experience.ts) | Owners record scoped, expiring lessons about how to work or collaborate. | Do the lessons help on unseen tasks? |
+| [Method and relationship learning v3](decisions/052-lesson-review.md) | Flag possible changes locally. Owners alone choose which scoped, expiring lesson to correct or withdraw. | How often is the exact set shown? How many conflicts are missed or independent saves interrupted? [EXP-064](experiments/EXP-064.md) measures both. |
 
 ## Substrates
 
@@ -56,6 +71,16 @@ A substrate is a shared service or resource that several processes rely on.
 | [Authorization](../src/collaboration.ts) | Enforced boundaries on who can do what, with which evidence, until when. Checks also run in the workspace and around inference. |
 
 ## Evaluation
+
+[Memory revision v1](decisions/055-memory-revision.md) proposes relationships and checks citations against authorized original messages in fictional histories. It cannot approve changes or resolve a dispute. Measure extraction, verified answers, unsupported claims and unnecessary questions in [EXP-067](experiments/EXP-067.md).
+
+[Conversation memory evaluation v1](decisions/054-conversation-memory.md) measures extraction, cited answers, questions and forgetting across fictional owner histories. It cannot change a participant’s knowledge or grant access. See [EXP-066](experiments/EXP-066.md).
+
+[Personal memory evaluation v1](decisions/053-personal-memory-evaluation.md) compares retrieval strategies on fictional records. It cannot change an owner’s memory or approve a disclosure. Measure paired evidence and action success, stale records, missed questions, interruptions, authorization failures and query cost. See [EXP-065](experiments/EXP-065.md).
+
+[Open collaboration grader v1](decisions/047-open-grading.md) evaluates fictional free-form proposals against separate requirements and joint feasibility. It has no authority over live work. Track agreement, false approvals, missed proposals, stop recognition and cost in [EXP-055](experiments/EXP-055.md).
+
+[Synthesis grader v1](decisions/046-synthesis-grading.md) identifies the recommendation in a fictional proposal without seeing the expected answer. It can flag uncertainty and has no authority over a collaboration. Track false awards and missed valid answers in [EXP-054](experiments/EXP-054.md).
 
 [Component evaluation v1](decisions/045-intelligence-evaluation.md) measures success rates and paired changes with fictional evidence only. It can run isolated local models and loopback tests. It cannot grant permissions or promote a baseline. See [EXP-053](experiments/EXP-053.md).
 

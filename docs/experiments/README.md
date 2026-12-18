@@ -1,5 +1,48 @@
 # Experiments
 
+[EXP-074](EXP-074.md) separates voluntary passes from outdated offers and tests private timing and wording checks against fresh simulated districts.
+
+[EXP-073](EXP-073.md) compares private availability and retry advice on three cohorts of simulated districts and checks both sides on local relays.
+
+[EXP-072](EXP-072.md) isolates the three-contact constraint and tests one approved replacement on local relays and two cohorts of simulated neighborhoods.
+
+[EXP-071](EXP-071.md) stops after three consecutive coordination policies miss the predeclared rule. Wider rotation reduces overload but fails to improve completion consistently on new populations.
+
+[EXP-070](EXP-070.md) tests correction of a single search and the cost of contacting a team before every needed skill has a possible match.
+
+[EXP-069](EXP-069.md) simulates 70,560 goals in twelve dense neighborhoods. It measures the effects of wider discovery, clarification, rotation, repeat contacts, attention limits and festival demand.
+
+[EXP-068](EXP-068.md) exercises the integrated [Alpha 1 workflow](../alpha.md) with local model inference, consent, test mail, team discovery and withdrawal.
+
+[EXP-067](EXP-067.md) compares local correction proposals and citation checks against EXP-066 and new histories. A paired writer test varies thinking effort.
+
+[EXP-066](EXP-066.md) tests local memory from fictional owner conversations through correction, retrieval, reasoning and forgetting. It separates writing errors from errors with the right evidence already present.
+
+[EXP-065](EXP-065.md) compares personal memory retrieval using effective and recorded dates, text, embeddings and graph links. It tests permissions, missed questions and lookup cost separately.
+
+[EXP-064](EXP-064.md) evaluates local questions about possible corrections, missed conflicts and unnecessary interruptions on 48 development and 40 confirmation cases.
+
+[EXP-063](EXP-063.md) replays six obsolete lessons through owner-confirmed correction and tests stale draft rejection in two browser workspaces.
+
+[EXP-062](EXP-062.md) tests conflicting owner constraints, changed circumstances, superseded knowledge and the consequences of selecting an old lesson alone.
+
+[EXP-061](EXP-061.md) tests when to reuse owner corrections, set them aside or ask for one missing fact. A separate diagnostic isolates a scoring ambiguity.
+
+[EXP-060](EXP-060.md) compares a learning network with direct Astra and a cold network on eight previously unused, open-ended challenges.
+
+[EXP-059](EXP-059.md) compares a local network with delegated reasoning against the provider-disconnected network and two source-controlled references.
+
+[EXP-058](EXP-058.md) measures the effects of thinking, context, output limits, message content, history and cache. See the [complete report](../research-report.md).
+
+
+[EXP-057](EXP-057.md) isolates learning, selection and synthesis losses in two six-assistant networks.
+
+[EXP-056](EXP-056.md) measures executable answers, restatements and the effect of revision on previously unseen collaborations.
+
+[EXP-055](EXP-055.md) compares the original prose audit and three rubric checks against blinded judgments on open-ended work.
+
+[EXP-054](EXP-054.md) compares blinded synthesis grading and the original leading-label rule on the same local proposals.
+
 [EXP-053](EXP-053.md) measures each component with synthetic local inputs and compares quick and high thinking on common cases.
 
 [EXP-052](EXP-052.md) checks the platform evaluation reference, paired changes and reproduction with offline Qwen.

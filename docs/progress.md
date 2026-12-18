@@ -1,6 +1,54 @@
 # Engineering progress
 
+## Current milestone · 18 December 2026
+
+[EXP-074](experiments/EXP-074.md) traced most additional declines to more people reaching a decision. Private offer checks, saving the last daily invitation and single-role clarification together gained 2,147 completions across twelve fresh districts. With fewer clarifications, mismatches rose. [Draft holds and reminders](alpha.md#manage-availability) are optional. The time cost to real owners remains unmeasured.
+
+[EXP-073](experiments/EXP-073.md) adds [contributor controls](alpha.md#manage-availability) and optional retry guidance. With scripted uptake on twelve new districts, the combination gained 961 completions and avoided 13,655 busy attempts. Ordinary declines rose by 1,897. Retry filtering alone lost 753 completions. Two local browser scenarios verified controls and advice. Voluntary uptake and actual owner effort remain open.
+
+[EXP-072](experiments/EXP-072.md) adds an [optional backup profile](alpha.md#replace-one-missing-contributor). A separately approved fourth contact raised three-role completion from 5.23% to 7.91% on twelve fresh simulated districts with 0.92% more total attempts. The original profile remains unchanged. Real approval rates and the cost to other residents require further validation.
+
+[EXP-071](experiments/EXP-071.md) retains the EXP-070 coverage warning. Score filtering, wider rotation and a combined feasibility check missed the improvement rule in sequence. The strongest aggregate candidate reduced three-person completion on fresh populations. No contact or permission changes.
+
+[EXP-070](experiments/EXP-070.md) adds an optional missing-skill warning and pre-contact withdrawal of one search without resetting the goal or deadline. Waiting for all essential roles in the EXP-069 replay saved 13,752 contact attempts and gained 292 completions net. Three-person completion remains below 5%. Automatic clarification and broader contact allowances remain off.
+
+[EXP-069](experiments/EXP-069.md) tested Alpha 1 locally and modeled twelve synthetic neighborhoods over three weeks. In six follow-up populations, voluntary listing pauses increased timely completions from 10,958 to 11,794 of 35,280 while reducing contact attempts by 1,552. Accepted contacts with the wrong skill rose by 571. Test relevance before rollout. The idealized category directory still leads. [Replay](../benchmarks/README.md#community-simulation).
+
+[Planetary Alpha 1](alpha.md) now connects the coordinator’s private assistant, team discovery, individual review, consented group synthesis, a separate test mailbox and a private goal assessment. [EXP-068](experiments/EXP-068.md) passed local browser scenarios for a declined request, paper stock and dye selection. Withdrawal invalidated drafts and assessments. The [evidence map](alpha.md#how-the-experiments-inform-this-release) assigns all 67 earlier studies a product or research role. Use synthetic data only. Real owner effort, unfamiliar contacts and verified field outcomes remain unmeasured.
+
+[EXP-067](experiments/EXP-067.md) reproduced the EXP-066 control and tested [Memory revision v1](decisions/055-memory-revision.md). On four new histories strict answers fell from 26/40 to 21/40. Unsupported or miscited answers fell from eight to one while unnecessary questions rose from six to fifteen. Medium thinking produced 23/32 exact records versus 26/32 in fast mode. Retain owner-confirmed correction and isolate attribution on unchanged evidence next. [Replay](../benchmarks/README.md#memory-revision-evaluation).
+
+[EXP-066](experiments/EXP-066.md) tested six natural-language owner histories with local Qwen. Exact answers with source IDs scored 30/60 from original messages, 36/60 with automatic extraction, 47/60 with reviewed claims and 50/60 with supplied sources. Removing the citation requirement reversed the first comparison. Preserve explicit dispute status and test source attribution before adoption. [Replay the study](../benchmarks/README.md#conversation-memory-evaluation-v1).
+
+[EXP-065](experiments/EXP-065.md) introduced [Personal memory evaluation v1](decisions/053-personal-memory-evaluation.md). Combined search with one-hop links scored 55/66 against 49/66 for two-clock BM25. It missed all six missing-evidence cases. Keep owner confirmation and test abstention before integrating retrieval into answers. [Repeat the comparison](../benchmarks/README.md#personal-memory-evaluation-v1).
+
+[EXP-064](experiments/EXP-064.md) surfaced the intended lesson set on 31/40 fresh save attempts versus 16/40 with separate saves. Six conflicts or ambiguities were missed and three independent saves interrupted. [Owner review](decisions/052-lesson-review.md) is available in **Keep a lesson**. Explicit correction remains available for missed changes. [Replay](../benchmarks/README.md#lesson-review).
+
+[EXP-063](experiments/EXP-063.md) blocked all six obsolete selections after [owner-confirmed correction](decisions/051-lesson-lifecycle.md). All six replacements stayed usable. Browser checks rejected a copied draft after deletion and allowed a fresh manual reply. Separate saves remain independent. [Repeat the checks](../benchmarks/README.md#lesson-lifecycle).
+
+[EXP-062](experiments/EXP-062.md) scored 24/24 with current owner terms or an explicit indication that a rule was missing. Before explicit correction, the owner could still select an older unexpired lesson. Omitting the correction caused six violations on six matched decisions. [Replay both conditions](../benchmarks/README.md#conflicting-owner-lessons).
+
+[EXP-061](experiments/EXP-061.md) found conditional transfer of explicit owner corrections. Learning scored 11/15 against 4/15 without lessons and 12/15 with direct Astra given the relevant rule. On ten cases parseable across all workflows the scores were 10, 4 and 10. Five additional awards exposed a formatting penalty. [Replay both scorecards](../benchmarks/README.md#conditional-lesson-transfer).
+
+[EXP-060](experiments/EXP-060.md) found no learning advantage in open-ended design. The two networks each returned six usable designs across eight attempts, direct Astra five. All three scored 23/24 on the six common completions. A shared failure ended the continuous sequence after seven tasks. The eighth was a fresh start. [Replay the scorecard](../benchmarks/README.md#open-ended-astra-pilot).
+
+[Guardian v1](decisions/050-sovereign-reasoning.md) keeps participant authority on the node. [EXP-059](experiments/EXP-059.md) measured 4/8 supported outcomes without learning and 7/8 with it under one frontier model. Direct and independent references achieved 8/8. With external inference disconnected all local network exchanges completed. Local Qwen solved zero of six feasible tasks. [Replay the first benchmark](../benchmarks/README.md#sovereign-reasoning-v1).
+
+[Research report](research-report.md) and [evidence record](research-evidence.md) cover the collective learning hypothesis and all 58 studies. [EXP-058](experiments/EXP-058.md) isolates thinking effort from prompt capacity, evidence and answer limits. Keep automatic routing and broader data sharing disabled.
+
+
+## Current milestone · 17 December 2026
+
+The [primary objective](../ROADMAP.md) is to locate losses in collective intelligence. [EXP-057](experiments/EXP-057.md) found 44/80 exact solutions with both learning modes, 46 with relationships alone, 33 with neither and 40 for pooled solo. Prior availability helped until responsibilities changed. The single direct strategy then solved all 40 follow-up problems. Keep [team controls](decisions/049-collective-learning.md) advisory.
+
+
 ## Current milestone · 16 December 2026
+
+**Doer v2 and Reviewer v2.** On [96 new collaborations](experiments/EXP-056.md), usable drafts rose from 10 to 34 and restatements fell from 58 to 17. The new first draft accounted for 18 of the 24 net gains. Violations rose from three to seven, and three synthetic withdrawals produced no valid response. Keep owner review in place. [Decision 048](decisions/048-executable-drafts.md) describes the limits. [Replay the study](../benchmarks/README.md#executable-drafts-v1).
+
+**Open collaboration grader v1.** [EXP-055](experiments/EXP-055.md) found 95/144 agreements with a masked reviewer versus 64/144 for the original prose audit. Of 75 approvals, 46 were false. High effort produced 22 usable proposals versus 10 quick on 72 new tasks. Both failed every coordination task. The [separate stop check](decisions/047-open-grading.md) still mistook five of 18 new continuations for stops. Keep grading outside permission enforcement.
+
+**Synthesis grader v1.** [Decision 046](decisions/046-synthesis-grading.md) separates recommendation accuracy from leading-label compliance. In [EXP-054](experiments/EXP-054.md), the same 24 untouched proposals per effort scored 11 quick and 22 high under the revised reader versus 0 and 9 under the original rule. The reader still made three false awards on 48 labeled negatives. Keep both [measures](../benchmarks/README.md#synthesis-grading-v1) for review.
 
 **Component evaluation v1.** [Decision 045](decisions/045-intelligence-evaluation.md) adds a [local run](../benchmarks/README.md#component-evaluation-v1) with 53 measurements across 26 components. [EXP-053](experiments/EXP-053.md) found two false holds on valid alternatives and one additional correct selection with a method. The relationship note added no further successes on these six tasks. Keep the platform and component references separate.
 

@@ -63,4 +63,6 @@ The [local venue rehearsal](docs/local-network.md) uses [mutual connection conse
 
 ## Switching models
 
+[Guardian v1](docs/decisions/050-sovereign-reasoning.md) keeps routing, identity, notebooks, consent, delivery and execution on the node. Only the exact approved reasoning task can be delegated. A model recommendation cannot issue an external grant. The prototype enables a concrete remote adapter only in the synthetic benchmark.
+
 The internal inference contract accepts an authorized task, minimal inputs, resource limits and privacy requirements. It returns the result, provider version, cost and errors where known. Adapters declare supported capabilities. A local model failure never authorizes automatic API fallback. During migration, rebuild derived indexes when representations change and preserve permitted originals.

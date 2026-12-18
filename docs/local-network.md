@@ -1,5 +1,7 @@
 # Local collaboration in one browser
 
+Start with [Planetary Alpha 1](alpha.md) for a shared objective across private work, multiple enrolled collaborators and test email.
+
 ## Local Qwen setup
 
 On an Apple silicon Mac, place the [two pinned files](../benchmarks/README.md#comparing-local-reasoning-models) in `../models/exp030/` outside the Git checkout. An existing verified installation from EXP-030 works unchanged. Use Node 24.15+ on the 24 series. Each approved operation verifies the files and starts its own offline process. A restricted environment may prevent the macOS sandbox from starting. No API key, system language model, download at startup or persistent model server is needed. The browser questions and manual collaboration still work without Qwen. Use synthetic data only.
@@ -72,7 +74,13 @@ Open the printed private launcher in a browser. Use separate tabs for the three 
 7. For open questions, leave the labelled comparison off. With Lee’s permission, choose a **Review order** and **Draft privately and reconcile**. Alex’s model first drafts without Lee’s message. Then it sees Lee’s approved contribution and proposes a joint plan and check. Combine both drafts directly or ask it to look for missing evidence or conflicts starting with one side. Compare the suggestion with the records. Decide yourself or ask for clarification.
 8. Before a verdict, Alex can type one follow-up or choose **Suggest a follow-up**. The suggestion uses just the shared question and Lee’s approved answer with evidence. **Ask about a missing number** offers a narrower prompt when that answer and source contain no numerals. Review and edit the exact question, decide whether to allow model use and choose **Queue follow-up**. Lee can answer with a fresh source and permission, decline or withdraw. If Alex proposed a different method in the follow-up and both messages allow model use, Alex can select **Check revised approach** under **Challenge assumptions**. The check keeps the original goal, question and selected evidence in view. A refusal keeps the original answer. A pending question blocks a verdict. Close the collaboration to stop waiting.
 9. For two positive whole numbers, name them in order in the objective. With model permission on all contributed answers, select one note containing their sum, difference or product in digits and no lessons. Lee’s answer should supply one of the numbers. Open **Check two quantities** and **Calculate locally**. Inspect the equation and correct the interpretation in this tab if needed. No correction is sent, saved or accepted automatically.
-10. Each owner can save a private process lesson for 24 hours. Pair-specific lessons need mutual agreement when connecting and again for later reuse. Start a new exchange after closing and clearing both workspaces. Review and select a previous version explicitly. After recording a verdict, Alex can choose **Coordination with this peer**, identify whose evidence was overlooked, edit the proposed correction and explain it before saving. Selecting an unchanged preset on a later task sets an editable review order. Earlier recipients may retain copies.
+10. Each owner can save a private process lesson for 24 hours. Pair-specific lessons need mutual agreement when connecting and again for later reuse. Start a new exchange after closing and clearing both workspaces. Review and select an available version explicitly. After recording a verdict, Alex can choose **Coordination with this peer**, identify whose evidence was overlooked, edit the proposed correction and explain it before saving. Selecting an unchanged preset on a later task sets an editable review order. Earlier recipients may retain copies.
+
+    Under **Keep a lesson**, enter the change and observation. **Save private version** checks active lessons in the chosen scope. If it finds a possible change it pauses before saving. Compare the wording and select **Replace this lesson** for the same subject, **Keep as a separate lesson** for independent advice, or **Cancel and edit** if unsure. With several matches, pick the specific earlier version. Replacing keeps the earlier assessment and expiry. A relationship check may wait for relay allowance to verify consent. The lesson text stays on your node.
+
+    The check can miss a paraphrase or mistake a changed number for a new limit. If there is no prompt, the new entry is saved separately. To change a specific lesson, open **Review private inputs** and choose **Correct lesson**. Enter the new wording and reason, confirm the subject and select **Confirm correction**. The correction keeps the existing deadline. Select it again before use.
+
+    **Withdraw** stops use while keeping a private record. **Forget version** removes that record. Older versions stay retired. If a necessary correction is unavailable, ask its owner what applies now. If a copied suggestion becomes stale, clear the entire draft before writing a fresh reply. See [the local checks](experiments/EXP-063.md).
 11. For a human-only route, start with a fresh objective and invite Sam before matching. Sam can accept or decline in test mail. Alex checks consent and sends the reviewed question. Sam replies directly. Alex checks the reply personally and closes the thread. No reply is sent to a model.
 
 | Example objective | Alex’s private input | Lee’s private input |
@@ -90,13 +98,17 @@ RESONANCE_CHECKOUT=../resonance RESONANCE_DEPENDENCIES=/path/to/prepared/resonan
 
 ## Coordinate a local team
 
+Optionally select **Ask to keep private coordination notes** before inviting a contributor. If both agree, open **Private source history** before queuing a question. Check the same topic label after each new mutual agreement. Confirm availability directly. After recording a private decision you can save a current-source observation for 24 hours or delete it under **Manage saved observations**. This sends no observation to the contributor.
+
+When all selected answers are complete ranges such as “Between 3 and 10 guests inclusive.” the private draft also shows their intersection. Keep qualifications in place. Check units, evidence and context yourself. [Decision 049](decisions/049-collective-learning.md) explains the limits.
+
 Use the [collaboration prerequisites](#launch-the-collaboration-demo), verified Nomic model directory and [offline Qwen](#local-qwen-setup). From the Git root run
 
 ```sh
 RESONANCE_MODELS=/path/to/offline/models npm run team -- ../resonance /path/to/prepared/resonance
 ```
 
-Open the printed private launcher for Alex, Lee, Mina and Noa in separate tabs. This creates a separate `team` runtime with four owner processes on loopback ports 4830–4833 by default. Each of Alex’s three enrolled relationships uses its own local Resonance relay. Use fictional details only. The operator can open each role and read local task records. Discovery fingerprints can reveal topics.
+The `team` and `alpha` commands open the same product. Open the private launcher for Alex, Lee, Mina, Noa and Sam in separate tabs. Alex uses loopback port 4830, Sam’s isolated mailbox uses 4832 and 4833, and the contributors use 4834–4836 by default. Each of Alex’s three enrolled relationships uses its own local Resonance relay. Use fictional details only. The operator can open each role and read local task records. Discovery fingerprints can reveal topics.
 
 1. Each contributor can use **Your private agent → My capabilities** to prepare an offer or type directly into **What could you contribute?** Review the wording, select **Publish a capability fingerprint** and choose **Publish availability**.
 2. As Alex, enter a **Private team objective** and **Success criterion**. Under **Discovery wording for Lee** and the other names, describe the same need or complementary roles. Leave a field blank to skip that person. Optionally choose **Check wording privately** on one field. Qwen sees that field only. If it asks a question, edit the description, clear the field or choose **Keep my wording**. Stop a running check at any time. Choose **Search selected routes** after reviewing the final wording. [Pre-contact assessment v1](decisions/043-precontact.md) compares existing scores for identical wording. A weak lead may be a paraphrase. If the interface suggests holding off, you can wait, close the search and reword it, or inspect a match manually. Scores below 0.75 appear under **Weak match withheld**. If the need may have been paraphrased, expand it to review the warning. **Request channel for weak match** alerts that person. Nothing is requested automatically.
@@ -319,6 +331,8 @@ To add a second organizer, repeat the process from a fresh organizer root and ad
 - C’s replies stay in the mailbox. The organizer holds a transient preview and retains the reviewed reply ID, the human-entered time and outbound messages in the objective. Clearing removes the objective from the active view and database record. SQLite remnants and backups are outside this guarantee. No persistent relationship is created. See the [threat model](threat-model.md).
 
 ## Verification
+
+For the independent assessment of recommendations, use the [synthesis grading commands](../benchmarks/README.md#synthesis-grading-v1). For open-ended work, [compare two automated readers with a masked reviewer](../benchmarks/README.md#open-collaboration-grading-v1). Run [the executable draft comparison](../benchmarks/README.md#executable-drafts-v1) for Doer and Reviewer changes.
 
 For fresh per-component measurements see the [component evaluation prerequisites and commands](../benchmarks/README.md#component-evaluation-v1).
 
