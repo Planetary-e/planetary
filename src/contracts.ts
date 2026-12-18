@@ -34,6 +34,9 @@ export type Advisor = {
 export type Inbox = { general?: boolean, role: 'c', messages: Message[], connections: MailLink[] }
 export type View = Organizer | Advisor | Inbox
 export type ChannelView = {
+  attention?: import('./availability.ts').Attention
+  offerPaused?: boolean
+  reserve?: boolean
   team?: string
   weak?: boolean
   fit?: number
@@ -54,6 +57,11 @@ export type ChannelView = {
   expires?: number
 }
 export type Command = WorkCommand
+  | { action:'setAttention',limit:number }
+  | { action:'pauseOffer' }
+  | { action:'resumeOffer',approved:true }
+  | import('./backup.ts').PrepareBackup
+  | { action: 'withdrawSearch' }
   | { action: 'pauseSync' | 'resumeSync' }
   | { action: 'requestWeakChannel' | 'requestChannel' | 'acceptChannel' | 'declineChannel' | 'verifyChannel' | 'stopChannel' | 'retryChannel' | 'checkTask' | 'checkDelivery' }
   | { action: 'start', goal: string }

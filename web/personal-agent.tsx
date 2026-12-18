@@ -208,6 +208,16 @@ function Conversation({ token, peer, scope, goal, objective, offer, close, onEdi
               <Action secondary disabled={!book || !input.trim() || input.trim().length > 240}
                 onClick={() => review({ kind: 'knowledge', text: input.trim() })}>Review as knowledge</Action>
               <Action submit disabled={!input.trim() || conversationFull || inputSize>briefBytes}>Think it through</Action>
+              {objective&&input.trim()&&<Action secondary disabled={inputSize>460} onClick={()=>{
+                const field=objective.current
+                if(!field||field.value||inputSize>field.maxLength||input.trim().length>field.maxLength){
+                  setError('Use an empty objective field and a shorter message. Nothing was copied.')
+                  return
+                }
+                field.value=input.trim()
+                close()
+                field.focus()
+              }}>Copy this message to my private objective</Action>}
               {goal && !input && !conversation && <Action secondary onClick={() => setInput(goal)}>Use my project goal</Action>}
               {(conversation || input) && <Action secondary onClick={() => { setInput(''); setTurns([]); setContext(undefined); setMessage('') }}>Clear conversation</Action>}
             </div>

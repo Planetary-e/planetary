@@ -14,7 +14,7 @@ import './styles.css'
 type PeerSession = { humanReplies?: import('../src/mail.ts').Message[]; channel?: ChannelView; view: Organizer | Advisor; revision: number; peer: string; peers: string[]; scope: string; peerReady: boolean; protection?: 'enclave' | 'tpm' | 'software'; routeOffline: boolean }
 type Session = PeerSession | { view: Inbox; revision: number }
 type Workspace = { role: 'a' | 'b'; peer: string; peers: string[] }
-type Payload = { revision: number; command: Command; scope?: string }
+type Payload = { revision: number; command: Command; scope?: string; lessonIds?: string[] }
 const tokenKey = 'planetary.local-session'
 const fragment = location.hash.slice(1)
 if (/^[a-f0-9]{64}$/.test(fragment)) {
@@ -116,7 +116,7 @@ function App() {
     setOffline(false)
     setEpoch(++selection.current)
   }
-  const perform = async (command: Command) => {
+  const perform = async (command: Command, lessonIds?: string[]) => {
     const active = snapshot.current
     if (!session || !active || selection.current !== epoch || writing.current) return
     if (!sameWorkspace(active, session) || active.revision !== session.revision) {
@@ -132,6 +132,7 @@ function App() {
     try {
       const next = await request(peer, {
         revision: session.revision, command, ...('scope' in session && { scope: session.scope }),
+        ...(lessonIds?.length ? {lessonIds} : {}),
       })
       if (selection.current !== epoch) return
       replace(next)
@@ -148,7 +149,14 @@ function App() {
   const general = session && ('peer' in session ? session.channel?.general : session.view.general)
   useEffect(() => { document.title = mailbox ? 'Sam’s Test Mail' : 'Planetary · Local Collaboration' }, [mailbox])
   useEffect(() => { if (help) helpClose.current?.focus() }, [help])
-  if(team&&role==='a'&&workspace&&token)return <div className="app"><TeamBoard names={workspace.peers} request={request} token={token}/></div>
+  if(team&&role==='a'&&workspace&&token)return <div className="app">
+    <header className="site-header"><div className="header-inner">
+      <div className="wordmark"><PlanetMark/> Planetary</div>
+      <div className="profile"><span className="avatar avatar-a">A</span>Alex</div>
+    </div></header>
+    <TeamBoard names={workspace.peers} request={request} token={token}/>
+    <footer className="site-footer"><div><span className="local-dot"/> Local alpha · Resonance · Synthetic data only</div></footer>
+  </div>
   const closeHelp = () => { setHelp(false); helpButton.current?.focus() }
   return <div className={mailbox ? 'app app-mail' : 'app'}>
     <a className="skip-link" href="#workspace">Skip to workspace</a>

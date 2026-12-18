@@ -1,4 +1,5 @@
 import { strongMatch, weakMatch } from './team.ts'
+import {attentionToday,availableToday,configureAttention,countInvitation} from './availability.ts'
 import { matcher } from './offline-embedding.mjs'
 import { begin, liveWork, text } from './collaboration.ts'
 // Synthetic loopback route. The supervisor supplies a public relay pin only.
@@ -48,7 +49,7 @@ function privateKey(dir) {
 export async function browserRoute(local, identity, name, settings) {
   const { db } = local
   const role = local.load().view.role
-  const { port, pin, deferred = false, general = false, team } = JSON.parse(settings)
+  const { port, pin, deferred = false, general = false, team, reserve = false } = JSON.parse(settings)
   requireThat((role === 'a' || role === 'b') && !identity?.address)
   requireThat(team ? general && team === name && name !== 'default' : name === 'default')
   requireThat(!general || deferred)
@@ -75,7 +76,7 @@ export async function browserRoute(local, identity, name, settings) {
   const channel = () => state.id && manager.getByChannelId(state.id)
   const listing = () => state.item && store.getPublicationForItem(state.item)
   function persist(next, snapshot, receipt) {
-    next = { ...next, deferred, general, team }
+    next = { attention:state.attention, ...next, deferred, general, team }
     if (next.stage === 'stopped') {
       delete next.outbox
       delete next.nonce
@@ -110,7 +111,8 @@ export async function browserRoute(local, identity, name, settings) {
   }
   function view() {
     return { stage: state.stage, expires: state.expires, deferred, general,
-      team, fit: state.fit, weak: !!team && weakMatch(state.fit),
+      ...(team && role === 'b' && {attention:attentionToday(state.attention,Date.now()),offerPaused:!!state.offerPaused}),
+      team, reserve: reserve && role === 'a', fit: state.fit, weak: !!team && weakMatch(state.fit),
       capabilitySearch: general && !!process.env.RESONANCE_MODELS,
       paused: !!state.paused, queued: !!state.outbox, awaitingOffer: !!state.nonce && !state.authenticated,
       // A new priority also revalidates the question before checking the
@@ -152,11 +154,12 @@ export async function browserRoute(local, identity, name, settings) {
       }
     }
     await withdraw()
-    persist({ stage: 'stopped' })
+    persist({ stage: 'stopped', offerPaused:state.offerPaused, offerBinding:state.offerBinding })
     unavailable = false
   }
   async function publish(snapshot, wording) {
     requireThat(trusted() && ['idle', 'stopped'].includes(state.stage) && !state.closing)
+    if (team && role === 'b') requireThat(availableToday(state.attention,Date.now()), 'Your invitation limit has been reached.')
     const type = role === 'a' ? 'need' : 'offer'
     const item = randomUUID()
     const now = Date.now()
@@ -212,7 +215,10 @@ export async function browserRoute(local, identity, name, settings) {
     if (role === 'b') {
       const [offer] = manager.listPendingInvitations(publicationId)
       if (offer?.hybrid && state.stage === 'listing') {
-        persist({ ...state, stage: 'review', match: offer.matchId, offer: offer.offerId }, local.load())
+        // Charge once on first presentation, including requests later
+        // declined. Reopening the browser or retrying never charges twice.
+        const attention = team ? countInvitation(state.attention, Date.now()) : undefined
+        persist({ ...state, attention, stage: 'review', match: offer.matchId, offer: offer.offerId }, local.load())
       }
     } else if (state.stage === 'requested') {
       const c = manager.getByMatchId(state.match)
@@ -392,6 +398,7 @@ export async function browserRoute(local, identity, name, settings) {
   async function requestChannel(weak = false) {
     allowed()
     requireThat(role === 'a' && state.stage === 'matched')
+    if (reserve) requireThat(!weak && state.fit >= 0.80, 'Refine this backup search before requesting a channel.')
     requireThat(weak ? team && weakMatch(state.fit) : !team || strongMatch(state.fit))
     if (team) {
       const current = store.listMailboxMatches().filter(m => m.publicationId === listing().publicationId &&
@@ -466,18 +473,47 @@ export async function browserRoute(local, identity, name, settings) {
     const w = owner.work
     const idle = ['idle', 'stopped'].includes(state.stage) && !state.closing
     if (team) requireThat(!['offerWork','findWork'].includes(cmd.action),'Use reviewed capability discovery for this group.')
-    if (cmd.action === 'offerSkill') {
+    if (cmd.action === 'setAttention') {
+      exact(cmd,'action,limit')
+      requireThat(team && role === 'b' && idle && (!w || w.closed || state.offerPaused))
+      persist({ ...state, attention:configureAttention(state.attention,cmd.limit,Date.now()) }, snapshot)
+    } else if (cmd.action === 'pauseOffer') {
+      exact(cmd,'action')
+      requireThat(team && role === 'b' && w?.offer && !w.closed && !w.invitation &&
+        state.stage === 'listing' && !state.id && !state.closing)
+      // Stop locally before attempting a signed withdrawal. If offline,
+      // normal paced closure retries must finish before another publication.
+      persist({ ...state, stage:'stopped', retry:undefined, closing:true, offerPaused:true,
+        offerBinding:state.binding },snapshot)
+      try { await stop() } catch { unavailable=true }
+    } else if (cmd.action === 'resumeOffer') {
+      exact(cmd,'action,approved')
+      liveWork(w,Date.now())
+      requireThat(team && role === 'b' && idle && state.offerPaused && w.offer &&
+        state.offerBinding && state.offerBinding === identity?.binding && !w.invitation && cmd.approved === true)
+      await publish(snapshot,w.offer.text)
+    } else if (cmd.action === 'offerSkill') {
       exact(cmd, 'action,approved,model,text')
       requireThat(role === 'b' && idle && !w && cmd.approved === true)
       owner.work = begin(role, { action:'offerWork', text:cmd.text, model:cmd.model }, Date.now())
       await publish(snapshot, owner.work.offer.text)
+    } else if (cmd.action === 'withdrawSearch') {
+      exact(cmd, 'action')
+      liveWork(w, Date.now())
+      requireThat(team && role === 'a' && !w.human && !w.offer && !w.invitation &&
+        ['listing', 'matched'].includes(state.stage) && !state.id && !state.retry &&
+        !state.closing && state.expires === w.expires)
+      // Invalidate the old selection before attempting relay I/O. A new
+      // publication requires another explicit findSkill after withdrawal.
+      persist({ ...state, stage: 'stopped', closing: true }, snapshot)
+      try { await stop() } catch { unavailable = true }
     } else if (cmd.action === 'findSkill') {
       exact(cmd, 'action,approved,wording')
       liveWork(w, Date.now())
       requireThat(role === 'a' && idle && !w.human && !w.offer && cmd.approved === true)
       await publish(snapshot, text(cmd.wording,240))
     } else if (['objective', 'offerWork'].includes(cmd.action)) {
-      requireThat(idle && !w)
+      requireThat(idle && !w && !(reserve && role === 'a'))
       owner.work = begin(role, cmd, Date.now())
       if (role === 'a') local.save(snapshot)
       else await publish(snapshot)
@@ -485,16 +521,17 @@ export async function browserRoute(local, identity, name, settings) {
       exact(cmd, 'action')
       requireThat(w && !w.human)
       owner.work = { id: w.id, expires: w.expires, closed: 'withdrawn' }
-      if (idle) local.save(snapshot)
+      if (idle) persist({ ...state, offerPaused:undefined, offerBinding:undefined },snapshot)
       else {
-        persist({ ...state, stage: 'stopped', closing: true }, snapshot)
+        persist({ ...state, stage: 'stopped', closing: true, offerPaused:undefined, offerBinding:undefined }, snapshot)
         try { await stop() } catch { unavailable = true }
       }
     } else if (cmd.action === 'clearWork') {
       exact(cmd, 'action')
       requireThat(idle && w?.closed && !w.human?.closing)
       delete owner.work
-      local.save(snapshot)
+      if(state.offerPaused)persist({ ...state, offerPaused:undefined, offerBinding:undefined },snapshot)
+      else local.save(snapshot)
     } else if (cmd.action === 'findWork') {
       exact(cmd, 'action')
       liveWork(w, Date.now())

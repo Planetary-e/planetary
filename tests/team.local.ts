@@ -14,6 +14,17 @@ import { requests as sample, offers as skills } from '../scripts/team-bank.ts'
 const click=(p:Page|Locator,name:string)=>p.getByRole('button',{name,exact:true}).click({timeout:95000})
 const names=['lee','mina','noa']
 const scenarios={
+  ranges:{
+    offers:['I test print paper stock for ink adhesion.',
+      'I track print paper stock and check available quantities.',
+      'I calibrate espresso grinders in coffee shops.'],
+    need:'Print paper stock selection',
+    answers:['Between 7 and 15 sheets inclusive.','Between 9 and 19 sheets inclusive.'],
+    questions:['How many sheets can pass the ink test?','How many sheets are available?'],
+    sources:['Ink log','Inventory'],
+    goal:'Find the common range of eligible sheets.',
+    criterion:'Give both endpoints.',expected:/\S/,port:'6290'
+  },
   precontact:{
     offers:[freshOffers[2],freshOffers[3],freshOffers[9]],need:ambiguous[1][2]!,
     answers:[],questions:[],sources:[],goal:'Plan a music rehearsal.',criterion:'An instrument in tune.',
@@ -60,7 +71,12 @@ const scenarios={
     criterion:'Give the one common weekday.',expected:/Wednesday/i,port:'6240'
   }
 }
-const scenario=process.env.PLANETARY_TEAM_CASE??'dye'
+const recovery=process.env.PLANETARY_TEAM_CASE==='recovery'
+const backup=process.env.PLANETARY_TEAM_CASE==='backup'
+const availability=process.env.PLANETARY_TEAM_CASE==='availability'
+const readiness=process.env.PLANETARY_TEAM_CASE==='readiness'
+const profile=backup?'team-backup':'team'
+const scenario=backup||availability?'festival':recovery||readiness?'precontact':process.env.PLANETARY_TEAM_CASE??'dye'
 assert(Object.hasOwn(scenarios,scenario))
 const {offers,need,questions,answers,sources,goal,criterion,expected,port}=scenarios[scenario as keyof typeof scenarios]
 const agents=scenario==='paper'
@@ -68,11 +84,11 @@ const compare=scenario==='fit'
 const assessing=scenario==='precontact'
 const needs=assessing?[need,need,fresh[59][1]]:compare?[need,sample[18][1],sample[1][1]]:names.map(()=>need)
 
-test(assessing?'private clarification, competing offers and one explicit channel request':scenario+' · independent offers, parallel private requests, combined evidence and withdrawal',{timeout:440000},async t=>{
+test(readiness?'private draft hold, consent reset and one uncertain search':availability?'private invitation limit, offer pause, fresh publication and expiry':assessing?'private clarification, competing offers and one explicit channel request':scenario+' · independent offers, parallel private requests, combined evidence and withdrawal',{timeout:440000},async t=>{
   const root=await mkdtemp(join(tmpdir(),'planetary-team-'))
   const demo=spawn(process.execPath,['--experimental-transform-types','scripts/team.ts',
     process.env.RESONANCE_CHECKOUT!,process.env.RESONANCE_DEPENDENCIES!],{
-    env:{...process.env,PLANETARY_PORT:port,PLANETARY_RUNTIME:root},stdio:['ignore','pipe','pipe']})
+    env:{...process.env,PLANETARY_BACKUP:backup?'1':'0',PLANETARY_PORT:port,PLANETARY_RUNTIME:root},stdio:['ignore','pipe','pipe']})
   const done=once(demo,'close')
   t.after(async()=>{demo.kill();await done;await rm(root,{recursive:true,force:true})})
   demo.stderr.on('data',d=>{if(!String(d).includes('ExperimentalWarning'))console.error(String(d).slice(0,200))})
@@ -85,7 +101,7 @@ test(assessing?'private clarification, competing offers and one explicit channel
   t.after(()=>browser.close())
   async function open(who:string){
     const p=await browser.newPage({viewport:{width:who==='alex'?1300:390,height:860}})
-    await p.goto(pathToFileURL(join(root,'team','planetary-team.html')).href)
+    await p.goto(pathToFileURL(join(root,profile,'planetary-team.html')).href)
     const popup=p.waitForEvent('popup')
     await p.getByRole('link',{name:new RegExp(who)}).click()
     const page=await popup
@@ -95,7 +111,148 @@ test(assessing?'private clarification, competing offers and one explicit channel
     return page
   }
   const [a,...people]=await Promise.all(['alex',...names].map(open))
+  const deadlines=new Map<string,number>()
+  if(backup)a.on('response',async r=>{
+    if(r.url().endsWith('/api')&&r.ok()){
+      const state=await r.json().catch(()=>null)
+      if(state?.view?.work?.expires)deadlines.set(state.peer,state.view.work.expires)
+    }
+  })
   const lanes=names.map(n=>a.getByRole('region',{name:new RegExp(n+' workspace','i')}))
+  if(readiness){
+    const p=people[1],lane=lanes[1]
+    await p.getByLabel('Daily invitation limit').selectOption('1')
+    await click(p,'Save private limit')
+    await p.getByText(/One invitation left today/).waitFor()
+    let writes=0
+    p.on('request',r=>{if(r.method()==='POST')writes++})
+    const offer=p.getByLabel('What could you contribute?')
+    const approval=p.getByLabel(/Publish a capability fingerprint/)
+    const model=p.getByLabel(/Allow the recipient/)
+    await offer.fill('OUTDATED_PRIVATE')
+    await approval.check()
+    await model.check()
+    await click(p,'Hold draft privately')
+    await p.getByText(/Draft held in this tab/).waitFor()
+    assert.equal(await p.getByRole('button',{name:'Publish availability'}).count(),0)
+    await offer.fill(offers[1])
+    await click(p,'Review draft again')
+    assert.equal(await offer.inputValue(),offers[1])
+    assert(!await approval.isChecked()&&!await model.isChecked())
+    assert.equal(writes,0)
+    await approval.check()
+    await click(p,'Publish availability')
+    await p.getByText('Matching',{exact:true}).waitFor()
+    await a.getByLabel('Private team objective').fill('PRIVATE_LINEN')
+    await a.getByLabel('Success criterion').fill(criterion)
+    await a.getByLabel('Discovery wording for Mina').fill(need)
+    await click(a,'Search selected routes')
+    await lane.getByText(/What specific result do you need/).waitFor({timeout:60000})
+    assert.equal(await p.getByRole('button',{name:'Allow private channel'}).count(),0)
+    const expires=await lane.getByText(/^Expires /).innerText()
+    await click(lane,'Withdraw this search')
+    await lane.getByLabel(/Discovery wording for/).waitFor()
+    assert.equal(await lane.getByText(/^Expires /).innerText(),expires)
+    assert.equal(await lane.getByText(/What specific result do you need/).count(),0)
+    assert(!/OUTDATED_PRIVATE/.test(await a.locator('body').innerText()))
+    assert(!/PRIVATE_LINEN/.test(await p.locator('body').innerText()))
+    return
+  }
+  if(availability){
+    const p=people[0],lane=lanes[0]
+    const expiration:number[]=[]
+    p.on('response',async r=>{
+      if(r.url().endsWith('/api')&&r.ok()){
+        const s=await r.json().catch(()=>null)
+        if(s?.view?.work?.expires)expiration.push(s.view.work.expires)
+      }
+    })
+    await p.getByLabel('Daily invitation limit').selectOption('1')
+    await click(p,'Save private limit')
+    await p.getByText('Invitations today · 0 of 1').waitFor()
+    await p.getByLabel('What could you contribute?').fill(offers[0])
+    await p.getByLabel(/Publish a capability fingerprint/).check()
+    await click(p,'Publish availability')
+    await click(p,'Pause availability')
+    const reopen='Publish again until original expiry'
+    await p.getByRole('button',{name:reopen}).waitFor()
+    await p.reload()
+    await p.getByRole('button',{name:reopen}).waitFor()
+    await a.getByLabel('Private team objective').fill('PRIVATE_LINEN')
+    await a.getByLabel('Success criterion').fill(criterion)
+    await a.getByLabel('Discovery wording for Lee').fill(need)
+    await click(a,'Search selected routes')
+    await lane.getByText('Waiting for a relevant offer.').waitFor()
+    assert.equal(await lane.getByText(/Invitations today/).count(),0)
+    assert.equal(await lane.getByRole('button',{name:'Request private channel'}).count(),0)
+    await click(p,reopen)
+    await click(lane,'Request private channel')
+    await p.getByText('Invitations today · 1 of 1').waitFor({timeout:85000})
+    assert.equal(await p.getByText('Pause availability').count(),0)
+    assert(expiration.length>=3&&new Set(expiration).size===1)
+    await click(p,'Pass silently')
+    await click(p,'Clear workspace')
+    await p.reload()
+    await p.getByText('Daily limit reached',{exact:true}).waitFor()
+    assert.equal(await p.getByRole('button',{name:'Publish availability'}).count(),0)
+    // Send an otherwise valid publication through the local form to check
+    // the server enforces the limit independently of hidden UI controls.
+    await p.route('**/api',route=>{
+      if(route.request().method()!=='POST')return route.continue()
+      const payload=route.request().postDataJSON()
+      payload.command={action:'offerSkill',text:offers[0],model:false,approved:true}
+      return route.continue({postData:JSON.stringify(payload)})
+    })
+    const denied=p.waitForResponse(r=>r.url().endsWith('/api')&&r.request().method()==='POST')
+    await click(p,'Save private limit')
+    assert.equal((await (await denied).json()).error,'Your invitation limit has been reached.')
+    await p.unroute('**/api')
+    await p.getByLabel('Daily invitation limit').selectOption('2')
+    await click(p,'Save private limit')
+    await p.getByText('Invitations today · 1 of 2').waitFor()
+    assert.equal(await p.getByLabel('What could you contribute?').inputValue(),'')
+    assert(!(await p.locator('body').innerText()).includes('PRIVATE_LINEN'))
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    return
+  }
+  if(scenario==='ranges'){
+    const sam=await open('sam')
+    const workspace=a.getByLabel('Private workspace',{exact:true})
+    await workspace.selectOption('noa')
+    await click(a,'Your private agent')
+    await a.getByLabel('What matters to you?').fill('ALPHA_NOTE')
+    await click(a,'Review as knowledge')
+    await click(a,'Remember this')
+    await a.getByText('Remembered in this workspace.').waitFor()
+    await click(a,'Close private agent')
+    await workspace.selectOption('mina')
+    await click(a,'Your private agent')
+    await a.getByText('What I remember · 0').waitFor()
+    assert(!(await a.getByRole('dialog').innerText()).includes('ALPHA_NOTE'))
+    await a.getByLabel('What matters to you?').fill('Review the final cut. ALPHA_GOAL')
+    await click(a,'Copy this message to my private objective')
+    assert.equal(await a.getByLabel('Private team objective').inputValue(),'Review the final cut. ALPHA_GOAL')
+    await a.getByLabel('Success criterion').fill('A listener can understand the ending.')
+    await click(a,'Save privately in Mina workspace')
+    await a.getByLabel('Your email to Sam').fill('Is the final line clear?')
+    await click(a,'Invite Sam to connect')
+    await sam.getByRole('button',{name:'Accept mailbox connection'}).waitFor()
+    assert(!/ALPHA_|Is the final line clear/.test(await sam.locator('body').innerText()))
+    await click(sam,'Accept mailbox connection')
+    await click(a,'Check consent')
+    await click(a,'Send reviewed email')
+    await sam.getByLabel('Reply',{exact:true}).fill('The last line is clear. ALPHA_MAIL')
+    await click(sam,'Send reply')
+    await click(a,'Check for replies')
+    await a.getByText(/ALPHA_MAIL/).waitFor()
+    await click(a,'Close email thread')
+    await click(a,'Back to team')
+    await click(lanes[1],'Clear workspace')
+    await a.getByLabel('Private team objective').waitFor()
+    assert(!/ALPHA_MAIL/.test(await a.locator('body').innerText()))
+    for(const p of people)assert(!/ALPHA_/.test(await p.locator('body').innerText()))
+    console.log('Private handoff, scoped notes and test mail complete')
+  }
   for(const [i,p] of people.entries()){
     if(agents&&i<2){
       await click(p,'Your private agent')
@@ -113,7 +270,7 @@ test(assessing?'private clarification, competing offers and one explicit channel
   }
   await a.getByLabel('Private team objective').fill(goal+' PRIVATE_LINEN')
   await a.getByLabel('Success criterion').fill(criterion)
-  if(assessing){
+  if(assessing&&!recovery){
     const checked:string[]=[]
     a.on('request',req=>{if(req.method()==='POST')checked.push(req.postData()!)})
     const field=a.getByLabel('Discovery wording for Lee')
@@ -132,12 +289,42 @@ test(assessing?'private clarification, competing offers and one explicit channel
     await lanes[0].getByText(/Worth reviewing first/).waitFor({timeout:85000})
     await lanes[1].getByText(/Another match currently ranks higher/).waitFor({timeout:85000})
     await lanes[2].getByText(/Hold off for now/).waitFor({timeout:85000})
+    if(recovery){
+      const lane=lanes[2]
+      await a.getByText(/No clear match yet on Noa/).waitFor()
+      const expires=await lane.getByText(/^Expires /).innerText()
+      await click(lane,'Withdraw this search')
+      const field=lane.getByLabel(/Discovery wording for/)
+      await field.waitFor()
+      assert.equal(await field.inputValue(),'')
+      assert.equal(await lane.getByText(/^Expires /).innerText(),expires)
+      assert.equal(await lane.getByRole('button',{name:'Request channel for weak match'}).count(),0)
+      assert((await a.locator('body').innerText()).includes('PRIVATE_LINEN'))
+      await lanes[0].getByText(/Worth reviewing first/).waitFor()
+      await field.fill(fresh.find(([i])=>i===9)![1])
+      await click(lane,'Search this route')
+      await lane.getByText(/Worth reviewing first/).waitFor({timeout:85000})
+      assert.equal(await a.getByText(/No clear match yet/).count(),0)
+      assert.equal(await lane.getByText(/^Expires /).innerText(),expires)
+    }
     for(const p of people)assert.equal(await p.getByRole('button',{name:'Allow private channel'}).count(),0)
     await click(lanes[0],'Request private channel')
     await click(people[0],'Allow private channel')
     await click(lanes[0],'Verify and read offer')
     await lanes[0].getByText(offers[0],{exact:true}).waitFor({timeout:85000})
     assert.equal(await a.getByText(offers[1],{exact:true}).count(),0)
+    await click(lanes[0],'Invite to collaborate')
+    await click(people[0],'Decline connection')
+    await lanes[0].getByText('Declined.',{exact:true}).waitFor({timeout:85000})
+    if(recovery){
+      await a.getByText(/A contributor declined/).waitFor()
+      assert.equal(await lanes[0].getByRole('button',{name:'Withdraw this search'}).count(),0)
+      assert.equal(await lanes[1].getByText(/Another match currently ranks higher/).count(),0)
+      await lanes[1].getByText(/A similar request was declined/).waitFor({timeout:5000})
+      assert.equal(await lanes[2].getByText(/A similar request was declined/).count(),0)
+    }
+    assert.equal(await lanes[0].getByLabel(/Question for/).count(),0)
+    assert.equal(await people[0].getByLabel('Exact answer for Alex').count(),0)
     for(const p of people.slice(1))assert.equal(await p.getByRole('button',{name:'Allow private channel'}).count(),0)
     for(const p of people){
       const body=await p.locator('body').innerText()
@@ -201,10 +388,28 @@ test(assessing?'private clarification, competing offers and one explicit channel
     for(const lane of relevant)await click(lane,'Verify and read offer')
     for(const [i,lane] of relevant.entries()){
       await lane.getByText(offers[i],{exact:true}).waitFor({timeout:85000})
+      if(scenario==='ranges'&&i===1){
+        const opt=lane.getByLabel(/Ask to keep private/)
+        assert(!await opt.isChecked())
+        await opt.check()
+      }
       await click(lane,'Invite to collaborate')
+    }
+    if(scenario==='ranges')await pair[1].getByLabel(/Allow each of us/).check({timeout:85000})
+    if(backup){
+      await click(pair.pop()!,'Decline connection')
+      await relevant.pop()!.getByText('Declined.',{exact:true}).waitFor({timeout:85000})
+      assert.equal(await a.getByText('Prepare backup privately').count(),0)
     }
     await Promise.all(pair.map(p=>click(p,'Accept connection')))
     for(const [i,lane] of relevant.entries()){
+      if(scenario==='ranges'&&i===1){
+        await lane.getByLabel(/Question for/).waitFor({timeout:85000})
+        await lane.getByText('Private source history').click()
+        await lane.getByLabel('Topic',{exact:true}).fill('PRIVATE_STOCK')
+        await click(lane,'Check previous availability')
+        await lane.getByText(/No recent observations/).waitFor()
+      }
       await lane.getByLabel(/Question for/).fill(questions[i])
       if(agents)await lane.getByLabel(/Allow their local/).check()
       await click(lane,'Queue question')
@@ -239,6 +444,50 @@ test(assessing?'private clarification, competing offers and one explicit channel
 
       console.log('reply received',i)
     }))
+    if(backup){
+      const lane=a.getByRole('region',{name:'Ravi workspace'})
+      const replacement=await open('ravi')
+      const wording='Coordinate festival stage availability for sound checks.'
+      await replacement.getByLabel('What could you contribute?').fill(offers[2])
+      await replacement.getByLabel(/Publish a capability fingerprint/).check()
+      await click(replacement,'Publish availability')
+      const approval=lane.getByLabel(/I approve looking/)
+      await approval.waitFor({timeout:85000})
+      assert(!await approval.isChecked())
+      await click(lane,'Prepare backup privately')
+      assert.equal(await lane.getByLabel(/Discovery wording/).count(),0)
+      await approval.check()
+      await click(lane,'Prepare backup privately')
+      const field=lane.getByLabel(/Discovery wording/)
+      await field.waitFor()
+      assert.equal(await field.inputValue(),'')
+      assert.equal(deadlines.get('ravi'),Math.min(...names.map(n=>deadlines.get(n)!)))
+      await field.fill(wording)
+      await click(lane,'Search this route')
+      await lane.getByRole('button',{name:'Request private channel'}).waitFor({timeout:85000})
+      assert.equal(await replacement.getByRole('button',{name:'Allow private channel'}).count(),0)
+      await click(lane,'Request private channel')
+      await click(replacement,'Allow private channel')
+      await click(lane,'Verify and read offer')
+      await click(lane,'Invite to collaborate')
+      await click(replacement,'Accept connection')
+      const question=lane.getByLabel(/Question for/)
+      await question.waitFor({timeout:85000})
+      assert.equal(await question.inputValue(),'')
+      await question.fill(questions[2])
+      await click(lane,'Queue question')
+      await replacement.getByLabel('Exact answer for Alex').fill(answers[2],{timeout:85000})
+      await replacement.getByLabel('Supporting evidence or limitation').fill(sources[2])
+      await replacement.getByLabel(/Allow Alex’s local/).check()
+      await replacement.getByLabel(/Also allow Alex/).check()
+      await click(replacement,'Queue contribution')
+      await lane.getByLabel(/Include .* in private synthesis/).waitFor({timeout:85000})
+      const body=await replacement.locator('body').innerText()
+      for(const value of [...answers.slice(0,2),...questions.slice(0,2),'PRIVATE_LINEN',wording])assert(!body.includes(value))
+      assert(!(await people[2].locator('body').innerText()).includes(questions[2]))
+      lanes[2]=lane
+      console.log('Replacement verified with the original deadline and fresh consent')
+    }
     // The requester has a single pointer, even when both replies arrive together.
     for(const lane of lanes.slice(0,answers.length))await lane.getByLabel(/Include .* in private synthesis/).check()
     for(const [i,p] of people.entries()){
@@ -254,20 +503,52 @@ test(assessing?'private clarification, competing offers and one explicit channel
     const {answer}=await r.json()
     assert.match(answer.proposal,expected)
     await a.getByText('Private team draft').waitFor()
+    await a.getByText('Assess the whole objective').click()
+    await a.getByLabel(/Was your goal achieved/).selectOption('Needs more work')
+    await a.getByLabel(/Who contributed to the result/).selectOption('Only people I already knew')
+    await click(a,'Confirm in this view')
+    await a.getByText('Needs more work · Only people I already knew').waitFor()
+    if(scenario==='ranges')await a.getByText(/Common range from 9 to 15 sheets/).waitFor()
     await a.setViewportSize({width:390,height:844})
     assert(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
     await click(pair[0],'Revoke contribution')
     await lanes[0].getByText(/Closed ·/).waitFor({timeout:85000})
     assert.equal(await a.getByText('Private team draft').count(),0)
+    assert.equal(await a.getByText('Needs more work · Only people I already knew').count(),0)
     assert.equal(await lanes[1].getByLabel(/Include .* in private synthesis/).count(),1)
     assert.equal(await a.getByRole('button',{name:'Combine selected replies with Qwen'}).isDisabled(),answers.length===2)
+    if(scenario==='ranges'){
+      assert.equal(await a.getByText('Check the stated ranges').count(),0)
+      const lane=lanes[1]
+      await click(lane,'Review with my agent')
+      await a.getByLabel('Exact follow-up for Mina').waitFor()
+      assert.equal(await a.getByLabel('Exact follow-up for Lee').count(),0)
+      assert(!(await a.locator('body').innerText()).includes(answers[0]))
+      await click(a,'Review private inputs')
+      await a.getByText(/Choose private inputs/).waitFor()
+      await click(a,'Back to team')
+      await lane.getByText('Review this contribution').click()
+      await lane.getByLabel('Assessment').fill('Stock verified')
+      await lane.locator('select[name=decision]').selectOption('accept')
+      await click(lane,'Record private decision')
+      await lane.getByText(/Reviewed · accepted/).waitFor()
+      await lane.getByText('Private source history').click()
+      await lane.getByLabel('Topic',{exact:true}).fill('PRIVATE_STOCK')
+      await lane.getByLabel(/Did they have/).selectOption('yes')
+      await click(lane,'Save this observation for 24 hours')
+      await lane.getByText(/Saved privately/).waitFor()
+      await click(lane,'Manage saved observations')
+      await click(lane,'Forget observation')
+      await lane.getByText('No saved observations.').waitFor()
+      assert(!(await pair[1].locator('body').innerText()).includes('PRIVATE_STOCK'))
+    }
   }
   demo.kill()
   await done
-  for(const name of names)for(const e of await readdir(join(root,'team',name,'relay'),{recursive:true,withFileTypes:true})){
+  for(const name of backup?[...names,'ravi']:names)for(const e of await readdir(join(root,profile,name,'relay'),{recursive:true,withFileTypes:true})){
     if(e.isFile()){
       const data=await readFile(join(e.parentPath,e.name))
-      for(const value of [...offers,...needs,...answers,...questions,ambiguous[1][1],'PRIVATE_LINEN'])assert(!data.includes(value))
+      for(const value of [...offers,...needs,...answers,...questions,fresh.find(([i])=>i===9)![1],ambiguous[1][1],'PRIVATE_LINEN','PRIVATE_STOCK','ALPHA_'])assert(!data.includes(value))
     }
   }
 })
