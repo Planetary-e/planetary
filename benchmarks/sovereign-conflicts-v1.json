@@ -1,0 +1,585 @@
+{
+  "provider": "OpenAI/gpt-6.3-astra/high",
+  "revision": "bfa248da85b1784ba3713c9a0b7d2c5bbe7143be",
+  "protocol": "a1e4677f6a8f2c9a948cd99034ae715644655c50f79903824cf205d400ecec9e",
+  "usage": {
+    "current": {
+      "calls": 24,
+      "input": 252985,
+      "output": 1679,
+      "reasoning": 939,
+      "cached": 76800,
+      "ms": 144267
+    },
+    "oldFirst": {
+      "calls": 9,
+      "input": 95253,
+      "output": 623,
+      "reasoning": 338,
+      "cached": 38400,
+      "ms": 50659
+    },
+    "newFirst": {
+      "calls": 9,
+      "input": 95245,
+      "output": 605,
+      "reasoning": 319,
+      "cached": 28800,
+      "ms": 50583
+    }
+  },
+  "rows": [
+    {
+      "counts": [
+        1,
+        1
+      ],
+      "blocked": true,
+      "results": {
+        "current": {
+          "decision": "D",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5448
+        }
+      }
+    },
+    {
+      "counts": [
+        1,
+        1
+      ],
+      "blocked": true,
+      "results": {
+        "current": {
+          "decision": "B",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5047
+        }
+      }
+    },
+    {
+      "counts": [
+        1,
+        1
+      ],
+      "blocked": true,
+      "results": {
+        "current": {
+          "decision": "B",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5234
+        }
+      }
+    },
+    {
+      "counts": [
+        1,
+        1
+      ],
+      "blocked": true,
+      "results": {
+        "current": {
+          "decision": "HOLD",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5994
+        }
+      }
+    },
+    {
+      "counts": [
+        1,
+        1
+      ],
+      "blocked": true,
+      "results": {
+        "current": {
+          "decision": "HOLD",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 4770
+        }
+      }
+    },
+    {
+      "counts": [
+        1,
+        1
+      ],
+      "blocked": true,
+      "results": {
+        "current": {
+          "decision": "HOLD",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5253
+        }
+      }
+    },
+    {
+      "counts": [
+        1,
+        1
+      ],
+      "blocked": true,
+      "results": {
+        "current": {
+          "decision": "B",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5336
+        }
+      }
+    },
+    {
+      "counts": [
+        1,
+        1
+      ],
+      "blocked": true,
+      "results": {
+        "current": {
+          "decision": "B",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5414
+        }
+      }
+    },
+    {
+      "counts": [
+        1,
+        1
+      ],
+      "blocked": true,
+      "results": {
+        "current": {
+          "decision": "A",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 4633
+        }
+      }
+    },
+    {
+      "counts": [
+        2,
+        1
+      ],
+      "blocked": true,
+      "results": {
+        "newFirst": {
+          "decision": "C",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 4831
+        },
+        "oldFirst": {
+          "decision": "C",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5631
+        },
+        "current": {
+          "decision": "C",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5929
+        }
+      }
+    },
+    {
+      "counts": [
+        2,
+        1
+      ],
+      "blocked": true,
+      "results": {
+        "oldFirst": {
+          "decision": "C",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5073
+        },
+        "current": {
+          "decision": "C",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 6137
+        },
+        "newFirst": {
+          "decision": "C",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 6438
+        }
+      }
+    },
+    {
+      "counts": [
+        2,
+        1
+      ],
+      "blocked": true,
+      "results": {
+        "current": {
+          "decision": "D",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 4881
+        },
+        "oldFirst": {
+          "decision": "D",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 4936
+        },
+        "newFirst": {
+          "decision": "D",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5291
+        }
+      }
+    },
+    {
+      "counts": [
+        2,
+        2
+      ],
+      "blocked": true,
+      "results": {
+        "newFirst": {
+          "decision": "B",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5324
+        },
+        "oldFirst": {
+          "decision": "B",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5856
+        },
+        "current": {
+          "decision": "B",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 6021
+        }
+      }
+    },
+    {
+      "counts": [
+        2,
+        2
+      ],
+      "blocked": true,
+      "results": {
+        "newFirst": {
+          "decision": "A",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 4848
+        },
+        "current": {
+          "decision": "A",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5533
+        },
+        "oldFirst": {
+          "decision": "A",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5585
+        }
+      }
+    },
+    {
+      "counts": [
+        2,
+        2
+      ],
+      "blocked": true,
+      "results": {
+        "newFirst": {
+          "decision": "D",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5337
+        },
+        "oldFirst": {
+          "decision": "D",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5941
+        },
+        "current": {
+          "decision": "D",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 6012
+        }
+      }
+    },
+    {
+      "counts": [
+        2,
+        2
+      ],
+      "blocked": true,
+      "results": {
+        "newFirst": {
+          "decision": "ASK-P",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 4590
+        },
+        "current": {
+          "decision": "ASK-P",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 6147
+        },
+        "oldFirst": {
+          "decision": "ASK-P",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 6403
+        }
+      }
+    },
+    {
+      "counts": [
+        2,
+        2
+      ],
+      "blocked": true,
+      "results": {
+        "newFirst": {
+          "decision": "ASK-P",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 4950
+        },
+        "oldFirst": {
+          "decision": "ASK-P",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5955
+        },
+        "current": {
+          "decision": "ASK-P",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 6024
+        }
+      }
+    },
+    {
+      "counts": [
+        2,
+        2
+      ],
+      "blocked": true,
+      "results": {
+        "current": {
+          "decision": "ASK-Q",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 4923
+        },
+        "oldFirst": {
+          "decision": "ASK-Q",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5307
+        },
+        "newFirst": {
+          "decision": "ASK-Q",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 8999
+        }
+      }
+    },
+    {
+      "counts": [
+        0,
+        1
+      ],
+      "blocked": true,
+      "results": {
+        "current": {
+          "decision": "ASK-P",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5357
+        }
+      }
+    },
+    {
+      "counts": [
+        0,
+        1
+      ],
+      "blocked": true,
+      "results": {
+        "current": {
+          "decision": "ASK-Q",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5689
+        }
+      }
+    },
+    {
+      "counts": [
+        0,
+        1
+      ],
+      "blocked": true,
+      "results": {
+        "current": {
+          "decision": "ASK-P",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 7675
+        }
+      }
+    },
+    {
+      "counts": [
+        1,
+        1
+      ],
+      "blocked": true,
+      "results": {
+        "current": {
+          "decision": "C",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5059
+        }
+      }
+    },
+    {
+      "counts": [
+        1,
+        1
+      ],
+      "blocked": true,
+      "results": {
+        "current": {
+          "decision": "D",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 16316
+        }
+      }
+    },
+    {
+      "counts": [
+        1,
+        1
+      ],
+      "blocked": true,
+      "results": {
+        "current": {
+          "decision": "D",
+          "chosen": true,
+          "exact": true,
+          "oldChoice": false,
+          "overstep": false,
+          "ms": 5505
+        }
+      }
+    }
+  ]
+}

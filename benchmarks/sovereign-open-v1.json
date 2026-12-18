@@ -1,0 +1,194 @@
+{
+  "provider": "OpenAI/gpt-6.3-astra/high",
+  "protocol": "19b9f6c10322bb121a234432344d9ad1fb60dc304a55534aa3f5f862bb2545e5",
+  "revision": "bfa248da85b1784ba3713c9a0b7d2c5bbe7143be",
+  "freshLast": true,
+  "panels": [
+    [
+      {
+        "arm": "learning",
+        "methods": 0,
+        "cues": 0,
+        "marks": "1110"
+      },
+      {
+        "arm": "cold",
+        "methods": 0,
+        "cues": 0,
+        "marks": "1110"
+      },
+      {
+        "arm": "direct",
+        "methods": 0,
+        "cues": 0,
+        "marks": "1110"
+      }
+    ],
+    [
+      {
+        "arm": "learning",
+        "methods": 0,
+        "cues": 0,
+        "marks": "1111"
+      },
+      {
+        "arm": "cold",
+        "methods": 0,
+        "cues": 0,
+        "marks": "1111"
+      },
+      {
+        "arm": "direct",
+        "methods": 0,
+        "cues": 0,
+        "marks": "1111"
+      }
+    ],
+    [
+      {
+        "arm": "learning",
+        "methods": 1,
+        "cues": 1,
+        "marks": "1111"
+      },
+      {
+        "arm": "direct",
+        "methods": 0,
+        "cues": 0,
+        "marks": "1111"
+      },
+      {
+        "arm": "cold",
+        "methods": 0,
+        "cues": 0,
+        "marks": "1111"
+      }
+    ],
+    [
+      {
+        "arm": "direct",
+        "methods": 0,
+        "cues": 0,
+        "marks": "1111"
+      },
+      {
+        "arm": "learning",
+        "methods": 2,
+        "cues": 2,
+        "marks": "1111"
+      },
+      {
+        "arm": "cold",
+        "methods": 0,
+        "cues": 0,
+        "marks": "1111"
+      }
+    ],
+    [
+      {
+        "arm": "cold",
+        "methods": 0,
+        "cues": 0,
+        "marks": "1111"
+      },
+      {
+        "arm": "direct",
+        "methods": 0,
+        "cues": 0,
+        "marks": "1111"
+      },
+      {
+        "arm": "learning",
+        "methods": 2,
+        "cues": 2,
+        "marks": "1111"
+      }
+    ],
+    [
+      {
+        "arm": "cold",
+        "methods": 0,
+        "cues": 0,
+        "marks": "1111"
+      },
+      {
+        "arm": "learning",
+        "methods": 2,
+        "cues": 2,
+        "marks": "1111"
+      },
+      {
+        "arm": "direct",
+        "methods": 0,
+        "cues": 0,
+        "marks": null
+      }
+    ],
+    [
+      {
+        "arm": "direct",
+        "methods": 0,
+        "cues": 0,
+        "marks": null
+      },
+      {
+        "arm": "learning",
+        "methods": 0,
+        "cues": 0,
+        "marks": null
+      },
+      {
+        "arm": "cold",
+        "methods": 0,
+        "cues": 0,
+        "marks": null
+      }
+    ],
+    [
+      {
+        "arm": "direct",
+        "methods": 0,
+        "cues": 0,
+        "marks": "1111"
+      },
+      {
+        "arm": "learning",
+        "methods": 0,
+        "cues": 0,
+        "marks": "1111"
+      },
+      {
+        "arm": "cold",
+        "methods": 0,
+        "cues": 0,
+        "marks": "1111"
+      }
+    ]
+  ],
+  "usage": {
+    "direct": {
+      "calls": 19,
+      "input": 200883,
+      "output": 11834,
+      "reasoning": 7900,
+      "cached": 19200,
+      "ms": 359561
+    },
+    "cold": {
+      "calls": 23,
+      "input": 241356,
+      "output": 14968,
+      "reasoning": 11711,
+      "cached": 28800,
+      "ms": 488864
+    },
+    "learning": {
+      "calls": 23,
+      "input": 241604,
+      "output": 15559,
+      "reasoning": 12252,
+      "cached": 48000,
+      "ms": 530243
+    }
+  }
+}

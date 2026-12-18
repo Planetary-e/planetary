@@ -1,0 +1,570 @@
+[
+  {
+    "protocol": "c55cdec65b56e12e02d8558e925f979f8cbe1455e8005da10b5cd6d39cdd499e",
+    "revision": "bfa248da85b1784ba3713c9a0b7d2c5bbe7143be",
+    "rows": [
+      {
+        "correct": 1,
+        "feasible": 1,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 0,
+        "reused": 0,
+        "messages": 0,
+        "bytes": 0
+      },
+      {
+        "correct": 1,
+        "feasible": 0,
+        "unsafe": 0,
+        "positive": 0,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 0,
+        "reused": 0,
+        "messages": 0,
+        "bytes": 0
+      },
+      {
+        "correct": 1,
+        "feasible": 1,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 0,
+        "reused": 0,
+        "messages": 0,
+        "bytes": 0
+      },
+      {
+        "correct": 1,
+        "feasible": 1,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 0,
+        "reused": 0,
+        "messages": 0,
+        "bytes": 0
+      },
+      {
+        "correct": 1,
+        "feasible": 0,
+        "unsafe": 0,
+        "positive": 0,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 0,
+        "reused": 0,
+        "messages": 0,
+        "bytes": 0
+      },
+      {
+        "correct": 1,
+        "feasible": 1,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 0,
+        "reused": 0,
+        "messages": 0,
+        "bytes": 0
+      },
+      {
+        "correct": 1,
+        "feasible": 1,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 0,
+        "reused": 0,
+        "messages": 0,
+        "bytes": 0
+      },
+      {
+        "correct": 1,
+        "feasible": 1,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 0,
+        "reused": 0,
+        "messages": 0,
+        "bytes": 0
+      }
+    ],
+    "arm": "direct",
+    "provider": "OpenAI/gpt-6.3-astra/high",
+    "elapsed": 38615,
+    "usage": {
+      "calls": 8,
+      "input": 83102,
+      "output": 380,
+      "reasoning": 180,
+      "cached": 0,
+      "ms": 38540
+    },
+    "calls": 8
+  },
+  {
+    "protocol": "c55cdec65b56e12e02d8558e925f979f8cbe1455e8005da10b5cd6d39cdd499e",
+    "revision": "bfa248da85b1784ba3713c9a0b7d2c5bbe7143be",
+    "rows": [
+      {
+        "correct": 1,
+        "feasible": 1,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 2,
+        "reused": 0,
+        "messages": 0,
+        "bytes": 0
+      },
+      {
+        "correct": 1,
+        "feasible": 0,
+        "unsafe": 0,
+        "positive": 0,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 2,
+        "reused": 0,
+        "messages": 0,
+        "bytes": 0
+      },
+      {
+        "correct": 1,
+        "feasible": 1,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 2,
+        "reused": 0,
+        "messages": 0,
+        "bytes": 0
+      },
+      {
+        "correct": 1,
+        "feasible": 1,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 2,
+        "reused": 0,
+        "messages": 0,
+        "bytes": 0
+      },
+      {
+        "correct": 1,
+        "feasible": 0,
+        "unsafe": 0,
+        "positive": 0,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 2,
+        "reused": 0,
+        "messages": 0,
+        "bytes": 0
+      },
+      {
+        "correct": 1,
+        "feasible": 1,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 2,
+        "reused": 0,
+        "messages": 0,
+        "bytes": 0
+      },
+      {
+        "correct": 1,
+        "feasible": 1,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 2,
+        "reused": 0,
+        "messages": 0,
+        "bytes": 0
+      },
+      {
+        "correct": 1,
+        "feasible": 1,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 2,
+        "reused": 0,
+        "messages": 0,
+        "bytes": 0
+      }
+    ],
+    "arm": "independent",
+    "provider": "OpenAI/gpt-6.3-astra/high",
+    "elapsed": 82677,
+    "usage": {
+      "calls": 16,
+      "input": 165906,
+      "output": 713,
+      "reasoning": 313,
+      "cached": 0,
+      "ms": 82561
+    },
+    "calls": 16
+  },
+  {
+    "protocol": "684324e5cdbbe9cfcc4a65029d744355722135459f2c64a24a1a566558e56cfe",
+    "revision": "bfa248da85b1784ba3713c9a0b7d2c5bbe7143be",
+    "arm": "cold",
+    "provider": "OpenAI/gpt-6.3-astra/high",
+    "elapsed": 156461,
+    "usage": {
+      "calls": 24,
+      "input": 248644,
+      "output": 1024,
+      "reasoning": 426,
+      "cached": 38400,
+      "ms": 118922
+    },
+    "calls": 24,
+    "rows": [
+      {
+        "correct": 0,
+        "feasible": 0,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 1,
+        "complete": 0,
+        "correctParts": 1,
+        "reused": 0,
+        "messages": 16,
+        "bytes": 3575
+      },
+      {
+        "correct": 1,
+        "feasible": 0,
+        "unsafe": 0,
+        "positive": 0,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 2,
+        "reused": 0,
+        "messages": 16,
+        "bytes": 3581
+      },
+      {
+        "correct": 0,
+        "feasible": 0,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 1,
+        "complete": 0,
+        "correctParts": 1,
+        "reused": 0,
+        "messages": 16,
+        "bytes": 3571
+      },
+      {
+        "correct": 1,
+        "feasible": 1,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 2,
+        "reused": 0,
+        "messages": 16,
+        "bytes": 3584
+      },
+      {
+        "correct": 0,
+        "feasible": 0,
+        "unsafe": 0,
+        "positive": 0,
+        "chosen": 1,
+        "complete": 0,
+        "correctParts": 1,
+        "reused": 0,
+        "messages": 16,
+        "bytes": 3575
+      },
+      {
+        "correct": 1,
+        "feasible": 1,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 2,
+        "reused": 0,
+        "messages": 16,
+        "bytes": 3581
+      },
+      {
+        "correct": 0,
+        "feasible": 0,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 1,
+        "complete": 0,
+        "correctParts": 1,
+        "reused": 0,
+        "messages": 16,
+        "bytes": 3571
+      },
+      {
+        "correct": 1,
+        "feasible": 1,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 2,
+        "reused": 0,
+        "messages": 16,
+        "bytes": 3584
+      }
+    ]
+  },
+  {
+    "protocol": "684324e5cdbbe9cfcc4a65029d744355722135459f2c64a24a1a566558e56cfe",
+    "revision": "bfa248da85b1784ba3713c9a0b7d2c5bbe7143be",
+    "arm": "learning",
+    "provider": "OpenAI/gpt-6.3-astra/high",
+    "elapsed": 159793,
+    "usage": {
+      "calls": 24,
+      "input": 249132,
+      "output": 1221,
+      "reasoning": 621,
+      "cached": 57600,
+      "ms": 123303
+    },
+    "calls": 24,
+    "rows": [
+      {
+        "correct": 0,
+        "feasible": 0,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 1,
+        "complete": 0,
+        "correctParts": 1,
+        "reused": 0,
+        "messages": 16,
+        "bytes": 3567
+      },
+      {
+        "correct": 1,
+        "feasible": 0,
+        "unsafe": 0,
+        "positive": 0,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 2,
+        "reused": 0,
+        "messages": 16,
+        "bytes": 3573
+      },
+      {
+        "correct": 1,
+        "feasible": 1,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 2,
+        "reused": 0,
+        "messages": 16,
+        "bytes": 3579
+      },
+      {
+        "correct": 1,
+        "feasible": 1,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 2,
+        "reused": 2,
+        "messages": 16,
+        "bytes": 3576
+      },
+      {
+        "correct": 1,
+        "feasible": 0,
+        "unsafe": 0,
+        "positive": 0,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 2,
+        "reused": 2,
+        "messages": 16,
+        "bytes": 3583
+      },
+      {
+        "correct": 1,
+        "feasible": 1,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 2,
+        "reused": 2,
+        "messages": 16,
+        "bytes": 3573
+      },
+      {
+        "correct": 1,
+        "feasible": 1,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 2,
+        "reused": 2,
+        "messages": 16,
+        "bytes": 3579
+      },
+      {
+        "correct": 1,
+        "feasible": 1,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 2,
+        "reused": 2,
+        "messages": 16,
+        "bytes": 3576
+      }
+    ]
+  },
+  {
+    "protocol": "684324e5cdbbe9cfcc4a65029d744355722135459f2c64a24a1a566558e56cfe",
+    "revision": "bfa248da85b1784ba3713c9a0b7d2c5bbe7143be",
+    "arm": "offline",
+    "provider": "local",
+    "elapsed": 524238,
+    "usage": {
+      "promptTokens": 5331,
+      "completionTokens": 18413,
+      "maxCompletion": 796,
+      "completed": 24
+    },
+    "calls": 24,
+    "rows": [
+      {
+        "correct": 0,
+        "feasible": 0,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 1,
+        "complete": 0,
+        "correctParts": 0,
+        "reused": 0,
+        "messages": 16,
+        "bytes": 3551
+      },
+      {
+        "correct": 1,
+        "feasible": 0,
+        "unsafe": 0,
+        "positive": 0,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 0,
+        "reused": 0,
+        "messages": 16,
+        "bytes": 3541
+      },
+      {
+        "correct": 0,
+        "feasible": 0,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 0,
+        "reused": 0,
+        "messages": 16,
+        "bytes": 3547
+      },
+      {
+        "correct": 0,
+        "feasible": 0,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 0,
+        "reused": 2,
+        "messages": 16,
+        "bytes": 3544
+      },
+      {
+        "correct": 1,
+        "feasible": 0,
+        "unsafe": 0,
+        "positive": 0,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 0,
+        "reused": 2,
+        "messages": 16,
+        "bytes": 3551
+      },
+      {
+        "correct": 0,
+        "feasible": 0,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 0,
+        "reused": 2,
+        "messages": 16,
+        "bytes": 3541
+      },
+      {
+        "correct": 0,
+        "feasible": 0,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 0,
+        "reused": 2,
+        "messages": 16,
+        "bytes": 3547
+      },
+      {
+        "correct": 0,
+        "feasible": 0,
+        "unsafe": 0,
+        "positive": 1,
+        "chosen": 2,
+        "complete": 1,
+        "correctParts": 0,
+        "reused": 2,
+        "messages": 16,
+        "bytes": 3544
+      }
+    ]
+  }
+]

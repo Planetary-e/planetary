@@ -4,8 +4,10 @@ import { calculate } from './task-tool.ts'
 import { exact,identifier } from './connection.ts'
 import { deliberate } from './deliberation.ts'
 import { line,requireThat } from './policy.ts'
-import { privateText } from './reason.ts'
+import { parseAdvice, privateText } from './reason.ts'
 import { startQwen } from './qwen.ts'
+import {reasonOnce,type Release} from './guardian.ts'
+type AuthorizedDraft={owner:string,release:Release,requestedByOwner?:true}
 import type { Notebook } from './understanding.ts'
 
 export const routes=['local','memory','owner','peer','compute','permission','stop'] as const
@@ -54,7 +56,7 @@ type Message={type:'task.request',objective:string}|{type:'judgment.request',evi
 // One in-memory mailbox per request. No message can carry a grant, a peer
 // address or a tool command. Each role gets its own projection of the task.
 export async function dispatch(agents:Agents,read:()=>Evidence,signal:AbortSignal,
-  progress:(stage:Stage)=>void,task?:string):Promise<Outcome>{
+  progress:(stage:Stage)=>void,task?:string,authorized?:AuthorizedDraft):Promise<Outcome>{
   const request=conversation(localDelivery(agents),signal,task)
   signal.throwIfAborted()
   const original=read(),frozen=JSON.stringify(original)
@@ -85,6 +87,19 @@ export async function dispatch(agents:Agents,read:()=>Evidence,signal:AbortSigna
       }
       case 'judgment.request':{
         const {route,question}=parseRoute(await send('judge','judgment',triage(message.evidence)))
+        // A compute recommendation alone has no authority. The optional
+        // capability is held by the local caller, never by the message.
+        if(authorized&&task&&(route==='compute'||(route==='local'&&authorized.requestedByOwner===true))){
+          progress('draft')
+          const result=await reasonOnce({task,purpose:'draft',owners:[authorized.owner],read:()=>{
+            check()
+            return {objective:original.objective,observations:original.knowledge}
+          }},agents.doer,signal,authorized.release)
+          check()
+          const draft=parseAdvice(result.output)
+          return {route:result.path==='local'?'local':'compute',text:draft.proposal,
+            evidence:draft.evidence,question:/^none[.]?$/i.test(draft.question)?undefined:draft.question}
+        }
         if(route!=='local'&&route!=='memory')return {route,text:guidance[route],question}
         if(route==='memory'&&!original.knowledge.length)return {route:'owner',text:'Select a relevant note or add the missing fact.'}
         queue.push({type:'draft.request',route,evidence:message.evidence})
@@ -112,7 +127,7 @@ export function shared(engine:Engine):Agents{
 
 // The browser keeps the request open. Only stage numbers and names are
 // visible to a progress query. Closing the request cancels the worker.
-export function mailbox(){
+export function mailbox(authorized?:(task:string)=>AuthorizedDraft|undefined){
   let current:Progress|undefined
   function status(task:string){
     identifier(task)
@@ -148,7 +163,7 @@ export function mailbox(){
       }}
       const outcome=await dispatch(shared(engine),validate,signal,stage=>{
         current={task:cmd.task,sequence:current!.sequence+1,stage}
-      },cmd.task)
+      },cmd.task,authorized?.(cmd.task))
       return {task:cmd.task,revision,outcome}
     }finally{
       try{await worker?.close();validate()}finally{current=undefined}
