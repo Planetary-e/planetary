@@ -44,6 +44,8 @@ Use the [component record](../docs/glossary.md#component-records). Register each
 
 Keep the reference stable while evaluating a candidate. The runner prints proposals to stdout and never overwrites the baseline. For a new evaluation protocol, score the previous and proposed implementations on the same bank. Preserve the earlier reference and report, review the evidence and version the replacement explicitly. Record unseen challenges separately before reusing them as regression cases. See [Decision 044](../docs/decisions/044-evaluation.md) and [EXP-052](../docs/experiments/EXP-052.md).
 
+**Outcome memory v1** belongs to Collaboration and offer review. Compare correct restart recovery against the temporary default, unauthorized saves, expiry, deletion, extra actions and time. Run the same component checks as Connected brief below and `PLANETARY_KEEP_TEST=1 npm run test:alpha:3:shared` for [EXP-094](../docs/experiments/EXP-094.md). Preserve the historical comparison without the flag.
+
 **Connected brief v1** belongs to Collaboration and offer review. Run `node --experimental-transform-types --test tests/collaboration.test.ts scripts/intelligence/compare.test.ts` for authority and mapping checks. [EXP-093](../docs/experiments/EXP-093.md) pairs two email replies, measures choice, time and actions and checks restart and withdrawal with `npm run test:alpha:3:shared` on the prepared Mac.
 
 ## Alpha 3 component comparisons

@@ -6,7 +6,7 @@ Planetary is an open-source project to help people find one another, agree on wh
 
 **[Try Alpha 3 · The first owner](docs/alpha-3.md)** with `npm run alpha:3` after installing the Node dependencies. Make a private decision, revise a budget and test how a single fictional answer changes the plan. No paid service, invitation or model required. The contact is simulated. See the [runtime audit](docs/inference-audit.md) and [provider feasibility review](docs/inference-providers.md).
 
-**[Bring a saved project to a group](docs/alpha-3.md#take-the-same-project-to-a-group)** with `npm run alpha:3:shared` on a prepared Mac. One local peer and an ordinary test email participant can change the recommendation in the original project. Only a temporary result returns.
+**[Bring a saved project to a group](docs/alpha-3.md#take-the-same-project-to-a-group)** with `npm run alpha:3:shared` on a prepared Mac. One local peer and an ordinary test email participant can change the recommendation in the original project. The result is temporary by default. With everyone's permission, the organizer can [save the chosen option privately](docs/decisions/075-outcome-memory.md) for up to 24 hours.
 
 **[Try Alpha 2](docs/alpha-2.md)** with `npm run alpha:2` on a prepared Mac. Two enrolled participants and a person using ordinary test email can reach one recommendation together. Optional private preparation, individual checks and renewed consent are part of the same local experience. [Two scripted goals](docs/experiments/EXP-089.md) reached the same decisions as email alone. Real human benefit remains untested.
 

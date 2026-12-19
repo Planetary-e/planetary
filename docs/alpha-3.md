@@ -36,7 +36,20 @@ npm run alpha:3:shared
 4. Lee opens **Shared goal**, describes the check and publishes availability. Alex finds a contributor and requests a private channel. Lee allows it. Alex verifies the offer and invites Lee. Lee can decline or accept without role history. Alex sends the question. For this example Lee supports both options and allows a result to Sam.
 5. Alex reviews and sends one test email. Sam can decline, withdraw before confirmation or reply after checking the options. For example, “I checked and support A. You may share the choice. Email me the result once.” Alex checks email and confirms only a unique supported option. Return the result to Sam separately when requested and allowed.
 6. **Return to my project** and select **Check group choice**. Wait for delivery and use **Refresh status** if needed. The temporary recommendation should be Library lab. With a fresh run and B instead it should be Studio annex. The 30-second display is limited by the actual task expiry. It cannot change the persistent plan. Changed alternatives cannot be mapped back to the original shortlist. Close the task before revising the project.
-7. Withdraw and wait for closure, close the tabs and mail client, then press Return in the supervisor. Restart `npm run alpha:3` to see the original private plan. No letter, message or shared permission transfers. The session has a 20-minute ceiling. Repeat only with fresh agreement. Abnormal shutdown can leave test files on the host.
+7. Withdraw and wait for closure, close the tabs and mail client, then press Return in the supervisor. Restart `npm run alpha:3` to see the original private plan. With the default permissions the recommendation disappears. No email text or reusable permissions transfer. The session has a 20-minute ceiling. Repeat only with fresh agreement. Abnormal shutdown can leave test files on the host.
+
+### Keep one choice for a return visit
+
+For an optional second run, agree on the terms before confirming. The organizer can keep just the chosen option in this project for up to 24 hours from confirmation, even after closure. A project deadline or expiring reserve may shorten this. Remote recall of a saved offline copy is impossible. Leave the permissions off if that is a concern.
+
+- Lee checks **Let Alex keep only the chosen option** before sending choices. Editing a choice clears this permission. Use the original shortlist without a revision.
+- Sam may reply “I checked and support A. You may share the choice. Keep the choice in this project for up to 24 hours.” Add “Email me the result once.” only if wanted and offered. The vote alone still works.
+- Alex selects **Check group choice**, checks the option and expiry, then selects **Save group choice privately** during the 30-second display. The app checks both approvals again. If anyone skips permission, the group can still decide.
+- Reopen the standalone workspace and compare **Saved group choice** with the original decision. **Forget group choice** clears the copy. Changing the project goal, limits or offers also clears it. Changing or forgetting a common reserve clears all copies. A saved choice never triggers an action, changes the owner's decision or enters an export or model prompt.
+
+Use this version to reopen a workspace containing saved choices. Older Alpha 3 builds cannot read it until you forget all choices here or reopen here after expiry. Keep backups private.
+
+Run `PLANETARY_KEEP_TEST=1 npm run test:alpha:3:shared` to reproduce [EXP-094](experiments/EXP-094.md).
 
 See [EXP-093](experiments/EXP-093.md) for what the paired browser and mail exercise establishes.
 

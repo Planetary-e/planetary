@@ -76,6 +76,7 @@
 | [072](072-alpha-two.md) | Local preview | Integrate private preparation and a three-person decision in Alpha 2 |
 | [073](073-first-owner.md) | Local preview | Complete a private decision, choose bounded assistance and evaluate one contact |
 | [074](074-connected-brief.md) | Local preview | Bind one reviewed shortlist to a shared decision and show the result temporarily |
+| [075](075-outcome-memory.md) | Local preview | Keep one choice briefly after three separate approvals |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

@@ -4,6 +4,8 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Outcome memory v1](decisions/075-outcome-memory.md) holds a separately authorized option for one project for at most a day. It can display and forget that choice. It cannot change a plan or supply learning data. [EXP-094](experiments/EXP-094.md) measures correct recovery, denied copies, deletion and extra work.
+
 [Connected brief v1](decisions/074-connected-brief.md) binds a private shortlist to one shared task. It can return the supported option to the same project for a limited time. [EXP-093](experiments/EXP-093.md) measures correct returns, disclosure checks, actions and duration.
 
 [First owner v1, Owner router v1 and Method induction v1](decisions/073-first-owner.md#components-and-authority) support one private brief, an optional numeric second opinion and a reversible first-step suggestion. [EXP-090](experiments/EXP-090.md) measures decision accuracy and repetition. [EXP-092](experiments/EXP-092.md) measures transfer and rollback. None can contact people.
