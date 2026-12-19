@@ -32,6 +32,12 @@ Library lab becomes the fallback. The private question asks only whether Marta i
 
 Under **Review conditions**, update a status or **Forget checks and hold option**. Adding fresh requirements can release the hold. Edits reopen your decision and clear any retained group choice for this project. A checked offer replacement also needs fresh review. Checks expire within 24 hours. Shorten this by moving the project deadline earlier. Changing the goal or deadline requires rechecking. A live group review must end before edits. See [the measurements and limitations](experiments/EXP-097.md).
 
+## Learn automatically from private checks
+
+On a fresh **Porto workshop**, open **Review conditions** for Studio annex. Enter “Nora may be ready and Lia might be available and Sol might be ready.” and save the checks. Under **Learn from results → Compare two approaches**, select **Which private question comes first** and **Learn automatically from private checks**. Leave **First unresolved** selected. Choose **Allow automatic scoring for up to 24 hours**.
+
+Answer yes twice. One check remains, so the trial records a miss within two answers. You may still finish checking this option. On the next eligible option Planetary will start at the other end. A single no or confirmation of every condition within the budget counts as a resolution. Neither completes the project. You can inspect the reason, stop or delete the comparison. The trial scores at most eight options. Your existing outcome-reporting permission cannot enable this mode. See [EXP-101](experiments/EXP-101.md) for when simpler ordering did better.
+
 ## Learn from results
 
 Try this in a fresh fictional Porto workshop. Open **Review conditions** for Studio annex, enter “Nora may be ready and Lia might be available and Sol might be ready.” and save the checks. Open **Learn from results → Compare two approaches**. Select **Which private question comes first**, **Change order after a miss** and **First unresolved**. Allow the comparison.

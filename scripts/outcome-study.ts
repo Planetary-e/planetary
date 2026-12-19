@@ -92,15 +92,19 @@ export function outcomeStudy(){
   const balanced=Array.from({length:256},(_,mask)=>Array.from({length:8},(_,i)=>mask&(1<<i)?5:0))
   // After selecting the policies, freeze a new mixed stream with moderate
   // persistence and all six positions. No fit or threshold update follows.
+  const mixed=mixedPositions()
+  return {stable:paired(stable),reversal:paired(reversal),balanced:paired(balanced),mixed:paired(mixed)}
+}
+if(import.meta.main)console.log(JSON.stringify(outcomeStudy(),null,2))
+
+export function mixedPositions(){
   let state=100
   const uniform=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/2**32)
-  const mixed=Array.from({length:64},()=>{
+  return Array.from({length:64},()=>{
     let position=Math.floor(6*uniform())
     return Array.from({length:8},(_,i)=>{
       if(i&&uniform()<0.5)position=Math.floor(6*uniform())
       return position
     })
   })
-  return {stable:paired(stable),reversal:paired(reversal),balanced:paired(balanced),mixed:paired(mixed)}
 }
-if(import.meta.main)console.log(JSON.stringify(outcomeStudy(),null,2))

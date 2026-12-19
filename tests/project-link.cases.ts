@@ -152,3 +152,26 @@ test('Evidence review · the session and retained choice cannot outlast a privat
     await assert.rejects(t.action({kind:'keepGroup',slot:2,approved:true,expires:until+1}))
   }
 })
+
+test('Outcome memory · a refused save needs fresh review and surviving permission',async()=>{
+  for(const revoke of [true,false]){
+    const t=trial(true)
+    await t.action(t.prepare)
+    t.confirm('A')
+    const result=(await t.action({kind:'checkGroup'})).link.result!
+    const copy={kind:'keepGroup',slot:0,expires:result.keepUntil!,approved:true} as const
+    t.interrupt(()=>{throw Error('Waiting for the local relay allowance.')})
+    await assert.rejects(t.action(copy),/relay allowance/)
+    assert.deepEqual(t.kept,[])
+    assert.equal((await t.handle()).link.result,undefined)
+    t.advance(62000)
+    t.interrupt(()=>{})
+    if(revoke)t.revoke()
+    await assert.rejects(t.action(copy))
+    const reviewed=(await t.action({kind:'checkGroup'})).link.result!
+    assert.equal(reviewed.keepUntil,revoke?undefined:copy.expires)
+    if(revoke)await assert.rejects(t.action(copy))
+    else await t.action({...copy,expires:reviewed.keepUntil!})
+    assert.equal(t.kept.length,revoke?0:1)
+  }
+})

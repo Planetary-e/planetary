@@ -44,6 +44,8 @@ Use the [component record](../docs/glossary.md#component-records). Register each
 
 Keep the reference stable while evaluating a candidate. The runner prints proposals to stdout and never overwrites the baseline. For a new evaluation protocol, score the previous and proposed implementations on the same bank. Preserve the earlier reference and report, review the evidence and version the replacement explicitly. Record unseen challenges separately before reusing them as regression cases. See [Decision 044](../docs/decisions/044-evaluation.md) and [EXP-052](../docs/experiments/EXP-052.md).
 
+**Harness Evolution v5** belongs to Collaboration and offer review. Run `npm run study:checks` for [EXP-101](../docs/experiments/EXP-101.md). The [reference](verified-checks-v1.json) covers exact question replay, resolutions, answers, reports, paired gains and losses and redistribution of blockers. Human benefit remains unmeasured.
+
 **Harness Evolution v4** belongs to Collaboration and offer review. Run `npm run study:outcomes` for [EXP-100](../docs/experiments/EXP-100.md). The [aggregate fixture](outcome-learning-v1.json) records resolutions, paired gains and losses, answers, reports and reversals. The product replay checks exact agreement with a simpler switch after a miss. Human benefit is unmeasured.
 
 **Harness Evolution v3** belongs to Collaboration and offer review. Run `npm run study:guidance` for the diagnostic replay, independent preference sequences and question counts. [EXP-099](../docs/experiments/EXP-099.md) preserves the [initial trial](guidance-before-retry-v1.json), compares with simpler controls and records a connected quota failure.

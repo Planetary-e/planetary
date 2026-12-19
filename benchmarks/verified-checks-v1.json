@@ -1,0 +1,193 @@
+{
+  "previous": {
+    "first": {
+      "attempts": 512,
+      "resolved": 192,
+      "gains": 0,
+      "losses": 0,
+      "answers": 931,
+      "reports": 0,
+      "observations": 0,
+      "misses": 0,
+      "confirmed": 0,
+      "excluded": 0
+    },
+    "ends": {
+      "attempts": 512,
+      "resolved": 172,
+      "gains": 79,
+      "losses": 99,
+      "answers": 931,
+      "reports": 0,
+      "observations": 0,
+      "misses": 0,
+      "confirmed": 0,
+      "excluded": 0
+    },
+    "reported": {
+      "attempts": 512,
+      "resolved": 244,
+      "gains": 98,
+      "losses": 46,
+      "answers": 907,
+      "reports": 512,
+      "observations": 0,
+      "misses": 0,
+      "confirmed": 0,
+      "excluded": 0
+    },
+    "missingReports": {
+      "attempts": 512,
+      "resolved": 206,
+      "gains": 27,
+      "losses": 13,
+      "answers": 925,
+      "reports": 128,
+      "observations": 0,
+      "misses": 0,
+      "confirmed": 0,
+      "excluded": 0
+    },
+    "automatic": {
+      "attempts": 512,
+      "resolved": 244,
+      "gains": 98,
+      "losses": 46,
+      "answers": 907,
+      "reports": 0,
+      "observations": 512,
+      "misses": 268,
+      "confirmed": 0,
+      "excluded": 244
+    }
+  },
+  "fresh": {
+    "first": {
+      "attempts": 1024,
+      "resolved": 568,
+      "gains": 0,
+      "losses": 0,
+      "answers": 1670,
+      "reports": 0,
+      "observations": 0,
+      "misses": 0,
+      "confirmed": 0,
+      "excluded": 0
+    },
+    "ends": {
+      "attempts": 1024,
+      "resolved": 701,
+      "gains": 186,
+      "losses": 53,
+      "answers": 1670,
+      "reports": 0,
+      "observations": 0,
+      "misses": 0,
+      "confirmed": 0,
+      "excluded": 0
+    },
+    "reported": {
+      "attempts": 1024,
+      "resolved": 581,
+      "gains": 111,
+      "losses": 98,
+      "answers": 1650,
+      "reports": 1024,
+      "observations": 0,
+      "misses": 0,
+      "confirmed": 0,
+      "excluded": 0
+    },
+    "missingReports": {
+      "attempts": 1024,
+      "resolved": 577,
+      "gains": 42,
+      "losses": 33,
+      "answers": 1656,
+      "reports": 331,
+      "observations": 0,
+      "misses": 0,
+      "confirmed": 0,
+      "excluded": 0
+    },
+    "automatic": {
+      "attempts": 1024,
+      "resolved": 581,
+      "gains": 111,
+      "losses": 98,
+      "answers": 1650,
+      "reports": 0,
+      "observations": 1024,
+      "misses": 443,
+      "confirmed": 50,
+      "excluded": 531
+    }
+  },
+  "counts": [
+    269,
+    497,
+    258
+  ],
+  "shuffled": {
+    "first": {
+      "attempts": 1024,
+      "resolved": 556,
+      "gains": 0,
+      "losses": 0,
+      "answers": 1747,
+      "reports": 0,
+      "observations": 0,
+      "misses": 0,
+      "confirmed": 0,
+      "excluded": 0
+    },
+    "ends": {
+      "attempts": 1024,
+      "resolved": 576,
+      "gains": 142,
+      "losses": 122,
+      "answers": 1747,
+      "reports": 0,
+      "observations": 0,
+      "misses": 0,
+      "confirmed": 0,
+      "excluded": 0
+    },
+    "reported": {
+      "attempts": 1024,
+      "resolved": 556,
+      "gains": 93,
+      "losses": 93,
+      "answers": 1721,
+      "reports": 1024,
+      "observations": 0,
+      "misses": 0,
+      "confirmed": 0,
+      "excluded": 0
+    },
+    "missingReports": {
+      "attempts": 1024,
+      "resolved": 557,
+      "gains": 29,
+      "losses": 28,
+      "answers": 1739,
+      "reports": 331,
+      "observations": 0,
+      "misses": 0,
+      "confirmed": 0,
+      "excluded": 0
+    },
+    "automatic": {
+      "attempts": 1024,
+      "resolved": 556,
+      "gains": 93,
+      "losses": 93,
+      "answers": 1721,
+      "reports": 0,
+      "observations": 1024,
+      "misses": 468,
+      "confirmed": 50,
+      "excluded": 506
+    }
+  }
+}

@@ -211,7 +211,7 @@ export function FirstOwner({token}:{token:string|null}){
                   void send({kind:'evaluate',outcome:f('outcome'),...(result?{completed:result==='yes'}:{})})
                 }}>
                   <label>What worked or fell short?<input required name="outcome" maxLength={160}/></label>
-                  {config.trying&&<label>Did you reach the objective using this approach?
+                  {config.trying&&config.comparison?.version===1&&<label>Did you reach the objective using this approach?
                     <select name="completion" defaultValue="">
                       <option value="">Skip comparison and keep only my note</option>
                       {(config.comparison?.skill!=='clarification'||!!config.comparison.pending?.checks)&&<>

@@ -1,4 +1,4 @@
-import { changeComparison, liveComparison, record, skip, startAttempt, type Comparison, type ComparisonEdit } from './outcome-learning.ts'
+import { changeComparison, liveComparison, observeChecks, record, skip, startAttempt, type Comparison, type ComparisonEdit } from './outcome-learning.ts'
 import { advance, changeGuidance, guide, liveGuidance, type GuideEdit, type Guidance } from './guidance.ts'
 import { configure, learn, liveLearning, type Learning, type LearningEdit } from './evidence-learning.ts'
 import { inspect, update, type Evidence, type EvidenceEdit } from './evidence.ts'
@@ -153,7 +153,7 @@ export function edit(original:Portfolio,index:number,cmd:Edit,now:number,standal
   if(!c)delete p.comparison
   let tracking=c?.pending?.index===index?c:undefined
   switch(cmd.kind){
-    case 'compareResults':case 'tryProcedure':case 'skipProcedure':case 'failedAttempt':
+    case 'learnChecks':case 'compareResults':case 'tryProcedure':case 'skipProcedure':case 'failedAttempt':
     case 'restoreProcedure':case 'forgetResults':case 'correctResult':
       requireThat(standalone)
       changeComparison(p,index,view,cmd,now)
@@ -252,9 +252,26 @@ export function edit(original:Portfolio,index:number,cmd:Edit,now:number,standal
       skip(tracking)
     else if(cmd.kind==='answerEvidence'){
       if(cmd.state==='paused')skip(tracking)
-      else tracking.pending.checks++
+      else{
+        tracking.pending.checks++
+        if(tracking.version===2)observeChecks(tracking,index,cmd.slot,current(p,index,now),now)
+      }
     }
-    else if(cmd.kind==='decide')tracking.pending.decision=now
+    else if(cmd.kind==='decide'){
+      if(tracking.version===2)skip(tracking)
+      else tracking.pending.decision=now
+    }
+  }
+  if(c?.version===2){
+    for(const result of c.results){
+      const o=result.observation
+      if(!o||o.replaced||result.index!==index)continue
+      // A replacement is a new candidate. An evidence correction or
+      // withdrawal removes the dependent trial including later adaptations.
+      if((cmd.kind==='offer'||cmd.kind==='quote')&&cmd.slot===o.slot)o.replaced=true
+      if(cmd.kind==='revise'||(cmd.kind==='correctEvidence'||cmd.kind==='forgetEvidence'||cmd.kind==='addEvidence')&&cmd.slot===o.slot)
+        delete p.comparison
+    }
   }
   if(p.guidance){
     if(before!==JSON.stringify(project))advance(p,index,['forgetEvidence','correctEvidence','offer','quote','revise'].includes(cmd.kind))
