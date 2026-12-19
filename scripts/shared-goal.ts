@@ -37,28 +37,36 @@ export async function testMail(root:string,deadline:number,port=0,replies=join(r
   return {thread,secret,account,box,async close(){await box.close();db.close()}}
 }
 
-export async function launch(root:string,base:number,deadline:number) {
-  requireThat(Number.isInteger(base) && base>=1024 && base<=65531)
+export async function launch(root:string,base:number,deadline:number,routed=false) {
+  requireThat(Number.isInteger(base) && base>=1024 && base<=(routed?65522:65531))
   const checkout=realpathSync(process.env.RESONANCE_CHECKOUT!)
   const deps=realpathSync(process.env.RESONANCE_DEPENDENCIES||checkout)
   const children:ChildProcess[]=[]
   const logs:string[]=[]
-  const a=join(root,'organizer'), b=join(root,'contributor')
+  const a=join(root,'organizer')
+  const names=routed?['lee','mina','noa']:['default']
+  const homes=names.map(name=>join(root,routed?name:'contributor'))
   const prior=process.env.PLANETARY_RUNTIME
   try {
-    process.env.PLANETARY_RUNTIME=a
-    const left=initialize('a',false,'default','software')
-    process.env.PLANETARY_RUNTIME=b
-    const right=initialize('b',false,'default','software')
-    pin('b',left.path,left.fingerprint)
-    process.env.PLANETARY_RUNTIME=a
-    pin('a',right.path,right.fingerprint)
+    for(const [i,name] of names.entries()){
+      const port=routed?base+10+i:undefined
+      process.env.PLANETARY_RUNTIME=a
+      const left=initialize('a',false,name,'software')
+      process.env.PLANETARY_RUNTIME=homes[i]
+      const right=initialize('b',false,name,'software')
+      pin('b',left.path,left.fingerprint,name,port)
+      process.env.PLANETARY_RUNTIME=a
+      pin('a',right.path,right.fingerprint,name,port)
+    }
   } finally {
     if(prior===undefined)delete process.env.PLANETARY_RUNTIME
     else process.env.PLANETARY_RUNTIME=prior
   }
-  const relay=await startRelay(root,checkout,deps,true,true)
-  const mail=await testMail(join(root,'venue'),deadline,base+3).catch(async e=>{await relay.close();throw e})
+  const relays:Awaited<ReturnType<typeof startRelay>>[]=[]
+  const settings:Record<string,string>={}
+  const relayRoots=names.map(name=>routed?join(root,'links',name):root)
+  const stopRelays=()=>Promise.all(relays.map(r=>r.close()))
+  const mail=await testMail(join(root,'venue'),deadline,base+3)
   const server=createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store')
     try {
@@ -80,24 +88,32 @@ export async function launch(root:string,base:number,deadline:number) {
     }))
     server.close()
     await mail.close()
-    await relay.close()
+    await stopRelays()
   }
   try {
+    for(const [i,name] of names.entries()){
+      if(routed)mkdirSync(relayRoots[i],{recursive:true,mode:0o700})
+      const relay=await startRelay(relayRoots[i],checkout,deps,true,true)
+      relays.push(relay)
+      settings[name]=routed?JSON.stringify({...JSON.parse(relay.settings),team:name}):relay.settings
+    }
     server.listen(base+2,host)
     await once(server,'listening')
-    async function owner(role:'a'|'b',dir:string) {
-      const token=key(), port=base+Number(role==='b')
+    async function owner(role:'a'|'b',dir:string,i=0) {
+      const token=key(), port=role==='a'?base:i===0?base+1:base+3+i
+      const blocked=[a,...homes,join(root,'venue'),routed?join(root,'links'):join(root,'relay')].filter(path=>path!==dir)
       // Deny the other owner's entire runtime, including its launcher.
       // The supervisor remains privileged and handles enrollment only here.
       const child=fork(new URL('../src/server.ts',import.meta.url),[role],{
         ...(process.platform==='darwin' && {
           execPath:'/usr/bin/sandbox-exec',
           execArgv:['-p','(version 1)(allow default)(deny file-read* file-write* '+
-            [role==='a'?b:a,join(root,'venue'),join(root,'relay')].map(path=>'(subpath '+JSON.stringify(realpathSync(path))+')').join(' ')+')',
+            blocked.map(path=>'(subpath '+JSON.stringify(realpathSync(path))+')').join(' ')+')',
             process.execPath,'--experimental-transform-types']
         }),
-        silent:true,env:{OWNER:token,BASE:String(base),PLANETARY_RUNTIME:realpathSync(dir),
-          PLANETARY_CHANNEL:relay.settings,PLANETARY_SHARED_UNTIL:String(deadline),
+        silent:true,env:{OWNER:token,BASE:String(port-Number(role==='b')),PLANETARY_RUNTIME:realpathSync(dir),
+          ...(routed ? {PLANETARY_TEAM:JSON.stringify(role==='a'?settings:{[names[i]]:settings[names[i]]})}
+            : {PLANETARY_CHANNEL:settings.default}),PLANETARY_SHARED_UNTIL:String(deadline),
           RESONANCE_CHECKOUT:checkout,RESONANCE_DEPENDENCIES:deps,
           ...(role==='a'?{MAIL:mail.secret,TRIAL_THREAD:mail.thread}:{})}
       })
@@ -111,8 +127,10 @@ export async function launch(root:string,base:number,deadline:number) {
       writeLauncher(join(dir,'open.html'),'<meta name="referrer" content="no-referrer"><a href="'+url+'">Open my workshop</a>')
       return url
     }
-    const alex=await owner('a',a), lee=await owner('b',b)
-    return {alex,lee,mail,logs,close}
+    const alex=await owner('a',a)
+    const contributors:Record<string,string>={}
+    for(const [i,name] of names.entries())contributors[name]=await owner('b',homes[i],i)
+    return {alex,lee:contributors[names[0]],contributors,mail,logs,close}
   } catch(e){await close();throw e}
 }
 
@@ -120,8 +138,9 @@ if(import.meta.main) {
   process.umask(0o077)
   const root=mkdtempSync(join(tmpdir(),'planetary-workshop-'))
   try {
-    const run=await launch(root,Number(process.env.PLANETARY_PORT||4930),Date.now()+1200000)
-    console.log('Synthetic test only. Separate organizer and contributor launchers and venue mail settings in',root)
+    const routed=process.argv.includes('--routes')
+    const run=await launch(root,Number(process.env.PLANETARY_PORT||4930),Date.now()+1200000,routed)
+    console.log('Synthetic test only. Separate owner launchers and venue mail settings in',root)
     await Promise.race([once(process,'SIGINT'),once(process,'SIGTERM')])
     await run.close()
   } finally {rmSync(root,{recursive:true,force:true})}

@@ -6,6 +6,8 @@
 
 ## Current milestone · 19 December 2026
 
+[EXP-080](experiments/EXP-080.md) exercises [Workshop routing v1](shared-goal.md#rehearse-routing-across-live-contributors). Three live contributor processes can offer help for a limited time. The organizer can choose again after an explicit refusal. The newcomer is pre-enrolled. The original paired usability session remains separate and pending.
+
 [EXP-079](experiments/EXP-079.md) prepares [two supervised rounds](shared-goal.md#run-the-paired-session) in either order. Scripted checks exercised a directory, two independently controlled owner processes, ordinary test mail and the email-only comparison. Human observations are still pending.
 
 [EXP-077](experiments/EXP-077.md) repeated the eight open-ended designs with local Gemma at high effort. None of the three workflows delivered a fully usable design. Eight of 24 attempts were missing and 16 incomplete designs reached review. A separate map reproduction hit the 960-token cap. At 1,280, the answer finished but still violated a route constraint. [Replay](../benchmarks/README.md#open-ended-local-gemma-replication).

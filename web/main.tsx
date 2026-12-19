@@ -146,11 +146,12 @@ function App() {
   }
   const role = session?.view.role ?? workspace?.role
   const team=session&&'channel' in session?session.channel?.team:undefined
+  const routed=session && 'peer' in session && session.trial?.recipient
   const mailbox = role === 'c'
   const general = session && ('peer' in session ? session.channel?.general : session.view.general)
   useEffect(() => { document.title = mailbox ? 'Sam’s Test Mail' : 'Planetary · Local Collaboration' }, [mailbox])
   useEffect(() => { if (help) helpClose.current?.focus() }, [help])
-  if(team&&role==='a'&&workspace&&token)return <div className="app">
+  if(team&&role==='a'&&workspace&&token&&session&&'peer' in session&&!session.trial)return <div className="app">
     <header className="site-header"><div className="header-inner">
       <div className="wordmark"><PlanetMark/> Planetary</div>
       <div className="profile"><span className="avatar avatar-a">A</span>Alex</div>
@@ -164,7 +165,7 @@ function App() {
     <header className="site-header"><div className="header-inner">
       <div className="wordmark">{mailbox ? <><span className="mail-mark"><Icon name="mail" size={21}/></span> Test Mail</> : <><PlanetMark /> Planetary</>}</div>
       <div className="header-actions">
-        <button ref={helpButton} type="button" className="help-button" aria-expanded={help} aria-controls="session-help" onClick={() => help ? closeHelp() : setHelp(true)}><Icon name="help" size={18} /><span>Demo guide</span></button>
+        {!routed && <button ref={helpButton} type="button" className="help-button" aria-expanded={help} aria-controls="session-help" onClick={() => help ? closeHelp() : setHelp(true)}><Icon name="help" size={18} /><span>Demo guide</span></button>}
         {role && <div className="profile"><span className={`avatar avatar-${role}`}>{role === 'a' ? 'A' : role === 'b' ? team?.[0]?.toUpperCase()??'L' : 'S'}</span><span>{role === 'a' ? 'Alex' : role === 'b' ? team??'Lee' : 'Sam'}</span></div>}
       </div>
     </div></header>

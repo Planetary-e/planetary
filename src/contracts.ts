@@ -34,6 +34,8 @@ export type Advisor = {
 export type Inbox = { general?: boolean, role: 'c', messages: Message[], connections: MailLink[] }
 export type View = Organizer | Advisor | Inbox
 export type ChannelView = {
+  receiveUntil?: number
+  matchUntil?: number
   attention?: import('./availability.ts').Attention
   offerPaused?: boolean
   reserve?: boolean

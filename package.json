@@ -102,6 +102,8 @@
     "team": "vite build web && node --experimental-transform-types scripts/team.ts",
     "trial:pair": "vite build web && node --experimental-transform-types scripts/workshop-pair.ts",
     "test:pair": "vite build web && node --experimental-transform-types --test tests/workshop-pair.local.ts",
+    "trial:routes": "npm run trial:shared -- --routes",
+    "test:routes": "vite build web && node --experimental-transform-types --test tests/workshop-routing.local.ts",
     "trial:shared": "vite build web && node --experimental-transform-types scripts/shared-goal.ts",
     "test:shared": "vite build web && node --experimental-transform-types tests/shared-goal.local.ts",
     "alpha": "npm run team --",

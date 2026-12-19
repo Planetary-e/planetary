@@ -1,3 +1,5 @@
+import { contactWindow, workshopRouting } from '../src/workshop-routing.ts'
+import type { ChannelView } from '../src/contracts.ts'
 import { directory, pair, round } from '../scripts/workshop-pair.ts'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -125,4 +127,54 @@ test('workshop directory has one dual responsibility and no implicit contact or 
     assert.deepEqual(missed.map(m=>m.arm),first==='email'?['email','planetary']:['planetary','email'])
     assert(missed.every(m=>!m.selected&&!m.completed&&m.outcome==='unresolved'))
   }
+})
+
+test('offers require both checks and cannot outlive the workshop',()=>{
+  const cmd={action:'openWindow',minutes:1,tools:true,roster:true} as const
+  assert.equal(contactWindow(cmd,90000,1),60001)
+  assert.equal(contactWindow({...cmd,minutes:10},90000,1),90000)
+  for(const extra of [{roster:false},{tools:false},{minutes:2},{minutes:0},{other:true}]){
+    assert.throws(()=>contactWindow({...cmd,...extra},90000,1))
+  }
+  assert.throws(()=>contactWindow(cmd,90000,90000))
+})
+
+test('one live match at a time, keeping checks fixed and requiring an explicit refusal',()=>{
+  const deadline=Date.now()+60000
+  const routes=workshopRouting(deadline)
+  const channel:ChannelView={stage:'matched',verified:false,unavailable:false,closing:false,pending:false}
+  const objective={action:'objective',objective:'Choose',criteria:'ABC'} as const
+  const work=new Map<string,Work>()
+  const request=(name:string)=>routes.authorize(name,{action:'requestChannel'})
+  for(const name of ['lee','mina','noa']){
+    routes.add(name,()=>({work:work.get(name),channel}))
+    if(name!=='lee')assert.throws(()=>routes.authorize(name,{...objective,criteria:'AC'}))
+    routes.authorize(name,objective)
+    work.set(name,{id:randomUUID(),shared:true,criteria:'ABC',expires:deadline})
+  }
+  assert.throws(()=>request('lee'))
+  channel.matchUntil=Date.now()-1
+  assert.throws(()=>request('lee'))
+  channel.matchUntil=deadline
+  channel.pending=true
+  assert.throws(()=>request('mina'))
+  channel.pending=false
+  request('mina')
+  assert.throws(()=>request('noa'))
+  assert.throws(()=>routes.authorize('noa',{action:'askVenue'}))
+  const mina=work.get('mina')!
+  mina.closed='expired'
+  assert.throws(()=>request('noa'))
+  delete mina.closed
+  mina.decision='declined'
+  assert.equal(routes.view().current,undefined)
+  assert.throws(()=>request('mina'))
+  mina.closed='withdrawn'
+  request('noa')
+  assert.equal(routes.view().current,'noa')
+  assert.throws(()=>routes.authorize('mina',{action:'askVenue'}))
+  const noa=work.get('noa')!
+  noa.declined=true
+  noa.response=fixture().w.response
+  assert.throws(()=>request('lee'))
 })

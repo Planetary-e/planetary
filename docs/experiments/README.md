@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-080](EXP-080.md) tests a fresh invitation after a refusal, an expired offer and one private venue reply across four live local nodes.
+
 [EXP-079](EXP-079.md) validates the paired workshop setup, directory choice and email-only controls before any human observation.
 
 [EXP-078](EXP-078.md) compares a workshop choice by two personal nodes and an ordinary email contact with an email-only checklist.

@@ -30,6 +30,8 @@ See [Decision 007](docs/decisions/007-local-network.md) for the implemented loca
 
 [Decision 062](docs/decisions/062-shared-goal.md) adds an opt-in, model-free review to the same browser and channel. The organizer holds the goal and a temporary private assessment. The peer holds only its side of the task. An isolated test mail service holds the ordinary reply. The organizer checks a fresh reply and peer status before releasing a single supported option ID. A common goal requires no global participant identifier.
 
+[Decision 063](docs/decisions/063-workshop-routing.md) adds an optional local check across the organizer’s peer workspaces. It reserves one approach before the network request. Each contributor sets a time limit and can decline independently. A verified refusal before a contribution permits a fresh choice. No credentials, offers or replies move between contributors.
+
 ## Current capabilities and remaining work
 
 | Component | Starting point and responsibility |

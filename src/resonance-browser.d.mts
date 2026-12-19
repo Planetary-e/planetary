@@ -12,7 +12,7 @@ export function browserRoute(local: ReturnType<typeof store>, identity: Identity
   view(): ChannelView
   checkWork(): Promise<void>
   tick(reservedReads?: number): Promise<void>
-  command(command: Command): Promise<boolean>
+  command(command: Command, receiveUntil?: number): Promise<boolean>
   stop(): Promise<void>
   stopped(): boolean
 }>

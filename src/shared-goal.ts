@@ -1,3 +1,4 @@
+import { displayName, type RouteView } from './workshop-routing.ts'
 import { randomUUID } from 'node:crypto'
 import { liveWork, type Work, type WorkCommand, type Side } from './collaboration.ts'
 import { exact, identifier } from './connection.ts'
@@ -6,11 +7,13 @@ import { alexAddress, samAddress, type mailClient, type Message } from './mail.t
 import type { Command } from './contracts.ts'
 
 export type TrialCommand =
+  | { action:'openWindow',minutes:number,tools:boolean,roster:boolean }
   | { action:'startGoal' | 'contribute', options:string }
   | { action:'offerInvitation' | 'acceptHelp' | 'refuseHelp' | 'publishHelp' | 'askPeer' | 'askVenue' | 'readVenue' }
   | { action:'shareChoice', token:string, option:string }
 
 export type TrialView = {
+  routes?:RouteView, recipient?:string,
   deadline:number, invitation?:string, sent?:boolean, uncertain?:boolean,
   review?:{ body:string, token:string, option?:string }
 }
@@ -38,9 +41,9 @@ export function assess(goal:string, w:Work, thread:string, replies:Message[], no
   if (possible.length===1) return possible[0]
 }
 
-export function invitation(deadline:number) {
+export function invitation(deadline:number,recipient='Lee') {
   return 'Alex here. For one fictional repair workshop, which slots A, B, C or D are available? ' +
-    'I will read your reply privately. Only the chosen letter may go to Lee. No booking, AI or reuse. ' +
+    'I will read your reply privately. Only the chosen letter may go to '+recipient+'. No booking, AI or reuse. ' +
     'Reply by '+new Date(deadline).toISOString()+'. Participation is optional. Ignore, decline or withdraw by reply before confirmation. '+
     'No reminders. If you agree, use this wording with your own letters, for example “Available A, D. You may share the choice.”'
 }
@@ -48,9 +51,11 @@ export function invitation(deadline:number) {
 // One pre-consented synthetic mailbox and one goal for the lifetime of this
 // trial. No reload of a saved work record can mint another mail authorization.
 export function sharedGoal(role:Side, deadline:number, thread?:string,
-    mail?:Pick<ReturnType<typeof mailClient>,'send'|'replies'>) {
+    mail?:Pick<ReturnType<typeof mailClient>,'send'|'replies'>, peer='default') {
   requireThat(Number.isSafeInteger(deadline) && deadline>Date.now())
   if(role==='a') identifier(thread!)
+  const recipient=displayName(peer)
+  const replyBy=(w:Work)=>Math.min(deadline,w.expires)
   let bound:string|undefined, sent=false
   let pending:{ id:string, revision:number, review:NonNullable<TrialView['review']> }|undefined
   function view(w:Work|undefined,revision:number):TrialView {
@@ -58,7 +63,7 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
       pending=undefined
       return {deadline}
     }
-    return {deadline,invitation:bound?undefined:invitation(deadline),sent,uncertain:!!bound&&!sent,
+    return {deadline,invitation:bound?undefined:invitation(replyBy(w),recipient),sent,uncertain:!!bound&&!sent,
       review:sent && bound===w.id && pending?.revision===revision ? pending.review : undefined}
   }
   async function act(cmd:Command, w:Work|undefined, revision:number, check:()=>Promise<void>):Promise<Command|undefined> {
@@ -98,7 +103,7 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
       await check()
       liveWork(w,Date.now())
       bound=w.id
-      await mail.send({thread,id:thread,channel:'email',from:alexAddress,to:samAddress,body:invitation(deadline)})
+      await mail.send({thread,id:thread,channel:'email',from:alexAddress,to:samAddress,body:invitation(replyBy(w),recipient)})
       sent=true
       return
     }

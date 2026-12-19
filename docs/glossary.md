@@ -4,6 +4,8 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Workshop routing v1](decisions/063-workshop-routing.md) is a temporary organizer process. It enforces one outstanding approach across independent peer workspaces and checks the signed offer deadline. It cannot infer capability, invite automatically or transfer permission. [EXP-080](experiments/EXP-080.md) measures supported deliveries after a refusal, expired approaches blocked, tasks and requests. Human relevance and interruption cost remain unmeasured.
+
 [Workshop pair v1](shared-goal.md#run-the-paired-session) is a temporary facilitator process. It presents separate role facts, a directory and an optional local match. Only a facilitator confirming three individual opt-ins can start a supervised round. The process cannot choose, authorize disclosure, book or learn. Measure verified completion, mistaken selections, missed deadlines and per-role burden. [EXP-079](experiments/EXP-079.md) tests the software. Human effort remains unmeasured.
 
 - [Shared goal review v1](decisions/062-shared-goal.md) is a local process for checking the organizer’s constraints, one approved peer contribution and one private reply. Only the organizer can authorize a supported option ID. The process cannot book, contact again, invoke inference or learn. Measure correct delivered decisions, safe stops, unsupported releases, requests and elapsed time in [EXP-078](experiments/EXP-078.md). Human effort remains unmeasured.

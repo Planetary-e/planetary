@@ -1,3 +1,4 @@
+import { contactWindow, displayName, type workshopRouting } from './workshop-routing.ts'
 import { catalogue } from './capabilities.ts'
 import {backupObjective,reserveOnce,type BackupMember} from './backup.ts'
 import { mailbox as agentMailbox } from './dispatch.ts'
@@ -28,7 +29,7 @@ export function inferenceAction(action: unknown) {
 // routes on identifiers supplied by another peer. Mail has its own process.
 export async function workspace(role: Role, name: string, scoped: boolean, base: number,
   peerPort: number, identity: Identity | undefined, pairing: Pick<Identity, 'active' | 'binding' | 'address'> | undefined = identity,
-  member?:(name:string)=>BackupMember|undefined) {
+  member?:(name:string)=>BackupMember|undefined, routing?:ReturnType<typeof workshopRouting>) {
   const { MAIL, PLANETARY_CHANNEL: settings, PLANETARY_TEAM } = process.env
   const PLANETARY_CHANNEL = PLANETARY_TEAM ? JSON.parse(PLANETARY_TEAM)[name] : settings
   requireThat(!PLANETARY_TEAM || typeof PLANETARY_CHANNEL==='string')
@@ -107,8 +108,19 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
 
   const trial = process.env.PLANETARY_SHARED_UNTIL && role!=='c'
     ? (await import('./shared-goal.ts')).sharedGoal(role,Number(process.env.PLANETARY_SHARED_UNTIL),
-        process.env.TRIAL_THREAD,mail) : undefined
-  requireThat(!trial || (channel?.view().general && !scoped && !PLANETARY_TEAM))
+        process.env.TRIAL_THREAD,mail,name) : undefined
+  const routed=!!(trial && PLANETARY_TEAM)
+  requireThat(!trial || (channel?.view().general && (routed ? scoped && (role==='b'||routing) : !scoped)))
+  if(routed){
+    // No resuming a partial trial with a new in-memory contact allowance.
+    const initial=local.load().view
+    requireThat(initial.role!=='c' && !initial.work,'Use a fresh routing rehearsal.')
+    routing?.add(name,()=>{
+      const view=local.load().view
+      requireThat(view.role==='a')
+      return {work:view.work,channel:channel!.view()}
+    })
+  }
   const saved=local.load().view
   if(saved.role!=='c' && saved.work && !saved.work.closed)
     requireThat(!!saved.work.shared===!!trial,'Restart with the original collaboration mode.')
@@ -152,7 +164,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
         save(state)
         return snapshot()
       }
-      return { trial:trial?.view(work,state.revision), revision: state.revision, view: { role, work }, peerReady: !!pairing?.active(), channel: channel?.view() }
+      return { trial:trial && {...trial.view(work,state.revision),...(routed && {recipient:displayName(name),routes:routing?.view()})}, revision: state.revision, view: { role, work }, peerReady: !!pairing?.active(), channel: channel?.view() }
     }
     if (state.view.role !== 'c') {
       const before = JSON.stringify(state.view)
@@ -305,8 +317,18 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
       if(trial) {
         requireThat(!remote && channel && state.view.role!=='c')
         exact(data,'command,revision,scope')
-        const step=await trial.act(command,state.view.work,revision,()=>channel.checkWork())
-        if(step) requireThat(await channel.command(step))
+        let until:number|undefined
+        if(command.action==='openWindow'){
+          requireThat(routed && role==='b')
+          until=contactWindow(command,Number(process.env.PLANETARY_SHARED_UNTIL),Date.now())
+        }
+        requireThat(!routed || command.action!=='publishHelp')
+        if(['askVenue','readVenue','shareChoice'].includes(command.action))routing?.authorize(name,command)
+        const step=await trial.act(until?{action:'publishHelp'}:command,state.view.work,revision,()=>channel.checkWork())
+        if(step){
+          routing?.authorize(name,step)
+          requireThat(await channel.command(step,until))
+        }
         return snapshot()
       }
       // Dependencies of a copied suggestion stay on this node. Recheck

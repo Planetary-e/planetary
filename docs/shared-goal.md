@@ -91,3 +91,15 @@ By default Planetary goes first and the directory is unranked. Use `--email-firs
 ### Automated rehearsal
 
 Run `npm run test:pair` with `RESONANCE_MODELS` unset for Planetary first, or set to the offline cache for email first with ranking. Configure `CHROMIUM_PATH` as above. The scripted reader identifies one of two known descriptions. This checks routing and transport plumbing only. It cannot provide human effort or evidence of open discovery.
+
+## Rehearse routing across live contributors
+
+This separate engineering exercise leaves the paired human protocol unchanged. Use the same offline checkout, dependencies and browser settings as above. Run `npm run test:routes` for the automated version or `npm run trial:routes` for a disposable 20-minute rehearsal. Keep all data fictional. The supervisor controls all accounts on one Mac. Only open each role's own launcher in a separate private profile.
+
+1. In the printed temporary directory open organizer/open.html for Alex and the separate lee, mina and noa open.html files for the contributors. Set aside venue for Sam. Never distribute the supervisor directory.
+2. Contributors may stay out entirely. To reproduce [EXP-080](experiments/EXP-080.md), each confirms both checks. Lee offers one minute. Mina and Noa offer five. The time limit includes the work itself. For a slower walkthrough choose ten minutes. A short window may expire before an exchange finishes.
+3. Alex saves A, B and C, searches each workspace using the same checks and reviews the status list. Each search publishes a fictional category on its own route. Only request a channel with Mina. After she allows the channel, verify and invite her. Have Mina decline the collaboration. A silent channel decline or uncertain delivery leaves the attempt unresolved.
+4. Let Lee's offer expire. Alex can now choose Noa and explicitly request a new channel. Noa allows it, Alex verifies and invites, Noa accepts, Alex sends the question and Noa shares A, B and D. Alex previews one email and checks the name and reply deadline before sending.
+5. Sam uses `python3 scripts/trial-mail.py "<runtime>/venue"` to read and reply with `Available B, C, D. You may share the choice.` Alex checks the reply privately and authorizes B. Verify B on Noa's screen. No booking follows. Close the private tabs and stop the launcher with Ctrl+C for cleanup.
+
+There is no automatic retry with another person, open directory or inference requirement. The participants are pre-enrolled. The same trusted supervisor can see every test role. See [Decision 063](decisions/063-workshop-routing.md) for limits.

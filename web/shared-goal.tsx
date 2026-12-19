@@ -16,18 +16,45 @@ function Slots({owner,perform}:{owner:boolean,perform:Perform}) {
   </Card>
 }
 
+function Availability({perform}:{perform:Perform}) {
+  const [tools,setTools]=useState(false)
+  const [roster,setRoster]=useState(false)
+  const [minutes,setMinutes]=useState(5)
+  return <Card title="Can you check both records?">
+    <p>Only offer help if you can check both for the repair workshop. Leaving this blank keeps you out of the search.</p>
+    <label className="attest"><input type="checkbox" checked={tools} onChange={e=>setTools(e.target.checked)}/>I can check the equipment list</label>
+    <label className="attest"><input type="checkbox" checked={roster} onChange={e=>setRoster(e.target.checked)}/>I can check volunteer shifts</label>
+    <label>Offer time for one invitation and the work
+      <select value={minutes} onChange={e=>setMinutes(Number(e.target.value))}>
+        {[1,5,10].map(n=><option key={n} value={n}>{n} {n===1?'minute':'minutes'}</option>)}
+      </select>
+    </label>
+    <p>Publish the category and its expiry. You can still decline. The work ends when this time runs out or the workshop closes, whichever comes first.</p>
+    <Action disabled={!tools||!roster} onClick={()=>perform({action:'openWindow',minutes,tools,roster})}>Offer to check both</Action>
+  </Card>
+}
+
 export function SharedGoal({trial,view,channel,perform}:{trial:TrialView,view:Organizer|Advisor,channel:ChannelView,perform:Perform}) {
   const a=view.role==='a', w=view.work, stage=channel.stage, r=trial.review
+  const person=trial.recipient??'Lee'
+  const routes=trial.routes
+  const until=Math.min(trial.deadline,w?.expires??Infinity,channel.matchUntil??Infinity)
+  const other=routes?.current && routes.current!==channel.team
   const waiting=<p role="status">Waiting for the other participant or delivery.</p>
   function step() {
     if(w?.closed || trial.deadline<=Date.now() || stage==='stopped') return <p>Closed. Past recipients may still have copies.</p>
+    if(other && !w)return <p>Finish the current conversation before starting a new search.</p>
+    if(!a&&trial.recipient&&!w)return <Availability perform={perform}/>
+    if(!w && routes?.criteria)return <Action onClick={()=>perform({action:'startGoal',options:routes.criteria!})}>Use my checks for this route</Action>
     if(!w) return a?<Slots owner perform={perform}/>:<Card title="Offer your help">
       <p>Publish general availability. Once you allow a channel, Alex can read “I can check tools and volunteers.”</p>
       <Action onClick={()=>perform({action:'publishHelp'})}>Publish availability</Action></Card>
-    if(w.selection)return <Card title={'Selected slot '+w.selection}><p>{a?'Approved for Lee. Check the channel for pending delivery.':'Alex chose this option.'} No booking was made.</p></Card>
+    if(w.selection)return <Card title={'Selected slot '+w.selection}><p>{a?'Approved for '+person+'. Check the channel for pending delivery.':'Alex chose this option.'} No booking was made.</p></Card>
     if(w.decision==='declined'||w.declined)return <p>Declined. The goal stays unresolved.</p>
     if(channel.paused || channel.queued || channel.pending)return waiting
+    if(other)return <p>Wait for the current contributor. Only a clear refusal frees another invitation.</p>
     if(a&&stage==='idle')return <Action onClick={()=>perform({action:'findWork'})}>Find a contributor</Action>
+    if(channel.matchUntil && channel.matchUntil<=Date.now())return <p>Match expired. Choose another route.</p>
     if(a&&stage==='matched')return <Action onClick={()=>perform({action:'requestChannel'})}>Request private channel</Action>
     if(!a&&stage==='review')return <div className="actions">
       <Action onClick={()=>perform({action:'acceptChannel'})}>Allow private channel</Action>
@@ -35,13 +62,13 @@ export function SharedGoal({trial,view,channel,perform}:{trial:TrialView,view:Or
     if(stage!=='active')return waiting
     if(a&&!w.offer&&!channel.awaitingOffer)return <Action onClick={()=>perform({action:'inspectWork'})}>Verify and read offer</Action>
     if(!channel.verified)return waiting
-    if(a&&w.offer&&!w.invitation)return <Card title="Lee’s offer"><p>{w.offer.text}</p>
-      <Action onClick={()=>perform({action:'offerInvitation'})}>Invite Lee</Action></Card>
+    if(a&&w.offer&&!w.invitation)return <Card title={person+'’s offer'}><p>{w.offer.text}</p>
+      <Action onClick={()=>perform({action:'offerInvitation'})}>Invite {person}</Action></Card>
     if(!a&&w.invitation&&!w.decision)return <Card title="Work with Alex?">
       <p>You can still decline the task. No AI or relationship history.</p>
       <Action onClick={()=>perform({action:'acceptHelp'})}>Accept invitation</Action>
       <Action secondary onClick={()=>perform({action:'refuseHelp'})}>Decline invitation</Action></Card>
-    if(a&&w.decision==='accepted'&&!w.request)return <Card title="Question for Lee">
+    if(a&&w.decision==='accepted'&&!w.request)return <Card title={'Question for '+person}>
       <p>Which repair workshop slots A–D have tools and a volunteer? Only the chosen ID will return. No booking.</p>
       <Action onClick={()=>perform({action:'askPeer'})}>Send question</Action></Card>
     if(!a&&w.request&&!w.response)return <><p>{w.request.text}</p><Slots owner={false} perform={perform}/></>
@@ -49,25 +76,30 @@ export function SharedGoal({trial,view,channel,perform}:{trial:TrialView,view:Or
     if(!a)return <p>Shared with Alex · {w.response.text}. You may still withdraw.</p>
     const paused=!!channel.resumeAt&&channel.resumeAt>Date.now()
     return <Card title="Check the same goal">
-      <p>Lee’s staffed and equipped slots · {w.response.text}</p>
+      <p>{person}’s staffed and equipped slots · {w.response.text}</p>
       {trial.invitation?<><p>To Sam at the test venue</p><p>{trial.invitation}</p>
         <Action disabled={paused} onClick={()=>perform({action:'askVenue'})}>Send one email</Action></>:
         trial.uncertain?<p>Delivery uncertain. Stop here to avoid duplicate contact.</p>:
         <><Action secondary onClick={()=>perform({action:'readVenue'})}>Check test email</Action>
         {r?<><h3>Private reply</h3><p>{r.body}</p>
-          {r.option?<><p>Check all three sources. Only this ID goes to Lee. A later withdrawal cannot recall a delivered choice.</p>
+          {r.option?<><p>Check all three sources. Only this ID goes to {person}. A later withdrawal cannot recall a delivered choice.</p>
             <Action disabled={paused} onClick={()=>perform({action:'shareChoice',option:r.option!,token:r.token})}>Confirm and share {r.option}</Action></>:
             <p>Unresolved. No unique authorized choice. Do not send another request.</p>}</>:
           <p>No reply reviewed yet. Check manually. No reminders will be sent.</p>}</>}
     </Card>
   }
   return <main className="planetary-main">
-    <Intro eyebrow={a?'Organizer · Alex':'Contributor · Lee'} title="Repair workshop">
-      <p>Choose one slot by {new Date(trial.deadline).toLocaleTimeString()}. Fictional exercise only. No booking or AI.</p>
+    <Intro eyebrow={a?'Organizer · Alex':'Contributor · '+person} title="Repair workshop">
+      <p>Choose one slot. This route ends at {new Date(until).toLocaleTimeString()}. Fictional exercise only. No booking or AI.</p>
       {a&&w?.criteria&&<p>Your budget and seating checks · {w.criteria}</p>}
     </Intro>
+    {routes&&<Card title="Find someone who can check both records">
+      <p>Choose a workspace above. Each search publishes the workshop category and deadline on one route. Only a channel request invites someone.</p>
+      <ul>{routes.choices.map(c=><li key={c.name}>{c.name} · {c.status}</li>)}</ul>
+    </Card>}
+    {channel.receiveUntil&&<p>Open to a new invitation until {new Date(channel.receiveUntil).toLocaleTimeString()}.</p>}
     <ChannelStatus channel={channel} organizer={a} perform={perform}/>
     {step()}
-    {w&&!w.closed&&<Action danger onClick={()=>perform({action:'closeWork'})}>Withdraw and close</Action>}
+    {w&&!w.closed&&<Action danger onClick={()=>perform({action:'closeWork'})}>{routes?'Close this route':'Withdraw and close'}</Action>}
   </main>
 }
