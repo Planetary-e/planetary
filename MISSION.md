@@ -4,6 +4,8 @@
 
 Planetary is the People’s Network, an open, decentralized network we are building in Europe for people everywhere. It should help anyone find the right people, combine knowledge and resources, agree on commitments and see them through.
 
+A person should be able to make progress alone, gain something by working with a second person and benefit as relationships grow. An invitation should help the recipient even if they never join. Joining later must be voluntary, with a choice about which work to carry forward.
+
 A team could build software across continents. Neighbours could restore a garden, buy equipment together or sell surplus materials. A cooperative could gather proposals, hear objections and make a decision under rules its members choose. Each situation calls for different kinds of authority. Offering advice, committing money and casting a vote are separate acts.
 
 People can take part directly. Those who choose an agent should be able to teach it how they work and take that experience with them when they change models. We judge progress by what people accomplish, whose time it takes and whether everyone keeps meaningful control. Collective intelligence is one possible outcome of repeated cooperation.

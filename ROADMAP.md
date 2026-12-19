@@ -4,6 +4,8 @@
 
 ## Current priority · 19 December 2026
 
+[Alpha 3](docs/alpha-3.md) starts with one owner. Validate a useful private brief, one consequential question and a return to the same decision. Compare with a paper checklist. Test whether assistance reduces repetition without increasing recipient burden. Next test an independently authorized answer linked to the brief, then voluntary continuity with a separate identity. Keep distributed inference and WhatsApp independent. No requirement to recruit people for synthetic development.
+
 [Alpha 2](docs/alpha-2.md) integrates one shared decision, optional private preparation and a second exercise with renewed consent. [EXP-089](docs/experiments/EXP-089.md) provides local software evidence. The supervised comparison remains open.
 
 **First community selected.** Start with [local workshop organizers, volunteers and venue hosts](docs/decisions/070-workshop-community.md). Use the [supervised comparison](docs/shared-goal.md#first-community-trial) to test whether a recurring need exists and whether each role benefits. Selection alone establishes neither willingness nor adoption.

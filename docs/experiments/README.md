@@ -1,5 +1,11 @@
 # Experiments
 
+[EXP-092](EXP-092.md) tests induction of a new first-step method against fixed procedures and nearest examples.
+
+[EXP-091](EXP-091.md) isolates Alpha 2 relay quotas and polling delays under existing permissions.
+
+[EXP-090](EXP-090.md) compares one owner's decision brief, repeat entry and a conditional improvement after a fictional answer.
+
 [EXP-089](EXP-089.md) follows two complete Alpha 2 decisions with renewed permission and an ordinary email comparison.
 
 [EXP-088](EXP-088.md) compares adaptive private note order with memory alone and fixed procedures using offline Gemma.

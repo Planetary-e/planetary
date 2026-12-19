@@ -2,6 +2,10 @@
 
 **Design goal awaiting verification.** Privacy limits visible content. Anonymity protects identity against a specified observer. Unlinkability limits the ability to connect actions. State the observer, data, duration and evidence for each claim. Network anonymity remains unproven in the pilot.
 
+## Alpha 3 rehearsal
+
+Use fictional data exclusively. [The owner process](scripts/first-owner.ts) accepts a local session secret, a fresh revision and same-origin writes. Private state uses a dedicated SQLite file and AES-GCM with a separate software key under the same OS account. The host can read both. This provides neither hardware protection nor rollback resistance. Expiry ends use of the reserve, which remains inspectable until forgotten. An active check lives in process memory. Only the contact exclusion persists. No recipient data goes to a model. A rendered screen, copied file, browser history, plaintext export or backup may survive withdrawal. Stopping the server invalidates its launch link. Never enter real correspondence, accounts or credentials.
+
 ## What each party can observe
 
 | Observer | Risk | Proposed safeguard and test |

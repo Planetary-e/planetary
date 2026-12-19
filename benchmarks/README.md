@@ -44,6 +44,10 @@ Use the [component record](../docs/glossary.md#component-records). Register each
 
 Keep the reference stable while evaluating a candidate. The runner prints proposals to stdout and never overwrites the baseline. For a new evaluation protocol, score the previous and proposed implementations on the same bank. Preserve the earlier reference and report, review the evidence and version the replacement explicitly. Record unseen challenges separately before reusing them as regression cases. See [Decision 044](../docs/decisions/044-evaluation.md) and [EXP-052](../docs/experiments/EXP-052.md).
 
+## Alpha 3 component comparisons
+
+Platform group **Collaboration and offer review** imports the first-owner and method cases. [EXP-090](../docs/experiments/EXP-090.md) measures correct choices, missed checks, repeated inputs and denied permissions with `npm run study:first`. Compare the optional Owner router with `npm run study:first -- --gemma` on prepared hardware. Test owner controls and restart with `npm run e2e:first`. [EXP-092](../docs/experiments/EXP-092.md) uses `node scripts/method-study.ts` to compare transfer errors, questions and rollback. [EXP-091](../docs/experiments/EXP-091.md) measures Alpha 2 timings, quota compliance and correct delivery in the existing browser test. No live subscription, field or independent human ratings.
+
 ## Component evaluation v1
 
 [Alpha 2](../docs/experiments/EXP-089.md) extends Collaboration and offer review. Run `node --test tests/collaboration.test.ts scripts/intelligence/compare.test.ts` and the [local comparison](../docs/alpha-2.md#reproduce-the-checks). Compare independently verified letters, unauthorized releases, non-read actions and elapsed time with ordinary test email. The model check is optional and separate from the decision.
