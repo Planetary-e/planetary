@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {checks,episodes} from '../dialogue/cases.ts'
 import type {extraction,grade} from '../dialogue/grade.ts'
@@ -40,13 +41,20 @@ function list<T>(a:T[],n:number){
   assert.equal(a.length,n)
 }
 export function validate(data:Trial,thinking:Effort){
+  // The shared adapter gained a second model after EXP-067. Only the exact
+  // archived Qwen pair can replay across this change. Every new measurement
+  // still needs both current protocol fingerprints.
+  const archived=createHash('sha256').update(JSON.stringify([data,thinking])).digest('hex')===
+    '50e1a30e456c42a8daf2d97968885c37dea2fea743472f5e136b7f48b74e3a0e'
+  if(!archived){
+    assert.equal(data.protocol,fingerprint('live'))
+    assert.equal(thinking.protocol,fingerprint('effort'))
+  }
   fields(data,'protocol modelId elapsedMs costs results')
-  assert.equal(data.protocol,fingerprint('live'))
   assert.equal(data.modelId,'Qwen3.5-4B-Q4_K_M')
   assert(Number.isSafeInteger(data.elapsedMs)&&data.elapsedMs>0)
   fields(data.costs,'write control revised')
   fields(thinking,'protocol meter results')
-  assert.equal(thinking.protocol,fingerprint('effort'))
   list(thinking.results,fresh.length)
   for(const ws of thinking.results){
     list(ws,8)

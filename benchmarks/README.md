@@ -254,14 +254,14 @@ node scripts/clarification-run.ts models tests/fixtures/qwen-arithmetic.json tes
 node --test tests/local-model.test.ts
 ```
 
-On an Apple Silicon Mac with Node 24, the [application and benchmark worker](../src/qwen.ts) expects two files in `../models/exp030/` relative to the Git root. Keep that directory private and outside both repositories. The worker checks both SHA-256 digests before each launch.
+On an Apple Silicon Mac with Node 24, the [historical Qwen benchmark worker](../src/qwen.ts) expects two files in `../models/exp030/` relative to the Git root. Keep that directory private and outside both repositories. The worker checks both SHA-256 digests before each launch.
 
 | Artifact | Local filename | SHA-256 |
 |---|---|---|
 | [Qwen3.5-4B, Unsloth Q4_K_M](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf) | `Qwen3.5-4B-Q4_K_M.gguf` | `00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4` |
 | [llama.cpp b13331, macOS ARM64](https://github.com/ggml-org/llama.cpp/releases/download/b13331/llama-b13331-bin-macos-arm64.tar.gz) | `runtime.tgz` | `70f1232461e26b002b1fe414e355fb4e5da89aac935632df3f035c683294881b` |
 
-No system installation is needed. The runner extracts a fresh runtime into a private temporary directory and removes it on ordinary shutdown. It starts llama.cpp in offline mode under macOS `sandbox-exec` with IP networking denied. Communication uses a Unix socket in that directory. There is no remote fallback. The commands below use the same local worker as the personal agent. They exercise only synthetic data.
+No system installation is needed. The runner extracts a fresh runtime into a private temporary directory and removes it on ordinary shutdown. It starts llama.cpp in offline mode under macOS `sandbox-exec` with IP networking denied. Communication uses a Unix socket in that directory. There is no remote fallback. The commands below retain Qwen for the historical comparison. The personal agent uses [Gemma](../docs/local-network.md#local-gemma-setup) with the same runtime. They exercise only synthetic data.
 
 ```sh
 node scripts/clarification-run.ts d99ff189b0b880de0784b983af0d065b --qwen
@@ -581,6 +581,18 @@ With the same verified environment and explicit authorization as above, `node --
 
 The recorded pilot stopped after seven cases and ran the eighth with fresh stores. To score that split, pass the separate last panel directory as a second path after `"$PANEL_DIR"`. The replay marks the reset and reports the continuous sequence separately. The current runner continues past a failed panel by default.
 
+## Open-ended local Gemma replication
+
+[EXP-077](../docs/experiments/EXP-077.md) uses the eight designs and the strict scoring rule from EXP-060. The offline replay reads only the [local scorecard](sovereign-open-gemma-v1.json). Run `node scripts/sovereign/open-report.ts --gemma` and `npm run test:sovereign`. The original Astra scorecard and its replay remain separate.
+
+For new synthetic inference on Apple silicon use the [Gemma installation](../docs/local-network.md#local-gemma-setup) and the same three verified Resonance paths as the [live community pilot](#live-community-pilot). Keep the sources fixed until scoring. Allow up to 72 high-effort calls with no cloud provider.
+
+```sh
+node --experimental-transform-types scripts/sovereign/open.ts --gemma-synthetic-only
+```
+
+Set `PANEL_DIR` to the private temporary directory printed by the runner. Inspect only the eight shuffled panel files and the original cases. Store three four-bit marks or nulls per case in an eight-row JSON array at `GRADES` outside Git. Give missing answers null, never substitute a retry, and freeze the entire scorecard before opening any keys. Run `node scripts/sovereign/open-report.ts --unmask-gemma "$PANEL_DIR" < "$GRADES"` to obtain the anonymous report. Delete the temporary panels and keys after checking the results. Only successful model completions have token counts. The local worker reports total generated tokens, so the reasoning count is null.
+
 ## Conditional lesson transfer
 
 [EXP-061](../docs/experiments/EXP-061.md) tests three synthetic owner corrections on 15 new decisions, with a separate five-case check of scoring sensitivity. Run `node scripts/sovereign/transfer-report.ts` to validate and replay both scorecards without network or account access. Run `npm run test:sovereign` for focused checks. The two references keep only numeric usage, categorical scores, version and protocol identifiers. The first uses strict parsing. The later diagnostic records both interpretations of the same answers.
@@ -714,6 +726,20 @@ PLANETARY_TEAM_CASE=dye node --test tests/team.local.ts
 ```
 
 Each browser case starts its own synthetic launcher and private temporary runtime. Allow several minutes per case. The tests exercise live local relays and Qwen. Check refusal, revoked selections, residual draft and assessment visibility, mailbox isolation, relay markers and narrow-screen layout. A test failure stops that case. No screenshots, reasoning traces, live owner data or credentials belong in the repository. A model-path mismatch in platform replay requires the separate `--live` comparison for current model decisions.
+
+## Live community pilot
+
+For [EXP-075](../docs/experiments/EXP-075.md) and [EXP-076](../docs/experiments/EXP-076.md), compare a direct local answer with two isolated contributors and a coordinator. The pilot uses the Collaboration and offer review group. The research CLI accepts only its bundled synthetic scenarios.
+
+Run `npm run test:community` for the offline controls and `npm run eval:community:live` for the recorded scores. Neither command starts an inference engine. On the equipped Apple silicon Mac, use the [Gemma weights and runtime](../docs/local-network.md#local-gemma-setup), Node 24, pinned Resonance checkout, prepared dependencies and local embedding files. To run fresh inference, set `RESONANCE_CHECKOUT`, `RESONANCE_DEPENDENCIES` and `RESONANCE_MODELS` to those paths and run
+
+```sh
+result_dir=$(mktemp -d)
+npm run --silent study:community:live > "$result_dir/result.json"
+npm run eval:community:live -- "$result_dir/result.json"
+```
+
+The live command uses Gemma 4 E4B. The report pairs each outcome with the original [Qwen reference](community-live-v1.json). Both use quick offer screening, medium reasoning, no loop and no prompt cache. Keep the result outside the checkout. The command creates temporary owner vaults, holds one offline model worker at a time and binds relays to loopback. A run can take several minutes. Only model usage, timing and anonymous outcome counters belong in the results. A failed trial produces no score. The comparison uses fresh inference, independent of the recorded scores below.
 
 ## Community simulation
 

@@ -1,10 +1,11 @@
+import { startQwen } from '../src/qwen.ts'
 import { createHash, randomBytes } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
 import { overlap } from '../src/choices.ts'
 import { draw, followup, transfer as newTasks } from './transfer-bank.ts'
 import { experience, selectLessons } from '../src/experience.ts'
-import { reason, startReasoner, prompt, type Context, type Task, type Advice } from '../src/reason.ts'
+import { reason, prompt, type Context, type Task, type Advice } from '../src/reason.ts'
 import { notebook } from '../src/memory.ts'
 import { requireThat } from '../src/policy.ts'
 
@@ -102,7 +103,7 @@ function owner(role: 'a' | 'b') {
 
 async function evaluate() {
   console.log({ seed, digest, count: bank.length })
-  const worker = await startReasoner(AbortSignal.timeout(2400000))
+  const worker = await startQwen(AbortSignal.timeout(2400000))
   const a = owner('a'), b = owner('b')
   let arm = 'practice'
   async function ask(task: Task, context: Context) {

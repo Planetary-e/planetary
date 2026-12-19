@@ -26,7 +26,7 @@ See [Decision 007](docs/decisions/007-local-network.md) for the implemented loca
 
 [Decision 042](docs/decisions/042-offer-review.md) adds an optional private comparison of one need and one verified, model-approved offer. Similarity prioritizes review. Only the requester decides whether to invite.
 
-[Decision 043](docs/decisions/043-precontact.md) keeps clarification and candidate assessment separate. Local Qwen receives one requester-selected field before search. The browser compares current scores for identical wording. Owners retain control over discovery and every channel request.
+[Decision 043](docs/decisions/043-precontact.md) keeps clarification and candidate assessment separate. Local Gemma receives one requester-selected field before search. The browser compares current scores for identical wording. Owners retain control over discovery and every channel request.
 
 ## Current capabilities and remaining work
 
@@ -72,6 +72,8 @@ These are logical responsibilities. A pilot may use a single process with two is
 The [local venue rehearsal](docs/local-network.md) uses [mutual connection consent](docs/decisions/014-mutual-connection.md) over [mutually authenticated TLS](docs/decisions/015-node-authentication.md) with [channel-bound ML-DSA-65 proofs](docs/decisions/018-post-quantum-identity.md). Independent nodes default to locally protected keys. [Linux TPM sealing](docs/decisions/019-linux-tpm.md) protects stored credentials and limits the node to loopback. The combined demo uses software keys on loopback. Each [peer workspace](docs/decisions/016-multiple-peers.md) has its own keys, pinned counterpart, transport route and local state. A new pairing invalidates old approvals in that workspace. [Private routes](docs/decisions/017-private-routes.md) require a named enrollment and explicit launch opt-in outside loopback. Owner and mailbox access stay local. Alex and Lee agree to one offer-scoped connection before Alex can send group size and district. Sam decides separately about one mailbox thread before any visit details arrive. Connections do not authorize a task, a finding, an external message or a future relationship. [Semantic suggestions](docs/decisions/013-local-ranking.md) cannot call the contact path.
 
 ## Switching models
+
+[Decision 061](docs/decisions/061-gemma.md) uses Gemma 4 E4B for local assistant work. A saved permission for the earlier Qwen worker cannot authorize the new engine.
 
 [Guardian v1](docs/decisions/050-sovereign-reasoning.md) keeps routing, identity, notebooks, consent, delivery and execution on the node. Only the exact approved reasoning task can be delegated. A model recommendation cannot issue an external grant. The prototype enables a concrete remote adapter only in the synthetic benchmark.
 

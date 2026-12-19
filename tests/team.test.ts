@@ -1,3 +1,4 @@
+import { gemmaId } from '../src/effort.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -9,7 +10,7 @@ function example(i:number):Work{
   return {id:randomUUID(),objective:'Pick a dye',criteria:'One that passes both',expires:Date.now()+100000+i,
     offer:{id:randomUUID(),model:false,text:'OFFER_'+i},invitation:randomUUID(),decision:'accepted',
     task:randomUUID(),request:{text:'PRIVATE_QUESTION_'+i,model:false},
-    response:{text:'ANSWER_'+i,source:'SOURCE_'+i,model:true,team:true}}
+    response:{text:'ANSWER_'+i,source:'SOURCE_'+i,model:gemmaId,team:true}}
 }
 function setup(){
   const rows=[0,1,2].map(i=>({work:example(i),revision:10,available:true}))
@@ -54,7 +55,8 @@ test('synthesis fetches only approved answers and sources for one objective and 
     assert.throws(()=>teamInputs([{...selected[0],...change},selected[1]],members,Date.now()))
   }
   for(const change of [{closed:'withdrawn'},{outcome:'accepted'},{decision:'declined'},{criteria:'other'},{objective:'other'},
-    {human:{}},{declined:true},{clarification:{}},{response:{model:true}},{response:{team:true,model:false}}]){
+    {human:{}},{declined:true},{clarification:{}},{response:{model:true}},{response:{team:true,model:false}},
+    {response:{...rows[1].work.response,model:true}}]){
     const old=rows[1].work
     rows[1].work={...old,...change} as Work
     assert.throws(()=>teamInputs(selected,members,Date.now()))
@@ -94,7 +96,7 @@ function offerSetup(){
   const {peer,scope,work,revision}=selected[0]
   const offer=randomUUID()
   row.work={id:work,objective:'PRIVATE',criteria:'OTHER',expires:Date.now()+100000,
-    offer:{id:offer,text:'Released service',model:true}}
+    offer:{id:offer,text:'Released service',model:gemmaId}}
   const data={peer,scope,work,revision,offer,approved:true as const,need:'One service'}
   return {members,events,row,data}
 }

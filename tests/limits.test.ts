@@ -1,3 +1,4 @@
+import { gemmaId } from '../src/effort.ts'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
@@ -119,7 +120,7 @@ test('limits use owner API grants, one current note and no drafts, lessons or fo
   await assert.rejects(agent(cmd,1,clock()))
   b.request!.model=false
   await assert.rejects(agent(cmd,1,clock(),sync))
-  b.request!.model=true
+  b.request!.model=gemmaId
   assert.equal(model.calls.length,0)
   const result=await agent(cmd,1,clock(),sync)
   assert('comparison' in result && result.comparison?.state==='ready' && !('advice' in result))

@@ -5,8 +5,7 @@ import { randomBytes } from 'node:crypto'
 import { challengeReview } from '../src/challenge.ts'
 import { beforeSynthesis } from './study-verification.ts'
 import { inputs, text } from '../src/collaboration.ts'
-import { startReasoner } from '../src/reason.ts'
-import { modelId } from '../src/qwen.ts'
+import { modelId, startQwen } from '../src/qwen.ts'
 import { restartableWorker } from './model-worker.mjs'
 import { revisedPairs } from './verification-owners.ts'
 import { verificationBank } from './verification-bank.ts'
@@ -19,7 +18,7 @@ const dir=mkdtempSync(join(tmpdir(),'planetary-verification-'))
 const mask=randomBytes(32).toString('hex')
 console.log(dir,digest(bank))
 const usage={promptTokens:0,completionTokens:0,maxCompletion:0,completed:0}
-const worker=await restartableWorker(AbortSignal.timeout(3600000),s=>startReasoner(s,usage))
+const worker=await restartableWorker(AbortSignal.timeout(3600000),s=>startQwen(s,usage))
 type Job={raw?:string,input:number,output:number}
 const cache=new Map<string,Job>()
 const costs=Array.from({length:3},()=>({calls:0,input:0,output:0}))

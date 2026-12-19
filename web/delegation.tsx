@@ -118,7 +118,7 @@ export function Delegation({peer,scope,token,revision,notes,initial,objective,cl
     field.focus()
   }
   return <section className="delegation">
-    <p className="small">The Talker responds immediately. Local Qwen can route your task, reason at high effort and review up to three drafts. No automatic sharing, purchases or saving.</p>
+    <p className="small">The Talker responds immediately. Local Gemma can route your task, reason at high effort and review up to three drafts. No automatic sharing, purchases or saving.</p>
     <form onSubmit={e=>{e.preventDefault();void run(text)}}>
       <label>What should I work on?
         <textarea autoFocus ref={input} rows={3} disabled={!!stage} autoComplete="off" spellCheck={false} value={text}

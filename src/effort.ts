@@ -1,3 +1,4 @@
+export const gemmaId = 'gemma-4-E4B-it-Q4_K_M'
 // Fixed local budgets. No user-supplied runtime flags or deadlines.
 export type Effort = 'off' | 'medium' | 'high'
 export type Reasoning = { effort:Effort, loop:boolean }

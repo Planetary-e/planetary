@@ -33,6 +33,8 @@
     "study:memory:forgetting": "node scripts/memory/dialogue/audit.ts --synthetic-local",
     "study:collective": "node scripts/collective/run.ts",
     "study:community": "node scripts/community/study.ts --synthetic-local",
+    "study:community:live": "node --experimental-transform-types scripts/community/live.ts --synthetic-local",
+    "eval:community:live": "node scripts/community/live-report.ts",
     "study:community:signals": "node --experimental-transform-types scripts/community/calibrate.mjs --synthetic-local",
     "eval:community": "node scripts/community/report.ts",
     "eval:community:recovery": "node scripts/community/recovery.ts",

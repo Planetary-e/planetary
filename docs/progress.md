@@ -4,7 +4,13 @@
 
 [Decision 060](decisions/060-peoples-network.md) prioritizes verified cooperation and participant effort. The next [shared goal trial](shared-goal.md) addresses the separate email and team objectives in [EXP-068](experiments/EXP-068.md). This is a planning update. Alpha 1 and the recorded results below are unchanged.
 
-## Current milestone · 18 December 2026
+## Current milestone · 19 December 2026
+
+[EXP-077](experiments/EXP-077.md) repeated the eight open-ended designs with local Gemma at high effort. None of the three workflows delivered a fully usable design. Eight of 24 attempts were missing and 16 incomplete designs reached review. A separate map reproduction hit the 960-token cap. At 1,280, the answer finished but still violated a route constraint. [Replay](../benchmarks/README.md#open-ended-local-gemma-replication).
+
+[EXP-076](experiments/EXP-076.md) repeated the twelve community cases with [offline Gemma 4 E4B](decisions/061-gemma.md). The network scored 11/12 versus Qwen’s 6/12, and direct Gemma scored 9/12. Both Gemma arms solved eight feasible requests. The network correctly rejected two more infeasible requests at 4.24 times the direct token use. The application now uses Gemma. Earlier Qwen grants and overnight schedules cannot authorize the new engine. [Setup](local-network.md#local-gemma-setup) · [Replay](../benchmarks/README.md#live-community-pilot).
+
+[EXP-075](experiments/EXP-075.md) used 108 live local Qwen calls, 24 logical assistant workspaces and 120 authenticated application messages. All teams formed. Direct Qwen scored 5/12 and the network 6/12 at 4.28 times the token use. Intersecting the approved option sets scored 8/12. Three failures persisted in the evidence and three correct intersections were lost during synthesis. Test consistency and specialist verification on new tasks before rollout. [Replay](../benchmarks/README.md#live-community-pilot).
 
 [EXP-074](experiments/EXP-074.md) traced most additional declines to more people reaching a decision. Private offer checks, saving the last daily invitation and single-role clarification together gained 2,147 completions across twelve fresh districts. With fewer clarifications, mismatches rose. [Draft holds and reminders](alpha.md#manage-availability) are optional. The time cost to real owners remains unmeasured.
 

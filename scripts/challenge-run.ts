@@ -11,8 +11,8 @@ import { requireThat } from '../src/policy.ts'
 import { inputs, text } from '../src/collaboration.ts'
 import { challengeReview, parseChallenge, resolveChallenge, type Challenge } from '../src/challenge.ts'
 import { reconcile } from '../src/reconciliation.ts'
-import { prompt, reason, startReasoner } from '../src/reason.ts'
-import { modelId } from '../src/qwen.ts'
+import { prompt, reason } from '../src/reason.ts'
+import { modelId, startQwen } from '../src/qwen.ts'
 import type { Cost } from './open-score.ts'
 
 const seed = process.argv[2]
@@ -25,7 +25,7 @@ const usage = [0,1].map(()=>({promptTokens:0,completionTokens:0,maxCompletion:0,
 let arm = 0
 // Track token usage per method while keeping a single isolated synthetic study worker.
 const total = {promptTokens:0,completionTokens:0,maxCompletion:0,completed:0}
-const worker = await restartableWorker(AbortSignal.timeout(3600000),s=>startReasoner(s,total))
+const worker = await restartableWorker(AbortSignal.timeout(3600000),s=>startQwen(s,total))
 type Finding = Challenge['finding'] | 'failed'
 const flags:{lee:Finding,alex:Finding,held:boolean}[] = []
 const outcomes: { notes:string[], stats:Cost }[][] = []

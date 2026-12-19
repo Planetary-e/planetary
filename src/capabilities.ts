@@ -1,16 +1,17 @@
+import { gemmaId } from './effort.ts'
 import { createCipheriv, createDecipheriv, randomBytes, randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import { exact, identifier } from './connection.ts'
 import { hour, requireThat } from './policy.ts'
 import { text } from './collaboration.ts'
-import { startQwen } from './qwen.ts'
+import { startGemma } from './qwen.ts'
 
 type Origin = 'onboarding' | 'interaction'
 export type Capability = {
   id:string, created:number, expires:number, origin:Origin|'review',
-  evidence:string[], statement:string, confirmed?:string, paused:boolean, reviewed?:boolean
+  evidence:string[], suggestedBy?:typeof gemmaId, statement:string, confirmed?:string, paused:boolean, reviewed?:boolean
 }
-export type Catalogue = {revision:number, entries:Capability[], until?:number, next?:number, last?:number}
+export type Catalogue = {revision:number, entries:Capability[], until?:number, nightlyModel?:typeof gemmaId, next?:number, last?:number}
 export type Edit =
   | {action:'observe', origin:Origin, statement:string, approved:true}
   | {action:'confirmSkill', id:string, statement:string, approved:true}
@@ -24,7 +25,7 @@ export function reviewJob(statements:string[]){
 }
 
 async function offline(statements:string[],signal:AbortSignal){
-  const engine=await startQwen(signal,undefined,{effort:'high',loop:false})
+  const engine=await startGemma(signal,undefined,{effort:'high',loop:false})
   try{return await engine.choose(reviewJob(statements),signal)}
   finally{await engine.close()}
 }
@@ -70,8 +71,9 @@ export function catalogue(db:DatabaseSync,key:(existing:boolean)=>Buffer,scope:s
     requireThat(book.revision===row.revision&&book.updated<=now)
     const count=book.entries.length
     book.entries=book.entries.filter(c=>now<c.expires)
-    const expired=book.until!==undefined&&book.until<=now
-    if(expired){delete book.until;delete book.next}
+    // A schedule approved for another engine cannot grant access to this one.
+    const expired=book.until!==undefined&&(book.until<=now||book.nightlyModel!==gemmaId)
+    if(expired){delete book.until;delete book.next;delete book.nightlyModel}
     if(expired||book.entries.length!==count){
       running?.abort()
       save(book,now)
@@ -94,8 +96,8 @@ export function catalogue(db:DatabaseSync,key:(existing:boolean)=>Buffer,scope:s
     }else if(cmd.action==='overnight'){
       exact(cmd,'action,enabled')
       requireThat(typeof cmd.enabled==='boolean')
-      if(cmd.enabled){book.until=now+168*hour;book.next=night(now)}
-      else{delete book.until;delete book.next}
+      if(cmd.enabled){book.nightlyModel=gemmaId;book.until=now+168*hour;book.next=night(now)}
+      else{delete book.until;delete book.next;delete book.nightlyModel}
     }else{
       identifier(cmd.id)
       const entry=book.entries.find(c=>c.id===cmd.id)
@@ -121,7 +123,7 @@ export function catalogue(db:DatabaseSync,key:(existing:boolean)=>Buffer,scope:s
   }
   async function review(revision:number,signal:AbortSignal,scheduled=false){
     const book=checked(revision)
-    requireThat(!running&&(!scheduled||!!book.next&&book.next<=clock()&&!!book.until))
+    requireThat(!running&&(!scheduled||book.nightlyModel===gemmaId&&!!book.next&&book.next<=clock()&&!!book.until))
     const sources=book.entries.filter(e=>!e.paused&&e.origin!=='review')
     const fresh=sources.filter(e=>!e.reviewed).slice(0,4)
     if(!fresh.length){
@@ -148,7 +150,7 @@ export function catalogue(db:DatabaseSync,key:(existing:boolean)=>Buffer,scope:s
       const statement=result.statement.trim()
       if(statement&&!book.entries.some(c=>c.statement===statement||c.confirmed===statement)){
         book.entries.push({id:randomUUID(),statement:text(statement,240),created:now,paused:false,
-          expires:Math.min(...selected.map(e=>e.expires)),origin:'review',evidence:selected.map(e=>e.id)})
+          expires:Math.min(...selected.map(e=>e.expires)),origin:'review',suggestedBy:gemmaId,evidence:selected.map(e=>e.id)})
       }
       for(const entry of fresh)entry.reviewed=true
       book.last=now

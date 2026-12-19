@@ -38,13 +38,13 @@ From the Git root with Node 24.15+ on the 24 series, installed project dependenc
 
 **Draft privately and reconcile** lets the requester combine two proposals or check one side first for conflicts. The owner can record an overlooked constraint as a process lesson and choose whether to reuse it with renewed consent.
 
-To test a tentative approach, [challenge assumptions](docs/decisions/031-reciprocal-challenge.md) on both sides. The contributor can challenge the request with private evidence and decide what to disclose. The requester can challenge the reply before planning. Qwen may pause for clarification. Only a person can approve the result. The previous check [missed four of 26 private vetoes](docs/experiments/EXP-032.md).
+To test a tentative approach, [challenge assumptions](docs/decisions/031-reciprocal-challenge.md) on both sides. The contributor can challenge the request with private evidence and decide what to disclose. The requester can challenge the reply before planning. Gemma may pause for clarification. Only a person can approve the result. The previous check [missed four of 26 private vetoes](docs/experiments/EXP-032.md).
 
 Before joint planning, a [separate check](docs/decisions/032-constraint-verification.md) compares your goal with the original evidence without seeing a proposed solution. If only a method is blocked, the model needs a source for an alternative. If the goal is blocked or evidence is insufficient, it withholds the plan. Review the cited records yourself. See [the paired evaluation](docs/experiments/EXP-033.md).
 
 Before deciding, the requester can [ask for one missing fact](docs/decisions/029-follow-up.md). A contributor can decline or provide an answer with fresh permission. For a pair of related quantities, the requester can check the arithmetic and correct the model's interpretation locally. [Tests on 48 incomplete numerical cases](docs/experiments/EXP-029.md) found four correct and four wrong plans with guided questions. Review both sources yourself.
 
-In a [local model comparison](docs/experiments/EXP-030.md), Qwen3.5-4B solved 75 of 96 incomplete numerical cases with guided questions and direct generation. It also returned nine wrong plans. Personal agents now use [offline Qwen](docs/local-network.md#local-qwen-setup) on supported Macs. Use **Draft a private plan** to reason over the displayed message and only the notes you select. No model runs automatically.
+In a [local model comparison](docs/experiments/EXP-030.md), Qwen3.5-4B solved 75 of 96 incomplete numerical cases with guided questions and direct generation. It also returned nine wrong plans. Personal agents now use [offline Gemma 4 E4B](docs/local-network.md#local-gemma-setup) on supported Macs. Use **Draft a private plan** to reason over the displayed message and only the notes you select. No model runs automatically.
 
 In [36 new open-ended Qwen challenges](docs/experiments/EXP-031.md), simple synthesis produced 21 usable plans, independent work 17 and evolving review 15. These internal ratings leave the advantage of coordination uncertain.
 

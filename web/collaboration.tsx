@@ -1,5 +1,5 @@
 import type { Assessment, Selection } from '../src/judgment.ts'
-import { analysisMs, priorityWaitMs, briefBytes, briefSize, quick } from '../src/effort.ts'
+import { gemmaId, analysisMs, priorityWaitMs, briefBytes, briefSize, quick } from '../src/effort.ts'
 import { EffortControls, LoopResult } from './effort.tsx'
 import type { Progress } from '../src/deliberation.ts'
 import { useEffect, useRef, useState } from 'react'
@@ -30,7 +30,7 @@ const toggle = (form: FormData, key: string) => form.get(key) === 'on'
 const field = (form: FormData, key: string) => String(form.get(key) || '').trim()
 // Keep dependencies on the local draft element, outside the peer command.
 const copiedLessons = new WeakMap<HTMLTextAreaElement,string[]>()
-const model = <label className="attest"><input name="model" type="checkbox"/>Allow the recipient’s offline Qwen model to use this text for this task until closure or expiry.</label>
+const model = <label className="attest"><input name="model" type="checkbox"/>Allow the recipient’s offline Gemma 4 E4B model to use this text for this task until closure or expiry.</label>
 const agreement = <label className="attest"><input type="checkbox" name="history"/>Allow each of us to keep a private coordination lesson for 24 hours. Future use needs mutual consent again.</label>
 function editor(title: string, label: string, button: string, submit: (f: FormData) => void, extra?: React.ReactNode, max = 400, draft?: Props['draft']) {
   return <Card title={title}><form onSubmit={e => { e.preventDefault(); submit(new FormData(e.currentTarget)) }}>
@@ -63,7 +63,7 @@ function ReplyConsent(){
   const [allowed,setAllowed]=useState(false)
   return <>
     <label className="attest"><input name="model" type="checkbox" checked={allowed}
-      onChange={event=>setAllowed(event.target.checked)}/>Allow Alex’s local Qwen to use this answer and evidence for this task until withdrawal or expiry.</label>
+      onChange={event=>setAllowed(event.target.checked)}/>Allow Alex’s local Gemma 4 E4B to use this answer and evidence for this task until withdrawal or expiry.</label>
     {allowed&&<label className="attest"><input name="team" type="checkbox"/>Also allow Alex to combine it locally with other approved replies for this task. Other contributors receive nothing.</label>}
   </>
 }
@@ -244,7 +244,7 @@ function LimitFinding({result,contributor,copy}:{result:Comparison,contributor:b
   if(result.state!=='ready') return <section className="finding" role="status">
     <h3>Pause the comparison</h3>
     <p>{{
-      prohibited:'Qwen found a possible restriction. Check the original terms.',
+      prohibited:'Gemma found a possible restriction. Check the original terms.',
       incomplete:'A required fact appears to be missing. Respect any withheld information.',
       unsupported:'The records could not be checked safely. Check for restrictions, missing values or unsupported wording.',
       disagreement:'The evidence conflicts with a limit or a shared label. Check with the contributor before proceeding.'
@@ -285,9 +285,9 @@ function ConstraintFinding({person,value,records,local,ask,declined}:{
       unknown:'An essential condition is unresolved',
       clear:'No blocking constraint identified'
     }[scope]}</strong>
-    {record>0 && <><p className="small">Evidence cited by Qwen</p><blockquote>{records[record-1]}</blockquote></>}
+    {record>0 && <><p className="small">Evidence cited by Gemma</p><blockquote>{records[record-1]}</blockquote></>}
     {alternative>0 && <><p className="small">Evidence for a different method</p>
-      {alternative===record ? <p>Qwen cites the same record above.</p> : <blockquote>{records[alternative-1]}</blockquote>}</>}
+      {alternative===record ? <p>Gemma cites the same record above.</p> : <blockquote>{records[alternative-1]}</blockquote>}</>}
     {step==='review' && <>
       <p>No joint plan was generated. Check whether the restriction covers the entire result. If permission was withdrawn, stop and close the collaboration.</p>
       <p>If the goal is impossible, review it with its owner. Only the owner can choose a different objective.</p>
@@ -362,10 +362,10 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
   const task: Task = !a ? 'contribute' : w?.response ? 'combine' : w?.offer && !w.invitation ? 'assess' : 'plan'
   const actionName = ({ plan:'Think through objective', assess:'Assess fit', contribute:'Suggest an answer', combine:'Compare with objective' })[task]
   const follow = w?.clarification
-  const canAnswer = follow ? follow.answer === undefined && follow.question.model : w?.request?.model && !w?.response
-  const canCombine = w?.response?.model && (!follow || follow.answer === null || follow.answer?.model)
+  const canAnswer = follow ? follow.answer === undefined && follow.question.model===gemmaId : w?.request?.model===gemmaId && !w?.response
+  const canCombine = w?.response?.model===gemmaId && (!follow || follow.answer === null || follow.answer?.model===gemmaId)
   const permitted = w && w.expires > Date.now() && !w.closed && !w.outcome && !w.declined && w.decision !== 'declined' &&
-    (task === 'plan' || (!channel.paused && (task === 'assess' ? w.offer?.model :
+    (task === 'plan' || (!channel.paused && (task === 'assess' ? w.offer?.model===gemmaId :
       task === 'contribute' ? canAnswer : canCombine)))
   const objective = a && w ? w.objective + ' Success criterion: ' + w.criteria : permitted ? (follow?.question ?? w?.request)?.text : undefined
   const visible = versions.filter(v=>v.expires>Date.now())
@@ -528,7 +528,7 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
   }
   const common = independent && advice && w?.response ? overlap(advice.proposal, w.response.text) : undefined
   return <Card title="Local reasoning" icon="lock">
-    <p>Choose private inputs for one offline analysis with Qwen3.5-4B on this Mac. Suggestions are never sent or saved automatically.</p>
+    <p>Choose private inputs for one offline analysis with Gemma 4 E4B on this Mac. Suggestions are never sent or saved automatically.</p>
     <Action secondary disabled={busy} onClick={() => run(async () => {
       const current = await local({ action: 'read' })
       setBook(current); setIds([]); setLessons([]); setOverride(undefined)
@@ -577,7 +577,7 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
           'your objective, criterion and the approved answer with evidence') :
         task === 'assess' ? 'your objective, criterion and the approved offer' : 'your objective and criterion'} plus your selections.</p>
         {waitForSynthesis && <p role="status">Waiting for enough relay allowance to check for withdrawals during planning. Your deadline stays unchanged.</p>}
-        {task==='combine' && <p className="small">Before joint planning, Qwen separately checks your objective, success criterion, released question, selected notes, {person}’s source and any approved follow-up answer with its source. It cannot see either draft or your lessons during that check.</p>}
+        {task==='combine' && <p className="small">Before joint planning, Gemma separately checks your objective, success criterion, released question, selected notes, {person}’s source and any approved follow-up answer with its source. It cannot see either draft or your lessons during that check.</p>}
         <label className="attest"><input type="checkbox" checked={options} disabled={busy}
           onChange={event => { setOptions(event.target.checked); setAdvice(undefined); setCalculation(undefined) }}/>Compare options labelled A, B and C in these records. X means no supported option.</label>
         {options && !follow && (task==='combine' || task==='contribute') && <div className="lesson">
@@ -605,7 +605,7 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
             !!ids.length && !lessons.length && !reasoning.loop && <div className="lesson">
             {!judgment && <>
               <h3>Let me choose the priority</h3>
-              <p>Qwen can draft privately and pause for one choice if two priorities in a selected note compete. It may miss a conflict. Review the result yourself.</p>
+              <p>Gemma can draft privately and pause for one choice if two priorities in a selected note compete. It may miss a conflict. Review the result yourself.</p>
               <Action secondary disabled={busy} onClick={()=>draftWithPriority(null)}>Draft and ask only if needed</Action>
             </>}
             {judgment?.status==='ask' && resultLive && <div role="status">
@@ -619,7 +619,7 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
               <details><summary>Check the original note</summary><blockquote>{selected[judgment.choice.record-1]?.text}</blockquote></details>
             </div>}
             {judgment?.status==='pause' && resultLive && <div role="status">
-              <p>Qwen paused. Check the original restrictions and any missing evidence. A preference cannot grant permission.</p>
+              <p>Gemma paused. Check the original restrictions and any missing evidence. A preference cannot grant permission.</p>
               <Action secondary onClick={()=>setAdvice()}>Dismiss pause</Action>
             </div>}
           </div>}
@@ -637,7 +637,7 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
             {ownerRecord && <><p className="small">Selected note behind this question</p><blockquote>{selected[ownerRecord-1]?.text}</blockquote></>}
             {ownerQuestion ? <><h3>Question for you</h3><blockquote>{ownerQuestion}</blockquote>
               <p>Answer only what you choose in the private context below. Review it before selecting <strong>{actionName}</strong>. You can skip this question.</p></> :
-              <p>Qwen found no question for you. Check the facts yourself before proceeding.</p>}
+              <p>Gemma found no question for you. Check the facts yourself before proceeding.</p>}
             <Action secondary disabled={busy} onClick={()=>{setAdvice(); setBrief('')}}>
               {ownerQuestion?'Skip and clear answer':'Dismiss check'}
             </Action>
@@ -664,13 +664,13 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
         {!options && (task==='combine' || task==='contribute') && <p className="small">Thinking effort also applies to assumption checks and two-draft reviews. Those keep their own review steps.</p>}
         {!options && (task==='combine' || task==='contribute') && <div className="lesson">
           <h3>Challenge assumptions</h3>
-          <p>{a ? 'Test '+person+'’s reply against your records. If there is enough evidence, Qwen then looks for a plan that respects both sides.' :
+          <p>{a ? 'Test '+person+'’s reply against your records. If there is enough evidence, Gemma then looks for a plan that respects both sides.' :
             'Test Alex’s approach against your records. Look for an assumption that fails and a possible alternative.'}</p>
           <p className="small">Select one to three notes and leave lessons unchecked. Results stay private unless you share them.</p>
           {waitingForQuota && <p role="status">Wait for the relay quota so withdrawal checks can run.</p>}
           <Action secondary disabled={busy || !ids.length || !!lessons.length || !reviewLive || waitingForQuota || waitForSynthesis}
             onClick={()=>challengeReply()}>{a ? 'Challenge reply before planning' : 'Challenge the request'}</Action>
-          {a && follow?.question.model && follow.answer?.model && <>
+          {a && follow?.question.model===gemmaId && follow.answer?.model===gemmaId && <>
             <p>Did you propose a different method in your follow-up? Check it against the same goal, original question and all selected evidence.</p>
             <Action secondary disabled={busy || !ids.length || !!lessons.length || !reviewLive || waitingForQuota || waitForSynthesis}
               onClick={()=>challengeReply(true)}>Check revised approach</Action>
@@ -729,7 +729,7 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
       <h3>Assumption under review</h3><p>{review.challenge.assumption}</p>
       <strong>{{conflict:'Possible conflict',supported:'Possible support',uncertain:'Insufficient evidence'}[review.challenge.finding]}</strong>
       {selected.map(n=>n && <div key={n.id}>
-        <p className="small">{n===cited ? 'Record cited by Qwen' : 'Other selected record'}</p>
+        <p className="small">{n===cited ? 'Record cited by Gemma' : 'Other selected record'}</p>
         <blockquote>{n.text}</blockquote>
       </div>)}
       {review.outcome!=='hold' && <p>{review.challenge.objection}</p>}
@@ -746,7 +746,7 @@ function Reasoning({ role, token, scope, revision, peer, w, channel, draft }: Pr
           follow ? 'Review the remaining uncertainty yourself.' : 'Consider asking for the one missing fact before deciding.'}</p>
       </>}
       {review.outcome==='proposal' && <>
-        <p>Qwen can miss an explicit prohibition. Compare the original records with {person}’s reply. Discard this review if a restriction rules it out.</p>
+        <p>Gemma can miss an explicit prohibition. Compare the original records with {person}’s reply. Discard this review if a restriction rules it out.</p>
         {showPlan ? <><h3>Proposed joint plan</h3><p>{review.plan}</p><p>Check · {review.check}</p></> :
           <Action secondary onClick={()=>{
             if (reviewCurrent()) setShowPlan(true)

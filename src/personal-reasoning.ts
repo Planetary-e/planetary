@@ -1,6 +1,6 @@
 import { deliberate } from './deliberation.ts'
 import type { Reasoning } from './effort.ts'
-import { settings, startQwen } from './qwen.ts'
+import { settings, startGemma } from './qwen.ts'
 import { privateText, reason } from './reason.ts'
 import { exact, identifier } from './connection.ts'
 import { line, requireThat } from './policy.ts'
@@ -43,7 +43,7 @@ function selection(command: Comparison | PrivatePlan, revision:number, current:(
 // Revalidate after loading the weights and before displaying the result.
 // The chat transcript, previous interpretations and other notes stay out.
 export async function privatePlan(command:PrivatePlan, revision:number, current:()=>Notebook,
-  signal:AbortSignal, start:typeof startQwen = startQwen, clock = Date.now) {
+  signal:AbortSignal, start:typeof startGemma = startGemma, clock = Date.now) {
   requireThat(command.action === 'privatePlan')
   const { text, checked } = selection(command, revision, current, signal, clock)
   const config = settings(command.reasoning)
@@ -78,7 +78,7 @@ export async function compareNotes(command: Comparison, revision: number, curren
 }
 
 export async function personalModel(signal: AbortSignal) {
-  const worker = await startQwen(signal)
+  const worker = await startGemma(signal)
   return {
     close: worker.close,
     get closed() { return worker.closed },
@@ -92,7 +92,7 @@ export async function personalModel(signal: AbortSignal) {
   }
 }
 
-// One short-lived worker per owner request. A fresh, tool-free Qwen
+// One short-lived worker per owner request. A fresh, tool-free Gemma
 // session per pair. No network or provider selector.
 export async function localComparison(command: Comparison, revision: number, current: () => Notebook,
   signal: AbortSignal) {
