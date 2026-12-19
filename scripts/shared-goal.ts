@@ -125,6 +125,7 @@ export async function launch(root:string,base:number,deadline:number,routed=fals
             process.execPath,'--experimental-transform-types']
         }),
         silent:true,env:{
+          ...(projectRoot&&{PLANETARY_PROJECT_TRIAL:'1'}),
           ...(projectRoot&&role==='a'&&{PLANETARY_FIRST_ROOT:projectRoot}),
           ...(alpha && ['reference','candidate'].includes(process.env.PLANETARY_LATENCY??'') && {PLANETARY_LATENCY:process.env.PLANETARY_LATENCY}),
           ...(alpha && {PLANETARY_ALPHA_TWO:continueOwners?'return':'first'}),...(portable && {PLANETARY_PROPOSAL:'1'}),...(round && {PLANETARY_LEARNING_ROUND:round}),OWNER:token,BASE:String(port-Number(role==='b')),PLANETARY_RUNTIME:realpathSync(dir),

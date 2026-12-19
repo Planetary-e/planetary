@@ -126,7 +126,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
     identity!.binding,round,Number(process.env.PLANETARY_SHARED_UNTIL)) : undefined
   const trial = process.env.PLANETARY_SHARED_UNTIL && role!=='c'
     ? (await import('./shared-goal.ts')).sharedGoal(role,Number(process.env.PLANETARY_SHARED_UNTIL),
-        process.env.TRIAL_THREAD,mail,name,round,process.env.PLANETARY_PROPOSAL==='1',!!edition) : undefined
+        process.env.TRIAL_THREAD,mail,name,round,process.env.PLANETARY_PROPOSAL==='1',!!edition,process.env.PLANETARY_PROJECT_TRIAL==='1') : undefined
   const reviewer=edition&&role==='a'?reviewerNote(new DatabaseSync(databasePath(role,name,'roles.sqlite')),
     existing=>{memory!();return memoryKey(role,name,unlockedWith!,existing)},identity!.binding,edition,deadline):undefined
   const connected=()=>{
@@ -211,7 +211,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
         await channel!.checkWork()
         const {view}=load()
         requireThat(connected()&&view.role==='a'&&view.work)
-        await trial!.verifyChoice(view.work)
+        return trial!.verifyChoice(view.work)
       }
     },deadline):undefined
 
@@ -225,7 +225,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
         save(state)
         return snapshot()
       }
-      return { trial:trial && {...trial.view(work,state.revision),...(edition&&{alpha:{edition,project:projectMode,reviewer:reviewer?.view(work,connected())}}),memory:requirements?.view(work),...(round && {round,learning:learning?.view(work,!!channel?.view().verified&&!channel.view().paused&&!channel.view().unavailable)}),
+      return { trial:trial && {...trial.view(work,state.revision),...(edition&&{alpha:{edition,project:projectMode,canKeep:process.env.PLANETARY_PROJECT_TRIAL==='1',reviewer:reviewer?.view(work,connected())}}),memory:requirements?.view(work),...(round && {round,learning:learning?.view(work,!!channel?.view().verified&&!channel.view().paused&&!channel.view().unavailable)}),
         ...(routed && {recipient:displayName(name),routes:routing?.view()})}, revision: state.revision, view: { role, work }, peerReady: !!pairing?.active(), channel: channel?.view() }
     }
     if (state.view.role !== 'c') {

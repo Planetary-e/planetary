@@ -2,14 +2,15 @@ import { createCipheriv,createDecipheriv,randomBytes } from 'node:crypto'
 import { closeSync, existsSync, openSync } from 'node:fs'
 import { dirname,join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { portfolio, type Portfolio } from './first-owner.ts'
+import type { Outcome } from './project-brief.ts'
+import { portfolio, day, type Edit, type Portfolio } from './first-owner.ts'
 import { memoryKey } from './memory-key.ts'
 import { databasePath } from './storage.ts'
 import { requireThat } from './policy.ts'
 
 // Separate from Alpha 1 and 2. Acquire the single-owner lock before reading
 // the key. Losing either half must never silently replace an existing vault.
-export function firstStore(name:string) {
+export function firstStore(name:string,clock=Date.now) {
   const file=databasePath('a',name,'first-owner.sqlite')
   const fresh=!existsSync(file)
   requireThat(!fresh||!existsSync(join(dirname(file),'memory-key.json')),'Project database missing. Restore your original workspace.')
@@ -20,27 +21,73 @@ export function firstStore(name:string) {
     const row=db.prepare('SELECT body FROM projects WHERE id=1').get()
     requireThat(row||fresh,'Project data missing. Restore your original workspace.')
     const key=memoryKey('a',name,'software',!!row)
-    const aad=Buffer.from('planetary/first-owner/v1/'+name)
-    function save(p:Portfolio) {
+    // A previous build would export unknown fields in the owner record.
+    // Use a distinct authenticated format whenever a group choice exists.
+    const aad=(version:1|2)=>Buffer.from('planetary/first-owner/v'+version+'/'+name)
+    function write(p:Portfolio,notes:Outcome[]) {
       const nonce=randomBytes(12)
       const cipher=createCipheriv('aes-256-gcm',key,nonce)
-      cipher.setAAD(aad)
-      const body=Buffer.concat([nonce,cipher.update(JSON.stringify(p)),cipher.final(),cipher.getAuthTag()])
+      cipher.setAAD(aad(notes.length?2:1))
+      const body=Buffer.concat([nonce,cipher.update(JSON.stringify(notes.length?{...p,outcomes:notes}:p)),cipher.final(),cipher.getAuthTag()])
       db.prepare('INSERT OR REPLACE INTO projects VALUES(1,?)').run(body)
     }
-    function load() {
+    function load():Portfolio&{outcomes?:Outcome[]} {
       if(!row){
-        const initial=portfolio(Date.now())
-        save(initial)
+        const initial=portfolio(clock())
+        write(initial,[])
         return initial
       }
       const buf=Buffer.from(row.body as Uint8Array)
-      const decipher=createDecipheriv('aes-256-gcm',key,buf.subarray(0,12))
-      decipher.setAAD(aad)
-      decipher.setAuthTag(buf.subarray(-16))
-      return JSON.parse(Buffer.concat([decipher.update(buf.subarray(12,-16)),decipher.final()]).toString()) as Portfolio
+      function open(version:1|2){
+        const decipher=createDecipheriv('aes-256-gcm',key,buf.subarray(0,12))
+        decipher.setAAD(aad(version))
+        decipher.setAuthTag(buf.subarray(-16))
+        return Buffer.concat([decipher.update(buf.subarray(12,-16)),decipher.final()])
+      }
+      let plain:Buffer
+      try{plain=open(1)}catch{plain=open(2)}
+      return JSON.parse(plain.toString())
     }
-    return {initial:load(),save,close(){key.fill(0);db.close()}}
+    // Older rows contain only the portfolio. Keep outcomes out of the
+    // portable owner object and update both atomically in one encrypted row.
+    const {outcomes=[],...initial}=load()
+    let owner=initial,notes=outcomes
+    let timer:NodeJS.Timeout|undefined
+    function schedule(){
+      clearTimeout(timer)
+      if(notes.length)timer=setTimeout(prune,Math.max(1,Math.min(...notes.map(n=>n.expires))-clock())).unref()
+    }
+    function commit(p:Portfolio,next:Outcome[]){
+      write(p,next)
+      owner=p
+      notes=next
+      schedule()
+    }
+    function prune(){
+      const now=clock()
+      const valid=notes.filter(n=>now>=n.saved&&now<n.expires)
+      if(valid.length!==notes.length)commit(owner,valid)
+      else schedule()
+    }
+    function save(p:Portfolio,kind?:Edit['kind'],index?:number){
+      const clear=kind==='erase'||kind==='reserve'||kind==='forget'
+      const changed=kind==='offer'||kind==='revise'
+      const now=clock()
+      commit(p,clear?[]:notes.filter(n=>n.saved<=now&&n.expires>now&&(!changed||n.index!==index)))
+    }
+    function keep({index,slot,saved,expires}:Outcome){
+      const now=clock()
+      requireThat([index,slot,saved,expires].every(Number.isSafeInteger)&&owner.projects[index]?.offers[slot]&&
+        saved<=now&&now<expires&&expires<=Math.min(saved+day,owner.projects[index].deadline))
+      commit(owner,[...notes.filter(n=>n.index!==index&&n.saved<=now&&now<n.expires),{index,slot,saved,expires}])
+    }
+    function forget(index:number,saved:number){
+      requireThat(notes.some(n=>n.index===index&&n.saved===saved))
+      commit(owner,notes.filter(n=>n.index!==index))
+    }
+    prune()
+    return {initial,save,keep,forget,outcomes(){prune();return structuredClone(notes)},
+      close(){clearTimeout(timer);key.fill(0);db.close()}}
   } catch(e) { db.close();throw e }
 }
 

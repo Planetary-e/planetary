@@ -1,10 +1,10 @@
-import { accepts, peerAllows, resultInstructions, resultMail, stripRequest, withPermission } from './result-mail.ts'
+import { accepts, peerAllows, peerAllowsCopy, projectRequest, projectInstructions, resultInstructions, resultMail, stripRequest, withPermission } from './result-mail.ts'
 import { alternative, mailSuggestion, openSource, renewed, renewedSource, renewedText, revisionMail,
   suggestionInstructions, suggestionSource, supportsRevision } from './negotiation.ts'
 import { encode, inspectProposal, optionIds, proposalMail, proposalOffer, proposalSource, type Proposal, type ProposalView } from './proposal.ts'
 import { vanOffer, type Round, type LearningView, type LearningCommand } from './workshop-learning.ts'
 import { displayName, type RouteView } from './workshop-routing.ts'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { liveWork, type Work, type WorkCommand, type Side } from './collaboration.ts'
 import { exact, identifier } from './connection.ts'
 import { requireThat } from './policy.ts'
@@ -22,7 +22,7 @@ export type TrialCommand = import('./alpha-two.ts').OfferReview | import('./alph
   | {action:'inviteHistory'|'acceptHistory'}
   | { action:'openWindow',minutes:number,tools:boolean,roster:boolean }
   | { action:'startGoal', options:string }
-  | { action:'contribute',result?:true, options:string, checked?:true,stamp?:string }
+  | { action:'contribute',result?:true,keep?:true, options:string, checked?:true,stamp?:string }
   | { action:'offerInvitation' | 'acceptHelp' | 'refuseHelp' | 'publishHelp' | 'askPeer' | 'askVenue' | 'readVenue' }
   | { action:'shareChoice', token:string, option:string }
 
@@ -39,7 +39,7 @@ export type TrialView = {
 
 // Only explicit, unqualified permission in this rehearsal can support release.
 // A refusal, unknown wording or second reply stops the attempt.
-export function assess(goal:string, w:Work, thread:string, replies:Message[], now:number, portable=false) {
+export function assess(goal:string, w:Work, thread:string, replies:Message[], now:number, portable=false,project=false) {
   liveWork(w,now)
   requireThat(w.shared && w.id===goal && !!w.task && !w.outcome && w.decision==='accepted' &&
     !w.declined && !w.clarification && w.response?.model===false && w.request?.model===false)
@@ -50,7 +50,8 @@ export function assess(goal:string, w:Work, thread:string, replies:Message[], no
   if(portable && (!proposal || w.response.source===suggestionSource))return
   const wording=portable? /^I checked and support ((?:[A-D], ){0,3}[A-D])\. You may share the choice\.$/i
     : /^Available ((?:[A-D], ){0,3}[A-D])\. You may share the choice\.$/i
-  const allowed=wording.exec(stripRequest(reply.body.trim(),portable&&peerAllows(w)))
+  const body=stripRequest(reply.body.trim(),portable&&peerAllows(w))
+  const allowed=wording.exec(project&&portable&&body.endsWith(projectRequest)?body.slice(0,-projectRequest.length):body)
   if (!allowed) return
   const approved=allowed[1].toUpperCase().split(', ')
   if (new Set(approved).size!==approved.length) return
@@ -73,7 +74,8 @@ export function invitation(deadline:number,recipient='Lee',round?:Round) {
 // One pre-consented synthetic mailbox and one goal for the lifetime of this
 // trial. No reload of a saved work record can mint another mail authorization.
 export function sharedGoal(role:Side, deadline:number, thread?:string,
-    mail?:Pick<ReturnType<typeof mailClient>,'send'|'replies'>, peer='default',round?:Round,portable=false,alpha=false) {
+    mail?:Pick<ReturnType<typeof mailClient>,'send'|'replies'>, peer='default',round?:Round,portable=false,alpha=false,project=false) {
+  requireThat(!project||alpha)
   requireThat(!alpha||portable)
   requireThat(!portable||(!round && peer==='default'))
   const pickup=round==='pickup'
@@ -94,11 +96,16 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
           (peerAllows(w)?resultInstructions:'')
       return
     }
-    if(proposal && overlap && !w.clarification)return proposalMail(proposal,replyBy(w),recipient)+
+    if(proposal && overlap && !w.clarification)return proposalMail(proposal,replyBy(w),recipient)+(project?projectInstructions:'')+
       (accepts(w.response?.source,openSource)?suggestionInstructions():'')+(peerAllows(w)?resultInstructions:'')
   }
   let bound:string|undefined, sent=false
-  let confirmed:{id:string,task:string,option:string}|undefined
+  // This check lives only in the session. A changed approval can yield
+  // the same winning letter, even when its permissions have changed.
+  function evidence(w:Work,body:string){
+    return createHash('sha256').update(JSON.stringify([w.response?.text,w.response?.source,body])).digest('hex')
+  }
+  let confirmed:{id:string,task:string,option:string,evidence:string,until?:number}|undefined
   let pending:{ id:string, revision:number, review:NonNullable<TrialView['review']> }|undefined
   function reviewView(w:Work|undefined,revision:number):TrialView {
     if(role!=='a'||!w||w.closed||w.outcome||deadline<=Date.now()) {
@@ -185,13 +192,15 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
       return {action:'answerWork',model:false,text:renewedText,source:withPermission(renewedSource,cmd.result)}
     }
     if (cmd.action==='contribute'||cmd.action==='allowRevision') {
-      exact(cmd,portable?(cmd.result===undefined?'action,checked,options':'action,checked,options,result'):'action,options')
+      const keep=cmd.action==='contribute'?cmd.keep:undefined
+      requireThat(keep===undefined||project&&keep===true)
+      exact(cmd,portable?'action,checked,'+(keep?'keep,':'')+'options'+(cmd.result===undefined?'':',result'):'action,options')
       requireThat(role==='b' && (portable||cmd.action==='contribute'))
       if(portable){
         requireThat(cmd.checked===true)
         const {proposal}=inspectProposal(w)
         requireThat(proposal && w?.request && optionIds(cmd.options,proposal.labels.length).length)
-        return {action:'replyWork',model:false,text:cmd.options,source:withPermission(cmd.action==='allowRevision'?openSource:proposalSource,cmd.result)}
+        return {action:'replyWork',model:false,text:cmd.options,source:withPermission(cmd.action==='allowRevision'?openSource:proposalSource,cmd.result,keep)}
       }
       optionIds(cmd.options)
       return {action:'replyWork',model:false,text:cmd.options,source:pickup?'Vehicle log. Share only the chosen ID.':'Tools and volunteer roster. Share only the chosen ID.'}
@@ -278,7 +287,7 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
       await check()
     }
     const replies=await mail.replies(thread,'email')
-    const option=assess(bound,w,thread,replies,Date.now(),portable)
+    const option=assess(bound,w,thread,replies,Date.now(),portable,project)
     if(cmd.action==='readVenue') {
       const p=portable && accepts(w.response.source,openSource) && inspectProposal(w).proposal
       const suggestion=p?mailSuggestion(replies,thread,p.labels):undefined
@@ -287,7 +296,9 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
     }
     requireThat(cmd.action==='shareChoice' && option && previous?.id===replies[0].id && option===cmd.option,
       'The evidence changed. Review the reply again.')
-    if(alpha)confirmed={id:previous.id,task:w.task,option}
+    requireThat(previous.review.body===replies[0].body,'The email changed. Check again.')
+    const agreed=project&&peerAllowsCopy(w)&&stripRequest(replies[0].body.trim(),peerAllows(w)).endsWith(projectRequest)
+    if(alpha)confirmed={id:previous.id,task:w.task,option,evidence:evidence(w,previous.review.body),until:agreed?Date.now()+86400000:undefined}
     receipt?.prepare(w,option,replies)
     return {action:'reviewWork',accept:true,reason:option} satisfies WorkCommand
   }
@@ -299,8 +310,10 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
     const replies=await mail.replies(thread,'email')
     const original={...w,outcome:undefined}
     requireThat(confirmed&&confirmed.id===replies[0]?.id&&confirmed.task===w.task&&confirmed.option===w.selection&&
-      assess(w.id,original,thread,replies,Date.now(),true)===w.selection,
+      confirmed.evidence===evidence(w,replies[0].body)&&assess(w.id,original,thread,replies,Date.now(),true,project)===w.selection,
       'The original reply is no longer the sole approval. Keep the private plan.')
+    if(project&&confirmed.until&&peerAllowsCopy(w)&&
+      stripRequest(replies[0].body.trim(),peerAllows(w)).endsWith(projectRequest))return confirmed.until
   }
   return {act,view,verifyChoice}
 }

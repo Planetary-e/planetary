@@ -7,7 +7,7 @@ import { chromium, type Page } from 'playwright'
 import { firstOwner } from '../scripts/first-owner.ts'
 import { projectTrial } from '../scripts/project-trial.ts'
 import { manual, reply } from './workshop-mail.ts'
-import { resultRequest } from '../src/result-mail.ts'
+import { projectRequest, resultRequest } from '../src/result-mail.ts'
 
 const button=(p:Page,name:string)=>p.getByRole('button',{name,exact:true})
 async function submit(p:Page,name:string){
@@ -17,8 +17,10 @@ async function submit(p:Page,name:string){
   if(!response.ok())throw Error(name+' · '+(await response.json()).error)
 }
 const marker='PRIVATE_BRIEF_SENTINEL'
+const retention=process.env.PLANETARY_KEEP_TEST==='1'
 const labels=['Library lab','Studio annex']
 for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ordinary reply '+letter,{timeout:210000},async()=>{
+  const allowed=retention&&letter==='A'
   const selected=labels['AB'.indexOf(letter)]
   const root=realpathSync(mkdtempSync(join(tmpdir(),'planetary-owner-test-')))
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
@@ -75,13 +77,17 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
       for(const label of labels)await b.getByRole('checkbox',{name:new RegExp('^[AB] · '+label)}).check()
       await b.getByRole('checkbox',{name:/I checked that every selected/}).check()
       await b.getByRole('checkbox',{name:/Let Alex email Sam/}).check()
+      const grant=b.getByRole('checkbox',{name:/Let Alex keep only/})
+      assert(!await grant.isChecked())
+      if(retention)await grant.check()
       await submit(b,'Send my choices')
       await submit(a,'Send one email')
       const invitation=network.mail.box.inbox()[0].body
+      assert(invitation.includes(projectRequest))
       assert(invitation.includes(goal)&&labels.every(v=>invitation.includes(v)))
       for(const value of [marker,'Foundry hall','650','Inés'])assert(!invitation.includes(value))
       assert.equal(await a.getByRole('button',{name:/Confirm and share/}).count(),0)
-      await reply(join(dir,'venue'),network.mail,'I checked and support '+letter+'. You may share the choice.'+resultRequest)
+      await reply(join(dir,'venue'),network.mail,'I checked and support '+letter+'. You may share the choice.'+(allowed?projectRequest:'')+resultRequest)
       await submit(a,'Check test email')
       await submit(a,'Confirm and share '+letter+' · '+selected)
       await b.getByText('Supported proposal '+letter+' · '+selected,{exact:true}).waitFor()
@@ -98,7 +104,23 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
       assert.equal(shown.link.result.slot,letter==='A'?0:2)
       assert.equal(shown.p.projects[0].decision.choice,2)
       assert(!JSON.stringify(shown).includes('You may share'))
-      if(process.env.ALPHA_PREVIEW)await a.screenshot({path:join(process.env.ALPHA_PREVIEW,'connected-'+letter+'.png')})
+      assert.deepEqual(shown.outcomes,[])
+      assert.equal(!!shown.link.result.keepUntil,allowed)
+      if(allowed){
+        const approval={kind:'keepGroup',slot:0,expires:shown.link.result.keepUntil,approved:true}
+        await submit(a,'Save group choice privately')
+        const saved=await project()
+        assert.deepEqual(Object.keys(saved.outcomes[0]).sort(),['expires','index','saved','slot'])
+        assert.equal(saved.outcomes[0].slot,0)
+        assert(!saved.p.outcomes)
+        assert(!(await post(approval)).ok)
+        await a.getByText('Saved group choice · Library lab',{exact:true}).waitFor({timeout:5000})
+      }else{
+        assert.equal(await button(a,'Save group choice privately').count(),0)
+        assert(!(await post({kind:'keepGroup',slot:shown.link.result.slot,expires:Date.now()+86400000,approved:true})).ok)
+      }
+      const afterSave=Date.now()-start
+      if(process.env.ALPHA_PREVIEW)await a.screenshot({path:join(process.env.ALPHA_PREVIEW,(retention?'copy-':'connected-')+letter+'.png')})
       await submit(a,'Withdraw shared goal')
       await result.waitFor({state:'hidden',timeout:5000})
       await b.getByText('Closed',{exact:false}).first().waitFor()
@@ -107,18 +129,40 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
       assert.equal(baseline.result,letter)
       assert.deepEqual(problems,[])
       assert(!JSON.stringify(network.logs).includes(marker))
-      console.log(JSON.stringify({letter,elapsed,actions:counts,email:baseline.elapsed,manualActions:baseline.actions}))
+      console.log(JSON.stringify({letter,elapsed,afterSave,allowed,actions:counts,email:baseline.elapsed,manualActions:baseline.actions}))
       await a.close()
       await b.close()
     })
     process.env.PLANETARY_RUNTIME=home
     const resumed=await firstOwner()
     try{
-      const page=await browser.newPage()
+      const context=await browser.newContext()
+      const page=await context.newPage()
       await page.goto(resumed.url)
       await page.getByText(marker,{exact:true}).waitFor()
       assert.equal(await page.getByText(/Group recommendation/).count(),0)
-      await page.close()
+      const previous=page.getByText('Saved group choice · Library lab',{exact:true})
+      if(allowed){
+        await previous.waitFor({timeout:5000})
+        await page.getByText('Export or erase workspace').click()
+        const saving=page.waitForEvent('download')
+        await button(page,'Export owner data').click()
+        const {readFileSync}=await import('node:fs')
+        const exported=readFileSync(await (await saving).path(),'utf8')
+        assert(!exported.includes('outcomes')&&!exported.includes('You may share'))
+        const tab=await context.newPage()
+        await tab.goto(resumed.url)
+        const other=tab.getByText('Saved group choice · Library lab',{exact:true})
+        await other.waitFor({timeout:5000})
+        await submit(page,'Forget group choice')
+        await other.waitFor({state:'hidden',timeout:5000})
+        await tab.close()
+        await previous.waitFor({state:'hidden',timeout:5000})
+        await page.reload()
+        await page.getByText(marker,{exact:true}).waitFor()
+      }
+      assert.equal(await button(page,'Forget group choice').count(),0)
+      await context.close()
     }finally{await resumed.close()}
   }finally{await browser.close();rmSync(root,{recursive:true,force:true})}
 })

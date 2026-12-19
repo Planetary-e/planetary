@@ -61,7 +61,9 @@ export async function firstOwner() {
           try{answer=await review(policy,task,project,reserve,grant,control.signal)}
           finally{active=undefined}
         }else{
-          if(command.kind==='ask'){
+          if(command.kind==='forgetGroup'){
+            store.forget(index,command.saved)
+          }else if(command.kind==='ask'){
             const next=invitation(p,index,now,command.name)
             requireThat(!card||card.expires<=now)
             requireThat(next.question===command.question)
@@ -75,7 +77,7 @@ export async function firstOwner() {
             card=undefined
           }else{
             const next=edit(p,index,command,now)
-            store.save(next)
+            store.save(next,command.kind,index)
             p=next
             card=undefined
           }
@@ -87,7 +89,7 @@ export async function firstOwner() {
       if(card&&now>=card.expires)card=undefined
       const shared=card
       res.setHeader('Content-Type','application/json')
-      res.end(JSON.stringify({revision,p,now,shared,answer}))
+      res.end(JSON.stringify({revision,p,now,shared,answer,outcomes:store.outcomes()}))
     }catch(error){
       res.writeHead(403,{'Content-Type':'application/json'})
       res.end(JSON.stringify({error:error instanceof Blocked?error.message:'Action stopped. Refresh your private view.'}))

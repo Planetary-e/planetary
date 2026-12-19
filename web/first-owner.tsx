@@ -1,4 +1,4 @@
-import { shortlist, type BriefAction, type BriefView } from '../src/project-brief.ts'
+import { shortlist, type Outcome, type BriefAction, type BriefView } from '../src/project-brief.ts'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { allowance, brief, candidates, contacts, current, files, founder, invitation, readLimits, type Edit, type Portfolio, type RequestCard } from '../src/first-owner.ts'
 import { reviewMethod } from '../src/learned-method.ts'
@@ -6,7 +6,7 @@ import type { Answer } from '../src/owner-router.ts'
 import { PlanetMark, Icon } from './art.tsx'
 import './first-owner.css'
 
-type View={link?:BriefView,revision:string,p:Portfolio,now:number,answer?:Answer,shared?:RequestCard&{status:string,choice?:string,receipt:string}}
+type View={outcomes?:Outcome[],link?:BriefView,revision:string,p:Portfolio,now:number,answer?:Answer,shared?:RequestCard&{status:string,choice?:string,receipt:string}}
 type Action=Edit|BriefAction|{kind:'ask',name:string,question:string}|{kind:'withdraw'}|{kind:'review',effort:string,reserve:number,deadline:number}
 const primary='button button-primary',secondary='button button-secondary'
 function download(name:string,text:string){
@@ -35,6 +35,16 @@ export function FirstOwner({token}:{token:string|null}){
   const parsed=readLimits(draft)
   const [stamp,setStamp]=useState(0)
   const running=useRef<AbortController|null>(null)
+  // A second tab may have displayed a copy before it was forgotten.
+  // Send only an invalidation, never an option, token or project ID.
+  const tabs=useRef<BroadcastChannel|null>(null)
+  useEffect(()=>{
+    const hide=()=>setView(v=>v?.outcomes?.length?{...v,outcomes:[]}:v)
+    const channel=tabs.current=typeof BroadcastChannel==='function'?new BroadcastChannel('project-changed'):null
+    channel?.addEventListener('message',hide)
+    window.addEventListener('pagehide',hide)
+    return ()=>{tabs.current=null;channel?.close();window.removeEventListener('pagehide',hide)}
+  },[])
   async function send(command?:Action){
     if(running.current)return
     const control=running.current=new AbortController()
@@ -48,6 +58,7 @@ export function FirstOwner({token}:{token:string|null}){
       const data=await response.json()
       if(!response.ok)throw Error(data.error)
       if(!view&&data.link?.index!==undefined)select(data.link.index)
+      if(command&&JSON.stringify(data.outcomes)!==JSON.stringify(view?.outcomes))tabs.current?.postMessage('invalidate')
       setDraft('')
       setView(data)
       setStamp(Date.now())
@@ -91,6 +102,8 @@ export function FirstOwner({token}:{token:string|null}){
   const locked=link?.index!==undefined&&!link.closed
   const projected=shortlist(p,index,now)
   const group=link?.result&&link.index===index&&link.result.until>now?rows[link.result.slot]:undefined
+  const note=view.outcomes?.find(item=>item.index===index&&item.saved<=now&&now<item.expires)
+  const keepUntil=group&&link?.result?.keepUntil
   const reserve=allowance(p,now)
   const method=reviewMethod(p.method)
   const live=shared&&shared.expires>now?shared:undefined
@@ -118,18 +131,29 @@ export function FirstOwner({token}:{token:string|null}){
         <p className="fo-goal">{project.goal}</p>
         <div key={index} className="fo-grid">
           <div className="fo-stack">
+            {note&&<section className="card" aria-live="polite">
+              <p className="eyebrow">Saved privately · All three agreed</p>
+              <h2>Saved group choice · {rows[note.slot].name}</h2>
+              <p>Saved {new Date(note.saved).toLocaleString()} for this project. Expires {new Date(note.expires).toLocaleString()}. This is a previous recommendation. Check current availability before acting.</p>
+              <small>Separate from your decision. No messages, names of participants, AI access or export. Changing the project limits, reserve or offers clears this copy.</small>
+              <button className={secondary} onClick={()=>send({kind:'forgetGroup',saved:note.saved})}>Forget group choice</button>
+            </section>}
             {link&&<section className="card" aria-live="polite">
               <p className="eyebrow">Local Resonance · Test email</p>
               <h2>{group?'Group recommendation · '+group.name:'Decide together'}</h2>
               {link.closed?<p>This exercise has ended. Your private plan is still available.</p>:
                 locked&&link.index!==index?<button className={secondary} onClick={()=>select(link.index!)}>Return to {p.projects[link.index!].title}</button>:
                 locked?<>{group?<><p>Reach {group.reach} with €{group.euros} and {group.hours} h. {group.i===best?.i?'Your private preference works for everyone.':'This differs from your private preference. Check the trade-off before acting.'}</p>
-                  <small>Shown for up to 30 seconds. No reply or group result is saved in the project.</small></>:
+                  <small>Shown for up to 30 seconds. No reply is saved.</small>
+                  {keepUntil?<><p>Both participants allow a private copy of this choice until {new Date(keepUntil).toLocaleString()}, even after closure. No AI or export. {note?'Saving replaces your earlier copy.':''}</p>
+                    <button className={primary} onClick={()=>send({kind:'keepGroup',slot:group.i,expires:keepUntil,approved:true})}>Save group choice privately</button>
+                  </>:<p>Temporary view only. No new copy is authorized.</p>}</>:
                   <p>Your private plan is fixed for this review. Complete the shared goal as Alex or withdraw before editing.</p>}
                   <a className={primary} href="/">Open shared goal</a>
                   {link.ready&&!group&&<button className={secondary} onClick={()=>send({kind:'checkGroup'})}>Check group choice</button>}
                   {!link.ready&&<button className={secondary} onClick={()=>send()}>Refresh status</button>}
-                  <button className="button button-danger" onClick={()=>send({kind:'endGroup'})}>Withdraw shared goal</button></>:
+                  <button className="button button-danger" onClick={()=>send({kind:'endGroup'})}>Withdraw shared goal</button>
+                  {note&&<small>Withdrawal ends contact. To delete the saved choice, use Forget group choice.</small>}</>:
                 projected.labels.length<2?<p>You need two verified options within the limits to make a joint choice.</p>:
                 <><p>Review exactly what Lee and Sam could see. You will be called Alex. Only the question and labels can go to both people. The shortlist may reveal what fits your constraints.</p>
                   <div className="fo-row"><strong>{projected.goal}</strong>
@@ -239,7 +263,7 @@ export function FirstOwner({token}:{token:string|null}){
                 {method.active&&<button className={secondary} onClick={()=>send({kind:'restore'})}>Restore original</button>}
               </details>
               <details><summary>Export or erase workspace</summary>
-                <p>Local encrypted storage. The key is on the same device. Downloads are unencrypted. Use fictional information only.</p>
+                <p>Local encrypted storage. The key is on the same device. Downloads are unencrypted and exclude saved group choices. Use fictional information only.</p>
                 <button className={secondary} onClick={()=>download('fictional-owner.json',JSON.stringify({version:1,p},null,2))}>Export owner data</button>
                 <button className="button button-danger" onClick={()=>{if(confirm('Replace all saved changes and decisions with the original fictional data?'))void send({kind:'erase'})}}>Erase changes</button>
               </details>

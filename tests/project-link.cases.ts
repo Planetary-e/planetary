@@ -6,20 +6,21 @@ import { projectLink } from '../src/project-link.ts'
 import { encode, proposalSource } from '../src/proposal.ts'
 import type { Work } from '../src/collaboration.ts'
 
-function trial(){
+function trial(allow=false){
+  const kept:{slot:number,saved:number,expires:number,index:number}[]=[]
   let now=Date.now()
   const p=portfolio(now)
   const deadline=now+120000
   let work:Work|undefined
   let online=true,checks=0,writes=0
   let duringCheck=()=>{}
-  const handle=projectLink({initial:p,save:()=>{writes++}},{
+  const handle=projectLink({initial:p,save:()=>{writes++},keep:n=>kept.push(n)},{
     work:()=>work,available:()=>online,
     async prepare(proposal,options){
       work={id:'one',objective:encode(proposal),criteria:options,shared:true,expires:deadline}
     },
     async stop(){work!.closed='withdrawn'},
-    async verify(){checks++;duringCheck()}
+    async verify(){checks++;duringCheck();return allow?deadline+3600000:undefined}
   },deadline,()=>now)
   const action=async (command:NonNullable<Parameters<typeof handle>[0]>['command'],index=0)=>
     handle({index,revision:(await handle()).revision,command})
@@ -29,7 +30,7 @@ function trial(){
     Object.assign(work!,{task:'task',decision:'accepted',outcome:'accepted',selection,
       request:{model:false,text:work!.objective},response:{source:proposalSource,model:false,text:'AB'}})
   }
-  return {p,deadline,handle,action,confirm,prepare,get work(){return work!},get checks(){return checks},
+  return {p,kept,revoke:()=>allow=false,deadline,handle,action,confirm,prepare,get work(){return work!},get checks(){return checks},
     get writes(){return writes},advance:(ms:number)=>now+=ms,offline:()=>online=false,interrupt:(f:()=>void)=>duringCheck=f}
 }
 
@@ -91,4 +92,44 @@ test('Project brief · reject deadlines and local conditions that expire mid-ses
   await u.action({kind:'reserve',euros:100})
   await assert.rejects(u.action(u.prepare))
   assert.equal(u.work,undefined)
+})
+
+test('Outcome memory · save only a previewed choice with a fresh, one-use owner action',async()=>{
+  for(const mode of ['ok','none','revoke','peer','expired','wrong','extend','after-review','unapproved']){
+    const t=trial(mode!=='none')
+    t.p.projects[0].deadline=t.deadline+60000
+    await t.action(t.prepare)
+    t.confirm()
+    const result=(await t.action({kind:'checkGroup'})).link.result!
+    assert.equal(result.keepUntil,mode==='none'?undefined:t.deadline+60000)
+    assert.equal(t.kept.length,0)
+    const cmd={kind:'keepGroup' as const,approved:true as const,slot:2,expires:t.deadline+60000}
+    if(mode==='revoke')t.interrupt(t.revoke)
+    if(mode==='peer')t.interrupt(()=>t.work.closed='withdrawn')
+    if(mode==='expired')t.interrupt(()=>t.advance(120000))
+    if(mode==='wrong')cmd.slot=1
+    if(mode==='extend')cmd.expires++
+    if(mode==='after-review')t.interrupt(()=>t.advance(30000))
+    if(mode==='unapproved')Object.assign(cmd,{approved:false})
+    if(mode==='ok'){
+      await t.action(cmd)
+      assert.equal(t.kept[0].slot,2)
+      assert.equal(t.checks,2)
+      assert.equal((await t.action({kind:'checkGroup'})).link.result?.keepUntil,undefined)
+    }
+    await assert.rejects(t.action(cmd))
+    assert.equal(t.kept.length,mode==='ok'?1:0)
+  }
+})
+
+test('Outcome memory · an earlier reserve expiry limits an otherwise valid copy',async()=>{
+  const t=trial(true)
+  const expires=t.deadline+15000
+  t.p.reserve={euros:10,confirmed:t.deadline-200000,expires}
+  await t.action(t.prepare)
+  t.confirm('A')
+  const result=(await t.action({kind:'checkGroup'})).link.result!
+  assert.equal(result.keepUntil,expires)
+  await t.action({kind:'keepGroup',slot:0,expires,approved:true})
+  assert.equal(t.kept[0].expires,expires)
 })

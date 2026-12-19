@@ -28,7 +28,7 @@ if(import.meta.main){
     if(await consent(prompt=>input.question(prompt)))await projectTrial(Number(process.env.PLANETARY_PORT||4930),async root=>{
       console.log('Keep this test directory private.',root)
       console.log('Open organizer/open.html and contributor/open.html in separate profiles. Sam uses test email in venue.')
-      await input.question('Close private tabs and press Return to end. Only the private portfolio survives. ')
+      await input.question('Close private tabs and press Return to end. The private portfolio remains. An approved saved choice stays until forgotten or expired. ')
     })
   }finally{input.close()}
 }
