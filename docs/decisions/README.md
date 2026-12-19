@@ -81,6 +81,7 @@
 | [077](077-quote-check.md) | Local preview | Check total cost and reach before optional inference or collaboration |
 | [078](078-evidence-review.md) | Local preview | Separate private requirements and ask one decision-relevant question |
 | [079](079-automatic-wording.md) | Local preview | Automate reversible private wording trials from reviewed corrections |
+| [080](080-project-guidance.md) | Local preview | Learn and reverse four private project preferences independently |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

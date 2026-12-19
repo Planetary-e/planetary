@@ -18,7 +18,8 @@ async function submit(p:Page,name:string){
 }
 const marker='PRIVATE_BRIEF_SENTINEL'
 const retention=process.env.PLANETARY_KEEP_TEST==='1'
-const learning=process.env.PLANETARY_LEARNING_TEST==='1'
+const guidance=process.env.PLANETARY_GUIDANCE_TEST==='1'
+const learning=guidance||process.env.PLANETARY_LEARNING_TEST==='1'
 const evidence=learning||process.env.PLANETARY_EVIDENCE_TEST==='1'
 const proof='Private witness'
 const quotes=process.env.PLANETARY_QUOTES_TEST==='1'
@@ -46,6 +47,11 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
         await studio.getByLabel('Required fees (€)').fill('35')
         await studio.getByLabel('What verified this?',{exact:false}).fill('PRIVATE_FEE_SOURCE')
         await submit(page,'Confirm offer and reopen')
+      }
+      if(guidance){
+        await page.getByLabel('Where to start',{exact:true}).check()
+        await submit(page,'Allow selected trials')
+        await submit(page,'Review records')
       }
       if(learning)await submit(page,'Allow automatic wording for 24 hours')
       if(evidence){
@@ -88,6 +94,11 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
       await a.getByText(marker,{exact:true}).waitFor({timeout:5000})
       if(learning){
         assert(!('learning' in (await project()).p))
+        if(guidance){
+          assert(!('guidance' in (await project()).p))
+          assert(!(await post({kind:'forgetGuidance',skill:'all'})).ok)
+          assert(!(await post({kind:'useGuidance',skill:'routing',choice:'plan',urgent:false})).ok)
+        }
         assert(!(await post({kind:'enableLearning',approved:true})).ok)
         assert(!(await post({kind:'stopLearning'})).ok)
       }
@@ -184,6 +195,7 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
       const page=await context.newPage()
       await page.goto(resumed.url)
       await page.getByText(marker,{exact:true}).waitFor()
+      if(guidance)await page.getByText('Where to start · Learning · 1/2 choices').waitFor()
       if(learning)await page.getByText('waiting for [subject] → [subject] is available',{exact:true}).waitFor()
       assert.equal(await page.getByText(/Group recommendation/).count(),0)
       const previous=page.getByText('Saved group choice · Library lab',{exact:true})

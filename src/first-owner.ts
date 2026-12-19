@@ -1,3 +1,4 @@
+import { advance, changeGuidance, guide, liveGuidance, type GuideEdit, type Guidance } from './guidance.ts'
 import { configure, learn, liveLearning, type Learning, type LearningEdit } from './evidence-learning.ts'
 import { inspect, update, type Evidence, type EvidenceEdit } from './evidence.ts'
 import { checkQuote } from './quote.ts'
@@ -12,7 +13,7 @@ export type Project = {
 }
 export type Portfolio = {
   projects:Project[], reserve?:{euros:number, confirmed:number, expires:number},
-  learning?:Learning, method?:MethodState, disabled:string[]
+  guidance?:Guidance, learning?:Learning, method?:MethodState, disabled:string[]
 }
 export const day = hour*24
 export const founder = 'Inés Vidal'
@@ -124,7 +125,7 @@ export function brief(p:Portfolio,index:number,now:number) {
 }
 
 export type Edit =
-  | EvidenceEdit | LearningEdit
+  | EvidenceEdit | LearningEdit | GuideEdit
   | {kind:'revise', goal:string, euros:number, hours:number, deadline:number, minimum?:number}
   | {kind:'reserve',euros:number} | {kind:'forget'|'reopen'|'restore'|'adopt'|'erase'}
   | {kind:'decide', choice:number, next:string} | {kind:'evaluate',outcome:string}
@@ -142,17 +143,24 @@ function reopen(project:Project){
   project.history=[{name:project.offers[choice].name,...details},...project.history??[]].slice(0,10)
   delete project.decision
 }
-export function edit(original:Portfolio,index:number,cmd:Edit,now:number):Portfolio {
+export function edit(original:Portfolio,index:number,cmd:Edit,now:number,standalone=true):Portfolio {
   const p=structuredClone(original)
-  const {project,best,valid,ask}=current(p,index,now)
+  const view=current(p,index,now)
+  const {project,best,valid,ask}=view
+  const before=JSON.stringify(project)
   switch(cmd.kind){
+    case 'allowGuidance':case 'useGuidance':case 'restoreGuidance':case 'forgetGuidance':
+      requireThat(standalone)
+      changeGuidance(p,index,view,cmd,now)
+      break
     case 'enableLearning':case 'stopLearning':case 'restorePattern':
       configure(p,cmd,now)
       break
     case 'addEvidence':case 'answerEvidence':case 'correctEvidence':case 'forgetEvidence':{
       const offer=project.offers[number(cmd.slot,2)]
       if(cmd.kind==='answerEvidence'){
-        requireThat(ask?.i===cmd.slot&&ask.evidence.item===cmd.item&&ask.evidence.question===cmd.question&&!!cmd.question,
+        const target=standalone?guide(p,index,view,now).question:ask?.evidence
+        requireThat(ask?.i===cmd.slot&&target?.item===cmd.item&&target.question===cmd.question&&!!cmd.question,
           'Review the current question before answering.')
       }
       offer.checks=update(offer.checks,cmd,project.deadline,now)
@@ -218,6 +226,15 @@ export function edit(original:Portfolio,index:number,cmd:Edit,now:number):Portfo
     case 'adopt':case 'restore':p.method=changeMethod(p.method,cmd.kind);break
     case 'erase':return portfolio(now)
     default:requireThat(false)
+  }
+  if(p.guidance){
+    if(before!==JSON.stringify(project))advance(p,index,['forgetEvidence','correctEvidence','offer','quote','revise'].includes(cmd.kind))
+    if(cmd.kind==='reserve'||cmd.kind==='forget'){
+      for(const i of p.projects.keys())for(const trial of Object.values(p.guidance.trials))delete trial.overrides[i]
+    }
+    const live=liveGuidance(p.guidance,now)
+    if(live)p.guidance=live
+    else delete p.guidance
   }
   if(p.learning){
     const live=liveLearning(p,now)

@@ -1,3 +1,5 @@
+import { guide } from '../src/guidance.ts'
+import { GuideCard, PracticeSettings, Order } from './guidance.tsx'
 import { liveLearning } from '../src/evidence-learning.ts'
 import { Conditions, Clarify, LearningPanel } from './evidence.tsx'
 import { shortlist, type Outcome, type BriefAction, type BriefView } from '../src/project-brief.ts'
@@ -58,7 +60,7 @@ export function FirstOwner({token}:{token:string|null}){
   // Send only an invalidation, never an option, token or project ID.
   const tabs=useRef<BroadcastChannel|null>(null)
   useEffect(()=>{
-    const hide=()=>setView(v=>v&&({...v,p:{...v.p,learning:undefined},outcomes:[]}))
+    const hide=()=>setView(v=>v&&({...v,p:{...v.p,learning:undefined,guidance:undefined},outcomes:[]}))
     const channel=tabs.current=typeof BroadcastChannel==='function'?new BroadcastChannel('project-changed'):null
     channel?.addEventListener('message',hide)
     window.addEventListener('pagehide',hide)
@@ -78,7 +80,8 @@ export function FirstOwner({token}:{token:string|null}){
       if(!response.ok)throw Error(data.error)
       if(!view&&data.link?.index!==undefined)select(data.link.index)
       if(command&&(JSON.stringify(data.outcomes)!==JSON.stringify(view?.outcomes)||
-        JSON.stringify(data.p.learning)!==JSON.stringify(view?.p.learning)))tabs.current?.postMessage('invalidate')
+        JSON.stringify(data.p.learning)!==JSON.stringify(view?.p.learning)||
+        JSON.stringify(data.p.guidance)!==JSON.stringify(view?.p.guidance)))tabs.current?.postMessage('invalidate')
       setDraft('')
       setView(data)
       setStamp(Date.now())
@@ -118,9 +121,11 @@ export function FirstOwner({token}:{token:string|null}){
   if(!view)return <main className="loading-screen">{alert||'Opening your projects…'}</main>
   const {p,shared,answer,link}=view
   const now=view.now+Math.max(0,tick-stamp)
-  const {project,best,ask,available,rows,valid,suggested}=current(p,index,now)
+  const assessment=current(p,index,now)
+  const {project,best,ask,available,rows,valid,suggested}=assessment
+  const config=guide(p,index,assessment,now)
   const learning=link?undefined:liveLearning(p,now)
-  const {learning:excluded,...exportable}=p
+  const {learning:excluded,guidance:hidden,...exportable}=p
   const locked=link?.index!==undefined&&!link.closed
   const projected=shortlist(p,index,now)
   const group=link?.result&&link.index===index&&link.result.until>now?rows[link.result.slot]:undefined
@@ -186,7 +191,11 @@ export function FirstOwner({token}:{token:string|null}){
                 </>}
             </section>}
             <fieldset disabled={locked} className="interaction fo-stack">
-            {ask?.evidence.question&&!valid&&<Clarify slot={ask.i} item={ask.evidence.item} name={ask.name} question={ask.evidence.question} send={send}/>}
+            {!link&&<GuideCard config={config} send={send} view={assessment} index={index}/>}
+            {ask&&config.question&&<>
+              {!link&&<Order config={config} send={send} skill="clarification"/>}
+              <Clarify slot={ask.i} item={config.question.item} name={ask.name} question={config.question.question} send={send}/>
+            </>}
             <section className="card fo-pick" aria-live="polite">
               <p className="eyebrow">{valid?decision?.outcome?'Outcome recorded':'Your decision':'Best verified option'} · {expired?'Past due':'Due '+date(project.deadline)}</p>
               <h2>{best?.name??'No option fits yet'}</h2>
@@ -263,6 +272,7 @@ export function FirstOwner({token}:{token:string|null}){
               </form>
               <small>Changes close temporary checks and reopen the decision.</small>
             </section>
+            {!link&&<PracticeSettings config={config} send={send}/>}
             {!link&&<LearningPanel learning={learning} send={send}/>}
             <section className="card"><h2>Personal memory</h2>
               {p.reserve?<p>Confirmed by Inés on {date(p.reserve.confirmed)} · €{p.reserve.euros} {now>=p.reserve.expires?'expired':'until'} {date(p.reserve.expires)}</p>:<p>Inés keeps €100 spare for surprises, according to an old note. Unconfirmed and unused.</p>}
@@ -292,7 +302,7 @@ export function FirstOwner({token}:{token:string|null}){
                 {method.active&&<button className={secondary} onClick={()=>send({kind:'restore'})}>Restore original</button>}
               </details>
               <details><summary>Export or erase workspace</summary>
-                <p>Local encrypted storage. The key is on the same device. Downloads are unencrypted. Owner data includes private checks. Learning patterns and saved group choices are excluded. Use fictional information only.</p>
+                <p>Local encrypted storage. The key is on the same device. Downloads are unencrypted. Owner data includes private checks. Learning patterns, guidance trials and saved group choices are excluded. Use fictional information only.</p>
                 <button className={secondary} onClick={()=>download('fictional-owner.json',JSON.stringify({version:p.projects.some(project=>project.offers.some(o=>o.checks))?2:1,p:exportable},null,2))}>Export owner data</button>
                 <button className="button button-danger" onClick={()=>{if(confirm('Replace all saved changes and decisions with the original fictional data?'))void send({kind:'erase'})}}>Erase changes</button>
               </details>

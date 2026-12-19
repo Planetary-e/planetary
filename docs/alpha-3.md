@@ -32,6 +32,19 @@ Library lab becomes the fallback. The private question asks only whether Marta i
 
 Under **Review conditions**, update a status or **Forget checks and hold option**. Adding fresh requirements can release the hold. Edits reopen your decision and clear any retained group choice for this project. A checked offer replacement also needs fresh review. Checks expire within 24 hours. Shorten this by moving the project deadline earlier. Changing the goal or deadline requires rechecking. A live group review must end before edits. See [the measurements and limitations](experiments/EXP-097.md).
 
+## Personalize project guidance
+
+In the standalone workspace open **Personalize project guidance**. Select only the capabilities you want and choose **Allow selected trials**. Each grant lasts up to 24 hours. The private guidance card appears above your verified option.
+
+- **Where to start** learns whether to compare offers, review records or plan first.
+- **Which records to open** prioritizes the project file, offer sources or previous decisions when available.
+- **Which private question comes first** changes the order when a contender has multiple unresolved checks. All requirements still need evidence.
+- **How to divide the work** learns whether to present one sequence or separate evidence and resource checks before a joint review.
+
+Try enabling the first and fourth trials. In each of the four fictional projects, choose **Plan the work** and then **Separate workstreams**. The first pair proposes a rule. The next pair tests it. Inspect the result under **Personalize project guidance**. Change one offer or add a private requirement to see which view opens for the revised project. Choosing another starting point stops that rule. Opening a second tool after the first choice is ordinary navigation.
+
+**Restore default** stops an individual rule. **Forget this trial** deletes its settings. **Forget all guidance trials** leaves the separate wording trial and project checks intact. No trial sends anything, assigns work or chooses an inference provider. [See the measured trade-offs](experiments/EXP-099.md).
+
 ## Automate a wording trial
 
 In the standalone workspace choose **Learn from my wording** and **Allow automatic wording for 24 hours**. This optional setting covers all private projects for this owner. No service needs to run overnight. Nothing is learned from received email or shared decisions.

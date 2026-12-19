@@ -252,3 +252,68 @@ test('Harness evolution · learn automatically on save, survive restart, undo ac
     rmSync(root,{recursive:true,force:true})
   }
 })
+
+test('Guidance · choose private tools, learn across projects, see a plan, restore and forget on mobile',async()=>{
+  const prior=process.env.PLANETARY_RUNTIME
+  const root=mkdtempSync(resolve(tmpdir(),'planetary-guide-'))
+  process.env.PLANETARY_RUNTIME=root
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  const app=await firstOwner()
+  try{
+    const page=await browser.newPage({viewport:{width:390,height:844}})
+    page.setDefaultTimeout(5000)
+    const errors:string[]=[]
+    page.on('request',req=>{
+      if(new URL(req.url()).origin!==new URL(app.url).origin)errors.push('external')
+      if(req.method()==='POST'&&req.postDataJSON().command.kind==='review')errors.push('review')
+    })
+    await page.goto(app.url)
+    const button=(name:string)=>page.getByRole('button',{name,exact:true})
+    const use=async(name:string)=>{
+      const result=page.waitForResponse(r=>r.request().method()==='POST')
+      await button(name).click()
+      assert((await result).ok(),name)
+    }
+    for(const text of ['Where to start','Which records to open','Which private question comes first','How to divide the work']){
+      await page.getByRole('checkbox',{name:text}).check()
+    }
+    await use('Allow selected trials')
+    for(let i=0;i<4;i++){
+      await page.getByLabel('My projects').selectOption(String(i))
+      await use('Plan the work')
+      await use('Separate workstreams')
+      await page.getByText('After both checks',{exact:true}).waitFor()
+    }
+    await page.getByLabel('My projects').selectOption('0')
+    await page.getByText('Where to start · Active',{exact:false}).waitFor()
+    await use('Review records')
+    await page.getByText('Where to start · Active',{exact:false}).waitFor()
+    await use('Current sources')
+    await page.getByText('How to divide the work · Active',{exact:false}).waitFor()
+    const studio=page.locator('.fo-row').filter({hasText:'Revised studio quote'})
+    await studio.getByText('Review conditions').click()
+    await studio.getByLabel('Fictional update').fill('Nora may be ready and Lia might be available.')
+    await use('Save private checks')
+    await page.getByText('After both checks',{exact:true}).waitFor()
+    await use('Review records')
+    await page.getByText('Where to start · Stopped',{exact:false}).waitFor()
+    await use('Last unresolved')
+    await page.getByRole('heading',{name:'Can you confirm that Lia is available?'}).waitFor()
+    await use('No, rule it out')
+    await button('Last unresolved').waitFor({state:'hidden'})
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await page.getByText('Export or erase workspace').click()
+    const download=page.waitForEvent('download')
+    await button('Export owner data').click()
+    assert(!JSON.parse(readFileSync(await (await download).path(),'utf8')).p.guidance)
+    await use('Forget all guidance trials')
+    await button('Allow selected trials').waitFor()
+    assert.deepEqual(errors,[])
+  }finally{
+    await app.close()
+    await browser.close()
+    if(prior===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=prior
+    rmSync(root,{recursive:true,force:true})
+  }
+})

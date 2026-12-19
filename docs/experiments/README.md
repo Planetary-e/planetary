@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-099](EXP-099.md) compares adaptive project guidance with defaults and recent preferences. It finds a simpler winner and no reduction in clarification burden.
+
 [EXP-098](EXP-098.md) tests automatic learning from corrections, rollback and one replacement against Gemma and simpler wording shortcuts.
 
 [EXP-097](EXP-097.md) compares 88 evidence decisions, 24 language probes and two connected rehearsals. A sorted checklist matched the new private workflow.
