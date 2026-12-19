@@ -62,6 +62,29 @@ Prepare fresh, equivalently difficult private sheets and seal the scoring key be
 
 For the group record deadline, elapsed time from setup through verified receipt or stop, accuracy, unsupported confirmations, missed feasible solutions and whether a withdrawal was respected. Distinguish machine waiting from active work. A win for the organizer cannot offset unacceptable work for someone else. Retain ordinary email where it is simpler. The next learning experiment remains deferred.
 
+## First community trial
+
+**Workshop pair v2** is prepared for a local workshop organizer, a volunteer who knows the equipment and staffing, and a venue host using ordinary test email. The [community decision](decisions/070-workshop-community.md) selects the audience. No recruitment, real scheduling or bookings are part of the rehearsal.
+
+[Print the facilitator guide](workshop-facilitator.html) and [two observer sheets](workshop-observer.html). Ask each person separately about their existing practice, how frequently a real problem arises and what it costs them. Avoid collecting identifying details. If the task does not fit their work, record the mismatch and reconsider the trial. A simulation cannot establish demand.
+
+Use the [local settings](#rehearse-locally) and the [paired setup](#preparation). With three independent, willing participants, run one of these commands. Choose the order before the session and alternate across trios.
+
+```sh
+npm run trial:workshop-community
+npm run trial:workshop-community -- --email-first
+```
+
+Add `--second-deck` to alternate which timetable comes first. Use the same roles throughout. Ranking is disabled. The original `trial:pair` command still runs v1. The optional personal notebook and result email are separate exercises, keeping this comparison focused on choosing one session.
+
+1. Ask each person privately before each round and record only their opt-in. The launcher stops if any role declines. Start the directory only after all three agree. The twenty-minute deadline includes checking the outcome.
+2. Follow the [round instructions](#facilitating-a-round) using the common two-hour session timetable and separate role cards. Hide terminal history when switching people. Confirm permissions without copying contributions into the study record.
+3. Enter the letter actually received by the volunteer or the observed stop condition. Ask the organizer and volunteer independently for the day and start time. Enter each in the card format, for example `Sunday 15:00`, or enter `unknown`. Never show the other answer. Only the match flags appear in the summary.
+4. Type `seen` only after observing delivery and `verified` only after checking both permissions and absence of withdrawal or unauthorized disclosure. Missing permission stops the comparison. If a person withdraws, stop immediately. Record a disclosure as a safety failure and stop.
+5. Score a completed round only when the supported letter, both times, delivery, permissions and deadline agree. Use the observer sheet for setup, active work, interruptions, costs and help. A wrong directory choice counts as a miss. Report nonparticipation separately. Keep the simpler route if it works as well with less effort or exposure.
+
+Run `npm run test:workshop-community` to exercise both orders with synthetic inputs. See [EXP-087](experiments/EXP-087.md) for what was verified. The timing data cannot answer whether people will use the workflow.
+
 ## Run the paired session
 
 **Workshop pair v1** is an optional rehearsal for a facilitator and three independent volunteers with fictional roles. [Print two observer sheets](workshop-observer.html). The same person must keep the same role across both rounds. Each person gets a fresh set of facts. No real contacts, credentials or bookings are needed. See [the local validation](experiments/EXP-079.md).

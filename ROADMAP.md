@@ -4,6 +4,8 @@
 
 ## Current priority · 19 December 2026
 
+**First community selected.** Start with [local workshop organizers, volunteers and venue hosts](docs/decisions/070-workshop-community.md). Use the [supervised comparison](docs/shared-goal.md#first-community-trial) to test whether a recurring need exists and whether each role benefits. Selection alone establishes neither willingness nor adoption.
+
 [Decision 060](docs/decisions/060-peoples-network.md) makes useful cooperation the product goal. Keep [Alpha 1](docs/alpha.md) as the synthetic baseline. Build the [one shared goal trial](docs/shared-goal.md) before extending community simulations. Preserve the existing restrictions on real data, autonomous action and external inference.
 
 1. **Finish one task together.** Connect two independently operated nodes and one ordinary test email participant to the same decision. Compare with a manual email exchange. Keep WhatsApp feasibility moving independently.
@@ -58,7 +60,7 @@ See [Decision 006](docs/decisions/006-universal-participation.md) and the [priva
 ## First priority N-000
 
 1. Review network products, human–AI interaction, collective intelligence, autonomous learning, decentralized infrastructure and network economics. Record evidence, alternatives and falsifiable assumptions.
-2. Select an accessible community with recurring goals, complementary skills and an existing channel for comparison. Validate the initial candidate, local initiatives seeking space and someone with relevant experience, before adopting it.
+2. Validate the selected workshop community. Confirm how often organizers need a venue and a volunteer, how people coordinate today and whether all three roles want to participate. Compare against their existing practice.
 3. Prepare a transparent assisted experience for requester and contributor, including the [universal participation test](#universal-participation). Start with synthetic data. For a live pilot, obtain consent, explain human involvement and keep participant data out of GitHub.
 4. Deliver a map of alternatives, a test script, success criteria, costs and a decision to proceed, change domains or stop. Compare with a human coordinator using the same tools. Adopt a simpler option if it achieves the same outcome with less effort and exposure.
 

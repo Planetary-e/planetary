@@ -6,6 +6,8 @@
 
 ## Current milestone · 19 December 2026
 
+[Decision 070](decisions/070-workshop-community.md) selects local workshop organizers, volunteers and venue hosts. [EXP-087](experiments/EXP-087.md) rehearses the [first community trial](shared-goal.md#first-community-trial) in both orders. No participants have been contacted. The next evidence must come from consenting people.
+
 [EXP-086](experiments/EXP-086.md) tests [returning a result to the email participant](shared-goal.md#return-the-recommendation-by-email) with independent approval by all three people. The next product gate is the supervised comparison with ordinary coordination. Measure each person’s effort before adding more steps.
 
 [EXP-085](experiments/EXP-085.md) tests [renewed use of a private requirement](shared-goal.md#remember-a-requirement-between-goals) on two independent personal nodes with different goals.

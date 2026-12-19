@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-087](EXP-087.md) checks readiness for a supervised comparison with workshop organizers, volunteers and venue hosts.
+
 [EXP-086](EXP-086.md) tests one requested result in the original email thread, including silence, withdrawal and changed proposals.
 
 [EXP-085](EXP-085.md) compares two proposal rounds with and without personal requirements and with an email checklist.

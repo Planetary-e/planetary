@@ -1,3 +1,4 @@
+import { collectEvidence, roleCard, roles, verifySession } from '../scripts/workshop-community.ts'
 import { peerAllows, resultRequest, withPermission } from '../src/result-mail.ts'
 import { goalMemory } from '../src/goal-memory.ts'
 import { notebook } from '../src/memory.ts'
@@ -769,4 +770,60 @@ test('one result only after release, to the unchanged thread and within both per
     await assert.rejects(run())
     assert.equal(out.length,mode==='ok'||mode==='uncertain'?2:1)
   }
+})
+
+test('community trial requires separate role consent before each directory and cannot introduce ranking',async()=>{
+  const config={first:'planetary' as const,community:true,variant:0 as const,rank:false}
+  const unreachable=async()=>assert.fail('Unapproved action')
+  const host={observe:unreachable,verify:unreachable,consent:async()=>true,choose:unreachable}
+  await assert.rejects(pair({...config,rank:true},host))
+  await assert.rejects(pair(config,{...host,verify:undefined}))
+  for(const refuse of roles){
+    const seen:string[]=[]
+    const records=await pair(config,{...host,consent:async(_,role)=>{
+      seen.push(role!)
+      return role!==refuse
+    }})
+    assert.deepEqual(records,[])
+    assert.deepEqual(seen,roles.slice(0,roles.indexOf(refuse)+1))
+  }
+  let directories=0
+  const attempt=await pair(config,{...host,
+    consent:async(arm,role)=>arm==='planetary'||role!=='venue',
+    choose:async text=>{
+      directories++
+      return Number(text.split('\n').find(line=>line.includes('another group'))![0])
+    }
+  })
+  assert.equal(directories,1)
+  assert.equal(attempt.length,1)
+  assert(!attempt[0].completed)
+})
+
+test('workshop consent and receipt cannot be inferred from matching times or a correct letter',async()=>{
+  for(const variant of [0,1] as const){
+    const {cards}=round(variant)
+    const schedules=roles.map(role=>roleCard(role,variant,cards[role]).split('\n').filter(line=>line.startsWith('Slot ')))
+    assert.deepEqual(schedules[0],schedules[1])
+    assert.deepEqual(schedules[1],schedules[2])
+    assert.equal(new Set(schedules[0]).size,4)
+    for(const [index,line] of schedules[0].entries()){
+      const time=line.split(' · ')[1], letter='ABCD'[index]
+      const good={organizer:time,contributor:time,received:true,permissions:true}
+      assert(verifySession(variant,letter,good).verified)
+      for(const field of ['organizer','contributor'] as const){
+        for(const wrong of ['unknown','',schedules[0][(index+1)%4].split(' · ')[1]]){
+          const check=verifySession(variant,letter,{...good,[field]:wrong})
+          assert(!check.verified&&!check[field])
+        }
+      }
+      assert(!verifySession(variant,letter,{...good,received:false}).verified)
+      assert(!verifySession(variant,letter,{...good,permissions:false}).verified)
+      assert(!verifySession(variant?0:1,letter,good).verified)
+      assert.throws(()=>verifySession(variant,'?',good))
+    }
+  }
+  const lines=['Saturday 10:00','Saturday 10:00','seen','unknown']
+  const result=await collectEvidence(async()=>lines.shift()!)
+  assert(!verifySession(0,'A',result).verified)
 })

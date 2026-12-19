@@ -98,8 +98,10 @@ async function network(root:string) {
     return answer
   }finally{await browser.close()}
 }
-test('two fictional roles plus ordinary mail, two fresh rounds, no human observations', {timeout:245000},async()=>{
-  const rank=!!process.env.RESONANCE_MODELS
+const community=process.env.PLANETARY_WORKSHOP_COMMUNITY==='1'
+const rank=!community&&!!process.env.RESONANCE_MODELS
+const orders=community?['planetary','email'] as const:[rank?'email':'planetary'] as const
+for(const first of orders)test('workshop with ordinary mail · '+first+' first', {timeout:245000},async()=>{
   if(rank) {
     for(const variant of [0,1] as const) {
       const {offers,target}=round(variant)
@@ -108,8 +110,18 @@ test('two fictional roles plus ordinary mail, two fresh rounds, no human observa
     }
   }
   const roots:string[]=[]
-  const results=await pair({first:rank?'email':'planetary',variant:0,rank},{
-    async consent(){return true},
+  const optIns:string[]=[]
+  let received:Outcome='unresolved'
+  const results=await pair({first,variant:0,rank,community},{
+    async consent(arm,role){optIns.push(arm+' '+role);return true},
+    async verify(_,root){
+      function readTime(role:string){
+        const line=card(root,role).split('\n').find(row=>row.startsWith('Slot '+received+' · '))
+        assert(line)
+        return line.split(' · ')[1]
+      }
+      return {organizer:readTime('organizer'),contributor:readTime('contributor'),received:true,permissions:true}
+    },
     async choose(text){
       // A scripted reader chooses by responsibility, even if a suggestion is absent.
       const fit=text.split('\n').filter(line=>/coordinate tools and volunteer shifts|manage repair session staffing/.test(line))
@@ -118,9 +130,15 @@ test('two fictional roles plus ordinary mail, two fresh rounds, no human observa
     },
     async observe(arm,root){
       roots.push(root)
-      return arm==='email'?manual(root):network(root)
+      received=await (arm==='email'?manual(root):network(root))
+      return received
     }
   })
+  if(community){
+    assert.deepEqual(optIns,results.flatMap(r=>['organizer','contributor','venue'].map(role=>r.arm+' '+role)))
+    assert(results.every(row=>row.verification?.verified))
+    assert(!JSON.stringify(results).match(/Saturday|Sunday|[0-9]:00/))
+  }
   assert.equal(roots.length,2)
   assert(roots.every(root=>!existsSync(root)))
   assert(results.every(row=>row.completed))
@@ -148,4 +166,26 @@ test('withdrawal and an unexpected disclosure end the rehearsal without a second
   })
   assert.equal(results.length,1)
   assert(!results[0].completed&&!existsSync(location))
+})
+
+if(community)test('unverified or misunderstood reports cannot earn a workshop completion',async()=>{
+  for(const failure of ['permission','receipt','time']){
+    let calls=0
+    const records=await pair({first:'email',community:true,rank:false,variant:0},{
+      async consent(arm){calls++;return arm==='email'},
+      async choose(text){return Number(text.split('\n').find(line=>line.includes('coordinate tools and volunteer shifts'))![0])},
+      async observe(_,root){return solve(root).answer},
+      async verify(_,root){
+        const {answer}=solve(root)
+        const time=card(root,'organizer').split('\n').find(line=>line.startsWith('Slot '+answer+' · '))!.split(' · ')[1]
+        // Inject an incomplete report without sending a single invitation.
+        return {organizer:time,contributor:failure==='time'?'unknown':time,
+          received:failure!=='receipt',permissions:failure!=='permission'}
+      }
+    })
+    assert.equal(records.length,1)
+    assert.equal(calls,failure==='permission'?3:4)
+    assert(!records[0].completed&&!records[0].verification?.verified)
+    if(failure==='permission')assert.equal(records[0].outcome,'stopped')
+  }
 })

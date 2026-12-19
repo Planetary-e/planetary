@@ -4,6 +4,8 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Workshop pair v2](decisions/070-workshop-community.md) is a facilitator-led comparison for a repair workshop. It checks an observer’s account of consent, receipt, timetable understanding and elapsed time. It cannot contact anyone outside the rehearsal, infer willingness or make bookings. [EXP-087](experiments/EXP-087.md) reports functional results. Real effort, interruptions and willingness are unmeasured.
+
 [Requested result v1](decisions/069-requested-result.md) lets the organizer return a single approved letter or revision code to the requesting email participant. It cannot change the recommendation, repeat an uncertain delivery, switch channels or issue another invitation. [EXP-086](experiments/EXP-086.md) measures authorized results delivered, unexpected sends, actions and elapsed time. Human comprehension remains unmeasured.
 
 [Requirement memory v1](decisions/068-requirement-memory.md) is a private process for one time-limited need, exclusion or spending ceiling. It flags possible conflicts and asks for fresh observations. It cannot grant consent, read mail or submit a choice. [EXP-085](experiments/EXP-085.md) measures warnings, disclosure failures, assistance and elapsed time. Human effort remains unknown.

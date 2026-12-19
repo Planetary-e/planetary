@@ -1,3 +1,4 @@
+import { collectEvidence, roleCard, roles, titles, verifySession, type Evidence, type Role } from './workshop-community.ts'
 import { randomInt, randomUUID } from 'node:crypto'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -9,10 +10,9 @@ import { launch, testMail } from './shared-goal.ts'
 
 type Arm='email'|'planetary'
 export type Outcome='A'|'B'|'C'|'D'|'unresolved'|'declined'|'timeout'|'disclosure'|'stopped'
-type Role='organizer'|'contributor'|'venue'
 type Cards=Record<Role,string>
 type Round={cards:Cards, offers:string[], target:number, answer:string}
-type Options={first:Arm,rank:boolean,variant:0|1}
+type Options={first:Arm,rank:boolean,variant:0|1,community?:boolean}
 const need='Find someone who can check both the tool inventory and the volunteer rota for a neighbourhood repair workshop.'
 const descriptions=[
   ['I coordinate tools and volunteer shifts for the community repair workshop.',
@@ -92,20 +92,27 @@ async function email(root:string,deadline:number) {
 }
 
 type Facilitator={
-  consent:(arm:Arm)=>Promise<boolean>
-  choose:(text:string)=>Promise<number>
+  consent:(arm:Arm,role?:Role)=>Promise<boolean>
+  verify?:(arm:Arm,root:string,deadline:number)=>Promise<Evidence>
+  choose:(text:string,deadline:number)=>Promise<number>
   observe:(arm:Arm,root:string,deadline:number)=>Promise<Outcome>
 }
 export async function pair(options:Options,host:Facilitator) {
-  const rounds=[round(options.variant),round(options.variant===0?1:0)]
+  const community=!!options.community
+  requireThat(!community||(!options.rank&&host.verify),'Use a plain directory and independent verification for the first workshop trial.')
+  const variants:[0|1,0|1]=[options.variant,options.variant===0?1:0]
+  const rounds=variants.map(variant=>round(variant))
   const arms:Arm[]=options.first==='email'?['email','planetary']:['planetary','email']
   const records=[]
   for(const [i,arm] of arms.entries()) {
-    if(!await host.consent(arm))break
+    if(community){
+      for(const role of roles)if(!await host.consent(arm,role))return records
+    }else if(!await host.consent(arm))break
+    let verification:ReturnType<typeof verifySession>|undefined
     const start=performance.now(),deadline=Date.now()+1200000
     const {offers,cards,target,answer}=rounds[i]
     const {text,suggestion}=await directory(offers,arm==='planetary'&&options.rank)
-    const pick=await host.choose(text)
+    const pick=Date.now()>=deadline?0:await host.choose(text,deadline)
     const selected=pick===target
     let outcome:Outcome=pick===0?'stopped':'unresolved'
     let setupMs=0, finished=performance.now()
@@ -118,12 +125,19 @@ export async function pair(options:Options,host:Facilitator) {
         try {
           for(const role of Object.keys(cards) as Role[]) {
             const details=['Repair workshop · Fictional details only · No booking',
-              'Deadline '+new Date(deadline).toLocaleTimeString(),cards[role],
+              'Deadline '+new Date(deadline).toLocaleTimeString(),community?roleCard(role,variants[i],cards[role]):cards[role],
               'You may decline or stop at any point. No reminders, AI or reuse. Use plain text.']
             privateFile(join(root,role),'role.txt',details.join('\n\n')+'\n')
           }
           setupMs=Math.round(performance.now()-before)
           outcome=Date.now()>=deadline?'timeout':await host.observe(arm,root,deadline)
+          if(community&&/^[A-D]$/.test(outcome)&&Date.now()<deadline){
+            const evidence=await host.verify!(arm,root,deadline)
+            verification=verifySession(variants[i],outcome,evidence)
+            if(Date.now()>=deadline)outcome='timeout'
+            else if(!verification.permissions)outcome='stopped'
+          }
+          if(community&&Date.now()>=deadline&&!['disclosure','declined','stopped'].includes(outcome))outcome='timeout'
           finished=performance.now()
         }finally{await run.close()}
       }finally{rmSync(root,{recursive:true,force:true})}
@@ -131,7 +145,8 @@ export async function pair(options:Options,host:Facilitator) {
     const elapsedMs=Math.round(finished-start)
     const onTime=elapsedMs<1200000 && outcome!=='timeout'
     records.push({arm,selected,suggestedCorrect:suggestion===undefined?null:suggestion===target,
-      outcome,answer,correct:outcome===answer,onTime,completed:onTime&&outcome===answer,setupMs,elapsedMs})
+      outcome,answer,correct:outcome===answer,onTime,completed:onTime&&outcome===answer&&(!community||verification?.verified===true),setupMs,elapsedMs,
+      ...(community&&{verification:verification??null})})
     if(['disclosure','stopped','declined'].includes(outcome))break
   }
   return records
@@ -140,7 +155,9 @@ export async function pair(options:Options,host:Facilitator) {
 if(import.meta.main) {
   process.umask(0o077)
   const args=process.argv.slice(2)
-  requireThat(args.every(a=>['--email-first','--second-deck','--rank'].includes(a)))
+  requireThat(args.every(a=>['--email-first','--second-deck','--rank','--community'].includes(a)))
+  const community=args.includes('--community')
+  requireThat(!community||!args.includes('--rank'))
   const input=createInterface({input:process.stdin,terminal:false})
   let stopped=false
   function stop(){stopped=true;input.close()}
@@ -158,13 +175,28 @@ if(import.meta.main) {
   }
   try{
     const records=await pair({first:args.includes('--email-first')?'email':'planetary',
-      variant:args.includes('--second-deck')?1:0,rank:args.includes('--rank')},{
-      async consent(arm){
+      variant:args.includes('--second-deck')?1:0,rank:args.includes('--rank'),community},{
+      async consent(arm,role){
+        if(role)return await ask('Next · '+arm+' · '+titles[role]+'. Ask separately. Explain the fictional exercise, operator access, optional participation and the right to stop. Type agreed only after this person opts in, otherwise stop.')==='agreed'
         return await ask('Next · '+arm+'. Fictional only. Confirm all three people freely agree, know the operator has access and may stop. Type agreed or stop.')==='agreed'
       },
-      async choose(text){
-        const choice=await ask(text+'\nOrganizer selection · 1, 2, 3 or stop')
-        return /^[123]$/.test(choice)?Number(choice):0
+      async verify(_arm,_root,deadline){
+        const timer=setTimeout(stop,Math.max(0,deadline-Date.now()))
+        try{
+          const evidence=await collectEvidence(async prompt=>{
+            const value=await ask(prompt+' Type stop to end the session.')
+            if(/^(?:stop|stopped|withdraw|withdrawn|declined|disclosure)$/i.test(value))stop()
+            return value
+          })
+          return {...evidence,permissions:evidence.permissions&&!stopped}
+        }finally{clearTimeout(timer)}
+      },
+      async choose(text,deadline){
+        const timer=setTimeout(stop,Math.max(0,deadline-Date.now()))
+        try{
+          const choice=await ask(text+'\nOrganizer selection · 1, 2, 3 or stop')
+          return /^[123]$/.test(choice)?Number(choice):0
+        }finally{clearTimeout(timer)}
       },
       async observe(arm,root,deadline){
         write('\nFacilitator only · '+root+'\nHand out each role.txt separately. Close the other sessions before switching roles.\n')

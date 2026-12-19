@@ -71,6 +71,7 @@
 | [067](067-private-feasibility.md) | Local prototype | Check a private requirement before supporting a menu or replacement |
 | [068](068-requirement-memory.md) | Local prototype | Remember one owner requirement and ask again before reuse |
 | [069](069-requested-result.md) | Local prototype | Let the email participant request a single result in the current thread |
+| [070](070-workshop-community.md) | Selected for validation | Start with local workshop organizers, volunteers and venue hosts |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 
