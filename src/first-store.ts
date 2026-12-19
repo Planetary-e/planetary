@@ -43,3 +43,17 @@ export function firstStore(name:string) {
     return {initial:load(),save,close(){key.fill(0);db.close()}}
   } catch(e) { db.close();throw e }
 }
+
+// As with enrollment, select the private runtime only during synchronous
+// startup. No request or await can observe a different runtime. The store
+// retains its own open database and key after the original path is restored.
+export function openProjectBook(root:string){
+  const original=process.env.PLANETARY_RUNTIME
+  try{
+    process.env.PLANETARY_RUNTIME=root
+    return firstStore('first-owner')
+  }finally{
+    if(original===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=original
+  }
+}

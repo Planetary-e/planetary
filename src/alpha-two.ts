@@ -7,7 +7,7 @@ import { requireThat } from './policy.ts'
 export type Edition = 'first' | 'return'
 export type OfferReview = {action:'offerReview',minutes:number,wording:string,approved:true}
 export type RoleReview = {action:'reviewerNote',choice:'save'|'show'|'forget'}
-export type AlphaView = {edition:Edition,reviewer?:string}
+export type AlphaView = {edition:Edition,project?:boolean,reviewer?:string}
 
 // Independent of UI visibility. No joint inference, automatic consolidation,
 // project history, mail or contact commands on the private preparation path.

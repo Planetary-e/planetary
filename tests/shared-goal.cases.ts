@@ -827,3 +827,30 @@ test('workshop consent and receipt cannot be inferred from matching times or a c
   const result=await collectEvidence(async()=>lines.shift()!)
   assert(!verifySession(0,'A',result).verified)
 })
+
+test('Project brief · redisplay requires the original sole email and the same confirmed task',async()=>{
+  for(const mode of ['withdraw','replace','different','expired','task','restart']){
+    const {w,thread,reply,inbox,out,check,now}=choiceFixture()
+    reply.body=support('A')
+    const start=()=>sharedGoal('a',w.expires,thread,{
+      async replies(){return inbox},async send(m){out.push(m)}
+    },'default',undefined,true,true)
+    const trial=start()
+    await trial.act({action:'askVenue'},w,1,check)
+    await trial.act({action:'readVenue'},w,1,check)
+    const token=trial.view(w,1).review!.token
+    const release=await trial.act({action:'shareChoice',option:'A',token},w,1,check)
+    assert(release?.action==='reviewWork')
+    await assert.rejects(trial.verifyChoice(w))
+    decide(w,'a',release,now)
+    await trial.verifyChoice(w)
+    if(mode==='withdraw')inbox.push({...reply,id:randomUUID(),body:'Withdraw'})
+    if(mode==='replace')reply.id=randomUUID()
+    if(mode==='different')reply.body=support('B')
+    if(mode==='expired')w.expires=Date.now()-1
+    if(mode==='task')w.task=randomUUID()
+    const active=mode==='restart'?start():trial
+    await assert.rejects(active.verifyChoice(w))
+    assert.equal(out.length,1)
+  }
+})

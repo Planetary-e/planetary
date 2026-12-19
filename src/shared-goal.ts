@@ -98,6 +98,7 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
       (accepts(w.response?.source,openSource)?suggestionInstructions():'')+(peerAllows(w)?resultInstructions:'')
   }
   let bound:string|undefined, sent=false
+  let confirmed:{id:string,task:string,option:string}|undefined
   let pending:{ id:string, revision:number, review:NonNullable<TrialView['review']> }|undefined
   function reviewView(w:Work|undefined,revision:number):TrialView {
     if(role!=='a'||!w||w.closed||w.outcome||deadline<=Date.now()) {
@@ -286,8 +287,20 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
     }
     requireThat(cmd.action==='shareChoice' && option && previous?.id===replies[0].id && option===cmd.option,
       'The evidence changed. Review the reply again.')
+    if(alpha)confirmed={id:previous.id,task:w.task,option}
     receipt?.prepare(w,option,replies)
     return {action:'reviewWork',accept:true,reason:option} satisfies WorkCommand
   }
-  return {act,view}
+  // The same owner's temporary project view may show only the already
+  // confirmed letter. A second email or a changed thread stops redisplay.
+  async function verifyChoice(w:Work){
+    requireThat(role==='a'&&alpha&&portable&&mail&&thread&&bound===w.id&&sent&&
+      !amendment&&w.outcome==='accepted'&&w.selection&&Date.now()<deadline)
+    const replies=await mail.replies(thread,'email')
+    const original={...w,outcome:undefined}
+    requireThat(confirmed&&confirmed.id===replies[0]?.id&&confirmed.task===w.task&&confirmed.option===w.selection&&
+      assess(w.id,original,thread,replies,Date.now(),true)===w.selection,
+      'The original reply is no longer the sole approval. Keep the private plan.')
+  }
+  return {act,view,verifyChoice}
 }

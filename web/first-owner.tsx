@@ -1,3 +1,4 @@
+import { shortlist, type BriefAction, type BriefView } from '../src/project-brief.ts'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { allowance, brief, candidates, contacts, current, files, founder, invitation, readLimits, type Edit, type Portfolio, type RequestCard } from '../src/first-owner.ts'
 import { reviewMethod } from '../src/learned-method.ts'
@@ -5,8 +6,8 @@ import type { Answer } from '../src/owner-router.ts'
 import { PlanetMark, Icon } from './art.tsx'
 import './first-owner.css'
 
-type View={revision:string,p:Portfolio,now:number,answer?:Answer,shared?:RequestCard&{status:string,choice?:string,receipt:string}}
-type Action=Edit|{kind:'ask',name:string,question:string}|{kind:'withdraw'}|{kind:'review',effort:string,reserve:number,deadline:number}
+type View={link?:BriefView,revision:string,p:Portfolio,now:number,answer?:Answer,shared?:RequestCard&{status:string,choice?:string,receipt:string}}
+type Action=Edit|BriefAction|{kind:'ask',name:string,question:string}|{kind:'withdraw'}|{kind:'review',effort:string,reserve:number,deadline:number}
 const primary='button button-primary',secondary='button button-secondary'
 function download(name:string,text:string){
   const link=document.createElement('a')
@@ -46,6 +47,7 @@ export function FirstOwner({token}:{token:string|null}){
         body:command?JSON.stringify({revision:view?.revision,index,command}):undefined})
       const data=await response.json()
       if(!response.ok)throw Error(data.error)
+      if(!view&&data.link?.index!==undefined)select(data.link.index)
       setDraft('')
       setView(data)
       setStamp(Date.now())
@@ -61,13 +63,34 @@ export function FirstOwner({token}:{token:string|null}){
     finally{running.current=null;setBusy('')}
   }
   useEffect(()=>{document.title='My projects · Planetary';void send()},[])
+  // Expiry and withdrawal only remove a displayed answer. Background
+  // refresh cannot initiate a review or renew its display interval.
+  useEffect(()=>{
+    if(!view?.link?.result)return
+    const hide=()=>setView(v=>v?.link?{...v,link:{...v.link,result:undefined}}:v)
+    const stop=setTimeout(hide,Math.max(0,view.link.result.until-view.now))
+    const timer=setInterval(async()=>{
+      if(running.current)return
+      try{
+        const res=await fetch('/api/first',{headers:{authorization:'Bearer '+token},cache:'no-store',
+          credentials:'omit',redirect:'error',signal:AbortSignal.timeout(1800)})
+        const next=res.ok?await res.json():undefined
+        if(next?.revision!==view.revision||!next?.link?.result)hide()
+      }catch{hide()}
+    },2000)
+    window.addEventListener('pagehide',hide)
+    return ()=>{clearTimeout(stop);clearInterval(timer);window.removeEventListener('pagehide',hide)}
+  },[view?.link?.result])
   const [tick,setTick]=useState(Date.now())
   useEffect(()=>{const timer=setInterval(()=>setTick(Date.now()),1000);return ()=>clearInterval(timer)},[])
   const alert=error&&<div className="card fo-alert" role="alert">{error} <button className={secondary} onClick={()=>send()}>Reload</button></div>
   if(!view)return <main className="loading-screen">{alert||'Opening your projects…'}</main>
-  const {p,shared,answer}=view
+  const {p,shared,answer,link}=view
   const now=view.now+Math.max(0,tick-stamp)
   const {project,best,ask,available,rows,valid,suggested}=current(p,index,now)
+  const locked=link?.index!==undefined&&!link.closed
+  const projected=shortlist(p,index,now)
+  const group=link?.result&&link.index===index&&link.result.until>now?rows[link.result.slot]:undefined
   const reserve=allowance(p,now)
   const method=reviewMethod(p.method)
   const live=shared&&shared.expires>now?shared:undefined
@@ -95,6 +118,27 @@ export function FirstOwner({token}:{token:string|null}){
         <p className="fo-goal">{project.goal}</p>
         <div key={index} className="fo-grid">
           <div className="fo-stack">
+            {link&&<section className="card" aria-live="polite">
+              <p className="eyebrow">Local Resonance · Test email</p>
+              <h2>{group?'Group recommendation · '+group.name:'Decide together'}</h2>
+              {link.closed?<p>This exercise has ended. Your private plan is still available.</p>:
+                locked&&link.index!==index?<button className={secondary} onClick={()=>select(link.index!)}>Return to {p.projects[link.index!].title}</button>:
+                locked?<>{group?<><p>Reach {group.reach} with €{group.euros} and {group.hours} h. {group.i===best?.i?'Your private preference works for everyone.':'This differs from your private preference. Check the trade-off before acting.'}</p>
+                  <small>Shown for up to 30 seconds. No reply or group result is saved in the project.</small></>:
+                  <p>Your private plan is fixed for this review. Complete the shared goal as Alex or withdraw before editing.</p>}
+                  <a className={primary} href="/">Open shared goal</a>
+                  {link.ready&&!group&&<button className={secondary} onClick={()=>send({kind:'checkGroup'})}>Check group choice</button>}
+                  {!link.ready&&<button className={secondary} onClick={()=>send()}>Refresh status</button>}
+                  <button className="button button-danger" onClick={()=>send({kind:'endGroup'})}>Withdraw shared goal</button></>:
+                projected.labels.length<2?<p>You need two verified options within the limits to make a joint choice.</p>:
+                <><p>Review exactly what Lee and Sam could see. You will be called Alex. Only the question and labels can go to both people. The shortlist may reveal what fits your constraints.</p>
+                  <div className="fo-row"><strong>{projected.goal}</strong>
+                    {projected.labels.map((label,i)=><p key={i}>{'ABC'[i]} · {label}</p>)}</div>
+                  <p>Keep notes, costs and your preferred option private. Saving here sends nothing. You authorize each later step separately.</p>
+                  <button className={primary} onClick={()=>send({kind:'prepare',goal:projected.goal,labels:projected.labels,checked:true})}>I support these options · Save privately</button>
+                </>}
+            </section>}
+            <fieldset disabled={locked} className="interaction fo-stack">
             <section className="card fo-pick" aria-live="polite">
               <p className="eyebrow">{valid?decision?.outcome?'Outcome recorded':'Your decision':'Best verified option'} · {expired?'Past due':'Due '+date(project.deadline)}</p>
               <h2>{best?.name??'No option fits yet'}</h2>
@@ -113,7 +157,7 @@ export function FirstOwner({token}:{token:string|null}){
               {!!project.history?.length&&<details><summary>Previous decisions · last ten</summary>
                 {project.history.map((item,i)=><p key={i}>{date(item.at)} · {item.name} · {item.next} · {item.outcome??'No outcome recorded'}</p>)}
               </details>}
-              <small>Private planning only. Nothing booked, spent or sent.</small>
+              <small>{link?'Private plan · No purchase or booking.':'Private planning only. Nothing booked, spent or sent.'}</small>
             </section>
             <section className="card">
               <details className="fo-source"><summary>Read the fictional project file</summary>
@@ -133,7 +177,8 @@ export function FirstOwner({token}:{token:string|null}){
                 </details>
               </div>)}
             </section>
-            <section className="card">
+            </fieldset>
+            {!link&&<section className="card">
               <h2>One missing fact</h2>
               {live&&live.index!==index?<button className={secondary} onClick={()=>{setDraft('');select(live.index);setView({...view,answer:undefined})}}>Return to the temporary check for {p.projects[live.index].title}</button>:live?<div role="status"><p>{live.name} · {p.projects[live.index].title} · {live.status}</p>
                 <p>{live.choice?'With this check, choose '+live.choice+'. Your private plan stays separate.':'Keep the private plan.'}</p>
@@ -148,9 +193,9 @@ export function FirstOwner({token}:{token:string|null}){
                     <button className={secondary} onClick={()=>send({kind:'exclude',name:c.name})}>Exclude {c.name}</button></div>
                 })}</>:<p>No current, opted-in contact available.</p>}</>:<p>No outside check would improve this shortlist.</p>}
               <details><summary>Review {contacts.length} fictional contacts</summary>{contacts.map(c=><p key={c.name}>{c.name} · {c.skill} · {c.history}{p.disabled.includes(c.name)?' · unavailable':''}</p>)}</details>
-            </section>
+            </section>}
           </div>
-          <aside className="fo-stack">
+          <aside className="fo-stack"><fieldset className="interaction fo-stack" disabled={locked}>
             <section className="card"><h2>What changed?</h2>
               <p>Edit the fictional project. The comparison always maximizes reach.</p>
               <label>Describe new limits<input value={draft} maxLength={100} onChange={e=>setDraft(e.target.value)} placeholder="I have €550 and 7 hours"/></label>
@@ -177,14 +222,14 @@ export function FirstOwner({token}:{token:string|null}){
             </section>
             <section className="card"><h2>Private assistance</h2>
               <p>Rules decide eligibility · €0 in fees · no model needed.</p>
-              <details><summary>Get a local second opinion</summary>
+              {!link&&<details><summary>Get a local second opinion</summary>
                 <p>Gemma 4 E4B · one offline call on a configured Apple silicon Mac. Only numbers, option letters and verification flags. No names or notes. No provider fee.</p>
                 <form onSubmit={e=>send({kind:'review',reserve,deadline:project.deadline,effort:fields(e)('effort')})}>
                   <label>Thinking allowance<select name="effort"><option value="off">Off · 192 output tokens</option><option value="medium">Medium · 448 output tokens</option><option value="high">High · 960 output tokens</option></select></label>
                   <button disabled={expired} className={secondary}>Review once</button>
                 </form>
                 {answerValid&&<p role="status">{rows[answer.choice]?.name??'No choice'} · {answer.choice===(best?.i??-1)?'agrees with rules':'disagrees, check the evidence'} · {answer.input} in / {answer.output} out · {answer.ms} ms</p>}
-              </details>
+              </details>}
               <details><summary>Review the first-step method</summary>
                 <p>Version {method.version} · {suggested}</p>
                 <p>Generated from {method.training} fictional examples. On twelve new cases it scored 10, the original 9 and a simpler prerequisite-first checklist 11. Changes advice only.</p>
@@ -199,7 +244,7 @@ export function FirstOwner({token}:{token:string|null}){
                 <button className="button button-danger" onClick={()=>{if(confirm('Replace all saved changes and decisions with the original fictional data?'))void send({kind:'erase'})}}>Erase changes</button>
               </details>
             </section>
-          </aside>
+          </fieldset></aside>
         </div>
       </fieldset>
     </main>
