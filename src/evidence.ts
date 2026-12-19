@@ -1,3 +1,4 @@
+import type { Lesson } from './evidence-learning.ts'
 import { hour, line, requireThat } from './policy.ts'
 
 export const states=['yes','no','unknown','conflict'] as const
@@ -5,7 +6,7 @@ export type Finding=typeof states[number]
 export type Draft={claim:string,state:Finding}
 export type Evidence={claim:string,state:Finding|'paused',source:'review'|'answer'|'correction',at:number,until:number}
 export type EvidenceEdit=
-  | {kind:'addEvidence',slot:number,items:Draft[],approved:true}
+  | {kind:'addEvidence',slot:number,items:Draft[],approved:true,lesson?:Lesson}
   | {kind:'answerEvidence',slot:number,item:number,question:string,state:'yes'|'no'|'paused',approved:true}
   | {kind:'correctEvidence',slot:number,item:number,state:Finding,approved:true}
   | {kind:'forgetEvidence',slot:number,approved:true}

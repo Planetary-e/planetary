@@ -181,3 +181,74 @@ test('Evidence review · mobile private clarification, persistence and withdrawa
     rmSync(root,{recursive:true,force:true})
   }
 })
+
+test('Harness evolution · learn automatically on save, survive restart, undo across tabs and erase',async()=>{
+  const prior=process.env.PLANETARY_RUNTIME
+  const root=mkdtempSync(resolve(tmpdir(),'planetary-learning-'))
+  process.env.PLANETARY_RUNTIME=root
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  let app=await firstOwner()
+  try{
+    const context=await browser.newContext({viewport:{width:390,height:840}})
+    const page=await context.newPage()
+    page.setDefaultTimeout(5000)
+    const problems:string[]=[]
+    await context.route('**/*',route=>{
+      const req=route.request()
+      if(req.postData()?.includes('Waiting for ')||new URL(req.url()).origin!==new URL(app.url).origin){
+        problems.push('unexpected')
+        return route.abort()
+      }
+      return route.continue()
+    })
+    await page.goto(app.url)
+    const click=async(name:string)=>{
+      const response=page.waitForResponse(r=>r.request().method()==='POST')
+      await page.getByRole('button',{name,exact:true}).click()
+      assert((await response).ok())
+    }
+    await click('Allow automatic wording for 24 hours')
+    const studio=page.locator('.fo-row').filter({hasText:'Revised studio quote'})
+    const review=async(name:string)=>{
+      await studio.getByText('Review conditions',{exact:false}).first().click()
+      await studio.getByLabel('Fictional update').fill('Waiting for '+name)
+      return studio.getByLabel('Required fact')
+    }
+    for(const name of ['Kara','Juno','Nika','Kai']){
+      const input=await review(name)
+      assert.equal(await input.inputValue(),'')
+      await input.fill(name+' is available')
+      await click('Save private checks')
+    }
+    await page.getByText('Active for uncertain drafts').waitFor()
+    await page.goto('about:blank')
+    await app.close()
+    assert(!readFileSync(databasePath('a','first-owner','first-owner.sqlite')).includes('waiting for *'))
+    app=await firstOwner()
+    await page.goto(app.url)
+    const input=await review('Ada')
+    assert.equal(await input.inputValue(),'Ada is available')
+    assert.equal(await studio.locator('select').last().inputValue(),'unknown')
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await page.getByText('Export or erase workspace').click()
+    const download=page.waitForEvent('download')
+    await page.getByRole('button',{name:'Export owner data'}).click()
+    assert(!JSON.parse(readFileSync(await (await download).path(),'utf8')).p.learning)
+    const other=await context.newPage()
+    other.setDefaultTimeout(5000)
+    await other.goto(app.url)
+    await other.getByText('Active for uncertain drafts').waitFor()
+    await click('Restore original wording')
+    await other.getByText('Active for uncertain drafts').waitFor({state:'hidden'})
+    assert.equal(await (await review('Ada')).inputValue(),'')
+    await click('Turn off and forget patterns')
+    await page.getByRole('button',{name:'Allow automatic wording for 24 hours'}).waitFor()
+    assert.deepEqual(problems,[])
+  }finally{
+    await app.close()
+    await browser.close()
+    if(prior===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=prior
+    rmSync(root,{recursive:true,force:true})
+  }
+})

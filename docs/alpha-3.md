@@ -32,6 +32,17 @@ Library lab becomes the fallback. The private question asks only whether Marta i
 
 Under **Review conditions**, update a status or **Forget checks and hold option**. Adding fresh requirements can release the hold. Edits reopen your decision and clear any retained group choice for this project. A checked offer replacement also needs fresh review. Checks expire within 24 hours. Shorten this by moving the project deadline earlier. Changing the goal or deadline requires rechecking. A live group review must end before edits. See [the measurements and limitations](experiments/EXP-097.md).
 
+## Automate a wording trial
+
+In the standalone workspace choose **Learn from my wording** and **Allow automatic wording for 24 hours**. This optional setting covers all private projects for this owner. No service needs to run overnight. Nothing is learned from received email or shared decisions.
+
+1. Choose an option with room for at least five checks. Under **Review conditions** enter “Waiting for Kara”. In the blank field enter “Kara is available”. Leave the evidence uncertain and save.
+2. Repeat separately with Juno, Nika and Kai. The first pair creates a pattern. Two later matching entries test it without prefill. Inspect progress under **Learn from my wording**.
+3. Enter “Waiting for Ada”. The proposed requirement should be “Ada is available” with the status still uncertain. Decide what the actual evidence supports. Editing the requirement to “Ada is ready” before saving stops the pattern. Four fresh unaided entries may qualify one replacement.
+4. **Restore original wording** stops a pattern. **Turn off and forget patterns** deletes the learning record and keeps the checks. Forget checks separately to remove them. Saved checks can reopen an existing decision. Use only fictional updates.
+
+This editor supports a small English vocabulary and a single subject per correction. It will sometimes leave the wording blank. See [the comparison with a simpler shortcut](experiments/EXP-098.md).
+
 ## Check a new quote
 
 In a fresh Porto workshop project, set **Minimum reach** to 20 and choose **Update and reopen**. Under **Compare options**, replace Studio annex with a fictional verified offer. Enter €600 as the base and €51 as required fees. The total exceeds the €650 limit by €1. Include a short fictional source. Confirming records the quote for comparison. The library falls two places short, and the hall still needs evidence. No verified option fits. Change the fee to €50 in a fresh replacement to see an exact fit. Leave an unknown quote unconfirmed. Enter zero only for an inclusive price or confirmed waiver.

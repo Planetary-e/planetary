@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-098](EXP-098.md) tests automatic learning from corrections, rollback and one replacement against Gemma and simpler wording shortcuts.
+
 [EXP-097](EXP-097.md) compares 88 evidence decisions, 24 language probes and two connected rehearsals. A sorted checklist matched the new private workflow.
 
 [EXP-096](EXP-096.md) compares direct local model judgments, checked prices and a closed vocabulary checklist on 24 fresh workshop cases.

@@ -28,6 +28,8 @@ function sandbox(root:string, weights:string) {
 const string = (description:string) => ({ type:'string', description })
 const bool = (description:string) => ({ type:'boolean', description })
 const schemas = {
+  // Synthetic wording comparison only. No owner update goes to the model.
+  wording:{claim:string('A single positive requirement to verify, or an empty string when uncertain.')},
   // EXP-060 replication only. The role instructions set the length and
   // evidence rules. A specialist uses evidence for a two-letter code.
   design:{proposal:{type:'string'},evidence:{type:'string'},question:{type:'string'}},

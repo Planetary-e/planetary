@@ -1,3 +1,4 @@
+import './wording.cases.ts'
 import './evidence.cases.ts'
 import './quote.cases.ts'
 import './project-link.cases.ts'

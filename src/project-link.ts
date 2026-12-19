@@ -94,6 +94,8 @@ export function projectLink(book:{
         }
       }else{
         requireThat(!binding||state.closed,'Withdraw the shared goal before changing the private record.')
+        requireThat(!['enableLearning','stopLearning','restorePattern'].includes(command.kind)&&!('lesson' in command),
+          'Manage private learning in the standalone owner workspace.')
         const next=edit(p,index,command as Edit,now)
         book.save(next,command.kind,index)
         p=next
@@ -101,7 +103,8 @@ export function projectLink(book:{
       revision=randomUUID()
     }
     const now=clock()
-    return {revision,p,now,link:status(now),outcomes:book.outcomes?.()}
+    const {learning,...projectView}=p
+    return {revision,p:projectView,now,link:status(now),outcomes:book.outcomes?.()}
   }
   return handle
 }

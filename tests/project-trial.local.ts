@@ -18,7 +18,8 @@ async function submit(p:Page,name:string){
 }
 const marker='PRIVATE_BRIEF_SENTINEL'
 const retention=process.env.PLANETARY_KEEP_TEST==='1'
-const evidence=process.env.PLANETARY_EVIDENCE_TEST==='1'
+const learning=process.env.PLANETARY_LEARNING_TEST==='1'
+const evidence=learning||process.env.PLANETARY_EVIDENCE_TEST==='1'
 const proof='Private witness'
 const quotes=process.env.PLANETARY_QUOTES_TEST==='1'
 const labels=['Library lab','Studio annex']
@@ -46,10 +47,12 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
         await studio.getByLabel('What verified this?',{exact:false}).fill('PRIVATE_FEE_SOURCE')
         await submit(page,'Confirm offer and reopen')
       }
+      if(learning)await submit(page,'Allow automatic wording for 24 hours')
       if(evidence){
         const studio=page.locator('.fo-row').filter({hasText:'Studio annex'}).first()
         await studio.getByText('Review conditions').click()
-        await studio.getByLabel('Fictional update').fill(proof+' might be available.')
+        await studio.getByLabel('Fictional update').fill(learning?'Waiting for '+proof:proof+' might be available.')
+        if(learning)await studio.getByLabel('Required fact').fill(proof+' is available')
         await submit(page,'Save private checks')
         await button(page,'Choose Library lab').waitFor()
         await submit(page,'Yes, confirmed')
@@ -83,6 +86,11 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
       const [url,secret]=network.lee.split('#')
       assert(!(await fetch(new URL('/api/first',url),{headers:{authorization:'Bearer '+secret}})).ok)
       await a.getByText(marker,{exact:true}).waitFor({timeout:5000})
+      if(learning){
+        assert(!('learning' in (await project()).p))
+        assert(!(await post({kind:'enableLearning',approved:true})).ok)
+        assert(!(await post({kind:'stopLearning'})).ok)
+      }
       await submit(a,'I support these options · Save privately')
       assert.equal(network.mail.box.inbox().length,0)
       if(quotes){
@@ -176,6 +184,7 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
       const page=await context.newPage()
       await page.goto(resumed.url)
       await page.getByText(marker,{exact:true}).waitFor()
+      if(learning)await page.getByText('waiting for [subject] → [subject] is available',{exact:true}).waitFor()
       assert.equal(await page.getByText(/Group recommendation/).count(),0)
       const previous=page.getByText('Saved group choice · Library lab',{exact:true})
       if(allowed){

@@ -1,3 +1,4 @@
+import { configure, learn, liveLearning, type Learning, type LearningEdit } from './evidence-learning.ts'
 import { inspect, update, type Evidence, type EvidenceEdit } from './evidence.ts'
 import { checkQuote } from './quote.ts'
 import { advice, changeMethod, type MethodState } from './learned-method.ts'
@@ -11,7 +12,7 @@ export type Project = {
 }
 export type Portfolio = {
   projects:Project[], reserve?:{euros:number, confirmed:number, expires:number},
-  method?:MethodState, disabled:string[]
+  learning?:Learning, method?:MethodState, disabled:string[]
 }
 export const day = hour*24
 export const founder = 'Inés Vidal'
@@ -123,7 +124,7 @@ export function brief(p:Portfolio,index:number,now:number) {
 }
 
 export type Edit =
-  | EvidenceEdit
+  | EvidenceEdit | LearningEdit
   | {kind:'revise', goal:string, euros:number, hours:number, deadline:number, minimum?:number}
   | {kind:'reserve',euros:number} | {kind:'forget'|'reopen'|'restore'|'adopt'|'erase'}
   | {kind:'decide', choice:number, next:string} | {kind:'evaluate',outcome:string}
@@ -145,6 +146,9 @@ export function edit(original:Portfolio,index:number,cmd:Edit,now:number):Portfo
   const p=structuredClone(original)
   const {project,best,valid,ask}=current(p,index,now)
   switch(cmd.kind){
+    case 'enableLearning':case 'stopLearning':case 'restorePattern':
+      configure(p,cmd,now)
+      break
     case 'addEvidence':case 'answerEvidence':case 'correctEvidence':case 'forgetEvidence':{
       const offer=project.offers[number(cmd.slot,2)]
       if(cmd.kind==='answerEvidence'){
@@ -152,6 +156,10 @@ export function edit(original:Portfolio,index:number,cmd:Edit,now:number):Portfo
           'Review the current question before answering.')
       }
       offer.checks=update(offer.checks,cmd,project.deadline,now)
+      if(cmd.kind==='addEvidence'&&cmd.lesson!==undefined){
+        requireThat(cmd.items.length===1)
+        learn(p,index,cmd.slot,cmd.lesson,now)
+      }
       reopen(project)
       break
     }
@@ -210,6 +218,11 @@ export function edit(original:Portfolio,index:number,cmd:Edit,now:number):Portfo
     case 'adopt':case 'restore':p.method=changeMethod(p.method,cmd.kind);break
     case 'erase':return portfolio(now)
     default:requireThat(false)
+  }
+  if(p.learning){
+    const live=liveLearning(p,now)
+    if(live)p.learning=live
+    else delete p.learning
   }
   return p
 }

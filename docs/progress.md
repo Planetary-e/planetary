@@ -2,6 +2,8 @@
 
 ## Direction · 19 December 2026
 
+[Harness Evolution v2](decisions/079-automatic-wording.md) runs bounded private trials automatically after opt-in. [EXP-098](experiments/EXP-098.md) found 28 correct drafts, four wrong and 16 blank after retrial on 48 later updates. Reusing the latest correction gave 43 correct and five wrong. Keep the feature optional until the relative burden is measured.
+
 [Evidence review v1](decisions/078-evidence-review.md) separates private requirements and asks one question that can change a decision. [EXP-097](experiments/EXP-097.md) matched the sorted checklist on 88 synthetic cases. The narrower grammar still needed rewrites on 13 of 24 separate updates. No human performance advantage is established.
 
 [Quote check v1](decisions/077-quote-check.md) enforces itemized fees and minimum reach. [EXP-096](experiments/EXP-096.md) reduced incorrect choices from five to one by moving calculations out of the model. The closed vocabulary checklist beat both inference routes. Misread staffing evidence and the cost of checking it with people remain open.

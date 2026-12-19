@@ -4,6 +4,8 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Harness Evolution v2](decisions/079-automatic-wording.md) learns private wording patterns from reviewed edits, checks them on later inputs and stops on disagreement. It can prefill only a blank requirement with uncertain status. [EXP-098](experiments/EXP-098.md) measures exact drafts, incorrect suggestions, blanks and recovery after change.
+
 [Evidence review v1](decisions/078-evidence-review.md) proposes and tracks private requirements for each offer. It can hold an option and ask its owner one question. It cannot authorize outreach. [EXP-097](experiments/EXP-097.md) measures supported choices, needless questions, rewrites and unsupported suggestions.
 
 [Quote check v1 and Owner router v2](decisions/077-quote-check.md) enforce inclusive costs and minimum reach before offering an optional second opinion. Neither can authorize an action. [EXP-096](experiments/EXP-096.md) measures exact checks, unsafe choices, recipient requests and inference cost.

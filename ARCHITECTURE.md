@@ -6,6 +6,8 @@ The [Planetary glossary](docs/glossary.md) names the people, agent roles, proces
 
 [Decision 073](docs/decisions/073-first-owner.md) describes the inference contract, project memory and safe method evolution. [Alpha 3](docs/alpha-3.md) implements a separate owner process with a private decision file, bounded local review and a simulated contact. The [baseline inventory](docs/inference-audit.md) identifies every existing inference path. [Subscription and API integrations](docs/inference-providers.md) remain proposals. No provider is required for coordination.
 
+[Harness Evolution v2](docs/decisions/079-automatic-wording.md) turns an optional owner-approved edit into a bounded trial. The browser replaces the subject with a slot. The local process stores a rule referencing reviewed checks, evaluates subsequent corrections and restores the original behavior on disagreement. Only the standalone private editor can use it. It runs without a model or background service.
+
 [Evidence review v1](docs/decisions/078-evidence-review.md) drafts conditions in the owner tab. The server checks approval, portfolio revision, current relevance and expiry. Private review, optional local inference and shared shortlists all use the same eligibility checks. Only the owner can correct or withdraw an entry.
 
 [Quote check v1](docs/decisions/077-quote-check.md) computes the inclusive price and checks reach against owner limits before selection. Owner router v2 restricts local comparison to eligible totals, reach and letters. The server verifies the answer before display.

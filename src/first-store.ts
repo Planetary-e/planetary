@@ -1,3 +1,4 @@
+import { liveLearning } from './evidence-learning.ts'
 import { createCipheriv,createDecipheriv,randomBytes } from 'node:crypto'
 import { closeSync, existsSync, openSync } from 'node:fs'
 import { dirname,join } from 'node:path'
@@ -22,13 +23,13 @@ export function firstStore(name:string,clock=Date.now) {
     requireThat(row||fresh,'Project data missing. Restore your original workspace.')
     const key=memoryKey('a',name,'software',!!row)
     // A previous build would export unknown fields in the owner record.
-    // Builds without minimum reach (v3) or evidence holds (v4) must fail closed.
-    const aad=(version:1|2|3|4)=>Buffer.from('planetary/first-owner/v'+version+'/'+name)
+    // Builds without minimum reach (v3), evidence holds (v4) or learning controls (v5) must fail closed.
+    const aad=(version:1|2|3|4|5)=>Buffer.from('planetary/first-owner/v'+version+'/'+name)
     function write(p:Portfolio,notes:Outcome[]) {
       const nonce=randomBytes(12)
       const cipher=createCipheriv('aes-256-gcm',key,nonce)
       const hasChecks=p.projects.some(project=>project.offers.some(o=>o.checks!==undefined))
-      cipher.setAAD(aad(hasChecks?4:p.projects.some(project=>project.minimum)?3:notes.length?2:1))
+      cipher.setAAD(aad(p.learning?5:hasChecks?4:p.projects.some(project=>project.minimum)?3:notes.length?2:1))
       const body=Buffer.concat([nonce,cipher.update(JSON.stringify(notes.length?{...p,outcomes:notes}:p)),cipher.final(),cipher.getAuthTag()])
       db.prepare('INSERT OR REPLACE INTO projects VALUES(1,?)').run(body)
     }
@@ -39,13 +40,13 @@ export function firstStore(name:string,clock=Date.now) {
         return initial
       }
       const buf=Buffer.from(row.body as Uint8Array)
-      function open(version:1|2|3|4){
+      function open(version:1|2|3|4|5){
         const decipher=createDecipheriv('aes-256-gcm',key,buf.subarray(0,12))
         decipher.setAAD(aad(version))
         decipher.setAuthTag(buf.subarray(-16))
         return Buffer.concat([decipher.update(buf.subarray(12,-16)),decipher.final()])
       }
-      for(const version of [4,3,2] as const){
+      for(const version of [5,4,3,2] as const){
         let plain:Buffer
         try{plain=open(version)}catch{continue}
         return JSON.parse(plain.toString())
@@ -59,7 +60,12 @@ export function firstStore(name:string,clock=Date.now) {
     let timer:NodeJS.Timeout|undefined
     function schedule(){
       clearTimeout(timer)
-      if(notes.length)timer=setTimeout(prune,Math.max(1,Math.min(...notes.map(n=>n.expires))-clock())).unref()
+      const deadlines=notes.map(n=>n.expires)
+      if(owner.learning){
+        deadlines.push(owner.learning.until)
+        for(const rule of owner.learning.rules)for(const s of [...rule.sources,...rule.prior?.sources??[]])deadlines.push(s.until)
+      }
+      if(deadlines.length)timer=setTimeout(prune,Math.max(1,Math.min(...deadlines)-clock())).unref()
     }
     function commit(p:Portfolio,next:Outcome[]){
       write(p,next)
@@ -70,7 +76,15 @@ export function firstStore(name:string,clock=Date.now) {
     function prune(){
       const now=clock()
       const valid=notes.filter(n=>now>=n.saved&&now<n.expires)
-      if(valid.length!==notes.length)commit(owner,valid)
+      const live=liveLearning(owner,now)
+      const changed=owner.learning?.rules.length!==live?.rules.length
+      // The session keeps this same portfolio reference. Remove expired
+      // authority there too so a later clock rollback cannot revive it.
+      if(changed){
+        if(live)owner.learning=live
+        else delete owner.learning
+      }
+      if(changed||valid.length!==notes.length)commit(owner,valid)
       else schedule()
     }
     function save(p:Portfolio,kind?:Edit['kind'],index?:number){
