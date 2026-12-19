@@ -38,6 +38,8 @@ See [Decision 007](docs/decisions/007-local-network.md) for the implemented loca
 
 [Decision 066](docs/decisions/066-proposal-negotiation.md) binds one replacement to the same task and a fresh authenticated follow-up. The organizer checks a separate, revision-specific email approval before releasing the decision. The peer receives the authorized name for review and a reference to it on confirmation. Earlier approvals cannot transfer.
 
+[Decision 067](docs/decisions/067-private-feasibility.md) adds an individual check before supporting a menu or replacement. The browser compares owner-entered facts locally. Ordinary mail asks for a fresh self-report. The network cannot establish that the facts are true.
+
 ## Current capabilities and remaining work
 
 | Component | Starting point and responsibility |

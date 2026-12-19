@@ -4,6 +4,8 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Private feasibility check v1](decisions/067-private-feasibility.md) is a local decision aid for each person reviewing a menu or revision. It compares a need, exclusion or numerical limit with owner-supplied evidence. It cannot certify facts, transmit a private requirement, submit an approval or remember a lesson. [EXP-084](experiments/EXP-084.md) measures incorrect releases, unknowns, supported decisions, submissions and contacts. Human effort remains unmeasured.
+
 [Proposal negotiation v1](decisions/066-proposal-negotiation.md) lets a peer or an ordinary email participant propose one replacement. It retires old approvals and checks fresh decisions before release. It cannot infer consent, certify feasibility, extend the deadline or authorize further contact. [EXP-083](experiments/EXP-083.md) measures delivery, incorrect releases, requests, actions and elapsed time.
 
 [Shared proposal v1](decisions/065-shared-proposals.md) is a local process for reviewing two to four named alternatives across three people. It checks for a unique common option and blocks unsupported releases. It cannot authorize a purchase, booking, vote or other commitment. [EXP-082](experiments/EXP-082.md) measures supported recommendations, incorrect releases, requests and elapsed time. Human effort remains unmeasured.

@@ -40,6 +40,24 @@ def deliver(profile, body, *, parent=None, identifier=None):
         smtp.send_message(msg)
 
 
+def private_check():
+    # The user keeps the actual requirement in mind. No private text enters
+    # the outgoing message, Maildir or an argument to another process.
+    print("Check privately. Think of one requirement for every option you support.")
+    rule = input("Type need, avoid, or checked if you already verified everything. ").strip()
+    if rule == "checked":
+        return True
+    if rule in ("need", "avoid"):
+        fact = input("For every supported option, is it present, absent or unknown? ").strip()
+        if (rule, fact) in (("need", "present"), ("avoid", "absent")):
+            return input("All other requirements verified? Type yes to continue. ").strip() == "yes"
+        if fact in ("present", "absent"):
+            print("Conflicts with your requirement.")
+        else:
+            print("Unverified.")
+    return False
+
+
 def compose(root, action, profile, parent=None, identifier=None):
     marker = root / (action + ".attempted")
     if marker.exists():
@@ -53,6 +71,9 @@ def compose(root, action, profile, parent=None, identifier=None):
             return
     else:
         body = input("Write one line of fictional mail or leave blank to cancel. ").strip()
+    if body.lower().startswith("i checked and support ") and not private_check():
+        print("Approval cancelled. Nothing sent. You can reply separately with I decline.")
+        return
     if not body or input(f"{action} · {body}\nType send to approve. ") != "send":
         return
     if action == "decision" and any(len(messages(root / name)) != 1 for name in ("lee", "sam")):

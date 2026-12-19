@@ -6,6 +6,8 @@
 
 ## Current milestone · 19 December 2026
 
+[EXP-084](experiments/EXP-084.md) replays the audio failure with a [private feasibility check](shared-goal.md#check-a-requirement-privately). The test mail client stops a conflicting draft when Sam supplies the observation. Plain email relies on honest self-reporting. Both workflows still need testing with independent participants.
+
 [EXP-083](experiments/EXP-083.md) exercises [one revision](shared-goal.md#negotiate-one-alternative) from either a peer or an ordinary email participant. Both scripted workflows delivered two revised recommendations and stopped twice. Ordinary email was faster. A rehearsal exposed how consent can pass even when a suggestion conflicts with a private requirement. Test comprehension and effort with people before expanding negotiation.
 
 [EXP-082](experiments/EXP-082.md) exercises the [same proposal workflow](shared-goal.md#propose-alternatives-across-domains) for an online project, an offline gathering, a fictional purchase and a nonbinding recommendation. Each owner enters or reviews named options in the browser. The third person replies by ordinary test email. The scope ends at an agreed recommendation.

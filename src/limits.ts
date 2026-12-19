@@ -21,7 +21,7 @@ export function localName(source:string){
   return /^I checked ([a-z]+(?: [a-z]+){0,3}) locally\.$/.exec(source)?.[1]
 }
 
-function meets(x:number,op:Operator,y:number){
+export function meets(x:number,op:Operator,y:number){
   return op==='>='?x>=y:op==='<='?x<=y:op==='>'?x>y:x<y
 }
 

@@ -50,8 +50,10 @@ function fromSam(m:Message,thread:string){
   return m.thread===thread && m.channel==='email' && m.from===samAddress && m.to===alexAddress
 }
 
+export const privatePrompt='Check privately. What do you need or have to avoid? Can you verify it for each choice? If unsure, leave it out or reply “I decline.” Keep your reasons private.'
+
 export function approval(code:string){
-  return 'I support revision '+code+'. You may share the decision.'
+  return 'I checked and support revision '+code+'. You may share the decision.'
 }
 
 export function revisionMail(goal:string,label:string,code:string,deadline:number){
@@ -60,6 +62,7 @@ export function revisionMail(goal:string,label:string,code:string,deadline:numbe
     'Participation is optional. No action, payment, binding vote, AI, reuse or reminders.',
     'I will read your reply privately. Only the decision may go to Lee.',
     'Reply by '+new Date(deadline).toISOString()+'. Ignore, decline or withdraw by reply before confirmation.',
+    privatePrompt,
     'To approve this exact alternative, reply with the following line.',approval(code)].join('\n')
 }
 

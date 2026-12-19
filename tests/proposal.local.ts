@@ -27,25 +27,32 @@ async function inspect(url:string){
   assert(r.ok)
   return r.json()
 }
+async function verify(p:Page){
+  await p.getByRole('checkbox',{name:/I checked that every selected/}).check()
+}
 async function support(p:Page,ids:string){
   for(const id of ids)await p.getByRole('checkbox',{name:new RegExp('^'+id+' ·')}).check()
+  await verify(p)
 }
 const stops=[
   {domain:'no overlap',goal:'Choose a donation collection point',labels:['Dock','Lobby'],alex:'A',lee:'B',sam:'',key:''},
   {domain:'tie',goal:'Recommend a volunteer training format',labels:['Talk','Workshop','Video'],alex:'ABC',lee:'BC',sam:'BC',key:''}
 ]
-const negotiating=process.env.PLANETARY_NEGOTIATE==='1'
+const checking=process.env.PLANETARY_FEASIBILITY==='1'
+const negotiating=checking||process.env.PLANETARY_NEGOTIATE==='1'
 const scenarios=negotiating?cases:process.env.PLANETARY_CHOICE_STOPS==='1'?stops:cases
 
-async function sendMail(dir:string,command:'reply'|'withdraw',body?:string){
+async function sendMail(dir:string,command:'reply'|'withdraw',body?:string,review=['checked'],blocked=false){
   await new Promise<void>((ok,fail)=>{
     const child=execFile('python3',['scripts/trial-mail.py',dir],{timeout:8000},(err,out)=>
-      !err&&out.includes('Sent.')?ok():fail(Error('Plain mail client did not send.')))
-    child.stdin!.end([command,...(body?[body]:[]),'send','quit',''].join('\n'))
+      !err&&(blocked?out.includes('Approval cancelled.')&&!out.includes('Sent.'):out.includes('Sent.'))?ok():fail(Error('Plain mail client did not send.')))
+    child.stdin!.end([command,...(body?[body]:[]),...(body?.startsWith('I checked and support ')?review:[]),'send','quit',''].join('\n'))
   })
 }
 
-const alternatives=['Reflowable EPUB','Step-free covered courtyard','Folding table, €50 delivered','Repair café']
+const alternatives=checking?
+  ['Offline audio guide','Courtyard, access unknown','Folding table, €80 delivered','Reading aloud without storage']:
+  ['Reflowable EPUB','Step-free covered courtyard','Folding table, €50 delivered','Repair café']
 
 // Same facts and decisions with ordinary mail only. Alex explicitly reviews
 // each reply and asks at most once about the new name. No proposal engine.
@@ -77,6 +84,29 @@ async function checklist(root:string,i:number){
     }
     assert.equal(read(byMail?sam:lee)[0].body.trim(),suggestion)
     if(byMail)assert.equal(read(lee)[0].body.trim(),'I support '+cases[i].lee+'. Ask once about a revision.')
+    if(checking){
+      // Independent, careful human-scripted decisions from the same private facts.
+      let result='over budget'
+      if(i!==2){
+        await send(lee,revise)
+        await sendMail(join(root,'lee'),'reply',i===1?'I decline.':ok)
+        result='unverified'
+        if(read(lee).at(-1)?.body.trim()===ok){
+          await send(sam,revise)
+          await sendMail(join(root,'sam'),'reply',i===0?'I decline.':approval)
+          result='incompatible'
+          if(read(sam).at(-1)?.body.trim()===approval){
+            await send(lee,'Supported revision · '+name)
+            assert.equal(lee.box.inbox().at(-1)?.body.trim(),'Supported revision · '+name)
+            result='delivered'
+          }
+        }
+      }
+      assert.equal(result,expected[i])
+      assert(Date.now()<deadline)
+      console.log(JSON.stringify({domain,result,manual:Date.now()-start,messages:lee.box.inbox().length+sam.box.inbox().length}))
+      return
+    }
     await send(lee,revise)
     await sendMail(join(root,'lee'),'reply',i===2?'I decline.':ok)
     let outcome='declined'
@@ -98,6 +128,39 @@ async function checklist(root:string,i:number){
   }finally{await lee.close();await sam.close()}
 }
 
+const expected=['incompatible','unverified','over budget','delivered']
+const privateMarkers=['A_PRIVATE_924','B_PRIVATE_267']
+async function localReview(p:Page,i:number,alex:boolean){
+  const button=p.getByRole('button',{name:alex?'Support and ask Lee':'Support this revision',exact:true})
+  await button.waitFor()
+  assert(await button.isDisabled())
+  const numeric=alex&&i===2
+  const rule=numeric?'max':i===1&&!alex?'need':'avoid'
+  const need=alex?['Map hosting','School key','Total euros','Film screening']:
+    ['Video editing','Step-free entry','Collection','Silent activity']
+  await p.getByLabel('How will you check?').selectOption(rule)
+  await p.getByLabel('Private requirement').fill(need[i]+' '+privateMarkers[alex?0:1])
+  const fact=p.getByLabel(/^Verified for /)
+  const check=p.getByRole('checkbox',{name:/I checked that every selected/})
+  if(numeric){
+    await p.getByLabel('My limit').fill('65')
+    await fact.fill('65')
+    await check.check()
+    assert(await button.isEnabled())
+    await fact.fill('80')
+    await p.getByText(/^Conflicts with your requirement/).waitFor()
+    assert(!await check.isChecked()&&await check.isDisabled()&&await button.isDisabled())
+    return
+  }
+  if(!alex&&i===1){
+    await p.getByText(/^Unverified/).waitFor()
+    assert(await check.isDisabled()&&await button.isDisabled())
+    return
+  }
+  await fact.selectOption('absent')
+  await verify(p)
+}
+
 async function negotiate(a:Page,b:Page,network:Awaited<ReturnType<typeof launch>>,dir:string,i:number){
   const name=alternatives[i]
   const byMail=i===1||i===3
@@ -115,27 +178,47 @@ async function negotiate(a:Page,b:Page,network:Awaited<ReturnType<typeof launch>
     await b.getByLabel('New alternative').fill(name)
     await press(b,'Suggest alternative')
   }
+  if(checking)await localReview(a,i,true)
+  else await verify(a)
+  if(checking&&i===2){
+    await press(a,'Withdraw and close')
+    assert.equal(box.inbox().length,0)
+    return 'over budget'
+  }
   await press(a,'Support and ask Lee')
   await b.getByText(name,{exact:true}).waitFor()
   assert.equal(box.inbox().length,byMail?2:0)
   assert(!JSON.stringify(await inspect(network.lee)).includes(suggestion))
-  if(i===2){
+  if(checking)await localReview(b,i,false)
+  if(checking?i===1:i===2){
     await press(b,'Decline revision')
     await a.getByText(/Revision declined/).waitFor()
-    assert.equal(box.inbox().length,0)
-    return 'declined'
+    assert.equal(box.inbox().length,byMail?2:0)
+    return checking?'unverified':'declined'
   }
+  if(!checking)await verify(b)
   await press(b,'Support this revision')
   await press(a,'Send one email')
   const mail=box.inbox().at(-1)!
   assert(mail.body.includes(name)&&!mail.body.includes(suggestion))
   const line=mail.body.trim().split('\n').at(-1)!
-  assert.match(line,/^I support revision [a-f0-9]{8}\. You may share the decision\.$/)
-  await sendMail(dir,'reply',line)
+  assert.match(line,/^I checked and support revision [a-f0-9]{8}\. You may share the decision\.$/)
+  if(checking&&i===0){
+    assert(mail.body.includes('Check privately.'))
+    await sendMail(dir,'reply',line,['need','absent'],true)
+    assert.equal(box.inbox().length,1)
+    await sendMail(dir,'reply','I decline.')
+    await press(a,'Check test email')
+    await a.getByText(/Unresolved. No unique authorized choice/).waitFor()
+    assert.equal(await a.getByRole('button',{name:/Confirm and share/}).count(),0)
+    assert.equal(box.inbox().length,2)
+    return 'incompatible'
+  }
+  await sendMail(dir,'reply',line,checking?['avoid','absent','yes']:['checked'])
   await press(a,'Check test email')
   const confirm='Confirm and share '+name
   await a.getByRole('button',{name:confirm,exact:true}).waitFor()
-  if(i===3){
+  if(!checking&&i===3){
     await sendMail(dir,'withdraw')
     await assert.rejects(press(a,confirm),/decision changed/)
     await press(a,'Check test email')
@@ -158,8 +241,8 @@ async function exercise(browser:Browser,index:number) {
   const root=mkdtempSync(join(tmpdir(),'planetary-choice-'))
   const start=Date.now()
   try{
-    const network=await launch(join(root,'network'),(negotiating?15300:key?15100:15200)+20*index,Date.now()+600000,false,undefined,true)
-    const actions=[0,0],errors:string[]=[]
+    const network=await launch(join(root,'network'),(checking?15400:negotiating?15300:key?15100:15200)+20*index,Date.now()+600000,false,undefined,true)
+    const actions=[0,0],errors:string[]=[],leaks:string[]=[]
     const setup=Date.now()-start
     let elapsed=0
     try{
@@ -167,7 +250,10 @@ async function exercise(browser:Browser,index:number) {
         const page=await browser.newPage({viewport:{width:390,height:844}})
         page.setDefaultTimeout(105000)
         page.on('pageerror',err=>errors.push(err.name))
-        page.on('request',req=>{if(req.method()==='POST')actions[i]++})
+        page.on('request',req=>{
+          if(req.method()==='POST')actions[i]++
+          if(privateMarkers.some(m=>(req.url()+req.postData()).includes(m)))leaks.push('request')
+        })
         await page.goto(url)
         return page
       }))
@@ -177,6 +263,26 @@ async function exercise(browser:Browser,index:number) {
         await a.getByLabel('Alternative '+'ABCD'[i],{exact:true}).fill(name)
       }
       await support(a,alex)
+      if(checking&&index===0){
+        const save=a.getByRole('button',{name:'Save privately'})
+        await a.getByLabel('How will you check?').selectOption('avoid')
+        assert(await save.isDisabled())
+        await a.getByLabel('Private requirement').fill('Map hosting '+privateMarkers[0])
+        const facts=a.getByLabel(/^Verified for /)
+        assert.equal(await facts.count(),alex.length)
+        for(const entry of await facts.all())await entry.selectOption('absent')
+        await verify(a)
+        assert(await save.isEnabled())
+        const first=a.getByRole('checkbox',{name:/^A ·/})
+        await first.uncheck()
+        await first.check()
+        assert(await save.isDisabled())
+        for(const entry of await facts.all()){
+          assert.equal(await entry.inputValue(),'')
+          await entry.selectOption('absent')
+        }
+        await verify(a)
+      }
       await press(a,'Save privately')
       await press(b,'Publish availability')
       await press(a,'Find a contributor')
@@ -195,6 +301,14 @@ async function exercise(browser:Browser,index:number) {
       if(negotiating){
         const outcome=await negotiate(a,b,network,join(root,'network','venue'),index)
         const elapsed=Date.now()-start
+        if(checking){
+          assert.equal(outcome,expected[index])
+          const snapshots=await Promise.all([inspect(network.alex),inspect(network.lee)])
+          if(index!==3)for(const state of snapshots)assert(!state.view.work?.selection)
+          const outside=JSON.stringify([snapshots,network.logs,network.mail.box.inbox()])
+          for(const marker of privateMarkers)assert(!outside.includes(marker))
+          assert.deepEqual(leaks,[])
+        }
         assert(elapsed<600000)
         assert.deepEqual(errors,[])
         for(const p of [a,b]){
@@ -218,7 +332,7 @@ async function exercise(browser:Browser,index:number) {
       const [mail]=network.mail.box.inbox()
       assert(mail.body.includes(goal)&&labels.every(label=>mail.body.includes(label)))
       assert(!mail.body.includes(alex)&&!mail.body.includes(lee))
-      const body='I support '+[...sam].join(', ')+'. You may share the choice.'
+      const body='I checked and support '+[...sam].join(', ')+'. You may share the choice.'
       await reply(join(root,'network','venue'),network.mail,body)
       await press(a,'Check test email')
       if(!key){

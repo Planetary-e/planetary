@@ -1,3 +1,4 @@
+import { PrivateCheck } from './private-check.tsx'
 import { useState } from 'react'
 import type { Proposal } from '../src/proposal.ts'
 import { Action, Card, Disclosure, type Perform } from './shared.tsx'
@@ -43,12 +44,15 @@ export function ProposalForm({perform,proposal}:{perform:Perform,proposal?:Propo
     </Disclosure>:<Disclosure title="Your checks stay here">
       <p>Nothing leaves your node when you save. You’ll review the goal and options separately before sending them to Lee and Sam.</p>
     </Disclosure>}
-    <div className="actions">
-      <Action disabled={!ready} onClick={()=>perform(proposal?{action:'contribute',options}:
-        {action:'propose',goal:goal.trim(),labels:choices,options})}>{proposal?'Send my choices':'Save privately'}</Action>
-      {proposal&&<Action secondary disabled={!ready} onClick={()=>perform({action:'allowRevision',options})}>Send choices and allow one revision</Action>}
-      {proposal&&<Action secondary onClick={()=>perform({action:'declineWork'})}>Decline task</Action>}
-    </div>
+    <PrivateCheck scope={JSON.stringify([goal,choices,options])}
+      names={[...options].map(id=>choices['ABCD'.indexOf(id)])}>
+      {checked=><div className="actions">
+      <Action disabled={!ready||!checked} onClick={()=>perform(proposal?{action:'contribute',options,checked:true}:
+        {action:'propose',goal:goal.trim(),labels:choices,options,checked:true})}>{proposal?'Send my choices':'Save privately'}</Action>
+      {proposal&&<Action secondary disabled={!ready||!checked} onClick={()=>perform({action:'allowRevision',options,checked:true})}>Send choices and allow one revision</Action>}
+      </div>}
+    </PrivateCheck>
+    {proposal&&<Action secondary onClick={()=>perform({action:'declineWork'})}>Decline task</Action>}
     {proposal&&<>
       <p>Allowing a revision lets Alex ask you once about a different alternative. You can still decline.</p>
       <h3>Suggest something else</h3>

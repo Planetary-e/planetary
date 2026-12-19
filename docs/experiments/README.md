@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-084](EXP-084.md) tests private checks for an audio-only guide, unverified access, an excess cost and a compatible recommendation against scripted ordinary email.
+
 [EXP-083](EXP-083.md) compares peer and email counterproposals, a refusal and a withdrawal against an ordinary email checklist.
 
 [EXP-082](EXP-082.md) tests one proposal workflow in four domains against an ordinary email checklist, with separate tie and no-overlap checks.

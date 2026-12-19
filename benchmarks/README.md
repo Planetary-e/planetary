@@ -46,6 +46,8 @@ Keep the reference stable while evaluating a candidate. The runner prints propos
 
 ## Component evaluation v1
 
+[Private feasibility check v1](../docs/experiments/EXP-084.md) extends the Collaboration and offer review group. Run `node --experimental-transform-types --test tests/collaboration.test.ts scripts/intelligence/compare.test.ts` for the paired comparison and comparator, then `npm run test:feasibility` with the [local settings](../docs/shared-goal.md#rehearse-locally). Count correct decisions, unsupported releases, requests and elapsed time. The historical model reference remains unchanged.
+
 Run from the same Git root on an Apple silicon Mac with the verified offline Qwen installation. Supply the pinned Resonance checkout, its installed dependencies or a separate matching dependency tree, and the local model cache containing the embedding model. The checkout defaults to the sibling repository and dependencies default to that checkout. Set these variables to existing local directories. The runner never installs models or falls back to a hosted provider.
 
 ```sh

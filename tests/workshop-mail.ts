@@ -37,7 +37,7 @@ export async function manual(root:string,checks:string,staff:string,available:st
     else await send(peer,(pickup?'Alex here. For one fictional equipment pickup, which slots A–D have a van? ':
       'Alex here. For one fictional repair workshop, which slots A–D have tools and a volunteer? ')+
       'Reply by '+new Date(deadline).toISOString()+'. Participation is optional. No booking or reuse. Only the chosen ID will return.')
-    const support=(ids:string)=>answer(ids).replace('Available ','I support ')
+    const support=(ids:string)=>answer(ids).replace('Available ','I checked and support ')
     await reply(join(root,'peer'),peer,proposal?support(staff):staff)
     await send(venue,proposal?proposalMail(proposal,deadline,'Lee'):invitation(deadline,'Lee',pickup?'pickup':'workshop'))
     await reply(join(root,'venue'),venue,proposal?support(available):answer(available))
@@ -45,8 +45,8 @@ export async function manual(root:string,checks:string,staff:string,available:st
     const roster=read(peer), note=read(venue)
     // An idealized manual checklist, independent of the product or answer key.
     function allowed(line:string,id:string){
-      return line.startsWith('I support ') && line.endsWith('. You may share the choice.') &&
-        line.split('.')[0].slice(10).split(', ').includes(id)
+      return line.startsWith('I checked and support ') && line.endsWith('. You may share the choice.') &&
+        line.split('.')[0].slice('I checked and support '.length).split(', ').includes(id)
     }
     const options=proposal?[...checks].filter(id=>allowed(roster,id)&&allowed(note,id)):[...checks].filter(id=>roster.includes(id) && note.startsWith('Available ') &&
       note.endsWith('You may share the choice.') && note.split('.')[0].slice(10).split(', ').includes(id))

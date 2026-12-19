@@ -1,4 +1,4 @@
-import { alternative, openSource, suggestionSource } from './negotiation.ts'
+import { alternative, privatePrompt, openSource, suggestionSource } from './negotiation.ts'
 import { text, type Work } from './collaboration.ts'
 import { requireThat } from './policy.ts'
 
@@ -58,6 +58,7 @@ export function proposalMail(p:Proposal,deadline:number,recipient:string) {
     'Participation is optional. No action, payment or binding vote. No AI, reuse or reminders.',
     'I will read your reply privately. For a letter reply, only one letter supported by all three of us may go to '+recipient+'.',
     'Reply by '+new Date(deadline).toISOString()+'. Ignore, decline or withdraw by reply before confirmation.',
+    privatePrompt,
     'If you agree, reply using your own letters in this format (example only).',
-    'I support A, B. You may share the choice.'].join('\n')
+    'I checked and support A, B. You may share the choice.'].join('\n')
 }

@@ -1,3 +1,4 @@
+import { PrivateCheck } from './private-check.tsx'
 import { ProposalForm, ChoiceList } from './proposal.tsx'
 import { useState } from 'react'
 import type { TrialView } from '../src/shared-goal.ts'
@@ -115,7 +116,10 @@ export function SharedGoal({trial,view,channel,perform}:{trial:TrialView,view:Or
     const consider=(name:string,token?:string)=><Card title="Review a new alternative">
       <p><strong>{name}</strong></p>
       <p>Replace the original list with this name only. Earlier choices no longer count. Lee and Sam must each approve again.</p>
-      <Action disabled={paused} onClick={()=>perform({action:'supportRevision',label:name,...(token&&{token})})}>Support and ask Lee</Action>
+      <PrivateCheck key={JSON.stringify([w.task,name,token])} names={[name]}>
+        {checked=><Action disabled={paused||!checked}
+          onClick={()=>perform({action:'supportRevision',label:name,checked:true,...(token&&{token})})}>Support and ask Lee</Action>}
+      </PrivateCheck>
     </Card>
     if(!follow&&choice?.suggestion)return a?consider(choice.suggestion):<p>Suggested · {choice.suggestion}. Waiting for Alex. No approval yet.</p>
     if(follow){
@@ -123,7 +127,9 @@ export function SharedGoal({trial,view,channel,perform}:{trial:TrialView,view:Or
       if(!follow.answer)return a?waiting:<Card title="Review the revision">
         <p>Only this alternative is under review. Your earlier choices no longer count.</p>
         <p>Alex may share this name with Sam. Only the decision returns to you.</p>
-        <Action onClick={()=>perform({action:'acceptRevision'})}>Support this revision</Action>
+        <PrivateCheck key={follow.id} names={[follow.question.text]}>
+          {checked=><Action disabled={!checked} onClick={()=>perform({action:'acceptRevision',checked:true,follow:follow.id})}>Support this revision</Action>}
+        </PrivateCheck>
         <Action secondary onClick={()=>perform({action:'refuseRevision'})}>Decline revision</Action>
       </Card>
       if(!a)return <p>You supported this revision. You may still withdraw.</p>

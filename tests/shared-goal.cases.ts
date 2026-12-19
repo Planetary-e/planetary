@@ -1,3 +1,4 @@
+import { compareNeed, type Rule } from '../src/feasibility.ts'
 import { alternative, approval, mailSuggestion, openSource, renewedSource, renewedText, suggestionSource, supportsRevision } from '../src/negotiation.ts'
 import { cases as proposalCases } from './proposal-fixtures.ts'
 import { decode, encode, inspectProposal, proposalSource } from '../src/proposal.ts'
@@ -309,7 +310,7 @@ test('normal invitation and ordinary acceptance give no permission to remember a
 })
 
 function support(ids:string){
-  return 'I support '+[...ids].join(', ')+'. You may share the choice.'
+  return 'I checked and support '+[...ids].join(', ')+'. You may share the choice.'
 }
 
 function choiceFixture(labels=['Red','Green','Blue','Gold'],goal='Choose a display color') {
@@ -357,7 +358,7 @@ test('all non-empty approvals for two to four alternatives match an independent 
 
 test('fresh goal, finite options, no mixed modes and no silent truncation',async()=>{
   const {trial,check,w}=choiceFixture()
-  const cmd={action:'propose',goal:'Choose a format',labels:['Audiolibro','Guía PDF'],options:'AB'} as const
+  const cmd={action:'propose',checked:true,goal:'Choose a format',labels:['Audiolibro','Guía PDF'],options:'AB'} as const
   const proposed={...cmd,labels:[...cmd.labels]}
   const step=await trial.act(proposed,undefined,0,check)
   assert(step?.action==='objective')
@@ -372,8 +373,8 @@ test('fresh goal, finite options, no mixed modes and no silent truncation',async
   await assert.rejects(fixture().trial.act(proposed,undefined,0,check))
   const b=sharedGoal('b',w.expires,undefined,undefined,'default',undefined,true)
   const incoming={...w,objective:undefined,criteria:undefined,response:undefined,request:{text:step.objective,model:false as const}}
-  await assert.rejects(b.act({action:'contribute',options:'D'},incoming,0,check))
-  assert((await b.act({action:'contribute',options:'A'},incoming,0,check))?.action==='replyWork')
+  await assert.rejects(b.act({action:'contribute',checked:true,options:'D'},incoming,0,check))
+  assert((await b.act({action:'contribute',checked:true,options:'A'},incoming,0,check))?.action==='replyWork')
   assert(inspectProposal({...w,request:incoming.request}).invalid)
 })
 
@@ -422,7 +423,7 @@ async function offered(){
   const review=f.trial.view(f.w,1).review!
   assert.equal(review.suggestion,newIdea)
   assert(!review.option)
-  const cmd={action:'supportRevision' as const,label:newIdea,token:review.token}
+  const cmd={action:'supportRevision' as const,checked:true as const,label:newIdea,token:review.token}
   return {...f,cmd}
 }
 
@@ -501,7 +502,7 @@ test('one recontact only, requiring both fresh approvals with no intervening wit
     await assert.rejects(trial.act({action:'askVenue'},w,3,check))
     const line=out[1].body.split('\n').at(-1)!
     const fresh={...reply,id:randomUUID(),body:line}
-    const code=line.split(' ')[3].slice(0,-1)
+    const code=line.split(' ')[5].slice(0,-1)
     assert.equal(approval(code),line)
     for(const body of [support('A'),approval('wrong'),line+' except Monday','I decline']){
       assert(!supportsRevision([reply,{...fresh,body}],thread,code,reply))
@@ -530,7 +531,7 @@ test('uncertain revision email cannot be retried or treated as an approval',asyn
     },
     async replies(){return [reply]}
   },'default',undefined,true)
-  const question=await trial.act({action:'supportRevision',label:newIdea},w,1,check)
+  const question=await trial.act({action:'supportRevision',checked:true,label:newIdea},w,1,check)
   assert(question?.action==='clarifyWork')
   decide(w,'a',question,now)
   w.clarification!.answer={model:false,text:renewedText,source:renewedSource}
@@ -541,4 +542,71 @@ test('uncertain revision email cannot be retried or treated as an approval',asyn
   await assert.rejects(trial.act({action:'readVenue'},w,3,check))
   assert.equal(sends,1)
   assert(!w.selection)
+})
+
+test('private check compared with accepting every suggestion, including ambiguous evidence',()=>{
+  const examples:[Rule,string,string,'fits'|'conflict'|'unknown'][]=[
+    ['need','absent','','conflict'],['need','present','','fits'],['need','','','unknown'],
+    ['avoid','absent','','fits'],['avoid','present','','conflict'],['avoid','maybe','','unknown'],
+    ['max','80','65','conflict'],['max','65','65','fits'],['max','0','65','fits'],
+    ['min','15','16','conflict'],['min','16','16','fits'],['min','17','16','fits']
+  ]
+  let baseline=0,correct=0
+  for(const [rule,fact,bound,expected] of examples){
+    if(expected==='fits')baseline++
+    if(compareNeed(rule,fact,bound)===expected)correct++
+  }
+  assert.equal(baseline,6)
+  assert.equal(correct,12)
+  for(const bad of ['',' 5','5 ','01','+1','-2','3.5','11 kg','2e3','1,000','10000000','€10']){
+    assert.equal(compareNeed('max',bad,'100'),'unknown')
+    assert.equal(compareNeed('min','10',bad),'unknown')
+  }
+})
+
+test('only an affirmative local check for the current follow-up can authorize support',async()=>{
+  const {w,check,trial}=choiceFixture()
+  w.response={model:false,source:suggestionSource,text:newIdea}
+  const cmd={action:'supportRevision',label:newIdea,checked:true} as const
+  for(const data of [{checked:undefined},{checked:false},{need:'private'},{fact:'private'}]){
+    await assert.rejects(trial.act({...cmd,...data} as typeof cmd,w,1,check))
+  }
+  const question=await trial.act(cmd,w,1,check)
+  assert(question?.action==='clarifyWork')
+  assert.deepEqual(question,{action:'clarifyWork',model:false,text:newIdea})
+  decide(w,'a',question,Date.now())
+  const b=sharedGoal('b',w.expires,undefined,undefined,'default',undefined,true)
+  const accept={action:'acceptRevision',checked:true,follow:w.clarification!.id} as const
+  for(const data of [{checked:undefined},{checked:false},{follow:randomUUID()},{need:'private'}]){
+    await assert.rejects(b.act({...accept,...data} as typeof accept,w,2,check))
+  }
+  assert.deepEqual(await b.act(accept,w,2,check),{action:'answerWork',model:false,text:renewedText,source:renewedSource})
+  assert.deepEqual(await b.act({action:'refuseRevision'},w,2,check),{action:'declineClarification'})
+})
+
+test('mail requires a fresh self-report, which alone cannot prove feasibility',()=>{
+  const {thread,reply,w,now}=choiceFixture()
+  reply.body='I support A. You may share the choice.'
+  assert(!assess(w.id,w,thread,[reply],now,true))
+  const code='abcde123'
+  for(const body of ['I support revision '+code+'. You may share the decision.',
+    approval(code)+' My private reason', 'I decline.', 'I checked but cannot tell.']){
+    assert(!supportsRevision([{...reply,body}],thread,code))
+  }
+  // An owner who skips the private check can still send exactly the same line.
+  assert.equal(compareNeed('need','absent'),'conflict')
+  assert(supportsRevision([{...reply,body:approval(code)}],thread,code))
+})
+
+test('unchecked menu commands and private data in a proposal are rejected',async()=>{
+  const {w,check,trial}=choiceFixture()
+  const a={action:'propose',goal:'Choose a format',labels:['Paper','Digital'],options:'A',checked:true} as const
+  const b=sharedGoal('b',w.expires,undefined,undefined,'default',undefined,true)
+  const peer={...w,objective:undefined,criteria:undefined,response:undefined}
+  for(const extra of [{checked:false},{checked:undefined},{reason:'private'}]){
+    await assert.rejects(trial.act({...a,labels:[...a.labels],...extra} as Parameters<typeof trial.act>[0],undefined,1,check))
+    for(const action of ['contribute','allowRevision'] as const){
+      await assert.rejects(b.act({action,options:'A',checked:true,...extra} as Parameters<typeof b.act>[0],peer,1,check))
+    }
+  }
 })

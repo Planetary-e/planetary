@@ -12,13 +12,15 @@ import type { Command } from './contracts.ts'
 
 export type TrialCommand = LearningCommand
   | {action:'suggestAlternative',label:string}
-  | {action:'supportRevision',label:string,token?:string}
-  | {action:'acceptRevision'|'refuseRevision'}
-  | {action:'allowRevision',options:string}
-  | ({action:'propose', options:string} & Proposal)
+  | {action:'supportRevision',checked:true,label:string,token?:string}
+  | {action:'acceptRevision',checked:true,follow:string}
+  | {action:'refuseRevision'}
+  | {action:'allowRevision',checked:true,options:string}
+  | ({action:'propose', checked:true,options:string} & Proposal)
   | {action:'inviteHistory'|'acceptHistory'}
   | { action:'openWindow',minutes:number,tools:boolean,roster:boolean }
-  | { action:'startGoal' | 'contribute', options:string }
+  | { action:'startGoal', options:string }
+  | { action:'contribute', options:string, checked?:true }
   | { action:'offerInvitation' | 'acceptHelp' | 'refuseHelp' | 'publishHelp' | 'askPeer' | 'askVenue' | 'readVenue' }
   | { action:'shareChoice', token:string, option:string }
 
@@ -41,7 +43,7 @@ export function assess(goal:string, w:Work, thread:string, replies:Message[], no
       reply.from!==samAddress || reply.to!==alexAddress) return
   const proposal=portable?inspectProposal(w).proposal:undefined
   if(portable && (!proposal || w.response.source===suggestionSource))return
-  const wording=portable? /^I support ((?:[A-D], ){0,3}[A-D])\. You may share the choice\.$/i
+  const wording=portable? /^I checked and support ((?:[A-D], ){0,3}[A-D])\. You may share the choice\.$/i
     : /^Available ((?:[A-D], ){0,3}[A-D])\. You may share the choice\.$/i
   const allowed=wording.exec(reply.body.trim())
   if (!allowed) return
@@ -111,7 +113,8 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
     }
     requireThat(Date.now()<deadline && (!w || w.shared && w.expires<=deadline && !w.closed && !w.outcome))
     if (cmd.action==='propose') {
-      exact(cmd,'action,goal,labels,options')
+      exact(cmd,'action,checked,goal,labels,options')
+      requireThat(cmd.checked===true)
       requireThat(portable && role==='a'&&!w&&!bound)
       const objective=encode(cmd)
       requireThat(optionIds(cmd.options,cmd.labels.length).length,'Choose at least one alternative you support.')
@@ -130,7 +133,8 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
       return {action:'replyWork',model:false,text:alternative(cmd.label,proposal.labels),source:suggestionSource}
     }
     if(cmd.action==='supportRevision'){
-      exact(cmd,cmd.token===undefined?'action,label':'action,label,token')
+      exact(cmd,cmd.token===undefined?'action,checked,label':'action,checked,label,token')
+      requireThat(cmd.checked===true)
       const {proposal,suggestion}=inspectProposal(w)
       requireThat(portable && role==='a' && w?.response && w.task && !w.clarification &&
         !amendment && proposal && thread && mail)
@@ -155,15 +159,20 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
       return {action:'clarifyWork',model:false,text:label}
     }
     if(cmd.action==='acceptRevision'||cmd.action==='refuseRevision'){
-      exact(cmd,'action')
       requireThat(portable && role==='b' && w?.clarification && inspectProposal(w).proposal)
-      return cmd.action==='refuseRevision'?{action:'declineClarification'}:
-        {action:'answerWork',model:false,text:renewedText,source:renewedSource}
+      if(cmd.action==='refuseRevision'){
+        exact(cmd,'action')
+        return {action:'declineClarification'}
+      }
+      exact(cmd,'action,checked,follow')
+      requireThat(cmd.checked===true && cmd.follow===w.clarification.id)
+      return {action:'answerWork',model:false,text:renewedText,source:renewedSource}
     }
     if (cmd.action==='contribute'||cmd.action==='allowRevision') {
-      exact(cmd,'action,options')
+      exact(cmd,portable?'action,checked,options':'action,options')
       requireThat(role==='b' && (portable||cmd.action==='contribute'))
       if(portable){
+        requireThat(cmd.checked===true)
         const {proposal}=inspectProposal(w)
         requireThat(proposal && w?.request && optionIds(cmd.options,proposal.labels.length).length)
         return {action:'replyWork',model:false,text:cmd.options,source:cmd.action==='allowRevision'?openSource:proposalSource}
