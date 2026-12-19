@@ -118,7 +118,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
     identity!.binding,round,Number(process.env.PLANETARY_SHARED_UNTIL)) : undefined
   const trial = process.env.PLANETARY_SHARED_UNTIL && role!=='c'
     ? (await import('./shared-goal.ts')).sharedGoal(role,Number(process.env.PLANETARY_SHARED_UNTIL),
-        process.env.TRIAL_THREAD,mail,name,round) : undefined
+        process.env.TRIAL_THREAD,mail,name,round,process.env.PLANETARY_PROPOSAL==='1') : undefined
   const routed=!!(trial && PLANETARY_TEAM)
   requireThat(!trial || (channel?.view().general && (routed ? scoped && (role==='b'||routing) : !scoped)))
   if(routed){

@@ -123,3 +123,14 @@ PLANETARY_NO_OVERLAP=1 npm run test:learning
 ```
 
 All arms use fictional inputs and local services. Each command also runs the ordinary two-goal email checklist on the feasible inputs. [Decision 064](decisions/064-workshop-learning.md) documents the storage boundary and [EXP-081](experiments/EXP-081.md) reports results and limitations.
+
+## Propose alternatives across domains
+
+With the [local settings](#rehearse-locally), run `npm run trial:choices`. This opens a temporary synthetic exercise on one host. Use the same organizer and contributor launchers and the venue mail client described above. Keep the supervisor directory private. All three participants can work without AI. Close the private tabs and stop the launcher with Ctrl+C for normal cleanup.
+
+1. Alex enters a fictional goal and two to four different names. For example, choose a format for an online field guide from accessible HTML, a video course, an interactive map and a print PDF. Enter only information both people may read. Mark acceptable alternatives and choose **Save privately**. The goal can have up to 96 characters and each name up to 64, subject to the 240-byte serialized question limit. Nothing is shortened automatically.
+2. Lee publishes a general offer. Alex searches, requests a channel, waits for Lee's approval, verifies the offer and invites Lee. After Lee accepts, Alex reviews the goal and options and chooses **Send question**. Lee can decline or send one or more acceptable IDs. Neither the reason nor any private materials are required.
+3. Alex checks for overlap and previews a single email to Sam. A disjoint pair stops here. Sam can ignore it, decline, withdraw or reply with the letters they support. For example, `I support A, B, C. You may share the choice.` Use plain text with no signature or quotation. Extra text, multiple replies or unclear permission stop release.
+4. Alex checks test email, reviews all three contributions and confirms only a single supported alternative. Verify its name on Lee's screen. A tie stays unresolved. A new proposal needs a fresh session and consent. No external action follows.
+
+Run `npm run test:choices` for the four fictional comparisons and `PLANETARY_CHOICE_STOPS=1 npm run test:choices` for a tie and incompatible choices. See [Decision 065](decisions/065-shared-proposals.md) and [EXP-082](experiments/EXP-082.md).

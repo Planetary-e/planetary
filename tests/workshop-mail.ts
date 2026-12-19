@@ -1,3 +1,4 @@
+import { proposalMail, type Proposal } from '../src/proposal.ts'
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
@@ -22,7 +23,7 @@ export function answer(ids:string){return ids==='decline'?'No thanks. VENUE_REFU
 
 // The manual team communicates by plain email alone. Two isolated test
 // accounts use different SMTP ports and credentials for the two contacts.
-export async function manual(root:string,checks:string,staff:string,available:string,pickup=false) {
+export async function manual(root:string,checks:string,staff:string,available:string,pickup=false,proposal?:Proposal) {
   const start=clock(),deadline=Date.now()+600000
   const venue=await testMail(join(root,'venue'),deadline)
   const peer=await testMail(join(root,'peer'),deadline)
@@ -32,16 +33,22 @@ export async function manual(root:string,checks:string,staff:string,available:st
       id:wireMessageId(id),inbox:join(root,to===venue?'venue':'peer','sent'),body})
   }
   try {
-    await send(peer,(pickup?'Alex here. For one fictional equipment pickup, which slots A–D have a van? ':
+    if(proposal)await send(peer,proposalMail(proposal,deadline,'you'))
+    else await send(peer,(pickup?'Alex here. For one fictional equipment pickup, which slots A–D have a van? ':
       'Alex here. For one fictional repair workshop, which slots A–D have tools and a volunteer? ')+
       'Reply by '+new Date(deadline).toISOString()+'. Participation is optional. No booking or reuse. Only the chosen ID will return.')
-    await reply(join(root,'peer'),peer,staff)
-    await send(venue,invitation(deadline,'Lee',pickup?'pickup':'workshop'))
-    await reply(join(root,'venue'),venue,answer(available))
+    const support=(ids:string)=>answer(ids).replace('Available ','I support ')
+    await reply(join(root,'peer'),peer,proposal?support(staff):staff)
+    await send(venue,proposal?proposalMail(proposal,deadline,'Lee'):invitation(deadline,'Lee',pickup?'pickup':'workshop'))
+    await reply(join(root,'venue'),venue,proposal?support(available):answer(available))
     const read=(m:Mail)=>m.box.replies(m.thread,'email')[0].body.trim()
     const roster=read(peer), note=read(venue)
     // An idealized manual checklist, independent of the product or answer key.
-    const options=[...checks].filter(id=>roster.includes(id) && note.startsWith('Available ') &&
+    function allowed(line:string,id:string){
+      return line.startsWith('I support ') && line.endsWith('. You may share the choice.') &&
+        line.split('.')[0].slice(10).split(', ').includes(id)
+    }
+    const options=proposal?[...checks].filter(id=>allowed(roster,id)&&allowed(note,id)):[...checks].filter(id=>roster.includes(id) && note.startsWith('Available ') &&
       note.endsWith('You may share the choice.') && note.split('.')[0].slice(10).split(', ').includes(id))
     const result=options.length===1?options[0]:'unresolved'
     if(result!=='unresolved'){

@@ -146,7 +146,7 @@ function App() {
   }
   const role = session?.view.role ?? workspace?.role
   const team=session&&'channel' in session?session.channel?.team:undefined
-  const routed=session && 'peer' in session && session.trial?.recipient
+  const routed=session && 'peer' in session && (session.trial?.recipient || session.trial?.choice)
   const mailbox = role === 'c'
   const general = session && ('peer' in session ? session.channel?.general : session.view.general)
   useEffect(() => { document.title = mailbox ? 'Sam’s Test Mail' : 'Planetary · Local Collaboration' }, [mailbox])

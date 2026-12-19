@@ -38,8 +38,8 @@ export async function testMail(root:string,deadline:number,port=0,replies=join(r
   return {thread,secret,account,box,async close(){await box.close();db.close()}}
 }
 
-export async function launch(root:string,base:number,deadline:number,routed=false,round?:Round) {
-  requireThat(!round || !routed)
+export async function launch(root:string,base:number,deadline:number,routed=false,round?:Round,portable=false) {
+  requireThat(Number(!!round)+Number(routed)+Number(portable)<=1)
   requireThat(Number.isInteger(base) && base>=1024 && base<=(routed?65522:65531))
   const checkout=realpathSync(process.env.RESONANCE_CHECKOUT!)
   const deps=realpathSync(process.env.RESONANCE_DEPENDENCIES||checkout)
@@ -113,7 +113,7 @@ export async function launch(root:string,base:number,deadline:number,routed=fals
             blocked.map(path=>'(subpath '+JSON.stringify(realpathSync(path))+')').join(' ')+')',
             process.execPath,'--experimental-transform-types']
         }),
-        silent:true,env:{...(round && {PLANETARY_LEARNING_ROUND:round}),OWNER:token,BASE:String(port-Number(role==='b')),PLANETARY_RUNTIME:realpathSync(dir),
+        silent:true,env:{...(portable && {PLANETARY_PROPOSAL:'1'}),...(round && {PLANETARY_LEARNING_ROUND:round}),OWNER:token,BASE:String(port-Number(role==='b')),PLANETARY_RUNTIME:realpathSync(dir),
           ...(routed ? {PLANETARY_TEAM:JSON.stringify(role==='a'?settings:{[names[i]]:settings[names[i]]})}
             : {PLANETARY_CHANNEL:settings.default}),PLANETARY_SHARED_UNTIL:String(deadline),
           RESONANCE_CHECKOUT:checkout,RESONANCE_DEPENDENCIES:deps,
@@ -141,7 +141,7 @@ if(import.meta.main) {
   const root=mkdtempSync(join(tmpdir(),'planetary-workshop-'))
   try {
     const routed=process.argv.includes('--routes')
-    const run=await launch(root,Number(process.env.PLANETARY_PORT||4930),Date.now()+1200000,routed)
+    const run=await launch(root,Number(process.env.PLANETARY_PORT||4930),Date.now()+1200000,routed,undefined,process.argv.includes('--choices'))
     console.log('Synthetic test only. Separate owner launchers and venue mail settings in',root)
     await Promise.race([once(process,'SIGINT'),once(process,'SIGTERM')])
     await run.close()

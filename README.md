@@ -6,6 +6,8 @@ Planetary is an open-source project to help people find one another, agree on wh
 
 **What works today.** [Alpha 1](docs/alpha.md) remains available. In a separate [shared goal rehearsal](docs/shared-goal.md#rehearse-locally), two local nodes and a venue contact using ordinary test email choose one workshop slot. A different reply changes the decision. No AI or real booking is involved. [The scripted comparison](docs/experiments/EXP-078.md) measures software behaviour. Real participant effort remains unknown.
 
+[Choose together](docs/shared-goal.md#propose-alternatives-across-domains) lets an organizer write a fictional goal and name two to four alternatives. A peer and an ordinary test email participant review them independently. The organizer can return one mutually supported choice. [Four local examples](docs/experiments/EXP-082.md) use the same workflow. No purchase, booking or binding vote follows.
+
 [Mission](MISSION.md) · [Roadmap](ROADMAP.md) · [Alpha evidence](docs/alpha.md#how-the-experiments-inform-this-release) · [Research through EXP-058](docs/research-report.md)
 
 [Universal participation](MISSION.md#universal-participation) means someone should be able to complete a collaboration entirely through WhatsApp or email without creating a Planetary account or using AI. Both channels are [strategic product priorities](ROADMAP.md#universal-participation).

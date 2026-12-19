@@ -4,6 +4,8 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Shared proposal v1](decisions/065-shared-proposals.md) is a local process for reviewing two to four named alternatives across three people. It checks for a unique common option and blocks unsupported releases. It cannot authorize a purchase, booking, vote or other commitment. [EXP-082](experiments/EXP-082.md) measures supported recommendations, incorrect releases, requests and elapsed time. Human effort remains unmeasured.
+
 [Workshop learning v1](decisions/064-workshop-learning.md) is a temporary organizer process. It carries an approved spending preference, a separately authorized role observation and a reversible method into a second task. It cannot grant consent, choose a recipient, submit a decision or read mail. [EXP-081](experiments/EXP-081.md) measures supported deliveries, avoidable requests, incorrect stops and review actions. Human effort remains unknown.
 
 [Workshop routing v1](decisions/063-workshop-routing.md) is a temporary organizer process. It enforces one outstanding approach across independent peer workspaces and checks the signed offer deadline. It cannot infer capability, invite automatically or transfer permission. [EXP-080](experiments/EXP-080.md) measures supported deliveries after a refusal, expired approaches blocked, tasks and requests. Human relevance and interruption cost remain unmeasured.

@@ -34,6 +34,8 @@ See [Decision 007](docs/decisions/007-local-network.md) for the implemented loca
 
 [Decision 064](docs/decisions/064-workshop-learning.md) keeps the personal notebook and selected method separate from encrypted role history in an optional two-task rehearsal. The same enrolled people establish a new channel. Opening a prior role note requires mutual agreement again. The owner can restore manual review without restoring forgotten data.
 
+[Decision 065](docs/decisions/065-shared-proposals.md) allows a goal and ordered list of alternatives in the same authenticated question. Private checks stay independent. The organizer previews a separate email, can release one supported ID and has no authority to make a binding commitment through this process.
+
 ## Current capabilities and remaining work
 
 | Component | Starting point and responsibility |

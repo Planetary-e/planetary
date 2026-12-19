@@ -1,3 +1,5 @@
+import { cases as proposalCases } from './proposal-fixtures.ts'
+import { decode, encode, inspectProposal, proposalSource } from '../src/proposal.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { randomBytes } from 'node:crypto'
 import { workshopLearning, type LessonAction, type Round } from '../src/workshop-learning.ts'
@@ -303,4 +305,94 @@ test('normal invitation and ordinary acceptance give no permission to remember a
   assert.deepEqual(allowed,{action:'decideWork',history:false,accept:true})
   const ordinary=sharedGoal('a',w.expires,randomUUID())
   await assert.rejects(ordinary.act({action:'inviteHistory'},w,1,check))
+})
+
+function support(ids:string){
+  return 'I support '+[...ids].join(', ')+'. You may share the choice.'
+}
+
+function choiceFixture(labels=['Red','Green','Blue','Gold'],goal='Choose a display color') {
+  const {w,now,reply,thread,inbox,out,check}=fixture()
+  const objective=encode({goal,labels})
+  Object.assign(w,{objective,request:{text:objective,model:false},response:{text:'ABD',source:proposalSource,model:false}})
+  const trial=sharedGoal('a',w.expires,thread,{async send(m){out.push(m)},async replies(){return inbox}},'default',undefined,true)
+  const solve=(alex:string,lee:string,sam:string)=>{
+    const work={...w,criteria:alex,response:{...w.response!,text:lee}}
+    return assess(w.id,work,thread,[{...reply,body:support(sam)}],now,true)
+  }
+  return {w,trial,solve,now,reply,thread,inbox,out,check}
+}
+
+test('each person is decisive in each of the four proposal fixtures',()=>{
+  for(const {labels,goal,alex,lee,sam,key} of proposalCases){
+    const {solve}=choiceFixture(labels,goal)
+    const inputs:[string,string,string]=[alex,lee,sam]
+    assert.equal(solve(...inputs),key)
+    for(let i=0;i<3;i++){
+      const changed:[string,string,string]=[...inputs]
+      changed[i]='ABCD'
+      assert.equal(solve(...changed),undefined)
+      const other=[...'ABCD'].find(id=>!inputs[i].includes(id))!
+      changed[i]=other
+      assert.equal(solve(...changed),other)
+    }
+  }
+})
+
+test('all non-empty approvals for two to four alternatives match an independent bitwise checklist',()=>{
+  const ids=(mask:number)=>[...'ABCD'].filter((_,i)=>mask&(1<<i)).join('')
+  let total=0
+  for(const count of [2,3,4]){
+    const {solve}=choiceFixture(['Birch','Cherry','Pear','Pine'].slice(0,count))
+    const n=1<<count
+    for(let a=1;a<n;a++)for(let b=1;b<n;b++)for(let c=1;c<n;c++){
+      const agreed=ids(a&b&c)
+      assert.equal(solve(ids(a),ids(b),ids(c)),agreed.length===1?agreed:undefined)
+      total++
+    }
+  }
+  assert.equal(total,3745)
+})
+
+test('fresh goal, finite options, no mixed modes and no silent truncation',async()=>{
+  const {trial,check,w}=choiceFixture()
+  const cmd={action:'propose',goal:'Choose a format',labels:['Audiolibro','Guía PDF'],options:'AB'} as const
+  const proposed={...cmd,labels:[...cmd.labels]}
+  const step=await trial.act(proposed,undefined,0,check)
+  assert(step?.action==='objective')
+  assert.deepEqual(decode(step.objective),{goal:cmd.goal,labels:cmd.labels})
+  for(const change of [{options:'C'},{options:'AA'},{options:'none'},{labels:['A']},{labels:['A','B','C','D','E']},
+      {labels:['Guide','guide']},{labels:['é','e\u0301']},{labels:['a',' ']},{goal:'x\ny'},{extra:'forward'},
+      {goal:'文'.repeat(90)}]){
+    await assert.rejects(trial.act({...proposed,...change},undefined,0,check))
+  }
+  await assert.rejects(trial.act(proposed,w,0,check))
+  await assert.rejects(trial.act({action:'startGoal',options:'AB'},undefined,0,check))
+  await assert.rejects(fixture().trial.act(proposed,undefined,0,check))
+  const b=sharedGoal('b',w.expires,undefined,undefined,'default',undefined,true)
+  const incoming={...w,objective:undefined,criteria:undefined,response:undefined,request:{text:step.objective,model:false as const}}
+  await assert.rejects(b.act({action:'contribute',options:'D'},incoming,0,check))
+  assert((await b.act({action:'contribute',options:'A'},incoming,0,check))?.action==='replyWork')
+  assert(inspectProposal({...w,request:incoming.request}).invalid)
+})
+
+test('no overlap blocks email, changed evidence invalidates release, no second send',async()=>{
+  const {trial,w,reply,check,out,thread,now}=choiceFixture(['PDF','Print','Audio'])
+  w.criteria='AB'
+  w.response!.text='C'
+  await assert.rejects(trial.act({action:'askVenue'},w,1,check))
+  assert.equal(out.length,0)
+  w.response!.text='AC'
+  await trial.act({action:'askVenue'},w,1,check)
+  assert.equal(out.length,1)
+  await assert.rejects(trial.act({action:'askVenue'},w,1,check))
+  for(const body of ['I decline',support('AD'),support('AA'),support('A')+' Except A.',support('A').split('.')[0],'Available A. You may share the choice.']){
+    assert.equal(assess(w.id,w,thread,[{...reply,body}],now,true),undefined)
+  }
+  reply.body=support('A')
+  await trial.act({action:'readVenue'},w,1,check)
+  const review=trial.view(w,1).review!
+  assert.equal(review.option,'A')
+  reply.body='I withdraw.'
+  await assert.rejects(trial.act({action:'shareChoice',option:'A',token:review.token},w,1,check))
 })

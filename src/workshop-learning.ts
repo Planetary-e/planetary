@@ -1,3 +1,4 @@
+import { overlap } from './proposal.ts'
 import type { DatabaseSync } from 'node:sqlite'
 import { notebook } from './memory.ts'
 import { experience } from './experience.ts'
@@ -16,7 +17,7 @@ const method='Check for a common slot before asking a third person.'
 // No venue evidence is accepted by this function.
 export function preflight(enabled:boolean,criteria?:string,answer?:string) {
   if(!enabled || !criteria || !answer)return
-  return [...'ABCD'].filter(id=>criteria.includes(id)&&answer.includes(id)).join('')
+  return overlap(criteria,answer)
 }
 
 export function affordable(limit:number,prices:number[]){
