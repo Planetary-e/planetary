@@ -77,6 +77,7 @@
 | [073](073-first-owner.md) | Local preview | Complete a private decision, choose bounded assistance and evaluate one contact |
 | [074](074-connected-brief.md) | Local preview | Bind one reviewed shortlist to a shared decision and show the result temporarily |
 | [075](075-outcome-memory.md) | Local preview | Keep one choice briefly after three separate approvals |
+| [076](076-coordination-effort.md) | Evaluation protocol | Measure active work per verified decision and keep simulator costs separate |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

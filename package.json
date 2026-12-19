@@ -13,6 +13,8 @@
     "test:alpha:3:shared": "vite build web && node --experimental-transform-types --test tests/project-trial.local.ts",
     "alpha:3": "vite build web && node scripts/first-owner.ts",
     "e2e:first": "vite build web && node --test tests/first-owner.e2e.ts",
+    "study:workshop:effort": "node --experimental-transform-types scripts/workshop-effort.ts --synthetic-local",
+    "report:workshop:effort": "node --experimental-transform-types scripts/workshop-cost.ts",
     "study:first": "node scripts/first-owner-study.ts",
     "dev": "vite build web && node scripts/demo.ts",
     "demo": "npm run dev",

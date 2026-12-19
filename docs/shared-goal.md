@@ -85,6 +85,27 @@ Add `--second-deck` to alternate which timetable comes first. Use the same roles
 
 Run `npm run test:workshop-community` to exercise both orders with synthetic inputs. See [EXP-087](experiments/EXP-087.md) for what was verified. The timing data cannot answer whether people will use the workflow.
 
+### Observe thinking and replies
+
+With three independent testers and separate agreement to measurement, add `--measure` to the community launcher. For example, run `npm run trial:workshop-community -- --email-first --measure`. Use a fresh private [observer sheet](workshop-observer.html) tab or printout per round. Keep test materials and timing out of participants' other workspaces. If someone prefers no measurement, use the standard command. No recruiting or real mail is involved.
+
+Start when the directory appears. For each person switch between setup, thinking and replying, other active work, waiting and pause. Thinking and replying covers reading, checking facts, deciding, composing and responding. Count a switch from unrelated work as an interruption. Wait only while blocked on this task. Pause during unrelated work. Keep the device awake. Stop at delivery or the observed end condition before checking the answer key. Interpret `reportedMs` as time to the facilitator report and `elapsedMs` as time through verification. Neither measures active effort.
+
+Transfer each role's totals after both rounds. Enter eight space-separated nonnegative integers in this order.
+
+1. Setup seconds.
+2. Total active task seconds, including thinking and replying.
+3. Seconds spent thinking and replying within that total.
+4. Waiting seconds.
+5. Interruptions.
+6. Messages sent.
+7. Times the facilitator had to help.
+8. Out-of-pocket cost in euro cents.
+
+Use `?` for any unobserved field, including a timer left unused. Blank skips that row. Zero means observed absence. Stop discards the timing entry. Invalid or inconsistent numbers discard the entry. No names or correspondence. Discard times in both tabs and keep terminal output private. If timing is interrupted, keep the attempt in the outcome tally and mark effort unknown.
+
+[Decision 076](decisions/076-coordination-effort.md) defines the primary measure and [EXP-095](experiments/EXP-095.md) describes the separate synthetic comparison. Real attention and willingness to participate remain unmeasured.
+
 ## Run the paired session
 
 **Workshop pair v1** is an optional rehearsal for a facilitator and three independent volunteers with fictional roles. [Print two observer sheets](workshop-observer.html). The same person must keep the same role across both rounds. Each person gets a fresh set of facts. No real contacts, credentials or bookings are needed. See [the local validation](experiments/EXP-079.md).

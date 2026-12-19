@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-095](EXP-095.md) separates participant effort from software latency, compares five offline workflows and tests the simulated owners against independent role keys.
+
 [EXP-094](EXP-094.md) tests explicit permission to retain a group recommendation after closure, refusal and deletion in the original project.
 
 [EXP-093](EXP-093.md) changes the email answer in two connected rehearsals of one saved project using real local Resonance.

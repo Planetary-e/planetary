@@ -4,6 +4,8 @@
 
 ## Current priority · 19 December 2026
 
+Use [Coordination effort v1](docs/decisions/076-coordination-effort.md) to compare active work per verified completion and the burden on each contributor. The email stopwatch measures software. Validate the simulated participants before drawing any conclusions from the five workflow replay.
+
 [Connected brief v1](docs/decisions/074-connected-brief.md) now supports a temporary, nonbinding result in a saved project. Measure whether the checks and requested receipt justify the effort compared with email. [Outcome memory v1](docs/decisions/075-outcome-memory.md) now supports a separately approved return after closure. Test whether a next-day reminder actually saves another round of questions and whether everyone understands offline retention.
 
 [Alpha 3](docs/alpha-3.md) starts with one owner. Validate a useful private brief, one consequential question and a return to the same decision. Compare with a paper checklist. Test whether assistance reduces repetition without increasing recipient burden. Keep voluntary continuity with a separate identity as a later step. Keep distributed inference and WhatsApp independent. No requirement to recruit people for synthetic development.
