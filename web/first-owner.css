@@ -1,0 +1,43 @@
+.fo .planetary-main { padding-top: 40px }
+.fo .interaction, .fo-stack, .fo-grid > *, .fo .card { min-width: 0 }
+.fo .header-inner { gap: 16px }
+.fo-private, .fo-top, .fo-row > div { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.fo-private { color: var(--accent); margin-right: auto; font-size: 14px }
+.fo-top, .fo-row > div { justify-content: space-between }
+.fo-top label { max-width: 100% }
+.fo-top h1 { font: 400 clamp(38px, 5vw, 64px)/1.07 Georgia, serif; letter-spacing: -.05em }
+.fo .eyebrow { margin-bottom: 10px }
+.fo-goal { margin: 15px 0 28px; font-size: 18px; color: var(--muted); line-height: 1.5 }
+.fo-grid { display: grid; grid-template-columns: minmax(0,1.52fr) minmax(300px,1fr); gap: 22px }
+.fo-stack { display: flex; flex-direction: column; gap: 20px }
+.fo .card { padding: clamp(20px, 2.4vw, 32px); overflow-wrap: anywhere }
+.fo .card p { font-size: 15px }
+.fo .card .eyebrow { font-size: 11px; color: var(--accent) }
+.fo .fo-pick { background: #e4ecdb; border-color: #cddbbf }
+.fo .fo-pick h2 { font-size: clamp(34px,4vw,48px); color: var(--accent-strong) }
+.fo .fo-pick p:not(.eyebrow) { font-size: 17px; color: #334c38 }
+.fo .button { margin: 14px 8px 0 0 }
+.fo small { display: block; font-size: 13px; line-height: 1.45; color: #52604d; margin-top: 10px }
+.fo summary { font-size: 15px; font-weight: 650; color: var(--accent); padding-top: 15px }
+.fo details[open] > * + *, .fo form > * + *, .fo label, .fo textarea { display: block; margin-top: 10px }
+.fo details[open] > button { display: inline-flex }
+.fo .fo-fields { display: flex; gap: 10px; flex-wrap: wrap }
+.fo-fields label { margin-top: 0; min-width: 76px; flex: 1 }
+.fo-row { border-top: 1px solid #e6e5db; padding-top: 18px; margin-top: 18px }
+.fo-row > div { margin-bottom: 6px }
+.fo-row span { color: var(--accent); font-size: 14px; font-weight: 600 }
+.fo .fo-row small { color: #77542c; margin-top: 4px }
+.fo input, .fo select { min-width: 0; max-width: 100% }
+@media (max-width: 780px) {
+  .fo-grid { grid-template-columns: minmax(0,1fr) }
+  .fo-private { display: none }
+  .fo .profile { border: 0; padding: 0; font-size: 12px }
+  .fo .avatar { display: none }
+  .fo .wordmark { font-size: 21px }
+  .fo-top label { width: 100% }
+  .fo .planetary-main { padding-top: 26px }
+}
+
+.fo .fo-alert { position: fixed; top: 12px; left: 5vw; right: 5vw; z-index: 3; box-shadow: 0 8px 36px #26362b36 }
+.fo .fo-source { margin-bottom: 20px }
+.fo .fo-source summary { padding-top: 0 }

@@ -1,0 +1,123 @@
+import { createServer } from 'node:http'
+import { randomBytes, randomUUID } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { once } from 'node:events'
+import { pathToFileURL } from 'node:url'
+import { allowance, contribution, current, edit, invitation, type RequestCard } from '../src/first-owner.ts'
+import { firstStore } from '../src/first-store.ts'
+import { localPolicy, reviewer, reviewScope, type Answer } from '../src/owner-router.ts'
+import { Blocked, requireThat } from '../src/policy.ts'
+import { repo,runtime,writeLauncher } from '../src/runtime.ts'
+
+export async function firstOwner() {
+  const name='first-owner'
+  const store=firstStore(name)
+  const token=randomBytes(32).toString('hex')
+  const review=reviewer()
+  let origin='',revision=randomUUID(),p=store.initial
+  let card:(RequestCard & ReturnType<typeof contribution>)|undefined
+  let active:AbortController|undefined
+  const server=createServer(async (req,res)=>{
+    res.setHeader('Cache-Control','no-store')
+    res.setHeader('X-Content-Type-Options','nosniff')
+    res.setHeader('Referrer-Policy','no-referrer')
+    res.setHeader('Content-Security-Policy',"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; img-src 'self' data:")
+    try{
+      requireThat('http://'+req.headers.host===origin)
+      const path=req.url??''
+      if(req.method==='GET'&&(path==='/first-owner'||/^\/assets\/[\w.-]+\.(js|css)$/.test(path))){
+        const file=path==='/first-owner'?'index.html':path.slice(1)
+        res.setHeader('Content-Type',file.endsWith('.html')?'text/html':file.endsWith('.css')?'text/css':'text/javascript')
+        res.end(readFileSync(resolve(repo,'web/dist',file)))
+        return
+      }
+      requireThat(path==='/api/first'&&req.headers.authorization==='Bearer '+token)
+      let answer:Answer|undefined
+      if(req.method==='POST'){
+        requireThat(req.headers.origin===origin&&req.headers['content-type']==='application/json')
+        const chunks:Buffer[]=[]
+        let size=0
+        for await(const chunk of req){
+          size+=chunk.length
+          requireThat(size<=4096)
+          chunks.push(chunk)
+        }
+        const {revision:expected,index,command}=JSON.parse(Buffer.concat(chunks).toString())
+        const now=Date.now()
+        requireThat(expected===revision,'This view has changed. Reload before continuing.')
+        const {project}=current(p,index,now)
+        if(command.kind==='review'){
+          requireThat(!active&&['off','medium','high'].includes(command.effort))
+          const policy=localPolicy(name,command.effort)
+          const reserve=allowance(p,now)
+          requireThat(command.reserve===reserve&&command.deadline===project.deadline&&now<project.deadline)
+          const task=index+'/'+revision
+          const expires=Math.min(now+policy.maxMs,project.deadline,reserve?p.reserve!.expires:Infinity)
+          const grant={...reviewScope(policy,task,project,reserve,now),approved:true,expires}
+          const control=active=new AbortController()
+          res.once('close',()=>control.abort())
+          revision=randomUUID()
+          try{answer=await review(policy,task,project,reserve,grant,control.signal)}
+          finally{active=undefined}
+        }else{
+          if(command.kind==='ask'){
+            const next=invitation(p,index,now,command.name)
+            requireThat(!card||card.expires<=now)
+            requireThat(next.question===command.question)
+            const result=contribution(p,next,now)
+            const after=edit(p,index,{kind:'exclude',name:next.name},now)
+            store.save(after)
+            p=after
+            card={...next,...result}
+          }else if(command.kind==='withdraw'){
+            requireThat(card&&index===card.index)
+            card=undefined
+          }else{
+            const next=edit(p,index,command,now)
+            store.save(next)
+            p=next
+            card=undefined
+          }
+          active?.abort()
+          revision=randomUUID()
+        }
+      }else requireThat(req.method==='GET')
+      const now=Date.now()
+      if(card&&now>=card.expires)card=undefined
+      const shared=card
+      res.setHeader('Content-Type','application/json')
+      res.end(JSON.stringify({revision,p,now,shared,answer}))
+    }catch(error){
+      res.writeHead(403,{'Content-Type':'application/json'})
+      res.end(JSON.stringify({error:error instanceof Blocked?error.message:'Action stopped. Refresh your private view.'}))
+    }
+  })
+  server.listen(0,'127.0.0.1')
+  await once(server,'listening')
+  const address=server.address()
+  requireThat(address&&typeof address!=='string')
+  origin='http://127.0.0.1:'+address.port
+  const url=origin+'/first-owner#'+token
+  const launcher=resolve(runtime(),'first-owner.html')
+  writeLauncher(launcher,'<!doctype html><meta name="referrer" content="no-referrer"><title>Planetary</title><a href="'+url+'">Open the fictional workspace</a>')
+  let closed=false
+  return {url,launcher,async close(){
+    if(closed)return
+    closed=true
+    active?.abort()
+    server.close()
+    server.closeAllConnections()
+    await once(server,'close')
+    store.close()
+  }}
+}
+
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+  process.umask(0o077)
+  process.env.PLANETARY_RUNTIME=resolve(runtime(),'alpha-three')
+  const app=await firstOwner()
+  console.log('Open the private launcher on this computer · '+app.launcher)
+  process.once('SIGINT',()=>void app.close())
+  process.once('SIGTERM',()=>void app.close())
+}

@@ -9,6 +9,9 @@
   },
   "scripts": {
     "build": "tsc --noEmit && vite build web",
+    "alpha:3": "vite build web && node scripts/first-owner.ts",
+    "e2e:first": "vite build web && node --test tests/first-owner.e2e.ts",
+    "study:first": "node scripts/first-owner-study.ts",
     "dev": "vite build web && node scripts/demo.ts",
     "demo": "npm run dev",
     "reset": "node scripts/reset.ts",

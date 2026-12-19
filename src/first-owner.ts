@@ -1,0 +1,194 @@
+import { advice, changeMethod, type MethodState } from './learned-method.ts'
+import { hour, line, requireThat } from './policy.ts'
+
+export type Option = { name:string, euros:number, hours:number, reach:number, source:string, needs?:string, stale?:boolean, question?:string }
+export type Project = {
+  title:string, goal:string, deadline:number, euros:number, hours:number, offers:Option[],
+  history?:{name:string,at:number,next:string,outcome?:string}[]
+  decision?:{choice:number, at:number, next:string, outcome?:string}
+}
+export type Portfolio = {
+  projects:Project[], reserve?:{euros:number, confirmed:number, expires:number},
+  method?:MethodState, disabled:string[]
+}
+export const day = hour*24
+export const founder = 'Inés Vidal'
+// Small, explicit L1 grammar. A match fills a draft, never authorizes a change.
+export function readLimits(text:string){
+  const pair=/^(?:I (?:now )?have|We have|I can spare) €([1-9]\d{0,5}|0) and ([1-9]\d{0,3}|0) (?:hours?|h)\.?$/i.exec(text.trim())
+  if(!pair||Number(pair[1])>100000||Number(pair[2])>2000)return
+  return {euros:Number(pair[1]),hours:Number(pair[2])}
+}
+export const files=[
+  ['March · Sol wrote that the hall could seat 32 before the lift was installed.',
+   'November · The revised plan shows a wider aisle. The drawing lists no accessible bench count.',
+   'December · The studio includes 24 repair kits. The library has 18 fixed stations.'],
+  ['Pilot log · Twelve teams installed from the text guide. The last video had no captions.',
+   'Release note · A USB driver changed after the Linux build passed. Retest before distribution.'],
+  ['2025 proposal · Seven sites met in person. Five also joined the remote briefing.',
+   'Draft annex · Eleven sites expressed interest before the eligibility rules changed. Interest is not a commitment.'],
+  ['Family note · Keep the originals offline. Last year the emailed album went to an obsolete address.',
+   'Inventory · Five spare drives and a six-copy print quote. No uploads planned.']
+]
+const option = (name:string,euros:number,hours:number,reach:number,source:string,needs?:string,question?:string,stale=false) =>
+  ({name,euros,hours,reach,source,needs,question,stale})
+export function portfolio(now:number):Portfolio {
+  return {disabled:[],projects:[
+    {title:'Porto workshop', goal:'Give as many local makers as possible a hands-on repair session.',
+      deadline:now+5*day,euros:650,hours:8,offers:[
+        option('Library lab',420,6,18,'Library technical sheet · 18 benches'),
+        option('Foundry hall',540,7,32,'Old quote says 32. The latest floor plan omits accessible capacity.',
+          'accessible benches','Can Foundry hall accommodate 32 people at accessible benches?',true),
+        option('Studio annex',620,8,24,'Revised studio quote · includes kits')]},
+    {title:'Open sensor release',goal:'Help volunteer teams install the sensor without live support.',
+      deadline:now+36*hour,euros:350,hours:5,offers:[
+        option('Video guide',330,6,20,'Recording estimate · includes captions'),
+        option('Text tutorial',90,4,12,'Documentation sprint notes'),
+        option('Install kit',230,5,25,'Packaging proposal · obsolete Linux test',
+          'Linux compatibility','Does the current Install kit work on Linux?',true)]},
+    {title:'European research proposal',goal:'Reach more potential pilot sites before the concept note closes.',
+      deadline:now+9*day,euros:900,hours:10,offers:[
+        option('Baltic visit',860,10,7,'Updated travel offer'),
+        option('Partner briefing',340,5,5,'Previous consortium proposal'),
+        option('Open clinic',650,8,11,'Draft pilot annex · site count disputed',
+          'pilot eligibility','Are all 11 proposed sites eligible for Open clinic?')]},
+    {title:'Family archive',goal:'Help relatives review the family archive privately.',
+      deadline:now+15*day,euros:170,hours:4,offers:[
+        option('Printed index',150,3,6,'Printer quote'),
+        option('Offline copies',60,4,5,'Drive inventory'),
+        option('Home visit',90,6,8,'Travel timetable')]}
+  ]}
+}
+
+// Fictional contact cards are independent from permission to ask a question.
+export const contacts = ['Mira','Noé','Luz','Ada','Rui','Lotte','Eli','Anu','Leo','Jo','Nika','Jan',
+  'Sol','Teo','Nora','Pia','Cleo','Ben','Iris','Ola','Dani','Paz','Una','Alba'].map((name,i)=>({
+    name, skill:['accessible benches','Linux compatibility','pilot eligibility','translation','finance','design'][i%6],
+    history:['Left the project last spring','Last request went unanswered','Confirmed one detail in the last pilot','Prefers no requests'][Math.floor(i/6)],
+    current:i>=6, optedIn:i>=6&&i<18, reliable:i>=12&&i<18
+  }))
+export function candidates(p:Portfolio,skill:string,relationships=true){
+  return contacts.filter(c=>c.skill===skill && c.current && c.optedIn && !p.disabled.includes(c.name))
+    .sort((a,b)=>relationships?Number(b.reliable)-Number(a.reliable):0)
+}
+export function allowance(p:Portfolio,now:number) {
+  return p.reserve && p.reserve.expires>now?p.reserve.euros:0
+}
+export function rank(project:Project,reserve:number,now:number,verified=-1) {
+  const available=project.euros-reserve
+  const rows=project.offers.map((o,i)=>{
+    const issues:string[]=[]
+    if(now>=project.deadline)issues.push('deadline passed')
+    if(o.euros>available)issues.push('€'+(o.euros-available)+' over budget')
+    if(o.hours>project.hours)issues.push((o.hours-project.hours)+' h over time')
+    const pending=!!o.needs && verified!==i
+    return {i,...o,issues,pending}
+  })
+  // Stable order breaks ties after reach and cost.
+  const possible=rows.filter(o=>!o.issues.length).sort((a,b)=>b.reach-a.reach||a.euros-b.euros)
+  const best=possible.find(o=>!o.pending)
+  const ask=possible[0]?.pending?possible[0]:undefined
+  return {rows,best,ask,available}
+}
+export function current(p:Portfolio,index:number,now:number) {
+  requireThat(Number.isSafeInteger(index)&&p.projects[index])
+  const project=p.projects[index]
+  const result=rank(project,allowance(p,now),now)
+  const decision=project.decision
+  const valid=decision && decision.choice===result.best?.i
+  const suggested=advice({blocked:!result.best, stale:!!result.ask?.stale, outside:!!result.ask,
+    urgent:project.deadline-now<=2*day,reversible:!valid},p.method)
+  return {...result,project,suggested,valid:!!valid}
+}
+export function brief(p:Portfolio,index:number,now:number) {
+  const {project,best,rows,available,valid}=current(p,index,now)
+  return [project.title,project.goal,'Decision due '+new Date(project.deadline).toISOString(),
+    'Available €'+available+' · '+project.hours+' hours · maximize reach, then minimize cost',
+    ...rows.map(o=>o.name+' · €'+o.euros+' · '+o.hours+' h · reach '+o.reach+' · '+o.source+' · '+
+      [...o.issues,...(o.pending?['verify '+o.needs]:[])].join(', ').concat(!o.pending&&!o.issues.length?'eligible':'')),
+    (valid?'Selected ':'Suggested ')+(best?.name??'none — revise constraints'),
+    valid?founder+' · '+project.decision!.next:'No current commitment',
+    valid?project.decision!.outcome??'Outcome pending':''].join('\n')
+}
+
+export type Edit =
+  | {kind:'revise', goal:string, euros:number, hours:number, deadline:number}
+  | {kind:'reserve',euros:number} | {kind:'forget'|'reopen'|'restore'|'adopt'|'erase'}
+  | {kind:'decide', choice:number, next:string} | {kind:'evaluate',outcome:string}
+  | {kind:'exclude',name:string}
+  | {kind:'offer',slot:number,name:string,euros:number,hours:number,reach:number,source:string}
+
+function number(x:number,max:number) {
+  requireThat(Number.isSafeInteger(x)&&x>=0&&x<=max,'Check the whole-number limits.')
+  return x
+}
+function reopen(project:Project){
+  if(!project.decision)return
+  const {choice,...details}=project.decision
+  project.history=[{name:project.offers[choice].name,...details},...project.history??[]].slice(0,10)
+  delete project.decision
+}
+export function edit(original:Portfolio,index:number,cmd:Edit,now:number):Portfolio {
+  const p=structuredClone(original)
+  const {project,best,valid}=current(p,index,now)
+  switch(cmd.kind){
+    case 'revise':
+      reopen(project)
+      requireThat(Number.isSafeInteger(cmd.deadline)&&cmd.deadline>now&&cmd.deadline<=now+366*day)
+      project.goal=line(cmd.goal,240)
+      project.euros=number(cmd.euros,100000)
+      project.hours=number(cmd.hours,2000)
+      project.deadline=cmd.deadline
+      break
+    case 'offer':
+      reopen(project)
+      project.offers[number(cmd.slot,2)]={name:line(cmd.name,60),euros:number(cmd.euros,100000),
+        hours:number(cmd.hours,2000),reach:number(cmd.reach,100000),source:line(cmd.source,120)}
+      break
+    case 'reserve':
+    case 'forget':
+      if(cmd.kind==='reserve')p.reserve={euros:number(cmd.euros,100000),confirmed:now,expires:now+30*day}
+      else delete p.reserve
+      for(const row of p.projects)reopen(row)
+      break
+    case 'exclude':
+      requireThat(contacts.some(c=>c.name===cmd.name)&&!p.disabled.includes(cmd.name))
+      p.disabled.push(cmd.name)
+      break
+    case 'decide':
+      requireThat(best&&cmd.choice===best.i&&!project.decision)
+      project.decision={choice:cmd.choice,at:now,next:line(cmd.next,160)}
+      break
+    case 'evaluate':
+      requireThat(valid&&project.decision&&!project.decision.outcome)
+      project.decision.outcome=line(cmd.outcome,160)
+      break
+    case 'reopen':reopen(project);break
+    case 'adopt':case 'restore':p.method=changeMethod(p.method,cmd.kind);break
+    case 'erase':return portfolio(now)
+    default:requireThat(false)
+  }
+  return p
+}
+
+// A contact simulator. It cannot deliver mail or inspect a project. Only a fixed
+// fictional question can leave the private view. No reply is written to disk.
+export function invitation(p:Portfolio,index:number,now:number,name:string) {
+  const {ask,project}=current(p,index,now)
+  requireThat(ask?.needs&&ask.question)
+  const person=candidates(p,ask.needs).find(c=>c.name===name)
+  requireThat(person)
+  const question=ask.question+' One yes or no is enough. Feel free to decline.'
+  return {name,question,slot:ask.i,index,expires:Math.min(project.deadline,now+hour/2,p.reserve?.expires&&p.reserve.expires>now?p.reserve.expires:Infinity)}
+}
+export type RequestCard=ReturnType<typeof invitation>
+export function contribution(p:Portfolio,card:RequestCard,now:number){
+  requireThat(now<card.expires)
+  const fresh=invitation(p,card.index,now,card.name)
+  requireThat(card.question===fresh.question&&card.slot===fresh.slot)
+  const person=contacts.find(c=>c.name===card.name)!
+  if(!person.reliable)return {status:'No response',receipt:'No reminder sent.'}
+  if(card.index===1)return {status:'Declined',receipt:'Closed. No follow-up needed.'}
+  const choice=rank(p.projects[card.index],allowance(p,now),now,card.slot).best
+  return {status:'Confirmed',choice:choice?.name,receipt:'Thank you. Your check resolved the question. No further work needed.'}
+}

@@ -1,3 +1,4 @@
+import { FirstOwner } from './first-owner.tsx'
 import { SharedGoal } from './shared-goal.tsx'
 import { TeamBoard } from './team.tsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -16,7 +17,8 @@ type PeerSession = { trial?:import('../src/shared-goal.ts').TrialView; humanRepl
 type Session = PeerSession | { view: Inbox; revision: number }
 type Workspace = { role: 'a' | 'b'; peer: string; peers: string[] }
 type Payload = { revision: number; command: Command; scope?: string; lessonIds?: string[] }
-const tokenKey = 'planetary.local-session'
+const firstOwner = location.pathname === '/first-owner'
+const tokenKey = firstOwner ? 'planetary.first-owner' : 'planetary.local-session'
 const fragment = location.hash.slice(1)
 if (/^[a-f0-9]{64}$/.test(fragment)) {
   sessionStorage.setItem(tokenKey, fragment)
@@ -215,4 +217,4 @@ function App() {
   </div>
 }
 
-createRoot(document.getElementById('root')!).render(<App />)
+createRoot(document.getElementById('root')!).render(firstOwner ? <FirstOwner token={token} /> : <App />)
