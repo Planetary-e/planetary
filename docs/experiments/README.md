@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-079](EXP-079.md) validates the paired workshop setup, directory choice and email-only controls before any human observation.
+
 [EXP-078](EXP-078.md) compares a workshop choice by two personal nodes and an ordinary email contact with an email-only checklist.
 
 [EXP-077](EXP-077.md) repeats the eight open-ended design challenges with offline Gemma, comparing direct revision, cold collaboration and reuse of prior methods and partner preferences.

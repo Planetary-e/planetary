@@ -100,6 +100,8 @@
     "study:dispatch": "node scripts/dispatch-report.ts && node scripts/dispatch-report.ts --transfer",
     "study:capabilities": "node scripts/capability-report.ts",
     "team": "vite build web && node --experimental-transform-types scripts/team.ts",
+    "trial:pair": "vite build web && node --experimental-transform-types scripts/workshop-pair.ts",
+    "test:pair": "vite build web && node --experimental-transform-types --test tests/workshop-pair.local.ts",
     "trial:shared": "vite build web && node --experimental-transform-types scripts/shared-goal.ts",
     "test:shared": "vite build web && node --experimental-transform-types tests/shared-goal.local.ts",
     "alpha": "npm run team --",

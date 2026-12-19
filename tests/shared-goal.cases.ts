@@ -1,3 +1,4 @@
+import { directory, pair, round } from '../scripts/workshop-pair.ts'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -96,4 +97,32 @@ test('only the authorized ID crosses the peer projection and only in the right t
   applyMessage(peer,'b',packet,now)
   assert.equal(peer.selection,'A')
   assert.throws(()=>applyMessage(peer,'b',packet,now))
+})
+
+test('workshop directory has one dual responsibility and no implicit contact or consent',async()=>{
+  for(const variant of [0,1] as const) {
+    const {offers,cards,target}=round(variant)
+    const display=await directory(offers,false)
+    assert.equal(display.suggestion,undefined)
+    assert.equal(offers.length,3)
+    assert.match(offers[target-1],/coordinate tools and volunteer shifts|manage repair session staffing/)
+    for(const card of Object.values(cards)){
+      assert.equal(card.match(/^[A-D] · /gm)?.length,4)
+      assert(!display.text.includes(card))
+    }
+  }
+  for(const first of ['email','planetary'] as const){
+    const config={first,variant:0 as const,rank:false}
+    const noRoute=async()=>assert.fail('Unapproved session started')
+    assert.deepEqual(await pair(config,{consent:async()=>false,choose:noRoute,observe:noRoute}),[])
+    const stopped=await pair(config,{consent:async()=>true,choose:async()=>0,observe:noRoute})
+    assert.equal(stopped.length,1)
+    assert(!stopped[0].completed)
+    const missed=await pair(config,{consent:async()=>true,choose:async text=>{
+      const line=text.split('\n').find(line=>/another group|room reservations/.test(line))!
+      return Number(line[0])
+    },observe:noRoute})
+    assert.deepEqual(missed.map(m=>m.arm),first==='email'?['email','planetary']:['planetary','email'])
+    assert(missed.every(m=>!m.selected&&!m.completed&&m.outcome==='unresolved'))
+  }
 })

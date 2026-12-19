@@ -47,6 +47,8 @@ This is a disposable synthetic workshop. The [assessment and boundaries](decisio
 
 ## Consenting tester protocol
 
+[Run both workflows](#run-the-paired-session) · [Print the observer sheet](workshop-observer.html) · [Local validation](experiments/EXP-079.md)
+
 Recruit three independent volunteers only after they understand the test operator’s access, the synthetic task, the scope of each disclosure, the right to stop and the absence of real commitments. Use dedicated local test accounts and separate supervised sessions. The operator distributes only the appropriate role information, never the evaluator key or another person's credentials. First verify the participant’s mail client and ability to refuse. Stop on any unexpected disclosure.
 
 Prepare fresh, equivalently difficult private sheets and seal the scoring key before either workflow. Balance order across trios and rotate labels. Use identical deadlines and the same ordinary mail tools in both arms. The manual team may use a checklist. Let people choose wording and corrections. Record any help needed, including configuration. Keep failures and nonresponses. Independently check the delivered result against the key and stop conditions. Record aggregates without message text, addresses or identities.
@@ -59,3 +61,33 @@ Prepare fresh, equivalently difficult private sheets and seal the scoring key be
 | Understood the choice and refusal? Would use again? Why? | | | |
 
 For the group record deadline, elapsed time from setup through verified receipt or stop, accuracy, unsupported confirmations, missed feasible solutions and whether a withdrawal was respected. Distinguish machine waiting from active work. A win for the organizer cannot offset unacceptable work for someone else. Retain ordinary email where it is simpler. The next learning experiment remains deferred.
+
+## Run the paired session
+
+**Workshop pair v1** is an optional rehearsal for a facilitator and three independent volunteers with fictional roles. [Print two observer sheets](workshop-observer.html). The same person must keep the same role across both rounds. Each person gets a fresh set of facts. No real contacts, credentials or bookings are needed. See [the local validation](experiments/EXP-079.md).
+
+### Preparation
+
+Use the prepared checkout and dependencies described above. Use one supervised Mac, Node 24, Python 3 and two separate browser profiles. In a terminal at the Git root run
+
+```sh
+export RESONANCE_CHECKOUT=../resonance
+export RESONANCE_DEPENDENCIES=/path/to/prepared/resonance
+npm run trial:pair
+```
+
+By default Planetary goes first and the directory is unranked. Use `--email-first` to reverse order and `--second-deck` to start with the other scenario. Rotate the four order and scenario combinations across groups. Choose the protocol in advance. For a separate assisted condition, set `RESONANCE_MODELS` to the verified offline cache and add `--rank`, for example `npm run trial:pair -- --email-first --rank`. Only the fictional directory text and the common need reach the local matching engine. The email arm always shows a plain directory. Keep ranked and unranked comparisons separate.
+
+### Facilitating a round
+
+1. Explain the supervisor’s access and the right to stop. Ask each participant separately. Enter **agreed** only after everyone opts in. Repeat before the second round. The 20-minute timer starts with the directory step. Time the initial instructions and participant setup separately on paper.
+2. Show Alex only the directory and record whether Alex could already identify a willing contributor. The usual contact has paused requests. Alex chooses one volunteer or stops. A wrong choice counts as a miss without contacting anyone. Only one of the three fictional profiles is staffed by a tester. A real network search has additional risks.
+3. Keep the printed runtime path private. Give each person only the contents of their own role.txt. Do not share the parent directory. The facilitator should open the correct screen and let the participant work independently, hiding the other roles and terminal history. Use the same handoff procedure and count handoff time in both rounds. If local privacy cannot be maintained, stop.
+4. For Planetary open each owner's open.html in their own profile and follow the workshop controls. Sam uses ordinary test email. For the manual arm everyone uses the test mail client. Start a private terminal for each mail role with `python3 scripts/trial-mail.py "<runtime>/<role>"`, replacing the placeholders with the actual directory and organizer, contributor or venue. Never paste the printed path into an email.
+5. In manual mail, Alex can type **ask Lee**, **ask Sam**, **read** and **decision**. Use one optional request per person. Include the sender, deadline, purpose and decision-only release. The other roles can **read**, **reply**, **withdraw** or **quit**. Each send requires confirmation. Lee and Sam have separate accounts despite the shared test alias. Only send a letter after checking both replies, explicit permission and the criterion. The human reviewer must recognize a refusal or qualification. Mail also blocks a second request or a decision with missing or multiple replies in the supplied client. Delivery and withdrawal can race.
+6. Verify the decision on Lee’s screen and both permissions before recording the letter. For an unsupported release, enter **disclosure** and stop. Record an unresolved goal, timeout or voluntary stop honestly. Stop immediately on withdrawal. The facilitator enters observed outcomes, so independent verification is essential. Quit the clients and close private tabs before ending each round. The launcher removes the temporary runtime. An abrupt crash can leave private test artifacts behind.
+7. Only the facilitator sees the final key and summary. Setup milliseconds measure machine startup. Elapsed milliseconds include the directory step. Completion requires an on-time match to the key. Retain the observer sheet separately, including failed attempts and role-specific effort. No automatic observation of people or private message logging is enabled.
+
+### Automated rehearsal
+
+Run `npm run test:pair` with `RESONANCE_MODELS` unset for Planetary first, or set to the offline cache for email first with ranking. Configure `CHROMIUM_PATH` as above. The scripted reader identifies one of two known descriptions. This checks routing and transport plumbing only. It cannot provide human effort or evidence of open discovery.

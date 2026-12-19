@@ -6,6 +6,8 @@
 
 ## Current milestone · 19 December 2026
 
+[EXP-079](experiments/EXP-079.md) prepares [two supervised rounds](shared-goal.md#run-the-paired-session) in either order. Scripted checks exercised a directory, two independently controlled owner processes, ordinary test mail and the email-only comparison. Human observations are still pending.
+
 [EXP-077](experiments/EXP-077.md) repeated the eight open-ended designs with local Gemma at high effort. None of the three workflows delivered a fully usable design. Eight of 24 attempts were missing and 16 incomplete designs reached review. A separate map reproduction hit the 960-token cap. At 1,280, the answer finished but still violated a route constraint. [Replay](../benchmarks/README.md#open-ended-local-gemma-replication).
 
 [EXP-076](experiments/EXP-076.md) repeated the twelve community cases with [offline Gemma 4 E4B](decisions/061-gemma.md). The network scored 11/12 versus Qwen’s 6/12, and direct Gemma scored 9/12. Both Gemma arms solved eight feasible requests. The network correctly rejected two more infeasible requests at 4.24 times the direct token use. The application now uses Gemma. Earlier Qwen grants and overnight schedules cannot authorize the new engine. [Setup](local-network.md#local-gemma-setup) · [Replay](../benchmarks/README.md#live-community-pilot).

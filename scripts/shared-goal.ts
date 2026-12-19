@@ -6,7 +6,6 @@ import { mkdirSync, mkdtempSync, renameSync, writeFileSync, rmSync, realpathSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { pathToFileURL } from 'node:url'
 import { initialize, pin } from '../src/identity.ts'
 import { mailbox } from '../src/mailbox.ts'
 import { samAddress } from '../src/mail.ts'
@@ -19,13 +18,13 @@ const host='127.0.0.1'
 
 // One opt-in test account per person. Only the test supervisor provisions
 // the pre-agreed, single-use address. The venue has no Planetary session.
-export async function testMail(root:string,deadline:number,port=0) {
+export async function testMail(root:string,deadline:number,port=0,replies=join(root,'sent')) {
   const thread=randomUUID(), secret=key(), password=key()
   const db=new DatabaseSync(':memory:')
-  for(const name of ['inbox','sent']) for(const child of ['cur','tmp','new'])
-    mkdirSync(join(root,name,child),{recursive:true,mode:0o700})
+  for(const dir of [join(root,'inbox'),replies]) for(const child of ['cur','tmp','new'])
+    mkdirSync(join(dir,child),{recursive:true,mode:0o700})
   const box=await mailbox(db,port,secret,password,(raw,to)=>{
-    const dir=join(root,to===samAddress?'inbox':'sent')
+    const dir=to===samAddress?join(root,'inbox'):replies
     const file=randomUUID()
     writeFileSync(join(dir,'tmp',file),raw,{flag:'wx',mode:0o600})
     renameSync(join(dir,'tmp',file),join(dir,'new',file))
@@ -117,7 +116,7 @@ export async function launch(root:string,base:number,deadline:number) {
   } catch(e){await close();throw e}
 }
 
-if(import.meta.url===pathToFileURL(process.argv[1]).href) {
+if(import.meta.main) {
   process.umask(0o077)
   const root=mkdtempSync(join(tmpdir(),'planetary-workshop-'))
   try {
