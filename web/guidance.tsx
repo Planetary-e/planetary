@@ -46,6 +46,7 @@ export function PracticeSettings({config,send}:Settings){
 }
 
 export function Order({config,send,skill,manual,choose}:Settings&{skill:Skill,manual?:Choice,choose?:(c:Choice)=>void}){
+  if(config.trying)return null
   const trial=config.trials?.[skill]?.attempt.stop==='restored'?undefined:config.trials?.[skill]
   if(config.choices[skill].length<2||(!trial&&!choose))return null
   return <div role="group" aria-label={names[skill]} className="fo-guidance">
@@ -59,32 +60,35 @@ export function Order({config,send,skill,manual,choose}:Settings&{skill:Skill,ma
 
 export function GuideCard({config,send,view,index}:Settings&{view:ReturnType<typeof current>,index:number}){
   const [manual,setManual]=useState<Partial<Record<Skill,Choice>>>({})
-  if(!config.trials||!config.open)return null
+  if(!config.open)return null
+  const focus=config.trying??config.advised
+  const compared=focus?config.comparison?.skill:undefined
   const learning=skills.filter(s=>config.trials?.[s]&&config.trials[s]?.attempt.stop!=='restored')
-  if(!learning.length)return null
-  const selected=(skill:Skill)=>learning.includes(skill)?config.select(skill):manual[skill]??config.select(skill)
+  if(!learning.length&&(!compared||compared==='clarification'))return null
+  const selected=(skill:Skill)=>compared===skill||learning.includes(skill)?config.select(skill):manual[skill]??config.select(skill)
   const menu=(skill:Skill)=><Order config={config} send={send} skill={skill} manual={selected(skill)}
     choose={choice=>setManual({...manual,[skill]:choice})}/>
-  const route=selected('routing')
+  const route=compared==='decomposition'?'plan':compared==='retrieval'?'recall':selected('routing')
   const records=selected('retrieval')
   const {project,best,ask,available,valid}=view
   return <section className="card">
     <p className="eyebrow">Private guidance · Start here</p>
-    {menu('routing')}
+    {!compared&&menu('routing')}
     {route==='compare'?<>
       <p>{best?best.name+' · reach '+best.reach+' within €'+available+'.':'No verified option yet. Check your limits and required facts.'}</p>
       {ask&&!valid&&<p>{ask.name} could improve the result if its remaining requirements hold.</p>}
     </>:route==='recall'?<>
-      {menu('retrieval')}
+      {!compared&&menu('retrieval')}
       {records==='history'&&project.history?.length?project.history.map((d,i)=><p key={i}>{d.name} · {d.next} · {d.outcome??'No outcome recorded'}</p>):
         records==='quotes'?view.rows.map(row=><p key={row.i}>{row.name} · {row.source} · {row.issues.join(', ')||(row.pending?'Needs verification':'Eligible')}</p>):
         files[index].map(line=><p key={line}>{line}</p>)}
     </>:<>
-      {menu('decomposition')}
+      {!compared&&menu('decomposition')}
       {breakdown(view,selected('decomposition')).map(group=><div key={group.title}>
         <p><strong>{group.title}</strong></p><ol>{group.steps.map(s=><li key={s}>{s}</li>)}</ol>
       </div>)}
     </>}
-    <small>Learning from explicit choices in {learning.map(s=>names[s].toLowerCase()).join(', ')}. No commitments made.</small>
+    {compared?<small>Private comparison · No commitment made.</small>:
+      <small>Learning from explicit choices in {learning.map(s=>names[s].toLowerCase()).join(', ')}. No commitments made.</small>}
   </section>
 }

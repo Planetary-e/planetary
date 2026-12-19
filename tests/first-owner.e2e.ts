@@ -317,3 +317,74 @@ test('Guidance · choose private tools, learn across projects, see a plan, resto
     rmSync(root,{recursive:true,force:true})
   }
 })
+
+test('Outcome learning · compare, correct, delete and switch questions on mobile',async()=>{
+  const prior=process.env.PLANETARY_RUNTIME
+  const root=mkdtempSync(resolve(tmpdir(),'planetary-guide-'))
+  process.env.PLANETARY_RUNTIME=root
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  const app=await firstOwner()
+  try{
+    const page=await browser.newPage({viewport:{width:390,height:844}})
+    page.setDefaultTimeout(5000)
+    const errors:string[]=[]
+    page.on('request',req=>{
+      if(new URL(req.url()).origin!==new URL(app.url).origin)errors.push('external')
+      if(req.method()==='POST'&&req.postDataJSON().command.kind==='review')errors.push('review')
+    })
+    await page.goto(app.url)
+    const button=(name:string)=>page.getByRole('button',{name,exact:true})
+    const use=async(name:string)=>{
+      const result=page.waitForResponse(r=>r.request().method()==='POST')
+      await button(name).click()
+      assert((await result).ok(),name)
+    }
+    await page.getByText('Compare two approaches').click()
+    await use('Allow comparison for up to 24 hours')
+    for(const [i,name] of ['Studio annex','Text tutorial','Baltic visit','Printed index'].entries()){
+      await page.getByLabel('My projects').selectOption(String(i))
+      await use('Try this approach')
+      const alternative=i===1||i===2
+      await page.getByText(alternative?'After both checks':'In order',{exact:true}).waitFor()
+      await use('Choose '+name)
+      await page.getByLabel('What worked or fell short?').fill('Synthetic note')
+      await page.getByLabel('Did you reach').selectOption(alternative?'yes':'no')
+      await use('Record outcome')
+    }
+    await page.reload()
+    await page.getByText('Suggested after two comparisons').waitFor()
+    await use('Reopen decision')
+    await page.getByText('After both checks',{exact:true}).waitFor()
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await page.getByText('Export or erase workspace').click()
+    const download=page.waitForEvent('download')
+    await button('Export owner data').click()
+    assert(!('comparison' in JSON.parse(readFileSync(await (await download).path(),'utf8')).p))
+    await page.getByText('Review 4 results',{exact:false}).click()
+    await button('Correct to fell short').first().click()
+    await page.getByText(/A result was corrected/).waitFor()
+    await use('Delete comparison')
+    const studio=page.locator('.fo-row').filter({hasText:'Revised studio quote'})
+    await studio.getByText('Review conditions').click()
+    await studio.getByLabel('Fictional update').fill('Nora may be ready and Lia might be available and Sol might be ready.')
+    await use('Save private checks')
+    await page.getByText('Compare two approaches').click()
+    await page.getByLabel('What to compare').selectOption('clarification')
+    await use('Allow comparison for up to 24 hours')
+    await page.getByRole('heading',{name:'Can you confirm that Nora is ready?'}).waitFor()
+    await use('Yes, confirmed')
+    await use('I tried it and fell short before deciding')
+    await page.getByText(/The last attempt fell short/).waitFor()
+    await page.getByRole('heading',{name:'Can you confirm that Sol is ready?'}).waitFor()
+    await use('Stop and restore guidance')
+    await page.getByRole('heading',{name:'Can you confirm that Lia is available?'}).waitFor()
+    await use('Delete comparison')
+    assert.deepEqual(errors,[])
+  }finally{
+    await app.close()
+    await browser.close()
+    if(prior===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=prior
+    rmSync(root,{recursive:true,force:true})
+  }
+})

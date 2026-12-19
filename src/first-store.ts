@@ -1,3 +1,4 @@
+import { liveComparison } from './outcome-learning.ts'
 import { liveGuidance } from './guidance.ts'
 import { liveLearning } from './evidence-learning.ts'
 import { createCipheriv,createDecipheriv,randomBytes } from 'node:crypto'
@@ -24,13 +25,13 @@ export function firstStore(name:string,clock=Date.now) {
     requireThat(row||fresh,'Project data missing. Restore your original workspace.')
     const key=memoryKey('a',name,'software',!!row)
     // A previous build would export unknown fields in the owner record.
-    // Builds without minimum reach (v3), evidence holds (v4) or learning controls (v5–6) must fail closed.
-    const aad=(version:1|2|3|4|5|6)=>Buffer.from('planetary/first-owner/v'+version+'/'+name)
+    // Builds without minimum reach (v3), evidence holds (v4) or learning controls (v5–7) must fail closed.
+    const aad=(version:1|2|3|4|5|6|7)=>Buffer.from('planetary/first-owner/v'+version+'/'+name)
     function write(p:Portfolio,notes:Outcome[]) {
       const nonce=randomBytes(12)
       const cipher=createCipheriv('aes-256-gcm',key,nonce)
       const hasChecks=p.projects.some(project=>project.offers.some(o=>o.checks!==undefined))
-      cipher.setAAD(aad(p.guidance?6:p.learning?5:hasChecks?4:p.projects.some(project=>project.minimum)?3:notes.length?2:1))
+      cipher.setAAD(aad(p.comparison?7:p.guidance?6:p.learning?5:hasChecks?4:p.projects.some(project=>project.minimum)?3:notes.length?2:1))
       const body=Buffer.concat([nonce,cipher.update(JSON.stringify(notes.length?{...p,outcomes:notes}:p)),cipher.final(),cipher.getAuthTag()])
       db.prepare('INSERT OR REPLACE INTO projects VALUES(1,?)').run(body)
     }
@@ -41,13 +42,13 @@ export function firstStore(name:string,clock=Date.now) {
         return initial
       }
       const buf=Buffer.from(row.body as Uint8Array)
-      function open(version:1|2|3|4|5|6){
+      function open(version:1|2|3|4|5|6|7){
         const decipher=createDecipheriv('aes-256-gcm',key,buf.subarray(0,12))
         decipher.setAAD(aad(version))
         decipher.setAuthTag(buf.subarray(-16))
         return Buffer.concat([decipher.update(buf.subarray(12,-16)),decipher.final()])
       }
-      for(const version of [6,5,4,3,2] as const){
+      for(const version of [7,6,5,4,3,2] as const){
         let plain:Buffer
         try{plain=open(version)}catch{continue}
         return JSON.parse(plain.toString())
@@ -63,6 +64,7 @@ export function firstStore(name:string,clock=Date.now) {
       clearTimeout(timer)
       const deadlines=notes.map(n=>n.expires)
       for(const t of Object.values(owner.guidance?.trials??{}))deadlines.push(t.until)
+      if(owner.comparison)deadlines.push(owner.comparison.until)
       if(owner.learning){
         deadlines.push(owner.learning.until)
         for(const rule of owner.learning.rules)for(const s of [...rule.sources,...rule.prior?.sources??[]])deadlines.push(s.until)
@@ -92,7 +94,9 @@ export function firstStore(name:string,clock=Date.now) {
         if(next)owner.guidance=next
         else delete owner.guidance
       }
-      if(removed||changed||valid.length!==notes.length)commit(owner,valid)
+      const expired=!!owner.comparison&&!liveComparison(owner,now)
+      if(expired)delete owner.comparison
+      if(expired||removed||changed||valid.length!==notes.length)commit(owner,valid)
       else schedule()
     }
     function save(p:Portfolio,kind?:Edit['kind'],index?:number){

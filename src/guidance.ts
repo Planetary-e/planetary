@@ -1,3 +1,4 @@
+import { liveComparison, assessment, canTry } from './outcome-learning.ts'
 import type { current, Portfolio } from './first-owner.ts'
 import { questionFor, status } from './evidence.ts'
 import { hour, requireThat } from './policy.ts'
@@ -109,6 +110,14 @@ export function guide(p:Portfolio,index:number,view:View,now:number){
   const open=now<project.deadline
   const trials=liveGuidance(p.guidance,now)?.trials
   const entries=questions(view,now)
+  const comparison=liveComparison(p,now)
+  const trying=comparison?.pending?.index===index?comparison.pending.method:undefined
+  // The owner permits automatic starts only for question order. An
+  // explicit preference for this revision has priority over automation.
+  const automatic=comparison?.adaptive&&!trials?.clarification?.overrides[index]&&canTry(comparison,index,view,now)?
+    assessment(comparison).next:undefined
+  const advised=open&&comparison&&assessment(comparison).promoted&&!comparison.pending&&!view.project.decision?
+    comparison.alternative:undefined
   const choices:Record<Skill,Choice[]>={
     routing:['compare','recall','plan'],
     retrieval:project.history?.length?['file','quotes','history']:['file','quotes'],
@@ -119,13 +128,16 @@ export function guide(p:Portfolio,index:number,view:View,now:number){
     const allowed=choices[skill]
     const t=open?trials?.[skill]:undefined
     const manual=t?.overrides[index]
+    if(comparison?.skill===skill&&trying&&allowed.includes(trying))return trying
+    if(skill==='clarification'&&automatic&&allowed.includes(automatic))return automatic
+    if(!manual&&comparison?.skill===skill&&advised&&allowed.includes(advised))return advised
     const learned=t&&active(t.attempt)?(urgent?t.attempt.rule!.urgent:t.attempt.rule!.normal):undefined
     return manual&&allowed.includes(manual)?manual:learned&&allowed.includes(learned)?learned:allowed[0]
   }
   const item=entries[select('clarification')]
   const check=item===undefined?undefined:view.ask?.checks?.[item]
   const question=check&&item!==undefined?{item,question:questionFor(check.claim)}:undefined
-  return {open,urgent,trials,choices,select,question}
+  return {open,urgent,trials,choices,select,question,comparison,trying,automatic,advised,time:now}
 }
 
 export function changeGuidance(p:Portfolio,index:number,view:View,command:GuideEdit,now:number){

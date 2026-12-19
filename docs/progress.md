@@ -2,6 +2,8 @@
 
 ## Direction · 19 December 2026
 
+[Harness Evolution v4](decisions/081-outcome-learning.md) uses explicit private results. [EXP-100](experiments/EXP-100.md) found 52 more resolutions in 512 mixed cases with automatic question ordering, including 46 lost successes. The 24 answers saved required 512 outcome reports. Human benefit remains open.
+
 [Harness Evolution v3](decisions/080-project-guidance.md) adds four independently reversible project preferences. [EXP-099](experiments/EXP-099.md) matched 393/512 later choices versus 237 for defaults and 450 for recent choices grouped by deadline. Reversing question order saved no answers overall. Keep the trials optional.
 
 [Harness Evolution v2](decisions/079-automatic-wording.md) runs bounded private trials automatically after opt-in. [EXP-098](experiments/EXP-098.md) found 28 correct drafts, four wrong and 16 blank after retrial on 48 later updates. Reusing the latest correction gave 43 correct and five wrong. Keep the feature optional until the relative burden is measured.

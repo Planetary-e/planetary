@@ -82,6 +82,7 @@
 | [078](078-evidence-review.md) | Local preview | Separate private requirements and ask one decision-relevant question |
 | [079](079-automatic-wording.md) | Local preview | Automate reversible private wording trials from reviewed corrections |
 | [080](080-project-guidance.md) | Local preview | Learn and reverse four private project preferences independently |
+| [081](081-outcome-learning.md) | Local preview | Learn private question order from explicit results and compare procedures |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

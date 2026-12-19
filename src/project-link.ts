@@ -1,3 +1,4 @@
+import { skip } from './outcome-learning.ts'
 import { randomUUID } from 'node:crypto'
 import { exact } from './connection.ts'
 import type { Work } from './collaboration.ts'
@@ -59,6 +60,14 @@ export function projectLink(book:{
         requireThat(command.goal===goal&&JSON.stringify(command.labels)===JSON.stringify(labels),
           'Verify the current shortlist first.')
         const objective=encode({goal,labels})
+        // Sharing never supplies training evidence. End a private attempt
+        // before any disclosure, even if the transport subsequently fails.
+        if(p.comparison?.pending?.index===index){
+          const next=structuredClone(p)
+          skip(next.comparison!)
+          book.save(next,'skipProcedure',index)
+          p=next
+        }
         await access.prepare({goal,labels},'ABC'.slice(0,labels.length))
         const work=access.work()
         requireThat(work?.shared&&work.objective===objective&&work.expires<=deadline)
@@ -103,7 +112,7 @@ export function projectLink(book:{
       revision=randomUUID()
     }
     const now=clock()
-    const {learning,guidance,...projectView}=p
+    const {learning,guidance,comparison,...projectView}=p
     return {revision,p:projectView,now,link:status(now),outcomes:book.outcomes?.()}
   }
   return handle

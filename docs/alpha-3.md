@@ -32,6 +32,14 @@ Library lab becomes the fallback. The private question asks only whether Marta i
 
 Under **Review conditions**, update a status or **Forget checks and hold option**. Adding fresh requirements can release the hold. Edits reopen your decision and clear any retained group choice for this project. A checked offer replacement also needs fresh review. Checks expire within 24 hours. Shorten this by moving the project deadline earlier. Changing the goal or deadline requires rechecking. A live group review must end before edits. See [the measurements and limitations](experiments/EXP-097.md).
 
+## Learn from results
+
+Try this in a fresh fictional Porto workshop. Open **Review conditions** for Studio annex, enter “Nora may be ready and Lia might be available and Sol might be ready.” and save the checks. Open **Learn from results → Compare two approaches**. Select **Which private question comes first**, **Change order after a miss** and **First unresolved**. Allow the comparison.
+
+Confirm Nora. This starts the attempt automatically. If the attempt fell short, choose **I tried it and fell short before deciding**. Sol should now come before Lia. Stop and restore guidance to see Lia first again. No message goes out. For a completed attempt, choose the verified option and report the result with your private note. Leaving the result blank keeps only the note and stops the trial.
+
+Alternatively compare two approaches across four different open projects. Start each attempt explicitly. You can compare the first screen, record source, question order or work breakdown. Report the actual fictional outcome regardless of which approach you prefer. Review the results to correct an entry. Delete the comparison separately from the project notes. All trials expire within 24 hours. [EXP-100](experiments/EXP-100.md) explains the limitations.
+
 ## Personalize project guidance
 
 In the standalone workspace open **Personalize project guidance**. Select only the capabilities you want and choose **Allow selected trials**. Each grant lasts up to 24 hours. The private guidance card appears above your verified option.

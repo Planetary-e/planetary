@@ -4,6 +4,8 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Harness Evolution v4](decisions/081-outcome-learning.md) proposes a starting procedure from private completion reports. It can change question order within one material option. It cannot change eligibility, contact people or expand its scope. [EXP-100](experiments/EXP-100.md) tracks resolutions within two answers, paired losses, reports and withdrawals.
+
 [Harness Evolution v3](decisions/080-project-guidance.md) learns private starting points for routing, retrieval, question order and work breakdown. It cannot change a permission or execute a plan. [EXP-099](experiments/EXP-099.md) measures preference matches, losses against original order, rollbacks and question burden.
 
 [Harness Evolution v2](decisions/079-automatic-wording.md) learns private wording patterns from reviewed edits, checks them on later inputs and stops on disagreement. It can prefill only a blank requirement with uncertain status. [EXP-098](experiments/EXP-098.md) measures exact drafts, incorrect suggestions, blanks and recovery after change.

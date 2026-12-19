@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-100](EXP-100.md) tests reported outcomes. Switching after a miss resolved 244/512 mixed cases versus 192 for fixed order. A fixed strategy won on endpoint-only cases.
+
 [EXP-099](EXP-099.md) compares adaptive project guidance with defaults and recent preferences. It finds a simpler winner and no reduction in clarification burden.
 
 [EXP-098](EXP-098.md) tests automatic learning from corrections, rollback and one replacement against Gemma and simpler wording shortcuts.

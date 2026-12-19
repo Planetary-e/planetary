@@ -1,3 +1,4 @@
+import { ResultCard, ResultSettings } from './outcome-learning.tsx'
 import { guide } from '../src/guidance.ts'
 import { GuideCard, PracticeSettings, Order } from './guidance.tsx'
 import { liveLearning } from '../src/evidence-learning.ts'
@@ -60,7 +61,7 @@ export function FirstOwner({token}:{token:string|null}){
   // Send only an invalidation, never an option, token or project ID.
   const tabs=useRef<BroadcastChannel|null>(null)
   useEffect(()=>{
-    const hide=()=>setView(v=>v&&({...v,p:{...v.p,learning:undefined,guidance:undefined},outcomes:[]}))
+    const hide=()=>setView(v=>v&&({...v,p:{...v.p,learning:undefined,guidance:undefined,comparison:undefined},outcomes:[]}))
     const channel=tabs.current=typeof BroadcastChannel==='function'?new BroadcastChannel('project-changed'):null
     channel?.addEventListener('message',hide)
     window.addEventListener('pagehide',hide)
@@ -81,6 +82,7 @@ export function FirstOwner({token}:{token:string|null}){
       if(!view&&data.link?.index!==undefined)select(data.link.index)
       if(command&&(JSON.stringify(data.outcomes)!==JSON.stringify(view?.outcomes)||
         JSON.stringify(data.p.learning)!==JSON.stringify(view?.p.learning)||
+        JSON.stringify(data.p.comparison)!==JSON.stringify(view?.p.comparison)||
         JSON.stringify(data.p.guidance)!==JSON.stringify(view?.p.guidance)))tabs.current?.postMessage('invalidate')
       setDraft('')
       setView(data)
@@ -125,7 +127,7 @@ export function FirstOwner({token}:{token:string|null}){
   const {project,best,ask,available,rows,valid,suggested}=assessment
   const config=guide(p,index,assessment,now)
   const learning=link?undefined:liveLearning(p,now)
-  const {learning:excluded,guidance:hidden,...exportable}=p
+  const {learning:excluded,guidance:hidden,comparison:privateTrial,...exportable}=p
   const locked=link?.index!==undefined&&!link.closed
   const projected=shortlist(p,index,now)
   const group=link?.result&&link.index===index&&link.result.until>now?rows[link.result.slot]:undefined
@@ -191,6 +193,7 @@ export function FirstOwner({token}:{token:string|null}){
                 </>}
             </section>}
             <fieldset disabled={locked} className="interaction fo-stack">
+            {!link&&<ResultCard config={config} send={send} p={p} index={index} view={assessment}/>}
             {!link&&<GuideCard config={config} send={send} view={assessment} index={index}/>}
             {ask&&config.question&&<>
               {!link&&<Order config={config} send={send} skill="clarification"/>}
@@ -202,8 +205,21 @@ export function FirstOwner({token}:{token:string|null}){
               {best?<p>Reach <strong>{best.reach}</strong> with €{best.euros} and {best.hours} h. You keep €{available-best.euros} and {project.hours-best.hours} h free{reserve?' after your reserve':''}.</p>
                 :<p>Check the evidence and adjust your limits before deciding.</p>}
               {decision?<><p>{valid?decision.next:'Previous decision needs review.'} {valid&&decision.outcome}</p>
-                {valid&&!decision.outcome&&<form onSubmit={e=>send({kind:'evaluate',outcome:fields(e)('outcome')})}>
+                {valid&&!decision.outcome&&<form onSubmit={e=>{
+                  const f=fields(e)
+                  const result=f('completion')
+                  void send({kind:'evaluate',outcome:f('outcome'),...(result?{completed:result==='yes'}:{})})
+                }}>
                   <label>What worked or fell short?<input required name="outcome" maxLength={160}/></label>
+                  {config.trying&&<label>Did you reach the objective using this approach?
+                    <select name="completion" defaultValue="">
+                      <option value="">Skip comparison and keep only my note</option>
+                      {(config.comparison?.skill!=='clarification'||!!config.comparison.pending?.checks)&&<>
+                        <option value="yes">Yes, completed</option>
+                        <option value="no">No, fell short</option>
+                      </>}
+                    </select>
+                  </label>}
                   <button className={primary}>Record outcome</button></form>}
                 <button className={secondary} onClick={()=>send({kind:'reopen'})}>Reopen decision</button></>:
                 best&&<form key={best.name} onSubmit={e=>send({kind:'decide',choice:best.i,next:fields(e)('next')})}>
@@ -272,6 +288,7 @@ export function FirstOwner({token}:{token:string|null}){
               </form>
               <small>Changes close temporary checks and reopen the decision.</small>
             </section>
+            {!link&&<ResultSettings config={config} send={send} projects={p.projects}/>}
             {!link&&<PracticeSettings config={config} send={send}/>}
             {!link&&<LearningPanel learning={learning} send={send}/>}
             <section className="card"><h2>Personal memory</h2>
@@ -302,7 +319,7 @@ export function FirstOwner({token}:{token:string|null}){
                 {method.active&&<button className={secondary} onClick={()=>send({kind:'restore'})}>Restore original</button>}
               </details>
               <details><summary>Export or erase workspace</summary>
-                <p>Local encrypted storage. The key is on the same device. Downloads are unencrypted. Owner data includes private checks. Learning patterns, guidance trials and saved group choices are excluded. Use fictional information only.</p>
+                <p>Local encrypted storage. The key is on the same device. Downloads are unencrypted. Owner data includes private checks. Learning patterns, guidance trials, comparisons and saved group choices are excluded. Use fictional information only.</p>
                 <button className={secondary} onClick={()=>download('fictional-owner.json',JSON.stringify({version:p.projects.some(project=>project.offers.some(o=>o.checks))?2:1,p:exportable},null,2))}>Export owner data</button>
                 <button className="button button-danger" onClick={()=>{if(confirm('Replace all saved changes and decisions with the original fictional data?'))void send({kind:'erase'})}}>Erase changes</button>
               </details>
