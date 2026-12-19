@@ -345,7 +345,7 @@ test(readiness?'private draft hold, consent reset and one uncertain search':avai
       await lane.getByText(offers[i],{exact:true}).waitFor({timeout:80000})
       if(i===2){
         await lane.getByText(/Manual review only/).waitFor()
-        assert.equal(await lane.getByText('Check fit with Qwen').count(),0)
+        assert.equal(await lane.getByText('Check fit with Gemma').count(),0)
         continue
       }
       const input=lane.getByLabel('Need to compare privately')
@@ -353,7 +353,7 @@ test(readiness?'private draft hold, consent reset and one uncertain search':avai
       // Start immediately. Capacity for the two live consent checks may
       // change during inference. The server must wait within the grant.
       const reply=a.waitForResponse(r=>r.url().endsWith('/api/team'),{timeout:165000})
-      await click(lane,'Check fit with Qwen')
+      await click(lane,'Check fit with Gemma')
       const response=await reply
       assert(response.ok())
       const verdict=lane.getByText(i===0?'Likely fit':'Different work',{exact:true})
@@ -497,7 +497,7 @@ test(readiness?'private draft hold, consent reset and one uncertain search':avai
     }
     await a.getByText('Waiting for relay quota',{exact:true}).first().waitFor({state:'hidden',timeout:85000})
     const reply=a.waitForResponse(r=>r.url().endsWith('/api/team'),{timeout:165000})
-    await click(a,'Combine selected replies with Qwen')
+    await click(a,'Combine selected replies with Gemma')
     const r=await reply
     assert(r.ok())
     const {answer}=await r.json()
@@ -516,7 +516,7 @@ test(readiness?'private draft hold, consent reset and one uncertain search':avai
     assert.equal(await a.getByText('Private team draft').count(),0)
     assert.equal(await a.getByText('Needs more work · Only people I already knew').count(),0)
     assert.equal(await lanes[1].getByLabel(/Include .* in private synthesis/).count(),1)
-    assert.equal(await a.getByRole('button',{name:'Combine selected replies with Qwen'}).isDisabled(),answers.length===2)
+    assert.equal(await a.getByRole('button',{name:'Combine selected replies with Gemma'}).isDisabled(),answers.length===2)
     if(scenario==='ranges'){
       assert.equal(await a.getByText('Check the stated ranges').count(),0)
       const lane=lanes[1]

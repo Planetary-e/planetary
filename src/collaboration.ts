@@ -1,3 +1,4 @@
+import { gemmaId } from './effort.ts'
 import { randomUUID } from 'node:crypto'
 import { exact, identifier } from './connection.ts'
 import { line, requireThat, visitWindow } from './policy.ts'
@@ -10,7 +11,7 @@ type Clarification = {
   id: string, question: Disclosure,
   answer?: Disclosure & { source: string } | null
 }
-type Disclosure = { text: string, model: boolean }
+type Disclosure = { text: string, model: false | typeof gemmaId }
 export type Work = {
   id: string, expires: number, objective?: string, criteria?: string,
   offer?: Disclosure & { id: string }, invitation?: string, requestedHistory?: boolean,
@@ -47,15 +48,25 @@ function flag(value: unknown) {
   requireThat(typeof value === 'boolean')
   return value
 }
+// Only a new local owner command can issue a grant. Legacy true meant Qwen.
+// Preserve the text for manual use on receipt or retry without upgrading it.
+function grant<T extends {model:boolean}>(cmd:T):Omit<T,'model'> & {model:Disclosure['model']} {
+  const {model,...rest}=cmd
+  return {...rest,model:flag(model)?gemmaId:false}
+}
+function permission(model:unknown):Disclosure['model'] {
+  requireThat(model===false||model===true||model===gemmaId)
+  return model===gemmaId?gemmaId:false
+}
 function disclosure(value: Disclosure) {
-  return { text: text(value.text), model: flag(value.model) }
+  return { text: text(value.text), model: permission(value.model) }
 }
 function response(value:Disclosure & {source:string,team?:true}){
-  requireThat(value.team===undefined||value.team===true&&value.model===true)
-  return {...disclosure(value),source:text(value.source,140),...(value.team?{team:true as const}:{})}
+  requireThat(value.team===undefined||value.team===true&&value.model!==false)
+  return {...disclosure(value),source:text(value.source,140),...(value.team&&value.model===gemmaId?{team:true as const}:{})}
 }
 function question(value: Disclosure) {
-  return { text: text(value.text,240), model: flag(value.model) }
+  return { text: text(value.text,240), model: permission(value.model) }
 }
 function answer(value: Disclosure & { source: string }) {
   return { ...question(value), source:text(value.source,80) }
@@ -72,7 +83,7 @@ export function begin(role: Side, cmd: WorkCommand, now: number): Work {
   }
   requireThat(cmd.action === 'offerWork')
   exact(cmd, 'action,model,text')
-  return { id, expires, offer: { ...disclosure(cmd), id: randomUUID() } }
+  return { id, expires, offer: { ...disclosure(grant(cmd)), id: randomUUID() } }
 }
 
 export function decide(work: Work, role: Side, cmd: WorkCommand, now: number) {
@@ -98,14 +109,14 @@ export function decide(work: Work, role: Side, cmd: WorkCommand, now: number) {
     exact(cmd, 'action,model,text')
     requireThat(role === 'a' && !work.task)
     work.task = randomUUID()
-    work.request = disclosure(cmd)
+    work.request = disclosure(grant(cmd))
     return 'exchange'
   }
   requireThat(work.task && work.request)
   if (cmd.action === 'clarifyWork') {
     exact(cmd,'action,model,text')
     requireThat(role === 'a' && work.response && !work.clarification)
-    work.clarification = { id:randomUUID(), question:question(cmd) }
+    work.clarification = { id:randomUUID(), question:question(grant(cmd)) }
     return 'clarification'
   }
   if (cmd.action === 'answerWork' || cmd.action === 'declineClarification') {
@@ -116,7 +127,7 @@ export function decide(work: Work, role: Side, cmd: WorkCommand, now: number) {
       follow.answer = null
     } else {
       exact(cmd,'action,model,source,text')
-      follow.answer = answer(cmd)
+      follow.answer = answer(grant(cmd))
     }
     return 'clarified'
   }
@@ -134,7 +145,7 @@ export function decide(work: Work, role: Side, cmd: WorkCommand, now: number) {
   } else {
     requireThat(cmd.action === 'replyWork')
     exact(cmd, cmd.team===true?'action,model,source,team,text':'action,model,source,text')
-    work.response = response(cmd)
+    work.response = response(grant(cmd))
   }
   return 'result'
 }
@@ -265,19 +276,19 @@ export function inputs(w: Work, role: Side, task: Task | 'check' | 'gap', now: n
   if (role === 'b') {
     requireThat(task === 'contribute' && w.decision === 'accepted')
     if (w.clarification) {
-      requireThat(w.clarification.answer === undefined && w.clarification.question.model)
+      requireThat(w.clarification.answer === undefined && w.clarification.question.model===gemmaId)
       return { objective:w.clarification.question.text, knowledge:[] }
     }
-    requireThat(w.request?.model && !w.response)
+    requireThat(w.request?.model===gemmaId && !w.response)
     return { objective: w.request.text, knowledge: [] }
   }
   const objective = w.objective + ' Success criterion: ' + w.criteria
   if (task === 'plan') return { objective, knowledge: [] }
   if (task === 'assess') {
-    requireThat(w.offer?.model && !w.invitation)
+    requireThat(w.offer?.model===gemmaId && !w.invitation)
     return { objective, knowledge: [], contribution: w.offer.text }
   }
-  requireThat(w.decision === 'accepted' && w.response?.model && w.request)
+  requireThat(w.decision === 'accepted' && w.response?.model===gemmaId && w.request)
   const contribution = w.response.text + ' Evidence: ' + w.response.source
   if (task === 'gap') {
     requireThat(!w.clarification)
@@ -290,7 +301,7 @@ export function inputs(w: Work, role: Side, task: Task | 'check' | 'gap', now: n
   requireThat(task === 'combine')
   const follow = w.clarification
   if (!follow) return { objective, knowledge:[], contribution }
-  requireThat(follow.answer === null || follow.answer?.model)
+  requireThat(follow.answer === null || follow.answer?.model===gemmaId)
   return { objective, knowledge:[], contribution, clarification:follow.answer ?
     { question:follow.question.text, answer:follow.answer.text, source:follow.answer.source } :
     { question:follow.question.text, declined:true } }

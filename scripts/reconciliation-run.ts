@@ -7,12 +7,12 @@ import { digest } from './open-briefs.ts'
 import { assignPlans } from './reconciliation-bank.ts'
 import { owner, handoff, screen } from './study-owners.ts'
 import { maskStudy } from './study-mask.ts'
-import { reason, startReasoner, type Context } from '../src/reason.ts'
+import { reason, type Context } from '../src/reason.ts'
 import { revise, orders } from '../src/reconciliation.ts'
 import { text } from '../src/collaboration.ts'
 import { requireThat } from '../src/policy.ts'
 import type { Cost } from './open-score.ts'
-import { modelId } from '../src/qwen.ts'
+import { modelId, startQwen } from '../src/qwen.ts'
 
 const seed = process.argv[2]
 const field = process.argv[3] === '--field'
@@ -23,7 +23,7 @@ const criterion = 'Give one executable plan using available resources. Honor all
 console.log({ run,seed,bank:digest(rows) })
 const owners = Array.from({length:6},() => [owner('a'),owner('b')])
 const usage = { promptTokens:0, completionTokens:0, maxCompletion:0, completed:0 }
-const worker = await restartableWorker(AbortSignal.timeout(2400000),signal=>startReasoner(signal,usage))
+const worker = await restartableWorker(AbortSignal.timeout(2400000),signal=>startQwen(signal,usage))
 const outcomes: { notes:string[], stats:Cost }[][] = []
 const budget = (): Cost => ({ calls:0, failed:false, bytes:0, sent:0, ms:0 })
 let cost = budget()

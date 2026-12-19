@@ -61,6 +61,7 @@
 | [057](057-community.md) | Simulation | Measure completion and volunteer burden in dense neighborhoods |
 | [058](058-backup.md) | Local prototype | Prepare a separately approved replacement after a refusal |
 | [059](059-availability.md) | Local prototype | Keep invitation limits and availability under contributor control |
+| [060](060-gemma.md) | Local prototype | Use offline Gemma 4 E4B with model-specific approvals |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

@@ -41,7 +41,7 @@ test('private agent reviews words locally and only remembers an approved correct
   await page.getByText(/¿Se aplican ambas/).waitFor()
   const details = page.getByText('Compare meaning on this Mac')
   await details.click()
-  await page.getByText(/Qwen3.5-4B running offline/).waitFor()
+  await page.getByText(/Gemma 4 E4B running offline/).waitFor()
   const compare = button('Compare once on this Mac')
   assert.ok(await compare.isDisabled())
   await page.getByLabel('Prefiero las tardes').check()
@@ -102,7 +102,7 @@ test('private agent reviews words locally and only remembers an approved correct
   assert.ok(outgoing.every(s => s.startsWith('http://127.0.0.1:')))
 })
 
-test('Qwen planning is a separate private action and leaves no new memory', {
+test('Gemma planning is a separate private action and leaves no new memory', {
   timeout:210000, skip:process.env.PLANETARY_TEST_MODEL !== '1'
 },async t=>{
   const { oak } = await localPeers(t,5970)
@@ -124,14 +124,14 @@ test('Qwen planning is a separate private action and leaves no new memory', {
   await click('Think it through')
   await input.fill('Help me design an outdoor drawing exercise.')
   await click('Think it through')
-  await page.getByText('Plan privately with Qwen').click()
+  await page.getByText('Plan privately with Gemma').click()
   assert.equal(jobs.length,0)
   await click('Draft a private plan')
-  await page.getByText('Private Qwen suggestion').waitFor()
+  await page.getByText('Private Gemma suggestion').waitFor()
   assert.equal(jobs.length,1)
   assert.deepEqual(jobs[0],{action:'privatePlan',text:'Help me design an outdoor drawing exercise.',approved:true,ids:[]})
   await click('Discard plan')
-  assert.equal(await page.getByText('Private Qwen suggestion').count(),0)
+  assert.equal(await page.getByText('Private Gemma suggestion').count(),0)
   await page.getByLabel('Thinking effort').selectOption('medium')
   await page.getByLabel('Review and revise locally').check()
   const response=page.waitForResponse(r=>r.url().endsWith('/api/memory') &&
@@ -154,7 +154,7 @@ test('Qwen planning is a separate private action and leaves no new memory', {
   assert(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth))
 })
 
-test('private planning sends the whole approved long input through the browser and into Qwen', {
+test('private planning sends the whole approved long input through the browser and into Gemma', {
   timeout:160000, skip:process.env.PLANETARY_TEST_MODEL !== '1'
 },async t=>{
   const {oak}=await localPeers(t,5978)
@@ -173,7 +173,7 @@ test('private planning sends the whole approved long input through the browser a
   assert.equal((await input.inputValue()).length,10002)
   await input.fill(long)
   await click('Think it through')
-  await page.getByText('Plan privately with Qwen').click()
+  await page.getByText('Plan privately with Gemma').click()
   await page.getByText(/16,384-token context/).waitFor()
   const pending=page.waitForResponse(r=>r.url().endsWith('/api/memory') &&
     r.request().postDataJSON().command.action==='privatePlan',{timeout:130000})
@@ -198,7 +198,7 @@ test('delegated tasks on a phone keep only the current result and require an exp
   const click=(name:string)=>page.getByRole('button',{name,exact:true}).click()
   const sent:any[]=[]
   // Exercise late replies, owner corrections and the UI without model weights.
-  // The separate collaboration trial uses the real local dispatcher and Qwen.
+  // The separate collaboration trial uses the real local dispatcher and Gemma.
   let unblock!:()=>void
   const pause=new Promise<void>(resolve=>{unblock=resolve})
   await page.route('**/api/memory',async route=>{

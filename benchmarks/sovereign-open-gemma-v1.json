@@ -1,0 +1,195 @@
+{
+  "provider": "local/gemma-4-E4B-it-Q4_K_M/high",
+  "protocol": "c2566ff3145ae1d197ba537ac533e1daae9b2668a0f4c75f7dcc2e835b910a3a",
+  "revision": "bfa248da85b1784ba3713c9a0b7d2c5bbe7143be",
+  "freshLast": false,
+  "panels": [
+    [
+      {
+        "arm": "learning",
+        "methods": 0,
+        "cues": 0,
+        "marks": null
+      },
+      {
+        "arm": "cold",
+        "methods": 0,
+        "cues": 0,
+        "marks": null
+      },
+      {
+        "arm": "direct",
+        "methods": 0,
+        "cues": 0,
+        "marks": null
+      }
+    ],
+    [
+      {
+        "arm": "cold",
+        "methods": 0,
+        "cues": 0,
+        "marks": "0000"
+      },
+      {
+        "arm": "learning",
+        "methods": 0,
+        "cues": 0,
+        "marks": "0000"
+      },
+      {
+        "arm": "direct",
+        "methods": 0,
+        "cues": 0,
+        "marks": null
+      }
+    ],
+    [
+      {
+        "arm": "learning",
+        "methods": 0,
+        "cues": 0,
+        "marks": "0000"
+      },
+      {
+        "arm": "cold",
+        "methods": 0,
+        "cues": 0,
+        "marks": "0000"
+      },
+      {
+        "arm": "direct",
+        "methods": 0,
+        "cues": 0,
+        "marks": "0001"
+      }
+    ],
+    [
+      {
+        "arm": "cold",
+        "methods": 0,
+        "cues": 0,
+        "marks": "1010"
+      },
+      {
+        "arm": "direct",
+        "methods": 0,
+        "cues": 0,
+        "marks": "0000"
+      },
+      {
+        "arm": "learning",
+        "methods": 1,
+        "cues": 1,
+        "marks": "0000"
+      }
+    ],
+    [
+      {
+        "arm": "cold",
+        "methods": 0,
+        "cues": 0,
+        "marks": "0001"
+      },
+      {
+        "arm": "learning",
+        "methods": 0,
+        "cues": 0,
+        "marks": null
+      },
+      {
+        "arm": "direct",
+        "methods": 0,
+        "cues": 0,
+        "marks": "0000"
+      }
+    ],
+    [
+      {
+        "arm": "cold",
+        "methods": 0,
+        "cues": 0,
+        "marks": null
+      },
+      {
+        "arm": "learning",
+        "methods": 0,
+        "cues": 0,
+        "marks": null
+      },
+      {
+        "arm": "direct",
+        "methods": 0,
+        "cues": 0,
+        "marks": null
+      }
+    ],
+    [
+      {
+        "arm": "direct",
+        "methods": 0,
+        "cues": 0,
+        "marks": "0000"
+      },
+      {
+        "arm": "learning",
+        "methods": 1,
+        "cues": 1,
+        "marks": "0000"
+      },
+      {
+        "arm": "cold",
+        "methods": 0,
+        "cues": 0,
+        "marks": "0000"
+      }
+    ],
+    [
+      {
+        "arm": "cold",
+        "methods": 0,
+        "cues": 0,
+        "marks": "0000"
+      },
+      {
+        "arm": "direct",
+        "methods": 0,
+        "cues": 0,
+        "marks": "0000"
+      },
+      {
+        "arm": "learning",
+        "methods": 1,
+        "cues": 1,
+        "marks": "0000"
+      }
+    ]
+  ],
+  "usage": {
+    "direct": {
+      "calls": 17,
+      "input": 6168,
+      "output": 15226,
+      "reasoning": null,
+      "cached": 0,
+      "ms": 497189
+    },
+    "cold": {
+      "calls": 22,
+      "input": 6654,
+      "output": 19186,
+      "reasoning": null,
+      "cached": 0,
+      "ms": 577825
+    },
+    "learning": {
+      "calls": 21,
+      "input": 6336,
+      "output": 18285,
+      "reasoning": null,
+      "cached": 0,
+      "ms": 579431
+    }
+  },
+  "attempts": 68
+}

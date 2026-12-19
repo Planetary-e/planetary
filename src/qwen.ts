@@ -28,6 +28,9 @@ function sandbox(root:string, weights:string) {
 const string = (description:string) => ({ type:'string', description })
 const bool = (description:string) => ({ type:'boolean', description })
 const schemas = {
+  // EXP-060 replication only. The role instructions set the length and
+  // evidence rules. A specialist uses evidence for a two-letter code.
+  design:{proposal:{type:'string'},evidence:{type:'string'},question:{type:'string'}},
   // Synthetic memory study. No participant action routes to these jobs.
   timelineWrite: {
     operation:{type:'string',enum:['add','replace','dispute','skip']},
@@ -239,7 +242,7 @@ async function verified(name:string,sha:string,signal:AbortSignal) {
   requireThat(lstatSync(path).isFile())
   const hash = createHash('sha256')
   for await (const bytes of createReadStream(path,{signal})) hash.update(bytes)
-  requireThat(hash.digest('hex')===sha,'Local Qwen files failed verification. Continue manually.')
+  requireThat(hash.digest('hex')===sha,'Local model files failed verification. Continue manually.')
   return path
 }
 
@@ -273,6 +276,16 @@ const candidates={
   e4b:['gemma-4-E4B-it','85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87'],
   '9b':['Qwen3.5-9B','03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8']
 } as const
+export {gemmaId} from './effort.ts'
+export async function startGemma(signal:AbortSignal, usage?:Usage, config:Reasoning=quick) {
+  signal.throwIfAborted()
+  const [id,sha]=candidates.e4b
+  try { return await launch(signal,usage,settings(config),{file:'../exp041/'+id+'.gguf',sha}) }
+  catch {
+    signal.throwIfAborted()
+    requireThat(false,'Offline Gemma 4 E4B is unavailable. Check the verified local model and runtime on an Apple silicon Mac or continue manually.')
+  }
+}
 export function startStudyCandidate(name:string,signal:AbortSignal,usage:Usage,mode:'quick'|'high'='quick') {
   const compact=name==='9b4k'
   if(compact)name='9b'
@@ -300,7 +313,7 @@ async function launch(signal:AbortSignal, usage:Usage|undefined, config:Reasonin
   const weights = await verified(pinned.file,pinned.sha,signal)
   const archive = await verified('runtime.tgz','70f1232461e26b002b1fe414e355fb4e5da89aac935632df3f035c683294881b',signal)
   signal.throwIfAborted()
-  const root = mkdtempSync('/private/tmp/planetary-qwen-')
+  const root = mkdtempSync('/private/tmp/planetary-inference-')
   const socket = join(root,'model.sock')
   const env = { PATH:'/usr/bin:/bin',HOME:root,TMPDIR:root }
   try {

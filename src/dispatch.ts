@@ -5,7 +5,7 @@ import { exact,identifier } from './connection.ts'
 import { deliberate } from './deliberation.ts'
 import { line,requireThat } from './policy.ts'
 import { parseAdvice, privateText } from './reason.ts'
-import { startQwen } from './qwen.ts'
+import { startGemma } from './qwen.ts'
 import {reasonOnce,type Release} from './guardian.ts'
 type AuthorizedDraft={owner:string,release:Release,requestedByOwner?:true}
 import type { Notebook } from './understanding.ts'
@@ -134,7 +134,7 @@ export function mailbox(authorized?:(task:string)=>AuthorizedDraft|undefined){
     requireThat(current?.task===task)
     return {...current}
   }
-  async function run(cmd:Request,revision:number,book:()=>Notebook,signal:AbortSignal,start=startQwen){
+  async function run(cmd:Request,revision:number,book:()=>Notebook,signal:AbortSignal,start=startGemma){
     exact(cmd,'action,approved,ids,task,text')
     identifier(cmd.task)
     requireThat(!current&&cmd.action==='delegate'&&cmd.approved===true&&Array.isArray(cmd.ids)&&

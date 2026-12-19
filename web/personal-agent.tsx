@@ -157,7 +157,7 @@ function Conversation({ token, peer, scope, goal, objective, offer, close, onEdi
         <h2 id="agent-title">Your private agent</h2></div>
       <button className="help-close" type="button" onClick={close} aria-label="Close private agent">×</button>
     </header>
-    <p className="small">Try a fictional example in English or Spanish. Only selected inputs go to local Qwen. Closing clears this conversation. Saving a note never grants permission to act.</p>
+    <p className="small">Try a fictional example in English or Spanish. Only selected inputs go to local Gemma. Closing clears this conversation. Saving a note never grants permission to act.</p>
     {error && <p className="notice notice-error" role="alert">{error}</p>}
     <fieldset className="interaction" disabled={busy}>
       {!editing && <div className="actions">
@@ -221,7 +221,7 @@ function Conversation({ token, peer, scope, goal, objective, offer, close, onEdi
               {goal && !input && !conversation && <Action secondary onClick={() => setInput(goal)}>Use my project goal</Action>}
               {(conversation || input) && <Action secondary onClick={() => { setInput(''); setTurns([]); setContext(undefined); setMessage('') }}>Clear conversation</Action>}
             </div>
-            <p className="small">{inputSize.toLocaleString('en-US')} / 10,000 bytes for the latest message. Only this message and your selected notes go to Qwen.</p>
+            <p className="small">{inputSize.toLocaleString('en-US')} / 10,000 bytes for the latest message. Only this message and your selected notes go to Gemma.</p>
             {inputSize>briefBytes && <p role="alert">Shorten the message. Nothing has been submitted.</p>}
             {conversationFull && <p>Clear this conversation to start another.</p>}
           </form>
@@ -357,7 +357,7 @@ function LocalComparison({ token, peer, scope, text, notes, revision, review, on
       show(clarify ? planReview(text, selected, data.matches, Date.now())
         : { suggested: data.matches, withheld: [] })
     } catch {
-      if (!controller.signal.aborted) setError(action==='privatePlan' ? 'No plan available. Check local Qwen or continue with the questions above.' : 'No reliable comparison. Check your notes and local Qwen installation. To decide here without the model, select one note and choose Clarify in this tab.')
+      if (!controller.signal.aborted) setError(action==='privatePlan' ? 'No plan available. Check local Gemma or continue with the questions above.' : 'No reliable comparison. Check your notes and local Gemma installation. To decide here without the model, select one note and choose Clarify in this tab.')
     } finally {
       if (pending.current === controller) {
         pending.current = null
@@ -370,9 +370,9 @@ function LocalComparison({ token, peer, scope, text, notes, revision, review, on
     // Collapsing a completed check must not reinstate a note the owner excluded.
     if (!e.currentTarget.open && !plan) clear()
   }}>
-    <summary>{notes.length ? 'Compare meaning on this Mac' : 'Plan privately with Qwen'}</summary>
-    <p className="small">Qwen3.5-4B running offline on this Mac can use the message below{notes.length ? ' and up to three notes you select' : ''} for one plan. Nothing is sent to a peer or saved.</p>
-    {!!notes.length && <p className="small">Compare checks the message separately against each selected note. To clarify without Qwen, choose one note and select Clarify in this tab.</p>}
+    <summary>{notes.length ? 'Compare meaning on this Mac' : 'Plan privately with Gemma'}</summary>
+    <p className="small">Gemma 4 E4B running offline on this Mac can use the message below{notes.length ? ' and up to three notes you select' : ''} for one plan. Nothing is sent to a peer or saved.</p>
+    {!!notes.length && <p className="small">Compare checks the message separately against each selected note. To clarify without Gemma, choose one note and select Clarify in this tab.</p>}
     <blockquote>{text}</blockquote>
     {notes.map(n => <label key={n.id} className="attest">
       <input type="checkbox" checked={ids.includes(n.id)} disabled={!!running || (ids.length >= 3 && !ids.includes(n.id))}
@@ -407,7 +407,7 @@ function LocalComparison({ token, peer, scope, text, notes, revision, review, on
       {loopResult && <><LoopResult {...loopResult}/>
         {!advice && <Action secondary onClick={clear}>Discard review</Action>}</>}
       {advice && <article>
-        <strong>Private Qwen suggestion</strong><p>{advice.proposal}</p>
+        <strong>Private Gemma suggestion</strong><p>{advice.proposal}</p>
         {advice.promptTokens && <small>{advice.promptTokens.toLocaleString('en-US')} prompt tokens used</small>}
         <small>Check the evidence</small><p>{advice.evidence}</p>
         <small>What might still be missing</small><p>{advice.question}</p>

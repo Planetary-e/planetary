@@ -1,3 +1,4 @@
+import { gemmaId } from '../src/effort.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { randomBytes, randomUUID } from 'node:crypto'
@@ -71,6 +72,28 @@ test('inference consent is per disclosure and never grants another action', () =
   assert.throws(() => inputs(b,'b','contribute',b.expires))
 })
 
+test('legacy Qwen approvals retain manual text and cannot be replayed as Gemma grants',()=>{
+  const {a,b,deliver,nonce,now}=pair()
+  deliver('a',{action:'inviteWork',history:false})
+  deliver('b',{action:'decideWork',accept:true,history:false})
+  const ask=deliver('a',{action:'askWork',text:'Choose a color',model:true})
+  assert('request' in ask && ask.request.model===gemmaId)
+  Object.assign(b.request!,{model:true})
+  assert.throws(()=>inputs(b,'b','contribute',now))
+  decide(b,'b',{action:'replyWork',text:'blue',source:'sample',team:true,model:true},now)
+  const response=projectMessage(b,'b','result',nonce,now)
+  assert('response' in response && response.response?.model===gemmaId)
+  const legacy={...response,response:{...response.response,model:true}}
+  assert.throws(()=>applyMessage(a,'a',{...legacy,response:{...legacy.response,model:'other'}},now))
+  applyMessage(a,'a',legacy,now)
+  assert.deepEqual(a.response,{text:'blue',source:'sample',model:false})
+  assert.throws(()=>inputs(a,'a','combine',now))
+  Object.assign(b.response!,{model:true})
+  const retry=projectMessage(b,'b','result',nonce,now)
+  assert('response' in retry)
+  assert.deepEqual(retry.response,a.response)
+})
+
 test('independent checks redact the peer answer and require explicit choices', () => {
   const { a, now, deliver } = pair()
   deliver('a', { action: 'inviteWork', history: false })
@@ -78,7 +101,7 @@ test('independent checks redact the peer answer and require explicit choices', (
   deliver('a', { action: 'askWork', text: 'Which pass?', model: true })
   deliver('b', { action: 'replyWork', text: 'B,C', source: 'Private handoff', model: false })
   assert.throws(() => inputs(a,'a','check',now))
-  a.response!.model = true
+  a.response!.model = gemmaId
   assert.deepEqual(inputs(a,'a','check',now), { objective: 'Which pass?', knowledge: [] })
   assert.deepEqual(overlap('A,B','B,C'), ['B'])
   assert.deepEqual(overlap('A,C','C, A'), ['A','C'])

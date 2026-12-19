@@ -13,6 +13,7 @@ import {strongMatch} from '../../src/match-priority.ts'
 import {preview,reasonOnce,type Request} from '../../src/guardian.ts'
 import {relays,type Wire} from './wire.mjs'
 import {astra,meter} from './astra.ts'
+import {gemmaId,startGemma} from '../../src/qwen.ts'
 import {challenges,skills} from './challenges.ts'
 
 const methods=['Work backwards from a feasible end state.','Try to break a draft with an edge case.',
@@ -27,10 +28,34 @@ type Advice={proposal:string,evidence:string,question:string}
 type Case=typeof challenges[number]
 const noLocal={async choose():Promise<string>{throw Error('Local inference excluded')}}
 const armMeters={direct:meter(),cold:meter(),learning:meter()}
-const signal=AbortSignal.timeout(720000)
+const local=process.argv[2]==='--gemma-synthetic-only'
+const signal=AbortSignal.timeout(local?3600000:720000)
+const usage={promptTokens:0,completionTokens:0,maxCompletion:0,completed:0}
+let engine:Awaited<ReturnType<typeof startGemma>>|undefined
+let attempts=0
+function offline(arm:Arm):import('../../src/guardian.ts').Provider{
+  return {id:'local/'+gemmaId+'/high',async infer(job,active){
+    assert(local&&'detailed' in job&&engine)
+    assert(!/PRIVATE|[a-f0-9]{8}-[a-f0-9]{4}-|@|https?:|\/Users\/|expected|authority|goldLabel/i.test(job.instructions+job.data))
+    const before={...usage},started=performance.now()
+    attempts++
+    try{
+      const answer=await engine.choose({design:true,data:job.data,
+        instructions:'Fictional benchmark. No tools, files or outside knowledge. '+job.instructions},active)
+      const cost=armMeters[arm]
+      cost.calls++
+      cost.input+=usage.promptTokens-before.promptTokens
+      cost.output+=usage.completionTokens-before.completionTokens
+      return answer
+    }finally{
+      armMeters[arm].ms+=Math.round(performance.now()-started)
+      if(attempts%3===0)console.error('Local attempts',attempts)
+    }
+  }}
+}
 async function ask(arm:Arm,task:string,owners:string[],read:Request['read'],expires:number){
   const req:Request={task,owners,purpose:'draft',read}
-  const provider=astra(armMeters[arm])
+  const provider=local?offline(arm):astra(armMeters[arm])
   const decisions=owners.map(owner=>{
     const {scope}=preview(req,owner,provider.id)
     const grant={...scope,approved:true,expires:Math.min(expires,Date.now()+65000)}
@@ -175,7 +200,8 @@ function shuffle<T>(values:T[]){
 }
 async function main(){
   const reset=process.argv.length===4&&process.argv[3]==='--fresh-last-only'
-  assert((process.argv.length===3||reset)&&process.argv[2]==='--send-synthetic-only')
+  assert(local?process.argv.length===3:(process.argv.length===3||reset)&&process.argv[2]==='--send-synthetic-only')
+  process.umask(0o077)
   const index=JSON.parse(execFileSync(process.execPath,['--experimental-transform-types','scripts/sovereign/open-discovery.mjs'],{encoding:'utf8',timeout:30000}))
   const ids=index.rows.map((hits:number[][],id:number)=>{
     const selected=hits.filter(([,score])=>strongMatch(score/512))
@@ -187,6 +213,7 @@ async function main(){
   console.error('Panel',results)
   const save=(file:string,obj:unknown)=>writeFileSync(join(results,file+'.json'),JSON.stringify(obj),{mode:0o600,flag:'wx'})
   try{
+    if(local)engine=await startGemma(signal,usage,{effort:'high',loop:false})
     const teams=[]
     for(const arm of arms){
       const dir=mkdtempSync(join(root,arm))
@@ -204,20 +231,30 @@ async function main(){
       if(reset&&i!==challenges.length-1)continue
       signal.throwIfAborted()
       const c={...entry,pair:entry.pair.map(n=>ids[n])}
-      const jobs=await Promise.allSettled(teams.map(run=>run(c)))
+      // The offline worker has one slot. Rotate order without changing
+      // challenge order or starting an authorization while waiting in line.
+      const jobs:PromiseSettledResult<Awaited<ReturnType<typeof teams[number]>>>[]=[]
+      if(local){
+        for(let j=0;j<teams.length;j++){
+          const k=(i+j)%teams.length
+          const [job]=await Promise.allSettled([teams[k](c)])
+          assert(!engine!.closed,'Offline worker stopped')
+          jobs[k]=job
+        }
+      }else jobs.push(...await Promise.allSettled(teams.map(run=>run(c))))
       const results=shuffle(jobs.map((job,k)=>{
         if(job.status==='rejected'){
-          console.error('Incomplete',i,arms[k],job.reason?.name,String(job.reason?.stack).match(/[\w-]+\.(?:ts|mjs):\d+/g)?.slice(0,3))
+          console.error('Incomplete',i,local?'masked':arms[k],job.reason?.name,String(job.reason?.stack).match(/[\w-]+\.(?:ts|mjs):\d+/g)?.slice(0,3))
           return {arm:arms[k],answer:null,methods:0,cues:0}
         }
         return {arm:arms[k],...job.value}
       }))
       save('panel-'+i,results.map(r=>r.answer))
       save('key-'+i,results.map(({answer,...record})=>record))
-      save('cost-'+i,{index,armMeters})
+      save('cost-'+i,{index,armMeters,...(local?{provider:'local/'+gemmaId+'/high',attempts}: {})})
       console.error('Completed',i+1)
     }
-  }finally{rmSync(root,{recursive:true,force:true})}
+  }finally{try{await engine?.close()}finally{rmSync(root,{recursive:true,force:true})}}
 }
 process.stdout.write=()=>true
 await main()

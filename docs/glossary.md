@@ -4,6 +4,8 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+- [Live community pilot v1](experiments/EXP-075.md) tests offer screening, expert selection, private interpretation and joint decisions using fresh local inference and real pairwise channels. Synthetic owners control every grant. Track exact answers, missed assignments, unsupported choices, messages and model tokens per role.
+
 - [Availability v1](decisions/059-availability.md) manages draft holds, optional invitation limits and listing pauses on a contributor’s own workspace. It cannot grant consent or automatically publish. Measure busy attempts, mismatches, declines and timely completions in [EXP-073](experiments/EXP-073.md) and [EXP-074](experiments/EXP-074.md).
 
 - [Backup contributor v1](decisions/058-backup.md) opens a private replacement workspace after an explicit refusal, two live replies and coordinator approval. It cannot inherit permission or initiate contact. Measure completed teams and extra attempts in [EXP-072](experiments/EXP-072.md).
@@ -22,7 +24,7 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## Agent roles
 
-These are the four roles addressed by the [private message protocol](../src/agent-messages.ts). In the [local delegation loop](decisions/039-agent-messages.md) they can share one Qwen instance. A benchmark with four roles may involve only one owner.
+These are the four roles addressed by the [private message protocol](../src/agent-messages.ts). In the [local delegation loop](decisions/039-agent-messages.md) they can share one local Gemma instance. A benchmark with four roles may involve only one owner.
 
 | Role | Question it handles | Measure |
 |---|---|---|
@@ -65,7 +67,7 @@ A substrate is a shared service or resource that several processes rely on.
 | Substrate | What it supplies |
 |---|---|
 | [Memory](../src/understanding.ts) | Private notes, the separate capability catalogue and owner-approved lessons, each with its own scope. |
-| [Inference](../src/qwen.ts) | Model execution. Record the model, version, thinking effort and budget separately from the role or process. |
+| [Inference](../src/qwen.ts) | The [offline worker](decisions/060-gemma.md) runs approved inputs on Gemma 4 E4B IT Q4_K_M with llama.cpp b13331. It cannot authorize action. Track [exact answers, tokens and elapsed time](experiments/EXP-076.md) separately from the agent role. |
 | [Local messaging](../src/dispatch.ts) | Task dispatch, progress and cancellation within a workspace. |
 | [Network communication](decisions/025-resonance-session.md) | Peer channels and delivery. The team prototype uses Resonance. The project also has native transport and an agentless test mail path. |
 | [Authorization](../src/collaboration.ts) | Enforced boundaries on who can do what, with which evidence, until when. Checks also run in the workspace and around inference. |

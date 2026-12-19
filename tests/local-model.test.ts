@@ -4,7 +4,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { prompt, startReasoner } from '../src/reason.ts'
+import { parseAdvice, prompt, startReasoner } from '../src/reason.ts'
 import { revisePrompt } from '../src/reconciliation.ts'
 import { formatJob, decode } from '../src/qwen.ts'
 import { compareModels, type Study } from '../scripts/clarification-score.ts'
@@ -122,6 +122,17 @@ test('Qwen validates model decisions and never treats output fields as permissio
   }
 })
 
+test('a blank Gemma follow-up means none only in completed advice',()=>{
+  const answer={proposal:'Use the west entrance.',evidence:'Gate log',question:''}
+  const parse=(patch:object)=>parseAdvice(JSON.stringify({...answer,...patch}))
+  assert.deepEqual(parse({}),{...answer,question:'none'})
+  assert.equal(parse({question:'Is it open?'}).question,'Is it open?')
+  for(const patch of [{proposal:''},{evidence:''},{question:null},{question:undefined},
+    {question:' '},{question:'x'.repeat(651)},{approved:true}]){
+    assert.throws(()=>parse(patch))
+  }
+})
+
 test('missing or altered artifacts fail privately, with no automatic fallback',async t=>{
   const root = mkdtempSync(join(tmpdir(),'planetary-no-model-'))
   t.after(()=>rmSync(root,{recursive:true,force:true}))
@@ -130,7 +141,18 @@ test('missing or altered artifacts fail privately, with no automatic fallback',a
   for (const name of ['qwen','effort','connection','policy','venue','relevance']) {
     copyFileSync(new URL('../src/'+name+'.ts',import.meta.url),join(folder,name+'.ts'))
   }
-  const { startQwen,modelId } = await import(pathToFileURL(join(folder,'qwen.ts')).href)
+  const { startQwen,modelId,startGemma,gemmaId } = await import(pathToFileURL(join(folder,'qwen.ts')).href)
+  assert.equal(gemmaId,'gemma-4-E4B-it-Q4_K_M')
+  const gemmaAttempt=()=>assert.rejects(startGemma(AbortSignal.timeout(2000)),(error:Error)=>{
+    assert.match(error.message,/Offline Gemma 4 E4B is unavailable.*continue manually/)
+    assert(!error.message.includes(root))
+    return true
+  })
+  await gemmaAttempt()
+  const gemmaDir=join(root,'models','exp041')
+  mkdirSync(gemmaDir,{recursive:true})
+  writeFileSync(join(gemmaDir,'gemma-4-E4B-it.gguf'),'tampered')
+  await gemmaAttempt()
   const attempt = () => assert.rejects(startQwen(AbortSignal.timeout(2000)),(error:Error)=>{
     assert.match(error.message,/Offline Qwen is unavailable.*continue manually/)
     assert(!error.message.includes(root))

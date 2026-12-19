@@ -1,3 +1,4 @@
+import { gemmaId } from './effort.ts'
 import { judgmentDraft } from './judgment.ts'
 import { createHmac, randomBytes, randomUUID } from 'node:crypto'
 import { reviewLessons } from './lesson-review.ts'
@@ -146,7 +147,7 @@ export function workAgent(role: Side, db: DatabaseSync, binding: string, key: (e
       } finally { await worker.close() }
     }
     const updated = cmd.task === 'challengeFollowup'
-    if (updated) requireThat(role==='a' && w.clarification?.question.model && w.clarification.answer?.model)
+    if (updated) requireThat(role==='a' && w.clarification?.question.model===gemmaId && w.clarification.answer?.model===gemmaId)
     const challenging = cmd.task === 'challenge' || updated
     if (challenging) requireThat(cmd.action === 'reason' && !cmd.options && refresh &&
       cmd.ids.length>0 && Array.isArray(cmd.lessons) && !cmd.lessons.length)

@@ -51,7 +51,7 @@ async function allowance(p:Page) {
 }
 const gardenObservation='I grew mint successfully in this same shaded container with one hour of direct sunlight each day.'
 async function think(p: Page, note: string, action: string, options = false, peerFirst = false, extra?:string):Promise<void> {
-  await p.getByText(/offline analysis with Qwen3.5-4B/).waitFor()
+  await p.getByText(/offline analysis with Gemma 4 E4B/).waitFor()
   await click(p, 'Review private inputs')
   await p.getByLabel(note, { exact: true }).check()
   if (extra) await p.getByLabel(extra,{exact:true}).check()
@@ -165,8 +165,8 @@ async function checkAssumption(p:Page,note:string,requester:boolean,veto=false,r
   assert.equal(await plan.count(),0)
   assert.equal(await p.getByRole('button',{name:'Inspect proposed plan'}).count(),Number(review.outcome==='proposal'))
   if(review.outcome==='proposal') {
-    await p.getByText('Record cited by Qwen',{exact:true}).waitFor()
-    await p.getByText(/Qwen can miss an explicit prohibition/).waitFor()
+    await p.getByText('Record cited by Gemma',{exact:true}).waitFor()
+    await p.getByText(/Gemma can miss an explicit prohibition/).waitFor()
     await click(p,'Inspect proposed plan')
     await plan.waitFor()
   }
@@ -876,8 +876,8 @@ for(const [i,[intro,skill,question,record,expected]] of skillCases.entries()){
     let entry=b.locator('article').filter({hasText:skill})
     await entry.waitFor()
     if(i===3){
-      await click(b,'Review now with Qwen')
-      entry=b.locator('article').filter({hasText:'Qwen suggestion'})
+      await click(b,'Review now with Gemma')
+      entry=b.locator('article').filter({hasText:'Gemma suggestion'})
       await entry.waitFor({timeout:160000})
     }
     const proposed=await entry.getByLabel('Capability to confirm').inputValue()

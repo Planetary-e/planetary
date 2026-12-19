@@ -1,4 +1,4 @@
-import { modelId } from '../src/qwen.ts'
+import { modelId, startQwen } from '../src/qwen.ts'
 import { readFileSync } from 'node:fs'
 import { solve } from '../src/arithmetic.ts'
 import { interpret } from '../src/quantities.ts'
@@ -8,7 +8,7 @@ import { digest } from './open-briefs.ts'
 import { owner, exchange, screen } from './study-owners.ts'
 import { inputs } from '../src/collaboration.ts'
 import { suggestQuestion } from '../src/question.ts'
-import { prompt, startReasoner, type Context } from '../src/reason.ts'
+import { prompt, type Context } from '../src/reason.ts'
 import { restartableWorker } from './model-worker.mjs'
 import { requireThat } from '../src/policy.ts'
 import { exact } from '../src/connection.ts'
@@ -29,7 +29,7 @@ if (seed==='compare' || seed==='models') {
   const cases = fresh ? freshBank(seed) : bank(seed)
   const study:Study = { fresh,arithmetic,seed,hash:digest(cases),trials:[],calls:0,bytes:0,ms:0 }
   const usage = { promptTokens:0, completionTokens:0, maxCompletion:0, completed:0 }
-  const worker = await restartableWorker(AbortSignal.timeout(1800000),signal=>startReasoner(signal,usage))
+  const worker = await restartableWorker(AbortSignal.timeout(1800000),signal=>startQwen(signal,usage))
   const cache = new Map<string,string>()
   const metered = {
     async choose(input:unknown, signal:AbortSignal) {

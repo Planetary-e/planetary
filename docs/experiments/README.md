@@ -1,5 +1,11 @@
 # Experiments
 
+[EXP-077](EXP-077.md) repeats the eight open-ended design challenges with offline Gemma, comparing direct revision, cold collaboration and reuse of prior methods and partner preferences.
+
+[EXP-076](EXP-076.md) compares local Gemma 4 E4B and Qwen3.5-4B on the same live community tasks.
+
+[EXP-075](EXP-075.md) tests offer screening and collaboration with fresh local model calls, separate encrypted notebooks and authenticated localhost channels.
+
 [EXP-074](EXP-074.md) separates voluntary passes from outdated offers and tests private timing and wording checks against fresh simulated districts.
 
 [EXP-073](EXP-073.md) compares private availability and retry advice on three cohorts of simulated districts and checks both sides on local relays.

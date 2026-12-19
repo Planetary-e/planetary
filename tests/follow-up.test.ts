@@ -1,3 +1,4 @@
+import { gemmaId } from '../src/effort.ts'
 import { readFileSync } from 'node:fs'
 import { solve } from '../src/arithmetic.ts'
 import { interpret } from '../src/quantities.ts'
@@ -78,7 +79,7 @@ test('declining is terminal for the question and leaves a manual decision availa
 test('neither approval can override a manual-only answer, expiry or withdrawal', () => {
   for (const original of [true,false]) {
     const {a,send} = open()
-    a.response!.model = original
+    a.response!.model = original?gemmaId:false
     send('a',ask)
     send('b',{...reply,model:!original})
     assert.throws(() => inputs(a,'a','combine',now()))
