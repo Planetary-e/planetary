@@ -1,3 +1,4 @@
+import { accepts, peerAllows, resultInstructions, resultMail, stripRequest, withPermission } from './result-mail.ts'
 import { alternative, mailSuggestion, openSource, renewed, renewedSource, renewedText, revisionMail,
   suggestionInstructions, suggestionSource, supportsRevision } from './negotiation.ts'
 import { encode, inspectProposal, optionIds, proposalMail, proposalOffer, proposalSource, type Proposal, type ProposalView } from './proposal.ts'
@@ -11,20 +12,22 @@ import { alexAddress, samAddress, type mailClient, type Message } from './mail.t
 import type { Command } from './contracts.ts'
 
 export type TrialCommand = LearningCommand | import('./goal-memory.ts').NoteAction
+  | {action:'sendResult',token:string}
   | {action:'suggestAlternative',label:string}
   | {action:'supportRevision',checked:true,stamp?:string,label:string,token?:string}
-  | {action:'acceptRevision',checked:true,stamp?:string,follow:string}
+  | {action:'acceptRevision',result?:true,checked:true,stamp?:string,follow:string}
   | {action:'refuseRevision'}
-  | {action:'allowRevision',checked:true,stamp?:string,options:string}
+  | {action:'allowRevision',result?:true,checked:true,stamp?:string,options:string}
   | ({action:'propose', checked:true,stamp?:string,options:string} & Proposal)
   | {action:'inviteHistory'|'acceptHistory'}
   | { action:'openWindow',minutes:number,tools:boolean,roster:boolean }
   | { action:'startGoal', options:string }
-  | { action:'contribute', options:string, checked?:true,stamp?:string }
+  | { action:'contribute',result?:true, options:string, checked?:true,stamp?:string }
   | { action:'offerInvitation' | 'acceptHelp' | 'refuseHelp' | 'publishHelp' | 'askPeer' | 'askVenue' | 'readVenue' }
   | { action:'shareChoice', token:string, option:string }
 
 export type TrialView = {
+  receipt?:ReturnType<ReturnType<typeof resultMail>['view']>
   memory?:import('./goal-memory.ts').NoteView
   choice?:ProposalView
   round?:Round, learning?:LearningView
@@ -46,7 +49,7 @@ export function assess(goal:string, w:Work, thread:string, replies:Message[], no
   if(portable && (!proposal || w.response.source===suggestionSource))return
   const wording=portable? /^I checked and support ((?:[A-D], ){0,3}[A-D])\. You may share the choice\.$/i
     : /^Available ((?:[A-D], ){0,3}[A-D])\. You may share the choice\.$/i
-  const allowed=wording.exec(reply.body.trim())
+  const allowed=wording.exec(stripRequest(reply.body.trim(),portable&&peerAllows(w)))
   if (!allowed) return
   const approved=allowed[1].toUpperCase().split(', ')
   if (new Set(approved).size!==approved.length) return
@@ -74,6 +77,7 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
   const pickup=round==='pickup'
   requireThat(Number.isSafeInteger(deadline) && deadline>Date.now())
   if(role==='a') identifier(thread!)
+  const receipt=portable&&role==='a'&&mail&&thread?resultMail(thread,mail,deadline):undefined
   const recipient=displayName(peer)
   const replyBy=(w:Work)=>Math.min(deadline,w.expires)
   // A single replacement, no vote or mail grant survives the change.
@@ -84,11 +88,12 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
     if(amendment){
       if(proposal && amendment.goal===w.id && amendment.task===w.task && !amendment.attempted && renewed(w) &&
           w.clarification?.question.text===amendment.label)
-        return revisionMail(proposal.goal,amendment.label,amendment.code,replyBy(w))
+        return revisionMail(proposal.goal,amendment.label,amendment.code,replyBy(w))+
+          (peerAllows(w)?resultInstructions:'')
       return
     }
     if(proposal && overlap && !w.clarification)return proposalMail(proposal,replyBy(w),recipient)+
-      (w.response?.source===openSource?suggestionInstructions():'')
+      (accepts(w.response?.source,openSource)?suggestionInstructions():'')+(peerAllows(w)?resultInstructions:'')
   }
   let bound:string|undefined, sent=false
   let pending:{ id:string, revision:number, review:NonNullable<TrialView['review']> }|undefined
@@ -105,12 +110,19 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
   function view(w:Work|undefined,revision:number):TrialView{
     const review=reviewView(w,revision)
     if(portable)review.choice=inspectProposal(w)
+    if(receipt)review.receipt=receipt.view(w)
     return review
   }
   async function act(cmd:Command, w:Work|undefined, revision:number, check:()=>Promise<void>):Promise<Command|undefined> {
     if (['closeWork','retryChannel','pauseSync','resumeSync'].includes(cmd.action)) {
       pending=undefined
       return cmd
+    }
+    if(cmd.action==='sendResult'){
+      exact(cmd,'action,token')
+      requireThat(receipt)
+      await receipt.send(w,cmd.token,check)
+      return
     }
     requireThat(Date.now()<deadline && (!w || w.shared && w.expires<=deadline && !w.closed && !w.outcome))
     if (cmd.action==='propose') {
@@ -147,7 +159,7 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
         requireThat(!bound && cmd.token===undefined && suggestion===label)
         await check()
       }else{
-        requireThat(bound===w.id && sent && w.response.source===openSource &&
+        requireThat(bound===w.id && sent && accepts(w.response.source,openSource) &&
           prior?.revision===revision && prior.review.token===cmd.token && prior.review.suggestion===label)
         await check()
         const replies=await mail.replies(thread,'email')
@@ -165,18 +177,18 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
         exact(cmd,'action')
         return {action:'declineClarification'}
       }
-      exact(cmd,'action,checked,follow')
+      exact(cmd,cmd.result===undefined?'action,checked,follow':'action,checked,follow,result')
       requireThat(cmd.checked===true && cmd.follow===w.clarification.id)
-      return {action:'answerWork',model:false,text:renewedText,source:renewedSource}
+      return {action:'answerWork',model:false,text:renewedText,source:withPermission(renewedSource,cmd.result)}
     }
     if (cmd.action==='contribute'||cmd.action==='allowRevision') {
-      exact(cmd,portable?'action,checked,options':'action,options')
+      exact(cmd,portable?(cmd.result===undefined?'action,checked,options':'action,checked,options,result'):'action,options')
       requireThat(role==='b' && (portable||cmd.action==='contribute'))
       if(portable){
         requireThat(cmd.checked===true)
         const {proposal}=inspectProposal(w)
         requireThat(proposal && w?.request && optionIds(cmd.options,proposal.labels.length).length)
-        return {action:'replyWork',model:false,text:cmd.options,source:cmd.action==='allowRevision'?openSource:proposalSource}
+        return {action:'replyWork',model:false,text:cmd.options,source:withPermission(cmd.action==='allowRevision'?openSource:proposalSource,cmd.result)}
       }
       optionIds(cmd.options)
       return {action:'replyWork',model:false,text:cmd.options,source:pickup?'Vehicle log. Share only the chosen ID.':'Tools and volunteer roster. Share only the chosen ID.'}
@@ -234,7 +246,7 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
       }
       const replies=await mail.replies(thread,'email')
       liveWork(w,Date.now())
-      const approved=supportsRevision(replies,thread,change.code,change.original)
+      const approved=supportsRevision(replies,thread,change.code,change.original,peerAllows(w))
       const last=replies.at(-1)
       if(cmd.action==='readVenue'){
         if(last && last.id!==change.original?.id)pending={id:last.id,revision,review:{
@@ -242,6 +254,7 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
         return
       }
       requireThat(approved && previous?.id===last?.id,'The decision changed. Stop and review the thread.')
+      receipt?.prepare(w,'revision',replies,change.code)
       return {action:'reviewWork',accept:true,reason:'revision'}
     }
     if (cmd.action==='askVenue') {
@@ -264,13 +277,14 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
     const replies=await mail.replies(thread,'email')
     const option=assess(bound,w,thread,replies,Date.now(),portable)
     if(cmd.action==='readVenue') {
-      const p=portable && w.response.source===openSource && inspectProposal(w).proposal
+      const p=portable && accepts(w.response.source,openSource) && inspectProposal(w).proposal
       const suggestion=p?mailSuggestion(replies,thread,p.labels):undefined
       if(replies.length)pending={id:replies[0].id,revision,review:{body:replies.at(-1)!.body,option,suggestion,token:randomUUID()}}
       return
     }
     requireThat(cmd.action==='shareChoice' && option && previous?.id===replies[0].id && option===cmd.option,
       'The evidence changed. Review the reply again.')
+    receipt?.prepare(w,option,replies)
     return {action:'reviewWork',accept:true,reason:option} satisfies WorkCommand
   }
   return {act,view}

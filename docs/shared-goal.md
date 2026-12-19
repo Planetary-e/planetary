@@ -148,10 +148,10 @@ I suggest "Step-free covered courtyard". Share this name with Lee and ask me onc
 
 1. Alex checks the suggestion against the goal and private requirements. Choose **Support and ask Lee** only if the exact name works. This replaces the whole list. To reject it, close the exercise. The original deadline still applies.
 2. Lee checks the new name and chooses **Support this revision** or **Decline revision**. Declining ends the discussion. No further email goes to Sam.
-3. Alex previews and sends the revision email. Sam can ignore it, decline, withdraw or reply with the exact approval line from this email, including its code. Use the plain mail client's `read` and `reply` commands. Avoid signatures and quoted text. This is the only permitted follow-up if Sam proposed the change.
+3. Alex previews and sends the revision email. Sam can ignore it, decline, withdraw or reply with the exact approval line from this email, including its code. Use the plain mail client's `read` and `reply` commands. Avoid signatures and quoted text. This is the only permitted follow-up question if Sam proposed the change.
 4. Alex chooses **Check test email**. Check both the name and whether it meets the actual need before confirming. Verify the decision on Lee's screen. Sam can use `withdraw` before confirmation. Allow time for delivery. A decision already released cannot be recalled.
 
-Stop if the email status is uncertain, an extra reply arrives or another edit is needed. There are no automatic reminders or retries. Sam receives no outcome notice. See [Decision 066](decisions/066-proposal-negotiation.md) and [EXP-083](experiments/EXP-083.md). Run `npm run test:negotiation` to exercise all four cases and the ordinary email comparison.
+Stop if the email status is uncertain, an extra reply arrives or another edit is needed. There are no automatic reminders or retries. By default Sam receives no outcome notice. See [returning the result](#return-the-recommendation-by-email) for a separate opt-in. See [Decision 066](decisions/066-proposal-negotiation.md) and [EXP-083](experiments/EXP-083.md). Run `npm run test:negotiation` to exercise all four cases and the ordinary email comparison.
 
 ## Check a requirement privately
 
@@ -174,3 +174,22 @@ Run `npm run trial:requirements` with the [local settings](#rehearse-locally). T
 4. Choose **Forget requirement** to delete the saved note. End the launcher normally to remove both temporary workspaces. The supervisor can access these test runtimes. This is separate from the human trial.
 
 Run `npm run test:requirements` for the [paired comparison](experiments/EXP-085.md). The [design](decisions/068-requirement-memory.md) records the language, permission and retention limits.
+
+## Return the recommendation by email
+
+Optional in both `npm run trial:choices` and `npm run trial:requirements`. A group recommendation creates no booking, payment or obligation.
+
+1. Lee can check **Let Alex email Sam the chosen letter once if Sam asks**. If the proposal changes, Lee decides separately about sharing the new revision code. Alex sees the exact invitation before sending.
+2. Sam can reply as usual and receive no more mail. If the invitation offers a result, Sam can append `Email me the result once.` after a space on the same line as the exact approval. For example, `I checked and support A, B. You may share the choice. Email me the result once.` For a replacement, use the code from the current revision email. Sam can cancel this extra email by replying again before Alex sends it.
+3. After confirming the recommendation, Alex can review the result preview and choose **Email result to Sam** once. Verify the decision on Lee’s screen separately. In the plain mail client, Sam can use `read` to match the letter or code to the original message. No private checks or other alternatives appear in the result.
+4. Stop on a changed reply, uncertainty or a closed channel. A late withdrawal cannot recall a message already sent. No reminders, second attempts or channel changes.
+
+See [Decision 069](decisions/069-requested-result.md) and [EXP-086](experiments/EXP-086.md). Run `npm run test:result` for the four local cases.
+
+## Decide whether to proceed with people
+
+Keep the [paired workshop session](#run-the-paired-session) as the first comparison. Before selecting a community, ask prospective volunteers separately about a recent recurring decision, how they contacted one another, where it stalled and what they would keep private. Record the kind of obstacle and the existing process without names, dates, email addresses or messages. Confirm willingness on both sides. A one-off demonstration cannot establish demand.
+
+For a separate optional follow-up, use fictional menus and the [observer sheet](workshop-observer.html). Do not combine these observations with the original workshop results. Ask each participant to predict the next disclosure before pressing a button. Ask Sam to identify the result and explain what they can decline. Give one owner a changed spending limit and the other an option missing a required fact. Observe correction, refusal and erasure without coaching. Count assistance as effort. Stop on withdrawal or unexpected disclosure.
+
+Keep plain email if it achieves the same outcome with less work and no additional exposure. If the private prompt prevents a mistake, record who benefits and what checking costs each person. If all three participants cannot explain who sees their information, revise the interaction before another pilot. No result authorizes a live channel or a real commitment.

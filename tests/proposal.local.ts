@@ -38,6 +38,8 @@ const stops=[
   {domain:'no overlap',goal:'Choose a donation collection point',labels:['Dock','Lobby'],alex:'A',lee:'B',sam:'',key:''},
   {domain:'tie',goal:'Recommend a volunteer training format',labels:['Talk','Workshop','Video'],alex:'ABC',lee:'BC',sam:'BC',key:''}
 ]
+const returning=process.env.PLANETARY_RESULT==='1'
+const requestResult=' Email me the result once.'
 const checking=process.env.PLANETARY_FEASIBILITY==='1'
 const negotiating=checking||process.env.PLANETARY_NEGOTIATE==='1'
 const scenarios=negotiating?cases:process.env.PLANETARY_CHOICE_STOPS==='1'?stops:cases
@@ -197,11 +199,13 @@ async function negotiate(a:Page,b:Page,network:Awaited<ReturnType<typeof launch>
     return checking?'unverified':'declined'
   }
   if(!checking)await verify(b)
+  if(returning)await b.getByLabel(/Let Alex email Sam the revision/).check()
   await press(b,'Support this revision')
   await press(a,'Send one email')
   const mail=box.inbox().at(-1)!
   assert(mail.body.includes(name)&&!mail.body.includes(suggestion))
-  const line=mail.body.trim().split('\n').at(-1)!
+  const line=mail.body.trim().split('\n').find(s=>s.startsWith('I checked and support revision '))!
+  if(returning)assert(mail.body.includes(requestResult))
   assert.match(line,/^I checked and support revision [a-f0-9]{8}\. You may share the decision\.$/)
   if(checking&&i===0){
     assert(mail.body.includes('Check privately.'))
@@ -214,7 +218,7 @@ async function negotiate(a:Page,b:Page,network:Awaited<ReturnType<typeof launch>
     assert.equal(box.inbox().length,2)
     return 'incompatible'
   }
-  await sendMail(dir,'reply',line,checking?['avoid','absent','yes']:['checked'])
+  await sendMail(dir,'reply',line+(returning?requestResult:''),checking?['avoid','absent','yes']:['checked'])
   await press(a,'Check test email')
   const confirm='Confirm and share '+name
   await a.getByRole('button',{name:confirm,exact:true}).waitFor()
@@ -236,12 +240,71 @@ async function negotiate(a:Page,b:Page,network:Awaited<ReturnType<typeof launch>
   for(const marker of [network.mail.thread,suggestion,line,'sam@example.test'])assert(!outside.includes(marker))
   return 'delivered'
 }
+async function receiptTrial(a:Page,b:Page,network:Awaited<ReturnType<typeof launch>>,dir:string,index:number){
+  const {key,labels,sam,lee}=cases[index]
+  const {box,thread}=network.mail
+  const send='Email result to Sam'
+  const resultButton=a.getByRole('button',{name:send,exact:true})
+  let expected='option '+key
+  if(index===1){
+    assert.equal(await negotiate(a,b,network,dir,index),'delivered')
+    const match=box.inbox()[2].body.match(/Revision ([0-9a-f]{8}) ·/)
+    assert(match)
+    expected='revision '+match[1]
+  }else{
+    await support(b,lee)
+    await b.getByLabel(/Let Alex email Sam the chosen/).check()
+    await press(b,'Send my choices')
+    await press(a,'Send one email')
+    assert(box.inbox()[0].body.includes(requestResult))
+    const body='I checked and support '+[...sam].join(', ')+'. You may share the choice.'
+    await sendMail(dir,'reply',body+(index===2?'':requestResult))
+    await press(a,'Check test email')
+    assert.equal(await resultButton.count(),0)
+    const named=key+' · '+labels['ABCD'.indexOf(key)]
+    await press(a,'Confirm and share '+named)
+    await b.getByText('Supported proposal '+named,{exact:true}).waitFor()
+    assert.equal(box.inbox().length,2)
+  }
+  assert(!(await inspect(network.lee)).trial.receipt)
+  if(index===2){
+    assert.equal(await resultButton.count(),0)
+    assert(!(await inspect(network.alex)).trial.receipt)
+    return 'not requested'
+  }
+  await resultButton.waitFor()
+  const original=box.inbox().at(-1)!
+  if(index===3){
+    await sendMail(dir,'withdraw')
+    await assert.rejects(press(a,send),/reply changed/)
+    await a.getByText(/thread changed/).waitFor()
+    assert.equal(box.inbox().length,3)
+    return 'withdrawn'
+  }
+  await press(a,send)
+  await a.getByText(/Result sent to the test mailbox/).waitFor()
+  assert.equal(await resultButton.count(),0)
+  assert.equal(box.inbox().length,index===1?5:3)
+  const result=box.inbox().at(-1)!
+  assert.equal(result.thread,thread)
+  assert.equal(result.to,samAddress)
+  assert.equal(result.from,alexAddress)
+  assert.equal(result.body.trim(),'Alex here. Our nonbinding recommendation is '+expected+'. No action or reply needed.')
+  assert(!result.body.includes(original.body.trim()))
+  await new Promise<void>((ok,fail)=>{
+    const client=execFile('python3',['scripts/trial-mail.py',dir],{timeout:8000},(err,out)=>
+      !err&&out.split(result.body.trim()).length===2?ok():fail(Error('Expected one result in the private mail client.')))
+    client.stdin!.end('read\nquit\n')
+  })
+  return 'returned'
+}
+
 async function exercise(browser:Browser,index:number) {
   const {domain,goal,labels,alex,lee,sam,key}=scenarios[index]
   const root=mkdtempSync(join(tmpdir(),'planetary-choice-'))
   const start=Date.now()
   try{
-    const network=await launch(join(root,'network'),(checking?15400:negotiating?15300:key?15100:15200)+20*index,Date.now()+600000,false,undefined,true)
+    const network=await launch(join(root,'network'),(returning?15600:checking?15400:negotiating?15300:key?15100:15200)+20*index,Date.now()+600000,false,undefined,true)
     const actions=[0,0],errors:string[]=[],leaks:string[]=[]
     const setup=Date.now()-start
     let elapsed=0
@@ -298,8 +361,8 @@ async function exercise(browser:Browser,index:number) {
       const asked=await inspect(network.lee)
       assert.deepEqual(asked.trial.choice.proposal,{goal,labels})
       assert(!asked.view.work.criteria&&!asked.view.work.mutual&&asked.view.work.request.model===false)
-      if(negotiating){
-        const outcome=await negotiate(a,b,network,join(root,'network','venue'),index)
+      if(negotiating||returning){
+        const outcome=await (returning?receiptTrial:negotiate)(a,b,network,join(root,'network','venue'),index)
         const elapsed=Date.now()-start
         if(checking){
           assert.equal(outcome,expected[index])

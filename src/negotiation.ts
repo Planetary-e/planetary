@@ -1,3 +1,5 @@
+import { accepts, openSource, renewedSource, stripRequest } from './result-mail.ts'
+export { openSource, renewedSource } from './result-mail.ts'
 import type { Work } from './collaboration.ts'
 import { requireThat } from './policy.ts'
 import { alexAddress, samAddress, type Message } from './mail.ts'
@@ -5,8 +7,6 @@ import { alexAddress, samAddress, type Message } from './mail.ts'
 // A suggestion has a different purpose from a vote. Only this label may
 // leave the recipient's private review, never the surrounding mail.
 export const suggestionSource='Share this alternative with Sam and ask me once for a new decision.'
-export const openSource='Return one chosen ID or ask once about a new alternative.'
-export const renewedSource='Share only the decision for this revision.'
 export const renewedText='I support this revision.'
 
 export function alternative(label:string,labels:string[]) {
@@ -20,7 +20,7 @@ export function alternative(label:string,labels:string[]) {
 
 export function canAskAgain(w:Work,label:string) {
   if(w.request?.model!==false || w.response?.model!==false)return false
-  if(w.response.source!==openSource && !(w.response.source===suggestionSource && w.response.text===label))return false
+  if(!accepts(w.response.source,openSource) && !(w.response.source===suggestionSource && w.response.text===label))return false
   try{
     const list=JSON.parse(w.request.text)
     if(!Array.isArray(list)||list.length<3||list.length>5||!list.every(v=>typeof v==='string'))return false
@@ -31,7 +31,7 @@ export function canAskAgain(w:Work,label:string) {
 export function renewed(w:Work){
   const follow=w.clarification
   return !!follow && !follow.question.model && canAskAgain(w,follow.question.text) &&
-    follow.answer?.model===false && follow.answer.text===renewedText && follow.answer.source===renewedSource
+    follow.answer?.model===false && follow.answer.text===renewedText && accepts(follow.answer.source,renewedSource)
 }
 
 export function suggestionInstructions(){
@@ -66,8 +66,8 @@ export function revisionMail(goal:string,label:string,code:string,deadline:numbe
     'To approve this exact alternative, reply with the following line.',approval(code)].join('\n')
 }
 
-export function supportsRevision(replies:Message[],thread:string,code:string,original?:Message){
+export function supportsRevision(replies:Message[],thread:string,code:string,original?:Message,permitted=false){
   if(replies.length!==(original?2:1)||!replies.every(m=>fromSam(m,thread)))return false
   if(original && (replies[0].id!==original.id || replies[0].body!==original.body || replies[1].id===original.id))return false
-  return replies.at(-1)!.body.trim()===approval(code)
+  return stripRequest(replies.at(-1)!.body.trim(),permitted)===approval(code)
 }

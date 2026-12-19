@@ -338,6 +338,10 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
       if(trial) {
         requireThat(!remote && channel && state.view.role!=='c')
         exact(data,'command,revision,scope')
+        if(command.action==='sendResult'){
+          const route=channel.view()
+          requireThat(requirements&&route.verified&&!route.pending&&!route.queued&&!route.paused&&!route.unavailable)
+        }
         if(command.action==='goalMemory'){
           requireThat(requirements)
           requirements.change(command,state.view.work)

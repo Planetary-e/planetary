@@ -46,6 +46,8 @@ Keep the reference stable while evaluating a candidate. The runner prints propos
 
 ## Component evaluation v1
 
+[Requested result v1](../docs/experiments/EXP-086.md) runs in Collaboration and offer review. Use `npm run test:result` with the [local settings](../docs/shared-goal.md#rehearse-locally). Count requested results delivered, unintended contacts and elapsed time against the original one-way handoff.
+
 [Requirement memory v1](../docs/experiments/EXP-085.md) extends Collaboration and offer review with a two-round comparison. Use `npm run test:requirements` with the local settings below. Compare warnings and supported decisions against extra submissions, privacy and obsolete permissions.
 
 [Private feasibility check v1](../docs/experiments/EXP-084.md) extends the Collaboration and offer review group. Run `node --experimental-transform-types --test tests/collaboration.test.ts scripts/intelligence/compare.test.ts` for the paired comparison and comparator, then `npm run test:feasibility` with the [local settings](../docs/shared-goal.md#rehearse-locally). Count correct decisions, unsupported releases, requests and elapsed time. The historical model reference remains unchanged.

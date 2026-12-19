@@ -1,3 +1,5 @@
+import { accepts, proposalSource } from './result-mail.ts'
+export { proposalSource } from './result-mail.ts'
 import { alternative, privatePrompt, openSource, suggestionSource } from './negotiation.ts'
 import { text, type Work } from './collaboration.ts'
 import { requireThat } from './policy.ts'
@@ -5,7 +7,6 @@ import { requireThat } from './policy.ts'
 export type Proposal={goal:string,labels:string[]}
 export type ProposalView={proposal?:Proposal,suggestion?:string,overlap?:string,invalid?:boolean}
 export const proposalOffer='I can review a short list of fictional alternatives.'
-export const proposalSource='My supported alternatives. Return only the chosen ID.'
 
 // Use the existing authenticated question field. The positional IDs belong
 // to this task alone. Neither owner's private checks enter the question.
@@ -47,7 +48,7 @@ export function inspectProposal(w:Work|undefined):ProposalView {
     if(!w.response)return {proposal}
     requireThat(w.request && w.response.model===false)
     if(w.response.source===suggestionSource)return {proposal,suggestion:alternative(w.response.text,proposal.labels)}
-    requireThat(w.response.source===proposalSource || w.response.source===openSource)
+    requireThat(accepts(w.response.source,proposalSource) || accepts(w.response.source,openSource))
     return {proposal,overlap:w.objective?overlap(w.criteria!,w.response.text,proposal.labels.length):undefined}
   }catch{return {invalid:true}}
 }

@@ -10,6 +10,7 @@ export function ProposalForm({perform,proposal}:{perform:Perform,proposal?:Propo
   const [goal,setGoal]=useState('')
   const [labels,setLabels]=useState(['',''])
   const [alternative,setAlternative]=useState('')
+  const [result,notify]=useState(false)
   const [picked,setPicked]=useState('')
   const choices=proposal?.labels??labels.map(s=>s.trim())
   const options=[...'ABCD'].filter(id=>picked.includes(id)).join('')
@@ -50,12 +51,14 @@ export function ProposalForm({perform,proposal}:{perform:Perform,proposal?:Propo
     </Disclosure>:<Disclosure title="Your checks stay here">
       <p>Nothing leaves your node when you save. You’ll review the goal and options separately before sending them to Lee and Sam.</p>
     </Disclosure>}
+    {proposal&&<label className="attest"><input type="checkbox" checked={result} onChange={e=>notify(e.target.checked)}/>
+      Let Alex email Sam the chosen letter once if Sam asks. Your list stays private.</label>}
     <PrivateCheck scope={JSON.stringify([goal,choices,options])}
       names={[...options].map(id=>choices['ABCD'.indexOf(id)])}>
       {checked=><div className="actions">
-      <Action disabled={!ready||!checked} onClick={()=>perform(proposal?{action:'contribute',options,checked:true}:
+      <Action disabled={!ready||!checked} onClick={()=>perform(proposal?{action:'contribute',options,checked:true,...(result&&{result:true})}:
         {action:'propose',goal:goal.trim(),labels:choices,options,checked:true})}>{proposal?'Send my choices':'Save privately'}</Action>
-      {proposal&&<Action secondary disabled={!ready||!checked} onClick={()=>perform({action:'allowRevision',options,checked:true})}>Send choices and allow one revision</Action>}
+      {proposal&&<Action secondary disabled={!ready||!checked} onClick={()=>perform({action:'allowRevision',options,checked:true,...(result&&{result:true})})}>Send choices and allow one revision</Action>}
       </div>}
     </PrivateCheck>
     {proposal&&<Action secondary onClick={()=>perform({action:'declineWork'})}>Decline task</Action>}

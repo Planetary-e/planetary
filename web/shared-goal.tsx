@@ -69,6 +69,7 @@ export function SharedGoal({trial,view,channel,perform:submit}:{trial:TrialView,
   const pickup=trial.round==='pickup'
   const choice=trial.choice, proposal=choice?.proposal
   const memory=trial.memory
+  const [notice,setNotice]=useState<string>()
   const perform:Perform=(command)=>submit(memory&&'checked' in command?
     {...command,stamp:memory.version}:command)
   const rule=memory?.using&&memory.note?interpretNeed(memory.note.text,memory.note.cue):undefined
@@ -89,7 +90,19 @@ export function SharedGoal({trial,view,channel,perform:submit}:{trial:TrialView,
     if(!w) return a?<Slots pickup={pickup} owner perform={perform}/>:<Card title="Offer your help">
       <p>Publish general availability. Once you allow a channel, Alex can read {choice?'“I can review a short list of fictional alternatives.”':pickup?'“I can check the van only.”':'“I can check tools and volunteers.”'}</p>
       <Action onClick={()=>perform({action:'publishHelp'})}>Publish availability</Action></Card>
-    if(w.selection)return <Card title={choice?'Supported proposal '+label(w.selection):'Selected slot '+w.selection}><p>{a?'Approved for '+person+'. Check the channel for pending delivery.':'Alex chose this option.'} {choice?'No commitment was made.':'No booking was made.'}</p></Card>
+    const receipt=trial.receipt
+    if(w.selection)return <Card title={choice?'Supported proposal '+label(w.selection):'Selected slot '+w.selection}><p>{a?'Approved for '+person+'. Check the channel for pending delivery.':'Alex chose this option.'} {choice?'No commitment was made.':'No booking was made.'}</p>
+      {a&&receipt&&<div>
+        <h3>Sam requested one result</h3>
+        {receipt.status==='ready'?<>
+          <p>Lee allowed this reply in the original thread. Only the result goes to Sam.</p>
+          <p>{receipt.body}</p>
+          <Action disabled={channel.pending||channel.paused||channel.queued||!channel.verified||channel.unavailable}
+            onClick={()=>perform({action:'sendResult',token:receipt.token})}>Email result to Sam</Action>
+        </>:<p role="status">{receipt.status==='sent'?'Result sent to the test mailbox.':
+          receipt.status==='stopped'?'The thread changed. No result was sent.':'Delivery uncertain. Do not send again.'}</p>}
+      </div>}
+    </Card>
     if(w.decision==='declined'||w.declined)return <p>Declined. The goal stays unresolved.</p>
     if(channel.paused || channel.queued || channel.pending)return waiting
     if(other)return <p>Wait for the current contributor. Only a clear refusal frees another invitation.</p>
@@ -133,8 +146,11 @@ export function SharedGoal({trial,view,channel,perform:submit}:{trial:TrialView,
       if(!follow.answer)return a?waiting:<Card title="Review the revision">
         <p>Only this alternative is under review. Your earlier choices no longer count.</p>
         <p>Alex may share this name with Sam. Only the decision returns to you.</p>
+        <label className="attest"><input type="checkbox" checked={notice===follow.id}
+          onChange={e=>setNotice(e.target.checked?follow.id:undefined)}/>
+          Let Alex email Sam the revision code once if Sam asks.</label>
         <PrivateCheck key={follow.id} fromMail={!choice?.suggestion} names={[follow.question.text]}>
-          {checked=><Action disabled={!checked} onClick={()=>perform({action:'acceptRevision',checked:true,follow:follow.id})}>Support this revision</Action>}
+          {checked=><Action disabled={!checked} onClick={()=>perform({action:'acceptRevision',checked:true,follow:follow.id,...(notice===follow.id&&{result:true})})}>Support this revision</Action>}
         </PrivateCheck>
         <Action secondary onClick={()=>perform({action:'refuseRevision'})}>Decline revision</Action>
       </Card>

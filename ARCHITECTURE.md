@@ -42,6 +42,8 @@ See [Decision 007](docs/decisions/007-local-network.md) for the implemented loca
 
 [Decision 068](docs/decisions/068-requirement-memory.md) connects private checks to an isolated encrypted notebook. Only the owner can select a requirement for the current exercise. The browser asks for new evidence on every proposal.
 
+[Decision 069](docs/decisions/069-requested-result.md) permits one separate, owner-confirmed result in the original mail thread. Permission is scoped to the current recommendation and both participants must opt in. A new process cannot replay it.
+
 ## Current capabilities and remaining work
 
 | Component | Starting point and responsibility |

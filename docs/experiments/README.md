@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-086](EXP-086.md) tests one requested result in the original email thread, including silence, withdrawal and changed proposals.
+
 [EXP-085](EXP-085.md) compares two proposal rounds with and without personal requirements and with an email checklist.
 
 [EXP-084](EXP-084.md) tests private checks for an audio-only guide, unverified access, an excess cost and a compatible recommendation against scripted ordinary email.

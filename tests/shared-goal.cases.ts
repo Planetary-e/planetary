@@ -1,3 +1,4 @@
+import { peerAllows, resultRequest, withPermission } from '../src/result-mail.ts'
 import { goalMemory } from '../src/goal-memory.ts'
 import { notebook } from '../src/memory.ts'
 import { clarifyNeed, interpretNeed, warning } from '../src/requirement.ts'
@@ -707,4 +708,65 @@ test('purpose-specific encrypted memory never carries use, observations or conse
     assert.throws(()=>next.verify(previous,{...current,closed:'expired'}))
     assert(!next.view().open)
   }finally{db.close()}
+})
+
+test('permission for one email result must be explicit, independent and specific to the revision',async()=>{
+  const {w,trial,thread,reply,now,check}=choiceFixture()
+  reply.body=support('A')+resultRequest
+  assert(!assess(w.id,w,thread,[reply],now,true))
+  assert(!trial.view(w,1).invitation?.includes(resultRequest))
+  w.response!.source=withPermission(openSource,true)
+  assert(trial.view(w,1).invitation?.includes(resultRequest))
+  assert.equal(assess(w.id,w,thread,[reply],now,true),'A')
+  for(const extra of [' Unless busy.',resultRequest,' Also call me.'])
+    assert(!assess(w.id,w,thread,[{...reply,body:reply.body+extra}],now,true))
+  decide(w,'a',{action:'clarifyWork',model:false,text:newIdea},now)
+  w.clarification!.answer={model:false,text:renewedText,source:renewedSource}
+  assert(!peerAllows(w))
+  const latest={...reply,body:approval('ab123456')+resultRequest}
+  assert(!supportsRevision([latest],thread,'ab123456',undefined,peerAllows(w)))
+  w.clarification!.answer.source=withPermission(renewedSource,true)
+  assert(supportsRevision([latest],thread,'ab123456',undefined,peerAllows(w)))
+  await assert.rejects(trial.act({action:'sendResult',token:randomUUID()},w,1,check))
+})
+
+test('one result only after release, to the unchanged thread and within both permissions',async()=>{
+  for(const mode of ['ok','no request','peer closed','expired','withdrawn','edited','other task','uncertain','restart']){
+    const {w,thread,reply,check,inbox,out,now}=choiceFixture()
+    w.response!.source=withPermission(proposalSource,true)
+    reply.body=support('A')+(mode==='no request'?'':resultRequest)
+    const start=()=>sharedGoal('a',w.expires,thread,{
+      async replies(){return inbox},
+      async send(m){out.push(m);if(mode==='uncertain'&&out.length>1)throw Error('Unknown')}
+    },'default',undefined,true)
+    const trial=start()
+    await trial.act({action:'askVenue'},w,1,check)
+    await trial.act({action:'readVenue'},w,1,check)
+    const token=trial.view(w,1).review!.token
+    const release=await trial.act({action:'shareChoice',option:'A',token},w,1,check)
+    assert(!trial.view(w,1).receipt)
+    assert(release?.action==='reviewWork')
+    decide(w,'a',release,now)
+    const receipt=trial.view(w,2).receipt
+    if(mode==='no request'){assert(!receipt);continue}
+    assert(receipt)
+    const cmd={action:'sendResult' as const,token:receipt.token}
+    await assert.rejects(trial.act({...cmd,token},w,2,check))
+    if(mode==='withdrawn')inbox.push({...reply,id:randomUUID(),body:'Withdraw'})
+    if(mode==='edited')reply.body='Decline'
+    if(mode==='expired')w.expires=Date.now()-1
+    if(mode==='other task')w.task=randomUUID()
+    const active=mode==='restart'?start():trial
+    const run=()=>active.act(cmd,w,2,async()=>{if(mode==='peer closed')throw Error('Closed')})
+    if(mode==='ok'){
+      await run()
+      assert.equal(out[1].body,receipt.body)
+      assert.equal(out[1].reviewedReply,reply.id)
+      assert.equal(out[1].thread,thread)
+      assert.equal(trial.view(w,2).receipt?.status,'sent')
+    }else await assert.rejects(run())
+    if(mode==='uncertain')assert.equal(trial.view(w,2).receipt?.status,'uncertain')
+    await assert.rejects(run())
+    assert.equal(out.length,mode==='ok'||mode==='uncertain'?2:1)
+  }
 })

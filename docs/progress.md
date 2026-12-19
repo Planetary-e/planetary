@@ -6,6 +6,8 @@
 
 ## Current milestone · 19 December 2026
 
+[EXP-086](experiments/EXP-086.md) tests [returning a result to the email participant](shared-goal.md#return-the-recommendation-by-email) with independent approval by all three people. The next product gate is the supervised comparison with ordinary coordination. Measure each person’s effort before adding more steps.
+
 [EXP-085](experiments/EXP-085.md) tests [renewed use of a private requirement](shared-goal.md#remember-a-requirement-between-goals) on two independent personal nodes with different goals.
 
 [EXP-084](experiments/EXP-084.md) replays the audio failure with a [private feasibility check](shared-goal.md#check-a-requirement-privately). The test mail client stops a conflicting draft when Sam supplies the observation. Plain email relies on honest self-reporting. Both workflows still need testing with independent participants.

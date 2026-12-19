@@ -4,6 +4,8 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Requested result v1](decisions/069-requested-result.md) lets the organizer return a single approved letter or revision code to the requesting email participant. It cannot change the recommendation, repeat an uncertain delivery, switch channels or issue another invitation. [EXP-086](experiments/EXP-086.md) measures authorized results delivered, unexpected sends, actions and elapsed time. Human comprehension remains unmeasured.
+
 [Requirement memory v1](decisions/068-requirement-memory.md) is a private process for one time-limited need, exclusion or spending ceiling. It flags possible conflicts and asks for fresh observations. It cannot grant consent, read mail or submit a choice. [EXP-085](experiments/EXP-085.md) measures warnings, disclosure failures, assistance and elapsed time. Human effort remains unknown.
 
 [Private feasibility check v1](decisions/067-private-feasibility.md) is a local decision aid for each person reviewing a menu or revision. It compares a need, exclusion or numerical limit with owner-supplied evidence. It cannot certify facts, transmit a private requirement, submit an approval or remember a lesson. [EXP-084](experiments/EXP-084.md) measures incorrect releases, unknowns, supported decisions, submissions and contacts. Human effort remains unmeasured.
