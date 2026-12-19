@@ -18,6 +18,8 @@ async function submit(p:Page,name:string){
 }
 const marker='PRIVATE_BRIEF_SENTINEL'
 const retention=process.env.PLANETARY_KEEP_TEST==='1'
+const evidence=process.env.PLANETARY_EVIDENCE_TEST==='1'
+const proof='Private witness'
 const quotes=process.env.PLANETARY_QUOTES_TEST==='1'
 const labels=['Library lab','Studio annex']
 for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ordinary reply '+letter,{timeout:210000},async()=>{
@@ -43,6 +45,14 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
         await studio.getByLabel('Required fees (€)').fill('35')
         await studio.getByLabel('What verified this?',{exact:false}).fill('PRIVATE_FEE_SOURCE')
         await submit(page,'Confirm offer and reopen')
+      }
+      if(evidence){
+        const studio=page.locator('.fo-row').filter({hasText:'Studio annex'}).first()
+        await studio.getByText('Review conditions').click()
+        await studio.getByLabel('Fictional update').fill(proof+' might be available.')
+        await submit(page,'Save private checks')
+        await button(page,'Choose Library lab').waitFor()
+        await submit(page,'Yes, confirmed')
       }
       await page.getByLabel('My next step').fill(marker)
       await submit(page,'Choose Studio annex')
@@ -82,6 +92,7 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
         assert.equal(p.projects[0].offers[2].fee,35)
         assert(!(await post({kind:'quote',slot:2,name:'Studio annex',base:585,fee:100,hours:8,reach:24,source:'Change'})).ok)
       }
+      if(evidence)assert(!(await post({kind:'forgetEvidence',slot:2,approved:true})).ok)
       assert(!(await post({kind:'erase'})).ok)
       assert(!(await post({kind:'checkGroup'})).ok)
       await a.getByRole('link',{name:'Open shared goal'}).click()
@@ -94,7 +105,7 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
       await b.getByText(goal,{exact:true}).waitFor()
       const peerText=await b.locator('body').innerText()
       assert(!peerText.includes(marker))
-      for(const value of ['PRIVATE_FEE_SOURCE','€585','€35','€620'])assert(!peerText.includes(value))
+      for(const value of [proof,'PRIVATE_FEE_SOURCE','€585','€35','€620'])assert(!peerText.includes(value))
       for(const label of labels)await b.getByRole('checkbox',{name:new RegExp('^[AB] · '+label)}).check()
       await b.getByRole('checkbox',{name:/I checked that every selected/}).check()
       await b.getByRole('checkbox',{name:/Let Alex email Sam/}).check()
@@ -106,7 +117,7 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
       const invitation=network.mail.box.inbox()[0].body
       assert(invitation.includes(projectRequest))
       assert(invitation.includes(goal)&&labels.every(v=>invitation.includes(v)))
-      for(const value of [marker,'Foundry hall','650','Inés','PRIVATE_FEE_SOURCE','€585','€35','€620'])assert(!invitation.includes(value))
+      for(const value of [proof,marker,'Foundry hall','650','Inés','PRIVATE_FEE_SOURCE','€585','€35','€620'])assert(!invitation.includes(value))
       assert.equal(await a.getByRole('button',{name:/Confirm and share/}).count(),0)
       await reply(join(dir,'venue'),network.mail,'I checked and support '+letter+'. You may share the choice.'+(allowed?projectRequest:'')+resultRequest)
       await submit(a,'Check test email')
@@ -150,6 +161,10 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
       assert.equal(baseline.result,letter)
       assert.deepEqual(problems,[])
       assert(!JSON.stringify(network.logs).includes(marker))
+      if(evidence){
+        assert(!JSON.stringify(network.logs).includes(proof))
+        assert(!(await b.locator('body').textContent())!.includes(proof))
+      }
       console.log(JSON.stringify({letter,elapsed,afterSave,allowed,actions:counts,email:baseline.elapsed,manualActions:baseline.actions}))
       await a.close()
       await b.close()

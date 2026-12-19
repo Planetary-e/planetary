@@ -22,12 +22,13 @@ export function firstStore(name:string,clock=Date.now) {
     requireThat(row||fresh,'Project data missing. Restore your original workspace.')
     const key=memoryKey('a',name,'software',!!row)
     // A previous build would export unknown fields in the owner record.
-    // Older builds must also refuse a portfolio with a hard minimum they cannot enforce.
-    const aad=(version:1|2|3)=>Buffer.from('planetary/first-owner/v'+version+'/'+name)
+    // Builds without minimum reach (v3) or evidence holds (v4) must fail closed.
+    const aad=(version:1|2|3|4)=>Buffer.from('planetary/first-owner/v'+version+'/'+name)
     function write(p:Portfolio,notes:Outcome[]) {
       const nonce=randomBytes(12)
       const cipher=createCipheriv('aes-256-gcm',key,nonce)
-      cipher.setAAD(aad(p.projects.some(project=>project.minimum)?3:notes.length?2:1))
+      const hasChecks=p.projects.some(project=>project.offers.some(o=>o.checks!==undefined))
+      cipher.setAAD(aad(hasChecks?4:p.projects.some(project=>project.minimum)?3:notes.length?2:1))
       const body=Buffer.concat([nonce,cipher.update(JSON.stringify(notes.length?{...p,outcomes:notes}:p)),cipher.final(),cipher.getAuthTag()])
       db.prepare('INSERT OR REPLACE INTO projects VALUES(1,?)').run(body)
     }
@@ -38,17 +39,18 @@ export function firstStore(name:string,clock=Date.now) {
         return initial
       }
       const buf=Buffer.from(row.body as Uint8Array)
-      function open(version:1|2|3){
+      function open(version:1|2|3|4){
         const decipher=createDecipheriv('aes-256-gcm',key,buf.subarray(0,12))
         decipher.setAAD(aad(version))
         decipher.setAuthTag(buf.subarray(-16))
         return Buffer.concat([decipher.update(buf.subarray(12,-16)),decipher.final()])
       }
-      let plain:Buffer
-      try{plain=open(1)}catch{
-        try{plain=open(2)}catch{plain=open(3)}
+      for(const version of [4,3,2] as const){
+        let plain:Buffer
+        try{plain=open(version)}catch{continue}
+        return JSON.parse(plain.toString())
       }
-      return JSON.parse(plain.toString())
+      return JSON.parse(open(1).toString())
     }
     // Older rows contain only the portfolio. Keep outcomes out of the
     // portable owner object and update both atomically in one encrypted row.
@@ -73,7 +75,7 @@ export function firstStore(name:string,clock=Date.now) {
     }
     function save(p:Portfolio,kind?:Edit['kind'],index?:number){
       const clear=kind==='erase'||kind==='reserve'||kind==='forget'
-      const changed=kind==='offer'||kind==='quote'||kind==='revise'
+      const changed=kind==='offer'||kind==='quote'||kind==='revise'||kind?.endsWith('Evidence')
       const now=clock()
       commit(p,clear?[]:notes.filter(n=>n.saved<=now&&n.expires>now&&(!changed||n.index!==index)))
     }

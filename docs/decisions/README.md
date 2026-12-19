@@ -79,6 +79,7 @@
 | [075](075-outcome-memory.md) | Local preview | Keep one choice briefly after three separate approvals |
 | [076](076-coordination-effort.md) | Evaluation protocol | Measure active work per verified decision and keep simulator costs separate |
 | [077](077-quote-check.md) | Local preview | Check total cost and reach before optional inference or collaboration |
+| [078](078-evidence-review.md) | Local preview | Separate private requirements and ask one decision-relevant question |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

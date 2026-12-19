@@ -2,6 +2,8 @@
 
 ## Direction · 19 December 2026
 
+[Evidence review v1](decisions/078-evidence-review.md) separates private requirements and asks one question that can change a decision. [EXP-097](experiments/EXP-097.md) matched the sorted checklist on 88 synthetic cases. The narrower grammar still needed rewrites on 13 of 24 separate updates. No human performance advantage is established.
+
 [Quote check v1](decisions/077-quote-check.md) enforces itemized fees and minimum reach. [EXP-096](experiments/EXP-096.md) reduced incorrect choices from five to one by moving calculations out of the model. The closed vocabulary checklist beat both inference routes. Misread staffing evidence and the cost of checking it with people remain open.
 
 [Coordination effort v1](decisions/076-coordination-effort.md) separates measured software latency, offline decision replay and observed work. [EXP-095](experiments/EXP-095.md) found the simulated host unreliable. No human effort or productivity advantage has been measured.

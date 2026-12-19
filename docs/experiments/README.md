@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-097](EXP-097.md) compares 88 evidence decisions, 24 language probes and two connected rehearsals. A sorted checklist matched the new private workflow.
+
 [EXP-096](EXP-096.md) compares direct local model judgments, checked prices and a closed vocabulary checklist on 24 fresh workshop cases.
 
 [EXP-095](EXP-095.md) separates participant effort from software latency, compares five offline workflows and tests the simulated owners against independent role keys.

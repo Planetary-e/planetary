@@ -20,6 +20,18 @@ Open the printed **first-owner.html** file locally and follow its link. Keep it 
 4. Switch to **European research proposal**. The reserve still applies. Read the older correspondence, change a quote, move the deadline, or forget the reserve. Changes reopen affected decisions. Inspect the last ten decisions per project. Corrections can replace an offer with a new owner-verified source. No automatic verification of the owner's claim is possible.
 5. Under **Private assistance**, inspect the experimental method, its limitations and its rules. Try it once and restore the original. It can only suggest a first step. **Export owner data** downloads plaintext. **Erase changes** replaces this workspace with a new fictional scenario. It does not erase prior downloads, device snapshots or backups.
 
+## Check a mixed update
+
+Start with the unmodified Porto workshop and no reserve. Under **Studio annex** open **Review conditions**. Enter this fictional update.
+
+> We have the equipment, and Marta might be available on Saturday.
+
+Review both required facts. Equipment should be confirmed and Marta's availability uncertain. Correct any wrong label before **Save private checks**. Unclear statements need a positive requirement in your own words. Only enter conditions that must hold. The original draft stays in this tab. The saved labels, statuses and dates are in your encrypted workspace and plaintext owner export.
+
+Library lab becomes the fallback. The private question asks only whether Marta is available on Saturday. Nobody receives a message. **Yes, confirmed** restores Studio annex. **No, rule it out** keeps the fallback. **Unsure, stop asking** pauses this option until you update the check. If you have already made a choice, reopen it to resume questions. The separate simulator for accessible benches never receives your conditions.
+
+Under **Review conditions**, update a status or **Forget checks and hold option**. Adding fresh requirements can release the hold. Edits reopen your decision and clear any retained group choice for this project. A checked offer replacement also needs fresh review. Checks expire within 24 hours. Shorten this by moving the project deadline earlier. Changing the goal or deadline requires rechecking. A live group review must end before edits. See [the measurements and limitations](experiments/EXP-097.md).
+
 ## Check a new quote
 
 In a fresh Porto workshop project, set **Minimum reach** to 20 and choose **Update and reopen**. Under **Compare options**, replace Studio annex with a fictional verified offer. Enter €600 as the base and €51 as required fees. The total exceeds the €650 limit by €1. Include a short fictional source. Confirming records the quote for comparison. The library falls two places short, and the hall still needs evidence. No verified option fits. Change the fee to €50 in a fresh replacement to see an exact fit. Leave an unknown quote unconfirmed. Enter zero only for an inclusive price or confirmed waiver.

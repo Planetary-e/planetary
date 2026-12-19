@@ -41,7 +41,7 @@ export function projectLink(book:{
       const {index,command}=change
       requireThat(change.revision===revision,'This project changed. Reload before continuing.')
       const now=clock()
-      const {project}=current(p,index,now)
+      const {project,rows}=current(p,index,now)
       const state=status(now)
       shown=undefined
       if(command.kind==='forgetGroup'){
@@ -52,6 +52,8 @@ export function projectLink(book:{
         exact(command,'checked,goal,kind,labels')
         requireThat(!binding&&!access.work()&&command.checked===true&&!state.closed)
         const {goal,labels,slots}=shortlist(p,index,now)
+        requireThat(slots.every(i=>rows[i].evidence.until>=deadline),
+          'A private check expires during this session. Renew it before sharing.')
         requireThat(project.deadline>=deadline&&(!p.reserve||p.reserve.expires<=now||p.reserve.expires>=deadline),
           'A deadline or reserve changes during this session. Review the deadline or wait for the change.')
         requireThat(command.goal===goal&&JSON.stringify(command.labels)===JSON.stringify(labels),
@@ -81,7 +83,7 @@ export function projectLink(book:{
           requireThat(row&&!row.pending&&!row.issues.length)
           // Copy authority is distinct from the communication deadline.
           // Creation must still occur during the live, reviewed decision.
-          const keepUntil=!used&&typeof permission==='number'?Math.min(permission,project.deadline,
+          const keepUntil=!used&&typeof permission==='number'?Math.min(permission,project.deadline,row.evidence.until,
             p.reserve&&p.reserve.expires>at?p.reserve.expires:Infinity):undefined
           if(command.kind==='keepGroup'){
             requireThat(book.keep&&keepUntil&&keepUntil===command.expires&&slot===command.slot&&

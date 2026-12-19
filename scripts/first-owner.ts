@@ -46,14 +46,15 @@ export async function firstOwner() {
         const {revision:expected,index,command}=JSON.parse(Buffer.concat(chunks).toString())
         const now=Date.now()
         requireThat(expected===revision,'This view has changed. Reload before continuing.')
-        const {project}=current(p,index,now)
+        const {project,rows}=current(p,index,now)
         if(command.kind==='review'){
           requireThat(!active&&['off','medium','high'].includes(command.effort))
           const policy=localPolicy(name,command.effort)
           const reserve=allowance(p,now)
           requireThat(command.reserve===reserve&&command.deadline===project.deadline&&now<project.deadline)
           const task=index+'/'+revision
-          const expires=Math.min(now+policy.maxMs,project.deadline,reserve?p.reserve!.expires:Infinity)
+          const expiry=rows.filter(o=>!o.pending&&!o.issues.length).map(o=>o.evidence.until)
+          const expires=Math.min(...expiry,now+policy.maxMs,project.deadline,reserve?p.reserve!.expires:Infinity)
           const grant={...reviewScope(policy,task,project,reserve,now),approved:true,expires}
           const control=active=new AbortController()
           res.once('close',()=>control.abort())

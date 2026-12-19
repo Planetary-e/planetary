@@ -133,3 +133,22 @@ test('Outcome memory · an earlier reserve expiry limits an otherwise valid copy
   await t.action({kind:'keepGroup',slot:0,expires,approved:true})
   assert.equal(t.kept[0].expires,expires)
 })
+
+test('Evidence review · the session and retained choice cannot outlast a private check',async()=>{
+  for(const offset of [-1,0,1]){
+    const t=trial(true)
+    const until=t.deadline+offset
+    t.p.projects[0].offers[2].checks=[{claim:'Private access',source:'review',state:'yes',at:t.deadline-120000,until}]
+    if(offset<0){
+      await assert.rejects(t.action(t.prepare))
+      assert(!t.work)
+      continue
+    }
+    await t.action(t.prepare)
+    assert(!JSON.stringify(t.work).includes('Private access'))
+    t.confirm()
+    const result=await t.action({kind:'checkGroup'})
+    assert.equal(result.link.result?.keepUntil,until)
+    await assert.rejects(t.action({kind:'keepGroup',slot:2,approved:true,expires:until+1}))
+  }
+})
