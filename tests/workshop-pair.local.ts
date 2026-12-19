@@ -1,3 +1,4 @@
+import { collectEffort } from '../scripts/workshop-observation.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { execFile } from 'node:child_process'
@@ -137,6 +138,10 @@ for(const first of orders)test('workshop with ordinary mail · '+first+' first',
   if(community){
     assert.deepEqual(optIns,results.flatMap(r=>['organizer','contributor','venue'].map(role=>r.arm+' '+role)))
     assert(results.every(row=>row.verification?.verified))
+    assert(results.every(row=>row.reportedMs>0&&row.reportedMs<=row.elapsedMs))
+    // Fake observer input only. These values never enter the timing report.
+    const empty=await collectEffort(results,async()=>'? ? ? ? ? ? ? ?')
+    assert(empty?.every(total=>total.completed===1&&total.secondsPerCompletion===null))
     assert(!JSON.stringify(results).match(/Saturday|Sunday|[0-9]:00/))
   }
   assert.equal(roots.length,2)

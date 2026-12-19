@@ -1,3 +1,4 @@
+import { collectEffort } from './workshop-observation.ts'
 import { collectEvidence, roleCard, roles, titles, verifySession, type Evidence, type Role } from './workshop-community.ts'
 import { randomInt, randomUUID } from 'node:crypto'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -115,7 +116,7 @@ export async function pair(options:Options,host:Facilitator) {
     const pick=Date.now()>=deadline?0:await host.choose(text,deadline)
     const selected=pick===target
     let outcome:Outcome=pick===0?'stopped':'unresolved'
-    let setupMs=0, finished=performance.now()
+    let setupMs=0, finished=performance.now(), reported=finished
     if(Date.now()>=deadline)outcome='timeout'
     else if(selected) {
       const root=mkdtempSync(join(tmpdir(),'planetary-pair-'))
@@ -131,6 +132,7 @@ export async function pair(options:Options,host:Facilitator) {
           }
           setupMs=Math.round(performance.now()-before)
           outcome=Date.now()>=deadline?'timeout':await host.observe(arm,root,deadline)
+          reported=performance.now()
           if(community&&/^[A-D]$/.test(outcome)&&Date.now()<deadline){
             const evidence=await host.verify!(arm,root,deadline)
             verification=verifySession(variants[i],outcome,evidence)
@@ -144,7 +146,7 @@ export async function pair(options:Options,host:Facilitator) {
     }
     const elapsedMs=Math.round(finished-start)
     const onTime=elapsedMs<1200000 && outcome!=='timeout'
-    records.push({arm,selected,suggestedCorrect:suggestion===undefined?null:suggestion===target,
+    records.push({arm,reportedMs:Math.round(reported-start),selected,suggestedCorrect:suggestion===undefined?null:suggestion===target,
       outcome,answer,correct:outcome===answer,onTime,completed:onTime&&outcome===answer&&(!community||verification?.verified===true),setupMs,elapsedMs,
       ...(community&&{verification:verification??null})})
     if(['disclosure','stopped','declined'].includes(outcome))break
@@ -155,8 +157,10 @@ export async function pair(options:Options,host:Facilitator) {
 if(import.meta.main) {
   process.umask(0o077)
   const args=process.argv.slice(2)
-  requireThat(args.every(a=>['--email-first','--second-deck','--rank','--community'].includes(a)))
+  requireThat(args.every(a=>['--email-first','--second-deck','--rank','--community','--measure'].includes(a)))
   const community=args.includes('--community')
+  const measure=args.includes('--measure')
+  requireThat(!measure||community)
   requireThat(!community||!args.includes('--rank'))
   const input=createInterface({input:process.stdin,terminal:false})
   let stopped=false
@@ -177,7 +181,7 @@ if(import.meta.main) {
     const records=await pair({first:args.includes('--email-first')?'email':'planetary',
       variant:args.includes('--second-deck')?1:0,rank:args.includes('--rank'),community},{
       async consent(arm,role){
-        if(role)return await ask('Next · '+arm+' · '+titles[role]+'. Ask separately. Explain the fictional exercise, operator access, optional participation and the right to stop. Type agreed only after this person opts in, otherwise stop.')==='agreed'
+        if(role)return await ask('Next · '+arm+' · '+titles[role]+'. Ask separately. Explain the fictional exercise, operator access, optional participation and the right to stop. '+(measure?'Explain anonymous per-role timing, effort and cost recording. ':'')+'Type agreed only after this person opts in, otherwise stop.')==='agreed'
         return await ask('Next · '+arm+'. Fictional only. Confirm all three people freely agree, know the operator has access and may stop. Type agreed or stop.')==='agreed'
       },
       async verify(_arm,_root,deadline){
@@ -211,6 +215,10 @@ if(import.meta.main) {
         }finally{clearTimeout(timer)}
       }
     })
+    if(measure){
+      const observed=stopped?undefined:await collectEffort(records,ask)
+      write(observed?'Observed effort · '+JSON.stringify(observed)+'\n':'No effort data retained.\n')
+    }
     write('\nFacilitator only · '+JSON.stringify(records)+'\n')
   }finally{
     input.close()
