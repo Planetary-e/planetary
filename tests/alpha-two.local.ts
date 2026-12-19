@@ -4,15 +4,32 @@ import { join } from 'node:path'
 import { chromium, type Page } from 'playwright'
 import { rehearse } from '../scripts/workshop-learning.ts'
 import { manual, reply } from './workshop-mail.ts'
+import { inferenceAction } from '../src/workspace.ts'
 import { resultRequest } from '../src/result-mail.ts'
 
+const profile=['reference','candidate'].includes(process.env.PLANETARY_LATENCY??'')
+let commands:number[][]=[]
+async function relayMetrics(url:string){
+  const [origin,token]=url.split('/#')
+  const response=await fetch(origin+'/api',{headers:{authorization:'Bearer '+token,origin}})
+  const {metrics}=(await response.json()).channel
+  assert(metrics)
+  for(const [offsets,limit] of [[metrics.sendOffsets,5],[metrics.readOffsets,15]] as const){
+    // Offsets are measured immediately after the reservation and rounded.
+    for(let i=limit;i<offsets.length;i++)assert(offsets[i]-offsets[i-limit]>=60_000)
+  }
+  return metrics
+}
 const button=(p:Page,name:string)=>p.getByRole('button',{name,exact:true})
 async function submit(p:Page,name:string) {
-  const b=button(p,name)
+  const start=Date.now(),b=button(p,name)
   await b.waitFor()
+  const visible=Date.now()
   const posted=p.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/api'),{timeout:105000})
   await b.click()
+  const clicked=Date.now()
   const response=await posted
+  if(profile)commands.push([visible-start,clicked-visible,Date.now()-clicked])
   if(!response.ok())throw Error(name+' · '+(await response.json()).error)
 }
 async function memory(url:string,command:object){
@@ -33,6 +50,9 @@ test('Alpha 2 · one decision, a requested receipt and a new goal with renewed a
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
   try{
     await rehearse(15640,async(round,root,network)=>{
+      commands=[]
+      const polls=[0,0]
+      let modelRequests=0
       const start=Date.now(),first=round==='workshop'
       const goal=first?'Choose our repair workshop time':'Choose a volunteer briefing format'
       const labels=first?['Saturday morning','Sunday afternoon']:['Phone call','Printed guide']
@@ -44,9 +64,10 @@ test('Alpha 2 · one decision, a requested receipt and a new goal with renewed a
         page.on('pageerror',e=>errors.push(e.name))
         page.on('request',req=>{
           if(!req.url().startsWith('http://127.0.0.1:'))errors.push('external')
-          if(req.method()!=='POST')return
+          if(req.method()!=='POST'){if(req.url().endsWith('/api'))polls[k]++;return}
           const body=req.postDataJSON()
           if(req.url().endsWith('/api/memory')){
+            if(inferenceAction(body.command.action))modelRequests++
             if(!['read','capabilities'].includes(body.command.action))actions[k]++
             if(JSON.stringify(body).includes(cap))errors.push('requirement copied')
           }else{
@@ -98,29 +119,39 @@ test('Alpha 2 · one decision, a requested receipt and a new goal with renewed a
         await submit(a,'Use for this goal only')
         for(const [i,v] of labels.entries())await a.getByLabel('Alternative '+'AB'[i],{exact:true}).fill(v)
         await support(a,labels,true)
+        const marks=[Date.now()]
         await submit(a,'Save privately')
         await submit(b,'Publish availability')
         for(const url of [network.alex,network.lee])assert(!(await memory(url,{action:'read'})).ok)
         for(const [p,name] of [[a,'Find a contributor'],[a,'Request private channel'],[b,'Allow private channel'],
           [a,'Verify and read offer'],[a,'Invite and ask about role history'],[b,'Accept and allow role history']] as const)
-          await submit(p,name)
+          {await submit(p,name);marks.push(Date.now())}
         if(!first){
           await submit(a,'Check earlier reviewer note')
           await a.getByText(/Lee previously reviewed/).waitFor()
         }
-        await submit(a,'Send question')
+        await submit(a,'Send question');marks.push(Date.now())
         await b.getByText(goal,{exact:true}).waitFor()
         await support(b,labels,false)
         if(first)await b.getByRole('checkbox',{name:/Let Alex email Sam/}).check()
-        await submit(b,'Send my choices')
-        await submit(a,'Send one email')
+        await submit(b,'Send my choices');marks.push(Date.now())
+        await submit(a,'Send one email');marks.push(Date.now())
         assert.equal(await a.getByRole('button',{name:/Confirm and share/}).count(),0)
         await reply(join(root,'venue'),network.mail,'I checked and support '+id+'. You may share the choice.'+(first?resultRequest:''))
         await submit(a,'Check test email')
+        marks.push(Date.now())
         const named=id+' · '+labels['AB'.indexOf(id)]
-        await submit(a,'Confirm and share '+named)
+        await submit(a,'Confirm and share '+named);marks.push(Date.now())
         await b.getByText('Supported proposal '+named,{exact:true}).waitFor()
         const elapsed=Date.now()-start
+        assert.equal(modelRequests,0)
+        if(profile){
+          marks.push(start+elapsed)
+          const stages=marks.map((t,i)=>t-(i?marks[i-1]:start))
+          const automation=[0,1,2].map(i=>commands.reduce((n,x)=>n+x[i],0))
+          const relay=await Promise.all([network.alex,network.lee].map(relayMetrics))
+          console.log(JSON.stringify({round,elapsed,stages,automation,polls,modelRequests,relay}))
+        }
         if(first){
           await submit(a,'Email result to Sam')
           await a.getByText(/Result sent to the test mailbox/).waitFor()

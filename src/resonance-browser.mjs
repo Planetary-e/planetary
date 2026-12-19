@@ -67,7 +67,30 @@ export async function browserRoute(local, identity, name, settings) {
   requireThat(!stat || stat.isFile() && stat.nlink === 1 && !(stat.mode & 0o077))
   const store = await node.openStoreAsync(path, privateKey(dir))
   const relay = node.createRelayClient({ relayUrl, hybridResponsePins: new Map([[relayUrl, pin]]) })
-  const budget = deferred ? pacedClient(db, relay) : undefined
+  const alpha = general && !!process.env.PLANETARY_ALPHA_TWO
+  const responsive = alpha && process.env.PLANETARY_LATENCY !== 'reference'
+  const profile = alpha && ['reference','candidate'].includes(process.env.PLANETARY_LATENCY)
+  // Aggregate synthetic timing only. No job, mailbox, message or identity fields.
+  const metrics = profile ? {read:0,write:0,acks:0,relayMs:0,syncMs:0,polls:0,checks:0,
+    queuedWriteWaitMs:0,readWaitMs:0,idlePollMs:0,sendOffsets:[],readOffsets:[]} : undefined
+  let epoch, lastTick = 0, lastWait
+  function measure(kind, ack, start, duration) {
+    epoch ??= start
+    metrics[kind]++
+    if (ack) metrics.acks++
+    const offsets = kind==='read' ? metrics.readOffsets : metrics.sendOffsets
+    if (offsets.length<40) offsets.push(Math.round(start-epoch))
+    metrics.relayMs += Math.round(duration)
+  }
+  function waitSample() {
+    const now = Math.round(performance.now())
+    if (lastWait) metrics[lastWait]+=now-lastTick
+    lastTick=now
+    lastWait=state.paused||state.stage==='idle'||state.stage==='stopped' ? undefined :
+      state.outbox && budget.ready('write') ? 'queuedWriteWaitMs' :
+      budget.ready('read',2) ? 'readWaitMs' : Date.now()<nextPoll ? 'idlePollMs' : undefined
+  }
+  const budget = deferred ? pacedClient(db, relay, undefined, profile ? measure : undefined) : undefined
   const client = budget?.client ?? relay
   const manager = node.createPairwiseChannelManagerV2(store, client)
   db.exec('CREATE TABLE IF NOT EXISTS browser_route (slot INTEGER PRIMARY KEY CHECK(slot=1), state TEXT NOT NULL) STRICT')
@@ -112,7 +135,7 @@ export async function browserRoute(local, identity, name, settings) {
     proof.check()
   }
   function view() {
-    return { stage: state.stage, expires: state.expires, deferred, general,
+    return { stage: state.stage, expires: state.expires, deferred, general, ...(profile && {metrics}),
       ...(state.stage==='matched' && state.matchUntil && {matchUntil:state.matchUntil}),
       ...(state.stage==='listing' && state.receiveUntil && {receiveUntil:state.receiveUntil}),
       ...(team && role === 'b' && {attention:attentionToday(state.attention,Date.now()),offerPaused:!!state.offerPaused}),
@@ -465,6 +488,7 @@ export async function browserRoute(local, identity, name, settings) {
     if (role === 'a') await verify()
   }
   async function checkWork() {
+    if (metrics) metrics.checks++
     requireThat(general && !state.paused && state.authenticated)
     active()
     if (!await pull()) {
@@ -646,6 +670,7 @@ export async function browserRoute(local, identity, name, settings) {
     return true
   }
   async function tick(reservedReads = 0) {
+    if (metrics) waitSample()
     if (!general && delayed && state.stage === 'stopped' && !state.closing && role === 'a') {
       const snapshot = local.load()
       const p = snapshot.view.project
@@ -692,13 +717,27 @@ export async function browserRoute(local, identity, name, settings) {
     if (state.paused || delayed && budget.ready('read', 2 + reservedReads)) return
     if (Date.now() < nextPoll || state.retry || (!delayed && channel()?.pendingOutbound) ||
       state.stage === 'active' && !state.withdrawn) return
+    // After an extended quota wait the peer may also have just resumed.
+    // Allow one early recheck. A send needs more time for the peer's UI
+    // to refresh. Keep the read/ACK guard, idle pacing and failure backoff.
+    const sent = !!state.outbox
+    const resumed = responsive && nextPoll > 0 && Date.now() - nextPoll >= 5500
+    const started = profile ? performance.now() : 0
     try {
       if (delayed && state.stage === 'active') await delayed.sync()
       else if (role === 'b' && state.stage === 'active') await serve()
       else if (state.stage === 'listing' || state.stage === 'requested') await discover()
       else return
       unavailable = false
-      nextPoll = Date.now() + (delayed ? 5500 : state.stage === 'active' ? 100 : 900)
+      if (metrics) {metrics.polls++;metrics.syncMs += Math.round(performance.now()-started)}
+      const interval = delayed ? 5500 : state.stage === 'active' ? 100 : 900
+      // Stagger the first recheck of discovery. The person requesting a
+      // channel needs to allow for an invitation and a separate approval.
+      let after = interval
+      if (responsive && !nextPoll && !sent && !state.outbox && ['listing','requested'].includes(state.stage))
+        after = role === 'b' ? 2000 : 4500
+      if (resumed && !state.outbox) after = sent ? 3500 : 1000
+      nextPoll = Date.now() + after
     } catch {
       unavailable = true
       nextPoll = Date.now() + (delayed ? 10_000 : 2000)

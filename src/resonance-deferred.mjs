@@ -14,7 +14,7 @@ export const deferredProtocol = 'planetary.deferred'
 // half the default allowance, including failed attempts and mailbox ACKs.
 // Persist before dispatch so restarting an owner cannot reset its allowance.
 const steadyTime = () => Math.floor(performance.timeOrigin + performance.now())
-export function pacedClient(db, client, clock = steadyTime) {
+export function pacedClient(db, client, clock = steadyTime, measured) {
   db.exec('CREATE TABLE IF NOT EXISTS relay_budget (kind TEXT, at INTEGER) STRICT')
   const prune = db.prepare('DELETE FROM relay_budget WHERE at < ?')
   const times = db.prepare('SELECT at FROM relay_budget WHERE kind=? ORDER BY at')
@@ -35,7 +35,10 @@ export function pacedClient(db, client, clock = steadyTime) {
       prune.run(now - window)
       add.run(kind, now)
       // Forward the original deadline, abort signal and beforeSend guard.
-      return client[method](...args)
+      if (!measured) return client[method](...args)
+      const start = performance.now()
+      try { return await client[method](...args) }
+      finally { measured(kind, method.startsWith('acknowledge'), start, performance.now() - start) }
     }
   }
   return { client: paced, ready }
