@@ -11,7 +11,7 @@ import { requireThat } from './policy.ts'
 import { alexAddress, samAddress, type mailClient, type Message } from './mail.ts'
 import type { Command } from './contracts.ts'
 
-export type TrialCommand = LearningCommand | import('./goal-memory.ts').NoteAction
+export type TrialCommand = import('./alpha-two.ts').OfferReview | import('./alpha-two.ts').RoleReview | LearningCommand | import('./goal-memory.ts').NoteAction
   | {action:'sendResult',token:string}
   | {action:'suggestAlternative',label:string}
   | {action:'supportRevision',checked:true,stamp?:string,label:string,token?:string}
@@ -27,6 +27,7 @@ export type TrialCommand = LearningCommand | import('./goal-memory.ts').NoteActi
   | { action:'shareChoice', token:string, option:string }
 
 export type TrialView = {
+  alpha?:import('./alpha-two.ts').AlphaView
   receipt?:ReturnType<ReturnType<typeof resultMail>['view']>
   memory?:import('./goal-memory.ts').NoteView
   choice?:ProposalView
@@ -72,7 +73,8 @@ export function invitation(deadline:number,recipient='Lee',round?:Round) {
 // One pre-consented synthetic mailbox and one goal for the lifetime of this
 // trial. No reload of a saved work record can mint another mail authorization.
 export function sharedGoal(role:Side, deadline:number, thread?:string,
-    mail?:Pick<ReturnType<typeof mailClient>,'send'|'replies'>, peer='default',round?:Round,portable=false) {
+    mail?:Pick<ReturnType<typeof mailClient>,'send'|'replies'>, peer='default',round?:Round,portable=false,alpha=false) {
+  requireThat(!alpha||portable)
   requireThat(!portable||(!round && peer==='default'))
   const pickup=round==='pickup'
   requireThat(Number.isSafeInteger(deadline) && deadline>Date.now())
@@ -198,16 +200,16 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
     switch(cmd.action) {
       case 'publishHelp': return {action:'offerWork',model:false,text:portable?proposalOffer:pickup?vanOffer:'I can check tools and volunteers.'}
       case 'inviteHistory':
-        requireThat(round && role==='a')
+        requireThat((round||alpha) && role==='a')
         return {action:'inviteWork',history:true}
       case 'acceptHistory':
-        requireThat(round && role==='b' && w?.requestedHistory)
+        requireThat((round||alpha) && role==='b' && w?.requestedHistory)
         return {action:'decideWork',history:true,accept:true}
       case 'offerInvitation': return {action:'inviteWork',history:false}
       case 'acceptHelp': case 'refuseHelp': return {action:'decideWork',history:false,accept:cmd.action==='acceptHelp'}
       case 'askPeer':
         if(portable){
-          requireThat(role==='a' && w?.objective && inspectProposal(w).proposal && w.offer?.text===proposalOffer && w.offer.model===false)
+          requireThat(role==='a' && w?.objective && inspectProposal(w).proposal && w.offer && (alpha||w.offer.text===proposalOffer) && w.offer.model===false)
           return {action:'askWork',model:false,text:w.objective}
         }
         return {action:'askWork',model:false,text:pickup?'Which equipment pickup slots A–D have a van? Only the chosen ID will return. No booking.':'Which repair workshop slots A–D have tools and a volunteer? Only the chosen ID will return. No booking.'}

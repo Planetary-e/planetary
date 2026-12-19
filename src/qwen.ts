@@ -1,7 +1,7 @@
 // A private, short-lived inference process. No caller-supplied path, URL or model.
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID, randomBytes } from 'node:crypto'
 import { spawn, execFileSync } from 'node:child_process'
-import { createReadStream, lstatSync, mkdtempSync, rmSync } from 'node:fs'
+import { createReadStream, writeFileSync, lstatSync, mkdtempSync, rmSync } from 'node:fs'
 import { request } from 'node:http'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -246,10 +246,10 @@ async function verified(name:string,sha:string,signal:AbortSignal) {
   return path
 }
 
-function call(socketPath:string, signal:AbortSignal, body?:object,tokenize=false):Promise<any> {
+function call(socketPath:string, signal:AbortSignal, body?:object,tokenize=false,key?:string):Promise<any> {
   return new Promise((resolve,reject)=>{
     const req = request({socketPath,signal,agent:false,method:body?'POST':'GET',
-      path:tokenize?'/tokenize':body?'/v1/chat/completions':'/health',headers:{'content-type':'application/json'}},res=>{
+      path:tokenize?'/tokenize':body?'/v1/chat/completions':'/health',headers:{'content-type':'application/json',...(key&&{authorization:'Bearer '+key})}},res=>{
       let value = ''
       res.setEncoding('utf8')
       res.on('error',reject)
@@ -280,7 +280,10 @@ export {gemmaId} from './effort.ts'
 export async function startGemma(signal:AbortSignal, usage?:Usage, config:Reasoning=quick) {
   signal.throwIfAborted()
   const [id,sha]=candidates.e4b
-  try { return await launch(signal,usage,settings(config),{file:'../exp041/'+id+'.gguf',sha}) }
+  try {
+    if(process.env.PLANETARY_ALPHA_TWO)return await isolatedGemma(signal,settings(config),usage)
+    return await launch(signal,usage,settings(config),{file:'../exp041/'+id+'.gguf',sha})
+  }
   catch {
     signal.throwIfAborted()
     requireThat(false,'Offline Gemma 4 E4B is unavailable. Check the verified local model and runtime on an Apple silicon Mac or continue manually.')
@@ -307,21 +310,93 @@ export function startBudgetStudy(signal:AbortSignal,windowSize:number,study:Stud
     [192,512,1024].includes(study.margin)&&typeof study.cache==='boolean'&&study.thinking+study.margin<windowSize)
   return launch(signal,undefined,{effort:'high',loop:false},undefined,windowSize,{...study})
 }
+// The Mac does not allow sandbox-exec inside an already sandboxed node.
+// Its supervisor starts a sibling with exactly the same offline policy.
+// Only the lifecycle and configuration use IPC. Jobs go to a private socket.
+type Endpoint={socket:string,key:string}
+export async function provisionGemma(signal:AbortSignal,config:Reasoning,dir:string,ready:(e:Endpoint)=>void){
+  const [id,sha]=candidates.e4b
+  return launch(signal,undefined,settings(config),{file:'../exp041/'+id+'.gguf',sha},contextTokens,undefined,{dir,ready})
+}
+
+async function isolatedGemma(signal:AbortSignal,config:Reasoning,usage?:Usage){
+  requireThat(process.connected && process.send)
+  const id=randomUUID()
+  let closed=false
+  function stop(){
+    if(closed)return
+    closed=true
+    signal.removeEventListener('abort',stop)
+    if(process.connected)process.send?.({id,op:'stop'})
+  }
+  signal.addEventListener('abort',stop,{once:true})
+  const startup=AbortSignal.any([signal,AbortSignal.timeout(60000)])
+  const endpoint=await new Promise<Endpoint>((resolve,reject)=>{
+    function detach(){
+      process.off('message',receive)
+      startup.removeEventListener('abort',fail)
+    }
+    function fail(){
+      detach()
+      stop()
+      reject(Error('Offline engine unavailable.'))
+    }
+    function receive(message:unknown){
+      const reply=message as {id:string,endpoint?:Endpoint}
+      if(reply?.id!==id)return
+      if(!reply.endpoint||!/^\/private\/tmp\/planetary-alpha-\w+\/[ab]\/job-\w+\/model\.sock$/.test(reply.endpoint.socket)||
+        !/^[0-9a-f]{64}$/.test(reply.endpoint.key))return fail()
+      detach()
+      resolve(reply.endpoint)
+    }
+    process.on('message',receive)
+    startup.addEventListener('abort',fail,{once:true})
+    process.send!({id,op:'start',config})
+  })
+  let busy=false
+  return {
+    get closed(){return closed},
+    async close(){stop()},
+    async choose(input:unknown,deadline:AbortSignal){
+      const active=AbortSignal.any([signal,deadline])
+      active.throwIfAborted()
+      requireThat(!closed&&!busy)
+      const job=formatJob(input,config)
+      busy=true
+      try{
+        const result=decode(job,await call(endpoint.socket,active,job,false,endpoint.key))
+        active.throwIfAborted()
+        requireThat(!closed)
+        if(usage){
+          usage.promptTokens+=result.input
+          usage.completionTokens+=result.output
+          usage.maxCompletion=Math.max(usage.maxCompletion,result.output)
+          usage.completed++
+        }
+        return result.text
+      }finally{busy=false}
+    }
+  }
+}
+
 async function launch(signal:AbortSignal, usage:Usage|undefined, config:Reasoning,
-  pinned={file:model,sha:'00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4'},windowSize:number=contextTokens,study?:StudyMeter) {
+  pinned={file:model,sha:'00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4'},windowSize:number=contextTokens,study?:StudyMeter,isolated?:{dir:string,ready:(e:Endpoint)=>void}) {
   requireThat(process.platform==='darwin' && process.arch==='arm64')
   const weights = await verified(pinned.file,pinned.sha,signal)
   const archive = await verified('runtime.tgz','70f1232461e26b002b1fe414e355fb4e5da89aac935632df3f035c683294881b',signal)
   signal.throwIfAborted()
-  const root = mkdtempSync('/private/tmp/planetary-inference-')
+  const root = mkdtempSync(isolated?join(isolated.dir,'job-'):'/private/tmp/planetary-inference-')
+  const key=isolated?randomBytes(32).toString('hex'):undefined
   const socket = join(root,'model.sock')
   const env = { PATH:'/usr/bin:/bin',HOME:root,TMPDIR:root }
   try {
+    if(key)writeFileSync(join(root,'auth'),key+'\n',{flag:'wx',mode:0o600})
     execFileSync('/usr/bin/tar',['-xzf',archive,'-C',root],{env,stdio:'ignore',timeout:5000})
   } catch (e) { rmSync(root,{recursive:true,force:true}); throw e }
   const budget = study?.thinking??thinkingTokens[config.effort]
   const maximum = (study?.margin??192)+budget
   const child = spawn('/usr/bin/sandbox-exec',['-p',sandbox(root,weights),join(root,'llama-b13331','llama-server'),
+    ...(key?['--api-key-file',join(root,'auth')]:[]),
     '--host',socket,'--offline','--no-webui','--model',weights,'--ctx-size',String(windowSize),'--parallel','1',
     '--cache-ram',(study?.cache??config.loop)?'256':'0','--no-context-shift','--no-warmup','--n-predict',String(maximum),
     '--reasoning',budget?'auto':'off','--reasoning-format','deepseek','--reasoning-budget',String(budget),
@@ -352,11 +427,12 @@ async function launch(signal:AbortSignal, usage:Usage|undefined, config:Reasonin
   const startup = AbortSignal.any([signal,AbortSignal.timeout(60000)])
   try {
     while (!closed && !startup.aborted) {
-      const ready = await call(socket,startup).catch(()=>null)
+      const ready = await call(socket,startup,undefined,false,key).catch(()=>null)
       if (ready?.status==='ok') break
       await delay(150)
     }
     requireThat(!closed && !startup.aborted,'Offline model failed to start.')
+    if(key)isolated!.ready({socket,key})
   } catch (e) { stop(); await exit; throw e }
   let busy = false
   return {

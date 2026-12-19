@@ -117,6 +117,8 @@
     "test:routes": "vite build web && node --experimental-transform-types --test tests/workshop-routing.local.ts",
     "trial:shared": "vite build web && node --experimental-transform-types scripts/shared-goal.ts",
     "test:shared": "vite build web && node --experimental-transform-types tests/shared-goal.local.ts",
+    "alpha:2": "npm run trial:learning -- --alpha-two",
+    "test:alpha:2": "vite build web && node --experimental-transform-types --test tests/alpha-two.local.ts",
     "alpha": "npm run team --",
     "alpha:backup": "PLANETARY_BACKUP=1 npm run team --",
     "study:team": "node scripts/team-report.ts",

@@ -5,9 +5,10 @@ import { useContext, useState } from 'react'
 import type { Proposal } from '../src/proposal.ts'
 import { Action, Card, Disclosure, type Perform } from './shared.tsx'
 
-export function ProposalForm({perform,proposal}:{perform:Perform,proposal?:Proposal}){
+export function ProposalForm({perform,proposal,draft}:{perform:Perform,proposal?:Proposal,draft?:[string,(v:string)=>void]}){
   const rule=useContext(ReviewContext)?.rule
-  const [goal,setGoal]=useState('')
+  const own=useState('')
+  const [goal,setGoal]=draft??own
   const [labels,setLabels]=useState(['',''])
   const [alternative,setAlternative]=useState('')
   const [result,notify]=useState(false)

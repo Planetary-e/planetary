@@ -4,6 +4,8 @@
 
 ## Current priority · 19 December 2026
 
+[Alpha 2](docs/alpha-2.md) integrates one shared decision, optional private preparation and a second exercise with renewed consent. [EXP-089](docs/experiments/EXP-089.md) provides local software evidence. The supervised comparison remains open.
+
 **First community selected.** Start with [local workshop organizers, volunteers and venue hosts](docs/decisions/070-workshop-community.md). Use the [supervised comparison](docs/shared-goal.md#first-community-trial) to test whether a recurring need exists and whether each role benefits. Selection alone establishes neither willingness nor adoption.
 
 [Decision 060](docs/decisions/060-peoples-network.md) makes useful cooperation the product goal. Keep [Alpha 1](docs/alpha.md) as the synthetic baseline. Build the [one shared goal trial](docs/shared-goal.md) before extending community simulations. Preserve the existing restrictions on real data, autonomous action and external inference.

@@ -1,3 +1,4 @@
+import { superviseEngine } from './alpha-engine.ts'
 import type { Round } from '../src/workshop-learning.ts'
 import { fork, type ChildProcess } from 'node:child_process'
 import { once } from 'node:events'
@@ -38,7 +39,8 @@ export async function testMail(root:string,deadline:number,port=0,replies=join(r
   return {thread,secret,account,box,async close(){await box.close();db.close()}}
 }
 
-export async function launch(root:string,base:number,deadline:number,routed=false,round?:Round,portable=false,continueOwners=false) {
+export async function launch(root:string,base:number,deadline:number,routed=false,round?:Round,portable=false,continueOwners=false,alpha=false) {
+  requireThat(!alpha||portable)
   requireThat(Number(!!round)+Number(routed)+Number(portable)<=1)
   requireThat(Number.isInteger(base) && base>=1024 && base<=(routed?65522:65531))
   const checkout=realpathSync(process.env.RESONANCE_CHECKOUT!)
@@ -82,6 +84,9 @@ export async function launch(root:string,base:number,deadline:number,routed=fals
       res.end(JSON.stringify(mail.box.replies(mail.thread,'email')))
     }catch{res.writeHead(400);res.end()}
   })
+  const engines:(()=>Promise<void>)[]=[]
+  const scratch=alpha&&process.platform==='darwin'?mkdtempSync('/private/tmp/planetary-alpha-'):undefined
+  if(scratch)for(const role of ['a','b'])mkdirSync(join(scratch,role),{mode:0o700})
   async function close(){
     await Promise.all(children.map(async c=>{
       if(c.exitCode!==null||c.signalCode)return
@@ -89,6 +94,8 @@ export async function launch(root:string,base:number,deadline:number,routed=fals
       c.kill()
       await done
     }))
+    await Promise.all(engines.map(close=>close()))
+    if(scratch)rmSync(scratch,{recursive:true,force:true})
     server.close()
     await mail.close()
     await stopRelays()
@@ -105,6 +112,7 @@ export async function launch(root:string,base:number,deadline:number,routed=fals
     async function owner(role:'a'|'b',dir:string,i=0) {
       const token=key(), port=role==='a'?base:i===0?base+1:base+3+i
       const blocked=[a,...homes,join(root,'venue'),routed?join(root,'links'):join(root,'relay')].filter(path=>path!==dir)
+      if(scratch)blocked.push(join(scratch,role==='a'?'b':'a'))
       // Deny the other owner's entire runtime, including its launcher.
       // The supervisor remains privileged and handles enrollment only here.
       const child=fork(new URL('../src/server.ts',import.meta.url),[role],{
@@ -114,20 +122,21 @@ export async function launch(root:string,base:number,deadline:number,routed=fals
             blocked.map(path=>'(subpath '+JSON.stringify(realpathSync(path))+')').join(' ')+')',
             process.execPath,'--experimental-transform-types']
         }),
-        silent:true,env:{...(portable && {PLANETARY_PROPOSAL:'1'}),...(round && {PLANETARY_LEARNING_ROUND:round}),OWNER:token,BASE:String(port-Number(role==='b')),PLANETARY_RUNTIME:realpathSync(dir),
+        silent:true,env:{...(alpha && {PLANETARY_ALPHA_TWO:continueOwners?'return':'first'}),...(portable && {PLANETARY_PROPOSAL:'1'}),...(round && {PLANETARY_LEARNING_ROUND:round}),OWNER:token,BASE:String(port-Number(role==='b')),PLANETARY_RUNTIME:realpathSync(dir),
           ...(routed ? {PLANETARY_TEAM:JSON.stringify(role==='a'?settings:{[names[i]]:settings[names[i]]})}
             : {PLANETARY_CHANNEL:settings.default}),PLANETARY_SHARED_UNTIL:String(deadline),
           RESONANCE_CHECKOUT:checkout,RESONANCE_DEPENDENCIES:deps,
           ...(role==='a'?{MAIL:mail.secret,TRIAL_THREAD:mail.thread}:{})}
       })
       children.push(child)
+      if(scratch)engines.push(superviseEngine(child,join(scratch,role),deadline))
       for(const pipe of [child.stdout!,child.stderr!])pipe.on('data',d=>logs.push(String(d)))
       await new Promise<void>((ready,fail)=>{
         child.once('message',()=>ready())
         child.once('exit',()=>fail(Error('Owner failed to start. Check the prepared checkout and local ports.')))
       })
       const url='http://'+host+':'+port+'/#'+token
-      writeLauncher(join(dir,'open.html'),'<meta name="referrer" content="no-referrer"><a href="'+url+'">Open my workshop</a>')
+      writeLauncher(join(dir,'open.html'),'<meta name="referrer" content="no-referrer"><a href="'+url+'">Open my '+(alpha?'Planetary workspace':'workshop')+'</a>')
       return url
     }
     const alex=await owner('a',a)

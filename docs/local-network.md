@@ -1,5 +1,7 @@
 # Local collaboration in one browser
 
+For the integrated fictional exercise with two personal nodes and ordinary test email, use [Planetary Alpha 2](alpha-2.md).
+
 Start with [Planetary Alpha 1](alpha.md) for a shared objective across private work, multiple enrolled collaborators and test email.
 
 ## Local Gemma setup

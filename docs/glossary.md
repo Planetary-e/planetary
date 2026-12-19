@@ -4,6 +4,8 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Alpha 2](decisions/072-alpha-two.md) is a product workflow. Two people on enrolled nodes and an email participant can review the same fictional goal. The assistant can prepare an owner-controlled draft before collaboration. Only people authorize publication, invitations, responses, memory and the final recommendation. [EXP-089](experiments/EXP-089.md) measures supported recommendations received, actions, failures and elapsed time. Real human effort remains unmeasured.
+
 [Harness Evolution v1](decisions/071-harness-evolution.md) is a private process that compares ways to order related notes. It can reorder current matches after owner approval and restore the original on a rated regression. It cannot change which notes are available, what the agent sends or what a person authorizes. [EXP-088](experiments/EXP-088.md) tracks first matches, exact decisions, paired losses, feedback, rollbacks and cost. Human effort is unmeasured.
 
 [Workshop pair v2](decisions/070-workshop-community.md) is a facilitator-led comparison for a repair workshop. It checks an observer’s account of consent, receipt, timetable understanding and elapsed time. It cannot contact anyone outside the rehearsal, infer willingness or make bookings. [EXP-087](experiments/EXP-087.md) reports functional results. Real effort, interruptions and willingness are unmeasured.

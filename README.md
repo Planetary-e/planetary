@@ -4,6 +4,8 @@
 
 Planetary is an open-source project to help people find one another, agree on what each will contribute and follow through. People can work directly or choose a personal agent that learns how they like to work. Each owner chooses how their agent runs.
 
+**[Try Alpha 2](docs/alpha-2.md)** with `npm run alpha:2` on a prepared Mac. Two enrolled participants and a person using ordinary test email can reach one recommendation together. Optional private preparation, individual checks and renewed consent are part of the same local experience. [Two scripted goals](docs/experiments/EXP-089.md) reached the same decisions as email alone. Real human benefit remains untested.
+
 **What works today.** [Alpha 1](docs/alpha.md) remains available. In a separate [shared goal rehearsal](docs/shared-goal.md#rehearse-locally), two local nodes and a venue contact using ordinary test email choose one workshop slot. A different reply changes the decision. No AI or real booking is involved. [The scripted comparison](docs/experiments/EXP-078.md) measures software behaviour. Real participant effort remains unknown. The [first supervised trial](docs/shared-goal.md#first-community-trial) is prepared for local workshop organizers, volunteers and venue hosts.
 
 [Choose together](docs/shared-goal.md#propose-alternatives-across-domains) lets an organizer write a fictional goal and name two to four alternatives. A peer and an ordinary test email participant review them independently. The organizer can return one mutually supported choice. [Four local examples](docs/experiments/EXP-082.md) use the same workflow. No purchase, booking or binding vote follows. A peer or email participant can also [suggest one new alternative](docs/shared-goal.md#negotiate-one-alternative). All three people must approve the replacement. Each can [check a requirement privately](docs/shared-goal.md#check-a-requirement-privately) before agreeing. An owner can [remember one requirement](docs/shared-goal.md#remember-a-requirement-between-goals) and approve its use again on the next goal. The person using ordinary email can [request the result](docs/shared-goal.md#return-the-recommendation-by-email) in the same thread.
@@ -18,7 +20,7 @@ The [Resonance communication rehearsal](docs/experiments/EXP-020.md) runs separa
 
 ## Start the local alpha
 
-The [Alpha guide](docs/alpha.md) combines the private assistant, team discovery, human-only test email, authorized contributions and owner review. Use fictional details on a prepared Mac. The private launcher opens separate participant sessions. From the Git root run
+The [Alpha 1 guide](docs/alpha.md) combines the private assistant, team discovery, human-only test email, authorized contributions and owner review. Use fictional details on a prepared Mac. The private launcher opens separate participant sessions. From the Git root run
 
 ```sh
 RESONANCE_MODELS=/path/to/offline/models npm run alpha -- ../resonance /path/to/prepared/resonance

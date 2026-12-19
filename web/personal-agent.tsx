@@ -11,7 +11,7 @@ import type { Advice } from '../src/reason.ts'
 import { Icon } from './art.tsx'
 import { Action } from './shared.tsx'
 
-type Props = { offer?:React.RefObject<HTMLTextAreaElement|null>, objective?:React.RefObject<HTMLTextAreaElement|null>, peer: string, scope: string, token: string, goal?: string, onEdit?: () => void }
+type Props = { preparation?: boolean, copyGoal?: (text:string)=>boolean, offer?:React.RefObject<HTMLTextAreaElement|null>, objective?:React.RefObject<HTMLTextAreaElement|null>, peer: string, scope: string, token: string, goal?: string, onEdit?: () => void }
 const labels = { goal: 'Goal', preference: 'Preference', need: 'Need', knowledge: 'Knowledge' }
 const date = (time: number) => new Date(time).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
@@ -25,14 +25,14 @@ export function PersonalAgent(props: Props) {
   </>
 }
 
-function Conversation({ token, peer, scope, goal, objective, offer, close, onEdit }: Props & { close: () => void }) {
+function Conversation({ preparation, copyGoal, token, peer, scope, goal, objective, offer, close, onEdit }: Props & { close: () => void }) {
   const modal = useRef<HTMLDialogElement>(null)
   const [input, setInput] = useState('')
   const [suggested,setSuggested]=useState('')
   const [skills,setSkills]=useState(false)
   const [delegating,setDelegating]=useState(false)
   const [turns, setTurns] = useState<Turn[]>([])
-  const [recall, setRecall] = useState(true)
+  const [recall, setRecall] = useState(!preparation)
   const conversation = turns.map(t => t.text).join('\n')
   const inputSize = briefSize(input.trim().replace(/\s+/gu,' '))
   const conversationFull = conversation.length + input.length > 30_000
@@ -165,7 +165,7 @@ function Conversation({ token, peer, scope, goal, objective, offer, close, onEdi
         {!delegating&&<Action secondary onClick={()=>{setSuggested('');setSkills(v=>!v)}}>{skills?'Back to notes and reflection':'My capabilities'}</Action>}
         {!skills&&<Action secondary disabled={!book} onClick={()=>setDelegating(v=>!v)}>{delegating?'Back to notes and reflection':'Delegate a task'}</Action>}
       </div>}
-      {skills ? <Capabilities suggestion={suggested} token={token} peer={peer} scope={scope} latest={(input||turns.at(-1)?.text||'').trim().replace(/\s+/gu,' ')} offer={offer} close={close}/> :
+      {skills ? <Capabilities preparation={preparation} suggestion={suggested} token={token} peer={peer} scope={scope} latest={(input||turns.at(-1)?.text||'').trim().replace(/\s+/gu,' ')} offer={offer} close={close}/> :
       delegating ? book && <Delegation key={key} token={token} scope={scope} peer={peer} revision={book.revision}
         notes={recall?usable:[]} initial={input||goal||''} objective={objective} close={close}/> :
       editing && (!editing.id || selected)
@@ -208,6 +208,10 @@ function Conversation({ token, peer, scope, goal, objective, offer, close, onEdi
               <Action secondary disabled={!book || !input.trim() || input.trim().length > 240}
                 onClick={() => review({ kind: 'knowledge', text: input.trim() })}>Review as knowledge</Action>
               <Action submit disabled={!input.trim() || conversationFull || inputSize>briefBytes}>Think it through</Action>
+              {copyGoal && input.trim() && <Action secondary disabled={input.trim().length>96} onClick={()=>{
+                if(!copyGoal(input.trim()))return setError('Review the existing goal first. Nothing was copied.')
+                close()
+              }}>Copy only this message to my goal</Action>}
               {objective&&input.trim()&&<Action secondary disabled={inputSize>460} onClick={()=>{
                 const field=objective.current
                 if(!field||field.value||inputSize>field.maxLength||input.trim().length>field.maxLength){

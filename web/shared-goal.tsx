@@ -1,3 +1,4 @@
+import { AlphaTwo, type Owner } from './alpha-two.tsx'
 import { GoalMemory, ReviewContext } from './goal-memory.tsx'
 import { interpretNeed } from '../src/requirement.ts'
 import { PrivateCheck } from './private-check.tsx'
@@ -64,7 +65,8 @@ function Availability({perform}:{perform:Perform}) {
   </Card>
 }
 
-export function SharedGoal({trial,view,channel,perform:submit}:{trial:TrialView,view:Organizer|Advisor,channel:ChannelView,perform:Perform}) {
+export function SharedGoal({owner,trial,view,channel,perform:submit}:{owner?:Owner,trial:TrialView,view:Organizer|Advisor,channel:ChannelView,perform:Perform}) {
+  const draft=useState('')
   const a=view.role==='a', w=view.work, stage=channel.stage, r=trial.review
   const pickup=trial.round==='pickup'
   const choice=trial.choice, proposal=choice?.proposal
@@ -83,7 +85,8 @@ export function SharedGoal({trial,view,channel,perform:submit}:{trial:TrialView,
   function step() {
     if(w?.closed || trial.deadline<=Date.now() || stage==='stopped') return <p>Closed. Past recipients may still have copies.</p>
     if(choice?.invalid)return <p>Cannot verify this proposal. Stop without sharing.</p>
-    if(choice && !w && a)return <ProposalForm perform={perform}/>
+    if(choice && !w && a)return <ProposalForm draft={owner?draft:undefined} perform={perform}/>
+    if(owner&&!a&&!w)return null
     if(other && !w)return <p>Finish the current conversation before starting a new search.</p>
     if(!a&&trial.recipient&&!w)return <Availability perform={perform}/>
     if(!w && routes?.criteria)return <Action onClick={()=>perform({action:'startGoal',options:routes.criteria!})}>Use my checks for this route</Action>
@@ -97,7 +100,7 @@ export function SharedGoal({trial,view,channel,perform:submit}:{trial:TrialView,
         {receipt.status==='ready'?<>
           <p>Lee allowed this reply in the original thread. Only the result goes to Sam.</p>
           <p>{receipt.body}</p>
-          <Action disabled={channel.pending||channel.paused||channel.queued||!channel.verified||channel.unavailable}
+          <Action disabled={channel.pending||channel.paused||channel.queued||!channel.verified||channel.unavailable||!!owner&&!!channel.resumeAt&&channel.resumeAt>Date.now()}
             onClick={()=>perform({action:'sendResult',token:receipt.token})}>Email result to Sam</Action>
         </>:<p role="status">{receipt.status==='sent'?'Result sent to the test mailbox.':
           receipt.status==='stopped'?'The thread changed. No result was sent.':'Delivery uncertain. Do not send again.'}</p>}
@@ -117,11 +120,15 @@ export function SharedGoal({trial,view,channel,perform:submit}:{trial:TrialView,
     if(!channel.verified)return waiting
     if(a&&w.offer&&!w.invitation)return <Card title={person+'’s offer'}><p>{w.offer.text}</p>
       <Action onClick={()=>perform({action:'offerInvitation'})}>Invite {person}</Action>
+      {owner&&<><p>Optional. With Lee’s agreement, {trial.alpha?.edition==='first'?'you can remember that Lee reviewed alternatives for one later exercise':'you can check a previous reviewer note before asking'}. No replies or preferences are retained in the note.</p>
+          <Action secondary onClick={()=>perform({action:'inviteHistory'})}>Invite and ask about role history</Action></>}
       {trial.round&&<><p>Optional for both people. Alex may keep a role note for this rehearsal and consult it only with renewed agreement. No answers or permissions are saved.</p>
         <Action secondary onClick={()=>perform({action:'inviteHistory'})}>Invite and ask about role history</Action></>}</Card>
     if(!a&&w.invitation&&!w.decision)return <Card title="Work with Alex?">
-      <p>You can still decline the task. No AI. Accepting alone excludes role history.</p>
+      <p>You can still decline the task. {owner?'Neither assistant can read your response.':'No AI.'} Accepting alone excludes role history.</p>
       <Action onClick={()=>perform({action:'acceptHelp'})}>Accept invitation</Action>
+      {owner&&w.requestedHistory&&<><p>Alex may {trial.alpha?.edition==='first'?'keep a private note that you reviewed alternatives until the rehearsal ends':'look at a previous note that you reviewed alternatives'}. Your answers are excluded. Withdraw to stop further access here.</p>
+        <Action secondary onClick={()=>perform({action:'acceptHistory'})}>Accept and allow role history</Action></>}
       {trial.round&&w.requestedHistory&&<><p>Alex may {pickup?'review the previous role note':'save that you checked equipment and shifts for the second exercise'}. No answers or contact rights. Close the collaboration to stop further use here.</p>
         <Action secondary onClick={()=>perform({action:'acceptHistory'})}>Accept and allow role history</Action></>}
       <Action secondary onClick={()=>perform({action:'refuseHelp'})}>Decline invitation</Action></Card>
@@ -172,6 +179,15 @@ export function SharedGoal({trial,view,channel,perform:submit}:{trial:TrialView,
           <p>No reply reviewed yet. Check manually. No reminders will be sent.</p>}</>}
     </Card>
   }
+  const task=<>
+    {proposal&&!w?.closed&&(follow?<Card title={proposal.goal}>
+      <p>Revision 2 · <strong>{follow.question.text}</strong></p>
+      <p>Original choices retired. No commitment follows.</p>
+    </Card>:<ChoiceList proposal={proposal}/>)}
+    <ReviewContext.Provider value={memory&&{version:memory.version,rule}}>{step()}</ReviewContext.Provider>
+  </>
+  if(owner&&trial.alpha)return <AlphaTwo owner={owner} trial={trial} work={w} organizer={a} channel={channel}
+    perform={perform} draft={draft} until={until}>{task}</AlphaTwo>
   return <main className="planetary-main">
     <Intro eyebrow={a?'Organizer · Alex':'Contributor · '+person} title={choice?'Choose together':pickup?'Equipment pickup':'Repair workshop'}>
       <p>{choice?'A nonbinding recommendation. No payments, votes or commitments.':'Choose one slot.'} This route ends at {new Date(until).toLocaleTimeString()}. Fictional exercise only. No booking or AI.</p>
@@ -185,11 +201,7 @@ export function SharedGoal({trial,view,channel,perform:submit}:{trial:TrialView,
     {channel.receiveUntil&&<p>Open to a new invitation until {new Date(channel.receiveUntil).toLocaleTimeString()}.</p>}
     <ChannelStatus channel={channel} organizer={a} perform={perform}/>
     {trial.learning&&<Learning trial={trial} w={w} channel={channel} perform={perform}/>}
-    {proposal&&!w?.closed&&(follow?<Card title={proposal.goal}>
-      <p>Revision 2 · <strong>{follow.question.text}</strong></p>
-      <p>Original choices retired. No commitment follows.</p>
-    </Card>:<ChoiceList proposal={proposal}/>)}
-    <ReviewContext.Provider value={memory&&{version:memory.version,rule}}>{step()}</ReviewContext.Provider>
+    {task}
     {w&&!w.closed&&<Action danger onClick={()=>perform({action:'closeWork'})}>{routes?'Close this route':'Withdraw and close'}</Action>}
   </main>
 }

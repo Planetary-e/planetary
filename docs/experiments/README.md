@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-089](EXP-089.md) follows two complete Alpha 2 decisions with renewed permission and an ordinary email comparison.
+
 [EXP-088](EXP-088.md) compares adaptive private note order with memory alone and fixed procedures using offline Gemma.
 
 [EXP-087](EXP-087.md) checks readiness for a supervised comparison with workshop organizers, volunteers and venue hosts.
