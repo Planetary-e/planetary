@@ -1,8 +1,9 @@
+import { alternative, openSource, suggestionSource } from './negotiation.ts'
 import { text, type Work } from './collaboration.ts'
 import { requireThat } from './policy.ts'
 
 export type Proposal={goal:string,labels:string[]}
-export type ProposalView={proposal?:Proposal,overlap?:string,invalid?:boolean}
+export type ProposalView={proposal?:Proposal,suggestion?:string,overlap?:string,invalid?:boolean}
 export const proposalOffer='I can review a short list of fictional alternatives.'
 export const proposalSource='My supported alternatives. Return only the chosen ID.'
 
@@ -44,7 +45,9 @@ export function inspectProposal(w:Work|undefined):ProposalView {
     const proposal=decode(w.objective??w.request!.text)
     if(w.request)requireThat(w.request.model===false && (!w.objective||w.request.text===w.objective))
     if(!w.response)return {proposal}
-    requireThat(w.request && w.response.model===false && w.response.source===proposalSource)
+    requireThat(w.request && w.response.model===false)
+    if(w.response.source===suggestionSource)return {proposal,suggestion:alternative(w.response.text,proposal.labels)}
+    requireThat(w.response.source===proposalSource || w.response.source===openSource)
     return {proposal,overlap:w.objective?overlap(w.criteria!,w.response.text,proposal.labels.length):undefined}
   }catch{return {invalid:true}}
 }
@@ -53,7 +56,7 @@ export function proposalMail(p:Proposal,deadline:number,recipient:string) {
   const lines=p.labels.map((label,i)=>'ABCD'[i]+'. '+label)
   return ['Alex here. Which alternatives do you support for this fictional goal?',p.goal,...lines,
     'Participation is optional. No action, payment or binding vote. No AI, reuse or reminders.',
-    'I will read your reply privately. Only one letter supported by all three of us may go to '+recipient+'.',
+    'I will read your reply privately. For a letter reply, only one letter supported by all three of us may go to '+recipient+'.',
     'Reply by '+new Date(deadline).toISOString()+'. Ignore, decline or withdraw by reply before confirmation.',
     'If you agree, reply using your own letters in this format (example only).',
     'I support A, B. You may share the choice.'].join('\n')

@@ -131,6 +131,24 @@ With the [local settings](#rehearse-locally), run `npm run trial:choices`. This 
 1. Alex enters a fictional goal and two to four different names. For example, choose a format for an online field guide from accessible HTML, a video course, an interactive map and a print PDF. Enter only information both people may read. Mark acceptable alternatives and choose **Save privately**. The goal can have up to 96 characters and each name up to 64, subject to the 240-byte serialized question limit. Nothing is shortened automatically.
 2. Lee publishes a general offer. Alex searches, requests a channel, waits for Lee's approval, verifies the offer and invites Lee. After Lee accepts, Alex reviews the goal and options and chooses **Send question**. Lee can decline or send one or more acceptable IDs. Neither the reason nor any private materials are required.
 3. Alex checks for overlap and previews a single email to Sam. A disjoint pair stops here. Sam can ignore it, decline, withdraw or reply with the letters they support. For example, `I support A, B, C. You may share the choice.` Use plain text with no signature or quotation. Extra text, multiple replies or unclear permission stop release.
-4. Alex checks test email, reviews all three contributions and confirms only a single supported alternative. Verify its name on Lee's screen. A tie stays unresolved. A new proposal needs a fresh session and consent. No external action follows.
+4. Alex checks test email, reviews all three contributions and confirms only a single supported alternative. Verify its name on Lee's screen. A tie stays unresolved. For a different goal, start a fresh session and obtain consent again. No external action follows.
 
 Run `npm run test:choices` for the four fictional comparisons and `PLANETARY_CHOICE_STOPS=1 npm run test:choices` for a tie and incompatible choices. See [Decision 065](decisions/065-shared-proposals.md) and [EXP-082](experiments/EXP-082.md).
+
+## Negotiate one alternative
+
+Start the same `npm run trial:choices` exercise. Use fictional names and goals. **Send my choices** keeps the original letter-only process. A suggestion never counts as a vote. There are two ways to propose a change before a decision.
+
+- **Lee suggests a name.** Choose **Suggest alternative** with one short name in place of checked letters, for example `Reflowable EPUB`. This lets Alex ask Lee once about that name. Sam receives nothing until Lee agrees.
+- **Sam suggests a name.** Lee chooses **Send choices and allow one revision**. If there is overlap, Alex reviews and sends the email. Sam can reply in plain text with exactly the following sentence, replacing just the quoted name.
+
+```text
+I suggest "Step-free covered courtyard". Share this name with Lee and ask me once about the revision.
+```
+
+1. Alex checks the suggestion against the goal and private requirements. Choose **Support and ask Lee** only if the exact name works. This replaces the whole list. To reject it, close the exercise. The original deadline still applies.
+2. Lee checks the new name and chooses **Support this revision** or **Decline revision**. Declining ends the discussion. No further email goes to Sam.
+3. Alex previews and sends the revision email. Sam can ignore it, decline, withdraw or reply with the exact approval line from this email, including its code. Use the plain mail client's `read` and `reply` commands. Avoid signatures and quoted text. This is the only permitted follow-up if Sam proposed the change.
+4. Alex chooses **Check test email**. Check both the name and whether it meets the actual need before confirming. Verify the decision on Lee's screen. Sam can use `withdraw` before confirmation. Allow time for delivery. A decision already released cannot be recalled.
+
+Stop if the email status is uncertain, an extra reply arrives or another edit is needed. There are no automatic reminders or retries. Sam receives no outcome notice. See [Decision 066](decisions/066-proposal-negotiation.md) and [EXP-083](experiments/EXP-083.md). Run `npm run test:negotiation` to exercise all four cases and the ordinary email comparison.

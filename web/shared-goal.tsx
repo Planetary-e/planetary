@@ -65,7 +65,8 @@ export function SharedGoal({trial,view,channel,perform}:{trial:TrialView,view:Or
   const a=view.role==='a', w=view.work, stage=channel.stage, r=trial.review
   const pickup=trial.round==='pickup'
   const choice=trial.choice, proposal=choice?.proposal
-  const label=(id:string)=>proposal?id+' · '+proposal.labels['ABCD'.indexOf(id)]:id
+  const follow=choice?w?.clarification:undefined
+  const label=(id:string)=>id==='revision'&&follow?follow.question.text:proposal?id+' · '+proposal.labels['ABCD'.indexOf(id)]:id
   const person=trial.recipient??'Lee'
   const routes=trial.routes
   const until=Math.min(trial.deadline,w?.expires??Infinity,channel.matchUntil??Infinity)
@@ -110,18 +111,34 @@ export function SharedGoal({trial,view,channel,perform}:{trial:TrialView,view:Or
     if(!a&&w.request&&!w.response&&proposal)return <ProposalForm proposal={proposal} perform={perform}/>
     if(!a&&w.request&&!w.response)return <><p>{w.request.text}</p><Slots pickup={pickup} owner={false} perform={perform}/></>
     if(!w.response)return waiting
-    if(!a)return <p>Shared with Alex · {w.response.text}. You may still withdraw.</p>
     const paused=!!channel.resumeAt&&channel.resumeAt>Date.now()
+    const consider=(name:string,token?:string)=><Card title="Review a new alternative">
+      <p><strong>{name}</strong></p>
+      <p>Replace the original list with this name only. Earlier choices no longer count. Lee and Sam must each approve again.</p>
+      <Action disabled={paused} onClick={()=>perform({action:'supportRevision',label:name,...(token&&{token})})}>Support and ask Lee</Action>
+    </Card>
+    if(!follow&&choice?.suggestion)return a?consider(choice.suggestion):<p>Suggested · {choice.suggestion}. Waiting for Alex. No approval yet.</p>
+    if(follow){
+      if(follow.answer===null)return <p>Revision declined. No further requests.</p>
+      if(!follow.answer)return a?waiting:<Card title="Review the revision">
+        <p>Only this alternative is under review. Your earlier choices no longer count.</p>
+        <p>Alex may share this name with Sam. Only the decision returns to you.</p>
+        <Action onClick={()=>perform({action:'acceptRevision'})}>Support this revision</Action>
+        <Action secondary onClick={()=>perform({action:'refuseRevision'})}>Decline revision</Action>
+      </Card>
+      if(!a)return <p>You supported this revision. You may still withdraw.</p>
+    }
+    if(!a)return <p>Shared with Alex · {w.response.text}. You may still withdraw.</p>
     return <Card title="Check the same goal">
-      <p>{person}’s {choice?'supported alternatives':pickup?'van availability':'staffed and equipped slots'} · {w.response.text}</p>
-      {choice?.overlap!==undefined&&<p>{choice.overlap?'Common alternatives · '+choice.overlap:'No common alternative. Stop without emailing Sam.'}</p>}
+      {follow?<p>Lee supports the new alternative. Sam's approval is still required.</p>:<p>{person}’s {choice?'supported alternatives':pickup?'van availability':'staffed and equipped slots'} · {w.response.text}</p>}
+      {!follow&&choice?.overlap!==undefined&&<p>{choice.overlap?'Common alternatives · '+choice.overlap:'No common alternative. Stop without emailing Sam.'}</p>}
       {trial.learning?.overlap!==undefined&&<p>{trial.learning.overlap?'Common slots · '+trial.learning.overlap:'No common slot. Stop without emailing Sam.'}</p>}
       {trial.learning?.overlap===''||choice?.overlap===''?null:trial.invitation?<><p>{choice?'One private test email to Sam':'To Sam at the test venue'}</p><p style={{whiteSpace:'pre-line'}}>{trial.invitation}</p>
         <Action disabled={paused} onClick={()=>perform({action:'askVenue'})}>Send one email</Action></>:
         trial.uncertain?<p>Delivery uncertain. Stop here to avoid duplicate contact.</p>:
         <><Action secondary onClick={()=>perform({action:'readVenue'})}>Check test email</Action>
         {r?<><h3>Private reply</h3><p>{r.body}</p>
-          {r.option?<><p>Check all three sources. Only this ID goes to {person}. A later withdrawal cannot recall a delivered choice.</p>
+          {r.suggestion?consider(r.suggestion,r.token):r.option?<><p>Check all three sources. Only the decision goes to {person}. A later withdrawal cannot recall a delivered choice.</p>
             <Action disabled={paused} onClick={()=>perform({action:'shareChoice',option:r.option!,token:r.token})}>Confirm and share {label(r.option)}</Action></>:
             <p>Unresolved. No unique authorized choice. Do not send another request.</p>}</>:
           <p>No reply reviewed yet. Check manually. No reminders will be sent.</p>}</>}
@@ -130,7 +147,7 @@ export function SharedGoal({trial,view,channel,perform}:{trial:TrialView,view:Or
   return <main className="planetary-main">
     <Intro eyebrow={a?'Organizer · Alex':'Contributor · '+person} title={choice?'Choose together':pickup?'Equipment pickup':'Repair workshop'}>
       <p>{choice?'A nonbinding recommendation. No payments, votes or commitments.':'Choose one slot.'} This route ends at {new Date(until).toLocaleTimeString()}. Fictional exercise only. No booking or AI.</p>
-      {a&&w?.criteria&&<p>Your private checks · {w.criteria}</p>}
+      {a&&!follow&&w?.criteria&&<p>Your private checks · {w.criteria}</p>}
     </Intro>
     {routes&&<Card title="Find someone who can check both records">
       <p>Choose a workspace above. Each search publishes the workshop category and deadline on one route. Only a channel request invites someone.</p>
@@ -139,7 +156,10 @@ export function SharedGoal({trial,view,channel,perform}:{trial:TrialView,view:Or
     {channel.receiveUntil&&<p>Open to a new invitation until {new Date(channel.receiveUntil).toLocaleTimeString()}.</p>}
     <ChannelStatus channel={channel} organizer={a} perform={perform}/>
     {trial.learning&&<Learning trial={trial} w={w} channel={channel} perform={perform}/>}
-    {proposal&&!w?.closed&&<ChoiceList proposal={proposal}/>}
+    {proposal&&!w?.closed&&(follow?<Card title={proposal.goal}>
+      <p>Revision 2 · <strong>{follow.question.text}</strong></p>
+      <p>Original choices retired. No commitment follows.</p>
+    </Card>:<ChoiceList proposal={proposal}/>)}
     {step()}
     {w&&!w.closed&&<Action danger onClick={()=>perform({action:'closeWork'})}>{routes?'Close this route':'Withdraw and close'}</Action>}
   </main>

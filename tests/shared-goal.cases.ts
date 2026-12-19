@@ -1,3 +1,4 @@
+import { alternative, approval, mailSuggestion, openSource, renewedSource, renewedText, suggestionSource, supportsRevision } from '../src/negotiation.ts'
 import { cases as proposalCases } from './proposal-fixtures.ts'
 import { decode, encode, inspectProposal, proposalSource } from '../src/proposal.ts'
 import { DatabaseSync } from 'node:sqlite'
@@ -395,4 +396,149 @@ test('no overlap blocks email, changed evidence invalidates release, no second s
   assert.equal(review.option,'A')
   reply.body='I withdraw.'
   await assert.rejects(trial.act({action:'shareChoice',option:'A',token:review.token},w,1,check))
+})
+
+const newIdea='Accessible recording'
+const suggestion='I suggest "'+newIdea+'". Share this name with Lee and ask me once about the revision.'
+
+test('a suggestion needs specific permission and an unused unambiguous name',()=>{
+  const {thread,reply}=fixture()
+  const labels=['Guide','Map']
+  const parse=(body:string)=>mailSuggestion([{...reply,body}],thread,labels)
+  assert.equal(parse(suggestion),newIdea)
+  for(const body of ['I suggest "Accessible recording".',suggestion+' Except tomorrow.',suggestion+'\nI withdraw.',
+    suggestion.replace(newIdea,'New name'),suggestion.replace(newIdea,'Guide'),suggestion.replace('Lee','Sam'),
+    suggestion.replace(newIdea,'A\nprivate note'),suggestion.replace('".','"!')])assert(!parse(body))
+  for(const value of ['',' GUIDE','map','M\u200bap','a'.repeat(65)])assert.throws(()=>alternative(value,labels))
+  assert(!mailSuggestion([{...reply,body:suggestion}],randomUUID(),labels))
+})
+
+async function offered(){
+  const f=choiceFixture()
+  f.w.response!.source=openSource
+  f.reply.body=suggestion
+  await f.trial.act({action:'askVenue'},f.w,1,f.check)
+  await f.trial.act({action:'readVenue'},f.w,1,f.check)
+  const review=f.trial.view(f.w,1).review!
+  assert.equal(review.suggestion,newIdea)
+  assert(!review.option)
+  const cmd={action:'supportRevision' as const,label:newIdea,token:review.token}
+  return {...f,cmd}
+}
+
+test('permission for a suggestion cannot survive an edit, another message, a stale review or peer closure',async()=>{
+  for(const changed of ['label','token','revision','reply','withdrawal','peer']){
+    const {w,inbox,reply,trial,cmd,out}=await offered()
+    if(changed==='label')cmd.label='Another idea'
+    if(changed==='token')cmd.token=randomUUID()
+    if(changed==='reply')reply.body='Withdrawn'
+    if(changed==='withdrawal')inbox.push({...reply,id:randomUUID(),body:'Stop'})
+    await assert.rejects(trial.act(cmd,w,changed==='revision'?2:1,async()=>{if(changed==='peer')throw Error('Closed')}))
+    assert.equal(out.length,1)
+  }
+  const {trial,w,reply,check}=choiceFixture()
+  reply.body=suggestion
+  await trial.act({action:'askVenue'},w,1,check)
+  await trial.act({action:'readVenue'},w,1,check)
+  assert(!trial.view(w,1).review?.suggestion)
+  assert.throws(()=>decide(w,'a',{action:'clarifyWork',model:false,text:newIdea},Date.now()))
+})
+
+test('old choices and unrelated follow-up IDs cannot authorize the revision on either node',()=>{
+  const {w,now}=choiceFixture()
+  const peer:Work={...w,objective:undefined,criteria:undefined}
+  w.response!.source=openSource
+  const nonce=randomUUID()
+  const project=(work:Work,side:'a'|'b',kind:string)=>projectMessage(work,side,kind,nonce,now)
+  const prior=project({...w,outcome:'accepted',selection:'A'},'a','selection')
+  decide(w,'a',{action:'clarifyWork',text:newIdea,model:false},now)
+  const question=project(w,'a','clarification')
+  for(const text of ['red',' Replaced','x'.repeat(65),'as\nif']){
+    assert.throws(()=>applyMessage(peer,'b',{...question,question:{text,model:false}},now))
+  }
+  applyMessage(peer,'b',question,now)
+  const approve={action:'reviewWork',accept:true,reason:'revision'} as const
+  assert.throws(()=>decide(w,'a',approve,now))
+  assert.throws(()=>applyMessage(peer,'b',prior,now))
+  decide(peer,'b',{action:'answerWork',text:renewedText,source:renewedSource,model:false},now)
+  const answer=project(peer,'b','clarified')
+  assert.throws(()=>applyMessage(w,'a',{...answer,follow:randomUUID()},now))
+  applyMessage(w,'a',answer,now)
+  assert.throws(()=>decide(w,'a',{...approve,reason:'A'},now))
+  decide(w,'a',approve,now)
+  const notice=project(w,'a','selection')
+  assert.throws(()=>applyMessage(peer,'b',{...notice,follow:randomUUID()},now))
+  applyMessage(peer,'b',notice,now)
+  assert.equal(peer.selection,'revision')
+  assert.throws(()=>applyMessage(peer,'b',notice,now))
+})
+
+test('one recontact only, requiring both fresh approvals with no intervening withdrawal',async()=>{
+  for(const mode of ['withdrawBefore','withdrawAfter','edited','task','expired','stale','ok']){
+    const {trial,cmd,w,now,reply,out,check,inbox,thread}=await offered()
+    const question=await trial.act(cmd,w,1,check)
+    assert(question?.action==='clarifyWork')
+    decide(w,'a',question,now)
+    await assert.rejects(trial.act({action:'askVenue'},w,2,check))
+    w.clarification!.answer={model:false,text:renewedText,source:renewedSource}
+    if(mode==='edited'||mode==='task'||mode==='expired'){
+      if(mode==='edited')reply.body='Withdrawn'
+      if(mode==='task')w.task=randomUUID()
+      if(mode==='expired')w.expires=Date.now()-1
+      await assert.rejects(trial.act({action:'askVenue'},w,3,check))
+      assert.equal(out.length,1)
+      continue
+    }
+    if(mode==='withdrawBefore'){
+      inbox.push({...reply,id:randomUUID(),body:'Withdraw'})
+      await assert.rejects(trial.act({action:'askVenue'},w,3,check))
+      assert.equal(out.length,1)
+      continue
+    }
+    await trial.act({action:'askVenue'},w,3,check)
+    assert.equal(out.length,2)
+    assert.equal(out[1].reviewedReply,reply.id)
+    await assert.rejects(trial.act({action:'askVenue'},w,3,check))
+    const line=out[1].body.split('\n').at(-1)!
+    const fresh={...reply,id:randomUUID(),body:line}
+    const code=line.split(' ')[3].slice(0,-1)
+    assert.equal(approval(code),line)
+    for(const body of [support('A'),approval('wrong'),line+' except Monday','I decline']){
+      assert(!supportsRevision([reply,{...fresh,body}],thread,code,reply))
+    }
+    inbox.push(fresh)
+    await trial.act({action:'readVenue'},w,3,check)
+    const review=trial.view(w,3).review!
+    const release={action:'shareChoice' as const,option:'revision',token:review.token}
+    if(mode==='withdrawAfter')inbox.push({...reply,id:randomUUID(),body:'Withdraw'})
+    if(mode==='stale')release.token=cmd.token
+    if(mode==='ok')assert.equal((await trial.act(release,w,3,check))?.action,'reviewWork')
+    else await assert.rejects(trial.act(release,w,3,check))
+    await assert.rejects(trial.act(release,w,3,check))
+  }
+})
+
+test('uncertain revision email cannot be retried or treated as an approval',async()=>{
+  const {w,now,thread,reply,check}=choiceFixture()
+  w.response={model:false,source:suggestionSource,text:newIdea}
+  let sends=0
+  const trial=sharedGoal('a',w.expires,thread,{
+    async send(message){
+      sends++
+      reply.body=message.body.split('\n').at(-1)!
+      throw Error('Delivery unknown')
+    },
+    async replies(){return [reply]}
+  },'default',undefined,true)
+  const question=await trial.act({action:'supportRevision',label:newIdea},w,1,check)
+  assert(question?.action==='clarifyWork')
+  decide(w,'a',question,now)
+  w.clarification!.answer={model:false,text:renewedText,source:renewedSource}
+  await assert.rejects(trial.act({action:'askVenue'},w,3,check),/Delivery unknown/)
+  assert.equal(trial.view(w,3).uncertain,true)
+  assert(!trial.view(w,3).invitation)
+  await assert.rejects(trial.act({action:'askVenue'},w,3,check))
+  await assert.rejects(trial.act({action:'readVenue'},w,3,check))
+  assert.equal(sends,1)
+  assert(!w.selection)
 })

@@ -6,6 +6,8 @@
 
 ## Current milestone · 19 December 2026
 
+[EXP-083](experiments/EXP-083.md) exercises [one revision](shared-goal.md#negotiate-one-alternative) from either a peer or an ordinary email participant. Both scripted workflows delivered two revised recommendations and stopped twice. Ordinary email was faster. A rehearsal exposed how consent can pass even when a suggestion conflicts with a private requirement. Test comprehension and effort with people before expanding negotiation.
+
 [EXP-082](experiments/EXP-082.md) exercises the [same proposal workflow](shared-goal.md#propose-alternatives-across-domains) for an online project, an offline gathering, a fictional purchase and a nonbinding recommendation. Each owner enters or reviews named options in the browser. The third person replies by ordinary test email. The scope ends at an agreed recommendation.
 
 [EXP-081](experiments/EXP-081.md) tests [learning across two goals](shared-goal.md#carry-lessons-into-a-different-task). The organizer can correct a spending limit, review a prior role by renewed mutual agreement and restore an earlier method. The known-pair comparison cannot establish a discovery or human benefit.

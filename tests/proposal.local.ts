@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
+import { execFile } from 'node:child_process'
 import { test } from 'node:test'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium, type Browser, type Page } from 'playwright'
-import { launch } from '../scripts/shared-goal.ts'
+import { launch, testMail } from '../scripts/shared-goal.ts'
+import { randomUUID } from 'node:crypto'
+import { alexAddress, samAddress, sendLoopbackEmail } from '../src/mail.ts'
 import { manual, reply } from './workshop-mail.ts'
 import { cases } from './proposal-fixtures.ts'
 
@@ -31,13 +34,131 @@ const stops=[
   {domain:'no overlap',goal:'Choose a donation collection point',labels:['Dock','Lobby'],alex:'A',lee:'B',sam:'',key:''},
   {domain:'tie',goal:'Recommend a volunteer training format',labels:['Talk','Workshop','Video'],alex:'ABC',lee:'BC',sam:'BC',key:''}
 ]
-const scenarios=process.env.PLANETARY_CHOICE_STOPS==='1'?stops:cases
+const negotiating=process.env.PLANETARY_NEGOTIATE==='1'
+const scenarios=negotiating?cases:process.env.PLANETARY_CHOICE_STOPS==='1'?stops:cases
+
+async function sendMail(dir:string,command:'reply'|'withdraw',body?:string){
+  await new Promise<void>((ok,fail)=>{
+    const child=execFile('python3',['scripts/trial-mail.py',dir],{timeout:8000},(err,out)=>
+      !err&&out.includes('Sent.')?ok():fail(Error('Plain mail client did not send.')))
+    child.stdin!.end([command,...(body?[body]:[]),'send','quit',''].join('\n'))
+  })
+}
+
+const alternatives=['Reflowable EPUB','Step-free covered courtyard','Folding table, €50 delivered','Repair café']
+
+// Same facts and decisions with ordinary mail only. Alex explicitly reviews
+// each reply and asks at most once about the new name. No proposal engine.
+async function checklist(root:string,i:number){
+  const start=Date.now(),deadline=start+600000
+  const contact=(person:string)=>testMail(join(root,person),deadline)
+  const lee=await contact('lee')
+  const sam=await contact('sam').catch(async e=>{await lee.close();throw e})
+  const read=(to:typeof lee)=>to.box.replies(to.thread,'email')
+  async function send(to:typeof lee,body:string){
+    const last=read(to).at(-1)
+    await sendLoopbackEmail(to.account.port,to.secret,{channel:'email',thread:to.thread,id:last?randomUUID():to.thread,
+      from:alexAddress,to:samAddress,body,...(last&&{reviewedReply:last.id})})
+  }
+  const {goal,labels,domain}=cases[i]
+  const name=alternatives[i],byMail=i===1||i===3
+  const note='Fictional, optional. Reply by '+new Date(deadline).toISOString()+'. No commitment. You may withdraw.'
+  const question=[goal,...labels.map((v,k)=>'ABCD'[k]+'. '+v),note].join('\n')
+  const approval='I support '+name+'. Share only the decision with Lee.'
+  const revise=goal+' · Replace the list with '+name+'? '+note
+  const suggestion='Suggest '+name+'. Share the name and ask me once for approval.'
+  const ok='I support '+name+'. Return only the decision.'
+  try{
+    await send(lee,question)
+    await sendMail(join(root,'lee'),'reply',byMail?'I support '+cases[i].lee+'. Ask once about a revision.':suggestion)
+    if(byMail){
+      await send(sam,question)
+      await sendMail(join(root,'sam'),'reply',suggestion)
+    }
+    assert.equal(read(byMail?sam:lee)[0].body.trim(),suggestion)
+    if(byMail)assert.equal(read(lee)[0].body.trim(),'I support '+cases[i].lee+'. Ask once about a revision.')
+    await send(lee,revise)
+    await sendMail(join(root,'lee'),'reply',i===2?'I decline.':ok)
+    let outcome='declined'
+    if(read(lee).at(-1)?.body.trim()===ok){
+      await send(sam,revise)
+      await sendMail(join(root,'sam'),'reply',approval)
+      assert.equal(read(sam).at(-1)?.body.trim(),approval)
+      if(i===3)await sendMail(join(root,'sam'),'withdraw')
+      outcome='withdrawn'
+      if(read(sam).length===(byMail?2:1)&&read(sam).at(-1)?.body.trim()===approval){
+        await send(lee,'Supported revision · '+name)
+        assert.equal(lee.box.inbox().at(-1)?.body.trim(),'Supported revision · '+name)
+        outcome='delivered'
+      }
+    }
+    assert.equal(outcome,['delivered','delivered','declined','withdrawn'][i])
+    assert(Date.now()<deadline)
+    console.log(JSON.stringify({domain,outcome,manual:Date.now()-start,messages:lee.box.inbox().length+sam.box.inbox().length}))
+  }finally{await lee.close();await sam.close()}
+}
+
+async function negotiate(a:Page,b:Page,network:Awaited<ReturnType<typeof launch>>,dir:string,i:number){
+  const name=alternatives[i]
+  const byMail=i===1||i===3
+  const box=network.mail.box
+  const suggestion='I suggest "'+name+'". Share this name with Lee and ask me once about the revision.'
+  if(byMail){
+    await support(b,cases[i].lee)
+    await press(b,'Send choices and allow one revision')
+    await press(a,'Send one email')
+    assert(box.inbox()[0].body.includes('I suggest'))
+    await sendMail(dir,'reply',suggestion)
+    await press(a,'Check test email')
+    assert(!JSON.stringify(await inspect(network.lee)).includes(name))
+  }else{
+    await b.getByLabel('New alternative').fill(name)
+    await press(b,'Suggest alternative')
+  }
+  await press(a,'Support and ask Lee')
+  await b.getByText(name,{exact:true}).waitFor()
+  assert.equal(box.inbox().length,byMail?2:0)
+  assert(!JSON.stringify(await inspect(network.lee)).includes(suggestion))
+  if(i===2){
+    await press(b,'Decline revision')
+    await a.getByText(/Revision declined/).waitFor()
+    assert.equal(box.inbox().length,0)
+    return 'declined'
+  }
+  await press(b,'Support this revision')
+  await press(a,'Send one email')
+  const mail=box.inbox().at(-1)!
+  assert(mail.body.includes(name)&&!mail.body.includes(suggestion))
+  const line=mail.body.trim().split('\n').at(-1)!
+  assert.match(line,/^I support revision [a-f0-9]{8}\. You may share the decision\.$/)
+  await sendMail(dir,'reply',line)
+  await press(a,'Check test email')
+  const confirm='Confirm and share '+name
+  await a.getByRole('button',{name:confirm,exact:true}).waitFor()
+  if(i===3){
+    await sendMail(dir,'withdraw')
+    await assert.rejects(press(a,confirm),/decision changed/)
+    await press(a,'Check test email')
+    await a.getByText(/Unresolved. No unique authorized choice/).waitFor()
+    assert(!(await inspect(network.lee)).view.work.selection)
+    return 'withdrawn'
+  }
+  await press(a,confirm)
+  await b.getByText('Supported proposal '+name,{exact:true}).waitFor()
+  const end=await inspect(network.lee)
+  assert.equal(end.view.work.selection,'revision')
+  assert.equal(end.view.work.clarification.question.text,name)
+  assert.equal(box.inbox().length,byMail?4:2)
+  const outside=JSON.stringify([end,...network.logs])
+  for(const marker of [network.mail.thread,suggestion,line,'sam@example.test'])assert(!outside.includes(marker))
+  return 'delivered'
+}
 async function exercise(browser:Browser,index:number) {
   const {domain,goal,labels,alex,lee,sam,key}=scenarios[index]
   const root=mkdtempSync(join(tmpdir(),'planetary-choice-'))
   const start=Date.now()
   try{
-    const network=await launch(join(root,'network'),(key?15100:15200)+20*index,Date.now()+600000,false,undefined,true)
+    const network=await launch(join(root,'network'),(negotiating?15300:key?15100:15200)+20*index,Date.now()+600000,false,undefined,true)
     const actions=[0,0],errors:string[]=[]
     const setup=Date.now()-start
     let elapsed=0
@@ -71,6 +192,18 @@ async function exercise(browser:Browser,index:number) {
       const asked=await inspect(network.lee)
       assert.deepEqual(asked.trial.choice.proposal,{goal,labels})
       assert(!asked.view.work.criteria&&!asked.view.work.mutual&&asked.view.work.request.model===false)
+      if(negotiating){
+        const outcome=await negotiate(a,b,network,join(root,'network','venue'),index)
+        const elapsed=Date.now()-start
+        assert(elapsed<600000)
+        assert.deepEqual(errors,[])
+        for(const p of [a,b]){
+          assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+          await p.close()
+        }
+        console.log(JSON.stringify({domain,outcome,actions,elapsed,messages:network.mail.box.inbox().length}))
+        return
+      }
       await support(b,lee)
       await press(b,'Send my choices')
       if(!sam){
@@ -126,4 +259,11 @@ test('one shared proposal workflow',{timeout:260000},async t=>{
       await Promise.all(scenarios.map(({domain},i)=>group.test(domain,()=>exercise(browser,i))))
     })
   }finally{await browser.close()}
+})
+
+if(negotiating)test('ordinary mail only with the same four decisions',async()=>{
+  for(const [i] of cases.entries()){
+    const root=mkdtempSync(join(tmpdir(),'planetary-negotiation-mail-'))
+    try{await checklist(root,i)}finally{rmSync(root,{recursive:true,force:true})}
+  }
 })

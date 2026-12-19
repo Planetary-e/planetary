@@ -5,6 +5,7 @@ import { Action, Card, Disclosure, type Perform } from './shared.tsx'
 export function ProposalForm({perform,proposal}:{perform:Perform,proposal?:Proposal}){
   const [goal,setGoal]=useState('')
   const [labels,setLabels]=useState(['',''])
+  const [alternative,setAlternative]=useState('')
   const [picked,setPicked]=useState('')
   const choices=proposal?.labels??labels.map(s=>s.trim())
   const options=[...'ABCD'].filter(id=>picked.includes(id)).join('')
@@ -45,8 +46,16 @@ export function ProposalForm({perform,proposal}:{perform:Perform,proposal?:Propo
     <div className="actions">
       <Action disabled={!ready} onClick={()=>perform(proposal?{action:'contribute',options}:
         {action:'propose',goal:goal.trim(),labels:choices,options})}>{proposal?'Send my choices':'Save privately'}</Action>
+      {proposal&&<Action secondary disabled={!ready} onClick={()=>perform({action:'allowRevision',options})}>Send choices and allow one revision</Action>}
       {proposal&&<Action secondary onClick={()=>perform({action:'declineWork'})}>Decline task</Action>}
     </div>
+    {proposal&&<>
+      <p>Allowing a revision lets Alex ask you once about a different alternative. You can still decline.</p>
+      <h3>Suggest something else</h3>
+      <label>New alternative<input value={alternative} maxLength={64} autoComplete="off" onChange={e=>setAlternative(e.target.value)}/></label>
+      <p>Send just this name instead of the checked choices. Alex can ask you once for approval and share the name with Sam. You decide again before it goes to Sam.</p>
+      <Action secondary disabled={!alternative.trim()} onClick={()=>perform({action:'suggestAlternative',label:alternative.trim()})}>Suggest alternative</Action>
+    </>}
   </Card>
 }
 

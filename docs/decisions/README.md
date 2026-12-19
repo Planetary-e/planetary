@@ -67,6 +67,7 @@
 | [063](063-workshop-routing.md) | Local prototype | Approach one contributor at a time within their chosen window |
 | [064](064-workshop-learning.md) | Local prototype | Carry chosen notes and a reversible method across goals with fresh consent |
 | [065](065-shared-proposals.md) | Local prototype | Review a named proposal with two nodes and an ordinary email participant |
+| [066](066-proposal-negotiation.md) | Local prototype | Replace a menu once with fresh decisions from all three participants |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

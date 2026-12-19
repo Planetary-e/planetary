@@ -1,3 +1,4 @@
+import { canAskAgain, renewed, suggestionSource } from './negotiation.ts'
 import { gemmaId } from './effort.ts'
 import { randomUUID } from 'node:crypto'
 import { exact, identifier } from './connection.ts'
@@ -117,6 +118,7 @@ export function decide(work: Work, role: Side, cmd: WorkCommand, now: number) {
   if (cmd.action === 'clarifyWork') {
     exact(cmd,'action,model,text')
     requireThat(role === 'a' && work.response && !work.clarification)
+    if(work.shared)requireThat(cmd.model===false && canAskAgain(work,cmd.text))
     work.clarification = { id:randomUUID(), question:question(grant(cmd)) }
     return 'clarification'
   }
@@ -136,7 +138,9 @@ export function decide(work: Work, role: Side, cmd: WorkCommand, now: number) {
     exact(cmd, 'accept,action,reason')
     requireThat(role === 'a' && work.response && (!work.clarification || work.clarification.answer !== undefined))
     if(work.shared) {
-      requireThat(cmd.accept===true && work.response.model===false && /^[A-D]$/.test(cmd.reason)
+      requireThat(cmd.accept===true && work.response.model===false)
+      if(work.clarification)requireThat(cmd.reason==='revision' && renewed(work))
+      else requireThat(work.response.source!==suggestionSource && /^[A-D]$/.test(cmd.reason)
         && work.response.text.includes(cmd.reason) && work.criteria?.includes(cmd.reason))
       work.selection=cmd.reason
     }
@@ -181,7 +185,12 @@ export function projectMessage(w: Work, role: Side, kind: string, nonce: string,
   }
   requireThat(w.decision === 'accepted' && w.task && w.request)
   if (kind === 'selection') {
-    requireThat(role==='a' && w.shared && w.outcome==='accepted' && w.selection && /^[A-D]$/.test(w.selection))
+    requireThat(role==='a' && w.shared && w.outcome==='accepted' && w.selection)
+    if(w.clarification){
+      requireThat(w.selection==='revision' && renewed(w))
+      return {...link,task:w.task,option:w.selection,follow:w.clarification.id}
+    }
+    requireThat(/^[A-D]$/.test(w.selection) && w.response?.source!==suggestionSource)
     return {...link,task:w.task,option:w.selection}
   }
   if (kind === 'exchange') {
@@ -244,9 +253,15 @@ export function applyMessage(w: Work, role: Side, body: any, now: number) {
   requireThat(w.decision === 'accepted')
   identifier(body.task)
   if (body.kind==='selection') {
-    exact(body,'invitation,kind,nonce,offer,option,task')
-    requireThat(role==='b' && w.shared && w.task===body.task && w.response?.model===false &&
-      typeof body.option==='string' && /^[A-D]$/.test(body.option) && w.response.text.includes(body.option))
+    requireThat(role==='b' && w.shared && w.task===body.task && w.response?.model===false)
+    if(w.clarification){
+      exact(body,'follow,invitation,kind,nonce,offer,option,task')
+      requireThat(body.follow===w.clarification.id && body.option==='revision' && renewed(w))
+    }else{
+      exact(body,'invitation,kind,nonce,offer,option,task')
+      requireThat(w.response.source!==suggestionSource && typeof body.option==='string' &&
+        /^[A-D]$/.test(body.option) && w.response.text.includes(body.option))
+    }
     w.selection=body.option
     w.outcome='accepted'
     return
@@ -266,6 +281,7 @@ export function applyMessage(w: Work, role: Side, body: any, now: number) {
       requireThat(role === 'b' && !w.clarification)
       exact(body,'follow,invitation,kind,nonce,offer,question,task')
       exact(body.question,'model,text')
+      if(w.shared)requireThat(body.question.model===false && canAskAgain(w,body.question.text))
       w.clarification = { id:body.follow, question:question(body.question) }
     } else {
       const follow = w.clarification

@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-083](EXP-083.md) compares peer and email counterproposals, a refusal and a withdrawal against an ordinary email checklist.
+
 [EXP-082](EXP-082.md) tests one proposal workflow in four domains against an ordinary email checklist, with separate tie and no-overlap checks.
 
 [EXP-081](EXP-081.md) compares a workshop followed by an equipment pickup with and without retained lessons and with scripted ordinary email.

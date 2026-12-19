@@ -1,3 +1,5 @@
+import { alternative, mailSuggestion, openSource, renewed, renewedSource, renewedText, revisionMail,
+  suggestionInstructions, suggestionSource, supportsRevision } from './negotiation.ts'
 import { encode, inspectProposal, optionIds, proposalMail, proposalOffer, proposalSource, type Proposal, type ProposalView } from './proposal.ts'
 import { vanOffer, type Round, type LearningView, type LearningCommand } from './workshop-learning.ts'
 import { displayName, type RouteView } from './workshop-routing.ts'
@@ -9,6 +11,10 @@ import { alexAddress, samAddress, type mailClient, type Message } from './mail.t
 import type { Command } from './contracts.ts'
 
 export type TrialCommand = LearningCommand
+  | {action:'suggestAlternative',label:string}
+  | {action:'supportRevision',label:string,token?:string}
+  | {action:'acceptRevision'|'refuseRevision'}
+  | {action:'allowRevision',options:string}
   | ({action:'propose', options:string} & Proposal)
   | {action:'inviteHistory'|'acceptHistory'}
   | { action:'openWindow',minutes:number,tools:boolean,roster:boolean }
@@ -21,7 +27,7 @@ export type TrialView = {
   round?:Round, learning?:LearningView
   routes?:RouteView, recipient?:string,
   deadline:number, invitation?:string, sent?:boolean, uncertain?:boolean,
-  review?:{ body:string, token:string, option?:string }
+  review?:{ body:string, token:string, option?:string, suggestion?:string }
 }
 
 // Only explicit, unqualified permission in this rehearsal can support release.
@@ -34,7 +40,7 @@ export function assess(goal:string, w:Work, thread:string, replies:Message[], no
   if (replies.length!==1 || reply.thread!==thread || reply.channel!=='email' ||
       reply.from!==samAddress || reply.to!==alexAddress) return
   const proposal=portable?inspectProposal(w).proposal:undefined
-  if(portable && !proposal)return
+  if(portable && (!proposal || w.response.source===suggestionSource))return
   const wording=portable? /^I support ((?:[A-D], ){0,3}[A-D])\. You may share the choice\.$/i
     : /^Available ((?:[A-D], ){0,3}[A-D])\. You may share the choice\.$/i
   const allowed=wording.exec(reply.body.trim())
@@ -67,10 +73,19 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
   if(role==='a') identifier(thread!)
   const recipient=displayName(peer)
   const replyBy=(w:Work)=>Math.min(deadline,w.expires)
+  // A single replacement, no vote or mail grant survives the change.
+  let amendment:{goal:string,task:string,label:string,code:string,original?:Message,attempted:boolean,delivered:boolean}|undefined
   function message(w:Work){
     if(!portable)return invitation(replyBy(w),recipient,round)
     const {proposal,overlap}=inspectProposal(w)
-    if(proposal && overlap)return proposalMail(proposal,replyBy(w),recipient)
+    if(amendment){
+      if(proposal && amendment.goal===w.id && amendment.task===w.task && !amendment.attempted && renewed(w) &&
+          w.clarification?.question.text===amendment.label)
+        return revisionMail(proposal.goal,amendment.label,amendment.code,replyBy(w))
+      return
+    }
+    if(proposal && overlap && !w.clarification)return proposalMail(proposal,replyBy(w),recipient)+
+      (w.response?.source===openSource?suggestionInstructions():'')
   }
   let bound:string|undefined, sent=false
   let pending:{ id:string, revision:number, review:NonNullable<TrialView['review']> }|undefined
@@ -79,8 +94,10 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
       pending=undefined
       return {deadline}
     }
-    return {deadline,invitation:bound?undefined:message(w),sent,uncertain:!!bound&&!sent,
-      review:sent && bound===w.id && pending?.revision===revision ? pending.review : undefined}
+    const attempted=amendment?amendment.attempted:!!bound
+    const delivered=amendment?amendment.delivered:sent
+    return {deadline,invitation:attempted?undefined:message(w),sent:delivered,uncertain:attempted&&!delivered,
+      review:delivered && bound===w.id && pending?.revision===revision ? pending.review : undefined}
   }
   function view(w:Work|undefined,revision:number):TrialView{
     const review=reviewView(w,revision)
@@ -106,13 +123,50 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
       optionIds(cmd.options)
       return {action:'objective',objective:pickup?'Choose one equipment pickup slot':'Choose one repair workshop slot',criteria:cmd.options}
     }
-    if (cmd.action==='contribute') {
+    if(cmd.action==='suggestAlternative'){
+      exact(cmd,'action,label')
+      const proposal=inspectProposal(w).proposal
+      requireThat(portable && role==='b' && proposal && w?.request && !w.response)
+      return {action:'replyWork',model:false,text:alternative(cmd.label,proposal.labels),source:suggestionSource}
+    }
+    if(cmd.action==='supportRevision'){
+      exact(cmd,cmd.token===undefined?'action,label':'action,label,token')
+      const {proposal,suggestion}=inspectProposal(w)
+      requireThat(portable && role==='a' && w?.response && w.task && !w.clarification &&
+        !amendment && proposal && thread && mail)
+      const label=alternative(cmd.label,proposal.labels)
+      const prior=pending
+      pending=undefined
+      let original:Message|undefined
+      if(suggestion){
+        requireThat(!bound && cmd.token===undefined && suggestion===label)
+        await check()
+      }else{
+        requireThat(bound===w.id && sent && w.response.source===openSource &&
+          prior?.revision===revision && prior.review.token===cmd.token && prior.review.suggestion===label)
+        await check()
+        const replies=await mail.replies(thread,'email')
+        requireThat(mailSuggestion(replies,thread,proposal.labels)===label && replies[0].id===prior.id,
+          'The suggestion changed. Stop and review the thread.')
+        original={...replies[0]}
+      }
+      liveWork(w,Date.now())
+      amendment={goal:w.id,task:w.task,label,original,code:randomUUID().slice(0,8),attempted:false,delivered:false}
+      return {action:'clarifyWork',model:false,text:label}
+    }
+    if(cmd.action==='acceptRevision'||cmd.action==='refuseRevision'){
+      exact(cmd,'action')
+      requireThat(portable && role==='b' && w?.clarification && inspectProposal(w).proposal)
+      return cmd.action==='refuseRevision'?{action:'declineClarification'}:
+        {action:'answerWork',model:false,text:renewedText,source:renewedSource}
+    }
+    if (cmd.action==='contribute'||cmd.action==='allowRevision') {
       exact(cmd,'action,options')
-      requireThat(role==='b')
+      requireThat(role==='b' && (portable||cmd.action==='contribute'))
       if(portable){
         const {proposal}=inspectProposal(w)
         requireThat(proposal && w?.request && optionIds(cmd.options,proposal.labels.length).length)
-        return {action:'replyWork',model:false,text:cmd.options,source:proposalSource}
+        return {action:'replyWork',model:false,text:cmd.options,source:cmd.action==='allowRevision'?openSource:proposalSource}
       }
       optionIds(cmd.options)
       return {action:'replyWork',model:false,text:cmd.options,source:pickup?'Vehicle log. Share only the chosen ID.':'Tools and volunteer roster. Share only the chosen ID.'}
@@ -142,6 +196,44 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
       role==='a' && thread && mail && w?.response?.model===false && w.task)
     const previous=pending
     pending=undefined
+    if(amendment){
+      const change=amendment
+      requireThat(change.goal===w.id && change.task===w.task && renewed(w) && w.clarification?.question.text===change.label)
+      if(cmd.action==='askVenue'){
+        const body=message(w)
+        requireThat(body && !change.attempted)
+        await check()
+        if(change.original){
+          const latest=await mail.replies(thread,'email')
+          requireThat(latest.length===1 && latest[0].id===change.original.id && latest[0].body===change.original.body,
+            'The original suggestion changed. Do not send again.')
+        }
+        liveWork(w,Date.now())
+        change.attempted=true
+        bound=w.id
+        await mail.send({thread,id:change.original?randomUUID():thread,channel:'email',from:alexAddress,to:samAddress,body,
+          ...(change.original&&{reviewedReply:change.original.id})})
+        change.delivered=true
+        return
+      }
+      requireThat(change.delivered && bound===w.id)
+      if(cmd.action==='shareChoice'){
+        requireThat(previous?.review.token===cmd.token && previous.revision===revision &&
+          cmd.option==='revision' && previous.review.option==='revision')
+        await check()
+      }
+      const replies=await mail.replies(thread,'email')
+      liveWork(w,Date.now())
+      const approved=supportsRevision(replies,thread,change.code,change.original)
+      const last=replies.at(-1)
+      if(cmd.action==='readVenue'){
+        if(last && last.id!==change.original?.id)pending={id:last.id,revision,review:{
+          body:last.body,token:randomUUID(),option:approved?'revision':undefined}}
+        return
+      }
+      requireThat(approved && previous?.id===last?.id,'The decision changed. Stop and review the thread.')
+      return {action:'reviewWork',accept:true,reason:'revision'}
+    }
     if (cmd.action==='askVenue') {
       const body=message(w)
       requireThat(!bound,'A request has already been attempted. Do not send again.')
@@ -162,7 +254,9 @@ export function sharedGoal(role:Side, deadline:number, thread?:string,
     const replies=await mail.replies(thread,'email')
     const option=assess(bound,w,thread,replies,Date.now(),portable)
     if(cmd.action==='readVenue') {
-      if(replies.length) pending={id:replies[0].id,revision,review:{body:replies.at(-1)!.body,option,token:randomUUID()}}
+      const p=portable && w.response.source===openSource && inspectProposal(w).proposal
+      const suggestion=p?mailSuggestion(replies,thread,p.labels):undefined
+      if(replies.length)pending={id:replies[0].id,revision,review:{body:replies.at(-1)!.body,option,suggestion,token:randomUUID()}}
       return
     }
     requireThat(cmd.action==='shareChoice' && option && previous?.id===replies[0].id && option===cmd.option,

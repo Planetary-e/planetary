@@ -36,6 +36,8 @@ See [Decision 007](docs/decisions/007-local-network.md) for the implemented loca
 
 [Decision 065](docs/decisions/065-shared-proposals.md) allows a goal and ordered list of alternatives in the same authenticated question. Private checks stay independent. The organizer previews a separate email, can release one supported ID and has no authority to make a binding commitment through this process.
 
+[Decision 066](docs/decisions/066-proposal-negotiation.md) binds one replacement to the same task and a fresh authenticated follow-up. The organizer checks a separate, revision-specific email approval before releasing the decision. The peer receives the authorized name for review and a reference to it on confirmation. Earlier approvals cannot transfer.
+
 ## Current capabilities and remaining work
 
 | Component | Starting point and responsibility |

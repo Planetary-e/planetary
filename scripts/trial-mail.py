@@ -96,11 +96,22 @@ def session(root):
                 return
             if action in ("read", "reply", "withdraw"):
                 items = read(root / "inbox")
-                if action != "read" and len(items) == 1:
+                if action == "read":
+                    continue
+                parent = items[0] if len(items) == 1 else None
+                if len(items) == 2:
+                    # Maildir order is arbitrary. Reply to the one child of the root.
+                    for original, child in (items, items[::-1]):
+                        if (not original["In-Reply-To"] and original["Message-ID"] and
+                                child["In-Reply-To"] == original["Message-ID"]):
+                            parent = child
+                            if action == "reply":
+                                action = "revision"
+                if parent is not None:
                     if (root / "withdraw.attempted").exists():
                         print("Withdrawal already attempted.")
                         continue
-                    compose(root, action, profile, parent=items[0]["Message-ID"])
+                    compose(root, action, profile, parent=parent["Message-ID"])
 
 
 if __name__ == "__main__":

@@ -103,6 +103,7 @@
     "trial:pair": "vite build web && node --experimental-transform-types scripts/workshop-pair.ts",
     "test:pair": "vite build web && node --experimental-transform-types --test tests/workshop-pair.local.ts",
     "trial:choices": "npm run trial:shared -- --choices",
+    "test:negotiation": "PLANETARY_NEGOTIATE=1 npm run test:choices",
     "test:choices": "vite build web && node --experimental-transform-types --test tests/proposal.local.ts",
     "trial:learning": "vite build web && node --experimental-transform-types scripts/workshop-learning.ts",
     "test:learning": "vite build web && node --experimental-transform-types --test tests/workshop-learning.local.ts",
