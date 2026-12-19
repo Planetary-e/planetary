@@ -6,6 +6,8 @@
 
 ## Current milestone · 19 December 2026
 
+[Harness Evolution v1](decisions/071-harness-evolution.md) lets a person [test a private note order](local-network.md#try-a-different-order-for-related-notes), inspect paired results, approve a change or restore the original. [EXP-088](experiments/EXP-088.md) ran 200 offline Gemma decisions. With enriched notes, the learned method scored 19/24 versus 20 for fixed overlap. With mixed note categories, personalized ordering scored 13/16 versus 11 for the strongest fixed rule. Both tests required frequent simulated ratings. Keep it optional and session-only. No human effort or collaboration benefit has been established.
+
 [Decision 070](decisions/070-workshop-community.md) selects local workshop organizers, volunteers and venue hosts. [EXP-087](experiments/EXP-087.md) rehearses the [first community trial](shared-goal.md#first-community-trial) in both orders. No participants have been contacted. The next evidence must come from consenting people.
 
 [EXP-086](experiments/EXP-086.md) tests [returning a result to the email participant](shared-goal.md#return-the-recommendation-by-email) with independent approval by all three people. The next product gate is the supervised comparison with ordinary coordination. Measure each person’s effort before adding more steps.

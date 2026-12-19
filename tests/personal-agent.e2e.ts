@@ -249,3 +249,53 @@ test('delegated tasks on a phone keep only the current result and require an exp
   await click('Back to notes and reflection')
   await page.getByText('What I remember · 0').waitFor()
 })
+
+test('private order needs four distinct reviews and approval, rolls back and clears on withdrawal', {timeout:45000}, async t=>{
+  const {oak}=await localPeers(t,15870)
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  t.after(()=>browser.close())
+  const page=await browser.newPage({viewport:{width:390,height:844}})
+  page.setDefaultTimeout(5000)
+  const sent:string[]=[]
+  page.on('request',req=>sent.push(req.url()+(req.postData()??'')))
+  await page.goto(oak.url)
+  const button=(name:string)=>page.getByRole('button',{name,exact:true})
+  await button('Your private agent').click()
+  for (const [i,text] of ['Garden meetings are indoors','Garden lighting costs €22'].entries()){
+    await button('Write my own note').click()
+    await page.getByLabel('What to remember').fill(text)
+    await button('Remember this').click()
+    await page.getByText('What I remember · '+(i+1)).waitFor()
+  }
+  const ask=async(text:string)=>{
+    await page.locator('#private-thought').fill('I need garden '+text+' PRIVATE_ORDER')
+    await button('Think it through').click()
+  }
+  const view=page.locator('.agent-recall').filter({hasText:'Related notes you confirmed'})
+  const first=()=>view.locator('div > p').filter({hasText:/^Garden/}).first().innerText()
+  await ask('lighting')
+  await view.getByText('Improve the order of these notes').click()
+  await button('Try learning in this view').click()
+  await button('This one first').last().click()
+  await ask('lighting!')
+  assert.equal(await button('This one first').count(),0)
+  for(const prompt of ['lighting prices','lighting costs','lighting details']){
+    await ask(prompt)
+    await button('This one first').last().click()
+  }
+  assert.match(await first(),/meetings/)
+  await button('Use this order').click()
+  assert.match(await first(),/lighting/)
+  await ask('meetings before lighting costs')
+  await button('This one first').last().click()
+  await view.getByText(/Original order restored/).waitFor()
+  assert.match(await first(),/meetings/)
+  assert(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth))
+  const recall=page.getByLabel('Use active notes for these questions')
+  await recall.uncheck()
+  assert.equal(await view.count(),0)
+  await recall.check()
+  await view.getByText('Improve the order of these notes').waitFor()
+  assert.equal(await view.getByText('Order history').count(),0)
+  assert(sent.every(s=>!s.includes('PRIVATE_ORDER')&&!s.includes('overlap')))
+})

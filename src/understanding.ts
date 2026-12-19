@@ -96,7 +96,7 @@ const themes = [
 // Ignore first-person cues so that two unrelated goals do not match.
 const ignore = new Set(('about after before could first other their there these those wants would prefer always never please ' +
   'quiero prefiero necesito puede hacer gustaría tengo trabajar cuando sobre también puedo gusta gustan para').split(' '))
-function topics(s: Thought) {
+export function topics(s: Thought) {
   const words = s.text.toLowerCase().replaceAll('’', "'")
   const body = patterns.reduce((v, [, re]) => v.replace(re, ''), words)
   const terms = new Set((body.match(/[\p{L}]{5,}/gu) ?? []).filter(w => !ignore.has(w)))

@@ -193,6 +193,12 @@ The [process trials](experiments/EXP-022.md) kill individual owners with the rel
 
 The notebook migrates on startup. Keep the original device and the private `memory-key.json` alongside its database. Deleting the key can make all notes inaccessible. Preserve the same key protection on rotation. The combined demo stores the software seed locally, so anyone with the full directory can decrypt it. An independent Mac node uses a separate Secure Enclave key. Old archives may contain plaintext. See [Decision 022](decisions/022-encrypted-recall.md).
 
+### Try a different order for related notes
+
+In **Your private agent**, use **Write my own note** twice to save “Garden meetings are indoors” followed by “Garden lighting costs €22”. Enter “I need garden lighting” and choose **Think it through**. Open **Improve the order of these notes** and choose **Try learning in this view**. Pick the lighting note with **This one first**.
+
+Repeat with “I need garden lighting prices”, “I need garden lighting costs” and “I need garden lighting details”. Compare the two earlier and two later choices. Choose **Use this order** to try it. To demonstrate rollback, enter “I need garden meetings before lighting costs” and choose the meetings note. Inspect **Order history**. You can also restore manually. Turning off recall, editing the notebook or leaving this view clears learning. No choice sends a note to a model or another person. See [Decision 071](decisions/071-harness-evolution.md).
+
 ## Run two independent nodes
 
 Use this alternative for separate provisioning on one machine. Keep each runtime outside the repositories. Use a fresh private directory for each node and run only one instance per directory. The following commands assume a single trusted tester in two terminals. With separate operators, exchange only copies of the public certificate files. Never exchange private keys, trust files, database files or launcher links.

@@ -46,6 +46,8 @@ Keep the reference stable while evaluating a candidate. The runner prints propos
 
 ## Component evaluation v1
 
+[Harness Evolution v1](../docs/experiments/EXP-088.md) extends Memory and understanding. Run `node --test tests/memory.test.ts scripts/intelligence/compare.test.ts` and `node scripts/harness-study.ts` for paired evaluation of the first matching note, feedback and rollback. Add `--mixed` for the separate mixed notebooks. Add `--synthetic-local` to either study for exact answers, abstentions, wrong decisions, tokens and time with [offline Gemma](../docs/local-network.md#local-gemma-setup). No participant traces are used.
+
 [Workshop pair v2](../docs/experiments/EXP-087.md) extends Collaboration and offer review. Run `npm run test:workshop-community` with the [local settings](../docs/shared-goal.md#rehearse-locally). Compare verified decisions, missed choices, authorization failures and elapsed time against ordinary test email in both orders. No ranking or inference is used.
 
 [Requested result v1](../docs/experiments/EXP-086.md) runs in Collaboration and offer review. Use `npm run test:result` with the [local settings](../docs/shared-goal.md#rehearse-locally). Count requested results delivered, unintended contacts and elapsed time against the original one-way handoff.

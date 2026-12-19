@@ -1,3 +1,4 @@
+import { RecallOrder } from './recall-order.tsx'
 import { Capabilities } from './capabilities.tsx'
 import { Delegation } from './delegation.tsx'
 import { analysisMs, briefBytes, briefSize, quick } from '../src/effort.ts'
@@ -187,11 +188,10 @@ function Conversation({ token, peer, scope, goal, objective, offer, close, onEdi
                   : <Action secondary disabled={!book} onClick={() => review(s)}>Review note</Action>}
               </article>
             })}
-            {analysis.related.length > 0 && <div className="agent-recall">
-              <strong>Related notes you confirmed</strong>
-              {analysis.related.map(n => <p key={n.id}>{n.text}</p>)}
-              <small>{checked?.confirmed.size ? 'Your answer applies to this message only.' : 'Matched by topic. You decide what still applies.'}</small>
-            </div>}
+            {recall && usable.length > 0 && <RecallOrder
+              key={JSON.stringify([peer,scope,book?.revision,usable.map(n => n.id)])}
+              turns={turns} related={analysis.related} confirmed={!!checked?.confirmed.size}
+              until={Math.min(...usable.map(n => n.expires))} now={instant}/>}
             <p className="agent-question">{analysis.question}</p>
             {book && <LocalComparison
               key={key + '/' + recall} review={review}

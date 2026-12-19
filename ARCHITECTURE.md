@@ -10,6 +10,8 @@ The [Planetary glossary](docs/glossary.md) names the people, agent roles, proces
 - **Remember selectively.** Keep personal knowledge, observations about a relationship and the agreed task record distinct. Record source, permitted use, expiry and corrections. A collaborator can challenge an observation. Avoid global reputation scores.
 - **Improve a method.** An agent may propose changes to its instructions, tools or procedures. Compare a versioned candidate with the current method on unseen work. Show the owner the evidence, added cost and risks. Require approval before adoption, support rollback and invalidate dependencies when access ends.
 
+[Harness Evolution v1](docs/decisions/071-harness-evolution.md) implements a bounded change to the order of related notes in the private agent. It keeps the original available, requires explicit approval and discards the change when the view or its access ends.
+
 The collaboration protocol must work across different providers and with no model on a participant’s side. Keep authority to invite, disclose, spend, vote or commit separate from inference. A shared goal can have independent local records. It does not require a shared private database.
 
 See [Decision 007](docs/decisions/007-local-network.md) for the implemented local boundaries and [engineering progress](docs/progress.md) for their verification status.

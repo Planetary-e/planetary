@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-088](EXP-088.md) compares adaptive private note order with memory alone and fixed procedures using offline Gemma.
+
 [EXP-087](EXP-087.md) checks readiness for a supervised comparison with workshop organizers, volunteers and venue hosts.
 
 [EXP-086](EXP-086.md) tests one requested result in the original email thread, including silence, withdrawal and changed proposals.
