@@ -1,6 +1,8 @@
-# How we will tell whether the network learns
+# Does Planetary help people cooperate?
 
-**Main question.** With the same model and comparable resources, does the network solve a new challenge better because of what its members and their relationships learned from earlier challenges?
+**Product question.** Can people complete worthwhile work they would otherwise miss, or achieve equivalent quality with less coordination effort and acceptable demands on every participant? Start with the [shared goal comparison](docs/shared-goal.md). Count setup, supervision, reminders, rejected offers and recovery time. Record who benefited and who did extra work.
+
+**Learning question.** On an unfamiliar challenge, which gains come from better task routing, corrected personal memory, a revised harness or experience with collaborators? Vary one factor at a time under matched conditions. Repeat after changing roles and rolling back the change. A successful introduction, a completed task and a transferable skill are three different observations.
 
 ## Two kinds of evaluation
 
@@ -32,4 +34,4 @@ Hold back unseen cases, alternate which team starts and keep versions and budget
 3. More frequent and ambitious challenges may accelerate skill acquisition. Compare groups with equal total time and measure initial difficulty, diversity and attrition. Frequency alone cannot establish causation.
 4. A team can achieve outcomes beyond what any member achieved individually. Compare with the best simple combination of independent responses before attributing gains to interaction.
 
-Start with [EXP-001](docs/experiments/EXP-001.md). Distributed inference research can proceed independently.
+[EXP-001](docs/experiments/EXP-001.md) remains an engineering reference. [EXP-057](docs/experiments/EXP-057.md) illustrates why the distinction matters. Relationship history matched the simulated manual desk on 46 of 80 feasible cases. Actual human effort remains unknown. Distributed inference research can proceed independently.

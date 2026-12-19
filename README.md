@@ -1,9 +1,12 @@
 # Planetary
 
-[Try Planetary Alpha 1](docs/alpha.md) · [All 67 prior studies and product decisions](docs/alpha.md#how-the-experiments-inform-this-release) · [Research report through EXP-058](docs/research-report.md)
+**The People’s Network**
 
+Planetary is an open-source project to help people find one another, agree on what each will contribute and follow through. People can work directly or choose a personal agent that learns how they like to work. Each owner chooses how their agent runs.
 
-Planetary is an open network where people can find the collaborators they need to turn an idea into reality, even if they have no contacts or experience setting up an AI agent. Each person controls their knowledge, participation and delegation. Our hypothesis is that collective intelligence can grow as individual nodes and their relationships evolve, even with a fixed AI model.
+**What works today.** [Alpha 1](docs/alpha.md) is a local rehearsal with fictional data. One operator can open all roles. The team and test mailbox have been exercised separately. [Our next test](docs/shared-goal.md) asks whether two independent owners and a person using ordinary email can reach one decision together with less effort than email alone.
+
+[Mission](MISSION.md) · [Roadmap](ROADMAP.md) · [Alpha evidence](docs/alpha.md#how-the-experiments-inform-this-release) · [Research through EXP-058](docs/research-report.md)
 
 [Universal participation](MISSION.md#universal-participation) means someone should be able to complete a collaboration entirely through WhatsApp or email without creating a Planetary account or using AI. Both channels are [strategic product priorities](ROADMAP.md#universal-participation).
 

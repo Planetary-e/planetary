@@ -20,8 +20,8 @@ Each node can remember when a collaboration succeeded, how to divide the work an
 
 ## 05 · Intelligence shows up in results
 
-Use benchmarks comparable to those used for frontier models and more complex challenges that allow human participation, experimentation and sustained work. Record resources, autonomy and outcome quality for both.
+Measure whether people achieve an agreed result and whether the effort is worthwhile for everyone involved. Count declines, unnecessary interruptions and work shifted to contributors. Compare with ordinary coordination. Use model benchmarks to investigate specific failures and learning.
 
 ## 06 · Each node chooses its technology
 
-Start with frontier models via API for tasks compatible with privacy and anonymity requirements. Gradually introduce local models and distributed computation. Memory, relationships and methods must survive a change of model.
+Owners can choose local, cloud, distributed or hybrid inference, change providers or work without AI. Preserve authorized memories, relationships and methods across changes. Recheck capabilities and permissions before reuse. An owner’s provider preference confers no rights over another person’s information.

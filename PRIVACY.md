@@ -18,6 +18,12 @@ Local policy binds the authorizing person, operation, recipient, purpose, permit
 
 P-001 permits synthetic examples only, with no external connections. A later API test must also check whether the provider can link a call to an identity. If the requirement fails, choose a compatible alternative or defer. Never send private content to an external model for anonymization.
 
+## When another person chooses a cloud service
+
+Before releasing anything, explain who will receive it, whether onward processing is allowed and what remains unverifiable. A node can enforce the rules on its own outbound calls. Once another person has a readable copy, Planetary cannot guarantee how they process it elsewhere. Distinguish an assurance from a verified technical control. Withhold sensitive material if the required protection cannot be established.
+
+A reply may inform a human decision within the stated purpose. Forwarding it to a model, storing a lesson or quoting it to the group needs separate authority. Keep a human-only route available and never silently switch providers.
+
 ## Retention and revocation
 
 Check expiry and revocation before resuming after disconnection. Cancel unauthorized pending effects. Link sources to derivatives to identify memories, indexes or methods requiring removal or review. Distinguish withdrawal of future access from confirmed deletion by a recipient. A delivered copy may remain with the other party.

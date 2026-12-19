@@ -8,6 +8,12 @@ Read [engineering progress](docs/progress.md) before resuming the local network.
 2. When asked to start development without a specific priority, consult [N-000](ROADMAP.md#first-priority-n-000) and [Decision 005](docs/decisions/005-network-first.md). Prioritize both participants' experiences. P-001 is an optional engineering exercise. For other tasks, follow the explicit request.
 3. Run `python3 scripts/check.py` from the root and record pre-existing failures. The check requires only Python 3.10+ and the standard library. The production language remains open.
 
+## Default product priority
+
+Follow [Decision 060](docs/decisions/060-peoples-network.md) and the [shared goal trial](docs/shared-goal.md) for the next implementation. First reproduce the gap in EXP-068. Preserve Alpha 1. Deliver the smallest change that lets an ordinary test email reply affect the same outcome as a peer contribution. Keep the reply outside model inputs and learning. Report what the organizer, contributor and email participant can each do, what each had to spend or disclose and where manual coordination still wins.
+
+Prioritize useful routing, owner-controlled memory and reversible method improvements. Keep provider choice independent of collaboration. Defer unrelated simulation, infrastructure and benchmark expansion. Track WhatsApp feasibility independently. A passing test cannot substitute for observed human effort.
+
 ## Component vocabulary
 
 Use the [Planetary glossary](docs/glossary.md) in design discussions, code, documentation, progress updates and benchmarks. Distinguish agent roles, processes and shared substrates. When introducing or substantially changing a component, record its **name, responsibility, authority boundary, version and measurable performance indicator** in the glossary or a linked decision. Follow the [component example](docs/glossary.md#component-records).

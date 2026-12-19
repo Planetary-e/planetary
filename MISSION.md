@@ -1,8 +1,12 @@
-# Planetary's mission
+# Planetary’s mission
 
-**Help anyone find the people they need to bring an idea to life, collaborate with or without AI, and decide what to share, what to delegate and what their agent may learn.**
+**Expand people’s capacity to cooperate.**
 
-Planetary is an open network for collective intelligence, founded in Europe and designed for people everywhere, including those who have never used an AI agent. One question guides the product. What can we achieve together that was previously out of reach?
+Planetary is the People’s Network, an open, decentralized network we are building in Europe for people everywhere. It should help anyone find the right people, combine knowledge and resources, agree on commitments and see them through.
+
+A team could build software across continents. Neighbours could restore a garden, buy equipment together or sell surplus materials. A cooperative could gather proposals, hear objections and make a decision under rules its members choose. Each situation calls for different kinds of authority. Offering advice, committing money and casting a vote are separate acts.
+
+People can take part directly. Those who choose an agent should be able to teach it how they work and take that experience with them when they change models. We judge progress by what people accomplish, whose time it takes and whether everyone keeps meaningful control. Collective intelligence is one possible outcome of repeated cooperation.
 
 ## Universal participation
 

@@ -2,6 +2,8 @@
 
 Use the [Planetary glossary](../docs/glossary.md) to identify the process being evaluated. Report agent roles, participating owners, model settings and disclosure costs separately where relevant.
 
+For product decisions use the [shared goal comparison](../docs/shared-goal.md). Report participant effort and verified completion separately from software checks, model scores and simulated behaviour. Existing reference results retain their original scope.
+
 ## Platform evaluation v1
 
 Run from the Planetary Git root with the installed dependencies and Node 24.15+ on the 24 series. The default comparison uses synthetic data and starts local test listeners. It needs no model installation, credentials or separate checkout.

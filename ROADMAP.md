@@ -2,19 +2,22 @@
 
 **Agreed December 12, 2026 and expanded December 13.** Help people without technical expertise achieve something together, even when they start without knowing who can help. The planning horizon is approximately 18 months from kickoff. Workstreams overlap. Timing, community selection and thresholds depend on evidence and team capacity.
 
-## Primary research and engineering objective · 16 December 2026
+## Current priority · 19 December 2026
 
-**18 December · Product consolidation.** Use [Planetary Alpha 1](docs/alpha.md) as the primary local product trial. Apply the existing outcome measure across the whole collaboration. Prioritize obstacles observed in the integrated experience. Keep experimental memory changes, autonomous decisions and provider calls out of this trial. See [Decision 056](docs/decisions/056-alpha.md).
+[Decision 060](docs/decisions/060-peoples-network.md) makes useful cooperation the product goal. Keep [Alpha 1](docs/alpha.md) as the synthetic baseline. Build the [one shared goal trial](docs/shared-goal.md) before extending community simulations. Preserve the existing restrictions on real data, autonomous action and external inference.
 
-Can individually learning assistants become collectively more capable over time with the same underlying model? Identify where an available solution is lost between finding a participant and returning joint work. Prioritize a controlled comparison of one model instance and a longitudinal network under matched budgets. Separate personal learning from relationship history and compare both against manual coordination. Preserve private ownership, revocability and agentless participation. Defer unrelated infrastructure. Integrate improvements only in the scope supported by evidence.
-
-[EXP-057](docs/experiments/EXP-057.md) is the first controlled investigation. The original product outcome and field validation milestones below remain in force.
+1. **Finish one task together.** Connect two independently operated nodes and one ordinary test email participant to the same decision. Compare with a manual email exchange. Keep WhatsApp feasibility moving independently.
+2. **Improve routing.** Test whether the right person receives a relevant request at a reasonable time. Respect refusals. Check whether a newcomer can contribute when the usual contact is unavailable.
+3. **Learn across tasks.** Let an owner correct a memory or approve a revised method. Check reuse on a different goal, changed responsibilities and rollback. Separate what the person learned from what the software retained.
+4. **Test portability.** Try the same cooperation process for an online project, an offline activity, a purchase or sale and a group decision. Start with fictional commitments. Payments, binding votes and new marketplaces each need separate evidence and authorization.
 
 ## What we measure
 
-For each community and cohort, measure the share of eligible goals that reach a verifiable outcome by the agreed deadline with a contribution from someone the requester could not identify at the outset. Define eligibility and deadlines before searching. Include abandoned searches and unanswered requests in the denominator. Report existing relationships, strangers, individual goals and tasks requiring multiple contributions separately.
+For each cohort, report the share of all eligible goals verified by the agreed deadline. Define eligibility, the verifier and the deadline in advance. Count unanswered, abandoned and unsuccessful attempts. For discovery, also report the share completed with someone the requester could not identify at the outset. Separate new and existing relationships.
 
-Also track time to first useful contribution, effort on both sides, irrelevant contacts, cost per outcome, voluntary repeat participation, concentration of requests and improper disclosures. Agent and message counts help diagnose activity.
+Compare active minutes for each participant, total elapsed time, cost, unwanted contacts, mistakes, voluntary return and disclosures against the simplest practical alternative. Equal quality with less work can justify adoption. Check who bears the remaining effort. Preserve a safe refusal even when it prevents completion.
+
+Use [controlled model comparisons](RESEARCH.md) to explain where learning helps. A higher benchmark score is neither required nor sufficient for product success.
 
 ## Product workstreams
 

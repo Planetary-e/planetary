@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Direction · 19 December 2026
+
+[Decision 060](decisions/060-peoples-network.md) prioritizes verified cooperation and participant effort. The next [shared goal trial](shared-goal.md) addresses the separate email and team objectives in [EXP-068](experiments/EXP-068.md). This is a planning update. Alpha 1 and the recorded results below are unchanged.
+
 ## Current milestone · 18 December 2026
 
 [EXP-074](experiments/EXP-074.md) traced most additional declines to more people reaching a decision. Private offer checks, saving the last daily invitation and single-role clarification together gained 2,147 completions across twelve fresh districts. With fewer clarifications, mismatches rose. [Draft holds and reminders](alpha.md#manage-availability) are optional. The time cost to real owners remains unmeasured.
