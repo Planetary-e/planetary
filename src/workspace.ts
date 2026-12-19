@@ -1,3 +1,6 @@
+import { privatePreparation, reviewerNote, reviewOffer } from './alpha-two.ts'
+import { goalMemory } from './goal-memory.ts'
+import { contactWindow, displayName, type workshopRouting } from './workshop-routing.ts'
 import { catalogue } from './capabilities.ts'
 import {backupObjective,reserveOnce,type BackupMember} from './backup.ts'
 import { mailbox as agentMailbox } from './dispatch.ts'
@@ -9,7 +12,9 @@ import { mailbox } from './mailbox.ts'
 import { isMailOperation, isMailRef, mailClient, type Message } from './mail.ts'
 import { requireThat } from './policy.ts'
 import { notebook } from './memory.ts'
-import { store } from './storage.ts'
+import { store, databasePath } from './storage.ts'
+import { DatabaseSync } from 'node:sqlite'
+import { workshopLearning } from './workshop-learning.ts'
 import { exact, expire, identifier } from './connection.ts'
 import { memoryKey } from './memory-key.ts'
 import { loopback } from './peer-route.ts'
@@ -28,7 +33,7 @@ export function inferenceAction(action: unknown) {
 // routes on identifiers supplied by another peer. Mail has its own process.
 export async function workspace(role: Role, name: string, scoped: boolean, base: number,
   peerPort: number, identity: Identity | undefined, pairing: Pick<Identity, 'active' | 'binding' | 'address'> | undefined = identity,
-  member?:(name:string)=>BackupMember|undefined) {
+  member?:(name:string)=>BackupMember|undefined, routing?:ReturnType<typeof workshopRouting>) {
   const { MAIL, PLANETARY_CHANNEL: settings, PLANETARY_TEAM } = process.env
   const PLANETARY_CHANNEL = PLANETARY_TEAM ? JSON.parse(PLANETARY_TEAM)[name] : settings
   requireThat(!PLANETARY_TEAM || typeof PLANETARY_CHANNEL==='string')
@@ -45,6 +50,12 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
     requireThat(PLANETARY_CHANNEL ? exists('browser_route') || local.load().revision === 0 :
       !exists('browser_route') && !exists('resonance_session'), 'Choose a separate workspace for this route.')
   }
+  const edition=process.env.PLANETARY_ALPHA_TWO
+  const deadline=Number(process.env.PLANETARY_SHARED_UNTIL)
+  requireThat(edition===undefined||((edition==='first'||edition==='return')&&role!=='c'&&
+    identity&&!identity.address&&name==='default'&&!PLANETARY_TEAM&&!!PLANETARY_CHANNEL&&
+    process.env.PLANETARY_PROPOSAL==='1'&&!process.env.PLANETARY_LEARNING_ROUND&&deadline>Date.now()))
+  const personal=edition?new DatabaseSync(databasePath(role,name,'assistant.sqlite')):local.db
   let book: ReturnType<typeof notebook> | undefined
   let unlockedWith: ReturnType<typeof localProtection> | undefined
   const tasks=agentMailbox()
@@ -57,9 +68,9 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
       process.env.PLANETARY_PRIVATE_NETWORK !== '1'), 'Software notebooks are for synthetic loopback use only.')
     requireThat(!book || unlockedWith === protection, 'Restart after a local key policy change.')
     unlockedWith = protection
-    return book ??= notebook(local.db, { role, name, key: existing => memoryKey(role, name, protection, existing) })
+    return book ??= notebook(personal, { role, name, key: existing => memoryKey(role, name, protection, existing) })
   }
-  const skills = role === 'c' ? undefined : catalogue(local.db, existing => {
+  const skills = role === 'c' ? undefined : catalogue(personal, existing => {
     memory!() // Enforce the same device and software-key policy as notebook access.
     return memoryKey(role,name,unlockedWith!,existing)
   }, JSON.stringify([role,name]))
@@ -71,7 +82,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
       return await skills.review(revision,signal?AbortSignal.any([control.signal,signal]):control.signal,scheduled)
     } finally { pending=undefined }
   }
-  if(skills){
+  if(skills&&!edition){
     const sweepSkills=()=>{
       try{
         const {next,revision}=skills.current()
@@ -105,6 +116,47 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
   const peer = role === 'a' ? channel?.peer ?? collaboration(peerPort, identity) : undefined
   const mail = role === 'a' ? mailClient(base + 3, base + 2, MAIL!) : undefined
 
+  const round=process.env.PLANETARY_LEARNING_ROUND
+  requireThat(round===undefined || ((round==='workshop'||round==='pickup') && !PLANETARY_TEAM &&
+    process.env.PLANETARY_SHARED_UNTIL && identity && !identity.address && name==='default' && memory))
+  const learning=round && role==='a' ? workshopLearning(
+    new DatabaseSync(databasePath(role,name,'workshop.sqlite')),
+    new DatabaseSync(databasePath(role,name,'roles.sqlite')),
+    existing=>{memory!();return memoryKey(role,name,unlockedWith!,existing)},
+    identity!.binding,round,Number(process.env.PLANETARY_SHARED_UNTIL)) : undefined
+  const trial = process.env.PLANETARY_SHARED_UNTIL && role!=='c'
+    ? (await import('./shared-goal.ts')).sharedGoal(role,Number(process.env.PLANETARY_SHARED_UNTIL),
+        process.env.TRIAL_THREAD,mail,name,round,process.env.PLANETARY_PROPOSAL==='1',!!edition) : undefined
+  const reviewer=edition&&role==='a'?reviewerNote(new DatabaseSync(databasePath(role,name,'roles.sqlite')),
+    existing=>{memory!();return memoryKey(role,name,unlockedWith!,existing)},identity!.binding,edition,deadline):undefined
+  const connected=()=>{
+    const c=channel?.view()
+    return !!(c?.verified&&!c.unavailable&&!c.paused&&!c.pending&&!c.queued&&!c.closing)
+  }
+  let checks:ReturnType<typeof notebook>|undefined
+  const requirements=trial&&process.env.PLANETARY_PROPOSAL==='1'&&role!=='c'&&memory
+    ? goalMemory(()=>{
+        requireThat(identity&&!identity.address&&name==='default'&&!PLANETARY_TEAM&&!round)
+        memory() // Same local key policy. The general notebook remains out of scope.
+        return checks??=notebook(new DatabaseSync(databasePath(role,name,'checks.sqlite')),
+          {role,name:'proposal checks',key:existing=>memoryKey(role,name,unlockedWith!,existing)})
+      },Number(process.env.PLANETARY_SHARED_UNTIL))
+    : undefined
+  const routed=!!(trial && PLANETARY_TEAM)
+  requireThat(!trial || (channel?.view().general && (routed ? scoped && (role==='b'||routing) : !scoped)))
+  if(routed){
+    // No resuming a partial trial with a new in-memory contact allowance.
+    const initial=local.load().view
+    requireThat(initial.role!=='c' && !initial.work,'Use a fresh routing rehearsal.')
+    routing?.add(name,()=>{
+      const view=local.load().view
+      requireThat(view.role==='a')
+      return {work:view.work,channel:channel!.view()}
+    })
+  }
+  const saved=local.load().view
+  if(saved.role!=='c' && saved.work && !saved.work.closed)
+    requireThat(!!saved.work.shared===!!trial,'Restart with the original collaboration mode.')
   const general = channel?.view().general ? await import('./work-api.ts') : undefined
   const agent = general && role !== 'c' && memory ? general.workAgent(role, local.db,
     identity?.binding ?? '', existing => memoryKey(role, name, localProtection(role, name), existing),
@@ -145,7 +197,8 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
         save(state)
         return snapshot()
       }
-      return { revision: state.revision, view: { role, work }, peerReady: !!pairing?.active(), channel: channel?.view() }
+      return { trial:trial && {...trial.view(work,state.revision),...(edition&&{alpha:{edition,reviewer:reviewer?.view(work,connected())}}),memory:requirements?.view(work),...(round && {round,learning:learning?.view(work,!!channel?.view().verified&&!channel.view().paused&&!channel.view().unavailable)}),
+        ...(routed && {recipient:displayName(name),routes:routing?.view()})}, revision: state.revision, view: { role, work }, peerReady: !!pairing?.active(), channel: channel?.view() }
     }
     if (state.view.role !== 'c') {
       const before = JSON.stringify(state.view)
@@ -180,6 +233,12 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
       local.bind(identity.binding, caller, advisor => incoming(advisor, data, Date.now()))
     }
     if (path === '/api/memory') {
+      if(trial){
+        const owner=local.load().view
+        requireThat(edition&&owner.role!=='c'&&privatePreparation(data.command.action,owner.work,deadline,Date.now()),
+          'Private preparation ends when this goal starts.')
+        if(disconnected)disconnected=AbortSignal.any([disconnected,AbortSignal.timeout(Math.max(0,deadline-Date.now()))])
+      }
       requireThat(!remote && memory && method === 'POST' && data.scope === scope)
       exact(data, data.command.action === 'read' ? 'command,scope' : 'command,revision,scope')
       if(skills){
@@ -294,6 +353,60 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
       const { revision, command } = data
       const state = load()
       requireThat(revision === state.revision, 'This view has changed. Check the latest details and try again.')
+      if(trial) {
+        requireThat(!remote && channel && state.view.role!=='c')
+        exact(data,'command,revision,scope')
+        if(edition&&command.action==='reviewerNote'){
+          requireThat(reviewer&&(command.choice==='forget'||connected()))
+          await reviewer.change(command,state.view.work,async()=>{await channel.checkWork();requireThat(connected())})
+          return snapshot()
+        }
+        if(edition&&command.action==='offerReview'){
+          requireThat(role==='b'&&!state.view.work&&!pending)
+          const {until,wording}=reviewOffer(command,deadline,Date.now())
+          requireThat(await channel.command({action:'offerWork',text:wording,model:false},until))
+          return snapshot()
+        }
+        if(edition)requireThat(command.action!=='publishHelp'&&(command.action!=='propose'||!pending),
+          'Finish private preparation before starting this task.')
+        if(command.action==='sendResult'){
+          const route=channel.view()
+          requireThat(requirements&&route.verified&&!route.pending&&!route.queued&&!route.paused&&!route.unavailable)
+        }
+        if(command.action==='goalMemory'){
+          requireThat(requirements)
+          requirements.change(command,state.view.work)
+          return snapshot()
+        }
+        let localCommand=command
+        if(requirements&&['propose','contribute','allowRevision','supportRevision','acceptRevision'].includes(command.action)){
+          const {stamp,...submission}=command
+          requirements.verify(stamp,state.view.work)
+          localCommand=submission
+        }
+        if(command.action==='workshopLesson'){
+          requireThat(learning)
+          await learning.change(command,state.view.work,()=>channel.checkWork())
+          save(state)
+          return snapshot()
+        }
+        if(command.action==='askVenue' && learning)
+          requireThat(learning.view(state.view.work,false)?.overlap!=='','No common slot. Stop before contacting Sam.')
+        let until:number|undefined
+        if(command.action==='openWindow'){
+          requireThat(routed && role==='b')
+          until=contactWindow(command,Number(process.env.PLANETARY_SHARED_UNTIL),Date.now())
+        }
+        requireThat(!routed || command.action!=='publishHelp')
+        if(['askVenue','readVenue','shareChoice'].includes(command.action))routing?.authorize(name,command)
+        const step=await trial.act(until?{action:'publishHelp'}:localCommand,state.view.work,revision,()=>channel.checkWork())
+        if(localCommand!==command)requirements!.verify(command.stamp,state.view.work)
+        if(step){
+          routing?.authorize(name,step)
+          requireThat(await channel.command(step,until))
+        }
+        return snapshot()
+      }
       // Dependencies of a copied suggestion stay on this node. Recheck
       // in the workspace queue before accepting the owner's release.
       if (data.lessonIds !== undefined) {

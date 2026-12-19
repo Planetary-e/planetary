@@ -10,6 +10,10 @@ The [Planetary glossary](docs/glossary.md) names the people, agent roles, proces
 - **Remember selectively.** Keep personal knowledge, observations about a relationship and the agreed task record distinct. Record source, permitted use, expiry and corrections. A collaborator can challenge an observation. Avoid global reputation scores.
 - **Improve a method.** An agent may propose changes to its instructions, tools or procedures. Compare a versioned candidate with the current method on unseen work. Show the owner the evidence, added cost and risks. Require approval before adoption, support rollback and invalidate dependencies when access ends.
 
+[Alpha 2](docs/decisions/072-alpha-two.md) integrates private preparation and the shared-goal protocol on two enrolled nodes. The server closes the assistant path once the owner starts work. A separate local policy controls cross-goal requirements and reviewer history. Email is available only to the human review workflow.
+
+[Harness Evolution v1](docs/decisions/071-harness-evolution.md) implements a bounded change to the order of related notes in the private agent. It keeps the original available, requires explicit approval and discards the change when the view or its access ends.
+
 The collaboration protocol must work across different providers and with no model on a participant’s side. Keep authority to invite, disclose, spend, vote or commit separate from inference. A shared goal can have independent local records. It does not require a shared private database.
 
 See [Decision 007](docs/decisions/007-local-network.md) for the implemented local boundaries and [engineering progress](docs/progress.md) for their verification status.
@@ -26,7 +30,23 @@ See [Decision 007](docs/decisions/007-local-network.md) for the implemented loca
 
 [Decision 042](docs/decisions/042-offer-review.md) adds an optional private comparison of one need and one verified, model-approved offer. Similarity prioritizes review. Only the requester decides whether to invite.
 
-[Decision 043](docs/decisions/043-precontact.md) keeps clarification and candidate assessment separate. Local Qwen receives one requester-selected field before search. The browser compares current scores for identical wording. Owners retain control over discovery and every channel request.
+[Decision 043](docs/decisions/043-precontact.md) keeps clarification and candidate assessment separate. Local Gemma receives one requester-selected field before search. The browser compares current scores for identical wording. Owners retain control over discovery and every channel request.
+
+[Decision 062](docs/decisions/062-shared-goal.md) adds an opt-in, model-free review to the same browser and channel. The organizer holds the goal and a temporary private assessment. The peer holds only its side of the task. An isolated test mail service holds the ordinary reply. The organizer checks a fresh reply and peer status before releasing a single supported option ID. A common goal requires no global participant identifier.
+
+[Decision 063](docs/decisions/063-workshop-routing.md) adds an optional local check across the organizer’s peer workspaces. It reserves one approach before the network request. Each contributor sets a time limit and can decline independently. A verified refusal before a contribution permits a fresh choice. No credentials, offers or replies move between contributors.
+
+[Decision 064](docs/decisions/064-workshop-learning.md) keeps the personal notebook and selected method separate from encrypted role history in an optional two-task rehearsal. The same enrolled people establish a new channel. Opening a prior role note requires mutual agreement again. The owner can restore manual review without restoring forgotten data.
+
+[Decision 065](docs/decisions/065-shared-proposals.md) allows a goal and ordered list of alternatives in the same authenticated question. Private checks stay independent. The organizer previews a separate email, can release one supported ID and has no authority to make a binding commitment through this process.
+
+[Decision 066](docs/decisions/066-proposal-negotiation.md) binds one replacement to the same task and a fresh authenticated follow-up. The organizer checks a separate, revision-specific email approval before releasing the decision. The peer receives the authorized name for review and a reference to it on confirmation. Earlier approvals cannot transfer.
+
+[Decision 067](docs/decisions/067-private-feasibility.md) adds an individual check before supporting a menu or replacement. The browser compares owner-entered facts locally. Ordinary mail asks for a fresh self-report. The network cannot establish that the facts are true.
+
+[Decision 068](docs/decisions/068-requirement-memory.md) connects private checks to an isolated encrypted notebook. Only the owner can select a requirement for the current exercise. The browser asks for new evidence on every proposal.
+
+[Decision 069](docs/decisions/069-requested-result.md) permits one separate, owner-confirmed result in the original mail thread. Permission is scoped to the current recommendation and both participants must opt in. A new process cannot replay it.
 
 ## Current capabilities and remaining work
 
@@ -72,6 +92,8 @@ These are logical responsibilities. A pilot may use a single process with two is
 The [local venue rehearsal](docs/local-network.md) uses [mutual connection consent](docs/decisions/014-mutual-connection.md) over [mutually authenticated TLS](docs/decisions/015-node-authentication.md) with [channel-bound ML-DSA-65 proofs](docs/decisions/018-post-quantum-identity.md). Independent nodes default to locally protected keys. [Linux TPM sealing](docs/decisions/019-linux-tpm.md) protects stored credentials and limits the node to loopback. The combined demo uses software keys on loopback. Each [peer workspace](docs/decisions/016-multiple-peers.md) has its own keys, pinned counterpart, transport route and local state. A new pairing invalidates old approvals in that workspace. [Private routes](docs/decisions/017-private-routes.md) require a named enrollment and explicit launch opt-in outside loopback. Owner and mailbox access stay local. Alex and Lee agree to one offer-scoped connection before Alex can send group size and district. Sam decides separately about one mailbox thread before any visit details arrive. Connections do not authorize a task, a finding, an external message or a future relationship. [Semantic suggestions](docs/decisions/013-local-ranking.md) cannot call the contact path.
 
 ## Switching models
+
+[Decision 061](docs/decisions/061-gemma.md) uses Gemma 4 E4B for local assistant work. A saved permission for the earlier Qwen worker cannot authorize the new engine.
 
 [Guardian v1](docs/decisions/050-sovereign-reasoning.md) keeps routing, identity, notebooks, consent, delivery and execution on the node. Only the exact approved reasoning task can be delegated. A model recommendation cannot issue an external grant. The prototype enables a concrete remote adapter only in the synthetic benchmark.
 

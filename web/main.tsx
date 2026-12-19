@@ -1,3 +1,4 @@
+import { SharedGoal } from './shared-goal.tsx'
 import { TeamBoard } from './team.tsx'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -11,7 +12,7 @@ import { OrganizerHome } from './organizer.tsx'
 import { ChannelStatus } from './channel.tsx'
 import './styles.css'
 
-type PeerSession = { humanReplies?: import('../src/mail.ts').Message[]; channel?: ChannelView; view: Organizer | Advisor; revision: number; peer: string; peers: string[]; scope: string; peerReady: boolean; protection?: 'enclave' | 'tpm' | 'software'; routeOffline: boolean }
+type PeerSession = { trial?:import('../src/shared-goal.ts').TrialView; humanReplies?: import('../src/mail.ts').Message[]; channel?: ChannelView; view: Organizer | Advisor; revision: number; peer: string; peers: string[]; scope: string; peerReady: boolean; protection?: 'enclave' | 'tpm' | 'software'; routeOffline: boolean }
 type Session = PeerSession | { view: Inbox; revision: number }
 type Workspace = { role: 'a' | 'b'; peer: string; peers: string[] }
 type Payload = { revision: number; command: Command; scope?: string; lessonIds?: string[] }
@@ -145,11 +146,13 @@ function App() {
   }
   const role = session?.view.role ?? workspace?.role
   const team=session&&'channel' in session?session.channel?.team:undefined
+  const routed=session && 'peer' in session && (session.trial?.recipient || session.trial?.choice)
+  const alpha=session&&'peer' in session&&session.trial?.alpha
   const mailbox = role === 'c'
   const general = session && ('peer' in session ? session.channel?.general : session.view.general)
-  useEffect(() => { document.title = mailbox ? 'Sam’s Test Mail' : 'Planetary · Local Collaboration' }, [mailbox])
+  useEffect(() => { document.title = mailbox ? 'Sam’s Test Mail' : alpha?'Planetary · Alpha 2':'Planetary · Local Collaboration' }, [mailbox,!!alpha])
   useEffect(() => { if (help) helpClose.current?.focus() }, [help])
-  if(team&&role==='a'&&workspace&&token)return <div className="app">
+  if(team&&role==='a'&&workspace&&token&&session&&'peer' in session&&!session.trial)return <div className="app">
     <header className="site-header"><div className="header-inner">
       <div className="wordmark"><PlanetMark/> Planetary</div>
       <div className="profile"><span className="avatar avatar-a">A</span>Alex</div>
@@ -161,9 +164,9 @@ function App() {
   return <div className={mailbox ? 'app app-mail' : 'app'}>
     <a className="skip-link" href="#workspace">Skip to workspace</a>
     <header className="site-header"><div className="header-inner">
-      <div className="wordmark">{mailbox ? <><span className="mail-mark"><Icon name="mail" size={21}/></span> Test Mail</> : <><PlanetMark /> Planetary</>}</div>
+      <div className="wordmark">{mailbox ? <><span className="mail-mark"><Icon name="mail" size={21}/></span> Test Mail</> : <><PlanetMark /> Planetary{alpha&&<span className="edition">Alpha 2</span>}</>}</div>
       <div className="header-actions">
-        <button ref={helpButton} type="button" className="help-button" aria-expanded={help} aria-controls="session-help" onClick={() => help ? closeHelp() : setHelp(true)}><Icon name="help" size={18} /><span>Demo guide</span></button>
+        {!routed && !alpha && <button ref={helpButton} type="button" className="help-button" aria-expanded={help} aria-controls="session-help" onClick={() => help ? closeHelp() : setHelp(true)}><Icon name="help" size={18} /><span>Demo guide</span></button>}
         {role && <div className="profile"><span className={`avatar avatar-${role}`}>{role === 'a' ? 'A' : role === 'b' ? team?.[0]?.toUpperCase()??'L' : 'S'}</span><span>{role === 'a' ? 'Alex' : role === 'b' ? team??'Lee' : 'Sam'}</span></div>}
       </div>
     </div></header>
@@ -189,7 +192,9 @@ function App() {
       </main> : <>
         <div className="alerts" aria-live="polite">{'routeOffline' in session && session.routeOffline && <div className="notice" role="status">Peer route offline. Check the network settings and restart this node. You can still cancel locally.</div>}{'peerReady' in session && !session.peerReady && <div className="notice" role="status">Peer access is off. Check the local key and pairing. Legacy keys require rotation.</div>}{offline && <div className="notice" role="status">Connection interrupted. The workspace will reconnect automatically.</div>}{problem && <div className="notice notice-error" role="alert"><span>{problem}</span><button type="button" className="help-close" onClick={() => setProblem('')} aria-label="Dismiss error">×</button></div>}</div>
         <fieldset className="interaction" key={'scope' in session ? JSON.stringify([session.peer, session.scope]) : 'mailbox'} disabled={busy} aria-busy={busy}>
-          {'peer' in session ? <main className="planetary-main">
+          {'peer' in session && session.trial && session.channel ?
+            <SharedGoal owner={session.trial.alpha&&token?{peer:session.peer,token,scope:session.scope}:undefined} trial={session.trial} view={session.view} channel={session.channel} perform={perform}/> :
+            'peer' in session ? <main className="planetary-main">
             {session.channel && <ChannelStatus channel={session.channel} organizer={session.view.role === 'a'} perform={perform} />}
             {token && <PersonalAgent offer={session.channel?.general && session.view.role==='b' && !session.view.work ? offer : undefined} objective={session.channel?.general && session.view.role==='a' && !session.view.work ? objective : undefined} onEdit={() => setNotebookEdit(n => n + 1)} peer={session.peer} scope={session.scope} token={token}
               goal={session.view.role === 'a' ? session.view.work?.objective ?? session.view.project?.goal : undefined}/>}

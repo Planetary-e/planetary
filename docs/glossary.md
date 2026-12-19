@@ -4,6 +4,32 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Alpha 2](decisions/072-alpha-two.md) is a product workflow. Two people on enrolled nodes and an email participant can review the same fictional goal. The assistant can prepare an owner-controlled draft before collaboration. Only people authorize publication, invitations, responses, memory and the final recommendation. [EXP-089](experiments/EXP-089.md) measures supported recommendations received, actions, failures and elapsed time. Real human effort remains unmeasured.
+
+[Harness Evolution v1](decisions/071-harness-evolution.md) is a private process that compares ways to order related notes. It can reorder current matches after owner approval and restore the original on a rated regression. It cannot change which notes are available, what the agent sends or what a person authorizes. [EXP-088](experiments/EXP-088.md) tracks first matches, exact decisions, paired losses, feedback, rollbacks and cost. Human effort is unmeasured.
+
+[Workshop pair v2](decisions/070-workshop-community.md) is a facilitator-led comparison for a repair workshop. It checks an observer’s account of consent, receipt, timetable understanding and elapsed time. It cannot contact anyone outside the rehearsal, infer willingness or make bookings. [EXP-087](experiments/EXP-087.md) reports functional results. Real effort, interruptions and willingness are unmeasured.
+
+[Requested result v1](decisions/069-requested-result.md) lets the organizer return a single approved letter or revision code to the requesting email participant. It cannot change the recommendation, repeat an uncertain delivery, switch channels or issue another invitation. [EXP-086](experiments/EXP-086.md) measures authorized results delivered, unexpected sends, actions and elapsed time. Human comprehension remains unmeasured.
+
+[Requirement memory v1](decisions/068-requirement-memory.md) is a private process for one time-limited need, exclusion or spending ceiling. It flags possible conflicts and asks for fresh observations. It cannot grant consent, read mail or submit a choice. [EXP-085](experiments/EXP-085.md) measures warnings, disclosure failures, assistance and elapsed time. Human effort remains unknown.
+
+[Private feasibility check v1](decisions/067-private-feasibility.md) is a local decision aid for each person reviewing a menu or revision. It compares a need, exclusion or numerical limit with owner-supplied evidence. It cannot certify facts, transmit a private requirement, submit an approval or remember a lesson. [EXP-084](experiments/EXP-084.md) measures incorrect releases, unknowns, supported decisions, submissions and contacts. Human effort remains unmeasured.
+
+[Proposal negotiation v1](decisions/066-proposal-negotiation.md) lets a peer or an ordinary email participant propose one replacement. It retires old approvals and checks fresh decisions before release. It cannot infer consent, certify feasibility, extend the deadline or authorize further contact. [EXP-083](experiments/EXP-083.md) measures delivery, incorrect releases, requests, actions and elapsed time.
+
+[Shared proposal v1](decisions/065-shared-proposals.md) is a local process for reviewing two to four named alternatives across three people. It checks for a unique common option and blocks unsupported releases. It cannot authorize a purchase, booking, vote or other commitment. [EXP-082](experiments/EXP-082.md) measures supported recommendations, incorrect releases, requests and elapsed time. Human effort remains unmeasured.
+
+[Workshop learning v1](decisions/064-workshop-learning.md) is a temporary organizer process. It carries an approved spending preference, a separately authorized role observation and a reversible method into a second task. It cannot grant consent, choose a recipient, submit a decision or read mail. [EXP-081](experiments/EXP-081.md) measures supported deliveries, avoidable requests, incorrect stops and review actions. Human effort remains unknown.
+
+[Workshop routing v1](decisions/063-workshop-routing.md) is a temporary organizer process. It enforces one outstanding approach across independent peer workspaces and checks the signed offer deadline. It cannot infer capability, invite automatically or transfer permission. [EXP-080](experiments/EXP-080.md) measures supported deliveries after a refusal, expired approaches blocked, tasks and requests. Human relevance and interruption cost remain unmeasured.
+
+[Workshop pair v1](shared-goal.md#run-the-paired-session) is a temporary facilitator process. It presents separate role facts, a directory and an optional local match. Only a facilitator confirming three individual opt-ins can start a supervised round. The process cannot choose, authorize disclosure, book or learn. Measure verified completion, mistaken selections, missed deadlines and per-role burden. [EXP-079](experiments/EXP-079.md) tests the software. Human effort remains unmeasured.
+
+- [Shared goal review v1](decisions/062-shared-goal.md) is a local process for checking the organizer’s constraints, one approved peer contribution and one private reply. Only the organizer can authorize a supported option ID. The process cannot book, contact again, invoke inference or learn. Measure correct delivered decisions, safe stops, unsupported releases, requests and elapsed time in [EXP-078](experiments/EXP-078.md). Human effort remains unmeasured.
+
+- [Live community pilot v1](experiments/EXP-075.md) tests offer screening, expert selection, private interpretation and joint decisions using fresh local inference and real pairwise channels. Synthetic owners control every grant. Track exact answers, missed assignments, unsupported choices, messages and model tokens per role.
+
 - [Availability v1](decisions/059-availability.md) manages draft holds, optional invitation limits and listing pauses on a contributor’s own workspace. It cannot grant consent or automatically publish. Measure busy attempts, mismatches, declines and timely completions in [EXP-073](experiments/EXP-073.md) and [EXP-074](experiments/EXP-074.md).
 
 - [Backup contributor v1](decisions/058-backup.md) opens a private replacement workspace after an explicit refusal, two live replies and coordinator approval. It cannot inherit permission or initiate contact. Measure completed teams and extra attempts in [EXP-072](experiments/EXP-072.md).
@@ -22,7 +48,7 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## Agent roles
 
-These are the four roles addressed by the [private message protocol](../src/agent-messages.ts). In the [local delegation loop](decisions/039-agent-messages.md) they can share one Qwen instance. A benchmark with four roles may involve only one owner.
+These are the four roles addressed by the [private message protocol](../src/agent-messages.ts). In the [local delegation loop](decisions/039-agent-messages.md) they can share one local Gemma instance. A benchmark with four roles may involve only one owner.
 
 | Role | Question it handles | Measure |
 |---|---|---|
@@ -65,7 +91,7 @@ A substrate is a shared service or resource that several processes rely on.
 | Substrate | What it supplies |
 |---|---|
 | [Memory](../src/understanding.ts) | Private notes, the separate capability catalogue and owner-approved lessons, each with its own scope. |
-| [Inference](../src/qwen.ts) | Model execution. Record the model, version, thinking effort and budget separately from the role or process. |
+| [Inference](../src/qwen.ts) | The [offline worker](decisions/061-gemma.md) runs approved inputs on Gemma 4 E4B IT Q4_K_M with llama.cpp b13331. It cannot authorize action. Track [exact answers, tokens and elapsed time](experiments/EXP-076.md) separately from the agent role. |
 | [Local messaging](../src/dispatch.ts) | Task dispatch, progress and cancellation within a workspace. |
 | [Network communication](decisions/025-resonance-session.md) | Peer channels and delivery. The team prototype uses Resonance. The project also has native transport and an agentless test mail path. |
 | [Authorization](../src/collaboration.ts) | Enforced boundaries on who can do what, with which evidence, until when. Checks also run in the workspace and around inference. |

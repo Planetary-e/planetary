@@ -53,6 +53,8 @@ export async function browserRoute(local, identity, name, settings) {
   requireThat((role === 'a' || role === 'b') && !identity?.address)
   requireThat(team ? general && team === name && name !== 'default' : name === 'default')
   requireThat(!general || deferred)
+  const routed = team && !!process.env.PLANETARY_SHARED_UNTIL
+  const canReceive = () => !routed || role !== 'b' || Date.now() < state.receiveUntil
   const protocol = deferred ? deferredProtocol : 'planetary.browser'
   requireThat(Number.isInteger(port) && port > 0 && port <= 65535)
   const relayUrl = 'ws://127.0.0.1:' + port
@@ -111,6 +113,8 @@ export async function browserRoute(local, identity, name, settings) {
   }
   function view() {
     return { stage: state.stage, expires: state.expires, deferred, general,
+      ...(state.stage==='matched' && state.matchUntil && {matchUntil:state.matchUntil}),
+      ...(state.stage==='listing' && state.receiveUntil && {receiveUntil:state.receiveUntil}),
       ...(team && role === 'b' && {attention:attentionToday(state.attention,Date.now()),offerPaused:!!state.offerPaused}),
       team, reserve: reserve && role === 'a', fit: state.fit, weak: !!team && weakMatch(state.fit),
       capabilitySearch: general && !!process.env.RESONANCE_MODELS,
@@ -157,13 +161,14 @@ export async function browserRoute(local, identity, name, settings) {
     persist({ stage: 'stopped', offerPaused:state.offerPaused, offerBinding:state.offerBinding })
     unavailable = false
   }
-  async function publish(snapshot, wording) {
+  async function publish(snapshot, wording, receiveUntil) {
     requireThat(trusted() && ['idle', 'stopped'].includes(state.stage) && !state.closing)
     if (team && role === 'b') requireThat(availableToday(state.attention,Date.now()), 'Your invitation limit has been reached.')
     const type = role === 'a' ? 'need' : 'offer'
     const item = randomUUID()
     const now = Date.now()
     const expires = snapshot.view.work?.expires ?? snapshot.view.offer?.expires ?? now + visitWindow
+    if(routed && role==='b')requireThat(receiveUntil>now && receiveUntil<=expires)
     let signature = { fingerprintEpoch: 'pilot-static-v1', fingerprint: new Uint8Array(64).fill(general ? 117 : 42) }
     if (wording !== undefined) {
       requireThat(general && process.env.RESONANCE_MODELS, 'Start with verified offline matching files to use capability discovery.')
@@ -173,12 +178,12 @@ export async function browserRoute(local, identity, name, settings) {
       requireThat(trusted() && Date.now() < expires && core.currentFingerprintEpochV2() === signature.fingerprintEpoch)
     }
     const keys = core.generatePublicationKeyMaterial()
-    const record = core.createPublicationRecord({ groupId: 'public', ...signature, itemType: type, createdAt: now, expiresAt: expires }, keys)
+    const record = core.createPublicationRecord({ groupId: 'public', ...signature, itemType: type, createdAt: now, expiresAt: receiveUntil ?? expires }, keys)
     store.insertItem({ id: item, type, rawText: general ? 'Open collaboration' : 'Synthetic venue category',
       embedding: new Float32Array([1, 0]), privacyLevel: 'medium' })
     store.insertPublication(item, record, keys)
     manager.setInvitationPolicy(record.publicationId, 'review')
-    persist({ stage: 'listing', item, expires, binding: identity.binding, retry: 'publish' }, snapshot)
+    persist({ stage: 'listing', item, expires, receiveUntil, binding: identity.binding, retry: 'publish' }, snapshot)
     await submit()
   }
   async function submit() {
@@ -214,7 +219,7 @@ export async function browserRoute(local, identity, name, settings) {
     allowed()
     if (role === 'b') {
       const [offer] = manager.listPendingInvitations(publicationId)
-      if (offer?.hybrid && state.stage === 'listing') {
+      if (offer?.hybrid && state.stage === 'listing' && canReceive()) {
         // Charge once on first presentation, including requests later
         // declined. Reopening the browser or retrying never charges twice.
         const attention = team ? countInvitation(state.attention, Date.now()) : undefined
@@ -230,7 +235,8 @@ export async function browserRoute(local, identity, name, settings) {
         const match = matches[0]
         const fit = match.notice.payload.similarity
         if (team && !strongMatch(fit) && !weakMatch(fit)) return
-        persist({ ...state, stage: 'matched', match: match.matchId, ...(team ? { fit } : {}) }, local.load())
+        persist({ ...state, stage: 'matched', match: match.matchId, ...(team ? { fit } : {}),
+          ...(routed && {matchUntil:match.notice.payload.expiresAt}) }, local.load())
       }
     }
   }
@@ -430,7 +436,7 @@ export async function browserRoute(local, identity, name, settings) {
   async function retry() {
     if (state.closing) return stop()
     allowed()
-    if (state.retry === 'publish') return submit()
+    if (state.retry === 'publish') { requireThat(canReceive()); return submit() }
     if (state.retry === 'weakRequest') return requestChannel(true)
     if (state.retry === 'request') return requestChannel()
     if (state.retry === 'accept') return decide(true)
@@ -468,11 +474,11 @@ export async function browserRoute(local, identity, name, settings) {
     active()
   }
 
-  async function generalCommand(cmd, snapshot) {
+  async function generalCommand(cmd, snapshot, receiveUntil) {
     const owner = snapshot.view
     const w = owner.work
     const idle = ['idle', 'stopped'].includes(state.stage) && !state.closing
-    if (team) requireThat(!['offerWork','findWork'].includes(cmd.action),'Use reviewed capability discovery for this group.')
+    if (team && !routed) requireThat(!['offerWork','findWork'].includes(cmd.action),'Use reviewed capability discovery for this group.')
     if (cmd.action === 'setAttention') {
       exact(cmd,'action,limit')
       requireThat(team && role === 'b' && idle && (!w || w.closed || state.offerPaused))
@@ -515,8 +521,14 @@ export async function browserRoute(local, identity, name, settings) {
     } else if (['objective', 'offerWork'].includes(cmd.action)) {
       requireThat(idle && !w && !(reserve && role === 'a'))
       owner.work = begin(role, cmd, Date.now())
+      if (process.env.PLANETARY_SHARED_UNTIL) {
+        const deadline = Number(process.env.PLANETARY_SHARED_UNTIL)
+        requireThat(Number.isSafeInteger(deadline) && Date.now()<deadline && deadline<=owner.work.expires)
+        owner.work.shared = true
+        owner.work.expires = Math.min(deadline,receiveUntil ?? deadline)
+      }
       if (role === 'a') local.save(snapshot)
-      else await publish(snapshot)
+      else await publish(snapshot, undefined, receiveUntil)
     } else if (cmd.action === 'closeWork') {
       exact(cmd, 'action')
       requireThat(w && !w.human)
@@ -539,13 +551,15 @@ export async function browserRoute(local, identity, name, settings) {
       await publish(snapshot)
     } else {
       requireThat(state.stage === 'active')
-      if (cmd.action === 'reviewWork') await checkWork()
+      // Shared goal review checks the peer immediately before refreshing
+      // the private inbox. Never interpret a plain review as a release.
+      if (cmd.action === 'reviewWork' && !w?.shared) await checkWork()
       await delayed.command(cmd, snapshot)
       nextPoll = 0
     }
     return true
   }
-  async function command(cmd) {
+  async function command(cmd, receiveUntil) {
     const snapshot = local.load()
     const { view: owner } = snapshot
     const action = cmd.action
@@ -563,7 +577,7 @@ export async function browserRoute(local, identity, name, settings) {
     if (state.paused) requireThat(action !== 'retryChannel',
       'Resume synchronization to finish this operation.')
     if (general && !['retryChannel', 'requestWeakChannel', 'requestChannel', 'acceptChannel', 'declineChannel'].includes(action)) {
-      return generalCommand(cmd, snapshot)
+      return generalCommand(cmd, snapshot, receiveUntil)
     }
     if (delayed && role === 'b' && action === 'revoke') {
       advise(owner, cmd, Date.now())
@@ -653,7 +667,7 @@ export async function browserRoute(local, identity, name, settings) {
       if (delayed) return state.id ? remoteStop(true) : stop()
       return
     }
-    if (state.expires <= Date.now()) {
+    if (state.expires <= Date.now() || (state.stage==='listing' && !canReceive())) {
       const snapshot = local.load()
       if (general) {
         snapshot.view.work = { id: snapshot.view.work.id, expires: state.expires, closed: 'expired' }

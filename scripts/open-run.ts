@@ -1,3 +1,4 @@
+import { startQwen } from '../src/qwen.ts'
 import { randomBytes } from 'node:crypto'
 import { owner, handoff, screen } from './study-owners.ts'
 import { mkdtempSync } from 'node:fs'
@@ -6,7 +7,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { assign, digest, pairs, type Brief } from './open-briefs.ts'
 import { begin, inputs, text } from '../src/collaboration.ts'
-import { prompt, reason, startReasoner, type Advice, type Context, type Task } from '../src/reason.ts'
+import { prompt, reason, type Advice, type Context, type Task } from '../src/reason.ts'
 import { requireThat } from '../src/policy.ts'
 import { restartableWorker } from './model-worker.mjs'
 
@@ -16,7 +17,7 @@ const rows = assign(seed)
 const run = mkdtempSync(join(tmpdir(), 'open-study-'))
 const mask = randomBytes(32).toString('hex')
 const criterion = 'Give a concrete action. Make it work with the available evidence. Include a practical check or fallback.'
-const worker = await restartableWorker(AbortSignal.timeout(2400000), startReasoner)
+const worker = await restartableWorker(AbortSignal.timeout(2400000), startQwen)
 type Call = { bytes: number, ms: number, answer?: Pick<Advice,'proposal'|'evidence'> }
 async function ask(job: Task, context: Context): Promise<Call> {
   const bytes = Buffer.byteLength(JSON.stringify(screen(prompt(job,context))))

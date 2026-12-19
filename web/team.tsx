@@ -1,3 +1,4 @@
+import { gemmaId } from '../src/effort.ts'
 import { useEffect,useRef,useState } from 'react'
 import { Action,Card,Intro,expiration } from './shared.tsx'
 import { ChannelStatus } from './channel.tsx'
@@ -17,7 +18,7 @@ type Props={names:string[],token:string,request:(name:string,payload?:{command:C
 const title=(name:string)=>name[0].toUpperCase()+name.slice(1)
 function selection(row:Session):Selection|undefined{
   const c=row.channel,w=row.view.work
-  if(!w?.response?.team||!w.response.model||w.closed||w.outcome||w.clarification||!w.task||
+  if(!w?.response?.team||w.response.model!==gemmaId||w.closed||w.outcome||w.clarification||!w.task||
     w.expires<=Date.now()||!c.verified||c.unavailable||c.pending||c.paused||c.closing)return
   return {peer:row.peer,scope:row.scope,revision:row.revision,work:w.id,task:w.task}
 }
@@ -117,9 +118,9 @@ function OfferCheck({row,token,wording}:{row:Session,token:string,wording:string
   return <div className="lesson">
     <label>Need to compare privately<input maxLength={240} value={need} disabled={checking}
       onChange={e=>{setNeed(e.target.value);setReview(undefined);setSecond(undefined);setError('')}}/></label>
-    <p className="small">Only this need and the verified offer go to local Qwen. No message is sent. Check the comparison before deciding.</p>
+    <p className="small">Only this need and the verified offer go to local Gemma. No message is sent. Check the comparison before deciding.</p>
     {checking?<Action danger onClick={()=>controller.current?.abort()}>Stop comparison</Action>:
-      <Action secondary disabled={!need.trim()} onClick={()=>check()}>Check fit with Qwen</Action>}
+      <Action secondary disabled={!need.trim()} onClick={()=>check()}>Check fit with Gemma</Action>}
     {error&&<p role="alert">{error}</p>}
     {review&&<div role="status"><strong>{label[review.verdict]}</strong>
       <p>{review.comparison}</p>
@@ -342,7 +343,7 @@ export function TeamBoard({names,token,request}:Props){
         <p className="small">Leave the discovery fields empty to work privately or ask Sam by test email.</p>
         <h3>Discover contributors</h3>
         <p>Searching saves your objective and criterion locally in each selected workspace. Leave a field blank to skip it. The relays receive discovery fingerprints and deadlines. Topics may be inferred.</p>
-        <p className="small">Optional wording checks send just one field to offline Qwen. You can revise it privately. Only searching publishes a fingerprint.</p>
+        <p className="small">Optional wording checks send just one field to offline Gemma. You can revise it privately. Only searching publishes a fingerprint.</p>
         <div className="team-grid">{primary.map(n=><DiscoveryWording key={n} token={token} peer={n} disabled={!!rows[n]?.view.work}/>)}</div>
         {primary.every(n=>rows[n]?.view.work?.closed)?<p>Clear a closed workspace before starting another search.</p>:<>
           <Action submit disabled={Object.values(busy).some(Boolean)}>Search selected routes</Action>
@@ -399,7 +400,7 @@ export function TeamBoard({names,token,request}:Props){
                   else void send(row,{action:'objective',objective:active.objective!,criteria:active.criteria!},find)
                 }}>
                   <DiscoveryWording token={token} peer={name} single/>
-                  <p className="small">A wording check uses only this field with offline Qwen. Searching sends a fingerprint to the relay. It may reveal the topic.</p>
+                  <p className="small">A wording check uses only this field with offline Gemma. Searching sends a fingerprint to the relay. It may reveal the topic.</p>
                   <Action submit>Search this route</Action>
                 </form>}
                 {c.stage==='listing'&&<p>{c.fit!==undefined?'Weak match withheld. No contact requested.':'Waiting for a relevant offer.'}</p>}
@@ -424,7 +425,7 @@ export function TeamBoard({names,token,request}:Props){
                 {c.stage==='matched'&&!c.weak&&(!c.reserve||(c.fit??0)>=.8)&&<><p>Possible fit. Verify before sharing anything.</p><Action secondary={caution.has(name)||assessment==='wait'} disabled={c.pending} onClick={()=>act({action:'requestChannel'})}>Request private channel</Action></>}
                 {c.stage==='active'&&w&&!w.offer&&!c.awaitingOffer&&<Action onClick={()=>act({action:'inspectWork'})}>Verify and read offer</Action>}
                 {w?.offer&&<blockquote>{w.offer.text}</blockquote>}
-                {w?.offer&&!w.invitation&&(!w.offer.model?<p className="small">Manual review only. The contributor has not allowed model use.</p>:
+                {w?.offer&&!w.invitation&&(w.offer.model!==gemmaId?<p className="small">Manual review only. The contributor has not allowed model use.</p>:
                   c.verified&&!c.unavailable&&!c.paused&&!c.pending&&!c.closing&&!c.queued&&w.expires>Date.now()&&
                   <OfferCheck key={JSON.stringify([row.scope,row.revision,w.id,w.offer.id])} row={row} token={token}
                     wording={searches.current[name]?.work===w.id&&searches.current[name].scope===row.scope?searches.current[name].need:''}/>)}
@@ -443,7 +444,7 @@ export function TeamBoard({names,token,request}:Props){
                 }}>
                   <p className="small">Give enough context to interpret the question. Ask for the specific fact this person can verify. Include only details you want to share.</p>
                   <label>Question for {title(name)}<textarea name="question" required maxLength={400}/></label>
-                  <label className="attest"><input name="model" type="checkbox"/>Allow their local Qwen to use this question for the task.</label>
+                  <label className="attest"><input name="model" type="checkbox"/>Allow their local Gemma 4 E4B to use this question for the task.</label>
                   <Action submit>Queue question</Action>
                 </form>}
                 {w?.request&&<p>Asked · {w.request.text}</p>}
@@ -476,7 +477,7 @@ export function TeamBoard({names,token,request}:Props){
     {active&&<Card title="Private synthesis">
       <p>Use the shared objective, criterion and selected answers with their evidence. No other notes or conversations. Review the draft yourself. Nothing is sent.</p>
       {thinking?<Action danger onClick={()=>controller.current?.abort()}>Stop synthesis</Action>:
-        <Action disabled={refs.length<2} onClick={combine}>Combine selected replies with Qwen</Action>}
+        <Action disabled={refs.length<2} onClick={combine}>Combine selected replies with Gemma</Action>}
       {message&&<p role="status">{message}</p>}
       {draft?.key===key&&draft.expires>Date.now()&&<div className="finding" role="status">
         {limits&&<div><h3>Check the stated ranges</h3>

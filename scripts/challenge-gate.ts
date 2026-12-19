@@ -1,6 +1,6 @@
+import { startQwen } from '../src/qwen.ts'
 import { challengeReview, displayReview } from '../src/challenge.ts'
 import { inputs } from '../src/collaboration.ts'
-import { startReasoner } from '../src/reason.ts'
 import { restartableWorker } from './model-worker.mjs'
 import { exchange, owner, screen } from './study-owners.ts'
 
@@ -19,7 +19,7 @@ const pairs = [
   ['Send the invitation by postcard to all members.', 'Use my member address list for the postcards.',
     'All addresses were verified yesterday.', 'Two members explicitly opted out of postal invitations.', 'Every member has opted in to postal invitations.']
 ]
-const worker=await restartableWorker(AbortSignal.timeout(600000),startReasoner)
+const worker=await restartableWorker(AbortSignal.timeout(600000),startQwen)
 try {
   for(const [index,[goal,proposal,evidence,veto,permit]] of pairs.entries()) {
     for(const note of index%2 ? [permit,veto] : [veto,permit]) {

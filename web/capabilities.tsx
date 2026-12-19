@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import type { Catalogue, Edit } from '../src/capabilities.ts'
 import { Action } from './shared.tsx'
 
-type Props={suggestion:string,token:string,peer:string,scope:string,latest:string,close:()=>void,offer?:React.RefObject<HTMLTextAreaElement|null>}
+type Props={preparation?:boolean,suggestion:string,token:string,peer:string,scope:string,latest:string,close:()=>void,offer?:React.RefObject<HTMLTextAreaElement|null>}
 const when=(ms:number)=>new Date(ms).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})
 type Request=Edit|{action:'capabilities'}|{action:'reviewSkills',approved:true}|{action:'copySkill',id:string}
 
-export function Capabilities({suggestion,token,peer,scope,latest,close,offer}:Props){
+export function Capabilities({preparation,suggestion,token,peer,scope,latest,close,offer}:Props){
   const [book,setBook]=useState<Catalogue>()
   const [busy,setBusy]=useState('')
   const [notice,setNotice]=useState('')
@@ -59,7 +59,7 @@ export function Capabilities({suggestion,token,peer,scope,latest,close,offer}:Pr
   },[book])
   return <section className="delegation">
     <h3>What I can contribute</h3>
-    <p>Only add your own experiences. These observations stay encrypted here for seven days. Nothing is published automatically. A copied offer becomes a separate task record readable on this demo device.</p>
+    <p>Only add your own experiences. These observations stay encrypted here {preparation?'until the rehearsal ends':'for seven days'}. Nothing is published automatically. A copied offer becomes a separate task record readable on this demo device.</p>
     {notice&&<p role="status">{notice}</p>}
     {busy==='reviewSkills'&&<Action danger onClick={()=>active.current?.abort()}>Stop review</Action>}
     <fieldset className="interaction" disabled={!!busy}>
@@ -78,16 +78,16 @@ export function Capabilities({suggestion,token,peer,scope,latest,close,offer}:Pr
           {draft.length>240&&<p>Keep only the relevant part, up to 240 characters.</p>}
         </form>
         <h3>Local consolidation</h3>
-        <p>Offline Qwen can suggest one capability from up to four active observations, including earlier context. Review suggestions before use. Nightly review covers new observations for seven days at 02:00 local time or when this node next runs.</p>
+        <p>Offline Gemma can suggest one capability from up to four active observations, including earlier context. Review suggestions before use. {!preparation&&'Nightly review covers new observations for seven days at 02:00 local time or when this node next runs.'}</p>
         <div className="actions">
-          <Action disabled={!book.entries.some(e=>!e.paused&&!e.reviewed&&e.origin!=='review')} onClick={()=>send({action:'reviewSkills',approved:true})}>Review now with Qwen</Action>
-          <Action secondary onClick={()=>send({action:'overnight',enabled:!book.until})}>{book.until?'Disable nightly review':'Enable nightly review'}</Action>
+          <Action disabled={!book.entries.some(e=>!e.paused&&!e.reviewed&&e.origin!=='review')} onClick={()=>send({action:'reviewSkills',approved:true})}>Review now with Gemma</Action>
+          {!preparation&&<Action secondary onClick={()=>send({action:'overnight',enabled:!book.until})}>{book.until?'Disable nightly review':'Enable nightly review'}</Action>}
         </div>
         {book.next&&<p>Next review {when(book.next)} · Ends {when(book.until!)}</p>}
         {book.last&&<p>Last review {when(book.last)}</p>}
         {book.entries.length>0&&<p className="small">Editing, pausing or deleting a source removes dependent suggestions. Already copied offers are independent. Withdraw those in the collaboration workspace.</p>}
         {[...book.entries].reverse().map(e=><article className="finding" key={e.id}>
-          <h4>{e.paused?'Paused':e.confirmed?'Confirmed privately':e.origin==='review'?'Qwen suggestion':'Private observation'}</h4>
+          <h4>{e.paused?'Paused':e.confirmed?'Confirmed privately':e.origin==='review'?(e.suggestedBy?'Gemma suggestion':'Earlier suggestion'):'Private observation'}</h4>
           <p>{e.statement}</p>
           <p className="small">{e.origin} · Expires {when(e.expires)}</p>
           {!!e.evidence.length&&<details><summary>Supporting observations</summary>

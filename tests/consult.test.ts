@@ -1,3 +1,4 @@
+import { gemmaId } from '../src/effort.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
@@ -62,7 +63,7 @@ test('consultations need the current sender grant and leave both workspaces unch
   await assert.rejects(agent(cmd,1,signal()))
   b.request!.model=false
   await assert.rejects(agent(cmd,1,signal(),refresh))
-  b.request!.model=true
+  b.request!.model=gemmaId
   assert.equal(loads,0)
   assert.deepEqual(await agent(cmd,1,signal(),refresh),{ownerQuestion:'How wide is it?'})
   assert.equal(JSON.stringify([a,b]),original)

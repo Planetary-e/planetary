@@ -62,6 +62,18 @@
 | [058](058-backup.md) | Local prototype | Prepare a separately approved replacement after a refusal |
 | [059](059-availability.md) | Local prototype | Keep invitation limits and availability under contributor control |
 | [060](060-peoples-network.md) | Accepted | Judge cooperation by shared outcomes and participant effort, with owner-selected inference |
+| [061](061-gemma.md) | Local prototype | Use offline Gemma 4 E4B with model-specific approvals |
+| [062](062-shared-goal.md) | Local prototype | Check one shared goal across an approved peer contribution and a private ordinary email reply |
+| [063](063-workshop-routing.md) | Local prototype | Approach one contributor at a time within their chosen window |
+| [064](064-workshop-learning.md) | Local prototype | Carry chosen notes and a reversible method across goals with fresh consent |
+| [065](065-shared-proposals.md) | Local prototype | Review a named proposal with two nodes and an ordinary email participant |
+| [066](066-proposal-negotiation.md) | Local prototype | Replace a menu once with fresh decisions from all three participants |
+| [067](067-private-feasibility.md) | Local prototype | Check a private requirement before supporting a menu or replacement |
+| [068](068-requirement-memory.md) | Local prototype | Remember one owner requirement and ask again before reuse |
+| [069](069-requested-result.md) | Local prototype | Let the email participant request a single result in the current thread |
+| [070](070-workshop-community.md) | Selected for validation | Start with local workshop organizers, volunteers and venue hosts |
+| [071](071-harness-evolution.md) | Local prototype | Learn and reverse the order of related notes with owner approval |
+| [072](072-alpha-two.md) | Local preview | Integrate private preparation and a three-person decision in Alpha 2 |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

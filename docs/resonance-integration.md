@@ -71,7 +71,7 @@ npm run reason -- ../resonance /path/to/prepared/resonance /path/to/model-root
 
 The first command evaluates a 30-row sample of EXP-006. The second runs the frozen comparison on three new banks. Allow several minutes. Only synthetic bank data is supported. Launch from a trusted checkout in a session permitted to access the local model service. A sandbox can report the model as available yet block generation. Inspect call and failure counts before interpreting any quality score. A setup error exits 1. A completed full comparison below the quality thresholds exits 2. A pilot always reports its result without enforcing those thresholds.
 
-The [runner](../scripts/reason-benchmark.mjs) performs all retrieval with the pinned Resonance packages in memory and the existing Nomic model. The [Qwen worker](../src/qwen.ts) reviews only permitted synthetic descriptions in a separate process. Review the [privacy assumptions](threat-model.md#on-device-language-model-experiment) before considering any extension. The browser uses Qwen for other approved tasks. This shortlist evaluator stays experimental.
+The [runner](../scripts/reason-benchmark.mjs) performs all retrieval with the pinned Resonance packages in memory and the existing Nomic model. The [Qwen worker](../src/qwen.ts) reviews only permitted synthetic descriptions in a separate process. Review the [privacy assumptions](threat-model.md#on-device-language-model-experiment) before considering any extension. The browser uses [Gemma](local-network.md#local-gemma-setup) for approved assistant tasks. This shortlist evaluator stays experimental.
 
 ## Review a search before retrieval
 

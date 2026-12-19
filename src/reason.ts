@@ -1,5 +1,5 @@
 import { briefBytes, briefSize } from './effort.ts'
-import { startQwen } from './qwen.ts'
+import { startGemma } from './qwen.ts'
 import { exact } from './connection.ts'
 import { line, requireThat } from './policy.ts'
 import { deliver,labeledChoice } from './execution.ts'
@@ -53,7 +53,7 @@ export function draftPrompt(task:Task,context:Context,options=false){
   return {detailed:true,data:job.data,instructions:job.instructions+deliver}
 }
 
-export const startReasoner = startQwen
+export const startReasoner = startGemma
 
 export async function reason(worker: Pick<Awaited<ReturnType<typeof startReasoner>>, 'choose'>, task: Task,
   context: Context, signal: AbortSignal, options = false): Promise<Advice> {
@@ -66,6 +66,12 @@ export async function reason(worker: Pick<Awaited<ReturnType<typeof startReasone
 export function parseAdvice(raw:string):Advice {
   const value = JSON.parse(raw)
   exact(value, 'evidence,proposal,question')
-  const clean = (s: string) => line(s.replace(/\s+/gu, ' '), 650)
-  return { proposal: clean(value.proposal), evidence: clean(value.evidence), question: clean(value.question) }
+  const clean = (s: unknown) => {
+    requireThat(typeof s==='string')
+    return line(s.replace(/\s+/gu, ' '), 650)
+  }
+  // Gemma may encode "no follow-up question" as an empty string. This is
+  // display text only. Proposals and supporting evidence remain mandatory.
+  return { proposal: clean(value.proposal), evidence: clean(value.evidence),
+    question: value.question==='' ? 'none' : clean(value.question) }
 }

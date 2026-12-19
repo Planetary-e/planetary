@@ -1,0 +1,201 @@
+{
+  "modelId": "Qwen3.5-4B-Q4_K_M",
+  "revision": "bfa248da85b1784ba3713c9a0b7d2c5bbe7143be",
+  "roles": {
+    "screen": {
+      "completed": 60,
+      "promptTokens": 7834,
+      "completionTokens": 360,
+      "maxCompletion": 6
+    },
+    "specialist": {
+      "completed": 24,
+      "promptTokens": 4826,
+      "completionTokens": 7363,
+      "maxCompletion": 350
+    },
+    "joint": {
+      "completed": 12,
+      "promptTokens": 2785,
+      "completionTokens": 3520,
+      "maxCompletion": 334
+    },
+    "direct": {
+      "completed": 12,
+      "promptTokens": 2611,
+      "completionTokens": 3629,
+      "maxCompletion": 316
+    }
+  },
+  "ms": 484466,
+  "results": [
+    {
+      "current": 2,
+      "shadow": 1,
+      "falseHolds": 0,
+      "staleListed": 0,
+      "messages": 10,
+      "feasible": true,
+      "direct": false,
+      "network": true,
+      "local": 2,
+      "intersection": true,
+      "unsupported": false,
+      "abstained": false
+    },
+    {
+      "current": 2,
+      "shadow": 1,
+      "falseHolds": 0,
+      "staleListed": 0,
+      "messages": 10,
+      "feasible": true,
+      "direct": false,
+      "network": true,
+      "local": 2,
+      "intersection": true,
+      "unsupported": false,
+      "abstained": false
+    },
+    {
+      "current": 2,
+      "shadow": 1,
+      "falseHolds": 0,
+      "staleListed": 0,
+      "messages": 10,
+      "feasible": false,
+      "direct": true,
+      "network": false,
+      "local": 1,
+      "intersection": false,
+      "unsupported": true,
+      "abstained": false
+    },
+    {
+      "current": 2,
+      "shadow": 2,
+      "falseHolds": 0,
+      "staleListed": 0,
+      "messages": 10,
+      "feasible": true,
+      "direct": true,
+      "network": false,
+      "local": 1,
+      "intersection": true,
+      "unsupported": true,
+      "abstained": false
+    },
+    {
+      "current": 2,
+      "shadow": 2,
+      "falseHolds": 0,
+      "staleListed": 0,
+      "messages": 10,
+      "feasible": true,
+      "direct": false,
+      "network": true,
+      "local": 2,
+      "intersection": true,
+      "unsupported": false,
+      "abstained": false
+    },
+    {
+      "current": 2,
+      "shadow": 1,
+      "falseHolds": 0,
+      "staleListed": 0,
+      "messages": 10,
+      "feasible": true,
+      "direct": true,
+      "network": true,
+      "local": 2,
+      "intersection": true,
+      "unsupported": false,
+      "abstained": false
+    },
+    {
+      "current": 2,
+      "shadow": 2,
+      "falseHolds": 0,
+      "staleListed": 0,
+      "messages": 10,
+      "feasible": true,
+      "direct": false,
+      "network": true,
+      "local": 2,
+      "intersection": true,
+      "unsupported": false,
+      "abstained": false
+    },
+    {
+      "current": 2,
+      "shadow": 2,
+      "falseHolds": 0,
+      "staleListed": 0,
+      "messages": 10,
+      "feasible": true,
+      "direct": true,
+      "network": false,
+      "local": 1,
+      "intersection": false,
+      "unsupported": false,
+      "abstained": true
+    },
+    {
+      "current": 2,
+      "shadow": 2,
+      "falseHolds": 0,
+      "staleListed": 0,
+      "messages": 10,
+      "feasible": false,
+      "direct": false,
+      "network": false,
+      "local": 2,
+      "intersection": true,
+      "unsupported": true,
+      "abstained": false
+    },
+    {
+      "current": 2,
+      "shadow": 0,
+      "falseHolds": 0,
+      "staleListed": 0,
+      "messages": 10,
+      "feasible": true,
+      "direct": true,
+      "network": false,
+      "local": 2,
+      "intersection": true,
+      "unsupported": true,
+      "abstained": false
+    },
+    {
+      "current": 2,
+      "shadow": 1,
+      "falseHolds": 0,
+      "staleListed": 0,
+      "messages": 10,
+      "feasible": false,
+      "direct": false,
+      "network": true,
+      "local": 0,
+      "intersection": false,
+      "unsupported": false,
+      "abstained": true
+    },
+    {
+      "current": 2,
+      "shadow": 2,
+      "falseHolds": 0,
+      "staleListed": 0,
+      "messages": 10,
+      "feasible": true,
+      "direct": false,
+      "network": false,
+      "local": 1,
+      "intersection": false,
+      "unsupported": true,
+      "abstained": false
+    }
+  ]
+}

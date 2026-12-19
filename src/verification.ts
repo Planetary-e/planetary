@@ -1,5 +1,5 @@
 import { gapCheck } from './gap-check.ts'
-import { briefBytes } from './effort.ts'
+import { gemmaId, briefBytes } from './effort.ts'
 import { inputs, type Work } from './collaboration.ts'
 import { exact } from './connection.ts'
 import { line, requireThat } from './policy.ts'
@@ -55,7 +55,7 @@ export async function beforeSynthesis(worker:Worker,read:Read,
     const {work,context}=read()
     const evidence=original(work,context)
     const follow=work.clarification
-    if(focus==='followup') requireThat(follow?.question.model && follow.answer?.model,
+    if(focus==='followup') requireThat(follow?.question.model===gemmaId && follow.answer?.model===gemmaId,
       'Reviewing a new approach requires an approved follow-up and answer.')
     const {text:reply,source}=work.response!
     return {evidence,context,task:work.task,id:work.id,peer:{reply,evidence:source},

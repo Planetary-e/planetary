@@ -49,3 +49,51 @@ test('reject duplicates, extra fields, malformed scores and impossible carryover
   t.panels[1][1].arm=t.panels[1][0].arm
   assert.throws(()=>replay(t))
 })
+
+test('offline designs keep the original three fields without the personal planning evidence limit',async()=>{
+  const {formatJob,decode}=await import('../../src/qwen.ts')
+  const job=formatJob({design:true,instructions:'Draft a fictional design.',data:'{}'},{effort:'high',loop:false})
+  assert.equal(job.max_tokens,960)
+  assert.equal(job.cache_prompt,false)
+  assert(job.chat_template_kwargs.enable_thinking)
+  const schema=job.response_format.json_schema.schema
+  assert.deepEqual(schema.required,['proposal','evidence','question'])
+  for(const field of Object.values(schema.properties))assert.deepEqual(field,{type:'string'})
+  const result={proposal:'Compare the two proposals.',evidence:'AB',question:'None'}
+  const reply=(value:object)=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify(value),reasoning_content:'synthetic marker'}}],
+    usage:{prompt_tokens:120,completion_tokens:63}})
+  assert.deepEqual(JSON.parse(decode(job,reply(result)).text),result)
+  assert.throws(()=>decode(job,reply({...result,grant:true})))
+  assert.throws(()=>decode(job,reply({...result,evidence:10})))
+})
+
+test('offline scorecards require local provenance, bounded attempts and unknown reasoning counts',async()=>{
+  const {localIdentity}=await import('./open-report.ts')
+  const t=reference()
+  t.provider=localIdentity
+  t.freshLast=false
+  t.attempts=72
+  for(const arm of ['direct','cold','learning']){
+    t.usage[arm]={calls:24,input:6100,output:12000,ms:1000,reasoning:null,cached:0}
+  }
+  assert.equal(replay(t).table.length,3)
+  for(const change of [{provider:'arbitrary'},{attempts:73},{attempts:71},{freshLast:true},{revision:'0'.repeat(40)}]){
+    assert.throws(()=>replay({...t,...change}))
+  }
+  for(const change of [{output:23041},{cached:1},{reasoning:0},{transcript:'prohibited'}]){
+    assert.throws(()=>replay({...t,usage:{...t.usage,cold:{...t.usage.cold,...change}}}))
+  }
+})
+
+test('the offline replication retains missing answers and scores all common completions',()=>{
+  const trial=JSON.parse(readFileSync('benchmarks/sovereign-open-gemma-v1.json','utf8'))
+  const result=replay(trial)
+  assert.equal(trial.attempts,68)
+  assert.equal(result.completeCases,4)
+  assert.equal(result.win,false)
+  assert.deepEqual(result.table.map(r=>[r.answers,r.usable,r.points,r.commonPoints,r.methods,r.cues]),[
+    [5,0,1,1,0,0],[6,0,3,2,0,0],[5,0,0,0,3,3]
+  ])
+  assert.equal(result.table.reduce((n,r)=>n+r.calls,0),60)
+  assert.deepEqual(result.pairs.map(r=>[r.wins,r.ties,r.losses]),[[0,7,1],[2,5,1],[0,6,2]])
+})

@@ -1,14 +1,14 @@
+import { startQwen } from '../src/qwen.ts'
 import { challengePairs } from './challenge-pairs.ts'
 import { challengeReview, displayReview } from '../src/challenge.ts'
 import { inputs, text } from '../src/collaboration.ts'
-import { startReasoner } from '../src/reason.ts'
 import { restartableWorker } from './model-worker.mjs'
 import { exchange, owner, requested, screen } from './study-owners.ts'
 import { digest } from './open-briefs.ts'
 
 const usage={promptTokens:0,completionTokens:0,maxCompletion:0,completed:0}
 console.log(digest(challengePairs))
-const worker=await restartableWorker(AbortSignal.timeout(1800000),s=>startReasoner(s,usage))
+const worker=await restartableWorker(AbortSignal.timeout(1800000),s=>startQwen(s,usage))
 const checked={async choose(input:unknown,signal:AbortSignal){
   return screen(await worker.choose(screen(input),AbortSignal.any([signal,AbortSignal.timeout(25000)])))
 }}

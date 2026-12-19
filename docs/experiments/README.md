@@ -1,5 +1,35 @@
 # Experiments
 
+[EXP-089](EXP-089.md) follows two complete Alpha 2 decisions with renewed permission and an ordinary email comparison.
+
+[EXP-088](EXP-088.md) compares adaptive private note order with memory alone and fixed procedures using offline Gemma.
+
+[EXP-087](EXP-087.md) checks readiness for a supervised comparison with workshop organizers, volunteers and venue hosts.
+
+[EXP-086](EXP-086.md) tests one requested result in the original email thread, including silence, withdrawal and changed proposals.
+
+[EXP-085](EXP-085.md) compares two proposal rounds with and without personal requirements and with an email checklist.
+
+[EXP-084](EXP-084.md) tests private checks for an audio-only guide, unverified access, an excess cost and a compatible recommendation against scripted ordinary email.
+
+[EXP-083](EXP-083.md) compares peer and email counterproposals, a refusal and a withdrawal against an ordinary email checklist.
+
+[EXP-082](EXP-082.md) tests one proposal workflow in four domains against an ordinary email checklist, with separate tie and no-overlap checks.
+
+[EXP-081](EXP-081.md) compares a workshop followed by an equipment pickup with and without retained lessons and with scripted ordinary email.
+
+[EXP-080](EXP-080.md) tests a fresh invitation after a refusal, an expired offer and one private venue reply across four live local nodes.
+
+[EXP-079](EXP-079.md) validates the paired workshop setup, directory choice and email-only controls before any human observation.
+
+[EXP-078](EXP-078.md) compares a workshop choice by two personal nodes and an ordinary email contact with an email-only checklist.
+
+[EXP-077](EXP-077.md) repeats the eight open-ended design challenges with offline Gemma, comparing direct revision, cold collaboration and reuse of prior methods and partner preferences.
+
+[EXP-076](EXP-076.md) compares local Gemma 4 E4B and Qwen3.5-4B on the same live community tasks.
+
+[EXP-075](EXP-075.md) tests offer screening and collaboration with fresh local model calls, separate encrypted notebooks and authenticated localhost channels.
+
 [EXP-074](EXP-074.md) separates voluntary passes from outdated offers and tests private timing and wording checks against fresh simulated districts.
 
 [EXP-073](EXP-073.md) compares private availability and retry advice on three cohorts of simulated districts and checks both sides on local relays.

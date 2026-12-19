@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { randomBytes } from 'node:crypto'
+import { createCipheriv,randomBytes } from 'node:crypto'
+import { gemmaId } from '../src/effort.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { catalogue,reviewJob,type Edit } from '../src/capabilities.ts'
 import { hour } from '../src/policy.ts'
@@ -43,6 +44,26 @@ test('onboarding and observations stay encrypted and bound to the workspace and 
   time(start+1)
   db.exec('UPDATE capability_vault SET revision=revision+1')
   assert.throws(()=>agent.current())
+})
+test('a Qwen-era schedule is retired without losing evidence or invoking Gemma',async t=>{
+  const db=new DatabaseSync(':memory:'),key=randomBytes(32)
+  t.after(()=>db.close())
+  let calls=0
+  const agent=catalogue(db,()=>key,'a',()=>start,async()=>{calls++;return output})
+  const prior=agent.edit(intro,0)
+  // Persist the previous format with a due review but no model binding.
+  const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',key,iv)
+  cipher.setAAD(Buffer.from(JSON.stringify(['planetary.capabilities',1,'a',prior.revision])))
+  const serialized=JSON.stringify({...prior,updated:start,next:start,until:start+hour})
+  db.prepare('UPDATE capability_vault SET sealed=?').run(Buffer.concat([
+    iv,cipher.update(serialized),cipher.final(),cipher.getAuthTag()]))
+  await assert.rejects(agent.review(prior.revision,signal(),true))
+  const current=agent.current()
+  assert.equal(current.next,undefined)
+  assert.equal(current.until,undefined)
+  assert.deepEqual(current.entries,prior.entries)
+  assert.equal(calls,0)
+  assert.equal(agent.edit(opt,current.revision).nightlyModel,gemmaId)
 })
 test('opt-in review survives restart, uses only active evidence, never confirms and expires at earliest source',async()=>{
   const calls:string[][]=[]

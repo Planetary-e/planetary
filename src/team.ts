@@ -1,7 +1,8 @@
+import { gemmaId } from './effort.ts'
 import { exact, identifier } from './connection.ts'
 import { liveWork, text, type Work } from './collaboration.ts'
 import { line, requireThat } from './policy.ts'
-import { startQwen } from './qwen.ts'
+import { startGemma } from './qwen.ts'
 import { reviewFit } from './applicability.ts'
 import { parseAdvice } from './reason.ts'
 import { deliver,holdRevision,inspectDraft,labeledChoice,restatement } from './execution.ts'
@@ -31,7 +32,7 @@ export function teamInputs(selected:Selection[],members:Map<string,Member>,now:n
     const {work:w,revision,available}=member.evidence()
     liveWork(w,now)
     requireThat(available&&revision===s.revision&&w.id===s.work&&w.task===s.task&&
-      w.decision==='accepted'&&w.response?.model===true&&w.response.team===true&&w.request&&
+      w.decision==='accepted'&&w.response?.model===gemmaId&&w.response.team===true&&w.request&&
       !w.declined&&!w.human&&!w.outcome&&!w.clarification&&w.objective&&w.criteria,
       'A response changed or permission is unavailable. Review the current answers.')
     goal??=w.objective
@@ -43,7 +44,7 @@ export function teamInputs(selected:Selection[],members:Map<string,Member>,now:n
   return {expires,data:JSON.stringify({goal,criterion,contributions})}
 }
 
-export async function combine(data:{approved:true,selected:Selection[]},members:Map<string,Member>,signal:AbortSignal,start=startQwen){
+export async function combine(data:{approved:true,selected:Selection[]},members:Map<string,Member>,signal:AbortSignal,start=startGemma){
   exact(data,'approved,selected')
   requireThat(data.approved===true)
   return guarded(()=>teamInputs(data.selected,members,Date.now()),data.selected.map(s=>members.get(s.peer)!),
@@ -83,7 +84,7 @@ export async function combine(data:{approved:true,selected:Selection[]},members:
 }
 
 type OfferReview={approved:true,effort?:'medium',need:string,peer:string,scope:string,revision:number,work:string,offer:string}
-export async function assessOffer(data:OfferReview,members:Map<string,Member>,signal:AbortSignal,start=startQwen){
+export async function assessOffer(data:OfferReview,members:Map<string,Member>,signal:AbortSignal,start=startGemma){
   exact(data,data.effort===undefined?'approved,need,offer,peer,revision,scope,work':'approved,effort,need,offer,peer,revision,scope,work')
   requireThat(data.effort===undefined||data.effort==='medium')
   const member=members.get(data.peer)
@@ -95,14 +96,14 @@ export async function assessOffer(data:OfferReview,members:Map<string,Member>,si
     const {work:w,revision,available}=member.evidence()
     liveWork(w,Date.now())
     requireThat(available&&revision===data.revision&&w.id===data.work&&!w.invitation&&!w.human&&
-      w.offer?.id===data.offer&&w.offer.model===true,'Review the current offer and its permissions.')
+      w.offer?.id===data.offer&&w.offer.model===gemmaId,'Review the current offer and its permissions.')
     return {data:w.offer.text,expires:w.expires}
   },[member],signal,start,data.effort??'off',(engine,initial,active)=>reviewFit(engine,need,initial.data,active))
 }
 
 async function guarded<T>(read:()=>{data:string,expires:number},members:Member[],signal:AbortSignal,
-  start:typeof startQwen,effort:'high'|'medium'|'off',
-  run:(engine:Awaited<ReturnType<typeof startQwen>>,input:ReturnType<typeof read>,signal:AbortSignal,refresh:()=>Promise<void>)=>Promise<T>){
+  start:typeof startGemma,effort:'high'|'medium'|'off',
+  run:(engine:Awaited<ReturnType<typeof startGemma>>,input:ReturnType<typeof read>,signal:AbortSignal,refresh:()=>Promise<void>)=>Promise<T>){
   const initial=read()
   const deadline=AbortSignal.any([signal,AbortSignal.timeout(Math.max(0,Math.min(initial.expires-Date.now(),150000)))])
   function check(){

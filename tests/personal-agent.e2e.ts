@@ -41,7 +41,7 @@ test('private agent reviews words locally and only remembers an approved correct
   await page.getByText(/¿Se aplican ambas/).waitFor()
   const details = page.getByText('Compare meaning on this Mac')
   await details.click()
-  await page.getByText(/Qwen3.5-4B running offline/).waitFor()
+  await page.getByText(/Gemma 4 E4B running offline/).waitFor()
   const compare = button('Compare once on this Mac')
   assert.ok(await compare.isDisabled())
   await page.getByLabel('Prefiero las tardes').check()
@@ -102,7 +102,7 @@ test('private agent reviews words locally and only remembers an approved correct
   assert.ok(outgoing.every(s => s.startsWith('http://127.0.0.1:')))
 })
 
-test('Qwen planning is a separate private action and leaves no new memory', {
+test('Gemma planning is a separate private action and leaves no new memory', {
   timeout:210000, skip:process.env.PLANETARY_TEST_MODEL !== '1'
 },async t=>{
   const { oak } = await localPeers(t,5970)
@@ -124,14 +124,14 @@ test('Qwen planning is a separate private action and leaves no new memory', {
   await click('Think it through')
   await input.fill('Help me design an outdoor drawing exercise.')
   await click('Think it through')
-  await page.getByText('Plan privately with Qwen').click()
+  await page.getByText('Plan privately with Gemma').click()
   assert.equal(jobs.length,0)
   await click('Draft a private plan')
-  await page.getByText('Private Qwen suggestion').waitFor()
+  await page.getByText('Private Gemma suggestion').waitFor()
   assert.equal(jobs.length,1)
   assert.deepEqual(jobs[0],{action:'privatePlan',text:'Help me design an outdoor drawing exercise.',approved:true,ids:[]})
   await click('Discard plan')
-  assert.equal(await page.getByText('Private Qwen suggestion').count(),0)
+  assert.equal(await page.getByText('Private Gemma suggestion').count(),0)
   await page.getByLabel('Thinking effort').selectOption('medium')
   await page.getByLabel('Review and revise locally').check()
   const response=page.waitForResponse(r=>r.url().endsWith('/api/memory') &&
@@ -154,7 +154,7 @@ test('Qwen planning is a separate private action and leaves no new memory', {
   assert(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth))
 })
 
-test('private planning sends the whole approved long input through the browser and into Qwen', {
+test('private planning sends the whole approved long input through the browser and into Gemma', {
   timeout:160000, skip:process.env.PLANETARY_TEST_MODEL !== '1'
 },async t=>{
   const {oak}=await localPeers(t,5978)
@@ -173,7 +173,7 @@ test('private planning sends the whole approved long input through the browser a
   assert.equal((await input.inputValue()).length,10002)
   await input.fill(long)
   await click('Think it through')
-  await page.getByText('Plan privately with Qwen').click()
+  await page.getByText('Plan privately with Gemma').click()
   await page.getByText(/16,384-token context/).waitFor()
   const pending=page.waitForResponse(r=>r.url().endsWith('/api/memory') &&
     r.request().postDataJSON().command.action==='privatePlan',{timeout:130000})
@@ -198,7 +198,7 @@ test('delegated tasks on a phone keep only the current result and require an exp
   const click=(name:string)=>page.getByRole('button',{name,exact:true}).click()
   const sent:any[]=[]
   // Exercise late replies, owner corrections and the UI without model weights.
-  // The separate collaboration trial uses the real local dispatcher and Qwen.
+  // The separate collaboration trial uses the real local dispatcher and Gemma.
   let unblock!:()=>void
   const pause=new Promise<void>(resolve=>{unblock=resolve})
   await page.route('**/api/memory',async route=>{
@@ -248,4 +248,54 @@ test('delegated tasks on a phone keep only the current result and require an exp
   assert(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth))
   await click('Back to notes and reflection')
   await page.getByText('What I remember · 0').waitFor()
+})
+
+test('private order needs four distinct reviews and approval, rolls back and clears on withdrawal', {timeout:45000}, async t=>{
+  const {oak}=await localPeers(t,15870)
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  t.after(()=>browser.close())
+  const page=await browser.newPage({viewport:{width:390,height:844}})
+  page.setDefaultTimeout(5000)
+  const sent:string[]=[]
+  page.on('request',req=>sent.push(req.url()+(req.postData()??'')))
+  await page.goto(oak.url)
+  const button=(name:string)=>page.getByRole('button',{name,exact:true})
+  await button('Your private agent').click()
+  for (const [i,text] of ['Garden meetings are indoors','Garden lighting costs €22'].entries()){
+    await button('Write my own note').click()
+    await page.getByLabel('What to remember').fill(text)
+    await button('Remember this').click()
+    await page.getByText('What I remember · '+(i+1)).waitFor()
+  }
+  const ask=async(text:string)=>{
+    await page.locator('#private-thought').fill('I need garden '+text+' PRIVATE_ORDER')
+    await button('Think it through').click()
+  }
+  const view=page.locator('.agent-recall').filter({hasText:'Related notes you confirmed'})
+  const first=()=>view.locator('div > p').filter({hasText:/^Garden/}).first().innerText()
+  await ask('lighting')
+  await view.getByText('Improve the order of these notes').click()
+  await button('Try learning in this view').click()
+  await button('This one first').last().click()
+  await ask('lighting!')
+  assert.equal(await button('This one first').count(),0)
+  for(const prompt of ['lighting prices','lighting costs','lighting details']){
+    await ask(prompt)
+    await button('This one first').last().click()
+  }
+  assert.match(await first(),/meetings/)
+  await button('Use this order').click()
+  assert.match(await first(),/lighting/)
+  await ask('meetings before lighting costs')
+  await button('This one first').last().click()
+  await view.getByText(/Original order restored/).waitFor()
+  assert.match(await first(),/meetings/)
+  assert(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth))
+  const recall=page.getByLabel('Use active notes for these questions')
+  await recall.uncheck()
+  assert.equal(await view.count(),0)
+  await recall.check()
+  await view.getByText('Improve the order of these notes').waitFor()
+  assert.equal(await view.getByText('Order history').count(),0)
+  assert(sent.every(s=>!s.includes('PRIVATE_ORDER')&&!s.includes('overlap')))
 })

@@ -4,7 +4,11 @@
 
 Planetary is an open-source project to help people find one another, agree on what each will contribute and follow through. People can work directly or choose a personal agent that learns how they like to work. Each owner chooses how their agent runs.
 
-**What works today.** [Alpha 1](docs/alpha.md) is a local rehearsal with fictional data. One operator can open all roles. The team and test mailbox have been exercised separately. [Our next test](docs/shared-goal.md) asks whether two independent owners and a person using ordinary email can reach one decision together with less effort than email alone.
+**[Try Alpha 2](docs/alpha-2.md)** with `npm run alpha:2` on a prepared Mac. Two enrolled participants and a person using ordinary test email can reach one recommendation together. Optional private preparation, individual checks and renewed consent are part of the same local experience. [Two scripted goals](docs/experiments/EXP-089.md) reached the same decisions as email alone. Real human benefit remains untested.
+
+**What works today.** [Alpha 1](docs/alpha.md) remains available. In a separate [shared goal rehearsal](docs/shared-goal.md#rehearse-locally), two local nodes and a venue contact using ordinary test email choose one workshop slot. A different reply changes the decision. No AI or real booking is involved. [The scripted comparison](docs/experiments/EXP-078.md) measures software behaviour. Real participant effort remains unknown. The [first supervised trial](docs/shared-goal.md#first-community-trial) is prepared for local workshop organizers, volunteers and venue hosts.
+
+[Choose together](docs/shared-goal.md#propose-alternatives-across-domains) lets an organizer write a fictional goal and name two to four alternatives. A peer and an ordinary test email participant review them independently. The organizer can return one mutually supported choice. [Four local examples](docs/experiments/EXP-082.md) use the same workflow. No purchase, booking or binding vote follows. A peer or email participant can also [suggest one new alternative](docs/shared-goal.md#negotiate-one-alternative). All three people must approve the replacement. Each can [check a requirement privately](docs/shared-goal.md#check-a-requirement-privately) before agreeing. An owner can [remember one requirement](docs/shared-goal.md#remember-a-requirement-between-goals) and approve its use again on the next goal. The person using ordinary email can [request the result](docs/shared-goal.md#return-the-recommendation-by-email) in the same thread.
 
 [Mission](MISSION.md) · [Roadmap](ROADMAP.md) · [Alpha evidence](docs/alpha.md#how-the-experiments-inform-this-release) · [Research through EXP-058](docs/research-report.md)
 
@@ -16,7 +20,7 @@ The [Resonance communication rehearsal](docs/experiments/EXP-020.md) runs separa
 
 ## Start the local alpha
 
-The [Alpha guide](docs/alpha.md) combines the private assistant, team discovery, human-only test email, authorized contributions and owner review. Use fictional details on a prepared Mac. The private launcher opens separate participant sessions. From the Git root run
+The [Alpha 1 guide](docs/alpha.md) combines the private assistant, team discovery, human-only test email, authorized contributions and owner review. Use fictional details on a prepared Mac. The private launcher opens separate participant sessions. From the Git root run
 
 ```sh
 RESONANCE_MODELS=/path/to/offline/models npm run alpha -- ../resonance /path/to/prepared/resonance
@@ -38,13 +42,13 @@ From the Git root with Node 24.15+ on the 24 series, installed project dependenc
 
 **Draft privately and reconcile** lets the requester combine two proposals or check one side first for conflicts. The owner can record an overlooked constraint as a process lesson and choose whether to reuse it with renewed consent.
 
-To test a tentative approach, [challenge assumptions](docs/decisions/031-reciprocal-challenge.md) on both sides. The contributor can challenge the request with private evidence and decide what to disclose. The requester can challenge the reply before planning. Qwen may pause for clarification. Only a person can approve the result. The previous check [missed four of 26 private vetoes](docs/experiments/EXP-032.md).
+To test a tentative approach, [challenge assumptions](docs/decisions/031-reciprocal-challenge.md) on both sides. The contributor can challenge the request with private evidence and decide what to disclose. The requester can challenge the reply before planning. Gemma may pause for clarification. Only a person can approve the result. The previous check [missed four of 26 private vetoes](docs/experiments/EXP-032.md).
 
 Before joint planning, a [separate check](docs/decisions/032-constraint-verification.md) compares your goal with the original evidence without seeing a proposed solution. If only a method is blocked, the model needs a source for an alternative. If the goal is blocked or evidence is insufficient, it withholds the plan. Review the cited records yourself. See [the paired evaluation](docs/experiments/EXP-033.md).
 
 Before deciding, the requester can [ask for one missing fact](docs/decisions/029-follow-up.md). A contributor can decline or provide an answer with fresh permission. For a pair of related quantities, the requester can check the arithmetic and correct the model's interpretation locally. [Tests on 48 incomplete numerical cases](docs/experiments/EXP-029.md) found four correct and four wrong plans with guided questions. Review both sources yourself.
 
-In a [local model comparison](docs/experiments/EXP-030.md), Qwen3.5-4B solved 75 of 96 incomplete numerical cases with guided questions and direct generation. It also returned nine wrong plans. Personal agents now use [offline Qwen](docs/local-network.md#local-qwen-setup) on supported Macs. Use **Draft a private plan** to reason over the displayed message and only the notes you select. No model runs automatically.
+In a [local model comparison](docs/experiments/EXP-030.md), Qwen3.5-4B solved 75 of 96 incomplete numerical cases with guided questions and direct generation. It also returned nine wrong plans. Personal agents now use [offline Gemma 4 E4B](docs/local-network.md#local-gemma-setup) on supported Macs. Use **Draft a private plan** to reason over the displayed message and only the notes you select. No model runs automatically.
 
 In [36 new open-ended Qwen challenges](docs/experiments/EXP-031.md), simple synthesis produced 21 usable plans, independent work 17 and evolving review 15. These internal ratings leave the advantage of coordination uncertain.
 

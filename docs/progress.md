@@ -2,9 +2,37 @@
 
 ## Direction · 19 December 2026
 
-[Decision 060](decisions/060-peoples-network.md) prioritizes verified cooperation and participant effort. The next [shared goal trial](shared-goal.md) addresses the separate email and team objectives in [EXP-068](experiments/EXP-068.md). This is a planning update. Alpha 1 and the recorded results below are unchanged.
+[Decision 060](decisions/060-peoples-network.md) prioritizes verified cooperation and participant effort. [Shared goal review v1](shared-goal.md) addresses the separate email and team objectives in [EXP-068](experiments/EXP-068.md). [EXP-078](experiments/EXP-078.md) compares a one-host rehearsal with ordinary test email. The venue changes the decision. Email remains the simpler control. Validate the effort of each person before any broader pilot. Alpha 1 and earlier results remain available.
 
-## Current milestone · 18 December 2026
+## Current milestone · 19 December 2026
+
+[Alpha 2](alpha-2.md) is available as a local preview alongside Alpha 1. [EXP-089](experiments/EXP-089.md) delivered two different decisions with ordinary email as the deciding contribution, and exercised offline planning separately. Email alone reached the same results faster. [Decision 072](decisions/072-alpha-two.md) records the release boundary. Test human effort and comprehension before expanding the preview.
+
+[Harness Evolution v1](decisions/071-harness-evolution.md) lets a person [test a private note order](local-network.md#try-a-different-order-for-related-notes), inspect paired results, approve a change or restore the original. [EXP-088](experiments/EXP-088.md) ran 200 offline Gemma decisions. With enriched notes, the learned method scored 19/24 versus 20 for fixed overlap. With mixed note categories, personalized ordering scored 13/16 versus 11 for the strongest fixed rule. Both tests required frequent simulated ratings. Keep it optional and session-only. No human effort or collaboration benefit has been established.
+
+[Decision 070](decisions/070-workshop-community.md) selects local workshop organizers, volunteers and venue hosts. [EXP-087](experiments/EXP-087.md) rehearses the [first community trial](shared-goal.md#first-community-trial) in both orders. No participants have been contacted. The next evidence must come from consenting people.
+
+[EXP-086](experiments/EXP-086.md) tests [returning a result to the email participant](shared-goal.md#return-the-recommendation-by-email) with independent approval by all three people. The next product gate is the supervised comparison with ordinary coordination. Measure each person’s effort before adding more steps.
+
+[EXP-085](experiments/EXP-085.md) tests [renewed use of a private requirement](shared-goal.md#remember-a-requirement-between-goals) on two independent personal nodes with different goals.
+
+[EXP-084](experiments/EXP-084.md) replays the audio failure with a [private feasibility check](shared-goal.md#check-a-requirement-privately). The test mail client stops a conflicting draft when Sam supplies the observation. Plain email relies on honest self-reporting. Both workflows still need testing with independent participants.
+
+[EXP-083](experiments/EXP-083.md) exercises [one revision](shared-goal.md#negotiate-one-alternative) from either a peer or an ordinary email participant. Both scripted workflows delivered two revised recommendations and stopped twice. Ordinary email was faster. A rehearsal exposed how consent can pass even when a suggestion conflicts with a private requirement. Test comprehension and effort with people before expanding negotiation.
+
+[EXP-082](experiments/EXP-082.md) exercises the [same proposal workflow](shared-goal.md#propose-alternatives-across-domains) for an online project, an offline gathering, a fictional purchase and a nonbinding recommendation. Each owner enters or reviews named options in the browser. The third person replies by ordinary test email. The scope ends at an agreed recommendation.
+
+[EXP-081](experiments/EXP-081.md) tests [learning across two goals](shared-goal.md#carry-lessons-into-a-different-task). The organizer can correct a spending limit, review a prior role by renewed mutual agreement and restore an earlier method. The known-pair comparison cannot establish a discovery or human benefit.
+
+[EXP-080](experiments/EXP-080.md) exercises [Workshop routing v1](shared-goal.md#rehearse-routing-across-live-contributors). Three live contributor processes can offer help for a limited time. The organizer can choose again after an explicit refusal. The newcomer is pre-enrolled. The original paired usability session remains separate and pending.
+
+[EXP-079](experiments/EXP-079.md) prepares [two supervised rounds](shared-goal.md#run-the-paired-session) in either order. Scripted checks exercised a directory, two independently controlled owner processes, ordinary test mail and the email-only comparison. Human observations are still pending.
+
+[EXP-077](experiments/EXP-077.md) repeated the eight open-ended designs with local Gemma at high effort. None of the three workflows delivered a fully usable design. Eight of 24 attempts were missing and 16 incomplete designs reached review. A separate map reproduction hit the 960-token cap. At 1,280, the answer finished but still violated a route constraint. [Replay](../benchmarks/README.md#open-ended-local-gemma-replication).
+
+[EXP-076](experiments/EXP-076.md) repeated the twelve community cases with [offline Gemma 4 E4B](decisions/061-gemma.md). The network scored 11/12 versus Qwen’s 6/12, and direct Gemma scored 9/12. Both Gemma arms solved eight feasible requests. The network correctly rejected two more infeasible requests at 4.24 times the direct token use. The application now uses Gemma. Earlier Qwen grants and overnight schedules cannot authorize the new engine. [Setup](local-network.md#local-gemma-setup) · [Replay](../benchmarks/README.md#live-community-pilot).
+
+[EXP-075](experiments/EXP-075.md) used 108 live local Qwen calls, 24 logical assistant workspaces and 120 authenticated application messages. All teams formed. Direct Qwen scored 5/12 and the network 6/12 at 4.28 times the token use. Intersecting the approved option sets scored 8/12. Three failures persisted in the evidence and three correct intersections were lost during synthesis. Test consistency and specialist verification on new tasks before rollout. [Replay](../benchmarks/README.md#live-community-pilot).
 
 [EXP-074](experiments/EXP-074.md) traced most additional declines to more people reaching a decision. Private offer checks, saving the last daily invitation and single-role clarification together gained 2,147 completions across twelve fresh districts. With fewer clarifications, mismatches rose. [Draft holds and reminders](alpha.md#manage-availability) are optional. The time cost to real owners remains unmeasured.
 

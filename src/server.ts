@@ -1,3 +1,4 @@
+import { workshopRouting } from './workshop-routing.ts'
 import { checkWording } from './precontact.ts'
 import { assessOffer, combine } from './team.ts'
 import { readFileSync } from 'node:fs'
@@ -47,6 +48,8 @@ type Workspace = Awaited<ReturnType<typeof workspace>> & typeof routes[number] &
   identity: Identity | undefined, enabled: boolean
 }
 const workspaces = new Map<string, Workspace>()
+const routed=!!(process.env.PLANETARY_SHARED_UNTIL && process.env.PLANETARY_TEAM)
+const routing=routed && role==='a'?workshopRouting(Number(process.env.PLANETARY_SHARED_UNTIL)):undefined
 for (const route of routes) {
   const { pairing } = route
   let identity: Identity | undefined
@@ -56,7 +59,7 @@ for (const route of routes) {
     try { identity = pairing.open() } catch { identity = undefined }
   }
   const state = await workspace(role, route.name, scoped, base, route.target, identity, pairing,
-    role==='a'&&process.env.PLANETARY_TEAM ? name=>workspaces.get(name) : undefined)
+    role==='a'&&process.env.PLANETARY_TEAM ? name=>workspaces.get(name) : undefined,routing)
   workspaces.set(route.name, { ...route, ...state, identity, enabled: !pairing || !!identity })
 }
 
@@ -89,7 +92,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, remote?: Worksp
     }
     const notes = path === '/api/memory'
     if (notes) requireThat(!remote && role !== 'c' && req.method === 'POST')
-    const team = path === '/api/team' && role === 'a' && !!process.env.PLANETARY_TEAM
+    const team = !routed && path === '/api/team' && role === 'a' && !!process.env.PLANETARY_TEAM
     const owner = !remote && (path === '/api' || notes || team)
     if (remote) {
       requireThat(role === 'b' && path === '/peer' && !req.headers.authorization && !req.headers['planetary-peer'])
