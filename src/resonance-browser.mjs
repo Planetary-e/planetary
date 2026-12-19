@@ -515,6 +515,12 @@ export async function browserRoute(local, identity, name, settings) {
     } else if (['objective', 'offerWork'].includes(cmd.action)) {
       requireThat(idle && !w && !(reserve && role === 'a'))
       owner.work = begin(role, cmd, Date.now())
+      if (process.env.PLANETARY_SHARED_UNTIL) {
+        const deadline = Number(process.env.PLANETARY_SHARED_UNTIL)
+        requireThat(Number.isSafeInteger(deadline) && Date.now()<deadline && deadline<=owner.work.expires)
+        owner.work.shared = true
+        owner.work.expires = deadline
+      }
       if (role === 'a') local.save(snapshot)
       else await publish(snapshot)
     } else if (cmd.action === 'closeWork') {
@@ -539,7 +545,9 @@ export async function browserRoute(local, identity, name, settings) {
       await publish(snapshot)
     } else {
       requireThat(state.stage === 'active')
-      if (cmd.action === 'reviewWork') await checkWork()
+      // Shared goal review checks the peer immediately before refreshing
+      // the private inbox. Never interpret a plain review as a release.
+      if (cmd.action === 'reviewWork' && !w?.shared) await checkWork()
       await delayed.command(cmd, snapshot)
       nextPoll = 0
     }

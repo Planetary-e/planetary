@@ -1,3 +1,4 @@
+import './shared-goal.cases.ts'
 import { gemmaId } from '../src/effort.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'

@@ -28,6 +28,8 @@ See [Decision 007](docs/decisions/007-local-network.md) for the implemented loca
 
 [Decision 043](docs/decisions/043-precontact.md) keeps clarification and candidate assessment separate. Local Gemma receives one requester-selected field before search. The browser compares current scores for identical wording. Owners retain control over discovery and every channel request.
 
+[Decision 062](docs/decisions/062-shared-goal.md) adds an opt-in, model-free review to the same browser and channel. The organizer holds the goal and a temporary private assessment. The peer holds only its side of the task. An isolated test mail service holds the ordinary reply. The organizer checks a fresh reply and peer status before releasing a single supported option ID. A common goal requires no global participant identifier.
+
 ## Current capabilities and remaining work
 
 | Component | Starting point and responsibility |

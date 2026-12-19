@@ -4,7 +4,7 @@
 
 Planetary is an open-source project to help people find one another, agree on what each will contribute and follow through. People can work directly or choose a personal agent that learns how they like to work. Each owner chooses how their agent runs.
 
-**What works today.** [Alpha 1](docs/alpha.md) is a local rehearsal with fictional data. One operator can open all roles. The team and test mailbox have been exercised separately. [Our next test](docs/shared-goal.md) asks whether two independent owners and a person using ordinary email can reach one decision together with less effort than email alone.
+**What works today.** [Alpha 1](docs/alpha.md) remains available. In a separate [shared goal rehearsal](docs/shared-goal.md#rehearse-locally), two local nodes and a venue contact using ordinary test email choose one workshop slot. A different reply changes the decision. No AI or real booking is involved. [The scripted comparison](docs/experiments/EXP-078.md) measures software behaviour. Real participant effort remains unknown.
 
 [Mission](MISSION.md) · [Roadmap](ROADMAP.md) · [Alpha evidence](docs/alpha.md#how-the-experiments-inform-this-release) · [Research through EXP-058](docs/research-report.md)
 

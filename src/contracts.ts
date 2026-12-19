@@ -56,7 +56,7 @@ export type ChannelView = {
   pending: boolean
   expires?: number
 }
-export type Command = WorkCommand
+export type Command = WorkCommand | import('./shared-goal.ts').TrialCommand
   | { action:'setAttention',limit:number }
   | { action:'pauseOffer' }
   | { action:'resumeOffer',approved:true }

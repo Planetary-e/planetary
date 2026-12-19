@@ -13,6 +13,7 @@ type Clarification = {
 }
 type Disclosure = { text: string, model: false | typeof gemmaId }
 export type Work = {
+  shared?:true, selection?:string,
   id: string, expires: number, objective?: string, criteria?: string,
   offer?: Disclosure & { id: string }, invitation?: string, requestedHistory?: boolean,
   decision?: 'accepted' | 'declined', mutual?: boolean, task?: string,
@@ -134,9 +135,14 @@ export function decide(work: Work, role: Side, cmd: WorkCommand, now: number) {
   if (cmd.action === 'reviewWork') {
     exact(cmd, 'accept,action,reason')
     requireThat(role === 'a' && work.response && (!work.clarification || work.clarification.answer !== undefined))
+    if(work.shared) {
+      requireThat(cmd.accept===true && work.response.model===false && /^[A-D]$/.test(cmd.reason)
+        && work.response.text.includes(cmd.reason) && work.criteria?.includes(cmd.reason))
+      work.selection=cmd.reason
+    }
     work.outcome = flag(cmd.accept) ? 'accepted' : 'rejected'
     work.review = text(cmd.reason, 180)
-    return
+    return work.shared ? 'selection' : undefined
   }
   requireThat(role === 'b' && !work.response)
   if (cmd.action === 'declineWork') {
@@ -174,6 +180,10 @@ export function projectMessage(w: Work, role: Side, kind: string, nonce: string,
     return { ...link, approved: w.decision === 'accepted', history: flag(w.mutual) }
   }
   requireThat(w.decision === 'accepted' && w.task && w.request)
+  if (kind === 'selection') {
+    requireThat(role==='a' && w.shared && w.outcome==='accepted' && w.selection && /^[A-D]$/.test(w.selection))
+    return {...link,task:w.task,option:w.selection}
+  }
   if (kind === 'exchange') {
     requireThat(role === 'a' && !w.response && !w.declined)
     return { ...link, task: w.task, request: disclosure(w.request) }
@@ -233,6 +243,14 @@ export function applyMessage(w: Work, role: Side, body: any, now: number) {
   }
   requireThat(w.decision === 'accepted')
   identifier(body.task)
+  if (body.kind==='selection') {
+    exact(body,'invitation,kind,nonce,offer,option,task')
+    requireThat(role==='b' && w.shared && w.task===body.task && w.response?.model===false &&
+      typeof body.option==='string' && /^[A-D]$/.test(body.option) && w.response.text.includes(body.option))
+    w.selection=body.option
+    w.outcome='accepted'
+    return
+  }
   if (role === 'b' && body.kind === 'exchange') {
     exact(body, 'invitation,kind,nonce,offer,request,task')
     exact(body.request, 'model,text')

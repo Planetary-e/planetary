@@ -1,6 +1,6 @@
 # One shared goal, three people
 
-**Proposed next trial · 19 December 2026.** [EXP-068](experiments/EXP-068.md) closed the email goal before starting team work. This trial keeps one goal open and gives the email participant a decisive contribution. No result has been recorded.
+**Local trial · 19 December 2026.** [EXP-068](experiments/EXP-068.md) closed the email goal before starting team work. This trial keeps one goal open and gives the email participant a decisive contribution. [Scripted results](experiments/EXP-078.md) · [Rehearsal](#rehearse-locally) · [Human protocol](#consenting-tester-protocol).
 
 ## A decision everyone can check
 
@@ -34,3 +34,28 @@ Proceed to a broader pilot only if the workflow is safe and the comparison shows
 ## Next learning test
 
 On a different task, change who holds the decisive information. Compare ordinary coordination and a network with learning disabled against personal memory, relationship history and a revised method separately. Hold model and budget constant for attribution. Restore the earlier method and verify that the changed behaviour disappears without restoring revoked data. Track whether an outdated relationship causes the wrong person to be contacted.
+
+## Rehearse locally
+
+This is a disposable synthetic workshop. The [assessment and boundaries](decisions/062-shared-goal.md) explain what to preserve from Alpha 1. The exercise requires the same prepared local Resonance checkout and dependencies as [the collaboration workflow](local-network.md). No model files or provider credentials are needed. From the repository root, set `RESONANCE_CHECKOUT` and `RESONANCE_DEPENDENCIES` to those local directories. Run `npm run trial:shared`. Keep the printed directory private. The launcher creates a fresh runtime, two software identities, a loopback relay and one opt-in test mail account. No real addresses.
+
+1. Open only your own `organizer/open.html` or `contributor/open.html` in separate browser profiles. The supervisor can open both. The 20-minute timer starts at launch. Organizer and contributor receive separate fact sheets with only their columns and common option IDs. The evaluator alone uses the table above.
+2. As Alex, mark every ID meeting the private spending and seating limits and save. As Lee, publish availability. Alex searches, requests a channel, waits for Lee to agree, verifies the offer and invites Lee. After Lee accepts, Alex reviews and sends the question. Lee checks all staffed, equipped IDs and sends them or declines. Wait through relay quota pauses. Either owner can withdraw.
+3. Alex checks Lee’s contribution and the exact proposed email before sending it once. Sam uses a Maildir-capable client with `venue/inbox` as the inbox. The isolated test credentials and SMTP port are in `venue/smtp.json`. Use authenticated plain SMTP to `127.0.0.1` on that port only. Keep the profile outside the repository. No Planetary invitation link, account or software is needed. The test service assumes prior agreement to receive one synthetic request.
+4. Sam replies to the message in plain text without quoting or a signature. For a positive answer use the wording in the email with the available letters. A refusal needs no special wording. Another reply before confirmation withdraws support. Alex chooses **Check test email**, checks all three contributions and explicitly approves the chosen ID for Lee. A private assessment does not book the room. Any unsupported outcome stays open until withdrawal or expiry. Close with Ctrl+C. A crash can leave a private runtime behind.
+5. For automated reproduction set `CHROMIUM_PATH` to an installed Playwright-compatible Chromium if needed. Run `npm run test:shared` and `npm run test:shared -- --guards` separately. Use the existing Node 24, Python 3 and local dependencies. The automated roles use a ten-minute deadline, localhost ports 4950–4953 or 4970–4973 and ephemeral relay ports. See [EXP-078](experiments/EXP-078.md).
+
+## Consenting tester protocol
+
+Recruit three independent volunteers only after they understand the test operator’s access, the synthetic task, the scope of each disclosure, the right to stop and the absence of real commitments. Use dedicated local test accounts and separate supervised sessions. The operator distributes only the appropriate role information, never the evaluator key or another person's credentials. First verify the participant’s mail client and ability to refuse. Stop on any unexpected disclosure.
+
+Prepare fresh, equivalently difficult private sheets and seal the scoring key before either workflow. Balance order across trios and rotate labels. Use identical deadlines and the same ordinary mail tools in both arms. The manual team may use a checklist. Let people choose wording and corrections. Record any help needed, including configuration. Keep failures and nonresponses. Independently check the delivered result against the key and stop conditions. Record aggregates without message text, addresses or identities.
+
+| Record per trial | Organizer | Contributor | Venue |
+|---|---|---|---|
+| Setup minutes and active working minutes, measured separately | | | |
+| Incoming messages, outgoing messages, interruptions requiring a context switch | | | |
+| Clarifications, assistance, unexpected exposure and out-of-pocket cost | | | |
+| Understood the choice and refusal? Would use again? Why? | | | |
+
+For the group record deadline, elapsed time from setup through verified receipt or stop, accuracy, unsupported confirmations, missed feasible solutions and whether a withdrawal was respected. Distinguish machine waiting from active work. A win for the organizer cannot offset unacceptable work for someone else. Retain ordinary email where it is simpler. The next learning experiment remains deferred.

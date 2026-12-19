@@ -63,6 +63,7 @@
 | [059](059-availability.md) | Local prototype | Keep invitation limits and availability under contributor control |
 | [060](060-peoples-network.md) | Accepted | Judge cooperation by shared outcomes and participant effort, with owner-selected inference |
 | [061](061-gemma.md) | Local prototype | Use offline Gemma 4 E4B with model-specific approvals |
+| [062](062-shared-goal.md) | Local prototype | Check one shared goal across an approved peer contribution and a private ordinary email reply |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

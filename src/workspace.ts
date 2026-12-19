@@ -105,6 +105,13 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
   const peer = role === 'a' ? channel?.peer ?? collaboration(peerPort, identity) : undefined
   const mail = role === 'a' ? mailClient(base + 3, base + 2, MAIL!) : undefined
 
+  const trial = process.env.PLANETARY_SHARED_UNTIL && role!=='c'
+    ? (await import('./shared-goal.ts')).sharedGoal(role,Number(process.env.PLANETARY_SHARED_UNTIL),
+        process.env.TRIAL_THREAD,mail) : undefined
+  requireThat(!trial || (channel?.view().general && !scoped && !PLANETARY_TEAM))
+  const saved=local.load().view
+  if(saved.role!=='c' && saved.work && !saved.work.closed)
+    requireThat(!!saved.work.shared===!!trial,'Restart with the original collaboration mode.')
   const general = channel?.view().general ? await import('./work-api.ts') : undefined
   const agent = general && role !== 'c' && memory ? general.workAgent(role, local.db,
     identity?.binding ?? '', existing => memoryKey(role, name, localProtection(role, name), existing),
@@ -145,7 +152,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
         save(state)
         return snapshot()
       }
-      return { revision: state.revision, view: { role, work }, peerReady: !!pairing?.active(), channel: channel?.view() }
+      return { trial:trial?.view(work,state.revision), revision: state.revision, view: { role, work }, peerReady: !!pairing?.active(), channel: channel?.view() }
     }
     if (state.view.role !== 'c') {
       const before = JSON.stringify(state.view)
@@ -180,6 +187,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
       local.bind(identity.binding, caller, advisor => incoming(advisor, data, Date.now()))
     }
     if (path === '/api/memory') {
+      requireThat(!trial)
       requireThat(!remote && memory && method === 'POST' && data.scope === scope)
       exact(data, data.command.action === 'read' ? 'command,scope' : 'command,revision,scope')
       if(skills){
@@ -294,6 +302,13 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
       const { revision, command } = data
       const state = load()
       requireThat(revision === state.revision, 'This view has changed. Check the latest details and try again.')
+      if(trial) {
+        requireThat(!remote && channel && state.view.role!=='c')
+        exact(data,'command,revision,scope')
+        const step=await trial.act(command,state.view.work,revision,()=>channel.checkWork())
+        if(step) requireThat(await channel.command(step))
+        return snapshot()
+      }
       // Dependencies of a copied suggestion stay on this node. Recheck
       // in the workspace queue before accepting the owner's release.
       if (data.lessonIds !== undefined) {

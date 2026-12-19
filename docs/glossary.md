@@ -4,6 +4,8 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+- [Shared goal review v1](decisions/062-shared-goal.md) is a local process for checking the organizer’s constraints, one approved peer contribution and one private reply. Only the organizer can authorize a supported option ID. The process cannot book, contact again, invoke inference or learn. Measure correct delivered decisions, safe stops, unsupported releases, requests and elapsed time in [EXP-078](experiments/EXP-078.md). Human effort remains unmeasured.
+
 - [Live community pilot v1](experiments/EXP-075.md) tests offer screening, expert selection, private interpretation and joint decisions using fresh local inference and real pairwise channels. Synthetic owners control every grant. Track exact answers, missed assignments, unsupported choices, messages and model tokens per role.
 
 - [Availability v1](decisions/059-availability.md) manages draft holds, optional invitation limits and listing pauses on a contributor’s own workspace. It cannot grant consent or automatically publish. Measure busy attempts, mismatches, declines and timely completions in [EXP-073](experiments/EXP-073.md) and [EXP-074](experiments/EXP-074.md).

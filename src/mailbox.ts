@@ -87,6 +87,7 @@ async function parseEmail(raw: Buffer, from: string, to: string) {
 
 export async function mailbox(
   db: DatabaseSync, smtpPort: number, secret: string, samSecret = randomBytes(32).toString('hex'),
+  deliver?: (raw: Buffer, to: string) => void,
 ) {
   if (!secret || !samSecret || samSecret === secret) throw new Error('Distinct local SMTP credentials are required');
   db.exec(`
@@ -317,7 +318,9 @@ export async function mailbox(
         }
         if (stream.sizeExceeded || size > maxWireBytes) throw new RejectedMail('Email exceeds local size limit', 552);
         if (!valid) throw new RejectedMail('Invalid local SMTP route');
-        await acceptEmail(Buffer.concat(chunks), from, to);
+        const raw = Buffer.concat(chunks);
+        await acceptEmail(raw, from, to);
+        deliver?.(raw, to);
       }
       void receive().then(() => callback(null, 'Stored in local test mailbox'), (error: unknown) => {
         callback(error instanceof RejectedMail ? error : new RejectedMail('Local SMTP delivery failed', 451));

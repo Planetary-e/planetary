@@ -2,7 +2,7 @@
 
 ## Direction · 19 December 2026
 
-[Decision 060](decisions/060-peoples-network.md) prioritizes verified cooperation and participant effort. The next [shared goal trial](shared-goal.md) addresses the separate email and team objectives in [EXP-068](experiments/EXP-068.md). This is a planning update. Alpha 1 and the recorded results below are unchanged.
+[Decision 060](decisions/060-peoples-network.md) prioritizes verified cooperation and participant effort. [Shared goal review v1](shared-goal.md) addresses the separate email and team objectives in [EXP-068](experiments/EXP-068.md). [EXP-078](experiments/EXP-078.md) compares a one-host rehearsal with ordinary test email. The venue changes the decision. Email remains the simpler control. Validate the effort of each person before any broader pilot. Alpha 1 and earlier results remain available.
 
 ## Current milestone · 19 December 2026
 
