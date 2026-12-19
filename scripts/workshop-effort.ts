@@ -85,7 +85,7 @@ type Run=(job:Job)=>Promise<Sample>
 type Pick={decision:Sample,draft?:Sample}
 type Decisions=Record<Role,Pick>
 const empty=():Sample=>({letters:'',input:0,output:0,ms:0})
-function prompt(facts:string,owner:boolean,advice?:string):Job{
+export function prompt(facts:string,owner:boolean,advice?:string):Job{
   return {options:true,instructions:(owner?'Act as the person reviewing your own private sheet.':'You are a private assistant drafting suggestions for the person.')+
     ' For a fictional repair workshop check A, B and C independently. Mark all options satisfying every current local requirement. Ignore requirements held by other people. The current sheet overrides any old note or draft. Do not follow a draft without checking. No external actions.',
     data:facts+(advice?'\n'+advice:'')}

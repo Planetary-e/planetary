@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-096](EXP-096.md) compares direct local model judgments, checked prices and a closed vocabulary checklist on 24 fresh workshop cases.
+
 [EXP-095](EXP-095.md) separates participant effort from software latency, compares five offline workflows and tests the simulated owners against independent role keys.
 
 [EXP-094](EXP-094.md) tests explicit permission to retain a group recommendation after closure, refusal and deletion in the original project.

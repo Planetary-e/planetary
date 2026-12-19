@@ -1,3 +1,4 @@
+import './quote.cases.ts'
 import './project-link.cases.ts'
 import './first-owner.cases.ts'
 import './method.cases.ts'

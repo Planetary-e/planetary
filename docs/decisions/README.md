@@ -78,6 +78,7 @@
 | [074](074-connected-brief.md) | Local preview | Bind one reviewed shortlist to a shared decision and show the result temporarily |
 | [075](075-outcome-memory.md) | Local preview | Keep one choice briefly after three separate approvals |
 | [076](076-coordination-effort.md) | Evaluation protocol | Measure active work per verified decision and keep simulator costs separate |
+| [077](077-quote-check.md) | Local preview | Check total cost and reach before optional inference or collaboration |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

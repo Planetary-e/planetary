@@ -4,6 +4,8 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Quote check v1 and Owner router v2](decisions/077-quote-check.md) enforce inclusive costs and minimum reach before offering an optional second opinion. Neither can authorize an action. [EXP-096](experiments/EXP-096.md) measures exact checks, unsafe choices, recipient requests and inference cost.
+
 [Coordination effort v1](decisions/076-coordination-effort.md) scores anonymous observer measurements per verified outcome. It cannot grant permissions or infer attention from clicks. [EXP-095](experiments/EXP-095.md) reports simulation errors, computational cost and missing human evidence.
 
 [Outcome memory v1](decisions/075-outcome-memory.md) holds a separately authorized option for one project for at most a day. It can display and forget that choice. It cannot change a plan or supply learning data. [EXP-094](experiments/EXP-094.md) measures correct recovery, denied copies, deletion and extra work.

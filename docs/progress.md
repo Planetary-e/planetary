@@ -2,6 +2,8 @@
 
 ## Direction · 19 December 2026
 
+[Quote check v1](decisions/077-quote-check.md) enforces itemized fees and minimum reach. [EXP-096](experiments/EXP-096.md) reduced incorrect choices from five to one by moving calculations out of the model. The closed vocabulary checklist beat both inference routes. Misread staffing evidence and the cost of checking it with people remain open.
+
 [Coordination effort v1](decisions/076-coordination-effort.md) separates measured software latency, offline decision replay and observed work. [EXP-095](experiments/EXP-095.md) found the simulated host unreliable. No human effort or productivity advantage has been measured.
 
 [Outcome memory v1](decisions/075-outcome-memory.md) adds an optional next-day return. [EXP-094](experiments/EXP-094.md) tests three independent approvals, refusal, restart and deletion in the same project. Scripted mail took less machine time. The owner can delete a copy. Remote recall after saving is unavailable.

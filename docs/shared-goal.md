@@ -85,6 +85,10 @@ Add `--second-deck` to alternate which timetable comes first. Use the same roles
 
 Run `npm run test:workshop-community` to exercise both orders with synthetic inputs. See [EXP-087](experiments/EXP-087.md) for what was verified. The timing data cannot answer whether people will use the workflow.
 
+### Use the same price and staffing checks
+
+Add `--checks` to the community launcher for an optional comparison with the same aids in both workflows. The organizer sees the total with its base and mandatory fee. The volunteer checks staffing and tools separately. The host sees a reminder to exclude holds and unconfirmed slots. These private role cards grant no permissions. The same people still decide and reply. Keep the two arms paired and report this setting separately. See [EXP-096](experiments/EXP-096.md).
+
 ### Observe thinking and replies
 
 With three independent testers and separate agreement to measurement, add `--measure` to the community launcher. For example, run `npm run trial:workshop-community -- --email-first --measure`. Use a fresh private [observer sheet](workshop-observer.html) tab or printout per round. Keep test materials and timing out of participants' other workspaces. If someone prefers no measurement, use the standard command. No recruiting or real mail is involved.

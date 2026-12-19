@@ -20,6 +20,14 @@ Open the printed **first-owner.html** file locally and follow its link. Keep it 
 4. Switch to **European research proposal**. The reserve still applies. Read the older correspondence, change a quote, move the deadline, or forget the reserve. Changes reopen affected decisions. Inspect the last ten decisions per project. Corrections can replace an offer with a new owner-verified source. No automatic verification of the owner's claim is possible.
 5. Under **Private assistance**, inspect the experimental method, its limitations and its rules. Try it once and restore the original. It can only suggest a first step. **Export owner data** downloads plaintext. **Erase changes** replaces this workspace with a new fictional scenario. It does not erase prior downloads, device snapshots or backups.
 
+## Check a new quote
+
+In a fresh Porto workshop project, set **Minimum reach** to 20 and choose **Update and reopen**. Under **Compare options**, replace Studio annex with a fictional verified offer. Enter €600 as the base and €51 as required fees. The total exceeds the €650 limit by €1. Include a short fictional source. Confirming records the quote for comparison. The library falls two places short, and the hall still needs evidence. No verified option fits. Change the fee to €50 in a fresh replacement to see an exact fit. Leave an unknown quote unconfirmed. Enter zero only for an inclusive price or confirmed waiver.
+
+The [quote check](decisions/077-quote-check.md) applies to the private plan and shared shortlist. A nonzero minimum requires this build to reopen the project. Set every minimum to zero here before reverting to a version that lacks this check. Saved group choices have their own compatibility limit.
+
+**Review once** sends only eligible letters, total prices and reach to local Gemma. A disagreement shows a warning and usage. With no eligible choices the check is disabled. Your private decision and permissions remain yours.
+
 ## Take the same project to a group
 
 The optional **connected rehearsal** uses [Decision 074](decisions/074-connected-brief.md) and real loopback Resonance. It is separate from the contact simulator. Start with the same portfolio and runtime as above. Stop the standalone process to release its private database. Use the [Alpha 2 prerequisites](alpha-2.md#start-a-session) on a prepared Mac. Keep port 4930 and the next three ports free or choose a separate base with `PLANETARY_PORT`. Never use real names or addresses.
