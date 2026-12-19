@@ -65,6 +65,7 @@
 | [061](061-gemma.md) | Local prototype | Use offline Gemma 4 E4B with model-specific approvals |
 | [062](062-shared-goal.md) | Local prototype | Check one shared goal across an approved peer contribution and a private ordinary email reply |
 | [063](063-workshop-routing.md) | Local prototype | Approach one contributor at a time within their chosen window |
+| [064](064-workshop-learning.md) | Local prototype | Carry chosen notes and a reversible method across goals with fresh consent |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

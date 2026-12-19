@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-081](EXP-081.md) compares a workshop followed by an equipment pickup with and without retained lessons and with scripted ordinary email.
+
 [EXP-080](EXP-080.md) tests a fresh invitation after a refusal, an expired offer and one private venue reply across four live local nodes.
 
 [EXP-079](EXP-079.md) validates the paired workshop setup, directory choice and email-only controls before any human observation.

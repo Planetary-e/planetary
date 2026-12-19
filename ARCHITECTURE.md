@@ -32,6 +32,8 @@ See [Decision 007](docs/decisions/007-local-network.md) for the implemented loca
 
 [Decision 063](docs/decisions/063-workshop-routing.md) adds an optional local check across the organizer’s peer workspaces. It reserves one approach before the network request. Each contributor sets a time limit and can decline independently. A verified refusal before a contribution permits a fresh choice. No credentials, offers or replies move between contributors.
 
+[Decision 064](docs/decisions/064-workshop-learning.md) keeps the personal notebook and selected method separate from encrypted role history in an optional two-task rehearsal. The same enrolled people establish a new channel. Opening a prior role note requires mutual agreement again. The owner can restore manual review without restoring forgotten data.
+
 ## Current capabilities and remaining work
 
 | Component | Starting point and responsibility |

@@ -4,10 +4,36 @@ import type { Advisor, Organizer, ChannelView } from '../src/contracts.ts'
 import { Action, Card, Intro, type Perform } from './shared.tsx'
 import { ChannelStatus } from './channel.tsx'
 
-function Slots({owner,perform}:{owner:boolean,perform:Perform}) {
+function Learning({trial,perform,w,channel}:{trial:TrialView,perform:Perform,w:Organizer['work'],channel:ChannelView}) {
+  const m=trial.learning
+  if(!m)return null
+  const completed=trial.round==='workshop'&&w?.selection&&!w.closed
+  const review=trial.round==='pickup'&&w?.mutual&&!w.request&&!w.closed
+  const ready=channel.verified&&!channel.queued&&!channel.paused&&!channel.pending&&!channel.unavailable&&
+    !(channel.resumeAt&&channel.resumeAt>Date.now())
+  const choose=(choice:import('../src/workshop-learning.ts').LessonAction)=>perform({action:'workshopLesson',choice})
+  return <Card title="Private notes for these two exercises">
+    <p>Optional. Kept on Alex’s node until the rehearsal ends. No messages, replies or permissions carry over.</p>
+    {!w&&<p>Costs today · {m.prices.map((price,i)=>'ABCD'[i]+' €'+price).join(' · ')}</p>}
+    {m.limit?<><p>{m.source==='corrected'?'Corrected':'Saved'} limit €{m.limit} · Within budget today {m.affordable||'none'}. Check other requirements yourself.</p>
+      {!w&&m.limit===70&&<Action secondary onClick={()=>choose('correctLimit')}>Correct my limit to €50</Action>}
+      <Action secondary onClick={()=>choose('forgetLimit')}>Forget my limit</Action></>
+      :completed&&<Action secondary onClick={()=>choose('saveLimit')}>Remember my €70 limit</Action>}
+    {m.enabled?<><p>Method 2 · Check for a common slot before emailing Sam.</p>
+      <Action secondary onClick={()=>choose('restoreManual')}>Restore manual review</Action></>
+      :<><p>Method 1 · Review the slots yourself before sending.</p>
+        {completed&&<Action secondary onClick={()=>choose('adoptCheck')}>Check for overlap before email</Action>}</>}
+    {m.roles?<p>{m.roles} {m.changed&&'That has changed. Lee now checks the van only. Ask Sam about staffing.'}</p>:
+      completed&&w.mutual?<Action secondary disabled={!ready} onClick={()=>choose('rememberRoles')}>Remember Lee checked equipment and shifts</Action>:
+      review?<Action secondary disabled={!ready} onClick={()=>choose('reviewRoles')}>Review earlier responsibilities</Action>:null}
+    <Action secondary onClick={()=>choose('forgetRoles')}>Clear any role note</Action>
+  </Card>
+}
+
+function Slots({owner,perform,pickup}:{owner:boolean,perform:Perform,pickup:boolean}) {
   const [picked,set]=useState<string[]>([])
-  return <Card title={owner?'Which slots meet your budget and seating needs?':'Which slots have both tools and a volunteer?'}>
-    <p>{owner?'Keep these checks private.':'Send only these IDs and the source “Tools and volunteer roster” to Alex. Only the chosen ID may be shared back.'}</p>
+  return <Card title={pickup?(owner?'Which pickup slots meet your budget and schedule?':'When is a van available?'):owner?'Which slots meet your budget and seating needs?':'Which slots have both tools and a volunteer?'}>
+    <p>{owner?'Keep these checks private.':pickup?'Send these IDs and the source “Vehicle log” to Alex. Only the chosen ID may be shared back.':'Send only these IDs and the source “Tools and volunteer roster” to Alex. Only the chosen ID may be shared back.'}</p>
     {['A','B','C','D'].map(id=><label key={id} className="attest"><input type="checkbox" checked={picked.includes(id)}
       onChange={e=>set(e.target.checked?[...picked,id]:picked.filter(x=>x!==id))}/>Slot {id}</label>)}
     <Action onClick={()=>perform({action:owner?'startGoal':'contribute',options:[...picked].sort().join('')||'none'})}>
@@ -36,6 +62,7 @@ function Availability({perform}:{perform:Perform}) {
 
 export function SharedGoal({trial,view,channel,perform}:{trial:TrialView,view:Organizer|Advisor,channel:ChannelView,perform:Perform}) {
   const a=view.role==='a', w=view.work, stage=channel.stage, r=trial.review
+  const pickup=trial.round==='pickup'
   const person=trial.recipient??'Lee'
   const routes=trial.routes
   const until=Math.min(trial.deadline,w?.expires??Infinity,channel.matchUntil??Infinity)
@@ -46,8 +73,8 @@ export function SharedGoal({trial,view,channel,perform}:{trial:TrialView,view:Or
     if(other && !w)return <p>Finish the current conversation before starting a new search.</p>
     if(!a&&trial.recipient&&!w)return <Availability perform={perform}/>
     if(!w && routes?.criteria)return <Action onClick={()=>perform({action:'startGoal',options:routes.criteria!})}>Use my checks for this route</Action>
-    if(!w) return a?<Slots owner perform={perform}/>:<Card title="Offer your help">
-      <p>Publish general availability. Once you allow a channel, Alex can read “I can check tools and volunteers.”</p>
+    if(!w) return a?<Slots pickup={pickup} owner perform={perform}/>:<Card title="Offer your help">
+      <p>Publish general availability. Once you allow a channel, Alex can read {pickup?'“I can check the van only.”':'“I can check tools and volunteers.”'}</p>
       <Action onClick={()=>perform({action:'publishHelp'})}>Publish availability</Action></Card>
     if(w.selection)return <Card title={'Selected slot '+w.selection}><p>{a?'Approved for '+person+'. Check the channel for pending delivery.':'Alex chose this option.'} No booking was made.</p></Card>
     if(w.decision==='declined'||w.declined)return <p>Declined. The goal stays unresolved.</p>
@@ -63,21 +90,26 @@ export function SharedGoal({trial,view,channel,perform}:{trial:TrialView,view:Or
     if(a&&!w.offer&&!channel.awaitingOffer)return <Action onClick={()=>perform({action:'inspectWork'})}>Verify and read offer</Action>
     if(!channel.verified)return waiting
     if(a&&w.offer&&!w.invitation)return <Card title={person+'’s offer'}><p>{w.offer.text}</p>
-      <Action onClick={()=>perform({action:'offerInvitation'})}>Invite {person}</Action></Card>
+      <Action onClick={()=>perform({action:'offerInvitation'})}>Invite {person}</Action>
+      {trial.round&&<><p>Optional for both people. Alex may keep a role note for this rehearsal and consult it only with renewed agreement. No answers or permissions are saved.</p>
+        <Action secondary onClick={()=>perform({action:'inviteHistory'})}>Invite and ask about role history</Action></>}</Card>
     if(!a&&w.invitation&&!w.decision)return <Card title="Work with Alex?">
-      <p>You can still decline the task. No AI or relationship history.</p>
+      <p>You can still decline the task. No AI. Accepting alone excludes role history.</p>
       <Action onClick={()=>perform({action:'acceptHelp'})}>Accept invitation</Action>
+      {trial.round&&w.requestedHistory&&<><p>Alex may {pickup?'review the previous role note':'save that you checked equipment and shifts for the second exercise'}. No answers or contact rights. Close the collaboration to stop further use here.</p>
+        <Action secondary onClick={()=>perform({action:'acceptHistory'})}>Accept and allow role history</Action></>}
       <Action secondary onClick={()=>perform({action:'refuseHelp'})}>Decline invitation</Action></Card>
     if(a&&w.decision==='accepted'&&!w.request)return <Card title={'Question for '+person}>
-      <p>Which repair workshop slots A–D have tools and a volunteer? Only the chosen ID will return. No booking.</p>
+      <p>{pickup?'Which equipment pickup slots A–D have a van?':'Which repair workshop slots A–D have tools and a volunteer?'} Only the chosen ID will return. No booking.</p>
       <Action onClick={()=>perform({action:'askPeer'})}>Send question</Action></Card>
-    if(!a&&w.request&&!w.response)return <><p>{w.request.text}</p><Slots owner={false} perform={perform}/></>
+    if(!a&&w.request&&!w.response)return <><p>{w.request.text}</p><Slots pickup={pickup} owner={false} perform={perform}/></>
     if(!w.response)return waiting
     if(!a)return <p>Shared with Alex · {w.response.text}. You may still withdraw.</p>
     const paused=!!channel.resumeAt&&channel.resumeAt>Date.now()
     return <Card title="Check the same goal">
-      <p>{person}’s staffed and equipped slots · {w.response.text}</p>
-      {trial.invitation?<><p>To Sam at the test venue</p><p>{trial.invitation}</p>
+      <p>{person}’s {pickup?'van availability':'staffed and equipped slots'} · {w.response.text}</p>
+      {trial.learning?.overlap!==undefined&&<p>{trial.learning.overlap?'Common slots · '+trial.learning.overlap:'No common slot. Stop without emailing Sam.'}</p>}
+      {trial.learning?.overlap===''?null:trial.invitation?<><p>To Sam at the test venue</p><p>{trial.invitation}</p>
         <Action disabled={paused} onClick={()=>perform({action:'askVenue'})}>Send one email</Action></>:
         trial.uncertain?<p>Delivery uncertain. Stop here to avoid duplicate contact.</p>:
         <><Action secondary onClick={()=>perform({action:'readVenue'})}>Check test email</Action>
@@ -89,9 +121,9 @@ export function SharedGoal({trial,view,channel,perform}:{trial:TrialView,view:Or
     </Card>
   }
   return <main className="planetary-main">
-    <Intro eyebrow={a?'Organizer · Alex':'Contributor · '+person} title="Repair workshop">
+    <Intro eyebrow={a?'Organizer · Alex':'Contributor · '+person} title={pickup?'Equipment pickup':'Repair workshop'}>
       <p>Choose one slot. This route ends at {new Date(until).toLocaleTimeString()}. Fictional exercise only. No booking or AI.</p>
-      {a&&w?.criteria&&<p>Your budget and seating checks · {w.criteria}</p>}
+      {a&&w?.criteria&&<p>Your private checks · {w.criteria}</p>}
     </Intro>
     {routes&&<Card title="Find someone who can check both records">
       <p>Choose a workspace above. Each search publishes the workshop category and deadline on one route. Only a channel request invites someone.</p>
@@ -99,6 +131,7 @@ export function SharedGoal({trial,view,channel,perform}:{trial:TrialView,view:Or
     </Card>}
     {channel.receiveUntil&&<p>Open to a new invitation until {new Date(channel.receiveUntil).toLocaleTimeString()}.</p>}
     <ChannelStatus channel={channel} organizer={a} perform={perform}/>
+    {trial.learning&&<Learning trial={trial} w={w} channel={channel} perform={perform}/>}
     {step()}
     {w&&!w.closed&&<Action danger onClick={()=>perform({action:'closeWork'})}>{routes?'Close this route':'Withdraw and close'}</Action>}
   </main>

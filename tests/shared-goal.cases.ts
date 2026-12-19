@@ -1,3 +1,6 @@
+import { DatabaseSync } from 'node:sqlite'
+import { randomBytes } from 'node:crypto'
+import { workshopLearning, type LessonAction, type Round } from '../src/workshop-learning.ts'
 import { contactWindow, workshopRouting } from '../src/workshop-routing.ts'
 import type { ChannelView } from '../src/contracts.ts'
 import { directory, pair, round } from '../scripts/workshop-pair.ts'
@@ -177,4 +180,127 @@ test('one live match at a time, keeping checks fixed and requiring an explicit r
   noa.declined=true
   noa.response=fixture().w.response
   assert.throws(()=>request('lee'))
+})
+
+function lessons(){
+  const {w,now,check}=fixture()
+  const main=new DatabaseSync(':memory:'),roles=new DatabaseSync(':memory:'),secret=randomBytes(32)
+  const db={close(){main.close();roles.close()}}
+  let time=now
+  const open=(round:Round,binding='enrollment')=>workshopLearning(main,roles,()=>secret,binding,round,w.expires,()=>time)
+  const first=open('workshop')
+  const done:Work={...w,mutual:true,requestedHistory:true,selection:'A',outcome:'accepted'}
+  const second:Work={...w,mutual:true,requestedHistory:true,task:undefined,request:undefined,response:undefined}
+  const cmd=(choice:LessonAction)=>({action:'workshopLesson' as const,choice})
+  const save=(choice:LessonAction)=>first.change(cmd(choice),done,check)
+  return {db,roles,first,open,cmd,save,done,second,check,advance(ms:number){time+=ms},expire(){time=w.expires}}
+}
+
+test('role history requires both approvals, a fresh check and the original enrollment',async()=>{
+  const {db,first,open,cmd,save,done,second,check,advance,expire}=lessons()
+  try{
+    const stop=async()=>{throw Error('offline')}
+    await assert.rejects(first.change(cmd('rememberRoles'),{...done,mutual:false},check))
+    await assert.rejects(first.change(cmd('rememberRoles'),done,stop))
+    await save('rememberRoles')
+    const next=open('pickup'),another=open('pickup','different')
+    const read=cmd('reviewRoles')
+    assert(!next.view(second,true)?.roles)
+    await assert.rejects(next.change(read,{...second,mutual:false},check))
+    await assert.rejects(next.change(read,second,stop))
+    await another.change(read,second,check)
+    assert(!another.view(second,true)?.roles)
+    await next.change(read,second,check)
+    assert(next.view(second,true)?.roles)
+    assert(!next.view(second,true)?.changed)
+    assert(next.view({...second,offer:{...second.offer!,text:'I can check the van only.'}},true)?.changed)
+    assert(!next.view({...second,request:done.request},true)?.roles)
+    assert(!next.view(second,false)?.roles)
+    assert(!next.view({...second,closed:'withdrawn'},true)?.roles)
+    assert(!next.view({...second,mutual:false},true)?.roles)
+    advance(30000)
+    assert(!next.view(second,true)?.roles)
+    expire()
+    assert(!next.view(second,true))
+    await assert.rejects(next.change(read,second,check))
+  }finally{db.close()}
+})
+
+test('personal, relationship and method effects stay separate and rollback restores no deleted notes',async()=>{
+  for(const flags of [0,1,2,4,7]){
+    const {db,open,cmd,save,second,check}=lessons()
+    try{
+      if(flags&1)await save('saveLimit')
+      if(flags&2)await save('rememberRoles')
+      if(flags&4)await save('adoptCheck')
+      const next=open('pickup')
+      const before=next.view(undefined,false)!
+      assert.equal(before.affordable,flags&1?'ACD':undefined)
+      assert(!before.roles)
+      if(flags&1){
+        await next.change(cmd('correctLimit'),undefined,check)
+        assert.equal(next.view(undefined,false)?.affordable,'CD')
+        await next.change(cmd('forgetLimit'),undefined,check)
+      }
+      await next.change(cmd('reviewRoles'),second,check)
+      assert.equal(!!next.view(second,true)?.roles,!!(flags&2))
+      await next.change(cmd('forgetRoles'),second,check)
+      const impossible={...second,criteria:'AC',response:{model:false as const,text:'BD',source:'Vehicle log'}}
+      assert.equal(next.view(impossible,true)?.overlap,flags&4?'':undefined)
+      if(flags&4)await next.change(cmd('restoreManual'),second,check)
+      const reload=open('pickup')
+      await reload.change(cmd('reviewRoles'),second,check)
+      const restored=reload.view(impossible,true)!
+      assert(!restored.roles&&!restored.limit&&!restored.enabled&&restored.overlap===undefined)
+    }finally{db.close()}
+  }
+})
+
+test('all four-slot pairs against a manual intersection, before, during and after the revised method',async()=>{
+  const {db,open,cmd,save,second,check}=lessons()
+  try{
+    const slots=(mask:number)=>[...'ABCD'].filter((_,i)=>mask&(1<<i)).join('')||'none'
+    const next=open('pickup')
+    for(const phase of ['baseline','revised','restored']){
+      if(phase==='revised')await save('adoptCheck')
+      if(phase==='restored')await next.change(cmd('restoreManual'),second,check)
+      let stops=0,misses=0
+      for(let a=0;a<16;a++)for(let b=0;b<16;b++){
+        const w={...second,criteria:slots(a),response:{model:false as const,text:slots(b),source:'Vehicle log'}}
+        const common=next.view(w,true)?.overlap
+        if(phase==='revised')assert.equal(common,a&b?slots(a&b):'')
+        else assert.equal(common,undefined)
+        if(common===''){stops++;if(a&b)misses++}
+      }
+      assert.equal(stops,phase==='revised'?81:0)
+      assert.equal(misses,0)
+    }
+  }finally{db.close()}
+})
+
+test('method review never opens a role note and erasure works even when it cannot be opened',async()=>{
+  const {db,roles,open,save,second,check,cmd}=lessons()
+  try{
+    await save('adoptCheck')
+    await save('rememberRoles')
+    // An unreadable fixture would fail if ordinary snapshots opened its contents.
+    roles.exec("UPDATE lessons SET sealed=X'00'")
+    const next=open('pickup')
+    assert(next.view(undefined,false)?.enabled)
+    assert(!next.view(second,true)?.roles)
+    await next.change(cmd('forgetRoles'),undefined,check)
+    assert.equal(roles.prepare('SELECT count(*) AS n FROM lessons').get()!.n,0)
+    assert(next.view(undefined,false)?.enabled)
+  }finally{db.close()}
+})
+
+test('normal invitation and ordinary acceptance give no permission to remember a role',async()=>{
+  const {w,check}=fixture()
+  const b=sharedGoal('b',w.expires,undefined,undefined,'default','workshop')
+  const noHistory={...w,requestedHistory:false}
+  await assert.rejects(b.act({action:'acceptHistory'},noHistory,1,check))
+  const allowed=await b.act({action:'acceptHelp'},{...w,requestedHistory:true},1,check)
+  assert.deepEqual(allowed,{action:'decideWork',history:false,accept:true})
+  const ordinary=sharedGoal('a',w.expires,randomUUID())
+  await assert.rejects(ordinary.act({action:'inviteHistory'},w,1,check))
 })

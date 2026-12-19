@@ -10,7 +10,9 @@ import { mailbox } from './mailbox.ts'
 import { isMailOperation, isMailRef, mailClient, type Message } from './mail.ts'
 import { requireThat } from './policy.ts'
 import { notebook } from './memory.ts'
-import { store } from './storage.ts'
+import { store, databasePath } from './storage.ts'
+import { DatabaseSync } from 'node:sqlite'
+import { workshopLearning } from './workshop-learning.ts'
 import { exact, expire, identifier } from './connection.ts'
 import { memoryKey } from './memory-key.ts'
 import { loopback } from './peer-route.ts'
@@ -106,9 +108,17 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
   const peer = role === 'a' ? channel?.peer ?? collaboration(peerPort, identity) : undefined
   const mail = role === 'a' ? mailClient(base + 3, base + 2, MAIL!) : undefined
 
+  const round=process.env.PLANETARY_LEARNING_ROUND
+  requireThat(round===undefined || ((round==='workshop'||round==='pickup') && !PLANETARY_TEAM &&
+    process.env.PLANETARY_SHARED_UNTIL && identity && !identity.address && name==='default' && memory))
+  const learning=round && role==='a' ? workshopLearning(
+    new DatabaseSync(databasePath(role,name,'workshop.sqlite')),
+    new DatabaseSync(databasePath(role,name,'roles.sqlite')),
+    existing=>{memory!();return memoryKey(role,name,unlockedWith!,existing)},
+    identity!.binding,round,Number(process.env.PLANETARY_SHARED_UNTIL)) : undefined
   const trial = process.env.PLANETARY_SHARED_UNTIL && role!=='c'
     ? (await import('./shared-goal.ts')).sharedGoal(role,Number(process.env.PLANETARY_SHARED_UNTIL),
-        process.env.TRIAL_THREAD,mail,name) : undefined
+        process.env.TRIAL_THREAD,mail,name,round) : undefined
   const routed=!!(trial && PLANETARY_TEAM)
   requireThat(!trial || (channel?.view().general && (routed ? scoped && (role==='b'||routing) : !scoped)))
   if(routed){
@@ -164,7 +174,8 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
         save(state)
         return snapshot()
       }
-      return { trial:trial && {...trial.view(work,state.revision),...(routed && {recipient:displayName(name),routes:routing?.view()})}, revision: state.revision, view: { role, work }, peerReady: !!pairing?.active(), channel: channel?.view() }
+      return { trial:trial && {...trial.view(work,state.revision),...(round && {round,learning:learning?.view(work,!!channel?.view().verified&&!channel.view().paused&&!channel.view().unavailable)}),
+        ...(routed && {recipient:displayName(name),routes:routing?.view()})}, revision: state.revision, view: { role, work }, peerReady: !!pairing?.active(), channel: channel?.view() }
     }
     if (state.view.role !== 'c') {
       const before = JSON.stringify(state.view)
@@ -317,6 +328,14 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
       if(trial) {
         requireThat(!remote && channel && state.view.role!=='c')
         exact(data,'command,revision,scope')
+        if(command.action==='workshopLesson'){
+          requireThat(learning)
+          await learning.change(command,state.view.work,()=>channel.checkWork())
+          save(state)
+          return snapshot()
+        }
+        if(command.action==='askVenue' && learning)
+          requireThat(learning.view(state.view.work,false)?.overlap!=='','No common slot. Stop before contacting Sam.')
         let until:number|undefined
         if(command.action==='openWindow'){
           requireThat(routed && role==='b')

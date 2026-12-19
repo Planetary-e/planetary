@@ -103,3 +103,23 @@ This separate engineering exercise leaves the paired human protocol unchanged. U
 5. Sam uses `python3 scripts/trial-mail.py "<runtime>/venue"` to read and reply with `Available B, C, D. You may share the choice.` Alex checks the reply privately and authorizes B. Verify B on Noa's screen. No booking follows. Close the private tabs and stop the launcher with Ctrl+C for cleanup.
 
 There is no automatic retry with another person, open directory or inference requirement. The participants are pre-enrolled. The same trusted supervisor can see every test role. See [Decision 063](decisions/063-workshop-routing.md) for limits.
+
+## Carry lessons into a different task
+
+Use the [local settings](#rehearse-locally) with `npm run trial:learning`. This is a separate, optional two-round engineering rehearsal. It does not replace the human comparison. The first directory is removed during the transition. Close the private tabs and mail clients before changing rounds. Only type **next** after independent agreement to continue. Otherwise press Return to end. Each round has 20 minutes.
+
+1. For the repair workshop use the original facts with a €55 price for A in this exercise. Alex checks A, B and C. Lee checks A, B and D. Sam replies with `Available A, C, D. You may share the choice.` Only A fits.
+2. To exercise history, Alex chooses **Invite and ask about role history**. Lee may decline, accept without history or explicitly allow it. No task depends on history. After approving the choice and checking delivery, Alex can independently remember a €70 preference, adopt a check before contacting Sam and save the agreed role note. Wait for normal relay pacing if a control is disabled.
+3. Restart through the launcher. Each person opens their own new launcher or temporary test mail account as in the original exercise. For equipment pickup the organizer's costs are €65, €90, €45 and €50. All four times fit. The limit has fallen to €50. Alex can correct the preference before choosing C and D. No choice is carried over automatically.
+4. Ask separately for role review again if desired. After both agree, Alex can review the earlier assignment for 30 seconds before sending a question. Lee checks **van availability only**, A, C and D. Sam now checks loading access and volunteers and replies with `Available B, D. You may share the choice.` Only D fits. To test a safe stop instead, give Lee only A and B. The revised method should prevent an email.
+5. Alex may clear the role note, forget the limit and restore manual review independently. Verify each effect separately. The active goal still holds checks Alex explicitly entered. Confirm delivery on Lee's own screen, close the clients and press Return to end.
+
+For automated checks set `CHROMIUM_PATH` as above and run these separately.
+
+```sh
+npm run test:learning
+PLANETARY_LEARNING_CONTROL=1 npm run test:learning
+PLANETARY_NO_OVERLAP=1 npm run test:learning
+```
+
+All arms use fictional inputs and local services. Each command also runs the ordinary two-goal email checklist on the feasible inputs. [Decision 064](decisions/064-workshop-learning.md) documents the storage boundary and [EXP-081](experiments/EXP-081.md) reports results and limitations.

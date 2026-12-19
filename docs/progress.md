@@ -6,6 +6,8 @@
 
 ## Current milestone · 19 December 2026
 
+[EXP-081](experiments/EXP-081.md) tests [learning across two goals](shared-goal.md#carry-lessons-into-a-different-task). The organizer can correct a spending limit, review a prior role by renewed mutual agreement and restore an earlier method. The known-pair comparison cannot establish a discovery or human benefit.
+
 [EXP-080](experiments/EXP-080.md) exercises [Workshop routing v1](shared-goal.md#rehearse-routing-across-live-contributors). Three live contributor processes can offer help for a limited time. The organizer can choose again after an explicit refusal. The newcomer is pre-enrolled. The original paired usability session remains separate and pending.
 
 [EXP-079](experiments/EXP-079.md) prepares [two supervised rounds](shared-goal.md#run-the-paired-session) in either order. Scripted checks exercised a directory, two independently controlled owner processes, ordinary test mail and the email-only comparison. Human observations are still pending.

@@ -1,3 +1,4 @@
+import type { Round } from '../src/workshop-learning.ts'
 import { fork, type ChildProcess } from 'node:child_process'
 import { once } from 'node:events'
 import { randomBytes, randomUUID } from 'node:crypto'
@@ -37,7 +38,8 @@ export async function testMail(root:string,deadline:number,port=0,replies=join(r
   return {thread,secret,account,box,async close(){await box.close();db.close()}}
 }
 
-export async function launch(root:string,base:number,deadline:number,routed=false) {
+export async function launch(root:string,base:number,deadline:number,routed=false,round?:Round) {
+  requireThat(!round || !routed)
   requireThat(Number.isInteger(base) && base>=1024 && base<=(routed?65522:65531))
   const checkout=realpathSync(process.env.RESONANCE_CHECKOUT!)
   const deps=realpathSync(process.env.RESONANCE_DEPENDENCIES||checkout)
@@ -47,7 +49,7 @@ export async function launch(root:string,base:number,deadline:number,routed=fals
   const names=routed?['lee','mina','noa']:['default']
   const homes=names.map(name=>join(root,routed?name:'contributor'))
   const prior=process.env.PLANETARY_RUNTIME
-  try {
+  if(round!=='pickup')try {
     for(const [i,name] of names.entries()){
       const port=routed?base+10+i:undefined
       process.env.PLANETARY_RUNTIME=a
@@ -111,7 +113,7 @@ export async function launch(root:string,base:number,deadline:number,routed=fals
             blocked.map(path=>'(subpath '+JSON.stringify(realpathSync(path))+')').join(' ')+')',
             process.execPath,'--experimental-transform-types']
         }),
-        silent:true,env:{OWNER:token,BASE:String(port-Number(role==='b')),PLANETARY_RUNTIME:realpathSync(dir),
+        silent:true,env:{...(round && {PLANETARY_LEARNING_ROUND:round}),OWNER:token,BASE:String(port-Number(role==='b')),PLANETARY_RUNTIME:realpathSync(dir),
           ...(routed ? {PLANETARY_TEAM:JSON.stringify(role==='a'?settings:{[names[i]]:settings[names[i]]})}
             : {PLANETARY_CHANNEL:settings.default}),PLANETARY_SHARED_UNTIL:String(deadline),
           RESONANCE_CHECKOUT:checkout,RESONANCE_DEPENDENCIES:deps,

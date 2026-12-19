@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
-import { execFile } from 'node:child_process'
+import { runMail, answer, manual, reply } from './workshop-mail.ts'
 import { setTimeout as wait } from 'node:timers/promises'
-import { randomUUID } from 'node:crypto'
 import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -11,17 +10,6 @@ import { invitation } from '../src/shared-goal.ts'
 import { alexAddress, samAddress, wireMessageId } from '../src/mail.ts'
 
 const clock=()=>Math.round(performance.now())
-const runMail=(config:object)=>new Promise<void>((resolve,reject)=>{
-  const child=execFile('python3',['tests/ordinary-mail.py'],error=>{
-    if(error)reject(Error(error.code===23?'Mail consent expired or withdrawn':'SMTP client failed'))
-    else resolve()
-  })
-  child.stdin!.end(JSON.stringify(config))
-})
-type Mail=Awaited<ReturnType<typeof testMail>>
-function reply(dir:string,m:Mail,body:string) {
-  return runMail({...m.account,inbox:join(dir,'inbox'),body})
-}
 function checkFiles(dir:string,deny:(s:string)=>void) {
   for(const name of readdirSync(dir)){
     const path=join(dir,name)
@@ -40,8 +28,6 @@ async function press(p:Page,name:string) {
 async function choose(p:Page,slots:string){
   for(const slot of slots)await p.getByLabel('Slot '+slot,{exact:true}).check()
 }
-function answer(ids:string){return ids==='decline'?'No thanks. VENUE_REFUSAL':'Available '+[...ids].join(', ')+'. You may share the choice.'}
-
 async function network(root:string,checks:string,staff:string,available:string,guards=false) {
   const start=clock(), deadline=Date.now()+600000
   const run=await launch(root,guards?4970:4950,deadline)
@@ -127,42 +113,6 @@ async function network(root:string,checks:string,staff:string,available:string,g
     } finally {await browser.close()}
   } finally {await run.close()}
 }
-// The manual team communicates by plain email alone. Two isolated test
-// accounts use different SMTP ports and credentials for the two contacts.
-async function manual(root:string,checks:string,staff:string,available:string) {
-  const start=clock(),deadline=Date.now()+600000
-  const venue=await testMail(join(root,'venue'),deadline)
-  const peer=await testMail(join(root,'peer'),deadline)
-  const setup=clock()-start
-  async function send(to:Mail,body:string,id=to.thread) {
-    await runMail({address:alexAddress,root:samAddress,port:to.account.port,password:to.secret,
-      id:wireMessageId(id),inbox:join(root,to===venue?'venue':'peer','sent'),body})
-  }
-  try {
-    await send(peer,'Alex here. For one fictional repair workshop, which slots A–D have tools and a volunteer? '+
-      'Reply by '+new Date(deadline).toISOString()+'. Participation is optional. No booking or reuse. Only the chosen ID will return.')
-    await reply(join(root,'peer'),peer,staff)
-    await send(venue,invitation(deadline))
-    await reply(join(root,'venue'),venue,answer(available))
-    const read=(m:Mail)=>m.box.replies(m.thread,'email')[0].body.trim()
-    const roster=read(peer), note=read(venue)
-    // An idealized manual checklist, independent of the product or answer key.
-    const options=[...checks].filter(id=>roster.includes(id) && note.startsWith('Available ') &&
-      note.endsWith('You may share the choice.') && note.split('.')[0].slice(10).split(', ').includes(id))
-    const result=options.length===1?options[0]:'unresolved'
-    if(result!=='unresolved'){
-      const id=randomUUID()
-      peer.box.connection('invite',{thread:id,channel:'email',expires:deadline})
-      peer.box.decide(id,'email','accept')
-      await send(peer,result,id)
-      assert.equal(peer.box.inbox().at(-1)?.body.trim(),result)
-    }
-    assert.equal(venue.box.inbox().length,2)
-    assert.equal(peer.box.inbox().length,result==='unresolved'?2:3)
-    return {result,setup,elapsed:clock()-start,onTime:Date.now()<deadline,actions:[result==='unresolved'?2:3,1,1]}
-  } finally {await venue.close();await peer.close()}
-}
-
 // Each arm gets a fresh mailbox and role sheets. The matched sheets permute
 // option IDs. Only the scorer has the expected decisions.
 const cases=[
