@@ -6,6 +6,8 @@
 
 Use fictional data exclusively. [The owner process](scripts/first-owner.ts) accepts a local session secret, a fresh revision and same-origin writes. Private state uses a dedicated SQLite file and AES-GCM with a separate software key under the same OS account. The host can read both. This provides neither hardware protection nor rollback resistance. Expiry ends use of the reserve, which remains inspectable until forgotten. An active check lives in process memory. Only the contact exclusion persists. No recipient data goes to a model. A rendered screen, copied file, browser history, plaintext export or backup may survive withdrawal. Stopping the server invalidates its launch link. Never enter real correspondence, accounts or credentials.
 
+For [connected projects](docs/decisions/074-connected-brief.md), review names as well as the question before transferring a shortlist. A name can itself contain a sensitive fact. Eligibility can reveal constraints by implication. The organizer's link grants access to the private portfolio and shared task. Keep that link separate from the contributor and mailbox. A requested result is a separate release. The temporary recommendation can lag a remote withdrawal and cannot erase a copy already delivered.
+
 ## What each party can observe
 
 | Observer | Risk | Proposed safeguard and test |

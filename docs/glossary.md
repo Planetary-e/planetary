@@ -4,6 +4,8 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Connected brief v1](decisions/074-connected-brief.md) binds a private shortlist to one shared task. It can return the supported option to the same project for a limited time. [EXP-093](experiments/EXP-093.md) measures correct returns, disclosure checks, actions and duration.
+
 [First owner v1, Owner router v1 and Method induction v1](decisions/073-first-owner.md#components-and-authority) support one private brief, an optional numeric second opinion and a reversible first-step suggestion. [EXP-090](experiments/EXP-090.md) measures decision accuracy and repetition. [EXP-092](experiments/EXP-092.md) measures transfer and rollback. None can contact people.
 
 [Alpha 2](decisions/072-alpha-two.md) is a product workflow. Two people on enrolled nodes and an email participant can review the same fictional goal. The assistant can prepare an owner-controlled draft before collaboration. Only people authorize publication, invitations, responses, memory and the final recommendation. [EXP-089](experiments/EXP-089.md) measures supported recommendations received, actions, failures and elapsed time. Real human effort remains unmeasured.

@@ -6,7 +6,9 @@
 
 ## Current milestone · 19 December 2026
 
-[Alpha 3](alpha-3.md) adds a synthetic single-owner path. The [audit](inference-audit.md) covers the baseline through EXP-089. [EXP-090](experiments/EXP-090.md) finds no decision advantage over a complete checklist. Remembering the reserve saves eight scripted entries. [EXP-091](experiments/EXP-091.md) shortens two Alpha 2 runs under normal relay limits. [EXP-092](experiments/EXP-092.md) preserves a simpler method's win. The next question is whether a voluntary, scoped fact from a separate participant can update the brief and benefit the recipient without adding unnecessary work.
+[Connected brief v1](decisions/074-connected-brief.md) brings one shared decision back to the original project for a limited time. [EXP-093](experiments/EXP-093.md) compares a local Resonance and SMTP rehearsal with scripted email. It checks private state after withdrawal and restart. Whether the added controls justify the extra work for people remains unknown.
+
+[Alpha 3](alpha-3.md) adds a synthetic single-owner path. The [audit](inference-audit.md) covers the baseline through EXP-089. [EXP-090](experiments/EXP-090.md) finds no decision advantage over a complete checklist. Remembering the reserve saves eight scripted entries. [EXP-091](experiments/EXP-091.md) shortens two Alpha 2 runs under normal relay limits. [EXP-092](experiments/EXP-092.md) preserves a simpler method's win. The original preview used a simulated contact.
 
 [Alpha 2](alpha-2.md) is available as a local preview alongside Alpha 1. [EXP-089](experiments/EXP-089.md) delivered two different decisions with ordinary email as the deciding contribution, and exercised offline planning separately. Email alone reached the same results faster. [Decision 072](decisions/072-alpha-two.md) records the release boundary. Test human effort and comprehension before expanding the preview.
 

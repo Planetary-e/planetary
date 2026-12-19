@@ -20,11 +20,31 @@ Open the printed **first-owner.html** file locally and follow its link. Keep it 
 4. Switch to **European research proposal**. The reserve still applies. Read the older correspondence, change a quote, move the deadline, or forget the reserve. Changes reopen affected decisions. Inspect the last ten decisions per project. Corrections can replace an offer with a new owner-verified source. No automatic verification of the owner's claim is possible.
 5. Under **Private assistance**, inspect the experimental method, its limitations and its rules. Try it once and restore the original. It can only suggest a first step. **Export owner data** downloads plaintext. **Erase changes** replaces this workspace with a new fictional scenario. It does not erase prior downloads, device snapshots or backups.
 
+## Take the same project to a group
+
+The optional **connected rehearsal** uses [Decision 074](decisions/074-connected-brief.md) and real loopback Resonance. It is separate from the contact simulator. Start with the same portfolio and runtime as above. Stop the standalone process to release its private database. Use the [Alpha 2 prerequisites](alpha-2.md#start-a-session) on a prepared Mac. Keep port 4930 and the next three ports free or choose a separate base with `PLANETARY_PORT`. Never use real names or addresses.
+
+```sh
+export RESONANCE_CHECKOUT=../resonance
+export RESONANCE_DEPENDENCIES=/path/to/prepared/resonance
+npm run alpha:3:shared
+```
+
+1. For a manual rehearsal record a separate agreement for each fictional role. Any refusal ends setup. For an automated replay with *no people*, run `npm run test:alpha:3:shared` instead. Set `CHROMIUM_PATH` when needed. It uses isolated temporary data.
+2. Open **organizer/open.html** and **contributor/open.html** in separate browser profiles. Inés uses the organizer alias Alex. Lee cannot open the project. Sam runs `python3 scripts/trial-mail.py /path/to/temporary/venue` and needs no account. The supervisor must keep the printed directory private.
+3. In **Porto workshop**, start with €650, eight hours and no reserve. The private choice is Studio annex. Review the two verified names, including anything edited. The hall is excluded. Select **I support these options · Save privately** only if both are acceptable. Nothing has been sent yet. Open the shared goal. Edits to the portfolio pause until closure or expiry.
+4. Lee opens **Shared goal**, describes the check and publishes availability. Alex finds a contributor and requests a private channel. Lee allows it. Alex verifies the offer and invites Lee. Lee can decline or accept without role history. Alex sends the question. For this example Lee supports both options and allows a result to Sam.
+5. Alex reviews and sends one test email. Sam can decline, withdraw before confirmation or reply after checking the options. For example, “I checked and support A. You may share the choice. Email me the result once.” Alex checks email and confirms only a unique supported option. Return the result to Sam separately when requested and allowed.
+6. **Return to my project** and select **Check group choice**. Wait for delivery and use **Refresh status** if needed. The temporary recommendation should be Library lab. With a fresh run and B instead it should be Studio annex. The 30-second display is limited by the actual task expiry. It cannot change the persistent plan. Changed alternatives cannot be mapped back to the original shortlist. Close the task before revising the project.
+7. Withdraw and wait for closure, close the tabs and mail client, then press Return in the supervisor. Restart `npm run alpha:3` to see the original private plan. No letter, message or shared permission transfers. The session has a 20-minute ceiling. Repeat only with fresh agreement. Abnormal shutdown can leave test files on the host.
+
+See [EXP-093](experiments/EXP-093.md) for what the paired browser and mail exercise establishes.
+
 ## What is connected
 
 - A narrow English rules parser recognizes whole euro and hour limits. Goal text records purpose. It cannot change the scoring policy. The three-option comparison maximizes verified reach, then minimizes cost, then uses listed order. Decline the suggestion by leaving the decision open. Selecting a project or typing a sentence never spends money.
 - The fictional file includes excerpts, proposals, source conflicts, 24 contact cards and static history. An optional temporary check lasts at most 30 minutes and ends on applicable expiry, an edit, withdrawal or restart. The excluded-contact list survives. No recipient reply becomes memory or enters inference. No real contact lookup, document ingestion, evolving reliability, signup transfer or live sending occurs here.
-- Use [Alpha 2](alpha-2.md) separately for actual local Resonance, renewed mutual consent and an ordinary SMTP reply. There is deliberately no transfer of either preview's data or credentials. WhatsApp remains an independent interoperability investigation.
+- Use [Alpha 2](alpha-2.md) separately for actual local Resonance, renewed mutual consent and an ordinary SMTP reply. The connected rehearsal above uses the same protocol with a reviewed project shortlist and fresh session credentials. WhatsApp remains an independent interoperability investigation.
 - [Audit](inference-audit.md), [provider feasibility](inference-providers.md), [design and future work](decisions/073-first-owner.md), [first-owner comparison](experiments/EXP-090.md), [latency](experiments/EXP-091.md) and [new methods](experiments/EXP-092.md) separate measurements from proposals.
 
 ## Engines and hardware

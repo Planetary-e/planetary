@@ -6,6 +6,8 @@ The [Planetary glossary](docs/glossary.md) names the people, agent roles, proces
 
 [Decision 073](docs/decisions/073-first-owner.md) describes the inference contract, project memory and safe method evolution. [Alpha 3](docs/alpha-3.md) implements a separate owner process with a private decision file, bounded local review and a simulated contact. The [baseline inventory](docs/inference-audit.md) identifies every existing inference path. [Subscription and API integrations](docs/inference-providers.md) remain proposals. No provider is required for coordination.
 
+[Connected brief v1](docs/decisions/074-connected-brief.md) optionally opens the existing private portfolio inside the local organizer process. Only the reviewed eligible names and a short question become a proposal. Channel actions and project commands share one queue. The original slot mapping and temporary result never enter the encrypted portfolio.
+
 ## Design direction for the People’s Network
 
 [Decision 060](docs/decisions/060-peoples-network.md) separates three responsibilities. These are design requirements. The sections below describe implemented boundaries.

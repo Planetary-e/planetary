@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-093](EXP-093.md) changes the email answer in two connected rehearsals of one saved project using real local Resonance.
+
 [EXP-092](EXP-092.md) tests induction of a new first-step method against fixed procedures and nearest examples.
 
 [EXP-091](EXP-091.md) isolates Alpha 2 relay quotas and polling delays under existing permissions.

@@ -75,6 +75,7 @@
 | [071](071-harness-evolution.md) | Local prototype | Learn and reverse the order of related notes with owner approval |
 | [072](072-alpha-two.md) | Local preview | Integrate private preparation and a three-person decision in Alpha 2 |
 | [073](073-first-owner.md) | Local preview | Complete a private decision, choose bounded assistance and evaluate one contact |
+| [074](074-connected-brief.md) | Local preview | Bind one reviewed shortlist to a shared decision and show the result temporarily |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 
