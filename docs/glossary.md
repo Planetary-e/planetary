@@ -4,6 +4,8 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Requirement memory v1](decisions/068-requirement-memory.md) is a private process for one time-limited need, exclusion or spending ceiling. It flags possible conflicts and asks for fresh observations. It cannot grant consent, read mail or submit a choice. [EXP-085](experiments/EXP-085.md) measures warnings, disclosure failures, assistance and elapsed time. Human effort remains unknown.
+
 [Private feasibility check v1](decisions/067-private-feasibility.md) is a local decision aid for each person reviewing a menu or revision. It compares a need, exclusion or numerical limit with owner-supplied evidence. It cannot certify facts, transmit a private requirement, submit an approval or remember a lesson. [EXP-084](experiments/EXP-084.md) measures incorrect releases, unknowns, supported decisions, submissions and contacts. Human effort remains unmeasured.
 
 [Proposal negotiation v1](decisions/066-proposal-negotiation.md) lets a peer or an ordinary email participant propose one replacement. It retires old approvals and checks fresh decisions before release. It cannot infer consent, certify feasibility, extend the deadline or authorize further contact. [EXP-083](experiments/EXP-083.md) measures delivery, incorrect releases, requests, actions and elapsed time.

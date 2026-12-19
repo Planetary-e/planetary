@@ -1,3 +1,5 @@
+import { GoalMemory, ReviewContext } from './goal-memory.tsx'
+import { interpretNeed } from '../src/requirement.ts'
 import { PrivateCheck } from './private-check.tsx'
 import { ProposalForm, ChoiceList } from './proposal.tsx'
 import { useState } from 'react'
@@ -62,10 +64,14 @@ function Availability({perform}:{perform:Perform}) {
   </Card>
 }
 
-export function SharedGoal({trial,view,channel,perform}:{trial:TrialView,view:Organizer|Advisor,channel:ChannelView,perform:Perform}) {
+export function SharedGoal({trial,view,channel,perform:submit}:{trial:TrialView,view:Organizer|Advisor,channel:ChannelView,perform:Perform}) {
   const a=view.role==='a', w=view.work, stage=channel.stage, r=trial.review
   const pickup=trial.round==='pickup'
   const choice=trial.choice, proposal=choice?.proposal
+  const memory=trial.memory
+  const perform:Perform=(command)=>submit(memory&&'checked' in command?
+    {...command,stamp:memory.version}:command)
+  const rule=memory?.using&&memory.note?interpretNeed(memory.note.text,memory.note.cue):undefined
   const follow=choice?w?.clarification:undefined
   const label=(id:string)=>id==='revision'&&follow?follow.question.text:proposal?id+' · '+proposal.labels['ABCD'.indexOf(id)]:id
   const person=trial.recipient??'Lee'
@@ -116,7 +122,7 @@ export function SharedGoal({trial,view,channel,perform}:{trial:TrialView,view:Or
     const consider=(name:string,token?:string)=><Card title="Review a new alternative">
       <p><strong>{name}</strong></p>
       <p>Replace the original list with this name only. Earlier choices no longer count. Lee and Sam must each approve again.</p>
-      <PrivateCheck key={JSON.stringify([w.task,name,token])} names={[name]}>
+      <PrivateCheck key={JSON.stringify([w.task,name,token])} fromMail={!!token} names={[name]}>
         {checked=><Action disabled={paused||!checked}
           onClick={()=>perform({action:'supportRevision',label:name,checked:true,...(token&&{token})})}>Support and ask Lee</Action>}
       </PrivateCheck>
@@ -127,7 +133,7 @@ export function SharedGoal({trial,view,channel,perform}:{trial:TrialView,view:Or
       if(!follow.answer)return a?waiting:<Card title="Review the revision">
         <p>Only this alternative is under review. Your earlier choices no longer count.</p>
         <p>Alex may share this name with Sam. Only the decision returns to you.</p>
-        <PrivateCheck key={follow.id} names={[follow.question.text]}>
+        <PrivateCheck key={follow.id} fromMail={!choice?.suggestion} names={[follow.question.text]}>
           {checked=><Action disabled={!checked} onClick={()=>perform({action:'acceptRevision',checked:true,follow:follow.id})}>Support this revision</Action>}
         </PrivateCheck>
         <Action secondary onClick={()=>perform({action:'refuseRevision'})}>Decline revision</Action>
@@ -155,6 +161,7 @@ export function SharedGoal({trial,view,channel,perform}:{trial:TrialView,view:Or
       <p>{choice?'A nonbinding recommendation. No payments, votes or commitments.':'Choose one slot.'} This route ends at {new Date(until).toLocaleTimeString()}. Fictional exercise only. No booking or AI.</p>
       {a&&!follow&&w?.criteria&&<p>Your private checks · {w.criteria}</p>}
     </Intro>
+    {memory&&!w?.closed&&Date.now()<until&&<GoalMemory key={memory.version} memory={memory} perform={perform} finished={!!w?.outcome}/>}
     {routes&&<Card title="Find someone who can check both records">
       <p>Choose a workspace above. Each search publishes the workshop category and deadline on one route. Only a channel request invites someone.</p>
       <ul>{routes.choices.map(c=><li key={c.name}>{c.name} · {c.status}</li>)}</ul>
@@ -166,7 +173,7 @@ export function SharedGoal({trial,view,channel,perform}:{trial:TrialView,view:Or
       <p>Revision 2 · <strong>{follow.question.text}</strong></p>
       <p>Original choices retired. No commitment follows.</p>
     </Card>:<ChoiceList proposal={proposal}/>)}
-    {step()}
+    <ReviewContext.Provider value={memory&&{version:memory.version,rule}}>{step()}</ReviewContext.Provider>
     {w&&!w.closed&&<Action danger onClick={()=>perform({action:'closeWork'})}>{routes?'Close this route':'Withdraw and close'}</Action>}
   </main>
 }

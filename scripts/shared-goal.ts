@@ -38,7 +38,7 @@ export async function testMail(root:string,deadline:number,port=0,replies=join(r
   return {thread,secret,account,box,async close(){await box.close();db.close()}}
 }
 
-export async function launch(root:string,base:number,deadline:number,routed=false,round?:Round,portable=false) {
+export async function launch(root:string,base:number,deadline:number,routed=false,round?:Round,portable=false,continueOwners=false) {
   requireThat(Number(!!round)+Number(routed)+Number(portable)<=1)
   requireThat(Number.isInteger(base) && base>=1024 && base<=(routed?65522:65531))
   const checkout=realpathSync(process.env.RESONANCE_CHECKOUT!)
@@ -49,7 +49,8 @@ export async function launch(root:string,base:number,deadline:number,routed=fals
   const names=routed?['lee','mina','noa']:['default']
   const homes=names.map(name=>join(root,routed?name:'contributor'))
   const prior=process.env.PLANETARY_RUNTIME
-  if(round!=='pickup')try {
+  requireThat(!continueOwners||portable)
+  if(round!=='pickup'&&!continueOwners)try {
     for(const [i,name] of names.entries()){
       const port=routed?base+10+i:undefined
       process.env.PLANETARY_RUNTIME=a

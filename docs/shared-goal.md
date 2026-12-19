@@ -163,3 +163,14 @@ In `npm run trial:choices`, check your original selections and check again for a
 - In the test mail client, when prompted after drafting support, type `need` or `avoid` and then `present`, `absent` or `unknown`. Keep the actual requirement to yourself. A conflict or missing evidence cancels the draft locally. You can send a separate refusal. Use `checked` only if you already verified everything independently. Neither the organizer nor the client can verify your assessment.
 
 Run `npm run test:feasibility` for the paired fictional scenarios. See [Decision 067](decisions/067-private-feasibility.md) and [EXP-084](experiments/EXP-084.md).
+
+## Remember a requirement between goals
+
+Run `npm run trial:requirements` with the [local settings](#rehearse-locally). This runs two **Choose together** exercises on one host. Use fictional information, separate private browser profiles and the test mail account. No one needs an agent.
+
+1. Alex or Lee can open **My private requirement**. Try “I can spend up to €65” or “I need reflowable text” with “audio only” as a warning phrase. Check the question before choosing **Save on my node**. The rule and phrase go to your own encrypted notebook for up to one hour. Never enter another person's reply.
+2. Choose **Use for this goal only** to show private prompts. Check each option against fresh facts. A warning can be wrong. An unflagged option still needs review. When you cannot verify a fact, remove the option or decline. Use **Stop using and hide** to return to manual review. Hiding or changing a note does not cancel an earlier decision.
+3. Close the private tabs. The facilitator should type `next` only with everyone's agreement. Use the new launchers and fresh test mail account. On the second goal, reopen the note on your own node. Correct or pause it if your circumstances changed. Confirm use again. Resume alone never authorizes reuse.
+4. Choose **Forget requirement** to delete the saved note. End the launcher normally to remove both temporary workspaces. The supervisor can access these test runtimes. This is separate from the human trial.
+
+Run `npm run test:requirements` for the [paired comparison](experiments/EXP-085.md). The [design](decisions/068-requirement-memory.md) records the language, permission and retention limits.

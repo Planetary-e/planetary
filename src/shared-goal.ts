@@ -10,21 +10,22 @@ import { requireThat } from './policy.ts'
 import { alexAddress, samAddress, type mailClient, type Message } from './mail.ts'
 import type { Command } from './contracts.ts'
 
-export type TrialCommand = LearningCommand
+export type TrialCommand = LearningCommand | import('./goal-memory.ts').NoteAction
   | {action:'suggestAlternative',label:string}
-  | {action:'supportRevision',checked:true,label:string,token?:string}
-  | {action:'acceptRevision',checked:true,follow:string}
+  | {action:'supportRevision',checked:true,stamp?:string,label:string,token?:string}
+  | {action:'acceptRevision',checked:true,stamp?:string,follow:string}
   | {action:'refuseRevision'}
-  | {action:'allowRevision',checked:true,options:string}
-  | ({action:'propose', checked:true,options:string} & Proposal)
+  | {action:'allowRevision',checked:true,stamp?:string,options:string}
+  | ({action:'propose', checked:true,stamp?:string,options:string} & Proposal)
   | {action:'inviteHistory'|'acceptHistory'}
   | { action:'openWindow',minutes:number,tools:boolean,roster:boolean }
   | { action:'startGoal', options:string }
-  | { action:'contribute', options:string, checked?:true }
+  | { action:'contribute', options:string, checked?:true,stamp?:string }
   | { action:'offerInvitation' | 'acceptHelp' | 'refuseHelp' | 'publishHelp' | 'askPeer' | 'askVenue' | 'readVenue' }
   | { action:'shareChoice', token:string, option:string }
 
 export type TrialView = {
+  memory?:import('./goal-memory.ts').NoteView
   choice?:ProposalView
   round?:Round, learning?:LearningView
   routes?:RouteView, recipient?:string,

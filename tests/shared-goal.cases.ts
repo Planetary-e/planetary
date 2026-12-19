@@ -1,3 +1,6 @@
+import { goalMemory } from '../src/goal-memory.ts'
+import { notebook } from '../src/memory.ts'
+import { clarifyNeed, interpretNeed, warning } from '../src/requirement.ts'
 import { compareNeed, type Rule } from '../src/feasibility.ts'
 import { alternative, approval, mailSuggestion, openSource, renewedSource, renewedText, suggestionSource, supportsRevision } from '../src/negotiation.ts'
 import { cases as proposalCases } from './proposal-fixtures.ts'
@@ -609,4 +612,99 @@ test('unchecked menu commands and private data in a proposal are rejected',async
       await assert.rejects(b.act({action,options:'A',checked:true,...extra} as Parameters<typeof b.act>[0],peer,1,check))
     }
   }
+})
+
+test('private review explains signals, preserves unknowns and handles both languages',()=>{
+  const text=interpretNeed('I need reflowable text','audio only')!
+  assert.match(clarifyNeed(text),/reflowable text/)
+  assert.match(warning(text,'Audio-only guide')!,/audio only/)
+  assert(warning(text,'Guide without reflowable text'))
+  assert(!warning(text,'Spoken recording'))
+  assert(!warning(text,'Audiology only'))
+  assert(warning(interpretNeed('Necesito subtítulos')!,'Cine sin subtítulos'))
+  assert(warning(interpretNeed('Evito escaleras')!,'Dos escaleras'))
+  assert(!warning(interpretNeed('I avoid stairs')!,'Upstairs'))
+  const cap=interpretNeed('Puedo gastar hasta €65')!
+  assert(warning(cap,'Item €66 delivered'))
+  for(const option of ['€65','€5','€60.99','€100,00','€0100','100 USD','100 seats'])
+    assert(!warning(cap,option))
+  for(const value of ['maybe I need ramps','I need coffee or tea','I need food if hungry','I need no dairy',
+      'I do not need subtitles','I need heat. I avoid stairs','I avoid stairs?','I can spend up to €-1',
+      'Necesito luz y calor','I need "stairs"','I need a lift\n','I need two\u202elines'])
+    assert(!interpretNeed(value))
+  assert(!interpretNeed('I need space','???'))
+})
+
+test('purpose-specific encrypted memory never carries use, observations or consent into a second goal',()=>{
+  const db=new DatabaseSync(':memory:'),key=randomBytes(32)
+  let now=Date.now()
+  const make=(role:'a'|'b')=>{
+    const book=notebook(db,{role,name:'proposal checks',key:()=>key})
+    return goalMemory(()=>book,now+7200000,()=>now)
+  }
+  try{
+    const first=make('a')
+    const open=(m:typeof first)=>m.change({action:'goalMemory',choice:'open',version:m.view().version})
+    open(first)
+    const save={action:'goalMemory',choice:'save',approved:true,text:'I avoid PRIVATE STAIRS',cue:'private cue',version:first.view().version} as const
+    assert.throws(()=>first.change({...save,extra:'observation'} as typeof save))
+    assert.throws(()=>first.change({...save,approved:false} as unknown as typeof save))
+    first.change(save)
+    const before=first.view()
+    assert(!before.using)
+    assert.equal(before.note?.expires,now+3600000)
+    const sealed=db.prepare('SELECT sealed FROM personal_vault').get()!.sealed as Uint8Array
+    assert(!Buffer.from(sealed).includes('PRIVATE'))
+    assert.throws(()=>open(make('b')))
+    first.change({action:'goalMemory',choice:'use',version:before.version})
+    const used=first.view()
+    assert(used.using)
+    assert.throws(()=>first.verify(before.version))
+    first.verify(used.version)
+    const next=make('a')
+    assert(!next.view().note)
+    assert.throws(()=>next.verify(used.version))
+    open(next)
+    assert(!next.view().using)
+    assert.equal(next.view().note?.text,save.text)
+    now+=1000
+    next.change({...save,choice:'correct',text:'I need daylight',version:next.view().version})
+    assert.equal(next.view().note?.expires,before.note?.expires)
+    assert.equal(next.view().note?.source,'corrected')
+    assert.throws(()=>first.verify(used.version))
+    assert(!first.view().using)
+    const act=(choice:'use'|'pause'|'resume'|'forget'|'hide')=>
+      next.change({action:'goalMemory',choice,version:next.view().version})
+    act('use')
+    const applied=next.view()
+    act('pause')
+    assert.throws(()=>next.verify(applied.version))
+    assert.throws(()=>act('use'))
+    act('resume')
+    assert(!next.view().using)
+    act('use')
+    act('hide')
+    assert(!next.view().note)
+    open(next)
+    act('use')
+    const stamp=next.view().version
+    now=before.note!.expires
+    assert.throws(()=>next.verify(stamp))
+    assert(!next.view().note&&!next.view().using)
+    next.change({...save,version:next.view().version})
+    act('use')
+    act('forget')
+    assert(!next.view().note&&!next.view().using)
+    next.change({...save,version:next.view().version})
+    act('use')
+    const current={...fixture().w,expires:now+60000}
+    const firstUse=next.view(current).version
+    assert.throws(()=>next.verify(firstUse,{...current,id:randomUUID()}))
+    assert(!next.view().open)
+    open(next)
+    act('use')
+    const previous=next.view(current).version
+    assert.throws(()=>next.verify(previous,{...current,closed:'expired'}))
+    assert(!next.view().open)
+  }finally{db.close()}
 })

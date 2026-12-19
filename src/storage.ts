@@ -9,7 +9,7 @@ import { disconnect } from './connection.ts'
 import { newAdvisor } from './workflow.ts'
 import { requireThat } from './policy.ts'
 
-export function databasePath(role: Role, name?: string, fileName:'planetary-demo.sqlite'|'workshop.sqlite'|'roles.sqlite'='planetary-demo.sqlite') {
+export function databasePath(role: Role, name?: string, fileName:'planetary-demo.sqlite'|'workshop.sqlite'|'roles.sqlite'|'checks.sqlite'='planetary-demo.sqlite') {
   const file = resolve(nodeDirectory(role, name), fileName)
   for (const suffix of ['', '-wal', '-shm', '-journal']) {
     const stat = lstatSync(file + suffix, { throwIfNoEntry: false })

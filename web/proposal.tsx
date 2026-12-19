@@ -1,9 +1,12 @@
+import { warning } from '../src/requirement.ts'
+import { ReviewContext } from './goal-memory.tsx'
 import { PrivateCheck } from './private-check.tsx'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import type { Proposal } from '../src/proposal.ts'
 import { Action, Card, Disclosure, type Perform } from './shared.tsx'
 
 export function ProposalForm({perform,proposal}:{perform:Perform,proposal?:Proposal}){
+  const rule=useContext(ReviewContext)?.rule
   const [goal,setGoal]=useState('')
   const [labels,setLabels]=useState(['',''])
   const [alternative,setAlternative]=useState('')
@@ -36,8 +39,11 @@ export function ProposalForm({perform,proposal}:{perform:Perform,proposal?:Propo
     </>}
     {choices.map((name,i)=>{
       const id='ABCD'[i]
-      return <label className="attest" key={id}><input type="checkbox" disabled={!name} checked={picked.includes(id)}
+      const alert=rule&&!options.includes(id)&&warning(rule,name)
+      return <div key={id}><label className="attest"><input type="checkbox" disabled={!name} checked={picked.includes(id)}
         onChange={e=>setPicked(e.target.checked?picked+id:picked.replace(id,''))}/>{id} · {name||'Enter a name above'}</label>
+        {alert&&<p role="status">Possible conflict for {id} · {alert}</p>}
+      </div>
     })}
     {proposal?<Disclosure title="To Alex only">
       <p>Send your selected letters and permission to return just the chosen letter. Sam will not see your list.</p>

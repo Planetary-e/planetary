@@ -8,7 +8,7 @@ import { launch } from './shared-goal.ts'
 // Only this launcher creates and removes both temporary rounds. Each node keeps
 // its enrollment. No profile, transport key, address, mail or task is migrated.
 export async function rehearse(base:number,run:(round:Round,root:string,
-  session:Awaited<ReturnType<typeof launch>>)=>Promise<boolean>) {
+  session:Awaited<ReturnType<typeof launch>>)=>Promise<boolean>,proposals=false) {
   const parent=mkdtempSync(join(tmpdir(),'planetary-lessons-'))
   try{
     const first=join(parent,'workshop')
@@ -16,20 +16,21 @@ export async function rehearse(base:number,run:(round:Round,root:string,
       const root=join(parent,round)
       mkdirSync(root,{mode:0o700})
       if(round==='pickup'){
+        const carry=['identity','memory-key.json','checks.sqlite']
         for(const [home,files] of [
-          ['organizer/node-a',['identity','memory-key.json','workshop.sqlite','roles.sqlite']],
-          ['contributor/node-b',['identity']]
+          ['organizer/node-a',proposals?carry:['identity','memory-key.json','workshop.sqlite','roles.sqlite']],
+          ['contributor/node-b',proposals?carry:['identity']]
         ] as const){
           mkdirSync(join(root,home),{recursive:true,mode:0o700})
           for(const file of files){
             const old=join(first,home,file)
-            if(file==='memory-key.json'&&!existsSync(old))continue
+            if((file==='memory-key.json'||file==='checks.sqlite')&&!existsSync(old))continue
             renameSync(old,join(root,home,file))
           }
         }
         rmSync(first,{recursive:true})
       }
-      const session=await launch(root,base,Date.now()+1200000,false,round)
+      const session=await launch(root,base,Date.now()+1200000,false,proposals?undefined:round,proposals,proposals&&round==='pickup')
       try{if(!await run(round,root,session))return}
       finally{await session.close()}
     }
@@ -46,6 +47,6 @@ if(import.meta.main){
         ?'Close private tabs. Type next only if everyone agrees to a new exercise. Otherwise press Return to end. '
         :'Close private tabs and press Return to end. ')
       return reply==='next'
-    })
+    },process.argv.includes('--choices'))
   }finally{input.close()}
 }

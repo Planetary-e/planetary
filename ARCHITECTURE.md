@@ -40,6 +40,8 @@ See [Decision 007](docs/decisions/007-local-network.md) for the implemented loca
 
 [Decision 067](docs/decisions/067-private-feasibility.md) adds an individual check before supporting a menu or replacement. The browser compares owner-entered facts locally. Ordinary mail asks for a fresh self-report. The network cannot establish that the facts are true.
 
+[Decision 068](docs/decisions/068-requirement-memory.md) connects private checks to an isolated encrypted notebook. Only the owner can select a requirement for the current exercise. The browser asks for new evidence on every proposal.
+
 ## Current capabilities and remaining work
 
 | Component | Starting point and responsibility |
