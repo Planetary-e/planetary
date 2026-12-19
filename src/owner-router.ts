@@ -1,5 +1,5 @@
 import { contextTokens, gemmaId, thinkingTokens, type Effort } from './effort.ts'
-import type { Project } from './first-owner.ts'
+import { rank, type Project } from './first-owner.ts'
 import { authorize, requireThat, type Grant, type Scope } from './policy.ts'
 import { startGemma } from './qwen.ts'
 
@@ -30,15 +30,24 @@ export function numericView(project:Project,reserve:number,now:number) {
     options:project.offers.map((o,i)=>({letter:'ABC'[i],cost:o.euros,hours:o.hours,reach:o.reach,verified:!o.needs}))}
 }
 const instructions='Pick one option. X if expired or none eligible. Require verified, cost at most budget minus reserve, hours at most the allowed hours. Maximize reach among eligible options. Break ties by lower cost then earliest letter.'
+// The historic numericView and localChoice remain the raw model control.
+// A runtime review sees only already eligible candidates and their measures.
+export function eligibleView(project:Project,reserve:number,now:number) {
+  const {rows}=rank(project,reserve,now)
+  return {options:rows.filter(row=>!row.pending&&!row.issues.length)
+    .map(row=>({letter:'ABC'[row.i],cost:row.euros,reach:row.reach}))}
+}
+const reviewInstructions='Pick the eligible letter with highest reach. Break ties by lower cost then earliest letter. X only if the list is empty.'
 export function reviewScope(policy:OwnerPolicy,task:string,project:Project,reserve:number,now:number):Scope {
   const engine=route(policy,2)
   requireThat(engine.kind==='local')
-  return {owner:policy.owner,operation:'compare/v1',task,recipient:engine.model,channel:engine.kind,
-    purpose:'private second opinion',payload:JSON.stringify({engine,instructions,data:numericView(project,reserve,now)})}
+  return {owner:policy.owner,operation:'compare/v2',task,recipient:engine.model,channel:engine.kind,
+    purpose:'private second opinion',payload:JSON.stringify({engine,instructions:reviewInstructions,data:eligibleView(project,reserve,now)})}
 }
 export type Answer={choice:number,input:number,output:number,ms:number}
-type Runner=(input:string,effort:Effort,signal:AbortSignal)=>Promise<Answer>
-const offline:Runner=async (data,effort,signal)=>{
+export type Review=Omit<Answer,'choice'>&{choice:number|null}
+type Runner=(input:string,effort:Effort,signal:AbortSignal,instructions:string)=>Promise<Answer>
+const offline:Runner=async (data,effort,signal,instructions)=>{
   const started=performance.now()
   const usage={promptTokens:0,completionTokens:0,maxCompletion:0,completed:0}
   const engine=await startGemma(signal,usage,{effort,loop:false})
@@ -56,6 +65,7 @@ export function reviewer(run:Runner=offline) {
     const start=Date.now()
     const engine=route(policy,2)
     requireThat(!busy&&!spent.has(grant)&&engine.kind==='local')
+    requireThat(rank(project,reserve,start).best,'There are no verified options to review.')
     const scope=reviewScope(policy,task,project,reserve,start)
     authorize(grant,scope,start)
     const stop=AbortSignal.any([signal,AbortSignal.timeout(Math.min(engine.ms,grant.expires-start))])
@@ -63,14 +73,15 @@ export function reviewer(run:Runner=offline) {
     spent.add(grant)
     busy=true
     try {
-      const result=await run(JSON.stringify(numericView(project,reserve,start)),engine.effort,stop)
+      const result=await run(JSON.stringify(eligibleView(project,reserve,start)),engine.effort,stop,reviewInstructions)
       stop.throwIfAborted()
       const now=Date.now()
       authorize(grant,reviewScope(policy,task,project,reserve,now),now)
       requireThat(now-start<engine.ms&&[-1,0,1,2].includes(result.choice)&&
         [result.input,result.output,result.ms].every(Number.isSafeInteger)&&result.input>0&&result.output>0&&
         result.output<=engine.output&&result.input+result.output<=contextTokens&&result.ms>=0)
-      return result
+      const expected=rank(project,reserve,now).best?.i??-1
+      return {...result,choice:result.choice===expected?expected:null}
     } finally {busy=false}
   }
 }
@@ -78,5 +89,5 @@ export function reviewer(run:Runner=offline) {
 // Research control uses exactly the same adapter, including its offline sandbox.
 // Fixture time can differ from wall time. It does not create an owner grant.
 export async function localChoice(project:Project,reserve:number,now:number,signal:AbortSignal) {
-  return offline(JSON.stringify(numericView(project,reserve,now)),'off',AbortSignal.any([signal,AbortSignal.timeout(60000)]))
+  return offline(JSON.stringify(numericView(project,reserve,now)),'off',AbortSignal.any([signal,AbortSignal.timeout(60000)]),instructions)
 }

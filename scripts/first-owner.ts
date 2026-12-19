@@ -6,7 +6,7 @@ import { once } from 'node:events'
 import { pathToFileURL } from 'node:url'
 import { allowance, contribution, current, edit, invitation, type RequestCard } from '../src/first-owner.ts'
 import { firstStore } from '../src/first-store.ts'
-import { localPolicy, reviewer, reviewScope, type Answer } from '../src/owner-router.ts'
+import { localPolicy, reviewer, reviewScope, type Review } from '../src/owner-router.ts'
 import { Blocked, requireThat } from '../src/policy.ts'
 import { repo,runtime,writeLauncher } from '../src/runtime.ts'
 
@@ -33,7 +33,7 @@ export async function firstOwner() {
         return
       }
       requireThat(path==='/api/first'&&req.headers.authorization==='Bearer '+token)
-      let answer:Answer|undefined
+      let answer:Review|undefined
       if(req.method==='POST'){
         requireThat(req.headers.origin===origin&&req.headers['content-type']==='application/json')
         const chunks:Buffer[]=[]

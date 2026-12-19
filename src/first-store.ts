@@ -22,12 +22,12 @@ export function firstStore(name:string,clock=Date.now) {
     requireThat(row||fresh,'Project data missing. Restore your original workspace.')
     const key=memoryKey('a',name,'software',!!row)
     // A previous build would export unknown fields in the owner record.
-    // Use a distinct authenticated format whenever a group choice exists.
-    const aad=(version:1|2)=>Buffer.from('planetary/first-owner/v'+version+'/'+name)
+    // Older builds must also refuse a portfolio with a hard minimum they cannot enforce.
+    const aad=(version:1|2|3)=>Buffer.from('planetary/first-owner/v'+version+'/'+name)
     function write(p:Portfolio,notes:Outcome[]) {
       const nonce=randomBytes(12)
       const cipher=createCipheriv('aes-256-gcm',key,nonce)
-      cipher.setAAD(aad(notes.length?2:1))
+      cipher.setAAD(aad(p.projects.some(project=>project.minimum)?3:notes.length?2:1))
       const body=Buffer.concat([nonce,cipher.update(JSON.stringify(notes.length?{...p,outcomes:notes}:p)),cipher.final(),cipher.getAuthTag()])
       db.prepare('INSERT OR REPLACE INTO projects VALUES(1,?)').run(body)
     }
@@ -38,14 +38,16 @@ export function firstStore(name:string,clock=Date.now) {
         return initial
       }
       const buf=Buffer.from(row.body as Uint8Array)
-      function open(version:1|2){
+      function open(version:1|2|3){
         const decipher=createDecipheriv('aes-256-gcm',key,buf.subarray(0,12))
         decipher.setAAD(aad(version))
         decipher.setAuthTag(buf.subarray(-16))
         return Buffer.concat([decipher.update(buf.subarray(12,-16)),decipher.final()])
       }
       let plain:Buffer
-      try{plain=open(1)}catch{plain=open(2)}
+      try{plain=open(1)}catch{
+        try{plain=open(2)}catch{plain=open(3)}
+      }
       return JSON.parse(plain.toString())
     }
     // Older rows contain only the portfolio. Keep outcomes out of the
@@ -71,7 +73,7 @@ export function firstStore(name:string,clock=Date.now) {
     }
     function save(p:Portfolio,kind?:Edit['kind'],index?:number){
       const clear=kind==='erase'||kind==='reserve'||kind==='forget'
-      const changed=kind==='offer'||kind==='revise'
+      const changed=kind==='offer'||kind==='quote'||kind==='revise'
       const now=clock()
       commit(p,clear?[]:notes.filter(n=>n.saved<=now&&n.expires>now&&(!changed||n.index!==index)))
     }

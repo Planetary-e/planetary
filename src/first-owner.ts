@@ -1,9 +1,10 @@
+import { checkQuote } from './quote.ts'
 import { advice, changeMethod, type MethodState } from './learned-method.ts'
 import { hour, line, requireThat } from './policy.ts'
 
-export type Option = { name:string, euros:number, hours:number, reach:number, source:string, needs?:string, stale?:boolean, question?:string }
+export type Option = { name:string, euros:number, fee?:number, hours:number, reach:number, source:string, needs?:string, stale?:boolean, question?:string }
 export type Project = {
-  title:string, goal:string, deadline:number, euros:number, hours:number, offers:Option[],
+  title:string, goal:string, deadline:number, euros:number, minimum?:number, hours:number, offers:Option[],
   history?:{name:string,at:number,next:string,outcome?:string}[]
   decision?:{choice:number, at:number, next:string, outcome?:string}
 }
@@ -79,7 +80,10 @@ export function rank(project:Project,reserve:number,now:number,verified=-1) {
   const rows=project.offers.map((o,i)=>{
     const issues:string[]=[]
     if(now>=project.deadline)issues.push('deadline passed')
-    if(o.euros>available)issues.push('€'+(o.euros-available)+' over budget')
+    const fee=o.fee??0
+    const checked=checkQuote({base:o.euros-fee,fee,reach:o.reach},available,project.minimum??0)
+    if(!checked||checked.total!==o.euros)issues.push('Check the quote')
+    else issues.push(...checked.issues)
     if(o.hours>project.hours)issues.push((o.hours-project.hours)+' h over time')
     const pending=!!o.needs && verified!==i
     return {i,...o,issues,pending}
@@ -103,8 +107,8 @@ export function current(p:Portfolio,index:number,now:number) {
 export function brief(p:Portfolio,index:number,now:number) {
   const {project,best,rows,available,valid}=current(p,index,now)
   return [project.title,project.goal,'Decision due '+new Date(project.deadline).toISOString(),
-    'Available €'+available+' · '+project.hours+' hours · maximize reach, then minimize cost',
-    ...rows.map(o=>o.name+' · €'+o.euros+' · '+o.hours+' h · reach '+o.reach+' · '+o.source+' · '+
+    'Available €'+available+' · '+project.hours+' hours · minimum reach '+(project.minimum??0)+' · maximize reach, then minimize cost',
+    ...rows.map(o=>o.name+' · €'+o.euros+(o.fee?' including €'+o.fee+' fee':'')+' · '+o.hours+' h · reach '+o.reach+' · '+o.source+' · '+
       [...o.issues,...(o.pending?['verify '+o.needs]:[])].join(', ').concat(!o.pending&&!o.issues.length?'eligible':'')),
     (valid?'Selected ':'Suggested ')+(best?.name??'none — revise constraints'),
     valid?founder+' · '+project.decision!.next:'No current commitment',
@@ -112,10 +116,11 @@ export function brief(p:Portfolio,index:number,now:number) {
 }
 
 export type Edit =
-  | {kind:'revise', goal:string, euros:number, hours:number, deadline:number}
+  | {kind:'revise', goal:string, euros:number, hours:number, deadline:number, minimum?:number}
   | {kind:'reserve',euros:number} | {kind:'forget'|'reopen'|'restore'|'adopt'|'erase'}
   | {kind:'decide', choice:number, next:string} | {kind:'evaluate',outcome:string}
   | {kind:'exclude',name:string}
+  | {kind:'quote',slot:number,name:string,base:number,fee:number,hours:number,reach:number,source:string}
   | {kind:'offer',slot:number,name:string,euros:number,hours:number,reach:number,source:string}
 
 function number(x:number,max:number) {
@@ -135,16 +140,27 @@ export function edit(original:Portfolio,index:number,cmd:Edit,now:number):Portfo
     case 'revise':
       reopen(project)
       requireThat(Number.isSafeInteger(cmd.deadline)&&cmd.deadline>now&&cmd.deadline<=now+366*day)
+      if(cmd.minimum!==undefined)project.minimum=number(cmd.minimum,100000)
       project.goal=line(cmd.goal,240)
       project.euros=number(cmd.euros,100000)
       project.hours=number(cmd.hours,2000)
       project.deadline=cmd.deadline
       break
-    case 'offer':
+    case 'quote':
+    case 'offer':{
+      // Older clients submit an inclusive total. Never mix that contract
+      // with today's itemized price or accept a caller-computed sum.
+      const itemized=cmd.kind==='quote'
+      requireThat(itemized?!('euros' in cmd):!('fee' in cmd||'base' in cmd))
+      const fee=itemized?cmd.fee:0
+      const checked=checkQuote({base:itemized?cmd.base:cmd.euros,fee,reach:cmd.reach},
+        project.euros-allowance(p,now),project.minimum??0)
+      requireThat(checked,'Check the price, mandatory fees and reach. Use whole euros up to €100000 in total.')
       reopen(project)
-      project.offers[number(cmd.slot,2)]={name:line(cmd.name,60),euros:number(cmd.euros,100000),
-        hours:number(cmd.hours,2000),reach:number(cmd.reach,100000),source:line(cmd.source,120)}
+      project.offers[number(cmd.slot,2)]={name:line(cmd.name,60),euros:checked.total,...(itemized?{fee}:{}),
+        hours:number(cmd.hours,2000),reach:cmd.reach,source:line(cmd.source,120)}
       break
+    }
     case 'reserve':
     case 'forget':
       if(cmd.kind==='reserve')p.reserve={euros:number(cmd.euros,100000),confirmed:now,expires:now+30*day}

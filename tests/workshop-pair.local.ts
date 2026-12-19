@@ -100,6 +100,7 @@ async function network(root:string) {
   }finally{await browser.close()}
 }
 const community=process.env.PLANETARY_WORKSHOP_COMMUNITY==='1'
+const checks=community&&process.env.PLANETARY_QUOTES_TEST==='1'
 const rank=!community&&!!process.env.RESONANCE_MODELS
 const orders=community?['planetary','email'] as const:[rank?'email':'planetary'] as const
 for(const first of orders)test('workshop with ordinary mail · '+first+' first', {timeout:245000},async()=>{
@@ -113,7 +114,7 @@ for(const first of orders)test('workshop with ordinary mail · '+first+' first',
   const roots:string[]=[]
   const optIns:string[]=[]
   let received:Outcome='unresolved'
-  const results=await pair({first,variant:0,rank,community},{
+  const results=await pair({first,variant:0,rank,community,checks},{
     async consent(arm,role){optIns.push(arm+' '+role);return true},
     async verify(_,root){
       function readTime(role:string){
@@ -131,6 +132,11 @@ for(const first of orders)test('workshop with ordinary mail · '+first+' first',
     },
     async observe(arm,root){
       roots.push(root)
+      if(checks){
+        assert(card(root,'organizer').includes('fee on'))
+        assert(card(root,'contributor').includes('separately'))
+        assert(card(root,'venue').includes('missing information'))
+      }
       received=await (arm==='email'?manual(root):network(root))
       return received
     }

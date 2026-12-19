@@ -18,6 +18,7 @@ async function submit(p:Page,name:string){
 }
 const marker='PRIVATE_BRIEF_SENTINEL'
 const retention=process.env.PLANETARY_KEEP_TEST==='1'
+const quotes=process.env.PLANETARY_QUOTES_TEST==='1'
 const labels=['Library lab','Studio annex']
 for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ordinary reply '+letter,{timeout:210000},async()=>{
   const allowed=retention&&letter==='A'
@@ -32,6 +33,17 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
     try{
       const page=await browser.newPage()
       await page.goto(solo.url)
+      if(quotes){
+        await page.getByLabel('Minimum reach').fill('18')
+        await submit(page,'Update and reopen')
+        const studio=page.locator('.fo-row').filter({hasText:'Revised studio quote'})
+        await studio.getByText('Replace with a verified offer').click()
+        await studio.getByLabel('Alternative').fill('Studio annex')
+        await studio.getByLabel('Base price (€)').fill('585')
+        await studio.getByLabel('Required fees (€)').fill('35')
+        await studio.getByLabel('What verified this?',{exact:false}).fill('PRIVATE_FEE_SOURCE')
+        await submit(page,'Confirm offer and reopen')
+      }
       await page.getByLabel('My next step').fill(marker)
       await submit(page,'Choose Studio annex')
       await page.close()
@@ -63,6 +75,13 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
       await a.getByText(marker,{exact:true}).waitFor({timeout:5000})
       await submit(a,'I support these options · Save privately')
       assert.equal(network.mail.box.inbox().length,0)
+      if(quotes){
+        const {p}=await project()
+        assert.equal(p.projects[0].minimum,18)
+        assert.equal(p.projects[0].offers[2].euros,620)
+        assert.equal(p.projects[0].offers[2].fee,35)
+        assert(!(await post({kind:'quote',slot:2,name:'Studio annex',base:585,fee:100,hours:8,reach:24,source:'Change'})).ok)
+      }
       assert(!(await post({kind:'erase'})).ok)
       assert(!(await post({kind:'checkGroup'})).ok)
       await a.getByRole('link',{name:'Open shared goal'}).click()
@@ -73,7 +92,9 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
         [a,'Verify and read offer'],[a,'Invite Lee'],[b,'Accept invitation'],[a,'Send question']] as const)await submit(page,name)
       const goal='Choose one option for Porto workshop'
       await b.getByText(goal,{exact:true}).waitFor()
-      assert(!(await b.locator('body').innerText()).includes(marker))
+      const peerText=await b.locator('body').innerText()
+      assert(!peerText.includes(marker))
+      for(const value of ['PRIVATE_FEE_SOURCE','€585','€35','€620'])assert(!peerText.includes(value))
       for(const label of labels)await b.getByRole('checkbox',{name:new RegExp('^[AB] · '+label)}).check()
       await b.getByRole('checkbox',{name:/I checked that every selected/}).check()
       await b.getByRole('checkbox',{name:/Let Alex email Sam/}).check()
@@ -85,7 +106,7 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
       const invitation=network.mail.box.inbox()[0].body
       assert(invitation.includes(projectRequest))
       assert(invitation.includes(goal)&&labels.every(v=>invitation.includes(v)))
-      for(const value of [marker,'Foundry hall','650','Inés'])assert(!invitation.includes(value))
+      for(const value of [marker,'Foundry hall','650','Inés','PRIVATE_FEE_SOURCE','€585','€35','€620'])assert(!invitation.includes(value))
       assert.equal(await a.getByRole('button',{name:/Confirm and share/}).count(),0)
       await reply(join(dir,'venue'),network.mail,'I checked and support '+letter+'. You may share the choice.'+(allowed?projectRequest:'')+resultRequest)
       await submit(a,'Check test email')

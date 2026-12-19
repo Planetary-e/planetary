@@ -6,7 +6,7 @@ import { databasePath } from '../src/storage.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { allowance,brief,candidates,contribution,current,day,edit,invitation,portfolio,readLimits } from '../src/first-owner.ts'
-import { localPolicy, numericView, reviewer, reviewScope, route, type Strategy } from '../src/owner-router.ts'
+import { localPolicy, eligibleView, numericView, reviewer, reviewScope, route, type Strategy } from '../src/owner-router.ts'
 
 test('First owner · complete without an account, correct and expire a constraint',()=>{
   const now=Date.now(), original=portfolio(now)
@@ -58,7 +58,8 @@ test('Owner router · bound to one owner, one payload and one use, discard revok
   let calls=0
   const run=reviewer(async data=>{
     calls++
-    assert.deepEqual(JSON.parse(data),numericView(project,100,now))
+    assert.deepEqual(JSON.parse(data),{options:[{letter:'A',cost:420,reach:18}]})
+    assert.deepEqual(JSON.parse(data),eligibleView(project,100,now))
     assert(!/Porto|Foundry|Library|Inés|source|question/.test(data))
     return {choice:1,input:90,output:12,ms:100}
   })

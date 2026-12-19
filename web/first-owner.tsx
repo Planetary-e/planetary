@@ -2,11 +2,12 @@ import { shortlist, type Outcome, type BriefAction, type BriefView } from '../sr
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { allowance, brief, candidates, contacts, current, files, founder, invitation, readLimits, type Edit, type Portfolio, type RequestCard } from '../src/first-owner.ts'
 import { reviewMethod } from '../src/learned-method.ts'
-import type { Answer } from '../src/owner-router.ts'
+import { checkQuote } from '../src/quote.ts'
+import type { Review } from '../src/owner-router.ts'
 import { PlanetMark, Icon } from './art.tsx'
 import './first-owner.css'
 
-type View={outcomes?:Outcome[],link?:BriefView,revision:string,p:Portfolio,now:number,answer?:Answer,shared?:RequestCard&{status:string,choice?:string,receipt:string}}
+type View={outcomes?:Outcome[],link?:BriefView,revision:string,p:Portfolio,now:number,answer?:Review,shared?:RequestCard&{status:string,choice?:string,receipt:string}}
 type Action=Edit|BriefAction|{kind:'ask',name:string,question:string}|{kind:'withdraw'}|{kind:'review',effort:string,reserve:number,deadline:number}
 const primary='button button-primary',secondary='button button-secondary'
 function download(name:string,text:string){
@@ -24,6 +25,22 @@ function fields(event:FormEvent<HTMLFormElement>){
 }
 function Amount({label,name,value,max=100000}:{label:string,name:string,value:number,max?:number}){
   return <label>{label}<input type="number" required name={name} defaultValue={value} min={0} max={max}/></label>
+}
+
+function QuoteFields({total,fee,reach,minimum,available}:{total:number,fee?:number,reach:number,minimum:number,available:number}){
+  const [base,setBase]=useState(String(total-(fee??0)))
+  const [extra,setExtra]=useState(fee===undefined?'':String(fee))
+  const [capacity,setCapacity]=useState(String(reach))
+  const check=base&&extra&&capacity?checkQuote({base:+base,fee:+extra,reach:+capacity},available,minimum):undefined
+  return <>
+    <div className="fo-fields">
+      <label>Base price (€)<input type="number" min={0} max={100000} required name="base" value={base} onChange={e=>setBase(e.target.value)}/></label>
+      <label>Required fees (€)<input type="number" min={0} max={100000} required name="fee" value={extra} onChange={e=>setExtra(e.target.value)}/></label>
+      <label>Reach<input type="number" min={0} max={100000} required name="reach" value={capacity} onChange={e=>setCapacity(e.target.value)}/></label>
+    </div>
+    <small role="status">{check?'Total €'+check.total+' · '+(check.issues.join(' · ')||'Within budget and reach limits'):
+      'Enter the fee separately. Use 0 only for an inclusive price or a confirmed waiver. Leave an unknown quote unconfirmed.'}</small>
+  </>
 }
 
 export function FirstOwner({token}:{token:string|null}){
@@ -187,14 +204,15 @@ export function FirstOwner({token}:{token:string|null}){
               <details className="fo-source"><summary>Read the fictional project file</summary>
                 {files[index].map(note=><p key={note}>{note}</p>)}
               </details>
-              <h2>Compare options</h2><p>Most people reached within €{available} and {project.hours} h. Lower cost breaks a tie. Unverified claims stay out.</p>
+              <h2>Compare options</h2><p>Most people reached within €{available} and {project.hours} h.{!!project.minimum&&' Minimum reach '+project.minimum+'.'} Lower cost breaks a tie. Unverified claims stay out.</p>
               {rows.map(o=><div key={o.i} className="fo-row">
-                <div><strong>{o.name}</strong><span>€{o.euros} · {o.hours} h · {o.reach} people</span></div>
+                <div><strong>{o.name}</strong><span>€{o.euros}{!!o.fee&&' including €'+o.fee+' fee'} · {o.hours} h · {o.reach} people</span></div>
                 <p>{o.source}</p><small>{[...o.issues,...(o.pending?['Check '+o.needs]:[])].join(' · ')||'Verified in this scenario'}</small>
                 <details><summary>Replace with a verified offer</summary>
-                  <form key={view.revision} onSubmit={e=>{const f=fields(e);void send({kind:'offer',slot:o.i,name:f('name'),euros:+f('euros'),hours:+f('hours'),reach:+f('reach'),source:f('source')})}}>
+                  <form key={view.revision} onSubmit={e=>{const f=fields(e);void send({kind:'quote',slot:o.i,name:f('name'),base:+f('base'),fee:+f('fee'),hours:+f('hours'),reach:+f('reach'),source:f('source')})}}>
                     <label>Alternative<input required name="name" maxLength={60}/></label>
-                    <div className="fo-fields"><Amount label="Cost (€)" name="euros" value={o.euros}/><Amount label="Hours" name="hours" value={o.hours} max={2000}/><Amount label="Reach" name="reach" value={o.reach}/></div>
+                    <QuoteFields total={o.euros} fee={o.fee} reach={o.reach} minimum={project.minimum??0} available={available}/>
+                    <Amount label="Hours" name="hours" value={o.hours} max={2000}/>
                     <label>What verified this? Use fictional evidence only.<input required name="source" maxLength={120}/></label>
                     <button className={secondary}>Confirm offer and reopen</button>
                   </form>
@@ -226,10 +244,11 @@ export function FirstOwner({token}:{token:string|null}){
               {draft&&<small role="status">{parsed?'Check the amounts below before updating.':'Try “I have €550 and 7 hours” or edit the fields below.'}</small>}
               <form key={view.revision} onSubmit={e=>{
                 const f=fields(e)
-                void send({kind:'revise',goal:f('goal').replace(/\s+/g,' '),euros:+f('euros'),hours:+f('hours'),deadline:f('deadline')===dateInput?project.deadline:Date.parse(f('deadline')+'T23:59:59')})
+                void send({kind:'revise',goal:f('goal').replace(/\s+/g,' '),euros:+f('euros'),hours:+f('hours'),minimum:+f('minimum'),deadline:f('deadline')===dateInput?project.deadline:Date.parse(f('deadline')+'T23:59:59')})
               }}>
                 <label>What do you want to achieve?<textarea name="goal" maxLength={240} required defaultValue={project.goal}/></label>
                 <div className="fo-fields" key={JSON.stringify(parsed)}><Amount label="Budget (€)" name="euros" value={parsed?.euros??project.euros}/><Amount label="Hours" name="hours" value={parsed?.hours??project.hours} max={2000}/></div>
+                <Amount label="Minimum reach" name="minimum" value={project.minimum??0}/>
                 <label>Decision date<input type="date" name="deadline" required defaultValue={dateInput}/></label>
                 <button className={secondary}>Update and reopen</button>
               </form>
@@ -247,12 +266,12 @@ export function FirstOwner({token}:{token:string|null}){
             <section className="card"><h2>Private assistance</h2>
               <p>Rules decide eligibility · €0 in fees · no model needed.</p>
               {!link&&<details><summary>Get a local second opinion</summary>
-                <p>Gemma 4 E4B · one offline call on a configured Apple silicon Mac. Only numbers, option letters and verification flags. No names or notes. No provider fee.</p>
+                <p>Gemma 4 E4B · one offline call on a configured Apple silicon Mac. Only eligible option letters, total costs and reach. Your budget, names and notes stay out. The app checks the answer before showing it. No provider fee.</p>
                 <form onSubmit={e=>send({kind:'review',reserve,deadline:project.deadline,effort:fields(e)('effort')})}>
                   <label>Thinking allowance<select name="effort"><option value="off">Off · 192 output tokens</option><option value="medium">Medium · 448 output tokens</option><option value="high">High · 960 output tokens</option></select></label>
-                  <button disabled={expired} className={secondary}>Review once</button>
+                  <button disabled={expired||!best} className={secondary}>Review once</button>
                 </form>
-                {answerValid&&<p role="status">{rows[answer.choice]?.name??'No choice'} · {answer.choice===(best?.i??-1)?'agrees with rules':'disagrees, check the evidence'} · {answer.input} in / {answer.output} out · {answer.ms} ms</p>}
+                {answerValid&&<p role="status">{answer.choice===null?'The model disagreed with the verified ranking. Check the offers.':(rows[answer.choice]?.name??'No choice')+' · agrees with rules'} · {answer.input} in / {answer.output} out · {answer.ms} ms</p>}
               </details>}
               <details><summary>Review the first-step method</summary>
                 <p>Version {method.version} · {suggested}</p>
