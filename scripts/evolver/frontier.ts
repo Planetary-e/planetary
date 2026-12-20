@@ -66,6 +66,14 @@ export async function discoverTools(){
   return isolated(prompt,format,designer)
 }
 
+export async function routingExperiment(){
+  const mode=process.argv[2]
+  requireThat(process.argv.length===3&&['--design-synthetic-routing','--blind-synthetic-routing'].includes(mode))
+  const {designJob,blindJob}=await import('../tools/routing-design.ts')
+  const {prompt,format}=mode==='--design-synthetic-routing'?designJob():blindJob()
+  return isolated(prompt,format,designer)
+}
+
 export async function assignmentStudy(){
   requireThat(process.argv.length===3&&process.argv[2]==='--send-synthetic-assignments')
   const {choices,collect}=await import('../tools/tasks.ts')
@@ -78,7 +86,7 @@ export async function assignmentStudy(){
 }
 
 function isolated(prompt:string,format:object,role?:typeof designer|typeof targets.planning){
-  requireThat(['--send-synthetic-cycle','--send-synthetic-cross','--send-synthetic-targets','--send-synthetic-tools','--send-synthetic-assignments','--send-synthetic-discovery','--send-synthetic-transfer','--send-synthetic-confirmation'].includes(process.argv[2]))
+  requireThat(['--send-synthetic-cycle','--send-synthetic-cross','--send-synthetic-targets','--send-synthetic-tools','--send-synthetic-assignments','--design-synthetic-routing','--blind-synthetic-routing','--send-synthetic-discovery','--send-synthetic-transfer','--send-synthetic-confirmation'].includes(process.argv[2]))
   // Keep the earlier controls pinned. A future target profile needs its own
   // authorized adapter. Never fall back to a different model or level.
   const {model,effort}=role??{model:'gpt-6.3-astra',effort:'high'}

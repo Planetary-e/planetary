@@ -59,6 +59,8 @@ const schemas = {
   // Four independent synthetic tool decisions or direct assignments.
   assignmentCheck:Object.fromEntries([...'abcd'].map(k=>[k,{type:'string',enum:['ABCD', 'ABDC', 'ACBD', 'ACDB', 'ADBC', 'ADCB', 'BACD', 'BADC', 'BCAD', 'BCDA', 'BDAC', 'BDCA', 'CABD', 'CADB', 'CBAD', 'CBDA', 'CDAB', 'CDBA', 'DABC', 'DACB', 'DBAC', 'DBCA', 'DCAB', 'DCBA', 'X']}])),
   toolStudy:Object.fromEntries([...'abcd'].map(k=>[k,{type:'string'}])),
+  // EXP-110. Synthetic recommendations only, without tool access.
+  toolRoute:{choice:{type:'string',enum:['A','B','C','D','E','F','askA','askB','askC','askD','askE','askF','X']}},
   // Synthetic forced-choice control in EXP-037.
   decision:{choice:{type:'string',enum:['A','B','C','X']}},
   reflection: {
