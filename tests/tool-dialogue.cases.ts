@@ -1,14 +1,21 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { dialogueExperiment } from '../scripts/evolver/frontier.ts'
+import { dialogueExperiment,reviseDialogue } from '../scripts/evolver/frontier.ts'
 import { scenarios,jobs } from '../scripts/tools/dialogue-cases.ts'
 import { compile } from '../scripts/tools/dialogue-policy.ts'
 import { auditJobs,reviewed } from '../scripts/tools/dialogue-audit.ts'
 import { compare } from '../scripts/tools/dialogue-score.ts'
-import { replay } from '../scripts/tools/dialogue-study.ts'
+import { replay,score } from '../scripts/tools/dialogue-study.ts'
 import bank from '../benchmarks/dialogue-bank-v1.json' with {type:'json'}
 import recorded from '../benchmarks/dialogue-gemma-v1.json' with {type:'json'}
 import saved from '../benchmarks/dialogue-results-v1.json' with {type:'json'}
+import { revisionJob,fresh } from '../scripts/tools/dialogue-revision.ts'
+import { confirm } from '../scripts/tools/dialogue-confirm.ts'
+import confirmation from '../benchmarks/dialogue-results-v2.json' with {type:'json'}
+import transfer from '../benchmarks/dialogue-gemma-v2.json' with {type:'json'}
+import { digest } from '../src/tools/runner.ts'
+import revision from '../benchmarks/dialogue-procedure-v2.json' with {type:'json'}
+import checks from '../benchmarks/dialogue-audit-v1.json' with {type:'json'}
 import procedure from '../benchmarks/dialogue-procedure-v1.json' with {type:'json'}
 
 test('Tool dialogue · procedures cannot add signals, tools, actions or loops',async()=>{
@@ -101,4 +108,40 @@ test('Tool dialogue · extra check receives one unverified suggestion and no lab
     assert.deepEqual(reviewed(rows,['F','X','askA'],[reading]),[first,'X','askA'])
   }
   assert.throws(()=>reviewed(rows,['F','X','askA'],[]))
+})
+
+test('Tool dialogue · retired failures produce only a proposal and cannot reverse a stop',async()=>{
+  await assert.rejects(reviseDialogue())
+  assert.equal(digest(revisionJob()),revision.job)
+  assert.throws(()=>fresh(bank.content))
+  assert.throws(()=>compile(revision.content))
+  assert.throws(()=>compile(procedure.content,true))
+  const p=structuredClone(revision.content)
+  p.evidence.A.push('overflow')
+  assert.throws(()=>compile(p,true))
+  const start=compile(revision.content,true)
+  const request='For how many minutes do both time windows overlap?'
+  assert.equal(start(request,'A').first,'askA')
+  assert.equal(start(request+' Both are today.','A').first,'A')
+  assert.equal(start(request+' Both are today.','X').first,'X')
+  const forced=compile({...revision.content,opening:[{all:['finderOnly'],then:'suggest'}]},true)
+  assert.equal(forced(request,'X').first,'X')
+  const retired=score(bank,recorded,checks,revision.content)
+  assert.deepEqual(retired.compared?.map(x=>x.correct),[31,25,44,44])
+})
+
+test('Tool dialogue · unseen comparison holds the second check fixed',()=>{
+  const result=confirm()
+  assert.deepEqual(result,confirmation)
+  assert(result.compared)
+  const [base,,,candidate]=result.compared
+  assert.equal(base.correct,candidate.base)
+  assert.equal(candidate.correct,base.correct+candidate.gains-candidate.losses)
+  assert.equal(candidate.correct,candidate.resolved+candidate.requiredStops+candidate.clear)
+  for(const [i,choice] of base.routes.entries()){
+    if(choice==='X')assert.equal(candidate.routes[i],'X')
+  }
+  const changed=structuredClone(transfer)
+  changed.checks.results.pop()
+  assert.throws(()=>confirm(changed))
 })

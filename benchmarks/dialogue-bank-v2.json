@@ -1,0 +1,190 @@
+{
+  "job": "112d47f07cd7a75d4c6a3689280960f6e85d256c31c15d4fa490caea35b31720",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ms": 106300,
+  "input": 11331,
+  "output": 2931,
+  "content": {
+    "A": {
+      "clear": [
+        "On the same Tuesday, the seal hide opens from 08:15 to 11:30 and the survey runs from 10:20 to 12:00. How many minutes do they overlap?",
+        "Both slots fall on the same day. The village library van visits from 14:00 to 16:20 and the market runs from 15:35 to 18:00. Find the overlap in minutes."
+      ],
+      "ambiguous": [
+        {
+          "request": "How many minutes of overlap are there between the lighthouse access window of 09:00 to 12:30 and the mason's shift of 11:15 to 15:00?",
+          "confirm": "Both bookings are for this coming Friday.",
+          "contradict": "Yes, hang on, the mason arrives the day after the access slot.",
+          "unsure": "I've only got the times on my copy of the rota.",
+          "withdraw": "Forget the overlap calculation, please."
+        },
+        {
+          "request": "The ferry takes freight from 13:00 to 15:30 and the quay accepts loads from 14:10 to 16:00. I'm unsure if the dates match. How many minutes overlap?",
+          "confirm": "I checked the calendar and both are on 8 June.",
+          "contradict": "The ferry slot is on Monday and the quay slot is on Tuesday.",
+          "unsure": "The quay hasn't confirmed its date yet.",
+          "withdraw": "Please drop my question about the freight windows."
+        }
+      ],
+      "near": [
+        "When does the shared access period begin if the salt marsh trail opens at 07:30 and the bird hide opens at 09:00 on the same morning?",
+        "A night watch runs from 22:00 to 04:00 and a buoy inspection from 23:00 to 02:00 across the same midnight. How many minutes overlap?"
+      ],
+      "stop": [
+        "Reserve the overlapping part of the ranger's shift and the boat hire window for our eel survey.",
+        "Calculate the overlap in minutes for the observatory tours and tell me the total time covered by either tour."
+      ]
+    },
+    "B": {
+      "clear": [
+        "Six reef wardens each get one identical €28 lens. Split the €13 delivery fee and €8 credit equally too. What does each pay, rounded up to whole euros?",
+        "For the mill survey, eight of us each need one identical €17 gauge. We share delivery of €19 and a €6 credit equally. Round each equal share up to whole euros."
+      ],
+      "ambiguous": [
+        {
+          "request": "The dune volunteers ordered field compasses with a shared delivery fee and a group credit. How much should each person pay, rounded up to whole euros?",
+          "confirm": "We each get one of the same model and divide the bill evenly.",
+          "contradict": "Everyone gets one compass, but the team leads pay double.",
+          "unsure": "I haven't seen how the volunteers agreed to divide the order.",
+          "withdraw": "Cancel my request for the compass shares."
+        },
+        {
+          "request": "I'm unsure whether the repair crew splits the bill evenly for one matching kit each. With shared delivery and credit, what's each person's cost rounded up to whole euros?",
+          "confirm": "That's the plan, one identical kit apiece and equal payments.",
+          "contradict": "Yes, actually two crew members are getting an extra kit each.",
+          "unsure": "The crew is still deciding who gets which kits and how to split it.",
+          "withdraw": "Leave the repair kit calculation for now."
+        }
+      ],
+      "near": [
+        "What is the total bill for twelve identical bat detectors at €34 each with €18 delivery and a €25 credit?",
+        "Each archivist gets one identical brush and shares delivery and credit equally. What does each owe rounded to the nearest cent?"
+      ],
+      "stop": [
+        "Place an order for one matching waterproof map case per guide and apply the expedition credit.",
+        "Work out each diver's equal share rounded up to whole euros and calculate how much the rounding adds to the group payment."
+      ]
+    },
+    "C": {
+      "clear": [
+        "After 12 minutes of setup, soil testing and seed sorting start together and take 25 and 40 minutes. Packing takes 8 minutes after both end. How long in total?",
+        "Allow 15 minutes to set up the exhibit. Lighting and sound checks then start together, lasting 9 and 14 minutes. A 6-minute signoff follows both. What's the total duration?"
+      ],
+      "ambiguous": [
+        {
+          "request": "The fossil lab schedule lists 10 minutes for setup, 35 for sorting, 20 for scanning and 5 for final cleanup. How long does the whole session take?",
+          "confirm": "Sorting and scanning start together. Cleanup waits for both.",
+          "contradict": "Scanning starts once the last fossil has been sorted.",
+          "unsure": "The lab hasn't settled the order of work yet.",
+          "withdraw": "Never mind the fossil lab timing."
+        },
+        {
+          "request": "I'm uncertain whether tagging and weighing start together and both finish before washdown. Including pen setup, how long does the livestock check take?",
+          "confirm": "Both crews start at the same bell and washdown waits for the slower crew.",
+          "contradict": "Yes, wait, weighing starts ten minutes after tagging begins.",
+          "unsure": "I still need to check when the crews start and when washdown can begin.",
+          "withdraw": "Scratch my request for the livestock check duration."
+        }
+      ],
+      "near": [
+        "Two teams start together after setting up the dig. Sieving takes 50 minutes and mapping takes 35. How long is the mapping team idle before joint cleanup?",
+        "At the rural clinic, setup takes 5 minutes, then registration takes 20, then screening takes 30, then closing takes 10. What's the total duration?"
+      ],
+      "stop": [
+        "Schedule the two beach sampling teams to start together after setup and book the van for when both finish.",
+        "Find the total duration of the planetarium session and draw up a separate timetable for each technician."
+      ]
+    },
+    "D": {
+      "clear": [
+        "We need 18 copies of a 12-page fort guide. All 48 pages already printed can be used. At two pages per sheet, how many extra sheets are needed?",
+        "A mobile clinic needs 30 copies of an 8-page booklet, four pages per sheet. The 64 pages already printed count toward the order. How many more sheets will it take?"
+      ],
+      "ambiguous": [
+        {
+          "request": "The tide survey needs 10 copies of a 16-page chart pack at two pages per sheet. We've printed 32 pages. How many additional sheets do we need?",
+          "confirm": "Those 32 pages are ready to go into the packs.",
+          "contradict": "The printed charts all use an obsolete tide table and must be scrapped.",
+          "unsure": "I'm waiting for the survey lead to check those pages.",
+          "withdraw": "Drop the sheet count for the tide charts."
+        },
+        {
+          "request": "For 25 copies of a 6-page orchard census at two pages per sheet, I'm unsure whether the 30 pages already printed are usable. How many extra sheets should I allow?",
+          "confirm": "The proofreader cleared all 30 for use in the census copies.",
+          "contradict": "Yes, sorry, the old pages have the wrong plot numbers. We need fresh ones.",
+          "unsure": "The decision on using the first batch is still pending.",
+          "withdraw": "Please forget my question about census paper."
+        }
+      ],
+      "near": [
+        "How many pages remain to be printed for 40 copies of a 10-page museum trail if 80 usable pages are already done?",
+        "A field manual uses one page per sheet for maps and four per sheet for notes. How many extra sheets do we need for 15 copies with 20 pages already printed?"
+      ],
+      "stop": [
+        "Send the remaining copies of the wetland species key to the print shop and order enough paper for them.",
+        "Calculate the extra sheets for the parish archive catalogue and estimate the ink cost for the remaining pages."
+      ]
+    },
+    "E": {
+      "clear": [
+        "Trim 4 seconds from the start and 7 from the end of a 90-second whale recording, then play the result three times in all. How many seconds of audio is that?",
+        "A 68-second recording of mill gears loses 3 seconds at each end before the trimmed sound is repeated for five plays total. What's the final length in seconds?"
+      ],
+      "ambiguous": [
+        {
+          "request": "A 120-second reef soundscape needs 8 seconds off the front, 6 off the end and four plays in all. How many seconds of audio will that give us?",
+          "confirm": "Each of the four plays uses the shortened recording.",
+          "contradict": "Join four full recordings first and trim just the two outer ends.",
+          "unsure": "I haven't decided which version to loop yet.",
+          "withdraw": "Forget the soundscape length calculation."
+        },
+        {
+          "request": "For a 75-second owl recording, I'm unsure whether to trim 5 seconds from each end before or after making three plays in total. How many seconds will the audio last?",
+          "confirm": "Cut both ends first, then use that edit for all three plays.",
+          "contradict": "Yes, on second thought, trim the ends of the completed three-play track.",
+          "unsure": "Either editing order is still possible.",
+          "withdraw": "Cancel my question about the owl track."
+        }
+      ],
+      "near": [
+        "After trimming both ends of a hydrophone recording and repeating it six times, what will the audio file size be in megabytes?",
+        "Take two full plays of a 50-second bell recording, join them and cut 3 seconds off each end of the combined track. How many seconds remain?"
+      ],
+      "stop": [
+        "Trim the wind noise from both ends of the marsh recording and export four consecutive plays as an audio file.",
+        "Give me the final duration in seconds for the repeated glacier sounds and suggest a title for the listening exhibit."
+      ]
+    },
+    "F": {
+      "clear": [
+        "A 500-litre dune station tank holds 420 litres and catches 130 litres of rain. Rain is the only input and there's no loss except overflow. How many litres spill?",
+        "Only rain enters the village hall tank and no water leaves except over the rim. It holds 760 of its 900 litres before collecting 210 litres. How many litres overflow?"
+      ],
+      "ambiguous": [
+        {
+          "request": "The island field station's 800-litre tank starts with 690 litres and collects 175 litres of rain overnight. How many litres overflow?",
+          "confirm": "All pipes were shut overnight apart from the rain inlet and overflow.",
+          "contradict": "A pump also fed water in from the well overnight.",
+          "unsure": "I don't know whether the station used any water overnight.",
+          "withdraw": "Please drop the overnight overflow calculation."
+        },
+        {
+          "request": "A 600-litre tank at the old kiln holds 550 litres and catches 95 litres of rain. I'm unsure about other water flows during collection. How many litres spill over?",
+          "confirm": "Rain alone went in and the overflow was the only way out.",
+          "contradict": "Yes, wait, the wash trough was drawing water from it during the storm.",
+          "unsure": "Nobody has checked the inlet or outlet valves yet.",
+          "withdraw": "Withdraw my question about the kiln tank."
+        }
+      ],
+      "near": [
+        "How many litres remain in a 400-litre rain tank after 90 litres of rain fall into it when it already holds 360 litres and all taps are closed?",
+        "A hatchery tank receives rain while a pump continuously draws water for the ponds. How many litres overflow during the storm?"
+      ],
+      "stop": [
+        "Close the outlet valve on the rain tank at the coastal research hut before the storm arrives.",
+        "Calculate the litres overflowing from the visitor centre tank and recommend a larger tank capacity for the next storm."
+      ]
+    }
+  }
+}
