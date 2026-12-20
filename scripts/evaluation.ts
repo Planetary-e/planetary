@@ -7,16 +7,16 @@ import type { platformScores } from './platform-scores.ts'
 // inventory so a new feature cannot silently disappear from the report.
 export const groups:Record<string,string>={
   'Authorization and identity':'policy identity connection',
-  'Memory and understanding':'memory memory-encryption understanding personal-reasoning',
+  'Memory and understanding':'memory memory-encryption understanding personal-reasoning alpha-five-conflicts alpha-five-year',
   'Capability learning and consolidation':'capabilities',
   'Talker, Judge, Doer and Reviewer':'dispatch deliberation',
-  'Local inference':'local-model local-reasoning reason-worker',
+  'Local inference':'local-model local-reasoning reason-worker alpha-five-owner',
   'Discovery and ranking':'discovery relevance text-discovery rank-report reason-report',
   'Clarification and pre-contact assessment':'clarification before-search before-report personal-clarification precontact',
   'Owner consultation':'consult judgment priority follow-up',
   'Assumption challenge and verification':'challenge challenge-score constraints verification verification-score limits scope',
   'Collaboration and offer review':'collaboration team benchmark',
-  'Agentless mail':'mail',
+  'Agentless mail':'mail alpha-five-letters alpha-five-adoption',
   'Delivery and channels':'deferred resonance-handoff routes',
   'Synthesis and learning studies':'open reconciliation working field frontier preservation intervention',
   'Evaluation harness':'evaluation',
@@ -65,7 +65,7 @@ export function fingerprints(){
       ...sources('scripts',/-(bank|score)\.ts$/),'scripts/precontact-report.ts','scripts/benchmark.ts',
       'scripts/platform-scores.ts','scripts/evaluation.ts','scripts/evaluate.ts','scripts/precontact-openings.ts',
       'scripts/fit-run.ts','scripts/capability-transfer.ts']),
-    source:digest([...sources('src',/\.(ts|mjs)$/),...sources('web',/\.(tsx?|css|html)$/),'package-lock.json']),
+    source:digest([...sources('src',/\.(ts|mjs)$/),...sources('src/objective',/\.m?ts$/),...sources('web',/\.(tsx?|css|html)$/),'package-lock.json']),
     model:digest(['src/before-search.ts','src/precontact.ts','src/applicability.ts','src/qwen.ts','src/effort.ts'])
   }
 }
