@@ -28,6 +28,15 @@ function sandbox(root:string, weights:string) {
 const string = (description:string) => ({ type:'string', description })
 const bool = (description:string) => ({ type:'boolean', description })
 const schemas = {
+  example:{
+    mode:{type:'string',enum:['proceed','clarify','investigate','reconsider']},
+    example:string('Usable private example or the essential question or blocker.'),
+    trial:string('One concrete way to test this result, or empty when paused.')
+  },
+  dependency:{
+    need:{type:'string',enum:['solo','outside','unclear']},
+    evidence:string('A short exact supporting phrase copied from the objective or criterion, or empty if uncertain.')
+  },
   // Advisory objective drafts only. This schema has no command or tool field.
   objective:{
     mode:{type:'string',enum:['proceed','clarify','investigate','reconsider']},
@@ -215,7 +224,7 @@ export function formatJob(input:unknown, config:Reasoning=quick) {
   const budget = independent ? 0 : thinkingTokens[config.effort]
   exact(job,['data','instructions',mode].sort().join())
   const { instructions,data } = job
-  const planning = independent || mode==='objective' || mode==='triage' || mode==='advice' || mode==='detailed' || mode==='prioritized' || mode==='reflection'
+  const planning = independent || mode==='objective' || mode==='example' || mode==='triage' || mode==='advice' || mode==='detailed' || mode==='prioritized' || mode==='reflection'
   const limit = planning ? briefBytes + (config.loop ? 7200 : 3600) : 3600
   requireThat(typeof instructions==='string' && Buffer.byteLength(instructions)<=1800 &&
     typeof data==='string' && Buffer.byteLength(data)<=limit &&

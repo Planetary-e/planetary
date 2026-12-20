@@ -90,3 +90,13 @@ test('Objective grounding · the owner ledger is a constraint, never a competing
   assert(ground(draft('Beacon hall is cheapest at EUR 4,200.'),notes).blocked)
   assert(!ground(draft('The budget is EUR 1,200.'),notes).blocked)
 })
+
+test('Objective grounding · check explicit arithmetic independently and avoid interpreting date ranges',()=>{
+  const text='Four more seeds sprouted under glass compared to outdoors (14 minus 9).'
+  const result=check(text)
+  assert(result.blocked&&result.warnings[0].includes('equals 5'))
+  assert(!check(text.replace('Four','Five')).blocked)
+  assert(check('The total is 17 times 8 = 145.').blocked)
+  assert(!check('The total is 17 times 8 = 136.').blocked)
+  assert(!check('Compare 2020-2025, when the growth was 0.5.').blocked)
+})

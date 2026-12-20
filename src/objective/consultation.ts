@@ -10,12 +10,14 @@ export type Channel={until:number,send:(from:Side,packet:object,expires?:number)
 export type Connect=(run:(channel:Channel)=>Promise<void>,signal:AbortSignal)=>Promise<unknown>
 
 type Phase='invitation'|'waiting'|'connecting'|'ready'|'sending'|'asked'|'answered'|'reviewed'|'declined'|'ended'|'failed'
+type Assessment='supports'|'obstacle'|'unsure'
 export type SessionView={
+  assessment?:Assessment,focus?:string,
   revision:string,phase:Phase,now:number,until:number,question?:string,answer?:string|number,
   decision?:string,countAvailable?:boolean,canAsk?:boolean
 }
-export type Choice={kind:'allow'|'review',approved:true}|{kind:'ask',question:string,approved:true}|
-  {kind:'answer',answer:string|number,approved:true}|{kind:'decline'|'withdraw'}
+export type Choice={kind:'allow'|'review',approved:true}|{kind:'ask',question:string,approved:true,task?:number}|
+  {kind:'answer',answer:string|number,approved:true,assessment?:Assessment}|{kind:'decline'|'withdraw'}
 export type Context={revision:string,view:ObjectiveView}
 const terminal=(p:Phase)=>p==='ended'||p==='failed'||p==='declined'
 function plain(value:unknown){
@@ -31,6 +33,7 @@ export function consultation(connect:Connect,clock=Date.now){
   let until=start+600000,phase:Phase='invitation',revision=randomUUID()
   const approved=new Set<Side>()
   let endpoint:Channel|undefined,done:(()=>void)|undefined,session:Promise<unknown>|undefined
+  let focus:string|undefined,assessment:Assessment|undefined
   let question:string|undefined,answer:string|number|undefined
   let link:string|undefined,request:string|undefined,minimum:number|undefined
   let timer:NodeJS.Timeout|undefined
@@ -41,6 +44,7 @@ export function consultation(connect:Connect,clock=Date.now){
     clearTimeout(timer)
     controller.abort()
     approved.clear()
+    focus=assessment=undefined
     link=request=question=answer=minimum=undefined
     done?.()
     endpoint?.close()
@@ -70,7 +74,7 @@ export function consultation(connect:Connect,clock=Date.now){
   function current(ctx?:Context){
     if(ctx?.view.expires!==undefined&&clock()>=ctx.view.expires)return
     const c=ctx?.view.current
-    return c&&!c.closed&&c.confirmed&&c.plan.mode!=='reconsider'&&!c.grounding?.blocked&&
+    return c&&c.dependency.owner!=='solo'&&!c.closed&&c.confirmed&&c.plan.mode!=='reconsider'&&!c.grounding?.blocked&&
       canConsult(c.goal+' '+c.criterion)?c:undefined
   }
   function view(side:Side,ctx?:Context):SessionView{
@@ -81,6 +85,8 @@ export function consultation(connect:Connect,clock=Date.now){
     if(side==='owner')result.canAsk=!!current(ctx)
     if(side==='owner')result.countAvailable=!!interestThreshold(current(ctx)?.evidence??[])
     if(question)result.question=question
+    if(focus&&side==='owner')result.focus=focus
+    if(assessment)result.assessment=assessment
     if(answer!==undefined)result.answer=answer
     if(side==='owner'&&phase==='reviewed'){
       if(typeof answer==='number'&&minimum!==undefined){
@@ -90,6 +96,12 @@ export function consultation(connect:Connect,clock=Date.now){
           difference>0?
           'Hold the purchase. '+difference+' more expressions of interest would be needed to reach '+minimum+'.':
           'Interest meets the '+minimum+' household minimum. Verify actual orders, warranty and safety before considering a purchase.'
+      }else if(assessment){
+        const subject=focus?'“'+focus+'”':'your success criterion'
+        result.decision=assessment==='obstacle'?
+          'Reconsider '+subject+'. Check the reported obstacle and prepare a fallback before relying on this step.':
+          assessment==='supports'?'Compare the supporting information with '+subject+'. Verify it independently before marking anything complete.':
+          'Keep '+subject+' open. Identify what evidence is still missing.'
       }else result.decision='Check this contribution against your success criterion before acting. It is not a verified fact or a commitment.'
     }
     return result
@@ -137,10 +149,15 @@ export function consultation(connect:Connect,clock=Date.now){
         if(approved.size===2)begin()
         return
       case 'ask':{
-        shape(action,'approved,kind,question')
+        shape(action,action.task===undefined?'approved,kind,question':'approved,kind,question,task')
         const c=current(ctx)
         requireThat(side==='owner'&&phase==='ready'&&c&&ctx&&link===ctx.revision)
         const text=plain(action.question)
+        if(action.task!==undefined){
+          requireThat(text!==countQuestion&&Number.isSafeInteger(action.task)&&c.tasks[action.task]&&!c.tasks[action.task].done)
+          // Never send the task or its position to the contributor.
+          focus=c.tasks[action.task].text
+        }
         minimum=text===countQuestion?interestThreshold(c.evidence):undefined
         requireThat(text!==countQuestion||minimum!==undefined)
         if(ctx.view.expires)until=Math.min(until,ctx.view.expires)
@@ -152,12 +169,15 @@ export function consultation(connect:Connect,clock=Date.now){
         return
       }
       case 'answer':{
-        shape(action,'answer,approved,kind')
+        shape(action,action.assessment===undefined?'answer,approved,kind':'answer,approved,assessment,kind')
         requireThat(side==='peer'&&phase==='asked'&&question)
         const value=action.answer
         if(question===countQuestion)requireThat(typeof value==='number'&&Number.isSafeInteger(value)&&value>=0&&value<=100000)
         else plain(value)
-        const received=await send(side,{kind:'answer',request,value})
+        const label=action.assessment
+        if(label!==undefined)requireThat(question!==countQuestion&&['supports','obstacle','unsure'].includes(label))
+        const received=await send(side,{kind:'answer',request,value,...(label?{assessment:label}:{})})
+        assessment=received.assessment as Assessment|undefined
         answer=received.value as string|number
         move('answered')
         return

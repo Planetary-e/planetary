@@ -191,3 +191,26 @@ test('Objective review · withdrawal interrupts startup before a channel is atta
   assert(aborted)
   assert.equal(session.view('peer').phase,'ended')
 })
+
+test('Objective review · a private task never enters the question, optional reply labels alter only the temporary next step',async()=>{
+  for(const assessment of ['obstacle','unsure','supports'] as const){
+    const {act,ctx,read,session,frames}=await setup()
+    const question='Is independent review possible before Friday?'
+    const before=structuredClone(ctx)
+    await assert.rejects(act('owner',{...ask,question,task:-1}))
+    await act('owner',{...ask,question,task:0})
+    assert.equal(read().focus,ctx.view.current!.tasks[0].text)
+    assert.equal(read('peer').focus,undefined)
+    assert.deepEqual(Object.keys(frames[0]).sort(),['kind','request','text'])
+    await assert.rejects(act('peer',{...reply,answer:'Yes',assessment:'approved'} as unknown as Choice))
+    await act('peer',{...reply,answer:'See the schedule.',assessment})
+    await act('owner',review)
+    assert(read().decision?.includes(read().focus!))
+    assert.match(read().decision!,assessment==='obstacle'?/fallback/:assessment==='supports'?/independently/:/missing/)
+    assert.equal(read('peer').decision,undefined)
+    assert.deepEqual(ctx,before)
+    await act('peer',{kind:'withdraw'})
+    assert(!read().focus&&!read().assessment&&!read().decision)
+    await session.close()
+  }
+})
