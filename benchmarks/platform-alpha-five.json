@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "contract": "da5575a07ad3f7aa4e8aa13a96f4146ba09d2c366f3d3e0e836e201bcbf52728",
-  "source": "7c42e631ed21a4eda5d68cc94368f9274d72eb3769c5f4ff1c577cec438c3b58",
+  "contract": "1a23180ffc17fee39f2a728b8bb52b4d72ee2fdb65e8c114b659e8435cec4d9c",
+  "source": "22033eb67ff9fb320248201bf55819e02dec1276f9148119cafeff94741ae8a9",
   "model": "54a3a5cffc0c4532aa53c15c5671f55a9904a80a421c4fb4f634f6fec09c6c11",
   "checks": {
     "Authorization and identity": 29,
     "Memory and understanding": 61,
     "Capability learning and consolidation": 8,
     "Talker, Judge, Doer and Reviewer": 19,
-    "Local inference": 22,
+    "Local inference": 23,
     "Discovery and ranking": 20,
     "Clarification and pre-contact assessment": 24,
     "Owner consultation": 26,

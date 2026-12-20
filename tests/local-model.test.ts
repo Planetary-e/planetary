@@ -1,3 +1,4 @@
+import './alpha-five-owner.cases.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'

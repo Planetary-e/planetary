@@ -64,7 +64,7 @@ From the repository root with Node 24 and existing dependencies, run the followi
 
 ```sh
 node scripts/alpha-five-year.ts
-node --test tests/alpha-five-year.test.ts
+node --test tests/alpha-five-year.cases.ts
 ```
 
-The [runner](../scripts/alpha-five-year.ts) prints matched counts and missed checks per arm. The [regression tests](../tests/alpha-five-year.test.ts) compare the January–November prefix with the full run, exercise expiry and reversal and check permission boundaries. The diary and key are now public regression material. Future evidence requires a separate frozen bank.
+The [runner](../scripts/alpha-five-year.ts) prints matched counts and missed checks per arm. The [regression tests](../tests/alpha-five-year.cases.ts) compare the January–November prefix with the full run, exercise expiry and reversal and check permission boundaries. The diary and key are now public regression material. Future evidence requires a separate frozen bank.

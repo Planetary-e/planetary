@@ -1,3 +1,5 @@
+import './alpha-five-conflicts.cases.ts'
+import './alpha-five-year.cases.ts'
 import './harness.cases.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
