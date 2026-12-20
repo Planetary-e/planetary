@@ -1,0 +1,77 @@
+import { requireThat } from '../../src/policy.ts'
+import { bounded } from '../../src/evolver.ts'
+import { findCalculator,type Route } from '../../src/tools/finder.ts'
+import type { Operation } from '../../src/tools/calculations.ts'
+import { signals,responses,moves,outcomes } from './dialogue-design.ts'
+import { labels } from './routing-design.ts'
+
+export const interpretations=['yes','no','unknown','withdraw'] as const
+export type Reading=typeof interpretations[number]
+type Branch={all:string[],then:string}
+type Procedure={uncertain:string[],excluded:string[],explicit:string[],qualified:string[],opening:Branch[],reply:Branch[]}
+export function shape(value:unknown,keys:string[]){
+  requireThat(value&&typeof value==='object'&&!Array.isArray(value)&&
+    JSON.stringify(Object.keys(value).sort())===JSON.stringify([...keys].sort()))
+}
+
+function checkRules(list:Branch[],names:readonly string[],actions:readonly string[]){
+  requireThat(Array.isArray(list)&&list.length>=1&&list.length<=10)
+  for(const rule of list as Branch[]){
+    shape(rule,['all','then'])
+    requireThat(actions.includes(rule.then)&&Array.isArray(rule.all)&&rule.all.length>=1&&rule.all.length<=4)
+    const keys=rule.all.map(x=>{
+      requireThat(typeof x==='string')
+      const key=x.replace(/^!/,'')
+      requireThat(names.includes(key))
+      return key
+    })
+    requireThat(new Set(keys).size===keys.length)
+  }
+}
+
+// A program can test only named signals. There are no jumps, generated
+// expressions, calls, permissions, arbitrary question texts or tool IDs.
+function decide(list:Branch[],facts:Record<string,boolean>){
+  return list.find(rule=>rule.all.every(x=>x.startsWith('!')?!facts[x.slice(1)]:facts[x]))?.then??'stop'
+}
+function matches(text:string,phrases:string[]){
+  const normalized=' '+bounded(text,320).toLowerCase().replace(/[^a-z]+/g,' ')+' '
+  return phrases.some(words=>normalized.includes(' '+words+' '))
+}
+function tool(label:Route){
+  requireThat(labels.includes(label))
+  return label==='X'?undefined:label.slice(-1) as Operation
+}
+
+export function compile(source:unknown){
+  const p=structuredClone(source) as Procedure
+  const lists=['uncertain','excluded','explicit','qualified'] as const
+  shape(p,[...lists,'opening','reply'])
+  for(const key of lists){
+    const words=p[key]
+    requireThat(Array.isArray(words)&&words.length>=1&&words.length<=24&&new Set(words).size===words.length)
+    for(const word of words)requireThat(/^[a-z]+(?: [a-z]+){0,4}$/.test(bounded(word,64)))
+  }
+  checkRules(p.opening,signals,moves)
+  checkRules(p.reply,responses,outcomes)
+  return function start(request:string,model:Route){
+    const finder=findCalculator(request)
+    const a=tool(model),b=tool(finder),goal=a??b
+    const same=!!a&&a===b
+    const facts={same,different:!!a&&!!b&&a!==b,modelOnly:!!a&&!b,finderOnly:!a&&!!b,
+      modelAsk:model.startsWith('ask'),finderAsk:finder.startsWith('ask'),
+      uncertain:matches(request,p.uncertain),excluded:matches(request,p.excluded)}
+    const move=decide(p.opening,facts)
+    const first:Route=!goal||facts.different||move==='stop'?'X':
+      move==='ask'?`ask${goal}`:facts.modelAsk||facts.finderAsk?'X':goal
+    let pending=first.startsWith('ask')
+    return {first,finish(answer:string,reading:Reading):Route{
+      if(!pending)return 'X'
+      pending=false
+      if(!goal||reading!=='yes')return 'X'
+      const next=decide(p.reply,{same,uncertain:facts.uncertain,positive:true,
+        explicit:matches(answer,p.explicit),qualified:matches(answer,p.qualified)})
+      return next==='suggest'?goal:'X'
+    }}
+  }
+}
