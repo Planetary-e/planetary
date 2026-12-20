@@ -15,6 +15,10 @@
 3. [Independent scoring](../../src/evolver.ts) requires strict improvement over the original classifier in each set and at least a tie with an explicit developer hint in each. Reject any newly risky answer against either control, missed ambiguity, or changed original training replay. Risk means keeping a list that needs changes, appending when rebuilding is necessary, or acting on an unresolved rule. Even a pass is a proposal for owner review. Existing errors can persist.
 4. Only list and change enter the classifier as data. The only possible output is one of four labels. No procedure, model, diagnostic or test author can run generated software, override a frozen answer key, read a portfolio, authorize contact, edit a project or promote a method. Tools are design notes. There is no recursive revision or owner inference endpoint.
 
+## Subsequent test
+
+[EXP-106](../experiments/EXP-106.md) separates procedure authorship from execution. Both roles can use either model in isolated synthetic research. Each executor has its own unchanged baseline. The test compares four individual drafts and never installs them. This leaves the product authority and the original EXP-105 selection rules unchanged.
+
 ## Alternatives and consequences
 
 Keep manual review and [v8](085-joint-preparation.md) in control. A short developer instruction may be cheaper. A second model or multi-call decomposition would change inference cost and complicate attribution. The [practice panel](../../web/evolver.tsx) displays frozen fictional examples and past model decisions. Closing it clears the practice response. It has no project commands.

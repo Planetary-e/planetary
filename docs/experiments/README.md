@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-106](EXP-106.md) crosses Gemma and Astra as inventors and executors of review procedures. It shows how both Gemma drafts suppressed necessary clarifications when Astra followed them.
+
 [EXP-105](EXP-105.md) compares four agent-invented procedures in two rounds. Both selected candidates failed the protected test. Keep manual review.
 
 [EXP-104](EXP-104.md) compares recurring private requirements, one-time copying and manual review across projects. Two shorter v7 policies failed to qualify any stable procedure.

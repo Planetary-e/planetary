@@ -19,8 +19,6 @@ export function generatePair(prior?:Round){
   return {proposal,bank}
 }
 function generate(mode:'propose'|'blind',prior?:Round){
-  const root=mkdtempSync(join(tmpdir(),'planetary-evolver-'))
-  const schema=join(root,'schema.json')
   const object=(properties:Record<string,unknown>)=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false})
   const str={type:'string'}
   const array=(items:unknown,n:number)=>({type:'array',items,minItems:n,maxItems:n})
@@ -29,6 +27,26 @@ function generate(mode:'propose'|'blind',prior?:Round){
     diagnosis:str,hypothesis:str,methods:array(object({name:str,procedure:str,prediction:str}),2),
     tool:object({name:str,inputs:str,outputs:str,restrictions:str,test:str}),probes:array(probe,4)
   })
+  return isolated(instruction(mode,prior),format)
+}
+
+// The research CLI accepts only registered synthetic modes. No application
+// handler imports this helper. Each call uses a fresh empty working directory.
+export async function runFrontierCross(){
+  requireThat(process.argv.length===4&&process.argv[2]==='--send-synthetic-cross')
+  const {parse,runStage}=await import('./cross.ts')
+  const {formatJob}=await import('../../src/qwen.ts')
+  await runStage(process.argv[3],async task=>{
+    const job=formatJob(task,{effort:'high',loop:false})
+    const {content,...cost}=isolated(job.messages.map(x=>x.content).join('\n'),job.response_format.json_schema.schema)
+    return {...cost,value:parse(task,content)}
+  })
+}
+
+function isolated(prompt:string,format:object){
+  requireThat(process.argv[2]==='--send-synthetic-cycle'||process.argv[2]==='--send-synthetic-cross')
+  const root=mkdtempSync(join(tmpdir(),'planetary-evolver-'))
+  const schema=join(root,'schema.json')
   writeFileSync(schema,JSON.stringify(format),{mode:0o600})
   const model='gpt-6.3-astra',effort='high'
   const flags=['exec','--ephemeral','--ignore-user-config','--skip-git-repo-check','-s','read-only',
@@ -54,9 +72,8 @@ function generate(mode:'propose'|'blind',prior?:Round){
     return {model,effort,ms,input:usage.input_tokens,output:usage.output_tokens,content:decode(messages[0].item.text)}
   }
 
-  try{
-    return request(instruction(mode,prior))
-  }finally{rmSync(root,{recursive:true,force:true})}
+  try{return request(prompt)}
+  finally{rmSync(root,{recursive:true,force:true})}
 }
 
 export function instruction(mode:'propose'|'blind',prior?:Round){

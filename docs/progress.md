@@ -2,6 +2,8 @@
 
 ## Direction · 20 December 2026
 
+[EXP-106](experiments/EXP-106.md) separates the inventor and executor of a procedure. Direct Gemma scored 36/48. Astra's drafts gave Gemma 41 and 37, each with new risks. Direct Astra and its own drafts scored 48. Both Gemma drafts reduced Astra to 36 by suppressing every necessary clarification. Keep the existing defaults. Test a new method against its intended executor and protect clarification before any adoption.
+
 [Evolver v1](decisions/086-semantic-evolver.md) invents, tests and revises instructions in a bounded synthetic research cycle. In [EXP-105](experiments/EXP-105.md), the two selected procedures scored 88/112 versus 90 for direct Gemma and 90 for a short hint. Five new risky errors blocked adoption. Alpha 3 includes a private practice exercise. Next test an explicit comparison of changed obligations against side-by-side manual review before considering generated tools.
 
 [Harness Evolution v8](decisions/085-joint-preparation.md) adds [joint preparation](alpha-3.md#prepare-a-joint-choice) from three ordinary lists, plus one-time reuse without learning. In [EXP-104](experiments/EXP-104.md), repeated clauses fell from 512 to 56 across 96 synthetic projects. All 512 status judgments remained. Six harder cases would have produced incorrect shortlists without owner intervention. V7 stays unchanged after two shorter trials failed. Next measure how often people catch omitted conditions and whether reusable lists actually reduce effort.
