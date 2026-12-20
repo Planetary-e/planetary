@@ -1,3 +1,4 @@
+import { CalculatorAdvice,type AdvicePanel } from './calculator-advice.tsx'
 import { useState } from 'react'
 import { calculations,formula,operations,questions,type Operation } from '../src/tools/calculations.ts'
 import type { Command,Response } from '../src/tools/library.ts'
@@ -27,8 +28,8 @@ const guidance:Record<Operation,{check:string,reason:string}>={
 const secondary='button button-secondary'
 
 // The guide can open a blank form. It never receives the dispatcher or the numbers.
-function Guide({open,cancel}:{open:(op:Operation)=>void,cancel:()=>void}){
-  const [goal,choose]=useState<Operation>()
+function Guide({open,cancel,initial}:{initial?:Operation,open:(op:Operation)=>void,cancel:()=>void}){
+  const [goal,choose]=useState<Operation|undefined>(initial)
   const [answer,respond]=useState<'no'|'unsure'>()
   return <>
     {!goal?<>
@@ -56,13 +57,14 @@ function Guide({open,cancel}:{open:(op:Operation)=>void,cancel:()=>void}){
   </>
 }
 
-export function Calculations({send,answer}:{
+export function Calculations({send,answer,panel}:{
+  panel:AdvicePanel
   send:(command:Command)=>void,answer:Response['calculation']
 }){
   const [op,select]=useState<Operation>('A')
   const [inputs,edit]=useState<string[]>(()=>calculations.A.sample.map(String))
   const [dirty,setDirty]=useState(true)
-  const [guiding,guide]=useState(false)
+  const [guiding,guide]=useState<boolean|Operation>(false)
   const [totalRain,setTotalRain]=useState(false)
   function show(next:Operation,example:boolean){
     select(next)
@@ -76,9 +78,10 @@ export function Calculations({send,answer}:{
   const ready=inputs.every(v=>v!=='')
   return <details onToggle={e=>{if(!e.currentTarget.open)guide(false)}}>
     <summary>Everyday calculations</summary>
-    {guiding?<Guide open={next=>show(next,false)} cancel={()=>guide(false)}/>:<>
-      <p>Try a fictional example or enter your numbers. This runs once on this device. Nothing is saved or sent to a model.</p>
+    {guiding?<Guide initial={typeof guiding==='string'?guiding:undefined} open={next=>show(next,false)} cancel={()=>guide(false)}/>:<>
+      <p>Try a fictional example or enter your numbers. Calculations run locally. The form never sends these numbers to a model.</p>
       <button type="button" className={secondary} onClick={()=>guide(true)}>Help me choose</button>
+      <CalculatorAdvice panel={panel} review={guide}/>
       <form onSubmit={e=>{
         e.preventDefault()
         if(!ready)return

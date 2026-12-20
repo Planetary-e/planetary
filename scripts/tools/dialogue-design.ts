@@ -4,10 +4,8 @@ import { findCalculator } from '../../src/tools/finder.ts'
 import bank from '../../benchmarks/routing-blind-v1.json' with {type:'json'}
 import recorded from '../../benchmarks/routing-gemma-v2.json' with {type:'json'}
 
-export const signals=['same','different','modelOnly','finderOnly','modelAsk','finderAsk','uncertain','excluded'] as const
-export const responses=['positive','explicit','qualified','same','uncertain'] as const
-export const moves=['ask','suggest','stop'] as const
-export const outcomes=['suggest','stop'] as const
+import { signals,responses,moves,outcomes } from '../../src/tools/dialogue-policy.ts'
+export { signals,moves }
 export const object=(properties:object)=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false})
 const list=(items:object,minItems:number,maxItems=minItems)=>({type:'array',items,minItems,maxItems})
 const text={type:'string'}

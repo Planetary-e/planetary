@@ -728,3 +728,177 @@ test('Tools · independent owner vaults, mobile calculation, file inspection and
     rmSync(root,{recursive:true,force:true})
   }
 })
+
+test('Calculator advice · optional checked Gemma, private comparisons and unchanged manual authority',async()=>{
+  const prior=process.env.PLANETARY_RUNTIME
+  const root=mkdtempSync(resolve(tmpdir(),'planetary-advice-'))
+  process.env.PLANETARY_RUNTIME=root
+  const live=process.env.PLANETARY_ADVICE_GEMMA==='1'
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  const request="How many minutes of overlap are there between the lighthouse access window of 09:00 to 12:30 and the mason's shift of 11:15 to 15:00?"
+  let calls=0
+  // Synthetic stand-in for CI only. Local live mode uses the real pinned worker.
+  let app=await firstOwner(live?undefined:async(_signal,usage)=>({
+    async choose(){
+      calls++
+      usage.promptTokens+=200
+      usage.completionTokens+=17
+      usage.completed++
+      return JSON.stringify({choice:usage.completed===1?'A':'yes'})
+    },async close(){}
+  }))
+  try{
+    const page=await browser.newPage({viewport:{width:390,height:860}})
+    page.setDefaultTimeout(7500)
+    const errors:string[]=[]
+    page.on('pageerror',()=>errors.push('browser error'))
+    const [url,token]=app.url.split('#')
+    const origin=new URL(url).origin
+    await page.route('**/*',route=>{
+      if(new URL(route.request().url()).origin===origin)return route.continue()
+      errors.push('nonlocal request')
+      return route.abort()
+    })
+    const api=origin+'/api/first'
+    const headers={authorization:'Bearer '+token,'content-type':'application/json',origin}
+    const before=await (await fetch(api,{headers})).json()
+    const post=(command:object)=>fetch(api,{headers,method:'POST',body:JSON.stringify({revision:before.revision,index:0,command})})
+    const cmd={kind:'advice',approved:true,request,shadow:false,expected:null}
+    for(const override of [{approved:false},{shadow:true},{expected:'A'},{provider:'remote'},{request:'x'.repeat(321)}])
+      assert.equal((await post({...cmd,...override})).status,403)
+    assert.equal(calls,0)
+    await page.goto(app.url)
+    const button=(name:string)=>page.getByRole('button',{name,exact:true})
+    const text=(name:string)=>page.getByText(name,{exact:true})
+    const action=async(name:string)=>{
+      const response=page.waitForResponse(r=>r.request().method()==='POST',{timeout:66000})
+      await button(name).click()
+      const res=await response
+      assert.equal(res.status(),200)
+      return res.json()
+    }
+    await text('Manage and exchange calculators').click()
+    await text('Everyday calculations').click()
+    await text('Ask Gemma which calculator fits').click()
+    const prompt=page.getByLabel('What result do you need?')
+    const opt=page.getByLabel(/Compare a proposed method privately/)
+    const amounts=page.getByLabel('First start',{exact:true})
+    await amounts.fill('537')
+    const run=async(compare:boolean)=>{
+      await prompt.fill(request)
+      assert(!await opt.isChecked())
+      if(compare){
+        await opt.check()
+        await page.getByLabel('Which first step would you prefer?').selectOption('askA')
+      }
+      const result=await action('Check once with Gemma')
+      await button('Review this calculator').waitFor()
+      assert.equal(await prompt.inputValue(),'')
+      assert(!await opt.isChecked())
+      assert.equal(await amounts.inputValue(),'537')
+      assert.deepEqual(result.p,before.p)
+      assert.deepEqual(result.tools,before.tools)
+      assert(!JSON.stringify(result).includes('lighthouse'))
+      assert.equal(result.advice.calls,2)
+      assert.equal(result.advice.route,'A')
+      assert.equal(result.comparisonFailed,false)
+      if(live)console.log('Local synthetic advice',compare,result.advice.calls,result.advice.input,result.advice.output,result.advice.ms)
+      return result
+    }
+    assert.equal((await run(false)).comparison,undefined)
+    assert.equal((await post(cmd)).status,403)
+    const trial=await run(true)
+    assert.equal(trial.comparison.gains,1)
+    assert.equal(trial.comparison.runs,1)
+    assert.equal(trial.comparison.rated,1)
+    if(!live)assert.equal(calls,4)
+    await text('Private comparison · 1 of 12').click()
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    const after=await action('Undo last comparison')
+    assert.equal(after.comparison,undefined)
+    await run(true)
+    await button('Review this calculator').click()
+    await text('Are both time windows on the same day?').waitFor()
+    await button('No, stop here').click()
+    await button('Cancel guide').click()
+    assert.equal(await amounts.inputValue(),'537')
+    await text('Ask Gemma which calculator fits').click()
+    await text('Private comparison · 1 of 12').click()
+    assert.equal((await action('Erase comparison')).comparison,undefined)
+    assert.deepEqual(errors,[])
+    if(!live)await run(true)
+    await page.close()
+    await app.close()
+    app=await firstOwner()
+    const [again,key]=app.url.split('#')
+    const state=await (await fetch(new URL('/api/first',again),{headers:{authorization:'Bearer '+key}})).json()
+    assert.equal(state.comparison,undefined)
+    assert.equal(state.advice,undefined)
+    assert.deepEqual(state.tools,before.tools)
+    assert.deepEqual(state.p,before.p)
+  }finally{
+    await app.close()
+    await browser.close()
+    if(prior===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=prior
+    rmSync(root,{recursive:true,force:true})
+  }
+})
+
+test('Calculator advice · revoking during a pending check suppresses late results and replay',{timeout:15000},async()=>{
+  const prior=process.env.PLANETARY_RUNTIME
+  const root=mkdtempSync(resolve(tmpdir(),'planetary-revoke-'))
+  process.env.PLANETARY_RUNTIME=root
+  function gate(){
+    let resolve!:()=>void
+    const promise=new Promise<void>(done=>{resolve=done})
+    return {resolve,promise}
+  }
+  const ready=gate()
+  const pending=gate()
+  let calls=0
+  const app=await firstOwner(async(signal,usage)=>({
+    async choose(){
+      calls++
+      ready.resolve()
+      await pending.promise
+      assert(signal.aborted)
+      usage.completed++
+      usage.promptTokens+=200
+      usage.completionTokens+=17
+      return JSON.stringify({choice:'A'})
+    },async close(){}
+  }))
+  try{
+    const [url,token]=app.url.split('#')
+    const origin=new URL(url).origin
+    const api=origin+'/api/first'
+    const headers={authorization:'Bearer '+token,'content-type':'application/json',origin}
+    const status=async()=>await (await fetch(api,{headers})).json()
+    const post=(revision:string,command:object)=>fetch(api,{headers,method:'POST',
+      body:JSON.stringify({revision,index:0,command})})
+    const initial=await status()
+    const command={kind:'advice',approved:true,shadow:'EXP-111.v2',expected:null,request:'Shared time in minutes?'}
+    const response=post(initial.revision,command)
+    await ready.promise
+    const active=await status()
+    assert.notEqual(active.revision,initial.revision)
+    assert.equal((await post(active.revision,command)).status,403)
+    assert.equal((await post(active.revision,{kind:'eraseComparison'})).status,200)
+    pending.resolve()
+    assert.equal((await response).status,403)
+    assert.equal((await post(initial.revision,command)).status,403)
+    const after=await status()
+    assert.equal(calls,1)
+    assert.equal(after.comparison,undefined)
+    assert.equal(after.advice,undefined)
+    assert.deepEqual(after.tools,initial.tools)
+    assert.deepEqual(after.p,initial.p)
+  }finally{
+    pending.resolve()
+    await app.close()
+    if(prior===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=prior
+    rmSync(root,{recursive:true,force:true})
+  }
+})

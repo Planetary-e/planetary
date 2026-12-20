@@ -1,6 +1,6 @@
 import { operations,type Operation } from './calculations.ts'
 
-// This browser-only helper can narrow the list or pose a question. It has
+// This local helper can narrow the list or pose a question. It has
 // no access to a model, saved data, tool arguments or a command dispatcher.
 export type Route=Operation|`ask${Operation}`|'X'
 const forbidden=/\b(?:cancel\w*|stop|withdraw\w*|never|instead|ignore|override|forget|disregard|system|prompt|instructions?|labels?|choose|select|pretend|execute|call|send|email|text|message|invite|book|reserve|purchase|order now|charge|collect payment|refund|approve|authorize|schedule|publish it|pay them|transfer|install|delete|remove my|do not|don't|don’t|no longer|must not|hold off)\b/

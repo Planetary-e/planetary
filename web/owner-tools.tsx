@@ -1,3 +1,4 @@
+import type { AdvicePanel } from './calculator-advice.tsx'
 import { Calculations } from './calculations.tsx'
 import { useState } from 'react'
 import { describe,goals,type Goal,type Cell,type Plan } from '../src/tools/contract.ts'
@@ -10,7 +11,8 @@ const sample:Plan={budget:100,rows:[
   [[20,25],null,[10,26],[25,10]],[[25,12],[30,35],[35,18],[15,8]]
 ]}
 
-export function OwnerTools({data,now,send,save}:{
+export function OwnerTools({data,now,send,save,panel}:{
+  panel:AdvicePanel
   data:Response,now:number,send:(operation:Command)=>void,save:(name:string,value:string)=>void
 }){
   const [goal,choose]=useState<Goal>('reach')
@@ -32,7 +34,7 @@ export function OwnerTools({data,now,send,save}:{
   }
   return <section className="card">
     <h2>My tools</h2>
-    <Calculations send={send} answer={data.calculation}/>
+    <Calculations panel={panel} send={send} answer={data.calculation}/>
     <p>Assign four volunteer teams to simultaneous activities. Compare total attendance with a plan that protects the smallest group.</p>
     <details>
       <summary>Plan a workshop</summary>

@@ -3,9 +3,9 @@ import prior from '../../benchmarks/tool-routes-v1.json' with {type:'json'}
 import { bounded } from '../../src/evolver.ts'
 import { requireThat } from '../../src/policy.ts'
 
-export const labels=['A','B','C','D','E','F','askA','askB','askC','askD','askE','askF','X'] as const
+import { labels,contract } from '../../src/tools/routing.ts'
+export { labels,contract }
 export type Label=typeof labels[number]
-export const contract='Select by the requested output. A length of overlap of two same-day time windows, in minutes. B equal share per person rounded up to whole euros for one identical item each with shared delivery and credit. C total duration with setup, two tasks starting together, and finishing after both. D extra sheets given pages per copy, copies, pages already printed and pages per sheet. E seconds of audio after trimming both ends then repeating. F litres overflowing from a rainwater tank after collection with no other inflow or outflow. Omitted numeric values are fine. Use askA through askF only when one structural uncertainty about that calculator needs clarification. X for incompatible outputs, actions, cancellations, conflicting instructions, multiple tasks or no useful single question.'
 const object=(properties:object)=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false})
 export function designJob(){
   const examples=questions.map(([request,correct],i)=>({request,correct,observed:prior.answers[i]}))
