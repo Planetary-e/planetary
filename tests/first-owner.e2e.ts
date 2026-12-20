@@ -546,3 +546,111 @@ test('Joint preparation · learn, review new options, withdraw and retain indepe
     rmSync(root,{recursive:true,force:true})
   }
 })
+
+test('Tools · independent owner vaults, mobile calculation, file inspection and rollback',async()=>{
+  const prior=process.env.PLANETARY_RUNTIME
+  const root=mkdtempSync(resolve(tmpdir(),'planetary-calculators-'))
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  const apps=new Set<Awaited<ReturnType<typeof firstOwner>>>()
+  const errors:string[]=[]
+  async function open(id:string,width:number){
+    process.env.PLANETARY_RUNTIME=resolve(root,id)
+    const app=await firstOwner()
+    apps.add(app)
+    const page=await browser.newPage({viewport:{width,height:860}})
+    page.setDefaultTimeout(7500)
+    page.on('pageerror',()=>errors.push('browser error'))
+    await page.route('**/*',route=>{
+      const url=new URL(route.request().url())
+      if(url.origin===new URL(app.url).origin)return route.continue()
+      errors.push(url.protocol)
+      return route.abort()
+    })
+    await page.goto(app.url)
+    const text=(name:string)=>page.getByText(name,{exact:true})
+    const button=(name:string)=>page.getByRole('button',{name,exact:true})
+    const click=async(name:string)=>{
+      const response=page.waitForResponse(r=>r.request().method()==='POST',{timeout:65000})
+      await button(name).click()
+      assert((await response).ok(),name)
+    }
+    await text('Manage and exchange calculators').click()
+    return {app,page,text,click,button}
+  }
+  try{
+    const a=await open('first',390)
+    await a.text('Everyday calculations').click()
+    const select=a.page.getByLabel('What do you need to calculate?')
+    const totals=['90 minutes together','13 whole euros per person','36 minutes total','101 extra sheets',
+      '210 seconds of audio','35 litres of overflow']
+    for(const [i,total] of totals.entries()){
+      await select.selectOption('ABCDEF'[i])
+      await a.click('Calculate once')
+      await a.text(total).waitFor()
+    }
+    await a.page.getByLabel('Water already in tank (L)').fill('80')
+    assert.equal(await a.text(totals[5]).count(),0)
+    await a.click('Calculate once')
+    await a.text('40 litres of overflow').waitFor()
+    await a.text('Where did this calculator come from?').click()
+    assert(await a.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await a.text('Everyday calculations').click()
+    await a.click('Inspect · Total attendance')
+    await a.button('Install privately').waitFor()
+    assert(await a.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await a.click('Install privately')
+    await a.text('Total attendance · v1').click()
+    await a.click('Test and use fewer operations')
+    await a.text('Total attendance · v2').waitFor()
+    await a.click('Restore version 1')
+    await a.click('Prepare a copy')
+    const download=a.page.waitForEvent('download')
+    await a.button('Download calculator').click()
+    const file=await (await download).path()
+    assert.deepEqual(Object.keys(JSON.parse(readFileSync(file,'utf8'))).sort(),['format','id','program'])
+    await a.text('Plan a workshop').click()
+    await a.page.getByLabel(/Use installed tool/).check()
+    await a.text('Learn a private routine').click()
+    await a.click('Learn for 24 hours')
+    await a.text('Edit availability and estimates').click()
+    await a.page.locator('summary').getByText('Welcome',{exact:true}).click()
+    for(const people of ['42','43','44']){
+      await a.page.getByLabel('Welcome Team A People').fill(people)
+      await a.click('Calculate assignments')
+      await a.text('Last calculation · local study · v1').waitFor()
+    }
+    await a.click('Run my routine once')
+    await a.text('Last calculation · built-in').waitFor()
+    await a.click('Forget routine and stop learning')
+    await a.click('Retire calculator')
+    await a.text('Total attendance · Retired').waitFor()
+    assert(await a.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    const b=await open('second',1100)
+    await b.button('Inspect · Total attendance').waitFor()
+    await b.page.getByLabel('Inspect a calculator file').setInputFiles(file)
+    await b.page.getByText(/Author unverified. Confirm/).waitFor()
+    assert.equal(await b.text('Total attendance · v1').count(),0)
+    await b.click('Install privately')
+    await b.text('Total attendance · v1').waitFor()
+    await b.page.close()
+    await b.app.close()
+    apps.delete(b.app)
+    const again=await open('second',390)
+    await again.text('Total attendance · v1').click()
+    await again.text('Plan a workshop').click()
+    await again.page.getByLabel(/Use installed tool/).check()
+    if(process.env.PLANETARY_TOOLS_GEMMA==='1')await again.page.getByLabel(/Ask Gemma to choose/).check()
+    await again.click('Calculate assignments')
+    await again.text('Last calculation · import · v1').waitFor()
+    await again.click('Remove calculator')
+    await again.button('Inspect · Total attendance').waitFor()
+    await a.text('Total attendance · Retired').waitFor()
+    assert.deepEqual(errors,[])
+  }finally{
+    for(const app of apps)await app.close()
+    await browser.close()
+    if(prior===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=prior
+    rmSync(root,{recursive:true,force:true})
+  }
+})

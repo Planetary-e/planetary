@@ -1,5 +1,9 @@
 # Experiments
 
+[EXP-109](EXP-109.md) tests discovery in three mixed histories. Astra identified eight groups. Local arithmetic search matched the resulting formulas on all 1,024 held-out inputs given the correct grouping. Quick Gemma missed 18 useful requests.
+
+[EXP-108](EXP-108.md) compares direct answers, calling built-in or Astra-generated calculators and selecting a calculator without inference. Gemma improved from 1/16 to 16/16, Astra tied at 16/16 and the built-in calculator alone was fastest.
+
 [EXP-107](EXP-107.md) uses Astra as the designer for both a local Judge and a frontier Doer. A permission miss and a planning tie kept both original methods.
 
 [EXP-106](EXP-106.md) crosses Gemma and Astra as inventors and executors of review procedures. It shows how both Gemma drafts suppressed necessary clarifications when Astra followed them.

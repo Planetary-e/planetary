@@ -4,6 +4,10 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Toolsmith v2](decisions/089-discover-calculations.md) identifies missing arithmetic operations from unlabeled fictional requests and outcomes, then proposes formulas. **Tool runner v3** executes a separate four-input expression language and checks reviewed results locally. Neither chooses a tool for the owner, edits a project or installs a proposal. [EXP-109](experiments/EXP-109.md) measures exact evidence groups, false proposals, unseen calculations and routing errors.
+
+[Toolsmith v1](decisions/088-owner-tools.md) is the research role of Evolver that proposes bounded calculation programs. The **Tool registry v1** describes available operations and keeps owner-approved implementations separate. **Tool runner v1** executes the integer expressions under a work limit. **Tool runner v2** reuses intermediate results within one assignment. None can grant permissions or send results. [EXP-108](experiments/EXP-108.md) measures exact assignments, operation counts, live disagreement, latency and design cost. Human effort remains unmeasured.
+
 [Evolver v2](decisions/087-target-specific-evolution.md) designs instructions separately for a named role, model, effort and contract revision. It uses Astra high in authorized synthetic research, including when the intended executor is Gemma. No adoption authority. [EXP-107](experiments/EXP-107.md) tracks paired accuracy, risky recommendations, time and token consumption per role.
 
 [Evolver v1](decisions/086-semantic-evolver.md) is the research role in Harness Evolution v9 that invents review instructions from synthetic mistakes. It may propose methods, tool specifications and diagnostic cases. Only the protected evaluator may recommend review. No execution or adoption authority. [EXP-105](experiments/EXP-105.md) tracks held-out accuracy, gains, losses, risky changes and inference use. [EXP-106](experiments/EXP-106.md) separates the model that proposes a procedure from the model that executes it.

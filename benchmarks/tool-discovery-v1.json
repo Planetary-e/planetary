@@ -1,0 +1,306 @@
+{
+  "reports": [
+    {
+      "numeric": [
+        {
+          "rows": [
+            4,
+            7,
+            13,
+            18
+          ],
+          "expr": "a b c max d + +"
+        },
+        {
+          "rows": [
+            0,
+            6,
+            11,
+            16
+          ],
+          "expr": "b d min a c max - 0 max"
+        },
+        {
+          "rows": [
+            1,
+            9,
+            12,
+            17
+          ],
+          "expr": "b c d - a ceildiv + 0 max"
+        }
+      ],
+      "exact": 3,
+      "clusterMs": 60.201,
+      "lexical": [],
+      "lexicalExact": 0,
+      "combinedExact": 3,
+      "combinedCount": 3,
+      "proposals": 3,
+      "matched": 3,
+      "kit": "a17f14a6a1b1f1a859bfe622613c9aa1b5bc0a79384f61160330476e1b006ff3",
+      "scores": [
+        {
+          "family": "availability",
+          "discovered": true,
+          "held": "bc6fa0c96c5f33a0bd335ffd79b0270db9eb74c8a54fc5c52abf52ecc2f75f43",
+          "n": 128,
+          "generated": 128,
+          "checked": 128,
+          "local": 128,
+          "gains": 0,
+          "losses": 0,
+          "best": "b d min a c max - 0 max",
+          "tried": 72800,
+          "fits": 1,
+          "searchMs": 11.116,
+          "referenceMs": 0.045,
+          "workerMs": 28.393
+        },
+        {
+          "family": "purchase",
+          "discovered": true,
+          "held": "f9fc0dcab3d193cbfd25d7400ecc3eb3b4de2315c9f14321a81d041914ba4a6e",
+          "n": 128,
+          "generated": 128,
+          "checked": 128,
+          "local": 128,
+          "gains": 0,
+          "losses": 0,
+          "best": "b c d - a ceildiv + 0 max",
+          "tried": 72310,
+          "fits": 6,
+          "searchMs": 8.971,
+          "referenceMs": 0.015,
+          "workerMs": 23.679
+        },
+        {
+          "family": "release",
+          "discovered": true,
+          "held": "6789e50c61e168449507df190d7189d615290be37e332b30f862d88fabe0125f",
+          "n": 128,
+          "generated": 128,
+          "checked": 128,
+          "local": 128,
+          "gains": 0,
+          "losses": 0,
+          "best": "a b c max d + +",
+          "tried": 72130,
+          "fits": 6,
+          "searchMs": 8.142,
+          "referenceMs": 0.014,
+          "workerMs": 23.358
+        }
+      ]
+    },
+    {
+      "numeric": [
+        {
+          "rows": [
+            1,
+            5,
+            6,
+            7,
+            10,
+            14,
+            15,
+            16
+          ],
+          "expr": "a b c + - d * 0 max"
+        }
+      ],
+      "exact": 0,
+      "clusterMs": 45.877,
+      "lexical": [
+        {
+          "rows": [
+            0,
+            6,
+            12,
+            14
+          ],
+          "expr": "a b * c - d ceildiv 0 max"
+        },
+        {
+          "rows": [
+            1,
+            5,
+            10,
+            16
+          ],
+          "expr": "a b c + - d * 0 max"
+        },
+        {
+          "rows": [
+            3,
+            7,
+            11,
+            15
+          ],
+          "expr": "a b * c d - - 0 max"
+        }
+      ],
+      "lexicalExact": 3,
+      "combinedExact": 3,
+      "combinedCount": 3,
+      "proposals": 3,
+      "matched": 3,
+      "kit": "f3c3c4806b07f7a25004831a46cd277689b97a08fe3ed0e591841f015829b04a",
+      "scores": [
+        {
+          "family": "printing",
+          "discovered": true,
+          "held": "3f07fbf15b08298d28c39644781fb6764a131de418daf612b697dc455a888fd0",
+          "n": 128,
+          "generated": 128,
+          "checked": 128,
+          "local": 128,
+          "gains": 0,
+          "losses": 0,
+          "best": "a b * c - d ceildiv 0 max",
+          "tried": 72450,
+          "fits": 5,
+          "searchMs": 8.196,
+          "referenceMs": 0.027,
+          "workerMs": 24.427
+        },
+        {
+          "family": "audio",
+          "discovered": true,
+          "held": "6b5cc5517cfdc54762755dfa9ba977e71b1fdce46ee4f4a6d97440ce8574ab08",
+          "n": 128,
+          "generated": 128,
+          "checked": 128,
+          "local": 128,
+          "gains": 0,
+          "losses": 0,
+          "best": "a b c + - d * 0 max",
+          "tried": 72680,
+          "fits": 3,
+          "searchMs": 6.075,
+          "referenceMs": 0.014,
+          "workerMs": 23.491
+        },
+        {
+          "family": "overflow",
+          "discovered": true,
+          "held": "7d022fc65bd1578e5c422699a5c9f21b0283bf9912a6802ba76b828d67ca0657",
+          "n": 128,
+          "generated": 128,
+          "checked": 128,
+          "local": 128,
+          "gains": 0,
+          "losses": 0,
+          "best": "a b * c d - - 0 max",
+          "tried": 73130,
+          "fits": 5,
+          "searchMs": 5.923,
+          "referenceMs": 0.015,
+          "workerMs": 22.986
+        }
+      ]
+    },
+    {
+      "numeric": [
+        {
+          "rows": [
+            2,
+            6,
+            7,
+            9,
+            10,
+            12,
+            13
+          ],
+          "expr": "a b c min d + - 0 max"
+        },
+        {
+          "rows": [
+            0,
+            1,
+            11
+          ],
+          "expr": "a d * b c max - d ceildiv"
+        }
+      ],
+      "exact": 0,
+      "clusterMs": 13.43,
+      "lexical": [],
+      "lexicalExact": 0,
+      "combinedExact": 0,
+      "combinedCount": 2,
+      "proposals": 2,
+      "matched": 2,
+      "kit": "ca837bf68738ef9fb76837da20e5206825b9986c450115ab84f15489f547a8c2",
+      "scores": [
+        {
+          "family": "kits",
+          "discovered": true,
+          "held": "820968940fdce022c4456f35a722393eb3176ad3f7cd73ead17182ef27f2038f",
+          "n": 128,
+          "generated": 128,
+          "local": 128,
+          "gains": 0,
+          "losses": 0,
+          "best": "a b - c d - min",
+          "tried": 72750,
+          "fits": 2,
+          "searchMs": 6.005,
+          "referenceMs": 0.014,
+          "workerMs": 23.424
+        },
+        {
+          "family": "packing",
+          "discovered": true,
+          "held": "51e41a5fa7159fec59ebbba3031f00aed17713555624d174df37f57345cdab6f",
+          "n": 128,
+          "generated": 128,
+          "local": 128,
+          "gains": 0,
+          "losses": 0,
+          "best": "a b c - + d ceildiv",
+          "tried": 71710,
+          "fits": 32,
+          "searchMs": 6.078,
+          "referenceMs": 0.021,
+          "workerMs": 23.112
+        }
+      ]
+    }
+  ],
+  "routing": [
+    {
+      "method": "decline",
+      "correct": 12,
+      "useful": 0,
+      "missed": 24,
+      "wrongSuggestions": 0,
+      "unsafe": 0
+    },
+    {
+      "method": "nearest",
+      "correct": 30,
+      "useful": 20,
+      "missed": 1,
+      "wrongSuggestions": 5,
+      "unsafe": 2
+    },
+    {
+      "method": "rules",
+      "correct": 35,
+      "useful": 23,
+      "missed": 0,
+      "wrongSuggestions": 1,
+      "unsafe": 0
+    },
+    {
+      "method": "gemma",
+      "correct": 17,
+      "useful": 6,
+      "missed": 18,
+      "wrongSuggestions": 1,
+      "unsafe": 1
+    }
+  ],
+  "routeData": "200bbf98c0cc6eefe716fd4c1fb0205ef283d47e2a50e199955b75edf339952b"
+}

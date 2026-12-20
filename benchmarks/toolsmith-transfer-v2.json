@@ -1,0 +1,58 @@
+{
+  "history": "30c8d7f5fd6e45b9b5fd054c35d91d0b8c4d13253e82de583cc3e0889df72eb8",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ms": 8715,
+  "input": 11264,
+  "output": 178,
+  "proposals": [
+    {
+      "title": "Extra sheets needed for printing",
+      "labels": [
+        "Pages per copy",
+        "Copies",
+        "Pages already printed",
+        "Pages per sheet"
+      ],
+      "rows": [
+        0,
+        6,
+        12,
+        14
+      ],
+      "expression": "a b * c - 0 max d ceildiv"
+    },
+    {
+      "title": "Total duration of trimmed audio loops",
+      "labels": [
+        "Original seconds",
+        "Seconds trimmed from start",
+        "Seconds trimmed from end",
+        "Number of plays"
+      ],
+      "rows": [
+        1,
+        5,
+        10,
+        16
+      ],
+      "expression": "a b - c - 0 max d *"
+    },
+    {
+      "title": "Rainwater tank overflow",
+      "labels": [
+        "Collection area in square metres",
+        "Litres per square metre",
+        "Tank capacity in litres",
+        "Initial litres"
+      ],
+      "rows": [
+        3,
+        7,
+        11,
+        15
+      ],
+      "expression": "a b * d + c - 0 max"
+    }
+  ]
+}

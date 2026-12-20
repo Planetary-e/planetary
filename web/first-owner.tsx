@@ -1,3 +1,5 @@
+import { OwnerTools } from './owner-tools.tsx'
+import type { Command as ToolCommand, Response as ToolResponse } from '../src/tools/library.ts'
 import { EvolutionRecord } from './evolution-record.tsx'
 import { PreparationPanel } from './preparation.tsx'
 import { MethodPanel } from './evolution.tsx'
@@ -15,8 +17,8 @@ import type { Review } from '../src/owner-router.ts'
 import { PlanetMark, Icon } from './art.tsx'
 import './first-owner.css'
 
-type View={outcomes?:Outcome[],link?:BriefView,revision:string,p:Portfolio,now:number,answer?:Review,shared?:RequestCard&{status:string,choice?:string,receipt:string}}
-type Action=Edit|BriefAction|{kind:'ask',name:string,question:string}|{kind:'withdraw'}|{kind:'review',effort:string,reserve:number,deadline:number}
+type View={tools?:ToolResponse,outcomes?:Outcome[],link?:BriefView,revision:string,p:Portfolio,now:number,answer?:Review,shared?:RequestCard&{status:string,choice?:string,receipt:string}}
+type Action={kind:'tool',operation:ToolCommand,approved:true}|Edit|BriefAction|{kind:'ask',name:string,question:string}|{kind:'withdraw'}|{kind:'review',effort:string,reserve:number,deadline:number}
 const primary='button button-primary',secondary='button button-secondary'
 function download(name:string,text:string){
   const link=document.createElement('a')
@@ -64,7 +66,7 @@ export function FirstOwner({token}:{token:string|null}){
   // Send only an invalidation, never an option, token or project ID.
   const tabs=useRef<BroadcastChannel|null>(null)
   useEffect(()=>{
-    const hide=()=>setView(v=>v&&({...v,p:{...v.p,learning:undefined,guidance:undefined,comparison:undefined,evolution:undefined,preparation:undefined},outcomes:[]}))
+    const hide=()=>setView(v=>v&&({...v,tools:undefined,p:{...v.p,learning:undefined,guidance:undefined,comparison:undefined,evolution:undefined,preparation:undefined},outcomes:[]}))
     const channel=tabs.current=typeof BroadcastChannel==='function'?new BroadcastChannel('project-changed'):null
     channel?.addEventListener('message',hide)
     window.addEventListener('pagehide',hide)
@@ -83,23 +85,23 @@ export function FirstOwner({token}:{token:string|null}){
       const data=await response.json()
       if(!response.ok)throw Error(data.error)
       if(!view&&data.link?.index!==undefined)select(data.link.index)
-      if(command&&(JSON.stringify(data.outcomes)!==JSON.stringify(view?.outcomes)||
+      if(command&&(command.kind==='tool'||command.kind==='erase'||JSON.stringify(data.outcomes)!==JSON.stringify(view?.outcomes)||
         JSON.stringify(data.p.learning)!==JSON.stringify(view?.p.learning)||
         JSON.stringify(data.p.preparation)!==JSON.stringify(view?.p.preparation)||
         JSON.stringify(data.p.evolution)!==JSON.stringify(view?.p.evolution)||
         JSON.stringify(data.p.comparison)!==JSON.stringify(view?.p.comparison)||
         JSON.stringify(data.p.guidance)!==JSON.stringify(view?.p.guidance)))tabs.current?.postMessage('invalidate')
-      setDraft('')
+      if(command?.kind!=='tool')setDraft('')
       setView(data)
       setStamp(Date.now())
     }catch(e){
-      if(command?.kind==='review'){
+      if(command?.kind==='review'||command?.kind==='tool'){
         try{
           const latest=await fetch('/api/first',{headers:{authorization:'Bearer '+token},cache:'no-store',redirect:'error',credentials:'omit'})
           if(latest.ok){setView(await latest.json());setStamp(Date.now())}
         }catch{/* Leave the reload action available. */}
       }
-      setError(control.signal.aborted?'Review stopped.':e instanceof Error?e.message:'Could not open this workspace.')
+      setError(control.signal.aborted?(command?.kind==='tool'?'Calculation stopped.':'Review stopped.'):e instanceof Error?e.message:'Could not open this workspace.')
     }
     finally{running.current=null;setBusy('')}
   }
@@ -155,7 +157,7 @@ export function FirstOwner({token}:{token:string|null}){
     </div></header>
     <main className="planetary-main">
       {alert}
-      <div role="status">{busy==='review'&&<div className="card fo-alert">Checking locally… <button className={secondary} onClick={()=>running.current?.abort()}>Stop review</button></div>}</div>
+      <div role="status">{(busy==='review'||busy==='tool')&&<div className="card fo-alert">Checking locally… <button className={secondary} onClick={()=>running.current?.abort()}>{busy==='tool'?'Stop calculation':'Stop review'}</button></div>}</div>
       <fieldset className="interaction" disabled={!!busy}>
         <div className="fo-top">
           <div><p className="eyebrow">Alpha 3 · Fictional workspace</p><h1>{project.title}</h1></div>
@@ -294,6 +296,7 @@ export function FirstOwner({token}:{token:string|null}){
               </form>
               <small>Changes close temporary checks and reopen the decision.</small>
             </section>
+            {!link&&view.tools&&<OwnerTools data={view.tools} now={now} save={download} send={operation=>send({kind:'tool',operation,approved:true})}/>}
             {!link&&<PreparationPanel key={view.revision} p={p} index={index} now={now} send={send}/>}
             {!link&&<MethodPanel p={p} now={now} send={send}/>}
             {!link&&<ResultSettings config={config} send={send} projects={p.projects}/>}
@@ -328,7 +331,7 @@ export function FirstOwner({token}:{token:string|null}){
                 {method.active&&<button className={secondary} onClick={()=>send({kind:'restore'})}>Restore original</button>}
               </details>
               <details><summary>Export or erase workspace</summary>
-                <p>Local encrypted storage. The key is on the same device. Downloads are unencrypted. Owner data includes private checks. Learning patterns, guidance trials, comparisons, procedure trials, preparation rules and saved group choices are excluded. Use fictional information only.</p>
+                <p>Local encrypted storage. The key is on the same device. Downloads are unencrypted. Owner data includes private checks. Learning patterns, guidance trials, comparisons, procedure trials, preparation rules, tools, routines and saved group choices are excluded. Use fictional information only.</p>
                 <button className={secondary} onClick={()=>download('fictional-owner.json',JSON.stringify({version:p.projects.some(project=>project.offers.some(o=>o.checks))?2:1,p:exportable},null,2))}>Export owner data</button>
                 <button className="button button-danger" onClick={()=>{if(confirm('Replace all saved changes and decisions with the original fictional data?'))void send({kind:'erase'})}}>Erase changes</button>
               </details>

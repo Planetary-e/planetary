@@ -1,0 +1,58 @@
+{
+  "history": "3ebcf1382f3234ee1fa0d2e6a913939b3f535079aedffa201ea35c01097a2a74",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ms": 8544,
+  "input": 11289,
+  "output": 196,
+  "proposals": [
+    {
+      "title": "Shared minutes between two time intervals",
+      "labels": [
+        "First start",
+        "First end",
+        "Second start",
+        "Second end"
+      ],
+      "rows": [
+        0,
+        6,
+        11,
+        16
+      ],
+      "expression": "b d min a c max - 0 max"
+    },
+    {
+      "title": "Rounded-up payment per participant",
+      "labels": [
+        "Participants",
+        "Unit price",
+        "Shared delivery cost",
+        "Total credit"
+      ],
+      "rows": [
+        1,
+        9,
+        12,
+        17
+      ],
+      "expression": "a b * c + d - 0 max a ceildiv"
+    },
+    {
+      "title": "Total duration with two parallel steps",
+      "labels": [
+        "Setup duration",
+        "First parallel duration",
+        "Second parallel duration",
+        "Final duration"
+      ],
+      "rows": [
+        4,
+        7,
+        13,
+        18
+      ],
+      "expression": "a b c max + d +"
+    }
+  ]
+}

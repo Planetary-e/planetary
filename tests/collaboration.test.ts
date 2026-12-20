@@ -1,3 +1,5 @@
+import './tool-discovery.cases.ts'
+import './tool-library.cases.ts'
 import './target-evolution.cases.ts'
 import './cross.cases.ts'
 import './evolver.cases.ts'

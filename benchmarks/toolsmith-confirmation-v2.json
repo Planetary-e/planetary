@@ -1,0 +1,42 @@
+{
+  "history": "8da39170b320ef56b1fe7dfbe4ecdb97449675c3c25d6e61f51e685a48931eb1",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ms": 8806,
+  "input": 11127,
+  "output": 178,
+  "proposals": [
+    {
+      "title": "Count complete pairs from available items",
+      "labels": [
+        "First item total",
+        "First items unavailable",
+        "Second item total",
+        "Second items unavailable"
+      ],
+      "rows": [
+        0,
+        3,
+        9,
+        12
+      ],
+      "expression": "a b - c d - min"
+    },
+    {
+      "title": "Calculate containers needed for remaining items",
+      "labels": [
+        "First item count",
+        "Second item count",
+        "Items excluded",
+        "Items per container"
+      ],
+      "rows": [
+        1,
+        6,
+        8,
+        11
+      ],
+      "expression": "a b + c - d ceildiv"
+    }
+  ]
+}

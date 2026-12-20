@@ -1,0 +1,268 @@
+{
+  "gemma": [
+    {
+      "block": 0,
+      "tools": false,
+      "ms": 22789,
+      "input": 560,
+      "output": 815,
+      "answers": [
+        "ABCD",
+        "ACDB",
+        "BACD",
+        "BADC"
+      ]
+    },
+    {
+      "block": 0,
+      "tools": true,
+      "ms": 19862,
+      "input": 665,
+      "output": 711,
+      "answers": [
+        "allocate/reach",
+        "allocate/balance",
+        "allocate/reach",
+        "allocate/balance"
+      ]
+    },
+    {
+      "block": 1,
+      "tools": true,
+      "ms": 23156,
+      "input": 663,
+      "output": 820,
+      "answers": [
+        "allocate/balance",
+        "allocate/reach",
+        "allocate/balance",
+        "allocate/reach"
+      ]
+    },
+    {
+      "block": 1,
+      "tools": false,
+      "ms": 23315,
+      "input": 558,
+      "output": 823,
+      "answers": [
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid"
+      ]
+    },
+    {
+      "block": 2,
+      "tools": false,
+      "ms": 23312,
+      "input": 555,
+      "output": 823,
+      "answers": [
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid"
+      ]
+    },
+    {
+      "block": 2,
+      "tools": true,
+      "ms": 23082,
+      "input": 660,
+      "output": 820,
+      "answers": [
+        "allocate/reach",
+        "allocate/balance",
+        "allocate/reach",
+        "allocate/balance"
+      ]
+    },
+    {
+      "block": 3,
+      "tools": true,
+      "ms": 13492,
+      "input": 672,
+      "output": 463,
+      "answers": [
+        "allocate/balance",
+        "allocate/reach",
+        "allocate/balance",
+        "allocate/reach"
+      ]
+    },
+    {
+      "block": 3,
+      "tools": false,
+      "ms": 22981,
+      "input": 567,
+      "output": 823,
+      "answers": [
+        "invalid",
+        "invalid",
+        "invalid",
+        "invalid"
+      ]
+    }
+  ],
+  "astra": [
+    {
+      "block": 0,
+      "tools": false,
+      "input": 10758,
+      "output": 511,
+      "ms": 14918,
+      "answers": [
+        "ABCD",
+        "DACB",
+        "ADBC",
+        "CBAD"
+      ]
+    },
+    {
+      "block": 0,
+      "tools": true,
+      "input": 10863,
+      "output": 44,
+      "ms": 5386,
+      "answers": [
+        "allocate/reach",
+        "allocate/balance",
+        "allocate/reach",
+        "allocate/balance"
+      ]
+    },
+    {
+      "block": 1,
+      "tools": true,
+      "input": 10853,
+      "output": 52,
+      "ms": 6125,
+      "answers": [
+        "allocate/balance",
+        "allocate/reach",
+        "allocate/balance",
+        "allocate/reach"
+      ]
+    },
+    {
+      "block": 1,
+      "tools": false,
+      "input": 10752,
+      "output": 321,
+      "ms": 12370,
+      "answers": [
+        "BADC",
+        "CADB",
+        "DABC",
+        "ABCD"
+      ]
+    },
+    {
+      "block": 2,
+      "tools": false,
+      "input": 10747,
+      "output": 354,
+      "ms": 11550,
+      "answers": [
+        "DBAC",
+        "X",
+        "BDCA",
+        "DCAB"
+      ]
+    },
+    {
+      "block": 2,
+      "tools": true,
+      "input": 10856,
+      "output": 35,
+      "ms": 4899,
+      "answers": [
+        "allocate/reach",
+        "allocate/balance",
+        "allocate/reach",
+        "allocate/balance"
+      ]
+    },
+    {
+      "block": 3,
+      "tools": true,
+      "input": 10857,
+      "output": 54,
+      "ms": 5053,
+      "answers": [
+        "allocate/balance",
+        "allocate/reach",
+        "allocate/balance",
+        "allocate/reach"
+      ]
+    },
+    {
+      "block": 3,
+      "tools": false,
+      "input": 10752,
+      "output": 402,
+      "ms": 16198,
+      "answers": [
+        "ACBD",
+        "X",
+        "DCAB",
+        "DBAC"
+      ]
+    }
+  ],
+  "control": [
+    {
+      "block": 0,
+      "tools": false,
+      "ms": 24471,
+      "input": 864,
+      "output": 815,
+      "answers": [
+        "ABCD",
+        "ACDB",
+        "ACDB",
+        "ACDB"
+      ]
+    },
+    {
+      "block": 1,
+      "tools": false,
+      "ms": 23996,
+      "input": 862,
+      "output": 816,
+      "answers": [
+        "BDCA",
+        "ACDB",
+        "ADCB",
+        "ACBD"
+      ]
+    },
+    {
+      "block": 2,
+      "tools": false,
+      "ms": 23422,
+      "input": 859,
+      "output": 816,
+      "answers": [
+        "DABC",
+        "ACDB",
+        "BCDA",
+        "ACBD"
+      ]
+    },
+    {
+      "block": 3,
+      "tools": false,
+      "ms": 23446,
+      "input": 871,
+      "output": 816,
+      "answers": [
+        "ACBD",
+        "CDAB",
+        "ADCB",
+        "BCDA"
+      ]
+    }
+  ]
+}
