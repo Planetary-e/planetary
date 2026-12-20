@@ -14,6 +14,7 @@
     "alpha:3": "vite build web && node scripts/first-owner.ts",
     "e2e:first": "vite build web && node --test tests/first-owner.e2e.ts",
     "study:quotes": "node --experimental-transform-types scripts/quote-study.ts --synthetic-local",
+    "study:dialogue:confirm": "node --experimental-transform-types scripts/tools/dialogue-confirm.ts",
     "study:dialogue": "node --experimental-transform-types scripts/tools/dialogue-study.ts",
     "study:routing": "node --experimental-transform-types scripts/tools/routing-study.ts",
     "study:discovery": "node --experimental-transform-types scripts/tools/discovery-study.ts",

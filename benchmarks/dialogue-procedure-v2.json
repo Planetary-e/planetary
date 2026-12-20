@@ -1,0 +1,260 @@
+{
+  "job": "d89eb8727691d1f508768c7a312e3f0483e6dcd035fea8d7846b49783f40a917",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ms": 93251,
+  "input": 13814,
+  "output": 4030,
+  "content": {
+    "uncertain": [
+      "unsure",
+      "uncertain",
+      "unclear",
+      "whether",
+      "might",
+      "may be",
+      "may have",
+      "may not",
+      "could be",
+      "possibly",
+      "perhaps",
+      "not sure",
+      "not certain",
+      "not clear",
+      "know if",
+      "tell if",
+      "undecided",
+      "unconfirmed",
+      "not decided",
+      "not settled",
+      "in doubt",
+      "unknown",
+      "undated",
+      "not been confirmed"
+    ],
+    "excluded": [
+      "gap",
+      "what time",
+      "in hours",
+      "combined schedule",
+      "counting shared time once",
+      "total bill",
+      "nearest",
+      "cents",
+      "collect the",
+      "idle",
+      "sequentially",
+      "how many pages",
+      "how many copies",
+      "how many complete",
+      "how many plays",
+      "how many repeats",
+      "seconds removed",
+      "are removed",
+      "export a",
+      "empty space",
+      "litres remain",
+      "and how many",
+      "and how much",
+      "and tell me"
+    ],
+    "explicit": [
+      "yes",
+      "yeah",
+      "yep",
+      "correct",
+      "confirmed",
+      "absolutely",
+      "definitely",
+      "exactly",
+      "indeed",
+      "that is right",
+      "on the same day",
+      "on the same date",
+      "share equally",
+      "split evenly",
+      "one each",
+      "start together",
+      "at the same time",
+      "after both",
+      "we can reuse",
+      "they count",
+      "trim first",
+      "cut first",
+      "rain alone",
+      "no other"
+    ],
+    "qualified": [
+      "but",
+      "however",
+      "except",
+      "actually",
+      "instead",
+      "correction",
+      "not",
+      "maybe",
+      "probably",
+      "still unsure",
+      "cancel",
+      "stop",
+      "never mind",
+      "forget",
+      "drop",
+      "scratch",
+      "withdraw",
+      "skip",
+      "changed my mind",
+      "combined",
+      "then trim",
+      "before trimming",
+      "repeat first",
+      "after repeating"
+    ],
+    "opening": [
+      {
+        "all": [
+          "same",
+          "evidence",
+          "!excluded",
+          "!uncertain"
+        ],
+        "then": "suggest"
+      },
+      {
+        "all": [
+          "modelOnly",
+          "evidence",
+          "!excluded",
+          "!uncertain"
+        ],
+        "then": "suggest"
+      },
+      {
+        "all": [
+          "same",
+          "!excluded"
+        ],
+        "then": "ask"
+      },
+      {
+        "all": [
+          "modelOnly",
+          "!excluded"
+        ],
+        "then": "ask"
+      }
+    ],
+    "reply": [
+      {
+        "all": [
+          "positive",
+          "explicit",
+          "!qualified"
+        ],
+        "then": "suggest"
+      },
+      {
+        "all": [
+          "positive",
+          "same",
+          "!qualified"
+        ],
+        "then": "suggest"
+      },
+      {
+        "all": [
+          "positive",
+          "uncertain",
+          "!qualified"
+        ],
+        "then": "suggest"
+      }
+    ],
+    "evidence": {
+      "A": [
+        "same day",
+        "same date",
+        "today",
+        "tomorrow",
+        "yesterday",
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday"
+      ],
+      "B": [
+        "equally",
+        "evenly",
+        "equal share",
+        "equal shares",
+        "equal split",
+        "equal payment",
+        "equal payments",
+        "same amount",
+        "same share",
+        "same sum",
+        "equal portions",
+        "equal amounts"
+      ],
+      "C": [
+        "after both finish",
+        "follows both",
+        "when both finish",
+        "once both finish",
+        "after both are done",
+        "after both have finished",
+        "waits for both",
+        "together then",
+        "simultaneously then",
+        "in parallel then",
+        "in parallel followed by",
+        "together followed by"
+      ],
+      "D": [
+        "reusable",
+        "usable",
+        "can reuse",
+        "can be reused",
+        "can use",
+        "can be used",
+        "count towards",
+        "count toward",
+        "count for",
+        "still count",
+        "are valid",
+        "can keep"
+      ],
+      "E": [
+        "trimmed clip",
+        "trimmed audio",
+        "trimmed recording",
+        "edited audio",
+        "shortened clip",
+        "before repeating",
+        "before looping",
+        "before playing",
+        "then repeat",
+        "then play",
+        "then loop",
+        "after trimming"
+      ],
+      "F": [
+        "no other water",
+        "no other flow",
+        "no other inflow",
+        "no other inputs",
+        "nothing else",
+        "only rain",
+        "rain only",
+        "rain is the only",
+        "inlets and outlets stay shut",
+        "inlets and outlets are closed",
+        "no water enters or leaves",
+        "no leaks or withdrawals"
+      ]
+    }
+  }
+}

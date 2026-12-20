@@ -8,11 +8,11 @@ export const signals=['same','different','modelOnly','finderOnly','modelAsk','fi
 export const responses=['positive','explicit','qualified','same','uncertain'] as const
 export const moves=['ask','suggest','stop'] as const
 export const outcomes=['suggest','stop'] as const
-const object=(properties:object)=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false})
+export const object=(properties:object)=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false})
 const list=(items:object,minItems:number,maxItems=minItems)=>({type:'array',items,minItems,maxItems})
 const text={type:'string'}
-const phrases=list(text,1,24)
-const branches=(names:readonly string[],actions:readonly string[])=>list(object({
+export const phrases=list(text,1,24)
+export const branches=(names:readonly string[],actions:readonly string[])=>list(object({
   all:list({type:'string',enum:names.flatMap(x=>[x,'!'+x])},1,4),
   then:{type:'string',enum:actions}
 }),1,10)

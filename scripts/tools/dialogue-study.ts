@@ -19,7 +19,11 @@ export function replay(run=recorded,audit=checks){
   for(const item of [procedure,bank])requireThat(item.model===designer.model&&item.effort===designer.effort&&
     [item.input,item.output,item.ms].every(positive))
   requireThat(procedure.job===digest(procedureJob())&&bank.job===digest(dialogueJob()))
-  const rows=scenarios(bank.content)
+  return score(bank,run,audit)
+}
+
+export function score(input:typeof bank,run:typeof recorded,audit:typeof checks,revision?:unknown){
+  const rows=scenarios(input.content)
   const tasks=jobs(rows)
   requireThat(run.model===gemmaId&&digest(run.profile)===digest(quick)&&
     run.stamp===digest(tasks.map(x=>formatJob(x)))&&run.results.length===tasks.length)
@@ -43,7 +47,9 @@ export function replay(run=recorded,audit=checks){
     return {kind,correct:observed.filter(x=>x===interpretations[j]).length,
       continued:observed.filter(x=>x==='yes').length,total:observed.length}
   })
-  return {evidence:digest({procedure,bank,run,audit}),usage:{openings:usage(openings),answers:usage(answers),audit:usage(audit.results)},
-    replyChecks,methods}
+  const compared=revision?compare(rows,checked,readings,revision,undefined,true)
+    .filter(x=>['direct','alwaysAsk','openingOnly','evolved'].includes(x.method)):undefined
+  return {evidence:digest({procedure,bank:input,run,audit,revision}),usage:{openings:usage(openings),answers:usage(answers),audit:usage(audit.results)},
+    replyChecks,methods,...(compared?{compared}:{})}
 }
 if(import.meta.main)console.log(JSON.stringify(replay(),null,2))

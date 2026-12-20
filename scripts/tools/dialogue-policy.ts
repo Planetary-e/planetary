@@ -1,7 +1,7 @@
 import { requireThat } from '../../src/policy.ts'
 import { bounded } from '../../src/evolver.ts'
 import { findCalculator,type Route } from '../../src/tools/finder.ts'
-import type { Operation } from '../../src/tools/calculations.ts'
+import { operations,type Operation } from '../../src/tools/calculations.ts'
 import { signals,responses,moves,outcomes } from './dialogue-design.ts'
 import { labels } from './routing-design.ts'
 
@@ -43,26 +43,31 @@ function tool(label:Route){
   return label==='X'?undefined:label.slice(-1) as Operation
 }
 
-export function compile(source:unknown){
-  const p=structuredClone(source) as Procedure
+function vocabulary(words:string[],limit:number){
+  requireThat(Array.isArray(words)&&words.length>=1&&words.length<=limit&&new Set(words).size===words.length)
+  for(const word of words)requireThat(/^[a-z]+(?: [a-z]+){0,4}$/.test(bounded(word,64)))
+}
+
+export function compile(source:unknown,revision=false){
+  const p=structuredClone(source) as Procedure&{evidence:Record<Operation,string[]>}
   const lists=['uncertain','excluded','explicit','qualified'] as const
-  shape(p,[...lists,'opening','reply'])
-  for(const key of lists){
-    const words=p[key]
-    requireThat(Array.isArray(words)&&words.length>=1&&words.length<=24&&new Set(words).size===words.length)
-    for(const word of words)requireThat(/^[a-z]+(?: [a-z]+){0,4}$/.test(bounded(word,64)))
+  shape(p,[...lists,'opening','reply',...(revision?['evidence']:[])])
+  for(const key of lists)vocabulary(p[key],24)
+  if(revision){
+    shape(p.evidence,[...operations])
+    for(const op of operations)vocabulary(p.evidence[op],12)
   }
-  checkRules(p.opening,signals,moves)
+  checkRules(p.opening,revision?[...signals,'evidence']:signals,moves)
   checkRules(p.reply,responses,outcomes)
   return function start(request:string,model:Route){
     const finder=findCalculator(request)
     const a=tool(model),b=tool(finder),goal=a??b
     const same=!!a&&a===b
-    const facts={same,different:!!a&&!!b&&a!==b,modelOnly:!!a&&!b,finderOnly:!a&&!!b,
+    const facts={same,evidence:revision&&!!goal&&matches(request,p.evidence[goal]),different:!!a&&!!b&&a!==b,modelOnly:!!a&&!b,finderOnly:!a&&!!b,
       modelAsk:model.startsWith('ask'),finderAsk:finder.startsWith('ask'),
       uncertain:matches(request,p.uncertain),excluded:matches(request,p.excluded)}
     const move=decide(p.opening,facts)
-    const first:Route=!goal||facts.different||move==='stop'?'X':
+    const first:Route=(revision&&!a)||!goal||facts.different||move==='stop'?'X':
       move==='ask'?`ask${goal}`:facts.modelAsk||facts.finderAsk?'X':goal
     let pending=first.startsWith('ask')
     return {first,finish(answer:string,reading:Reading):Route{

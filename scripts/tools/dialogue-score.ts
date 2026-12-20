@@ -8,8 +8,8 @@ import { labels } from './routing-design.ts'
 
 export const methods=['direct','finder','alwaysAsk','eitherAsk','openingOnly','evolved'] as const
 type Method=typeof methods[number]
-export function compare(rows:Scenario[],openings:Route[],readings:Reading[][],source:unknown,audited?:Route[]){
-  const start=compile(source)
+export function compare(rows:Scenario[],openings:Route[],readings:Reading[][],source:unknown,audited?:Route[],revision=false){
+  const start=compile(source,revision)
   requireThat(rows.length===openings.length&&readings.length===rows.length)
   const expected=rows.map(({kind,goal})=>kind==='clear'?goal:kind==='ambiguous'?`ask${goal}:${goal}XXX`:'X')
   function run(method:Method|'audited'){
