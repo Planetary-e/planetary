@@ -1,0 +1,175 @@
+import { isDeepStrictEqual } from 'node:util'
+import { randomUUID } from 'node:crypto'
+import { line,requireThat } from '../policy.ts'
+import { shape } from '../tools/contract.ts'
+import { countQuestion,type ObjectiveView } from './contract.ts'
+import { canConsult,interestThreshold,conflictingInterest } from './planning.ts'
+
+export type Side='owner'|'peer'
+export type Channel={until:number,send:(from:Side,packet:object,expires?:number)=>Promise<unknown>,close:()=>void}
+export type Connect=(run:(channel:Channel)=>Promise<void>,signal:AbortSignal)=>Promise<unknown>
+
+type Phase='invitation'|'waiting'|'connecting'|'ready'|'sending'|'asked'|'answered'|'reviewed'|'declined'|'ended'|'failed'
+export type SessionView={
+  revision:string,phase:Phase,now:number,until:number,question?:string,answer?:string|number,
+  decision?:string,countAvailable?:boolean,canAsk?:boolean
+}
+export type Choice={kind:'allow'|'review',approved:true}|{kind:'ask',question:string,approved:true}|
+  {kind:'answer',answer:string|number,approved:true}|{kind:'decline'|'withdraw'}
+export type Context={revision:string,view:ObjectiveView}
+const terminal=(p:Phase)=>p==='ended'||p==='failed'||p==='declined'
+function plain(value:unknown){
+  const text=line(value,240)
+  requireThat(value===text&&!/[\p{C}\u2028\u2029]/u.test(text))
+  return text
+}
+
+// Trusted local rehearsal. The supervisor coordinates consent and lifetime.
+// The receiving view uses only decoded application messages, never the sender's draft.
+export function consultation(connect:Connect,clock=Date.now){
+  const start=clock(),controller=new AbortController()
+  let until=start+600000,phase:Phase='invitation',revision=randomUUID()
+  const approved=new Set<Side>()
+  let endpoint:Channel|undefined,done:(()=>void)|undefined,session:Promise<unknown>|undefined
+  let question:string|undefined,answer:string|number|undefined
+  let link:string|undefined,request:string|undefined,minimum:number|undefined
+  let timer:NodeJS.Timeout|undefined
+  function move(next:Phase){phase=next;revision=randomUUID()}
+  function end(status:'ended'|'failed'|'declined'='ended'){
+    if(terminal(phase))return
+    move(status)
+    clearTimeout(timer)
+    controller.abort()
+    approved.clear()
+    link=request=question=answer=minimum=undefined
+    done?.()
+    endpoint?.close()
+    endpoint=undefined
+  }
+  function valid(){
+    if(clock()<start||clock()>=until)end()
+    return !terminal(phase)
+  }
+  function arm(){
+    clearTimeout(timer)
+    timer=setTimeout(()=>end(),Math.max(1,until-clock())).unref()
+  }
+  arm()
+  function begin(){
+    move('connecting')
+    session=connect(async channel=>{
+      if(!valid()){channel.close();return}
+      endpoint=channel
+      until=Math.min(until,channel.until)
+      if(!valid())return
+      arm()
+      move('ready')
+      await new Promise<void>(finish=>{done=finish})
+    },controller.signal).then(()=>end('failed'),()=>end('failed'))
+  }
+  function current(ctx?:Context){
+    if(ctx?.view.expires!==undefined&&clock()>=ctx.view.expires)return
+    const c=ctx?.view.current
+    return c&&!c.closed&&c.confirmed&&c.plan.mode!=='reconsider'&&!c.grounding?.blocked&&
+      canConsult(c.goal+' '+c.criterion)?c:undefined
+  }
+  function view(side:Side,ctx?:Context):SessionView{
+    valid()
+    if(side==='owner'&&link&&(!current(ctx)||ctx?.revision!==link))end()
+    const result:SessionView={revision,now:clock(),until,phase:phase==='invitation'&&approved.has(side)?'waiting':phase}
+    if(terminal(phase))return result
+    if(side==='owner')result.canAsk=!!current(ctx)
+    if(side==='owner')result.countAvailable=!!interestThreshold(current(ctx)?.evidence??[])
+    if(question)result.question=question
+    if(answer!==undefined)result.answer=answer
+    if(side==='owner'&&phase==='reviewed'){
+      if(typeof answer==='number'&&minimum!==undefined){
+        const difference=minimum-answer
+        result.decision=conflictingInterest(ctx!.view.current!.replies,answer)?
+          'Counts conflict. Check the dates, groups and overlap before comparing interest with the minimum. Do not combine counts.':
+          difference>0?
+          'Hold the purchase. '+difference+' more expressions of interest would be needed to reach '+minimum+'.':
+          'Interest meets the '+minimum+' household minimum. Verify actual orders, warranty and safety before considering a purchase.'
+      }else result.decision='Check this contribution against your success criterion before acting. It is not a verified fact or a commitment.'
+    }
+    return result
+  }
+  async function send(side:Side,packet:object){
+    requireThat(endpoint&&valid())
+    move('sending')
+    try{
+      const data=await endpoint.send(side,packet,until)
+      requireThat(valid()&&phase==='sending'&&isDeepStrictEqual(data,packet))
+      return data as Record<string,unknown>
+    }catch{
+      end('failed')
+      requireThat(false,'The session ended. Delivery is uncertain. No automatic retry.')
+    }
+  }
+  async function act(side:Side,expected:string,action:Choice,ctx?:Context){
+    // Either participant can always terminate, including during delivery.
+    if(action.kind==='withdraw'){
+      shape(action,'kind')
+      end()
+      return
+    }
+    requireThat(valid()&&expected===revision,'This exchange changed. Review it again.')
+    if(action.kind==='decline'){
+      shape(action,'kind')
+      requireThat(side==='peer'&&(phase==='asked'||phase==='invitation'))
+      if(phase==='asked')await send(side,{request,kind:'decline'})
+      end('declined')
+      return
+    }
+    requireThat('approved' in action&&action.approved===true)
+    switch(action.kind){
+      case 'allow':
+        shape(action,'approved,kind')
+        requireThat(phase==='invitation'&&!approved.has(side))
+        if(side==='owner'){
+          requireThat(current(ctx)&&ctx)
+          link=ctx.revision
+          if(ctx.view.expires)until=Math.min(until,ctx.view.expires)
+          arm()
+        }
+        approved.add(side)
+        // Both approvals apply to the same invitation. The set prevents replay.
+        if(approved.size===2)begin()
+        return
+      case 'ask':{
+        shape(action,'approved,kind,question')
+        const c=current(ctx)
+        requireThat(side==='owner'&&phase==='ready'&&c&&ctx&&link===ctx.revision)
+        const text=plain(action.question)
+        minimum=text===countQuestion?interestThreshold(c.evidence):undefined
+        requireThat(text!==countQuestion||minimum!==undefined)
+        if(ctx.view.expires)until=Math.min(until,ctx.view.expires)
+        arm()
+        request=randomUUID()
+        const received=await send(side,{kind:'question',request,text})
+        question=plain(received.text)
+        move('asked')
+        return
+      }
+      case 'answer':{
+        shape(action,'answer,approved,kind')
+        requireThat(side==='peer'&&phase==='asked'&&question)
+        const value=action.answer
+        if(question===countQuestion)requireThat(typeof value==='number'&&Number.isSafeInteger(value)&&value>=0&&value<=100000)
+        else plain(value)
+        const received=await send(side,{kind:'answer',request,value})
+        answer=received.value as string|number
+        move('answered')
+        return
+      }
+      case 'review':
+        shape(action,'approved,kind')
+        requireThat(side==='owner'&&phase==='answered'&&ctx&&link===ctx.revision&&current(ctx))
+        move('reviewed')
+        return
+      default:requireThat(false)
+    }
+  }
+  return {view,act,edited(){if(link)end()},end,async close(){end();await session}}
+}
+export type Consultation=ReturnType<typeof consultation>

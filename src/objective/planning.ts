@@ -12,8 +12,15 @@ const demand:Record<string,number>={power:9}
 const short=(s:string,n=160)=>s.length<=n?s:s.slice(0,n-1)+'…'
 const denied=/\b(?:cancel(?:led)?|withdraw(?:n)?|abandon|do not proceed|stop (?:this|the project)|never proceed)\b/i
 const privateOnly=/\b(?:alone|solo|on my own|privately|without (?:asking|contacting|others)|no (?:contact|outreach)|(?:do not|don['’]t|never) (?:ask|contact|share|invite|send))\b/i
+export function conflictingInterest(replies:Reply[],value:number){
+  return replies.some(r=>r.status==='committed'&&Object.hasOwn(demand,r.id)&&value!==demand[r.id])
+}
+export function interestThreshold(notes:Note[]){
+  return notes.some(n=>n.id==='purchase'&&n.state==='confirmed')?terms.purchase.minimum:undefined
+}
+export function canConsult(text:string){return !denied.test(text)&&!privateOnly.test(text)}
 export function matchPeople(text:string){
-  return denied.test(text)||privateOnly.test(text)?[]:related(text)
+  return canConsult(text)?related(text):[]
 }
 export function calculations(text:string,notes:Note[],replies:Reply[]){
   // The account balance is not the owner's permission to spend. A date,

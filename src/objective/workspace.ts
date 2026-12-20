@@ -1,3 +1,4 @@
+import { ground } from './grounding.ts'
 import { randomUUID } from 'node:crypto'
 import { hour,line,requireThat } from '../policy.ts'
 import { shape } from '../tools/contract.ts'
@@ -85,6 +86,7 @@ function prepare(s:Workspace,g:Goal,now:number){
   function weight(n:Note){return n.id==='ledger'?3:n.id==='values'?2:n.source==='Owner note'?1:0}
   const context=sources.map(n=>n.text)
   const ai=g.ai&&!excluded(JSON.stringify(g.ai.draft))?g.ai:undefined
+  const grounding=ai&&ground(ai.draft,s.notes.filter(n=>n.state==='confirmed'&&ai.sources.includes(n.id)))
   const draft=ai?.draft??outline(g.goal,g.criterion,evidence)
   const people=matchPeople(query).filter(p=>!unavailable.includes(p.name.toLowerCase()))
   const signals={outside:!!people.length,uncertain:!!draft.gap||draft.mode==='clarify',
@@ -120,9 +122,9 @@ function prepare(s:Workspace,g:Goal,now:number){
   const checks=g.manual??suggested
   const canChange=!g.closed&&!g.answers.length
   const canReason=canChange&&!g.completed.length&&!g.extra.length&&draft.mode!=='reconsider'
-  const eligible=g.confirmed&&!missing.length&&plan.mode!=='reconsider'&&tasks.length>0&&tasks.every(t=>t.done)
+  const eligible=!grounding?.blocked&&g.confirmed&&!missing.length&&plan.mode!=='reconsider'&&tasks.length>0&&tasks.every(t=>t.done)
   const canFinish=!g.closed&&eligible
-  const verdict=g.closed&&!g.closed.success?'Owner reported a setback.':missing.length?recovery:plan.mode==='reconsider'?'On hold. Reconsider the objective.':
+  const verdict=grounding?.blocked?'On hold. Restore the local outline or request another draft.':g.closed&&!g.closed.success?'Owner reported a setback.':missing.length?recovery:plan.mode==='reconsider'?'On hold. Reconsider the objective.':
     !g.confirmed?'Confirm what counts as success.':!eligible?'Pending · '+tasks.filter(x=>!x.done).length+' tasks still open.':
       g.closed?g.closed.success?'Owner reported success. Independent completion unverified.':'Owner reported a setback.':'Ready for owner assessment.'
   const learningEligible=!!s.learning&&!s.learning.stopped&&g.grant===s.learning.since&&!g.closed
@@ -140,6 +142,8 @@ function prepare(s:Workspace,g:Goal,now:number){
   const report=['PRIVATE · FICTIONAL WORKING BRIEF',g.goal,
     (g.confirmed?'Confirmed success criterion · ':'Proposed criterion · ')+plan.criterion,
     'Approach · '+(ai?'Unverified local Gemma draft':'Local outline'),plan.strategy,
+    ...(grounding?.warnings??[]),
+    ...evidence.filter(n=>grounding?.sources.includes(n.id)).map(n=>'Check against '+n.source),
     plan.question,plan.gap,'','Tasks',...tasks.map(t=>(t.done?'[x] ':'[ ] ')+t.text),
     '','Checks in order',...checks.map((k,i)=>(i+1)+'. '+reminders[k]+' · '+priorities[k]),
     '','Source register',...evidence.map(n=>n.source+' ['+n.state+'] '+n.text),
@@ -149,8 +153,8 @@ function prepare(s:Workspace,g:Goal,now:number){
     '','Assessment',verdict,g.closed?'Owner note · '+g.closed.outcome:'',
     'No external delivery, purchases, funding, legal commitments or independent certification.'].join('\n')
   const usage=ai&&{calls:ai.calls,input:ai.input,output:ai.output,ms:ai.ms}
-  return {signals,sources,view:{id:g.id,goal:g.goal,criterion:g.criterion,confirmed:g.confirmed,plan,tasks,checks,suggested,next,
-    calculations:facts,evidence,context,contacts:g.closed||draft.mode==='reconsider'?[]:contacts,replies,report,verdict,closed:g.closed,usage,canReason,canFinish,canChange,learningEligible}}
+  return {signals,sources,view:{grounding,id:g.id,goal:g.goal,criterion:g.criterion,confirmed:g.confirmed,plan,tasks,checks,suggested,next,
+    calculations:facts,evidence,context,contacts:grounding?.blocked||g.closed||draft.mode==='reconsider'?[]:contacts,replies,report,verdict,closed:g.closed,usage,canReason,canFinish,canChange,learningEligible}}
 }
 export function display(state:Workspace,now:number):ObjectiveView{
   const s=pruned(state,now),g=s.goals.find(x=>x.id===s.selected)
@@ -251,7 +255,7 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
     }
     case 'task':{
       shape(cmd,'at,done,kind')
-      requireThat(Number.isSafeInteger(cmd.at)&&v.tasks[cmd.at]&&typeof cmd.done==='boolean'&&v.plan.mode!=='reconsider')
+      requireThat(Number.isSafeInteger(cmd.at)&&v.tasks[cmd.at]&&typeof cmd.done==='boolean'&&!v.grounding?.blocked&&v.plan.mode!=='reconsider')
       const text=v.tasks[cmd.at].text
       g.completed=g.completed.filter(t=>t!==text)
       if(cmd.done)g.completed.push(text)
@@ -260,7 +264,7 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
     case 'addTask':{
       shape(cmd,'kind,text')
       const text=clean(cmd.text,200)
-      requireThat(g.extra.length<12&&!v.tasks.some(t=>t.text===text)&&v.plan.mode!=='reconsider')
+      requireThat(g.extra.length<12&&!v.tasks.some(t=>t.text===text)&&!v.grounding?.blocked&&v.plan.mode!=='reconsider')
       g.extra.push(text)
       break
     }
