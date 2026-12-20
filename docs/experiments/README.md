@@ -1,5 +1,11 @@
 # Experiments
 
+[EXP-112](EXP-112.md) replays 48 owner advice decisions and tests a real local Gemma workflow with and without a private comparison. Three submissions used two calls each and preserved explicit owner control.
+
+[EXP-111](EXP-111.md) tests two-stage procedures on two banks of 48 fictional scenarios. The revision scored 36/48 against 34/48 with the extra check alone. Two losses and a mistaken continuation after a correction kept automatic suggestions out of the product.
+
+[EXP-110](EXP-110.md) compares selection, clarification and refusal on 72 new synthetic requests. Evolved Gemma scored 45/72 against 46/72 for direct Gemma. Agreement with rules still gave four wrong suggestions. The owner keeps control.
+
 [EXP-109](EXP-109.md) tests discovery in three mixed histories. Astra identified eight groups. Local arithmetic search matched the resulting formulas on all 1,024 held-out inputs given the correct grouping. Quick Gemma missed 18 useful requests.
 
 [EXP-108](EXP-108.md) compares direct answers, calling built-in or Astra-generated calculators and selecting a calculator without inference. Gemma improved from 1/16 to 16/16, Astra tied at 16/16 and the built-in calculator alone was fastest.

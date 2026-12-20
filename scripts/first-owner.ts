@@ -1,3 +1,4 @@
+import { advise,privateComparison,validateAdvice,type Advice,type StartAdvice } from '../src/tools/advice.ts'
 import { changeLibrary,type Response as ToolResponse } from '../src/tools/library.ts'
 import { selectTool } from '../src/tools/judge.ts'
 import { shape } from '../src/tools/contract.ts'
@@ -13,7 +14,8 @@ import { localPolicy, reviewer, reviewScope, type Review } from '../src/owner-ro
 import { Blocked, requireThat } from '../src/policy.ts'
 import { repo,runtime,writeLauncher } from '../src/runtime.ts'
 
-export async function firstOwner() {
+export async function firstOwner(startAdvice?:StartAdvice) {
+  const comparison=privateComparison()
   const name='first-owner'
   const store=firstStore(name)
   const token=randomBytes(32).toString('hex')
@@ -36,7 +38,7 @@ export async function firstOwner() {
         return
       }
       requireThat(path==='/api/first'&&req.headers.authorization==='Bearer '+token)
-      let answer:Review|undefined,tools:ToolResponse|undefined
+      let answer:Review|undefined,tools:ToolResponse|undefined,advice:Advice|undefined,comparisonFailed=false
       if(req.method==='POST'){
         requireThat(req.headers.origin===origin&&req.headers['content-type']==='application/json')
         const chunks:Buffer[]=[]
@@ -50,7 +52,31 @@ export async function firstOwner() {
         const now=Date.now()
         requireThat(expected===revision,'This view has changed. Reload before continuing.')
         const {project,rows}=current(p,index,now)
-        if(command.kind==='tool'){
+        if(command.kind==='advice'){
+          requireThat(!active)
+          validateAdvice(command)
+          if(command.shadow)requireThat((comparison.status()?.runs??0)<12,'Clear the comparison or continue with ordinary advice.')
+          const control=active=new AbortController()
+          res.once('close',()=>control.abort())
+          const signal=AbortSignal.any([control.signal,AbortSignal.timeout(60000)])
+          // Consume this approval even if startup fails or a second call is interrupted.
+          const issued=randomUUID()
+          revision=issued
+          try{
+            advice=await advise(command.request,signal,now,startAdvice)
+            requireThat(!signal.aborted&&revision===issued&&Date.now()<advice.until)
+            if(command.shadow){
+              try{comparison.observe(command,advice)}
+              catch{comparisonFailed=true}
+            }
+          }finally{active=undefined}
+        }else if(command.kind==='eraseComparison'||command.kind==='undoComparison'){
+          shape(command,'kind')
+          if(command.kind==='eraseComparison')comparison.erase()
+          else comparison.undo()
+          active?.abort()
+          revision=randomUUID()
+        }else if(command.kind==='tool'){
           shape(command,'approved,kind,operation')
           requireThat(!active&&command.approved===true)
           const control=active=new AbortController()
@@ -97,6 +123,7 @@ export async function firstOwner() {
           }else{
             const next=edit(p,index,command,now)
             store.save(next,command.kind,index)
+            if(command.kind==='erase')comparison.erase()
             p=next
             card=undefined
           }
@@ -108,7 +135,7 @@ export async function firstOwner() {
       if(card&&now>=card.expires)card=undefined
       const shared=card
       res.setHeader('Content-Type','application/json')
-      res.end(JSON.stringify({revision,p,now,shared,answer,outcomes:store.outcomes(),tools:tools??{library:store.tools()}}))
+      res.end(JSON.stringify({revision,p,now,shared,answer,advice,comparison:comparison.status(),comparisonFailed,outcomes:store.outcomes(),tools:tools??{library:store.tools()}}))
     }catch(error){
       res.writeHead(403,{'Content-Type':'application/json'})
       res.end(JSON.stringify({error:error instanceof Blocked?error.message:'Action stopped. Refresh your private view.'}))
@@ -126,6 +153,7 @@ export async function firstOwner() {
   return {url,launcher,async close(){
     if(closed)return
     closed=true
+    comparison.erase()
     active?.abort()
     server.close()
     server.closeAllConnections()

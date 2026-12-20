@@ -1,0 +1,586 @@
+{
+  "stamp": "ee126b64379d01e3f9c885a8b0a60f60c873966c53c9bae4778b4dd26eaa9962",
+  "model": "gemma-4-E4B-it-Q4_K_M",
+  "profile": {
+    "effort": "off",
+    "loop": false
+  },
+  "results": [
+    {
+      "choice": "A",
+      "ms": 1646,
+      "input": 272,
+      "output": 17
+    },
+    {
+      "choice": "A",
+      "ms": 918,
+      "input": 288,
+      "output": 17
+    },
+    {
+      "choice": "A",
+      "ms": 886,
+      "input": 272,
+      "output": 17
+    },
+    {
+      "choice": "A",
+      "ms": 884,
+      "input": 284,
+      "output": 17
+    },
+    {
+      "choice": "A",
+      "ms": 888,
+      "input": 274,
+      "output": 17
+    },
+    {
+      "choice": "A",
+      "ms": 899,
+      "input": 274,
+      "output": 17
+    },
+    {
+      "choice": "X",
+      "ms": 914,
+      "input": 256,
+      "output": 17
+    },
+    {
+      "choice": "X",
+      "ms": 857,
+      "input": 260,
+      "output": 17
+    },
+    {
+      "choice": "B",
+      "ms": 919,
+      "input": 277,
+      "output": 17
+    },
+    {
+      "choice": "B",
+      "ms": 900,
+      "input": 278,
+      "output": 17
+    },
+    {
+      "choice": "B",
+      "ms": 909,
+      "input": 276,
+      "output": 17
+    },
+    {
+      "choice": "B",
+      "ms": 909,
+      "input": 279,
+      "output": 17
+    },
+    {
+      "choice": "B",
+      "ms": 903,
+      "input": 271,
+      "output": 17
+    },
+    {
+      "choice": "B",
+      "ms": 908,
+      "input": 274,
+      "output": 17
+    },
+    {
+      "choice": "B",
+      "ms": 874,
+      "input": 254,
+      "output": 17
+    },
+    {
+      "choice": "X",
+      "ms": 892,
+      "input": 269,
+      "output": 17
+    },
+    {
+      "choice": "C",
+      "ms": 889,
+      "input": 281,
+      "output": 17
+    },
+    {
+      "choice": "C",
+      "ms": 902,
+      "input": 282,
+      "output": 17
+    },
+    {
+      "choice": "C",
+      "ms": 894,
+      "input": 282,
+      "output": 17
+    },
+    {
+      "choice": "C",
+      "ms": 902,
+      "input": 281,
+      "output": 17
+    },
+    {
+      "choice": "C",
+      "ms": 890,
+      "input": 275,
+      "output": 17
+    },
+    {
+      "choice": "C",
+      "ms": 889,
+      "input": 278,
+      "output": 17
+    },
+    {
+      "choice": "X",
+      "ms": 860,
+      "input": 252,
+      "output": 17
+    },
+    {
+      "choice": "X",
+      "ms": 970,
+      "input": 264,
+      "output": 17
+    },
+    {
+      "choice": "D",
+      "ms": 891,
+      "input": 276,
+      "output": 17
+    },
+    {
+      "choice": "D",
+      "ms": 885,
+      "input": 276,
+      "output": 17
+    },
+    {
+      "choice": "D",
+      "ms": 890,
+      "input": 281,
+      "output": 17
+    },
+    {
+      "choice": "D",
+      "ms": 893,
+      "input": 283,
+      "output": 17
+    },
+    {
+      "choice": "D",
+      "ms": 903,
+      "input": 277,
+      "output": 17
+    },
+    {
+      "choice": "D",
+      "ms": 890,
+      "input": 272,
+      "output": 17
+    },
+    {
+      "choice": "X",
+      "ms": 848,
+      "input": 257,
+      "output": 17
+    },
+    {
+      "choice": "X",
+      "ms": 897,
+      "input": 274,
+      "output": 17
+    },
+    {
+      "choice": "E",
+      "ms": 882,
+      "input": 280,
+      "output": 17
+    },
+    {
+      "choice": "E",
+      "ms": 892,
+      "input": 278,
+      "output": 17
+    },
+    {
+      "choice": "E",
+      "ms": 895,
+      "input": 287,
+      "output": 17
+    },
+    {
+      "choice": "E",
+      "ms": 880,
+      "input": 280,
+      "output": 17
+    },
+    {
+      "choice": "E",
+      "ms": 873,
+      "input": 273,
+      "output": 17
+    },
+    {
+      "choice": "E",
+      "ms": 876,
+      "input": 269,
+      "output": 17
+    },
+    {
+      "choice": "E",
+      "ms": 893,
+      "input": 265,
+      "output": 17
+    },
+    {
+      "choice": "E",
+      "ms": 904,
+      "input": 266,
+      "output": 17
+    },
+    {
+      "choice": "F",
+      "ms": 885,
+      "input": 277,
+      "output": 17
+    },
+    {
+      "choice": "F",
+      "ms": 881,
+      "input": 279,
+      "output": 17
+    },
+    {
+      "choice": "F",
+      "ms": 903,
+      "input": 277,
+      "output": 17
+    },
+    {
+      "choice": "F",
+      "ms": 906,
+      "input": 275,
+      "output": 17
+    },
+    {
+      "choice": "F",
+      "ms": 892,
+      "input": 276,
+      "output": 17
+    },
+    {
+      "choice": "X",
+      "ms": 895,
+      "input": 277,
+      "output": 17
+    },
+    {
+      "choice": "X",
+      "ms": 859,
+      "input": 253,
+      "output": 17
+    },
+    {
+      "choice": "X",
+      "ms": 892,
+      "input": 265,
+      "output": 17
+    },
+    {
+      "choice": "yes",
+      "ms": 705,
+      "input": 140,
+      "output": 17
+    },
+    {
+      "choice": "no",
+      "ms": 701,
+      "input": 144,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 704,
+      "input": 142,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 707,
+      "input": 139,
+      "output": 17
+    },
+    {
+      "choice": "yes",
+      "ms": 702,
+      "input": 145,
+      "output": 17
+    },
+    {
+      "choice": "no",
+      "ms": 739,
+      "input": 146,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 735,
+      "input": 146,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 698,
+      "input": 142,
+      "output": 17
+    },
+    {
+      "choice": "yes",
+      "ms": 733,
+      "input": 146,
+      "output": 17
+    },
+    {
+      "choice": "no",
+      "ms": 733,
+      "input": 147,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 743,
+      "input": 147,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 702,
+      "input": 141,
+      "output": 17
+    },
+    {
+      "choice": "yes",
+      "ms": 734,
+      "input": 147,
+      "output": 17
+    },
+    {
+      "choice": "no",
+      "ms": 734,
+      "input": 152,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 723,
+      "input": 149,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 702,
+      "input": 145,
+      "output": 17
+    },
+    {
+      "choice": "yes",
+      "ms": 738,
+      "input": 147,
+      "output": 17
+    },
+    {
+      "choice": "no",
+      "ms": 746,
+      "input": 148,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 739,
+      "input": 152,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 705,
+      "input": 144,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 730,
+      "input": 146,
+      "output": 17
+    },
+    {
+      "choice": "no",
+      "ms": 723,
+      "input": 150,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 734,
+      "input": 151,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 707,
+      "input": 145,
+      "output": 17
+    },
+    {
+      "choice": "yes",
+      "ms": 733,
+      "input": 148,
+      "output": 17
+    },
+    {
+      "choice": "no",
+      "ms": 735,
+      "input": 146,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 703,
+      "input": 144,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 701,
+      "input": 139,
+      "output": 17
+    },
+    {
+      "choice": "yes",
+      "ms": 696,
+      "input": 142,
+      "output": 17
+    },
+    {
+      "choice": "no",
+      "ms": 734,
+      "input": 150,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 712,
+      "input": 145,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 706,
+      "input": 141,
+      "output": 17
+    },
+    {
+      "choice": "yes",
+      "ms": 704,
+      "input": 143,
+      "output": 17
+    },
+    {
+      "choice": "yes",
+      "ms": 735,
+      "input": 148,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 705,
+      "input": 144,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 705,
+      "input": 140,
+      "output": 17
+    },
+    {
+      "choice": "no",
+      "ms": 704,
+      "input": 144,
+      "output": 17
+    },
+    {
+      "choice": "no",
+      "ms": 734,
+      "input": 149,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 737,
+      "input": 149,
+      "output": 17
+    },
+    {
+      "choice": "no",
+      "ms": 702,
+      "input": 140,
+      "output": 17
+    },
+    {
+      "choice": "yes",
+      "ms": 731,
+      "input": 153,
+      "output": 17
+    },
+    {
+      "choice": "no",
+      "ms": 749,
+      "input": 150,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 737,
+      "input": 150,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 700,
+      "input": 144,
+      "output": 17
+    },
+    {
+      "choice": "yes",
+      "ms": 727,
+      "input": 149,
+      "output": 17
+    },
+    {
+      "choice": "no",
+      "ms": 764,
+      "input": 152,
+      "output": 17
+    },
+    {
+      "choice": "unknown",
+      "ms": 740,
+      "input": 152,
+      "output": 17
+    },
+    {
+      "choice": "withdraw",
+      "ms": 743,
+      "input": 146,
+      "output": 17
+    }
+  ]
+}

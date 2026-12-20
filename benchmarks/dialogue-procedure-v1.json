@@ -1,0 +1,193 @@
+{
+  "job": "aa0c949d61d80dd1521ed42822c7d33177390113a32a15d909dfa02e2b1e0306",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ms": 116740,
+  "input": 13715,
+  "output": 4106,
+  "content": {
+    "uncertain": [
+      "unsure",
+      "uncertain",
+      "unclear",
+      "whether",
+      "might",
+      "may be",
+      "may have",
+      "may not",
+      "could be",
+      "possibly",
+      "perhaps",
+      "not sure",
+      "not certain",
+      "not clear",
+      "know if",
+      "tell if",
+      "undecided",
+      "unconfirmed",
+      "not decided",
+      "not settled",
+      "in doubt",
+      "no idea if",
+      "not yet known",
+      "not been confirmed"
+    ],
+    "excluded": [
+      "gap",
+      "minutes separate",
+      "what time",
+      "in hours",
+      "group bill",
+      "total bill",
+      "nearest",
+      "cents",
+      "idle",
+      "one after",
+      "sequentially",
+      "how many pages",
+      "pages remain",
+      "how many copies",
+      "how many complete",
+      "how many plays",
+      "will fit",
+      "did i cut",
+      "seconds removed",
+      "litres are in",
+      "litres remain",
+      "more litres",
+      "and how many",
+      "and also"
+    ],
+    "explicit": [
+      "yes",
+      "yeah",
+      "yep",
+      "correct",
+      "confirmed",
+      "absolutely",
+      "definitely",
+      "exactly",
+      "same day",
+      "same date",
+      "equally",
+      "evenly",
+      "equal shares",
+      "one each",
+      "start together",
+      "after both",
+      "can reuse",
+      "usable",
+      "reusable",
+      "trim first",
+      "before repeating",
+      "only rain",
+      "nothing else",
+      "no other"
+    ],
+    "qualified": [
+      "but",
+      "however",
+      "except",
+      "unless",
+      "actually",
+      "wait",
+      "correction",
+      "instead",
+      "not",
+      "maybe",
+      "probably",
+      "think",
+      "guess",
+      "still unsure",
+      "unknown",
+      "cancel",
+      "stop",
+      "never mind",
+      "forget",
+      "ignore",
+      "withdraw",
+      "scratch that",
+      "changed my mind",
+      "on second thought"
+    ],
+    "opening": [
+      {
+        "all": [
+          "modelAsk",
+          "!different",
+          "!excluded"
+        ],
+        "then": "ask"
+      },
+      {
+        "all": [
+          "finderAsk",
+          "!different",
+          "!excluded"
+        ],
+        "then": "ask"
+      },
+      {
+        "all": [
+          "uncertain",
+          "!different",
+          "!excluded"
+        ],
+        "then": "ask"
+      },
+      {
+        "all": [
+          "same",
+          "!modelAsk",
+          "!finderAsk",
+          "!uncertain"
+        ],
+        "then": "suggest"
+      },
+      {
+        "all": [
+          "modelOnly",
+          "!modelAsk",
+          "!uncertain",
+          "!excluded"
+        ],
+        "then": "suggest"
+      },
+      {
+        "all": [
+          "finderOnly",
+          "!finderAsk",
+          "!uncertain",
+          "!excluded"
+        ],
+        "then": "suggest"
+      }
+    ],
+    "reply": [
+      {
+        "all": [
+          "positive",
+          "explicit",
+          "!qualified"
+        ],
+        "then": "suggest"
+      },
+      {
+        "all": [
+          "positive",
+          "same",
+          "!qualified"
+        ],
+        "then": "suggest"
+      },
+      {
+        "all": [
+          "positive",
+          "uncertain",
+          "!qualified"
+        ],
+        "then": "suggest"
+      }
+    ]
+  }
+}

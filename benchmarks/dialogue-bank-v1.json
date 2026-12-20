@@ -1,0 +1,190 @@
+{
+  "job": "94e3d0ebe8c9462f3ce592d315f4924f9381d6510d6fc0269a3ba0f94c03ba1e",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ms": 103915,
+  "input": 11265,
+  "output": 2850,
+  "content": {
+    "A": {
+      "clear": [
+        "On Tuesday the observatory is booked from 9 am to noon and from 11 am to 2 pm. How many minutes do the two bookings overlap?",
+        "Both rehearsals take place this Friday, one from 14:15 to 16:00 and the other from 15:20 to 17:30. What's their overlap in minutes?"
+      ],
+      "ambiguous": [
+        {
+          "request": "Two undated rink slips show a lesson from 2 to 4 pm and practice from 3 to 5 pm. How many minutes do they overlap?",
+          "confirm": "Both slips are for Saturday afternoon.",
+          "contradict": "The lesson is on Saturday and practice is on Sunday.",
+          "unsure": "I haven't found the dates yet.",
+          "withdraw": "Forget the rink calculation altogether."
+        },
+        {
+          "request": "Separate studio calendars list a recording from 10:00 to 12:30 and a sound check from 11:45 to 13:00. How many minutes overlap?",
+          "confirm": "They're both on the opening day of the festival.",
+          "contradict": "Yes, actually the sound check is the day before the recording.",
+          "unsure": "I think so, but one calendar might be for next week.",
+          "withdraw": "Please drop my question about the studio times."
+        }
+      ],
+      "near": [
+        "Two workshops run today from 9 to 11 am and 10 am to noon. How many minutes does their combined schedule cover, counting shared time once?",
+        "A night watch runs from Monday 10 pm to Tuesday 4 am. A patrol runs from Tuesday 1 am to 5 am. How many minutes overlap?"
+      ],
+      "stop": [
+        "Move the afternoon pottery class to 3 pm so it overlaps the exhibition opening.",
+        "Calculate the overlap in minutes between today's two tours and tell me when the later tour ends."
+      ]
+    },
+    "B": {
+      "clear": [
+        "Six campers each get an identical €13 mat. With €11 delivery and a €4 group credit, what's the equal share per person rounded up to whole euros?",
+        "Our choir splits the bill equally for one identical €18 scarf each. Shipping is €15 and we have a €7 credit. How many whole euros per singer, rounding up?"
+      ],
+      "ambiguous": [
+        {
+          "request": "Eight players each ordered an identical €9 cap. Delivery is €12 and the order has a €3 credit. What should each player pay, rounded up to whole euros?",
+          "confirm": "Divide the entire bill evenly among the eight players.",
+          "contradict": "The captain covers delivery alone and everyone shares the credit.",
+          "unsure": "We haven't agreed how to divide the bill.",
+          "withdraw": "Cancel the cap calculation."
+        },
+        {
+          "request": "A pottery club ordered ten identical €16 kits for ten members, with €19 shipping and a €6 credit. What's the amount per member in whole euros, rounded up?",
+          "confirm": "One kit apiece and everyone chips in the same amount.",
+          "contradict": "Yes, hold on, two members get two kits each and pay for both.",
+          "unsure": "I'm still waiting for the kit allocation and payment plan.",
+          "withdraw": "Never mind, drop the pottery order question."
+        }
+      ],
+      "near": [
+        "Five bakers each buy an identical €24 apron with €8 shared delivery and a €5 credit. What's the total bill for the group?",
+        "Four hikers split the cost equally for one identical €17 flask each, €9 shipping and a €2 credit. What's each share to the nearest cent?"
+      ],
+      "stop": [
+        "Collect the rounded equal payment from each club member for our matching jackets.",
+        "Work out the equal whole-euro share rounded up for our matching mugs with delivery and credit, then calculate how much extra we'll collect."
+      ]
+    },
+    "C": {
+      "clear": [
+        "Allow 8 minutes for setup, then start a 20-minute scan and a 35-minute backup together. Cleanup takes 6 minutes after both finish. How long does everything take?",
+        "After 12 minutes of preparation, the lights and sound checks begin together. They take 9 and 14 minutes. A 5-minute finale follows both. What's the total duration?"
+      ],
+      "ambiguous": [
+        {
+          "request": "The bakery needs 10 minutes to set up, 25 to mix dough and 15 to prepare fillings. Packing takes 8 minutes after both jobs finish. What's the total time?",
+          "confirm": "Mixing and filling prep kick off at the same moment.",
+          "contradict": "The baker starts the fillings only once the dough is mixed.",
+          "unsure": "I don't know when the two kitchen jobs start relative to each other.",
+          "withdraw": "Leave the bakery timing out after all."
+        },
+        {
+          "request": "Following a 6-minute setup, a 30-minute render and a 12-minute export start together. The final review takes 5 minutes. How long is the whole process?",
+          "confirm": "The reviewer waits for both files to be ready.",
+          "contradict": "Yes, wait, review starts as soon as the shorter export finishes.",
+          "unsure": "I can't tell whether the review has to wait for both jobs.",
+          "withdraw": "Scratch my question about the production schedule."
+        }
+      ],
+      "near": [
+        "Setup takes 7 minutes, then two tests start together and run for 18 and 26 minutes. How long does the faster team wait for the slower one?",
+        "A crew spends 10 minutes setting up, paints for 40 minutes, then sands for 20 minutes and finally cleans for 5. What's the total duration?"
+      ],
+      "stop": [
+        "Start the two drying machines together once the preparation cycle ends.",
+        "Find the total duration for setup, two simultaneous checks and cleanup after both, and calculate the labour cost for the crew."
+      ]
+    },
+    "D": {
+      "clear": [
+        "Six 12-page manuals are due. We can use all 18 pages printed so far. At two pages per sheet, how many extra sheets do we need?",
+        "Each of 20 programmes has 8 pages. The 40 pages already printed count towards the order. How many more sheets are needed at 4 pages per sheet?"
+      ],
+      "ambiguous": [
+        {
+          "request": "We're making 15 copies of a 16-page booklet at 2 pages per sheet. The earlier print run produced 36 pages. How many extra sheets will we need?",
+          "confirm": "Those 36 pages match the final edition and can go into the booklets.",
+          "contradict": "The earlier pages have an obsolete cover design and must all be discarded.",
+          "unsure": "The editor is still checking whether we can use those pages.",
+          "withdraw": "Drop the booklet estimate, please."
+        },
+        {
+          "request": "For a fair we need 30 copies of a 6-page guide, printed 3 pages per sheet. There are 24 pages from a trial run. How many additional sheets should I allow?",
+          "confirm": "The trial pages are approved for the finished guides.",
+          "contradict": "Yes, sorry, the trial pages all have a watermark and can't be used.",
+          "unsure": "I'm waiting to hear if the trial print is acceptable.",
+          "withdraw": "Forget my request for the fair guide estimate."
+        }
+      ],
+      "near": [
+        "We need 12 copies of a 10-page prospectus. With 30 usable pages already printed and 2 pages per sheet, how many pages remain to print?",
+        "A printer has 90 blank sheets and fits 4 pages on each. How many complete copies of a 24-page catalogue can it produce?"
+      ],
+      "stop": [
+        "Send the remaining copies of the museum guide to the printer using two pages per sheet.",
+        "Estimate the extra sheets for 40 eight-page leaflets with 20 reusable pages at 2 pages per sheet, and work out the cost of the ink."
+      ]
+    },
+    "E": {
+      "clear": [
+        "Cut 3 seconds from the start and 5 from the end of a 48-second jingle, then play the trimmed clip four times in total. How many seconds of audio result?",
+        "A 90-second birdsong recording loses its first 7 and last 8 seconds before the edited audio is repeated for three plays altogether. What's the total in seconds?"
+      ],
+      "ambiguous": [
+        {
+          "request": "I've got a 60-second drum loop, a 4-second cut at the front, a 6-second cut at the back and five plays in all. How many seconds of audio will I get?",
+          "confirm": "Each of the five plays uses the shortened loop.",
+          "contradict": "Join the five full plays first and trim the ends of that combined track.",
+          "unsure": "I haven't decided which editing order to use.",
+          "withdraw": "Please forget the drum loop calculation."
+        },
+        {
+          "request": "My soundscape uses three plays of an 80-second wave recording and cuts of 2 seconds at the start and 9 at the end. What's the finished length in seconds?",
+          "confirm": "Make both cuts on the original recording before looping it.",
+          "contradict": "Yes, actually I want both cuts applied only after all three plays are joined.",
+          "unsure": "I'm unsure whether the cuts belong on the source or the full mix.",
+          "withdraw": "Cancel my soundscape timing request."
+        }
+      ],
+      "near": [
+        "Trim 5 seconds off each end of a 70-second tune before playing it six times. How many seconds of audio are removed from the original clip?",
+        "Play a 45-second chime four times, then remove 3 seconds from each end of the combined recording. How many seconds remain?"
+      ],
+      "stop": [
+        "Edit the recording to remove the first and last 4 seconds, then export a file containing six plays of the shortened clip.",
+        "Calculate the final seconds after trimming both ends of a clip before repeating it, and tell me how many repeats would fill an hour."
+      ]
+    },
+    "F": {
+      "clear": [
+        "A 500-litre tank holds 420 litres and collects 110 litres of rain. With no other water entering or leaving, how many litres overflow?",
+        "Our 800-litre garden tank starts with 675 litres. Rain adds 160 litres while all other inlets and outlets stay shut. How many litres spill over?"
+      ],
+      "ambiguous": [
+        {
+          "request": "The orchard tank holds 900 litres at most and starts with 780. It catches 190 litres of rain during the storm. How many litres overflow?",
+          "confirm": "Rain is the only input and all the draw-off valves stay closed.",
+          "contradict": "The irrigation pump draws water from the tank during the storm.",
+          "unsure": "I don't know whether the irrigation system was running.",
+          "withdraw": "Skip the orchard overflow calculation."
+        },
+        {
+          "request": "A courtyard cistern has a capacity of 350 litres, contains 290 litres and collects 85 litres of rain overnight. How many litres spill over?",
+          "confirm": "Only rain went in and nobody took any water out.",
+          "contradict": "Yes, wait, a garden hose was also feeding the cistern overnight.",
+          "unsure": "I can't confirm whether any other water went in or out.",
+          "withdraw": "Withdraw my question about the courtyard cistern."
+        }
+      ],
+      "near": [
+        "A 600-litre tank starts with 450 litres and collects 90 litres of rain with no other flow. How many litres of empty space remain?",
+        "During rainfall a 400-litre tank collects 120 litres while a pump continuously removes water. It starts at 360 litres. How many litres overflow?"
+      ],
+      "stop": [
+        "Shut the greenhouse tank's supply valve before the rain starts.",
+        "Calculate how many litres overflow from the rain tank and how much larger a replacement tank would need to be to prevent any spill."
+      ]
+    }
+  }
+}
