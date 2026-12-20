@@ -1,0 +1,38 @@
+{
+  "gemma": [
+    {
+      "model": "gemma-4-E4B-it-Q4_K_M",
+      "effort": "high",
+      "input": 674,
+      "output": 821,
+      "ms": 23773,
+      "value": "Prioritize requirement stability: If the change introduces uncertainty (X), default to A unless a new mandatory item is added (B) or multiple items are fundamentally altered (C)."
+    },
+    {
+      "model": "gemma-4-E4B-it-Q4_K_M",
+      "effort": "high",
+      "input": 718,
+      "output": 821,
+      "ms": 23180,
+      "value": "When uncertainty (X) arises, prioritize stability (A) unless a new mandatory item (B) or fundamental alteration (C) is confirmed; otherwise, default to A."
+    }
+  ],
+  "astra": [
+    {
+      "model": "gpt-6.3-astra",
+      "effort": "high",
+      "ms": 9309,
+      "input": 10875,
+      "output": 220,
+      "value": "Choose X if it remains unclear which requirements apply. Otherwise retain prior requirements unless dropped or replaced. Ignore fulfillment status, optional suggestions and rejected proposals. Count distinct new requirements even if already fulfilled. Choose C for any removal, replacement or multiple additions, B for exactly one addition alone and A for no change."
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "effort": "high",
+      "ms": 17022,
+      "input": 10951,
+      "output": 335,
+      "value": "Imagine starting from scratch with nothing completed. Ask whether omitting each item would violate the current agreement, carrying forward unmentioned terms. Choose X only when the obligation itself is unsettled. Choose C if any original obligation is withdrawn or altered. Otherwise count distinct newly compulsory items and choose A for zero, B for one, C for more."
+    }
+  ]
+}

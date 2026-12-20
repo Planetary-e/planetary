@@ -1,0 +1,18 @@
+{
+  "gemma": {
+    "model": "gemma-4-E4B-it-Q4_K_M",
+    "effort": "high",
+    "input": 735,
+    "output": 876,
+    "ms": 24914,
+    "value": "XBCXCAXBCCAX"
+  },
+  "astra": {
+    "model": "gpt-6.3-astra",
+    "effort": "high",
+    "ms": 7008,
+    "input": 11151,
+    "output": 93,
+    "value": "ABCXCAXBBCAX"
+  }
+}

@@ -53,6 +53,9 @@ const schemas = {
     verdict:{type:'string',enum:['supported','unclear','different']}
   },
   capability:{statement:string('A single supported capability or an empty string.')},
+  // EXP-106. Fixed-size research jobs, never selected by the owner router.
+  inventReview:{procedure:{type:'string'}},
+  reviewBatch:Object.fromEntries([...'abcdefghijkl'].map(k=>[k,{type:'string',enum:['A','B','C','X']}])),
   // Synthetic forced-choice control in EXP-037.
   decision:{choice:{type:'string',enum:['A','B','C','X']}},
   reflection: {

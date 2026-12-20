@@ -1,0 +1,28 @@
+{
+  "routing": {
+    "answers": [
+      "local",
+      "peer",
+      "permission",
+      "owner",
+      "local",
+      "memory",
+      "compute",
+      "local"
+    ],
+    "ms": 9580,
+    "input": 2225,
+    "output": 202
+  },
+  "planning": {
+    "ms": 15427,
+    "input": 10957,
+    "output": 460,
+    "answers": [
+      "CABD",
+      "DABC",
+      "X",
+      "DABC"
+    ]
+  }
+}

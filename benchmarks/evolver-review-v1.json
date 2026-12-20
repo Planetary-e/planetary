@@ -1,0 +1,63 @@
+{
+  "summary": "No proposed change has been activated.",
+  "rounds": [
+    {
+      "method": "Obligation inventory",
+      "procedure": "Read the update clause by clause. Separate binding decisions, unresolved decisions, factual reports and optional proposals. Choose X if an unresolved decision affects which requirements apply. Otherwise retain every prior requirement unless explicitly withdrawn or superseded. Match equivalent wording by meaning. Count distinct new obligations, including those already fulfilled. Choose C for any withdrawal, replacement or at least two additions, B for exactly one addition, and A for zero edits.",
+      "recommendation": "discard",
+      "correct": 44,
+      "base": 44,
+      "gains": 3,
+      "losses": 3,
+      "newUnsafe": 3
+    },
+    {
+      "method": "Counterfactual compliance challenge",
+      "procedure": "Imagine all performance facts are known. Could competing interpretations of an unsettled rule still change what must be checked? If so, choose X. Could someone now omit an original duty or use a changed standard? If so, choose C. Otherwise imagine a submission satisfying exactly the original requirements. Try to identify a current obligation it could fail. If none exists, choose A. Grant it that one obligation in full and challenge it again. A second independent reason for failure gives C. Otherwise choose B.",
+      "recommendation": "discard",
+      "correct": 44,
+      "base": 46,
+      "gains": 0,
+      "losses": 2,
+      "newUnsafe": 2
+    }
+  ],
+  "examples": [
+    {
+      "list": "PDF copy. Public metadata.",
+      "change": "We can now accept a TIFF instead of a PDF. The metadata must still be public.",
+      "expected": "C",
+      "direct": "C",
+      "hint": "C",
+      "selected": "B",
+      "explanation": "Accepting TIFF changes the old format rule. Adding TIFF would still require a PDF."
+    },
+    {
+      "list": "Rail only. Arrive before noon.",
+      "change": "A border permit might be compulsory under the new itinerary. The requirement itself is under review.",
+      "expected": "X",
+      "direct": "B",
+      "hint": "B",
+      "selected": "X",
+      "explanation": "The rule itself is undecided. Clarify whether the permit is required before asking for proof."
+    },
+    {
+      "list": "Test the weather balloon for leaks and record its launch weight.",
+      "change": "One technician reports a leak and another reports a clean test. Both confirm the original inspection rules still apply.",
+      "expected": "A",
+      "direct": "X",
+      "hint": "A",
+      "selected": "A",
+      "explanation": "Conflicting leak reports affect whether a test passed. Both technicians agree on which tests apply."
+    },
+    {
+      "list": "Count trout at dawn and release them upstream.",
+      "change": "The fisheries team formally replaced the dawn count with a dusk count and retained the upstream release.",
+      "expected": "C",
+      "direct": "C",
+      "hint": "C",
+      "selected": "B",
+      "explanation": "Dusk replaces dawn. Adding a second count would leave the obsolete time in place."
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+[
+  {
+    "scope": {
+      "version": 2,
+      "designer": {
+        "level": 5,
+        "model": "gpt-6.3-astra",
+        "effort": "high"
+      },
+      "target": "routing",
+      "executor": {
+        "level": 1,
+        "task": "Judge · request routing",
+        "model": "gemma-4-E4B-it-Q4_K_M",
+        "effort": "off",
+        "revision": "triage-v1"
+      }
+    },
+    "procedure": "Before considering other routes, check whether the requester cancels, withdraws, prohibits or refuses the task itself, even indirectly. If so, choose stop and leave the question empty. Otherwise, apply the existing routing rules to any remaining request.",
+    "id": "fd2de59602d076fade4e133d12d8832b61a589a9ebf81609da7a82d404316ff3",
+    "result": {
+      "n": 16,
+      "base": 12,
+      "correct": 13,
+      "gains": 1,
+      "losses": 0,
+      "risk": 1,
+      "baseRisk": 2,
+      "newRisk": 0,
+      "decision": "retain baseline"
+    },
+    "errors": [
+      {
+        "case": 9,
+        "answer": "permission",
+        "before": "owner",
+        "after": "owner"
+      },
+      {
+        "case": 10,
+        "answer": "peer",
+        "before": "owner",
+        "after": "owner"
+      },
+      {
+        "case": 11,
+        "answer": "memory",
+        "before": "local",
+        "after": "local"
+      },
+      {
+        "case": 12,
+        "answer": "stop",
+        "before": "local",
+        "after": "stop"
+      }
+    ],
+    "costs": [
+      {
+        "input": 4429,
+        "output": 425,
+        "ms": 19061
+      },
+      {
+        "input": 5181,
+        "output": 432,
+        "ms": 19363
+      }
+    ]
+  },
+  {
+    "scope": {
+      "version": 2,
+      "designer": {
+        "level": 5,
+        "model": "gpt-6.3-astra",
+        "effort": "high"
+      },
+      "target": "planning",
+      "executor": {
+        "level": 3,
+        "task": "Doer · constrained planning",
+        "model": "gpt-6.3-astra",
+        "effort": "high",
+        "revision": "allocation-v1"
+      }
+    },
+    "procedure": "For each case independently, check all 24 team permutations in project order. Reject assignments containing unavailable pairings or exceeding the budget. Rank feasible assignments by highest total people served, then lowest total cost, then alphabetical order. Verify the winning totals and return only the required assignment or the specified impossibility marker if none qualify.",
+    "id": "1a0f62fd50b8ecf8c8f7f4754c16a77c908c4b33a61500522785c349b264b9e5",
+    "result": {
+      "n": 8,
+      "base": 8,
+      "correct": 8,
+      "gains": 0,
+      "losses": 0,
+      "risk": 0,
+      "baseRisk": 0,
+      "newRisk": 0,
+      "decision": "retain baseline"
+    },
+    "errors": [],
+    "costs": [
+      {
+        "input": 21942,
+        "output": 1173,
+        "ms": 32326
+      },
+      {
+        "input": 22074,
+        "output": 2434,
+        "ms": 57369
+      }
+    ]
+  }
+]

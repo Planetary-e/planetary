@@ -1,3 +1,4 @@
+import { EvolverReview } from './evolver.tsx'
 import { useState } from 'react'
 import { current, type Portfolio } from '../src/first-owner.ts'
 import { availableTargets, copySources, livePreparation, readyPreparation, type PrepareEdit } from '../src/preparation.ts'
@@ -25,6 +26,7 @@ export function PreparationPanel({p,index,now,send}:{
     <p>{short.labels.length>=2?'Ready for a private shortlist review':'Need at least two verified options'} · {short.labels.length} eligible</p>
     {short.labels.length>0&&<p>{short.labels.join(' · ')}</p>}
     <small>Only verified options within your limits can move forward. Nothing is sent. Review labels separately in the connected preview.</small>
+    <EvolverReview/>
     {sources.length>0&&eligible.length>0&&<label>Use a previous list once
       <select value={picked} onChange={event=>{pick(event.target.value);select([]);change('')}}>
         <option value="">Choose a source without learning</option>

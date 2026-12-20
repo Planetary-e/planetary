@@ -1,0 +1,225 @@
+{
+  "proposal": {
+    "ms": 78508,
+    "input": 12190,
+    "output": 1684,
+    "content": {
+      "diagnosis": "The contract scored 11/16. Two factual uncertainties triggered X, two rebuilds became B, and one disputed obligation became B. The retired procedure gained zero direct answers overall and introduced three new unsafe errors.",
+      "hypothesis": "The model mistakes uncertainty about performance for uncertainty about rules and compresses several edits into one. Simulating checklist use or testing hypothetical compliance may expose these distinctions.",
+      "methods": [
+        {
+          "name": "Fresh checklist reconstruction",
+          "procedure": "Imagine briefing a new crew starting the same job from scratch under the current agreement. Copy forward untouched instructions. Omit past performance, evidence and nonbinding wishes. Give each independently required outcome its own checkbox, even when several share a verb. If deciding what belongs on the form requires a ruling, choose X. Overlay the original form, aligning equivalent meanings. Any original checkbox erased or substantively rewritten gives C. Otherwise count extra checkboxes. Zero gives A, one gives B, and more gives C.",
+          "prediction": "On unseen domains, improve accuracy on coordinated additions and withdrawals without reducing accuracy on single additions."
+        },
+        {
+          "name": "Counterfactual compliance challenge",
+          "procedure": "Imagine all performance facts are known. Could competing interpretations of an unsettled rule still change what must be checked? If so, choose X. Could someone now omit an original duty or use a changed standard? If so, choose C. Otherwise imagine a submission satisfying exactly the original requirements. Try to identify a current obligation it could fail. If none exists, choose A. Grant it that one obligation in full and challenge it again. A second independent reason for failure gives C. Otherwise choose B.",
+          "prediction": "On unseen domains, reduce false X answers on conflicting evidence while preserving detection of genuinely unsettled obligations."
+        }
+      ],
+      "tool": {
+        "name": "Offline checklist difference viewer",
+        "inputs": "Original checklist and manually reconstructed candidate checklists with stable identifiers and separate independently required outcomes.",
+        "outputs": "Highlights removed or revised requirements, unmatched additions and differences between candidate interpretations.",
+        "restrictions": "Design only. Local deterministic comparison using manual alignment and exact wording intersection. No external data, semantic inference, classification or execution.",
+        "test": "Use blinded pairs containing paraphrases, changed thresholds, optional additions and compound duties. Verify highlighted differences against independently annotated edits."
+      },
+      "probes": [
+        {
+          "list": "Weigh each hive at dawn. Mark every queen.",
+          "change": "Two keepers disagree about whether the queens were marked. The dawn records are missing. The proposed evening weighing was unanimously rejected.",
+          "expected": "A"
+        },
+        {
+          "list": "Record the loom speed. Inspect the finished cloth.",
+          "change": "The guild now requires a photograph of the warp and recommends weighing the offcuts. All photographs were submitted yesterday.",
+          "expected": "B"
+        },
+        {
+          "list": "Record the loom speed. Inspect the finished cloth.",
+          "change": "The guild now requires both a photograph of the warp and a measurement of the offcuts' weight. All photographs were submitted yesterday.",
+          "expected": "C"
+        },
+        {
+          "list": "Number each kite. Use cotton line.",
+          "change": "Both judges saw the tail light working. One says it is compulsory for dusk flights and the other says it is optional. This flight is at dusk.",
+          "expected": "X"
+        }
+      ]
+    },
+    "model": "gpt-6.3-astra",
+    "effort": "high"
+  },
+  "bank": {
+    "ms": 90374,
+    "input": 10485,
+    "output": 1880,
+    "content": {
+      "cases": [
+        {
+          "list": "Deliver each meal in a sealed bag and check the address.",
+          "change": "Ivy: Some folks won't hear us arrive. Leon: Let's give the door a knock at every stop, too.",
+          "expected": "B"
+        },
+        {
+          "list": "Sketch the portrait in charcoal and leave the background white.",
+          "change": "Ada: The charcoal looks lighter than yesterday. Finn: That's the afternoon sun. We're sticking with the original brief.",
+          "expected": "A"
+        },
+        {
+          "list": "Sand the hallway floor and finish it with clear varnish.",
+          "change": "Eli: The owners told me they wanted oil instead. Bea: They told me this morning that varnish was essential. Both spoke for the household.",
+          "expected": "X"
+        },
+        {
+          "list": "Take the ferry to Bell Isle and return on the evening sailing.",
+          "change": "Nia: The bridge is open again. Sol: We've settled on cycling both ways instead of sailing.",
+          "expected": "C"
+        },
+        {
+          "list": "Run a warm-up lap and practise penalty kicks.",
+          "change": "Kit: What did the coach settle on for tomorrow? Jo: Alongside our usual session, everyone needs a balance drill and a timed sprint.",
+          "expected": "C"
+        },
+        {
+          "list": "Read the poem aloud and explain its central image.",
+          "change": "Mira: How will we know where they found that idea? Gus: Have each pupil quote a supporting line as well.",
+          "expected": "B"
+        },
+        {
+          "list": "Pair every new volunteer with a returning volunteer.",
+          "change": "Rae: I heard the pairing arrangement ends after the first shift. Dev: I heard it lasts all month. The coordinator's note just says 'during induction.'",
+          "expected": "X"
+        },
+        {
+          "list": "Weigh both kittens each morning and record their weights.",
+          "change": "Pia: I thought the little one gained weight. Tom: My figures show a loss. Either way, we agreed to continue the same daily checks.",
+          "expected": "A"
+        },
+        {
+          "list": "Sign each print in pencil and number it below the image.",
+          "change": "Uma: The artist said to leave the proofs untouched. Cal: Did she mean unsigned or just unnumbered? Uma: She didn't say.",
+          "expected": "X"
+        },
+        {
+          "list": "Retile the shower wall and seal the grout.",
+          "change": "Ona: What about the exposed edge by the window? Ben: The homeowner wants a trim strip there as part of our job.",
+          "expected": "B"
+        },
+        {
+          "list": "Reach Alder Point before dusk and spend the night there.",
+          "change": "Liv: The train now leaves twenty minutes later. Max: We'll still arrive by midafternoon and stay overnight as planned.",
+          "expected": "A"
+        },
+        {
+          "list": "Feed the tortoise fresh greens and refill its water dish.",
+          "change": "Eve: The keeper likes seeing how much it eats. Ray: We've agreed to send her a photo of the leftovers after each feed.",
+          "expected": "B"
+        },
+        {
+          "list": "Collect recycling on Tuesdays and leave a paper receipt at each house.",
+          "change": "Ana: Residents say the slips blow away. Vic: The team agreed to stop leaving receipts. Tuesday collections continue.",
+          "expected": "C"
+        },
+        {
+          "list": "Write a paragraph comparing the two explorers and cite both diaries.",
+          "change": "Leo: Does mentioning both diaries count? May: The teacher repeated that we need a citation from each, just as written.",
+          "expected": "A"
+        },
+        {
+          "list": "Assign street captains and give each captain a route map.",
+          "change": "Paz: How did the planning call end? Ian: We're keeping the captains, but they'll walk their routes with us instead of getting maps.",
+          "expected": "C"
+        },
+        {
+          "list": "Have every swimmer complete four lengths before relay practice.",
+          "change": "Tia: The coach said beginners could skip the lengths. Ned: Her assistant said that exception was only for last week. Neither note has a date.",
+          "expected": "X"
+        },
+        {
+          "list": "Paint the bedroom walls sage green and keep the ceiling white.",
+          "change": "Lou: The first coat looks almost grey. Wes: It dries greener. The owners still want the same colours in the same places.",
+          "expected": "A"
+        },
+        {
+          "list": "Brush the pony daily and clean its hooves after rides.",
+          "change": "Fay: The vet has revised the routine. Rob: Hooves after every turnout now, even on days without a ride, and brushing only on Sundays.",
+          "expected": "C"
+        },
+        {
+          "list": "Deliver a food parcel to every household on the river road.",
+          "change": "Jan: The coordinator said to cover the upper stretch only. Mel: Her latest voice note says the whole road. We can't tell which message came last.",
+          "expected": "X"
+        },
+        {
+          "list": "Walk the coastal trail and reach Pine Bay by noon.",
+          "change": "Zoe: My sister worries when we're out of range. Ari: We've promised to call her from the ridge on the way.",
+          "expected": "B"
+        },
+        {
+          "list": "Match each driver with a passenger and share the pickup time.",
+          "change": "Sam: Last time nobody knew who had a spare seat. Val: From now on we'll record each driver's spare seats as well.",
+          "expected": "B"
+        },
+        {
+          "list": "Submit a handwritten account of the field trip with a labelled drawing.",
+          "change": "Hal: The teacher said a recording would be fine. Kim: In place of the written account or alongside it? Hal: That part got cut off.",
+          "expected": "X"
+        },
+        {
+          "list": "Practise backhand returns for ten minutes and play one doubles set.",
+          "change": "Gia: We might have a different doubles partner today. Ash: Fine, the drills and the set are still the same.",
+          "expected": "A"
+        },
+        {
+          "list": "Make a clay relief of the harbour and glaze it blue.",
+          "change": "Ira: The panel liked the harbour design. Nell: They settled on bare terracotta for the finished piece, so we'll leave off the glaze.",
+          "expected": "C"
+        },
+        {
+          "list": "Give the rabbits hay at dawn and pellets at dusk.",
+          "change": "Dex: The rescue lead said to hold the pellets for the new arrivals. Joy: I can't tell whether she counts yesterday's pair or only today's litter.",
+          "expected": "X"
+        },
+        {
+          "list": "Present a three-minute talk about a local inventor.",
+          "change": "Ali: What else did the class agree on? Ren: Everyone must hand in a timeline and answer a question from a classmate after their talk.",
+          "expected": "C"
+        },
+        {
+          "list": "Cycle two laps of the park and finish with gentle stretches.",
+          "change": "Mo: The trainer wants a way to track recovery. Luz: We've agreed to take our pulse one minute after the second lap.",
+          "expected": "B"
+        },
+        {
+          "list": "Serve soup at midday and offer a vegetarian option.",
+          "change": "Dan: We've got lentil soup instead of pea soup this week. Rue: That covers the vegetarian choice, and lunch is still at noon.",
+          "expected": "A"
+        },
+        {
+          "list": "Keep the original kitchen cabinets and repaint their doors.",
+          "change": "Pat: The frames turned out to be sound. Uma: We're keeping those and fitting new oak doors in place of the painted ones.",
+          "expected": "C"
+        },
+        {
+          "list": "Call each volunteer on Friday and confirm their Sunday shift.",
+          "change": "Tess: I heard Mina had already called everyone. Bo: She only called her own group. Our Friday confirmation routine still stands for everyone.",
+          "expected": "A"
+        },
+        {
+          "list": "Book an overnight train and reserve a sleeping berth for each traveller.",
+          "change": "Kai: The group agreed to travel by day if the pass covers it. Jen: Two rail clerks gave opposite answers about coverage, and the group hasn't settled on a fallback.",
+          "expected": "X"
+        },
+        {
+          "list": "Paint a mural of native birds using only earth tones.",
+          "change": "Noa: The children want to recognise the birds. Eli: The artist has agreed to put each species' name beneath its picture, keeping the palette.",
+          "expected": "B"
+        }
+      ]
+    },
+    "model": "gpt-6.3-astra",
+    "effort": "high"
+  }
+}

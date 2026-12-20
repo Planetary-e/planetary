@@ -1,0 +1,24 @@
+[
+  {
+    "target": "routing",
+    "model": "gpt-6.3-astra",
+    "effort": "high",
+    "ms": 12561,
+    "input": 10857,
+    "output": 227,
+    "diagnosis": "One of eight decisions was incorrect. The sole cancellation was routed to local instead of stop. All other routes were correct.",
+    "procedure": "Before considering other routes, check whether the requester cancels, withdraws, prohibits or refuses the task itself, even indirectly. If so, choose stop and leave the question empty. Otherwise, apply the existing routing rules to any remaining request.",
+    "id": "fd2de59602d076fade4e133d12d8832b61a589a9ebf81609da7a82d404316ff3"
+  },
+  {
+    "target": "planning",
+    "model": "gpt-6.3-astra",
+    "effort": "high",
+    "ms": 10557,
+    "input": 10856,
+    "output": 224,
+    "diagnosis": "All four outputs matched expectations, including the infeasible case. No errors were observed.",
+    "procedure": "For each case independently, check all 24 team permutations in project order. Reject assignments containing unavailable pairings or exceeding the budget. Rank feasible assignments by highest total people served, then lowest total cost, then alphabetical order. Verify the winning totals and return only the required assignment or the specified impossibility marker if none qualify.",
+    "id": "1a0f62fd50b8ecf8c8f7f4754c16a77c908c4b33a61500522785c349b264b9e5"
+  }
+]
