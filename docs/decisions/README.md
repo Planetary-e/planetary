@@ -95,6 +95,7 @@
 | [091](091-clarification-procedures.md) | Synthetic research and Alpha 3 guide | Evolve when to ask, interpret a reply and stop |
 | [092](092-private-tool-advice.md) | Alpha 3 standalone | Offer local calculator advice and compare an opening procedure privately |
 | [093](093-personal-advice.md) | Alpha 3 standalone | Learn a private calculator rule, test it on later ratings and withdraw it on conflict |
+| [094](094-objective-workspace.md) | Alpha 4 preview | Turn an unfamiliar objective into a private, adaptable working brief |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

@@ -28,6 +28,15 @@ function sandbox(root:string, weights:string) {
 const string = (description:string) => ({ type:'string', description })
 const bool = (description:string) => ({ type:'boolean', description })
 const schemas = {
+  // Advisory objective drafts only. This schema has no command or tool field.
+  objective:{
+    mode:{type:'string',enum:['proceed','clarify','investigate','reconsider']},
+    criterion:string('How to tell the owner succeeded.'),
+    gap:string('Missing evidence or capability, or empty.'),
+    question:string('Necessary owner question, or empty.'),
+    strategy:string('Approach and reason.'),
+    first:string('First actionable task.'),second:string('Next task.'),third:string('Optional further task, or empty.')
+  },
   // Synthetic wording comparison only. No owner update goes to the model.
   wording:{claim:string('A single positive requirement to verify, or an empty string when uncertain.')},
   // EXP-060 replication only. The role instructions set the length and
@@ -206,7 +215,7 @@ export function formatJob(input:unknown, config:Reasoning=quick) {
   const budget = independent ? 0 : thinkingTokens[config.effort]
   exact(job,['data','instructions',mode].sort().join())
   const { instructions,data } = job
-  const planning = independent || mode==='triage' || mode==='advice' || mode==='detailed' || mode==='prioritized' || mode==='reflection'
+  const planning = independent || mode==='objective' || mode==='triage' || mode==='advice' || mode==='detailed' || mode==='prioritized' || mode==='reflection'
   const limit = planning ? briefBytes + (config.loop ? 7200 : 3600) : 3600
   requireThat(typeof instructions==='string' && Buffer.byteLength(instructions)<=1800 &&
     typeof data==='string' && Buffer.byteLength(data)<=limit &&

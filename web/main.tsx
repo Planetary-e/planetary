@@ -1,3 +1,4 @@
+import { ObjectiveSession } from './objective-session.tsx'
 import { FirstOwner } from './first-owner.tsx'
 import { SharedGoal } from './shared-goal.tsx'
 import { TeamBoard } from './team.tsx'
@@ -17,7 +18,8 @@ type PeerSession = { trial?:import('../src/shared-goal.ts').TrialView; humanRepl
 type Session = PeerSession | { view: Inbox; revision: number }
 type Workspace = { role: 'a' | 'b'; peer: string; peers: string[] }
 type Payload = { revision: number; command: Command; scope?: string; lessonIds?: string[] }
-const firstOwner = location.pathname === '/first-owner'
+const objective = location.pathname === '/objectives'
+const firstOwner = location.pathname === '/first-owner'||objective
 const tokenKey = firstOwner ? 'planetary.first-owner' : 'planetary.local-session'
 const fragment = location.hash.slice(1)
 if (/^[a-f0-9]{64}$/.test(fragment)) {
@@ -217,4 +219,4 @@ function App() {
   </div>
 }
 
-createRoot(document.getElementById('root')!).render(firstOwner || location.pathname==='/projects' ? <FirstOwner token={token} /> : <App />)
+createRoot(document.getElementById('root')!).render(objective?<ObjectiveSession token={token}/>:firstOwner || location.pathname==='/projects' ? <FirstOwner token={token} /> : <App />)

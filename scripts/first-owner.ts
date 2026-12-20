@@ -14,11 +14,13 @@ import { localPolicy, reviewer, reviewScope, type Review } from '../src/owner-ro
 import { Blocked, requireThat } from '../src/policy.ts'
 import { repo,runtime,writeLauncher } from '../src/runtime.ts'
 import { changeStudy,preview,studyView,type Pending,type PersonalResult } from '../src/tools/personal-advice.ts'
+import { change,display,expiration,fresh,type Services } from '../src/objective/workspace.ts'
 
-export async function firstOwner(startAdvice?:StartAdvice) {
+export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:Services={}) {
   const comparison=privateComparison()
   const name='first-owner'
   const store=firstStore(name)
+  if(alpha4&&!store.workspace())store.saveWorkspace(fresh(Date.now()))
   const token=randomBytes(32).toString('hex')
   const review=reviewer()
   let origin='',revision=randomUUID(),p=store.initial
@@ -38,13 +40,15 @@ export async function firstOwner(startAdvice?:StartAdvice) {
     try{
       requireThat('http://'+req.headers.host===origin)
       const path=req.url??''
-      if(req.method==='GET'&&(path==='/first-owner'||/^\/assets\/[\w.-]+\.(js|css)$/.test(path))){
-        const file=path==='/first-owner'?'index.html':path.slice(1)
+      const page=path==='/first-owner'||alpha4&&path==='/objectives'
+      if(req.method==='GET'&&(page||/^\/assets\/[\w.-]+\.(js|css)$/.test(path))){
+        const file=page?'index.html':path.slice(1)
         res.setHeader('Content-Type',file.endsWith('.html')?'text/html':file.endsWith('.css')?'text/css':'text/javascript')
         res.end(readFileSync(resolve(repo,'web/dist',file)))
         return
       }
-      requireThat(path==='/api/first'&&req.headers.authorization==='Bearer '+token)
+      const objectives=alpha4&&path==='/api/objectives'
+      requireThat((objectives||path==='/api/first')&&req.headers.authorization==='Bearer '+token)
       let personalResult:PersonalResult|undefined
       let answer:Review|undefined,tools:ToolResponse|undefined,advice:Advice|undefined,comparisonFailed=false
       if(req.method==='POST'){
@@ -53,12 +57,33 @@ export async function firstOwner(startAdvice?:StartAdvice) {
         let size=0
         for await(const chunk of req){
           size+=chunk.length
-          requireThat(size<=4096)
+          requireThat(size<=(objectives?16384:4096))
           chunks.push(chunk)
         }
-        const {revision:expected,index,command}=JSON.parse(Buffer.concat(chunks).toString())
+        const data=JSON.parse(Buffer.concat(chunks).toString())
+        const {revision:expected,index,command}=data
         const now=Date.now()
         requireThat(expected===revision,'This view has changed. Reload before continuing.')
+        if(objectives){
+          shape(data,'command,expires,revision')
+          requireThat(!active)
+          const state=store.workspace()
+          requireThat(state&&data.expires===(expiration(state)??null),'This view has expired. Reload before continuing.')
+          const control=active=new AbortController()
+          res.once('close',()=>control.abort())
+          const signal=AbortSignal.any([control.signal,AbortSignal.timeout(120000)])
+          const issued=revision=randomUUID()
+          clearPending()
+          try{
+            const next=await change(state,command,now,signal,{...services,clock:Date.now})
+            requireThat(!signal.aborted&&revision===issued)
+            store.saveWorkspace(next)
+            revision=randomUUID()
+          }finally{active=undefined}
+          res.setHeader('Content-Type','application/json')
+          res.end(JSON.stringify({revision,view:display(store.workspace()!,Date.now())}))
+          return
+        }
         const {project,rows}=current(p,index,now)
         if(command.kind==='advice'){
           requireThat(!active)
@@ -157,6 +182,13 @@ export async function firstOwner(startAdvice?:StartAdvice) {
           revision=randomUUID()
         }
       }else requireThat(req.method==='GET')
+      if(objectives){
+        const state=store.workspace()
+        requireThat(state)
+        res.setHeader('Content-Type','application/json')
+        res.end(JSON.stringify({revision,view:display(state,Date.now())}))
+        return
+      }
       const now=Date.now()
       if(pending&&(pending.revision!==revision||now>=pending.until))clearPending()
       if(card&&now>=card.expires)card=undefined
@@ -173,7 +205,7 @@ export async function firstOwner(startAdvice?:StartAdvice) {
   const address=server.address()
   requireThat(address&&typeof address!=='string')
   origin='http://127.0.0.1:'+address.port
-  const url=origin+'/first-owner#'+token
+  const url=origin+(alpha4?'/objectives#':'/first-owner#')+token
   const launcher=resolve(runtime(),'first-owner.html')
   writeLauncher(launcher,'<!doctype html><meta name="referrer" content="no-referrer"><title>Planetary</title><a href="'+url+'">Open the fictional workspace</a>')
   let closed=false
@@ -192,8 +224,9 @@ export async function firstOwner(startAdvice?:StartAdvice) {
 
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   process.umask(0o077)
-  process.env.PLANETARY_RUNTIME=resolve(runtime(),'alpha-three')
-  const app=await firstOwner()
+  const alpha4=process.argv.includes('--alpha-four')
+  process.env.PLANETARY_RUNTIME=resolve(runtime(),alpha4?'alpha-four':'alpha-three')
+  const app=await firstOwner(undefined,alpha4)
   console.log('Open the private launcher on this computer · '+app.launcher)
   process.once('SIGINT',()=>void app.close())
   process.once('SIGTERM',()=>void app.close())

@@ -2,6 +2,12 @@
 
 **Design goal awaiting verification.** Privacy limits visible content. Anonymity protects identity against a specified observer. Unlinkability limits the ability to connect actions. State the observer, data, duration and evidence for each claim. Network anonymity remains unproven in the pilot.
 
+## Alpha 4 rehearsal
+
+Use invented objectives and notes exclusively. [Decision 094](docs/decisions/094-objective-workspace.md) specifies the local storage, expiry and authority boundaries. The owner can inspect the exact text of an optional single Gemma call. No live provider or automatic failover. Each fictional request needs separate approval. Only the displayed question goes to the test participant. The temporary mailbox uses loopback SMTP and an in-memory database. Active summaries expire after 30 minutes. The owner can withdraw them earlier. Suppression of declined offers persists in the fictional workspace.
+
+A saved contact preference and the separate checklist learning grant last up to seven days. Neither authorizes contact. Owner-entered notes last 30 days. Drafts, outcomes and progress remain in the encrypted file until removed or invalidated. The software key is on the same host. Plaintext report downloads, copied text and backups survive deletion. Reset restores the fictional seed. Do not enter real information.
+
 ## Alpha 3 rehearsal
 
 Use fictional data exclusively. [The owner process](scripts/first-owner.ts) accepts a local session secret, a fresh revision and same-origin writes. Private state uses a dedicated SQLite file and AES-GCM with a separate software key under the same OS account. The host can read both. This provides neither hardware protection nor rollback resistance. Expiry ends use of the reserve, which remains inspectable until forgotten. An active check lives in process memory. For the simulated contact, only the contact exclusion persists. No recipient data goes to a model. A rendered screen, copied file, browser history, plaintext export or backup may survive withdrawal. Stopping the server invalidates its launch link. Never enter real correspondence, accounts or credentials.

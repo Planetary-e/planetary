@@ -1,0 +1,77 @@
+.ob .planetary-main { padding-top: clamp(20px,4vw,48px) }
+.ob .header-inner,.ob-line,.ob-bar,.ob-switch,.ob-checks li,.ob-notice,.ob-owner,.ob-ok {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.ob .header-inner { padding-block:14px }
+.ob-owner,.ob-ok { color:var(--accent); font-size:14px; justify-content:start; gap:7px }
+.ob .eyebrow { margin:0 }
+.ob-bar { margin-bottom:22px; gap:18px }
+.ob-switch { min-width:0; max-width:100%; justify-content:start }
+.ob-switch select { width:min(100%,290px); min-width:0; text-overflow:ellipsis }
+.ob-grid,.ob-column { display:grid; min-width:0; gap:20px; align-items:start }
+.ob-grid { grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr); gap:clamp(20px,3vw,36px) }
+.ob-column { grid-template-columns:minmax(0,1fr) }
+.ob { overflow-wrap:anywhere; line-height:1.55 }
+.ob h1 { font:400 clamp(30px,3.8vw,52px)/1.08 Georgia,serif; letter-spacing:-.04em }
+.ob-start h1 { margin:20px 0 16px; max-width:18ch; font-size:clamp(36px,4.6vw,65px) }
+.ob-start h1 label { font:inherit; letter-spacing:inherit }
+.ob .guide { background:#e9eedf; color:var(--accent-strong) }
+.ob .guide h2 { font:400 28px/1.1 Georgia,serif; margin-top:14px; letter-spacing:-.03em }
+.ob .card { padding:clamp(17px,2.4vw,30px); min-width:0 }
+.ob .card h2 { font-size:clamp(26px,3vw,33px) }
+.ob .card p,.ob .guide p { font-size:15px; color:#424f44 }
+.ob .card p + p,.ob .guide p + p { margin-top:11px }
+.ob .card .eyebrow { font-size:11px; margin-bottom:12px; color:var(--accent) }
+.ob small { display:block; font-size:13px; color:var(--muted); line-height:1.5 }
+.ob .card small { margin-top:9px }
+.ob .actions small { margin-top:0; flex:1 1 175px }
+.ob .card form { margin-top:18px }
+.ob label:not(.ob-task) { display:block }
+.ob .card label:not(.ob-task) { margin-top:15px }
+.ob label + input,.ob label + textarea { display:block; margin-top:6px }
+.ob label input { font-weight:400 }
+.ob .button { min-height:44px }
+.ob button:disabled { opacity:.57; cursor:default }
+.ob form > .button,.ob .card > .button,.ob li > .button,.ob-tint .button,.ob-inset .button { margin:12px 8px 0 0 }
+.ob summary { color:var(--accent-strong); font-weight:670; font-size:16px }
+.ob details[open] > summary { margin-bottom:14px }
+.ob-inset { border-top:1px solid var(--line); padding-top:16px; margin-top:20px }
+.ob details.card { padding-block:0 }
+.ob details.card > summary { padding-block:20px }
+.ob details.card[open] { padding-bottom:22px }
+.ob details.card[open] > summary { border-bottom:1px solid var(--line) }
+.ob .ob-line h2 { margin:0 }
+.ob progress { display:block; width:100%; height:9px; margin-top:14px; accent-color:var(--accent) }
+.ob-list { list-style:none; margin:0; padding:0 }
+.ob-list > li { padding:15px 0; border-bottom:1px solid var(--line) }
+.ob-list > li:last-child { padding-bottom:0; border:0 }
+.ob-task { display:flex; align-items:baseline; gap:12px; cursor:pointer; font-size:16px; font-weight:500; line-height:1.45 }
+.ob-task input { display:block; margin:0; accent-color:var(--accent); width:21px; height:21px; flex:none; transform:translateY(4px) }
+.ob-task input:checked + span { text-decoration:line-through; color:var(--muted) }
+.ob-task input:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+.ob-checks > li { padding:10px 0 }
+.ob-checks span { flex:1 1 115px }
+.ob-checks .button { min-width:44px; margin-left:6px; padding:6px; font-size:18px }
+.ob-tag { display:inline-block; text-transform:capitalize; color:#784420; background:#fff0d9; padding:2px 8px; font-size:13px; border-radius:5px; margin-bottom:8px }
+.ob-tag.ob-confirmed { color:var(--accent); background:var(--tint) }
+.ob-tint,.ob pre { margin-top:14px; padding:16px; border-radius:12px; background:var(--tint) }
+.ob pre { font:14px/1.6 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere }
+.ob-notice { position:sticky; top:8px; z-index:3; padding:13px 20px; margin-bottom:20px; border-radius:10px; background:var(--accent); color:#fff }
+.ob-notice[role="alert"] { background:#813823 }
+@media (max-width:820px) {
+  .ob-grid { grid-template-columns:minmax(0,1fr) }
+  .ob-switch { width:100% }
+  .ob-switch select { flex:1 1 110px }
+  .ob-switch label { flex-basis:100% }
+}
+@media (max-width:470px) {
+  .ob .header-inner { gap:3px 12px }
+  .ob-owner { font-size:13px }
+  .ob-bar { gap:10px }
+  .ob .actions > .button { width:100% }
+  .ob form > .button,.ob .card > .button,.ob li > .button,.ob-tint .button,.ob-inset .button { width:100%; margin-right:0 }
+}

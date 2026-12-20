@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-114](EXP-114.md) tests open objectives, local model reasoning, a participant decline, actual test email, transfer to a different project and reversal. Three fewer repeated edits and no gain in final evidence coverage from learning.
+
 [EXP-113](EXP-113.md) follows private learning through approval, restart, a changed question and rollback with local Gemma. A separate six-case wording probe found two gains and one lost suggestion.
 
 [EXP-112](EXP-112.md) replays 48 owner advice decisions and tests a real local Gemma workflow with and without a private comparison. Three submissions used two calls each and preserved explicit owner control.
