@@ -117,3 +117,18 @@ test('Project-only approval cannot gain extra notes or leak details on removal',
   s=await step(s,{kind:'open',id})
   assert(!view(s).answer&&view(s).projectContext.length===0)
 })
+
+test('An attached prerequisite is a private review task and its completion expires with its source',async()=>{
+  let s=await begin()
+  const cmd={kind:'record',text:'Inspect the roof before a visit.',source:'Caretaker',topic:'site',
+    days:1,category:'fact',attached:true,approved:true,replace:''} as const
+  s=await step(s,{...cmd,category:'opinion',text:'Call Luis before advertising.'})
+  assert(!view(s).tasks.some(t=>t.text.includes('Call Luis')))
+  s=await step(s,cmd)
+  const at=view(s).tasks.findIndex(t=>t.text.includes(cmd.text))
+  assert(at>=0)
+  s=await step(s,{kind:'task',at,done:true})
+  const removed=await change(s,{kind:'open',id:view(s).id},now+24*hour,new AbortController().signal)
+  assert(!JSON.stringify(removed).includes(cmd.text))
+  assert(!display(s,now+24*hour).current!.report.includes(cmd.text))
+})

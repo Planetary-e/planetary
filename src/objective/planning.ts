@@ -76,6 +76,10 @@ export function outline(goal:string,criterion:string,notes:Note[],seek=true):Dra
       !facts.length?'No matching confirmed source. Identify a source or add a private note.':''
   const tasks:string[]=[]
   if(uncertain)tasks.push('Resolve the open claim in '+uncertain.source+' before relying on it.')
+  // Ask the owner to check an explicit prerequisite. Quote their own record
+  // intact so that negations and exceptions cannot turn into instructions.
+  for(const n of facts.filter(n=>n.project&&n.category==='fact'&&/\bbefore\b/i.test(n.text)).slice(0,3))
+    tasks.push('Check the prerequisite in '+n.source+' against the plan. Owner record · “'+n.text+'”')
   const checks=calculations(text,notes,[])
   for(const result of checks.slice(0,2))tasks.push('Verify the inputs for '+result)
   if(facts.length)tasks.push('Extract the usable evidence from '+facts.slice(0,2).map(n=>n.source).join(' and ')+'.')

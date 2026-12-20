@@ -348,7 +348,10 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       s.notes.unshift({id:randomUUID(),text,source,topic,category,project,at:now,until:now+days*day,
         state:'unverified'})
       reconcile(s)
-      for(const row of s.goals)if(!project||row.id===project)delete row.answer
+      for(const row of s.goals)if(!project||row.id===project){
+        delete row.answer
+        if(!row.ai)row.completed=row.completed.filter(t=>row.extra.includes(t)||!t.startsWith('Check the prerequisite in '))
+      }
       for(const row of s.goals)if(row.ai&&(!project||row.id===project)){
         const relevant=recall(s.notes,row.goal+' '+row.criterion,row.id)
         if(relevant.some(n=>n.id===s.notes[0].id)||row.ai.sources.some(id=>relevant.find(n=>n.id===id)?.state!=='confirmed'))resetPlan(row)
