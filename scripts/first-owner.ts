@@ -4,7 +4,8 @@ import { selectTool } from '../src/tools/judge.ts'
 import { shape } from '../src/tools/contract.ts'
 import { createServer } from 'node:http'
 import { randomBytes, randomUUID } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import type { Consultation } from '../src/objective/consultation.ts'
+import { contributionRequest,servePage } from './contribution.ts'
 import { resolve } from 'node:path'
 import { once } from 'node:events'
 import { pathToFileURL } from 'node:url'
@@ -12,11 +13,11 @@ import { allowance, contribution, current, edit, invitation, type RequestCard } 
 import { firstStore } from '../src/first-store.ts'
 import { localPolicy, reviewer, reviewScope, type Review } from '../src/owner-router.ts'
 import { Blocked, requireThat } from '../src/policy.ts'
-import { repo,runtime,writeLauncher } from '../src/runtime.ts'
+import { runtime,writeLauncher } from '../src/runtime.ts'
 import { changeStudy,preview,studyView,type Pending,type PersonalResult } from '../src/tools/personal-advice.ts'
 import { change,display,expiration,fresh,type Services } from '../src/objective/workspace.ts'
 
-export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:Services={}) {
+export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:Services={},pair?:Consultation) {
   const comparison=privateComparison()
   const name='first-owner'
   const store=firstStore(name)
@@ -33,18 +34,11 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
   }
   let active:AbortController|undefined
   const server=createServer(async (req,res)=>{
-    res.setHeader('Cache-Control','no-store')
-    res.setHeader('X-Content-Type-Options','nosniff')
-    res.setHeader('Referrer-Policy','no-referrer')
-    res.setHeader('Content-Security-Policy',"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; img-src 'self' data:")
     try{
-      requireThat('http://'+req.headers.host===origin)
+      if(servePage(req,res,origin,alpha4?['/first-owner','/objectives']:['/first-owner']))return
       const path=req.url??''
-      const page=path==='/first-owner'||alpha4&&path==='/objectives'
-      if(req.method==='GET'&&(page||/^\/assets\/[\w.-]+\.(js|css)$/.test(path))){
-        const file=page?'index.html':path.slice(1)
-        res.setHeader('Content-Type',file.endsWith('.html')?'text/html':file.endsWith('.css')?'text/css':'text/javascript')
-        res.end(readFileSync(resolve(repo,'web/dist',file)))
+      if(alpha4&&pair&&path==='/api/contribution'){
+        await contributionRequest(pair,req,res,origin,token,()=>({revision,busy:!!active,view:display(store.workspace()!,Date.now())}))
         return
       }
       const objectives=alpha4&&path==='/api/objectives'
@@ -72,6 +66,8 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           const control=active=new AbortController()
           res.once('close',()=>control.abort())
           const signal=AbortSignal.any([control.signal,AbortSignal.timeout(120000)])
+          if(command.kind==='erase')pair?.end()
+          else pair?.edited()
           const issued=revision=randomUUID()
           clearPending()
           try{
@@ -81,9 +77,10 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
             revision=randomUUID()
           }finally{active=undefined}
           res.setHeader('Content-Type','application/json')
-          res.end(JSON.stringify({revision,view:display(store.workspace()!,Date.now())}))
+          res.end(JSON.stringify({revision,paired:pair?true:undefined,view:display(store.workspace()!,Date.now())}))
           return
         }
+        pair?.edited()
         const {project,rows}=current(p,index,now)
         if(command.kind==='advice'){
           requireThat(!active)
@@ -186,7 +183,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         const state=store.workspace()
         requireThat(state)
         res.setHeader('Content-Type','application/json')
-        res.end(JSON.stringify({revision,view:display(state,Date.now())}))
+        res.end(JSON.stringify({revision,paired:pair?true:undefined,view:display(state,Date.now())}))
         return
       }
       const now=Date.now()

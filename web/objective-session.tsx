@@ -1,8 +1,9 @@
+import { Contribution } from './contribution.tsx'
 import { useEffect,useRef,useState } from 'react'
 import type { ObjectiveAction,ObjectiveView } from '../src/objective/contract.ts'
 import { Objectives } from './objective.tsx'
 
-type State={view:ObjectiveView,revision:string}
+type State={paired?:boolean,view:ObjectiveView,revision:string}
 export function ObjectiveSession({token}:{token:string|null}){
   const [state,show]=useState<State>()
   const [error,warn]=useState('')
@@ -52,5 +53,6 @@ export function ObjectiveSession({token}:{token:string|null}){
   },[state])
   if(!state)return <main className="loading-screen">{error?<div role="alert">{error} <button type="button" onClick={()=>location.reload()}>Reload</button></div>:'Opening your objectives…'}</main>
   return <Objectives view={state.view} send={send} busy={busy} cancel={()=>running.current?.abort()} error={error}
+    consultation={state.paired&&<Contribution key={state.revision} token={token} workspace={state.revision}/>}
     classic={()=>location.assign('/first-owner')}/>
 }

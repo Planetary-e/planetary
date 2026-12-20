@@ -75,3 +75,7 @@
   .ob .actions > .button { width:100% }
   .ob form > .button,.ob .card > .button,.ob li > .button,.ob-tint .button,.ob-inset .button { width:100%; margin-right:0 }
 }
+
+.ob .ob-peer { max-width:640px; margin:auto; padding-inline:16px }
+.ob-pair .ob-line { justify-content:flex-start; margin-block:12px }
+.ob-pair textarea,.ob-pair input { display:block; width:100%; min-width:0 }
