@@ -1,0 +1,54 @@
+# Alpha 4 · From a goal to a working brief
+
+Can the same owner get better at an unfamiliar project by retaining useful experience and cooperating with other people? [EXP-114](experiments/EXP-114.md) shows a small saving in repeated edits and a clear contribution from other participants. The experiment did not show a gain in overall project quality from learning.
+
+## Start privately
+
+Use fictional information only. In Planetary, use Node 24.15 or later in the 24 series and a current browser. Install dependencies with `npm ci --ignore-scripts` if missing.
+
+```sh
+npm run alpha:4
+```
+
+Open the printed **first-owner.html** on this computer and follow the link. Treat it as a credential. The server binds to loopback. Quit with Ctrl+C. Restart and reopen the new launcher to resume. The default private directory is `../runtime/alpha-four`. Set `PLANETARY_RUNTIME` to a separate private directory outside the repositories to isolate another rehearsal. No subscription, external inference, real email account or second registered owner is needed.
+
+This is the same owner application as Alpha 3. **Open Alpha 3** takes you to the earlier projects and tools in this rehearsal, with separate records. The browser back button returns to objectives. Your original Alpha 3 directory is left alone. Alpha 1, Alpha 2 and the [connected brief](alpha-3.md#take-the-same-project-to-a-group) remain separately runnable.
+
+## Try a new objective
+
+Write a goal in your own words. You can leave the criterion blank. The first outline is deterministic. Review the proposed criterion and change it to describe a result you can check. The app searches Inés Vidal’s fictional notes, flags uncertain evidence, suggests tasks and shows matching offers when available. It cannot verify that a person has delivered work or that a creative idea is good.
+
+For an optional local model draft, use **Review local AI input** before adding or completing tasks or requesting contributions. Inspect the exact goal, criterion and selected confirmed notes. **Ask Gemma once** uses the [existing local installation](alpha-3.md) on a prepared Apple silicon Mac. One worker, one call, 120 seconds maximum. It closes after the request. There is no remote fallback. A missing model leaves the manual workflow available. **Restore local outline** removes the draft and resets completion. Confirmed facts, suggested text and real authorization have different meanings. Model text never invokes a tool or sends a message.
+
+### A research brief
+
+Try this fictional objective.
+
+> I want to establish a European consortium to develop an open-source decentralized AI network. Help me identify appropriate research partners, complementary capabilities, funding opportunities and a realistic execution strategy. I have limited time and financial resources.
+
+1. Inspect the private report before asking anyone. Compare the call sheet and the disputed amendment. Check the advance against the ledger. Try “A two-site research brief with a test plan and funding route” as your success criterion.
+2. Review Alva’s exact proposed question. **Simulate asking Alva** produces a refusal. Look at the changed plan. You may ask Ivo to review reproducibility instead. The refusal remains in force.
+3. Review the separate request to Bea. A temporary SMTP server on this computer delivers only the displayed request to a simulated email participant. Her reply changes the scope and follow-up work. She needs no agent or account. **Withdraw Bea** removes the commitment. A matching replacement must cover that role.
+4. Add or complete tasks and read the private report. A proposed site is not a signed consortium. Record a setback if the result falls short. Downloaded reports are unencrypted snapshots that cannot be recalled.
+
+### Transfer to a different project
+
+Choose **New objective** and try the following.
+
+> I want to organize a community initiative to improve energy resilience through collective purchasing, shared knowledge and cooperation between households.
+
+Check the collective quote and the superseded price. A reply from Noa offers a room and a facilitator. Joel supplies an anonymous count below the supplier minimum. The responsible next step is to verify interest and warranty conditions before proceeding. No purchase takes place.
+
+## What can change with experience?
+
+**Private memory** accepts a confirmed fictional note for 30 days. Forget the old note and add a correction. For a live contribution, **Remember** prioritizes that public offer for seven days without saving a message or granting further contact. Forget it independently. Each request still requires review and approval. A decline or explicit withdrawal suppresses that contributor in this rehearsal.
+
+**Learn from outcomes** is off by default. Enable it before creating objectives. Move checks up or down under **Before you decide** as part of normal work. The first check changes the guidance and private brief. Two successful projects with a repeated change can generate a rule. A different later objective tests the proposed order before activation. Inspect the conditions, results and version before approving. The next eligible project uses it. No extra ratings are needed. A conflicting outcome or final correction withdraws the rule. You can undo the last observation, stop or forget. The grant expires after seven days or stops at 24 observations. The underlying project records remain until you erase the workspace.
+
+For a reproducible rehearsal, enable learning before a repair workshop, a Linux release and the consortium. Move **Prepare a fallback** to the top in each. Record success only for a fictional result you actually reviewed. If all three qualify, approve version 1. Compare the energy project with a solo project. Record a conflicting result and check that the ordinary order returns. The [matched script](../scripts/objective-study.ts) automates this path.
+
+## Limits
+
+The private directory uses a software key on the same machine. The host can read both. No real people should be contacted. Contact matching uses words and a finite fictional directory. Local peers and all participant decisions are scripted. The email transport is real and loopback-only. Missing expertise remains a gap. The [separate Resonance test](alpha-4-sharing.md) verifies one narrow form of procedure comparison outside the UI. WhatsApp and voluntary migration to a new owner remain independent work.
+
+The [architecture decision](decisions/094-objective-workspace.md), [intent tests](alpha-4-intent.md) and [full results](experiments/EXP-114.md) describe what the preview can and cannot demonstrate.

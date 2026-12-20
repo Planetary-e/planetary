@@ -2,7 +2,11 @@
 
 **Agreed December 12, 2026 and expanded December 13.** Help people without technical expertise achieve something together, even when they start without knowing who can help. The planning horizon is approximately 18 months from kickoff. Workstreams overlap. Timing, community selection and thresholds depend on evidence and team capacity.
 
-## Current priority · 19 December 2026
+## Current priority · 20 December 2026
+
+[Alpha 4](docs/alpha-4.md) asks whether independent owners can accomplish unfamiliar objectives more effectively by accumulating knowledge, developing methods and cooperating. [EXP-114](docs/experiments/EXP-114.md) shows a narrow editing benefit and no gain in final evidence coverage from learning. Next compare against a persistent manual preference, test reliable grounding of model claims in authorized sources, and bring independently controlled contributions into the same objective with reviewed disclosure. Keep voluntary adoption, contact burden and WhatsApp interoperability separate from any inference provider choice.
+
+## Earlier priority · 19 December 2026
 
 Use [Coordination effort v1](docs/decisions/076-coordination-effort.md) to compare active work per verified completion and the burden on each contributor. The email stopwatch measures software. Validate the simulated participants before drawing any conclusions from the five workflow replay.
 

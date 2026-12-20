@@ -10,6 +10,8 @@ Read [engineering progress](docs/progress.md) before resuming the local network.
 
 ## Default product priority
 
+For objective-first work read [Alpha 4](docs/alpha-4.md) and [Decision 094](docs/decisions/094-objective-workspace.md). Reproduce the affected controls in [EXP-114](docs/experiments/EXP-114.md). Distinguish scripted outcomes, open-ended planning quality and actual owner effort.
+
 For first-owner work start with [Decision 073](docs/decisions/073-first-owner.md), [Alpha 3](docs/alpha-3.md) and the [baseline audit](docs/inference-audit.md). Run `npm run study:first`, `node scripts/method-study.ts` and `npm run e2e:first`. Preserve the zero-model path. Do not import development credentials or interpret a simulated confirmation as real consent.
 
 For the [connected brief](docs/decisions/074-connected-brief.md), use `npm run test:alpha:3:shared` with the local Alpha 2 prerequisites. Preserve the mapping from reviewed labels to private slots and check both possible ordinary email answers. Keep raw evidence out of private memory, exports and model inputs. Recheck [Outcome memory](docs/decisions/075-outcome-memory.md) with `PLANETARY_KEEP_TEST=1 npm run test:alpha:3:shared`. Verify authorized recovery, denial, deletion and separation from the private plan.
