@@ -1,3 +1,4 @@
+import './tool-routing.cases.ts'
 import './tool-discovery.cases.ts'
 import './tool-library.cases.ts'
 import './target-evolution.cases.ts'
