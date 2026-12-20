@@ -1,6 +1,7 @@
 import { hour,requireThat } from '../policy.ts'
 import { builtin,reference,goals,shape,validate,type Request,type Program,type Goal,type Choice } from './contract.ts'
-import { Disagreement,digest,evaluate,identify,scenarios,type Revision } from './runner.ts'
+import { checkInput,type Operation } from './calculations.ts'
+import { Disagreement,calculate,digest,evaluate,identify,scenarios,type Revision } from './runner.ts'
 import { caller,callScope,type Entry } from './call.ts'
 import { parseProgram } from './program.ts'
 import kit from '../../benchmarks/toolsmith-v1.json' with {type:'json'}
@@ -11,12 +12,13 @@ type Learning={since:number,until:number,examples?:{goal:Goal,reserve:number,fir
 export type Library={slots:Partial<Record<Goal,RecordTool>>,pending?:RecordTool,learning?:Learning}
 export const blank=():Library=>({slots:{}})
 export type Command=
+  | {op:'calculate',operation:Operation,values:number[]}
   | {op:'inspect',goal:Goal}|{op:'import',file:string}
   | {op:'install'|'discard',id:string}
   | {op:'optimize'|'restore'|'retire'|'remove'|'share',goal:Goal,id:string}
   | {op:'learn'|'forget'}
   | {op:'run',request:Request,engine:'builtin'|'installed',judge:'owner'|'gemma',recipe:boolean}
-export type Response={library:Library,preview?:{answer:Choice,request:Request,engine:string},file?:string}
+export type Response={library:Library,calculation?:{operation:Operation,values:number[],result:number},preview?:{answer:Choice,request:Request,engine:string},file?:string}
 
 export function pack(program:Program):Package{
   const safe=parseProgram(program)
@@ -78,6 +80,14 @@ export async function changeLibrary(current:Library,c:Command,ctx:Context):Promi
   const response:Response={library}
   if('goal' in c)requireThat(goals.includes(c.goal))
   switch(c.op){
+    case 'calculate':{
+      shape(c,'op,operation,values')
+      const {operation,values}=structuredClone(c)
+      checkInput(operation,values)
+      const [result]=await calculate(operation,[values],signal)
+      response.calculation={operation,values,result}
+      break
+    }
     case 'inspect':
     case 'import':{
       shape(c,c.op==='inspect'?'goal,op':'file,op')

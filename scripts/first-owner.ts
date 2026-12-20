@@ -60,7 +60,9 @@ export async function firstOwner() {
             tools=await changeLibrary(store.tools(),command.operation,{owner:name,revision,now,until:now+60000,
               signal,clock:Date.now,judge:selectTool})
             requireThat(!signal.aborted&&expected===revision)
-            store.saveTools(tools.library)
+            // A one-time calculation must leave neither a project edit
+            // nor any new learning or persisted input.
+            if(!tools.calculation)store.saveTools(tools.library)
             revision=randomUUID()
           }finally{active=undefined}
         }else if(command.kind==='review'){

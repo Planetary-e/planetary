@@ -1,3 +1,4 @@
+import { Calculations } from './calculations.tsx'
 import { useState } from 'react'
 import { describe,goals,type Goal,type Cell,type Plan } from '../src/tools/contract.ts'
 import type { Command,Response } from '../src/tools/library.ts'
@@ -31,6 +32,7 @@ export function OwnerTools({data,now,send,save}:{
   }
   return <section className="card">
     <h2>My tools</h2>
+    <Calculations send={send} answer={data.calculation}/>
     <p>Assign four volunteer teams to simultaneous activities. Compare total attendance with a plan that protects the smallest group.</p>
     <details>
       <summary>Plan a workshop</summary>

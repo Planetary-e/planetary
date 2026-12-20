@@ -1,0 +1,11 @@
+{
+  "jobs": "9715fbdddfa57df0338313afedfc9ef216ccd6ebfb7ff67c7757b916bc2ceaca",
+  "model": "gemma-4-E4B-it-Q4_K_M",
+  "effort": "off",
+  "ms": 29002,
+  "promptTokens": 7792,
+  "completionTokens": 612,
+  "maxCompletion": 17,
+  "completed": 36,
+  "answers": "XXXXXXXXXXXXXXAXXBXXXXCAXAXXXXAXAXXX"
+}

@@ -12,6 +12,12 @@ npm run alpha:3
 
 Open the printed **first-owner.html** file locally and follow its link. Keep it private. Anyone holding that link during the session can act as the fictional owner. Quit with Ctrl+C. Restart the same command and reopen the new link to resume. The default private directory is `../runtime/alpha-three`. For a second independent rehearsal set `PLANETARY_RUNTIME` to a different owner-controlled directory outside the repositories before launching. No mail server, model, subscription or Resonance installation is needed for this rehearsal.
 
+## Everyday calculations
+
+Open **My tools → Everyday calculations** in the standalone workspace. Pick shared availability, a shared purchase, parallel work, printing supplies, audio loops or rainwater overflow. The examples are fictional. Edit the four numbers and choose **Calculate once**. For example, seven people ordering one €12 item each with €8 delivery and a €4 shared credit need €13 each when rounding up. This calculation makes no payment.
+
+Each result is checked independently. Editing a number hides the previous answer. Open **Where did this calculator come from?** to see how the formula was obtained. No AI account is needed. The [research study](experiments/EXP-109.md) used synthetic histories. This screen does not mine your history, store calculations or call a provider.
+
 ## Plan a workshop
 
 Open **My tools** in the standalone workspace and choose **Plan a workshop**. This exercise has a separate fictional spending limit. It does not change your project, contact volunteers or spend money.

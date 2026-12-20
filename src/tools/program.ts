@@ -5,16 +5,17 @@ import { goals,shape,type Program,type Plan } from './contract.ts'
 // jumps, calls, host objects, code loading or user-controlled iteration.
 const inputs=['c0','c1','c2','c3','p0','p1','p2','p3','budget']
 const binary=['+','-','min','max','<=']
-function tokens(text:string){
+const values=['a','b','c','d','0']
+function tokens(text:string,scalar=false){
   requireThat(typeof text==='string'&&text.length<=100)
   const parts=text.split(' ')
-  requireThat(parts.length<=24)
+  requireThat(parts.length<=(scalar?20:24))
   let depth=0
   for(const part of parts){
-    if(inputs.includes(part))depth++
-    else if(part==='neg')requireThat(depth>=1)
+    if((scalar?values:inputs).includes(part))depth++
+    else if(!scalar&&part==='neg')requireThat(depth>=1)
     else{
-      requireThat(binary.includes(part)&&depth>=2)
+      requireThat((scalar?['+','-','min','max','*','ceildiv']:binary).includes(part)&&depth>=2)
       depth--
     }
   }
@@ -31,7 +32,7 @@ export function parseProgram(value:Program):Program{
 
 export function interpret(value:Program,plan:Plan,revision:1|2){
   const program=parseProgram(value)
-  const expressions=[program.where,...program.order].map(tokens)
+  const expressions=[program.where,...program.order].map(text=>tokens(text))
   let work=0,best:number[]|undefined,choice='X'
   function evaluate(parts:string[],args:number[],cache:Map<string,number>){
     const stack:number[]=[]
@@ -79,4 +80,29 @@ export function interpret(value:Program,plan:Plan,revision:1|2){
     }
   }
   return {choice,work}
+}
+
+// Separate instruction set for calculation proposals. No strings, calls,
+// dynamic addressing or changes to the earlier allocation package format.
+export function scalar(expression:string,rows:number[][]){
+  const parts=tokens(expression,true)
+  requireThat(Array.isArray(rows)&&rows.length>0&&rows.length<=128)
+  return rows.map(args=>{
+    requireThat(Array.isArray(args)&&args.length===4)
+    for(const n of args)requireThat(Number.isSafeInteger(n)&&n>=0&&n<=100000)
+    const stack:number[]=[]
+    for(const op of parts){
+      const idx=values.indexOf(op)
+      if(idx>=0)stack.push(idx===4?0:args[idx])
+      else{
+        const y=stack.pop()!,x=stack.pop()!
+        if(op==='ceildiv')requireThat(y>0)
+        const n=op==='+'?x+y:op==='-'?x-y:op==='*'?x*y:op==='min'?Math.min(x,y):
+          op==='max'?Math.max(x,y):Math.ceil(x/y)
+        requireThat(Number.isSafeInteger(n))
+        stack.push(n)
+      }
+    }
+    return stack[0]
+  })
 }

@@ -579,6 +579,22 @@ test('Tools · independent owner vaults, mobile calculation, file inspection and
   }
   try{
     const a=await open('first',390)
+    await a.text('Everyday calculations').click()
+    const select=a.page.getByLabel('What do you need to calculate?')
+    const totals=['90 minutes together','13 whole euros per person','36 minutes total','101 extra sheets',
+      '210 seconds of audio','35 litres of overflow']
+    for(const [i,total] of totals.entries()){
+      await select.selectOption('ABCDEF'[i])
+      await a.click('Calculate once')
+      await a.text(total).waitFor()
+    }
+    await a.page.getByLabel('Water already in tank (L)').fill('80')
+    assert.equal(await a.text(totals[5]).count(),0)
+    await a.click('Calculate once')
+    await a.text('40 litres of overflow').waitFor()
+    await a.text('Where did this calculator come from?').click()
+    assert(await a.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await a.text('Everyday calculations').click()
     await a.click('Inspect · Total attendance')
     await a.button('Install privately').waitFor()
     assert(await a.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))

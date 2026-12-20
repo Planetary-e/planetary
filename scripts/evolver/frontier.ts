@@ -59,6 +59,13 @@ export async function toolsmith(){
   return isolated(prompt,format,designer)
 }
 
+export async function discoverTools(){
+  requireThat(process.argv.length===3&&['--send-synthetic-discovery','--send-synthetic-transfer','--send-synthetic-confirmation'].includes(process.argv[2]))
+  const {discoveryJob}=await import('../tools/discovery.ts')
+  const {prompt,format}=discoveryJob(process.argv[2]==='--send-synthetic-transfer',process.argv[2]==='--send-synthetic-confirmation')
+  return isolated(prompt,format,designer)
+}
+
 export async function assignmentStudy(){
   requireThat(process.argv.length===3&&process.argv[2]==='--send-synthetic-assignments')
   const {choices,collect}=await import('../tools/tasks.ts')
@@ -71,7 +78,7 @@ export async function assignmentStudy(){
 }
 
 function isolated(prompt:string,format:object,role?:typeof designer|typeof targets.planning){
-  requireThat(['--send-synthetic-cycle','--send-synthetic-cross','--send-synthetic-targets','--send-synthetic-tools','--send-synthetic-assignments'].includes(process.argv[2]))
+  requireThat(['--send-synthetic-cycle','--send-synthetic-cross','--send-synthetic-targets','--send-synthetic-tools','--send-synthetic-assignments','--send-synthetic-discovery','--send-synthetic-transfer','--send-synthetic-confirmation'].includes(process.argv[2]))
   // Keep the earlier controls pinned. A future target profile needs its own
   // authorized adapter. Never fall back to a different model or level.
   const {model,effort}=role??{model:'gpt-6.3-astra',effort:'high'}

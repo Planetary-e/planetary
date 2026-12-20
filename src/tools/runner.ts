@@ -1,3 +1,4 @@
+import { certified,checkInput,formula,type Operation } from './calculations.ts'
 import { Worker } from 'node:worker_threads'
 import { createHash } from 'node:crypto'
 import { Blocked, requireThat } from '../policy.ts'
@@ -18,14 +19,37 @@ export async function isolated(value:Program,inputs:Plan[],revision:Revision,sig
   const program=parseProgram(value)
   requireThat((revision===1||revision===2)&&inputs.length>0&&inputs.length<=128)
   for(const plan of inputs)validate({goal:program.goal,plan,reserve:0})
+  return runWorker<Run[]>({program,plans:inputs,revision},signal)
+}
+
+// Synthetic evaluation needs raw outputs, including incorrect predictions.
+// Only calculate() supplies checked answers in the owner process.
+export async function probe(expression:string,rows:number[][],signal?:AbortSignal){
+  requireThat(typeof expression==='string'&&expression.length<=100&&Array.isArray(rows)&&rows.length>0&&rows.length<=128)
+  return runWorker<number[]>({expression,rows},signal)
+}
+
+export async function calculate(operation:Operation,rows:number[][],signal?:AbortSignal){
+  requireThat(Array.isArray(rows)&&rows.length>0&&rows.length<=128)
+  for(const args of rows)checkInput(operation,args)
+  const batch=structuredClone(rows)
+  const results=await probe(formula(operation),batch,signal)
+  signal?.throwIfAborted()
+  requireThat(results.length===batch.length&&results.every((n,i)=>certified(operation,batch[i],n)),
+    'This calculation failed its independent check. No result was applied.')
+  return results
+}
+
+async function runWorker<T>(workerData:object,signal?:AbortSignal){
+  signal?.throwIfAborted()
   const worker=new Worker(new URL('./worker.ts',import.meta.url),{
-    workerData:{program,plans:inputs,revision},env:{},execArgv:[],
+    workerData,env:{},execArgv:[],
     resourceLimits:{maxOldGenerationSizeMb:32,maxYoungGenerationSizeMb:8,stackSizeMb:2}
   })
   const deadline=AbortSignal.timeout(3000)
   const stop=signal?AbortSignal.any([signal,deadline]):deadline
   try{
-    return await new Promise<Run[]>((resolve,reject)=>{
+    return await new Promise<T>((resolve,reject)=>{
       const abort=()=>reject(new Error('Tool execution stopped.'))
       stop.addEventListener('abort',abort,{once:true})
       worker.once('error',abort)
