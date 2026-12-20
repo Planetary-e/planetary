@@ -1,3 +1,4 @@
+import { consultation } from '../src/objective/consultation.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { change,display,fresh,type Workspace,type Services } from '../src/objective/workspace.ts'
@@ -17,6 +18,12 @@ async function verifyHold(s:Workspace){
   const v=view(s)
   assert(v.catchUp.conflicts.includes('lume'))
   assert(!v.canAskGuest)
+  const session=consultation(async()=>assert.fail('Conflict must prevent connection'),()=>now)
+  const ctx={revision:'check',view:display(s,now)}
+  const owner=session.view('owner',ctx)
+  assert.equal(owner.canAsk,false)
+  await assert.rejects(session.act('owner',owner.revision,{kind:'allow',approved:true},ctx))
+  session.end()
   assert.deepEqual(v.contacts,[])
   await assert.rejects(step(s,{kind:'letter',approved:true,question:'Can you review the pilot?',recipient:'Mira'}))
   let calls=0

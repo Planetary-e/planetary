@@ -15,6 +15,17 @@ const date=(time:number)=>new Date(time).toLocaleString(undefined,{dateStyle:'me
 const short=(text:string)=>text.length>54?text.slice(0,53)+'…':text
 const singleLine=(text:string)=>text.replace(/\s*\r?\n\s*/g,' ').trim()
 
+function ProjectTitle({goal}:{goal:string}){
+  const [full,expand]=useState(false)
+  const fragment=goal.match(/^.{36,105}?[.!?](?= |$)/u)?.[0]??goal.slice(0,100).replace(/ +[^ ]*$/,'')+'…'
+  if(goal.length<=125)return <h1>{goal}</h1>
+  return <div><h1 aria-label={goal}>{full?goal:fragment}</h1>
+    <button className={secondary} aria-expanded={full} onClick={()=>expand(!full)}>
+      {full?'Show short title':'Read full objective'}
+    </button>
+  </div>
+}
+
 function Start({send}:{send:Send}){
   const [goal,write]=useState('')
   const [criterion,edit]=useState('')
@@ -309,7 +320,7 @@ export function Objectives({letter,dismiss,consultation,view,send,busy,cancel,er
         </div>
         <div className="ob-grid">
           <div className="ob-column" key={work?.id}>
-            {work?<><h1>{work.goal}</h1>
+            {work?<><ProjectTitle goal={work.goal}/>
               <CatchUp view={view} send={send}/>
               <Dependency work={work} send={send}/>
               <Strategy work={work} send={send}/>
