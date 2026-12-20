@@ -902,3 +902,152 @@ test('Calculator advice · revoking during a pending check suppresses late resul
     rmSync(root,{recursive:true,force:true})
   }
 })
+
+test('Personal calculator advice · learn, confirm, restart, use and withdraw in the owner UI',{timeout:540000},async()=>{
+  const live=process.env.PLANETARY_PERSONAL_LIVE==='1'
+  const prior=process.env.PLANETARY_RUNTIME
+  const root=mkdtempSync(resolve(tmpdir(),'planetary-personal-'))
+  process.env.PLANETARY_RUNTIME=root
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  const start=()=>firstOwner(live?undefined:async(_signal,usage)=>({
+    async choose(){
+      usage.promptTokens+=200
+      usage.completionTokens+=17
+      usage.completed++
+      return JSON.stringify({choice:usage.completed===1?'A':'yes'})
+    },async close(){}
+  }))
+  let app=await start()
+  try{
+    const page=await browser.newPage({viewport:{width:390,height:844}})
+    page.setDefaultTimeout(5000)
+    let external=0
+    await page.route('**/*',route=>{
+      if(new URL(route.request().url()).origin===new URL(app.url).origin)return route.continue()
+      external++
+      return route.abort()
+    })
+    const button=(name:string)=>page.getByRole('button',{name,exact:true})
+    const open=async()=>{
+      await page.goto(app.url)
+      for(const name of ['Everyday calculations','Ask Gemma which calculator fits'])
+        await page.getByText(name,{exact:true}).click()
+    }
+    const action=async(name:string)=>{
+      const response=page.waitForResponse(r=>r.request().method()==='POST',{timeout:66000})
+      await button(name).click()
+      const res=await response
+      assert.equal(res.status(),200)
+      const data=await res.json()
+      assert(!JSON.stringify(data).includes('lighthouse'))
+      assert(!JSON.stringify(data).includes('"secret"'))
+      assert(!('personalStudy' in data.p))
+      return data
+    }
+    const request=async(place:string)=>{
+      const q=place==='dated'?'On the same Tuesday, the seal hide opens from 08:15 to 11:30 and the survey runs from 10:20 to 12:00. How many minutes do they overlap?':
+        "How many minutes of overlap are there between the "+place+" access window of 09:00 to 12:30 and the mason's shift of 11:15 to 15:00?"
+      await page.getByLabel('What result do you need?').fill(q)
+      const data=await action('Check once with Gemma')
+      const {route,ms,calls,input,output}=data.advice
+      if(live)console.log({route,ms,calls,input,output})
+      return data
+    }
+    await open()
+    await page.getByText('Learn from my feedback',{exact:true}).click()
+    const first=await action('Start private learning for 24 hours')
+    for(const place of ['lighthouse','museum','theatre','gallery','dated']){
+      const data=await request(place)
+      assert.equal(data.advice.route,'A')
+      assert.equal(data.personalResult.changed,false)
+      const rated=await action(place==='dated'?'Suggest this directly':'Ask me first')
+      assert.deepEqual(rated.p,first.p)
+      assert.equal(rated.personal.candidate?.ready??false,place==='dated')
+    }
+    const approved=await action('Use rule 1 for up to 8 changes')
+    assert(approved.personal.candidate.active)
+    await app.close()
+    app=await start()
+    await open()
+    await page.getByText(/In use.*0 of 8/).waitFor()
+    const changed=await request('observatory')
+    assert.equal(changed.advice.route,'askA')
+    assert(changed.personalResult.changed)
+    await button('Check this condition in the guide').waitFor()
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    const after=await action('Suggest this directly')
+    assert(after.personal.lastFailure.active)
+    assert(!after.personal.candidate?.active)
+    await page.getByText(/Rule 1 rolled back/).waitFor()
+    assert.equal((await request('chapel')).advice.route,'A')
+    const erased=await action('Erase feedback and rules')
+    assert.equal(erased.personal,undefined)
+    assert.deepEqual(erased.tools,first.tools)
+    assert.deepEqual(erased.p,first.p)
+    assert.equal(external,0)
+  }finally{
+    await app.close()
+    await browser.close()
+    if(prior===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=prior
+    rmSync(root,{recursive:true,force:true})
+  }
+})
+
+test('Personal calculator permissions · ratings belong to one answer and cannot be replayed or forced',async()=>{
+  const prior=process.env.PLANETARY_RUNTIME
+  const root=mkdtempSync(resolve(tmpdir(),'planetary-rating-'))
+  process.env.PLANETARY_RUNTIME=root
+  const app=await firstOwner(async(_signal,usage)=>({
+    async choose(){
+      usage.promptTokens+=200
+      usage.completionTokens+=17
+      usage.completed++
+      return JSON.stringify({choice:usage.completed===1?'A':'yes'})
+    },async close(){}
+  }))
+  try{
+    const [url,token]=app.url.split('#')
+    const origin=new URL(url).origin
+    const api=origin+'/api/first'
+    const headers={authorization:'Bearer '+token,'content-type':'application/json',origin}
+    const status=async()=>await (await fetch(api,{headers})).json()
+    async function post(command:object,code=200,revision?:string){
+      const response=await fetch(api,{headers,method:'POST',
+        body:JSON.stringify({revision:revision??(await status()).revision,index:0,command})})
+      assert.equal(response.status,code)
+      return response.json()
+    }
+    const check={kind:'advice',approved:true,shadow:'EXP-111.v2',expected:'askA',request:'Minutes of shared time?'}
+    const first=await post(check)
+    assert(!first.personal&&!first.personalResult)
+    await post({kind:'startPersonalAdvice',approved:false},403)
+    await post({kind:'startPersonalAdvice',approved:true})
+    const second=await post(check)
+    assert.equal(second.comparison.rated,2)
+    assert.equal(second.personal.count,0)
+    assert(!(await status()).personalResult)
+    const rating={kind:'rateAdvice',preferred:'ask',receipt:second.personalResult.receipt}
+    await post({...rating,preferred:'execute'},403)
+    await post({...rating,goal:'F'},403)
+    await post({kind:'approveAdvice',approved:true,number:1},403)
+    const third=await post(check)
+    await post(rating,403)
+    const valid={...rating,receipt:third.personalResult.receipt}
+    assert.equal((await post(valid)).personal.count,1)
+    await post(valid,403,third.revision)
+    await post(valid,403)
+    const fourth=await post(check)
+    const stopped=await post({kind:'stopPersonalAdvice'})
+    assert(stopped.personal.stopped)
+    await post({...rating,receipt:fourth.personalResult.receipt},403)
+    const erased=await post({kind:'forgetPersonalAdvice'})
+    assert(!erased.personal)
+    assert.equal(erased.comparison.rated,4)
+  }finally{
+    await app.close()
+    if(prior===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=prior
+    rmSync(root,{recursive:true,force:true})
+  }
+})

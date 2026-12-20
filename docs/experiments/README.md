@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-113](EXP-113.md) follows private learning through approval, restart, a changed question and rollback with local Gemma. A separate six-case wording probe found two gains and one lost suggestion.
+
 [EXP-112](EXP-112.md) replays 48 owner advice decisions and tests a real local Gemma workflow with and without a private comparison. Three submissions used two calls each and preserved explicit owner control.
 
 [EXP-111](EXP-111.md) tests two-stage procedures on two banks of 48 fictional scenarios. The revision scored 36/48 against 34/48 with the extra check alone. Two losses and a mistaken continuation after a correction kept automatic suggestions out of the product.

@@ -13,6 +13,7 @@ import { firstStore } from '../src/first-store.ts'
 import { localPolicy, reviewer, reviewScope, type Review } from '../src/owner-router.ts'
 import { Blocked, requireThat } from '../src/policy.ts'
 import { repo,runtime,writeLauncher } from '../src/runtime.ts'
+import { changeStudy,preview,studyView,type Pending,type PersonalResult } from '../src/tools/personal-advice.ts'
 
 export async function firstOwner(startAdvice?:StartAdvice) {
   const comparison=privateComparison()
@@ -22,6 +23,12 @@ export async function firstOwner(startAdvice?:StartAdvice) {
   const review=reviewer()
   let origin='',revision=randomUUID(),p=store.initial
   let card:(RequestCard & ReturnType<typeof contribution>)|undefined
+  let pending:(Pending & {revision:string})|undefined
+  let expiry:NodeJS.Timeout|undefined
+  function clearPending(){
+    pending=undefined
+    clearTimeout(expiry)
+  }
   let active:AbortController|undefined
   const server=createServer(async (req,res)=>{
     res.setHeader('Cache-Control','no-store')
@@ -38,6 +45,7 @@ export async function firstOwner(startAdvice?:StartAdvice) {
         return
       }
       requireThat(path==='/api/first'&&req.headers.authorization==='Bearer '+token)
+      let personalResult:PersonalResult|undefined
       let answer:Review|undefined,tools:ToolResponse|undefined,advice:Advice|undefined,comparisonFailed=false
       if(req.method==='POST'){
         requireThat(req.headers.origin===origin&&req.headers['content-type']==='application/json')
@@ -61,6 +69,7 @@ export async function firstOwner(startAdvice?:StartAdvice) {
           const signal=AbortSignal.any([control.signal,AbortSignal.timeout(60000)])
           // Consume this approval even if startup fails or a second call is interrupted.
           const issued=randomUUID()
+          clearPending()
           revision=issued
           try{
             advice=await advise(command.request,signal,now,startAdvice)
@@ -69,7 +78,24 @@ export async function firstOwner(startAdvice?:StartAdvice) {
               try{comparison.observe(command,advice)}
               catch{comparisonFailed=true}
             }
+            const study=store.personal()
+            if(study&&!study.stopped){
+              const trial=preview(study,command.request,advice,Date.now())
+              if(trial){
+                if(trial.result.changed)store.savePersonal(study)
+                advice=trial.shown
+                personalResult=trial.result
+                pending={...trial.pending,revision:issued}
+                expiry=setTimeout(clearPending,Math.max(1,pending.until-Date.now())).unref()
+              }
+            }
           }finally{active=undefined}
+        }else if(['startPersonalAdvice','rateAdvice','stopPersonalAdvice','approveAdvice','forgetPersonalAdvice','removeAdviceRating'].includes(command.kind)){
+          requireThat(!active||command.kind==='stopPersonalAdvice'||command.kind==='forgetPersonalAdvice')
+          const next=changeStudy(store.personal(),command,now,pending?.revision===revision?pending:undefined)
+          store.savePersonal(next)
+          active?.abort()
+          revision=randomUUID()
         }else if(command.kind==='eraseComparison'||command.kind==='undoComparison'){
           shape(command,'kind')
           if(command.kind==='eraseComparison')comparison.erase()
@@ -132,10 +158,11 @@ export async function firstOwner(startAdvice?:StartAdvice) {
         }
       }else requireThat(req.method==='GET')
       const now=Date.now()
+      if(pending&&(pending.revision!==revision||now>=pending.until))clearPending()
       if(card&&now>=card.expires)card=undefined
       const shared=card
       res.setHeader('Content-Type','application/json')
-      res.end(JSON.stringify({revision,p,now,shared,answer,advice,comparison:comparison.status(),comparisonFailed,outcomes:store.outcomes(),tools:tools??{library:store.tools()}}))
+      res.end(JSON.stringify({revision,p,now,shared,answer,advice,personal:studyView(store.personal(),now),personalResult,comparison:comparison.status(),comparisonFailed,outcomes:store.outcomes(),tools:tools??{library:store.tools()}}))
     }catch(error){
       res.writeHead(403,{'Content-Type':'application/json'})
       res.end(JSON.stringify({error:error instanceof Blocked?error.message:'Action stopped. Refresh your private view.'}))
@@ -153,6 +180,7 @@ export async function firstOwner(startAdvice?:StartAdvice) {
   return {url,launcher,async close(){
     if(closed)return
     closed=true
+    clearPending()
     comparison.erase()
     active?.abort()
     server.close()

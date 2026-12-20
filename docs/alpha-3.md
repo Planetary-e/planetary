@@ -26,6 +26,18 @@ Under **Everyday calculations**, open **Ask Gemma which calculator fits**. Use i
 
 To compare the proposed method once, tick **Compare a proposed method privately this time** before submitting. Optionally select your preferred first step. This rating stays out of the model and proposed procedure. Open **Private comparison** to inspect counts, undo the last comparison or erase all counts. A session holds up to 12 comparisons for one hour or until the owner process stops. The proposal cannot change advice or install itself. See [EXP-112](experiments/EXP-112.md) for what was tested.
 
+### Teach Planetary when to ask
+
+Under **My tools → Everyday calculations → Ask Gemma which calculator fits**, open **Learn from my feedback**. Choose **Start private learning for 24 hours**. This optional feature requires the verified local Gemma installation. It is separate from the one-time comparison.
+
+1. Try “How many minutes of overlap are there between the lighthouse access window of 09:00 to 12:30 and the mason's shift of 11:15 to 15:00?” If the suggestion assumes both shifts happen on the same day, choose **Ask me first**.
+2. Try other fictional shifts with different wording. Changing numbers alone does not count. Two similar corrections can produce a rule. Inspect its conditions and phrases. Until you approve it, the ordinary answer stays visible.
+3. On later requests for the same calculator, rate what you actually wanted. The rule must improve two new answers and preserve a correct suggestion. For example, try “On the same Tuesday, the seal hide opens from 08:15 to 11:30 and the survey runs from 10:20 to 12:00. How many minutes do they overlap?” Choose **Suggest this directly** if appropriate. Gemma may already ask a question or decline. Neither response can train a rule.
+4. Approve only a rule you want. It can change up to eight suggestions. It cannot select or run a calculator. A conflicting rating withdraws it immediately. Any replacement must pass fresh checks and get your approval.
+5. Under **My tools**, turn off calculator learning to restore usual advice. Reopen the learning panel to erase feedback and rules. While learning is on, you can also undo the latest rating and reset the rule. Everything expires after 24 hours, including approved rules.
+
+A weekday in one shift can mislead the rule. Verify both dates. If you already know the calculator you need, the manual picker avoids inference and ratings. See [the trial and limitations](experiments/EXP-113.md).
+
 ## Plan a workshop
 
 Open **My tools** in the standalone workspace and choose **Plan a workshop**. This exercise has a separate fictional spending limit. It does not change your project, contact volunteers or spend money.

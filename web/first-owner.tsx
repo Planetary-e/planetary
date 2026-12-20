@@ -1,3 +1,4 @@
+import type { PersonalCommand,PersonalResult,StudyView } from '../src/tools/personal-advice.ts'
 import type { AdviceCommand,Advice,Comparison } from '../src/tools/advice.ts'
 import { OwnerTools } from './owner-tools.tsx'
 import type { Command as ToolCommand, Response as ToolResponse } from '../src/tools/library.ts'
@@ -18,8 +19,8 @@ import type { Review } from '../src/owner-router.ts'
 import { PlanetMark, Icon } from './art.tsx'
 import './first-owner.css'
 
-type View={advice?:Advice,comparison?:Comparison,comparisonFailed?:boolean,tools?:ToolResponse,outcomes?:Outcome[],link?:BriefView,revision:string,p:Portfolio,now:number,answer?:Review,shared?:RequestCard&{status:string,choice?:string,receipt:string}}
-type Action=AdviceCommand|{kind:'tool',operation:ToolCommand,approved:true}|Edit|BriefAction|{kind:'ask',name:string,question:string}|{kind:'withdraw'}|{kind:'review',effort:string,reserve:number,deadline:number}
+type View={personal?:StudyView,personalResult?:PersonalResult,advice?:Advice,comparison?:Comparison,comparisonFailed?:boolean,tools?:ToolResponse,outcomes?:Outcome[],link?:BriefView,revision:string,p:Portfolio,now:number,answer?:Review,shared?:RequestCard&{status:string,choice?:string,receipt:string}}
+type Action=PersonalCommand|AdviceCommand|{kind:'tool',operation:ToolCommand,approved:true}|Edit|BriefAction|{kind:'ask',name:string,question:string}|{kind:'withdraw'}|{kind:'review',effort:string,reserve:number,deadline:number}
 const primary='button button-primary',secondary='button button-secondary'
 function download(name:string,text:string){
   const link=document.createElement('a')
@@ -67,7 +68,7 @@ export function FirstOwner({token}:{token:string|null}){
   // Send only an invalidation, never an option, token or project ID.
   const tabs=useRef<BroadcastChannel|null>(null)
   useEffect(()=>{
-    const hide=()=>setView(v=>v&&({...v,tools:undefined,advice:undefined,comparison:undefined,p:{...v.p,learning:undefined,guidance:undefined,comparison:undefined,evolution:undefined,preparation:undefined},outcomes:[]}))
+    const hide=()=>setView(v=>v&&({...v,tools:undefined,personal:undefined,personalResult:undefined,advice:undefined,comparison:undefined,p:{...v.p,learning:undefined,guidance:undefined,comparison:undefined,evolution:undefined,preparation:undefined},outcomes:[]}))
     const channel=tabs.current=typeof BroadcastChannel==='function'?new BroadcastChannel('project-changed'):null
     channel?.addEventListener('message',hide)
     window.addEventListener('pagehide',hide)
@@ -77,7 +78,7 @@ export function FirstOwner({token}:{token:string|null}){
     if(running.current)return
     const control=running.current=new AbortController()
     const advising=command?.kind==='advice'
-    const comparisonAction=advising||command?.kind==='undoComparison'||command?.kind==='eraseComparison'
+    const comparisonAction=advising||command?.kind.endsWith('Advice')||command?.kind==='removeAdviceRating'||command?.kind==='undoComparison'||command?.kind==='eraseComparison'
     if(advising)setView(v=>v&&({...v,advice:undefined,comparisonFailed:false}))
     setBusy(command?.kind??'loading')
     setError('')
@@ -300,7 +301,7 @@ export function FirstOwner({token}:{token:string|null}){
               </form>
               <small>Changes close temporary checks and reopen the decision.</small>
             </section>
-            {!link&&view.tools&&<OwnerTools panel={{advice:view.advice,comparison:view.comparison,comparisonFailed:view.comparisonFailed,now,submit:send}} data={view.tools} now={now} save={download} send={operation=>send({kind:'tool',operation,approved:true})}/>}
+            {!link&&view.tools&&<OwnerTools panel={{personal:view.personal,personalResult:view.personalResult,advice:view.advice,comparison:view.comparison,comparisonFailed:view.comparisonFailed,now,submit:send}} data={view.tools} now={now} save={download} send={operation=>send({kind:'tool',operation,approved:true})}/>}
             {!link&&<PreparationPanel key={view.revision} p={p} index={index} now={now} send={send}/>}
             {!link&&<MethodPanel p={p} now={now} send={send}/>}
             {!link&&<ResultSettings config={config} send={send} projects={p.projects}/>}
@@ -335,7 +336,7 @@ export function FirstOwner({token}:{token:string|null}){
                 {method.active&&<button className={secondary} onClick={()=>send({kind:'restore'})}>Restore original</button>}
               </details>
               <details><summary>Export or erase workspace</summary>
-                <p>Local encrypted storage. The key is on the same device. Downloads are unencrypted. Owner data includes private checks. Learning patterns, guidance trials, comparisons, procedure trials, preparation rules, tools, routines and saved group choices are excluded. Use fictional information only.</p>
+                <p>Local encrypted storage. The key is on the same device. Downloads are unencrypted. Owner data includes private checks. Learning patterns, guidance trials, comparisons, procedure trials, preparation rules, calculator feedback, tools, routines and saved group choices are excluded. Use fictional information only.</p>
                 <button className={secondary} onClick={()=>download('fictional-owner.json',JSON.stringify({version:p.projects.some(project=>project.offers.some(o=>o.checks))?2:1,p:exportable},null,2))}>Export owner data</button>
                 <button className="button button-danger" onClick={()=>{if(confirm('Replace all saved changes and decisions with the original fictional data?'))void send({kind:'erase'})}}>Erase changes</button>
               </details>
