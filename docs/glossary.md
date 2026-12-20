@@ -4,6 +4,8 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Calculator advice v1 and Private procedure comparison v1](decisions/092-private-tool-advice.md) integrate the Judge’s local fit check and the Evolver’s frozen opening proposal. Advice can show one suggestion or question. The optional private comparison can update reversible session counts. Neither selects or runs a calculator. [EXP-112](experiments/EXP-112.md) measures first-move parity, paired gains and losses, extra calls, token use, latency and rejected actions.
+
 [Harness Evolution v17](decisions/091-clarification-procedures.md) adds **Evolver v3** for bounded two-stage decision procedures. The **Judge** proposes a tool or question and interprets an answer in synthetic research. Neither role can calculate, contact someone or authorize anything. The **calculator guide v2** handles explicit choices in the browser. [EXP-111](experiments/EXP-111.md) measures full scenarios, premature suggestions, missed confirmations, unsafe continuations, questions and inference cost. Effort for people remains unmeasured.
 
 [Harness Evolution v16](decisions/090-tool-routing.md) tests the **Judge** on six calculators. Its research role is to select, ask or decline, with no execution authority. The optional **calculator guide v1** lets the person pick a result and check an assumption in the browser. It can only open a blank form or return to the previous form. [EXP-110](experiments/EXP-110.md) measures paired routing errors, model usage, requests before submission and checked answers. Human benefit remains unmeasured.

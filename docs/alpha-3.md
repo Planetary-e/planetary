@@ -18,7 +18,13 @@ Open **My tools → Everyday calculations** in the standalone workspace. Pick sh
 
 Unsure which calculation fits? Choose **Help me choose**, pick the result you need and check the assumption. **No, stop here** explains why the calculation may be misleading. **I’m not sure** shows what information to check. Use **Review my answer** to reconsider or choose another result. **Cancel guide** returns to the previous numbers. **Yes, open blank form** replaces them. Enter your values before choosing **Calculate once**. For rainwater, you can enter the total litres collected if you already know the catch. Switching between area and total clears the previous catch inputs. The guide stays in the browser. The [automatic selector study](experiments/EXP-110.md) found enough mistakes to keep the choice with you.
 
-Each result is checked independently. Editing a number hides the previous answer. Open **Where did this calculator come from?** to see how the formula was obtained. No AI account is needed. The [research study](experiments/EXP-109.md) used synthetic histories. This screen does not mine your history, store calculations or call a provider.
+Each result is checked independently. Editing a number hides the previous answer. Open **Where did this calculator come from?** to see how the formula was obtained. No AI account is needed. The [research study](experiments/EXP-109.md) used synthetic histories. The manual guide and calculations use no model.
+
+### Optional local advice
+
+Under **Everyday calculations**, open **Ask Gemma which calculator fits**. Use invented text only. Try “How many minutes do two shifts overlap today?” Choose **Check once with Gemma**. The verified local model can suggest a calculator and check its fit, ask about one condition or decline. It can be wrong. Review the condition before opening a blank form. Use **Stop advice** during a check. If Gemma is unavailable, the manual picker and guide still work.
+
+To compare the proposed method once, tick **Compare a proposed method privately this time** before submitting. Optionally select your preferred first step. This rating stays out of the model and proposed procedure. Open **Private comparison** to inspect counts, undo the last comparison or erase all counts. A session holds up to 12 comparisons for one hour or until the owner process stops. The proposal cannot change advice or install itself. See [EXP-112](experiments/EXP-112.md) for what was tested.
 
 ## Plan a workshop
 

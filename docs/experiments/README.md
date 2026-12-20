@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-112](EXP-112.md) replays 48 owner advice decisions and tests a real local Gemma workflow with and without a private comparison. Three submissions used two calls each and preserved explicit owner control.
+
 [EXP-111](EXP-111.md) tests two-stage procedures on two banks of 48 fictional scenarios. The revision scored 36/48 against 34/48 with the extra check alone. Two losses and a mistaken continuation after a correction kept automatic suggestions out of the product.
 
 [EXP-110](EXP-110.md) compares selection, clarification and refusal on 72 new synthetic requests. Evolved Gemma scored 45/72 against 46/72 for direct Gemma. Agreement with rules still gave four wrong suggestions. The owner keeps control.
