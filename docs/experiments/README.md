@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-104](EXP-104.md) compares recurring private requirements, one-time copying and manual review across projects. Two shorter v7 policies failed to qualify any stable procedure.
+
 [EXP-103](EXP-103.md) compares randomized private question ordering with passive learning. Twenty of 192 stable profiles qualified, while 58 needed more answers over the full sequence.
 
 [EXP-102](EXP-102.md) tests local and frontier procedures, incomplete feedback and reversal. No method qualified in 96 ordinary short-review profiles.

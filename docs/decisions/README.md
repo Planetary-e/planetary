@@ -86,6 +86,7 @@
 | [082](082-verified-checks.md) | Local preview | Learn from private check resolution without requesting a separate rating |
 | [083](083-procedure-evolution.md) | Local preview | Generate, test and withdraw private check procedures within a separate grant |
 | [084](084-prospective-reviews.md) | Local preview | Compare private question orders prospectively with separate permission |
+| [085](085-joint-preparation.md) | Local preview | Reuse owner-reviewed requirements to prepare a shared choice |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

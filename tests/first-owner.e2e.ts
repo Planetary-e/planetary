@@ -1,3 +1,4 @@
+import { prepareWorkshop } from './preparation-browser.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync,readFileSync,rmSync,statSync,renameSync } from 'node:fs'
@@ -464,6 +465,54 @@ test('Procedure evolution · try, inspect, use and withdraw a new method on mobi
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
     await use('Stop and restore previous order')
     await use('Delete procedure trial')
+    assert.deepEqual(errors,[])
+  }finally{
+    await app.close()
+    await browser.close()
+    if(prior===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=prior
+    rmSync(root,{recursive:true,force:true})
+  }
+})
+
+test('Joint preparation · learn, review new options, withdraw and retain independent checks on mobile',async()=>{
+  const prior=process.env.PLANETARY_RUNTIME
+  const root=mkdtempSync(resolve(tmpdir(),'planetary-preparation-'))
+  process.env.PLANETARY_RUNTIME=root
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  const app=await firstOwner()
+  try{
+    const page=await browser.newPage({viewport:{width:390,height:844}})
+    page.setDefaultTimeout(5000)
+    const errors:string[]=[]
+    page.on('request',req=>{
+      if(new URL(req.url()).origin!==new URL(app.url).origin)errors.push('external')
+      if(req.method()==='POST'&&['review','ask'].includes(req.postDataJSON().command.kind))errors.push('delegation')
+    })
+    await page.goto(app.url)
+    await prepareWorkshop(page)
+    await page.reload()
+    await page.getByText('Recurring requirements ready').waitFor()
+    await page.getByText('Export or erase workspace').click()
+    const download=page.waitForEvent('download')
+    await page.getByRole('button',{name:'Export owner data'}).click()
+    const p=JSON.parse(readFileSync(await (await download).path(),'utf8')).p
+    assert(!('preparation' in p))
+    assert.equal(p.projects[0].offers[2].checks.length,2)
+    await page.getByRole('button',{name:'Delete preparation rule'}).click()
+    await page.getByText('Reuse recurring requirements').waitFor()
+    await page.getByRole('button',{name:'Choose Studio annex'}).waitFor()
+    await page.getByLabel('My projects').selectOption('3')
+    await page.getByLabel('Use a previous list once').selectOption('0-2')
+    await page.getByLabel('Another requirement for this project').fill('Permission is signed')
+    await page.getByLabel('Check Printed index',{exact:true}).check()
+    await page.getByLabel('Printed index · Permission is signed').selectOption('yes')
+    await page.getByLabel('Another requirement for this project').fill('Permission is current')
+    assert.equal(await page.getByLabel('Printed index · Permission is current').inputValue(),'unknown')
+    assert.equal(await page.getByLabel('Printed index · Backup is ready').inputValue(),'unknown')
+    await page.getByRole('button',{name:'Save reviewed requirements'}).click()
+    await page.getByText('Reuse recurring requirements').waitFor()
+    await page.getByRole('heading',{name:'Can you confirm that Clearance is approved?'}).waitFor()
     assert.deepEqual(errors,[])
   }finally{
     await app.close()

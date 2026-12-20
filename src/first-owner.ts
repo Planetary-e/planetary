@@ -1,3 +1,4 @@
+import { changePreparation, livePreparation, trackPreparation, type Preparation, type PrepareEdit } from './preparation.ts'
 import { changeEvolution, liveEvolution, trackReview, type Evolution, type EvolveEdit } from './evolution.ts'
 import { changeComparison, liveComparison, observeChecks, record, skip, startAttempt, type Comparison, type ComparisonEdit } from './outcome-learning.ts'
 import { advance, changeGuidance, guide, liveGuidance, type GuideEdit, type Guidance } from './guidance.ts'
@@ -15,7 +16,7 @@ export type Project = {
 }
 export type Portfolio = {
   projects:Project[], reserve?:{euros:number, confirmed:number, expires:number},
-  evolution?:Evolution, comparison?:Comparison, guidance?:Guidance, learning?:Learning, method?:MethodState, disabled:string[]
+  preparation?:Preparation, evolution?:Evolution, comparison?:Comparison, guidance?:Guidance, learning?:Learning, method?:MethodState, disabled:string[]
 }
 export const day = hour*24
 export const founder = 'Inés Vidal'
@@ -127,7 +128,7 @@ export function brief(p:Portfolio,index:number,now:number) {
 }
 
 export type Edit =
-  | EvolveEdit | EvidenceEdit | LearningEdit | GuideEdit | ComparisonEdit
+  | PrepareEdit | EvolveEdit | EvidenceEdit | LearningEdit | GuideEdit | ComparisonEdit
   | {kind:'revise', goal:string, euros:number, hours:number, deadline:number, minimum?:number}
   | {kind:'reserve',euros:number} | {kind:'forget'|'reopen'|'restore'|'adopt'|'erase'}
   | {kind:'decide', choice:number, next:string} | {kind:'evaluate',outcome:string,completed?:boolean}
@@ -150,12 +151,22 @@ export function edit(original:Portfolio,index:number,cmd:Edit,now:number,standal
   const view=current(p,index,now)
   const {project,best,valid,ask}=view
   const before=JSON.stringify(project)
+  if(!livePreparation(p,now))delete p.preparation
   const lab=liveEvolution(p,now)
   if(!lab)delete p.evolution
   const c=liveComparison(p,now)
   if(!c)delete p.comparison
   let tracking=c?.pending?.index===index?c:undefined
   switch(cmd.kind){
+    case 'learnPreparation':case 'forgetPreparation':case 'declinePreparation':case 'prepareEvidence':case 'copyEvidence':
+      requireThat(standalone)
+      if(cmd.kind==='prepareEvidence'||cmd.kind==='copyEvidence'){
+        requireThat(!tracking&&!lab?.sources.some(s=>!lab.stopped&&!s.done&&s.index===index),
+          'Finish the existing private comparison before preparing options.')
+      }
+      changePreparation(p,view,cmd,now)
+      if(cmd.kind==='prepareEvidence'||cmd.kind==='copyEvidence')reopen(project)
+      break
     case 'startProspective':case 'startEvolution':case 'useProcedure':case 'stopEvolution':case 'forgetEvolution':
       requireThat(standalone)
       if(cmd.kind==='startEvolution'||cmd.kind==='startProspective')requireThat(!c&&!liveGuidance(p.guidance,now)?.trials.clarification,
@@ -258,6 +269,7 @@ export function edit(original:Portfolio,index:number,cmd:Edit,now:number,standal
     case 'erase':return portfolio(now)
     default:requireThat(false)
   }
+  trackPreparation(p,index,cmd,now,standalone)
   if(lab)trackReview(p,index,cmd,now,standalone,
     lab.trial&&cmd.kind==='addEvidence'?current(p,index,now).ask?.i:undefined)
   if(c?.pending&&(cmd.kind==='forget'||cmd.kind==='reserve'))skip(c)

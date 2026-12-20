@@ -2,6 +2,8 @@
 
 ## Direction · 20 December 2026
 
+[Harness Evolution v8](decisions/085-joint-preparation.md) adds [joint preparation](alpha-3.md#prepare-a-joint-choice) from three ordinary lists, plus one-time reuse without learning. In [EXP-104](experiments/EXP-104.md), repeated clauses fell from 512 to 56 across 96 synthetic projects. All 512 status judgments remained. Six harder cases would have produced incorrect shortlists without owner intervention. V7 stays unchanged after two shorter trials failed. Next measure how often people catch omitted conditions and whether reusable lists actually reduce effort.
+
 [Harness Evolution v7](decisions/084-prospective-reviews.md) adds an optional [randomized comparison](alpha-3.md#compare-orders-as-i-work) with a frozen proposal and two independent requirements for adoption. In [EXP-103](experiments/EXP-103.md), 20/192 new stable profiles qualified versus zero with v6. Follow-up gained 98 early resolutions. Over the whole sequence, 58 profiles spent more answers. Changing the schedule reduced adoption to 14. Keep this optional and investigate lower exposure to experimental orders.
 
 [Harness Evolution v6](decisions/083-procedure-evolution.md) adds an optional [private procedure trial](alpha-3.md#test-a-new-private-procedure) with two bounded versions and automatic withdrawal. [EXP-102](experiments/EXP-102.md) found 331/384 early resolutions versus 145 with original order after complete synthetic teaching. Ordinary answers qualified zero of 96 profiles. The blind language check regressed before fallback. Keep ordinary order as the default. Next investigate prospective comparisons using only observed private outcomes.

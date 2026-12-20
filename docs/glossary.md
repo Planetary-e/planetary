@@ -4,6 +4,8 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Harness Evolution v8](decisions/085-joint-preparation.md) learns recurring requirements from three private lists and prepares multiple options for a joint choice. The owner selects targets and supplies every status. Measure repeated clauses, statuses, saves, missed requirements and shortlist agreement in [EXP-104](experiments/EXP-104.md).
+
 [Harness Evolution v7](decisions/084-prospective-reviews.md) prospectively compares four question orders with separate private permission. Only the first two eligible checks can change order. Measure adoption, paired early resolutions, total answers, added burden by owner and rollback in [EXP-103](experiments/EXP-103.md).
 
 [Harness Evolution v6](decisions/083-procedure-evolution.md) is a private process for proposing, testing and withdrawing two-step check procedures. It can only reorder existing requirements. Measure paired early resolutions, question counts, qualification, fallback and regression after change in [EXP-102](experiments/EXP-102.md).

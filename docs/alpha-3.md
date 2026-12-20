@@ -32,6 +32,22 @@ Library lab becomes the fallback. The private question asks only whether Marta i
 
 Under **Review conditions**, update a status or **Forget checks and hold option**. Adding fresh requirements can release the hold. Edits reopen your decision and clear any retained group choice for this project. A checked offer replacement also needs fresh review. Checks expire within 24 hours. Shorten this by moving the project deadline earlier. Changing the goal or deadline requires rechecking. A live group review must end before edits. See [the measurements and limitations](experiments/EXP-097.md).
 
+## Prepare a joint choice
+
+In the standalone preview, find **Prepare a joint choice**. If an earlier list already fits, select it under **Use a previous list once**. This requires no learning. Select the destination options and review every fact separately.
+
+To try learning on a fresh fictional workspace, open **Reuse recurring requirements** and choose **Learn from three private lists**. Under **European research proposal**, use **Review conditions** to save each of these fictional updates on its own option.
+
+| Option | Fictional update |
+|---|---|
+| Baltic visit | Clearance is approved and Backup is ready and Travel is included |
+| Partner briefing | Clearance is approved and Backup is ready and Translation is ready |
+| Open clinic | Clearance is approved and Backup is ready and Venue is booked |
+
+Return to **Porto workshop**. Inspect the two recurring requirements and their sources. Select **Check Library lab** and **Check Studio annex**. Every status starts uncertain. If a new requirement applies, enter it before saving. For this demonstration, confirm both facts for Library lab and only clearance for Studio annex. Choose **Save reviewed requirements**. Only one option qualifies. Confirm the backup when asked. Both options now qualify for separate review in the [connected preview](#take-the-same-project-to-a-group). No message has been sent.
+
+A rule can miss new obligations. Use ordinary review if several conditions change. **These no longer apply** stops suggestions. **Delete preparation rule** removes the rule. Use **Review conditions** on each destination to change or forget a saved check. The grant lasts at most 24 hours and allows four uses. Reusing the words never renews authority to share anything. See [EXP-104](experiments/EXP-104.md) for costs and failure cases.
+
 ## Compare orders as I work
 
 Use fictional information only. In standalone Alpha 3 open **Improve how I check options**, **Test a new procedure**, then **Compare orders as I work**. Read the cost warning. Leave automatic application unchecked if you want to decide after seeing the results. Separately allow the trial to vary question order and choose **Start private comparison**. Existing checks keep their order.

@@ -112,7 +112,7 @@ export function projectLink(book:{
       revision=randomUUID()
     }
     const now=clock()
-    const {learning,guidance,comparison,evolution,...projectView}=p
+    const {learning,guidance,comparison,evolution,preparation,...projectView}=p
     return {revision,p:projectView,now,link:status(now),outcomes:book.outcomes?.()}
   }
   return handle
