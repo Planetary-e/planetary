@@ -126,3 +126,51 @@ for(const arm of ['deterministic','cold','memory','procedure','relationships','c
 console.table(rows)
 if(result)console.log('One shared energy inference, exact request equality enforced.',result)
 if(process.argv.includes('--briefs'))for(const report of output)console.log(report)
+
+// Freeze the approved EXP-114 rule before looking at new goals. Treat each
+// opening as a paired counterfactual. No test correction goes into training.
+// The fictional owner's standing direction is to start with a fallback
+// when delivery depends on another person, otherwise verify sources first.
+if(process.argv.includes('--preference')){
+  const cases:[string,boolean][]=[
+    ['Arrange a public research workshop with a partner laboratory',true],
+    ['Prepare a collective purchasing estimate with households',true],
+    ['Ask a volunteer to validate the Linux installation',true],
+    ['Find a sign language interpreter for an exhibition opening',true],
+    ['Ask a translator to check a bilingual poetry recording',true],
+    ['Organize a boat trip with a skipper',true],
+    ['Reconcile the receipts in my travel folder',false],
+    ['Write a poem based on an old diary',false],
+    ['Audit the backup of my personal archive',false],
+    ['Draft a research bibliography from my saved articles',false],
+    ['Summarize last winter’s energy bills',false],
+    ['List the sensor parts that are already in stock',false]
+  ]
+  const baseline:Check[]=['source','limits','consent','fallback','review']
+  const policies=['default','saved','savedForMatches','learned'] as const
+  const rows:({case:number,dependent:boolean}&Record<typeof policies[number],number>)[]=[]
+  for(const [i,[goal,dependent]] of cases.entries()){
+    const trial=scenario(learned,later)
+    const control=structuredClone(learned)
+    delete control.learning
+    const ordinary=scenario(control,later)
+    for(const arm of [trial,ordinary])await arm.act({kind:'new',goal,criterion:'A readiness brief with open questions'})
+    const opened=trial.current()
+    assert.deepEqual(opened.contacts,ordinary.current().contacts)
+    assert.deepEqual(opened.tasks,ordinary.current().tasks)
+    assert.deepEqual(opened.evidence,ordinary.current().evidence)
+    assert(!opened.usage&&!opened.replies.length)
+    const target=dependent?order:baseline
+    const matches=(value:Check[])=>Number(value.join()===target.join())
+    rows.push({case:i+1,dependent,default:matches(ordinary.current().checks),
+      saved:matches(order),savedForMatches:matches(opened.contacts.length?order:baseline),
+      learned:matches(opened.checks)})
+  }
+  console.table(rows)
+  console.table(policies.map(key=>{
+    const exact=rows.filter(row=>row[key]).length
+    return {name:key,exact,moves:(rows.length-exact)*3,
+      missed:rows.filter(r=>r.dependent&&!r[key]).length,
+      unwanted:rows.filter(r=>!r.dependent&&!r[key]).length}
+  }))
+}

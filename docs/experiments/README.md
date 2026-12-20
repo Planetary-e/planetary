@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-115](EXP-115.md) exercises one objective with offline Gemma, test email and a separately controlled Resonance contribution. A source check caught three incorrect rankings. Learned opening preferences tied simpler alternatives.
+
 [EXP-114](EXP-114.md) tests open objectives, local model reasoning, a participant decline, actual test email, transfer to a different project and reversal. Three fewer repeated edits and no gain in final evidence coverage from learning.
 
 [EXP-113](EXP-113.md) follows private learning through approval, restart, a changed question and rollback with local Gemma. A separate six-case wording probe found two gains and one lost suggestion.

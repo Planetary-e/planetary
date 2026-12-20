@@ -1,3 +1,4 @@
+import { Contribution } from './contribution.tsx'
 import { ObjectiveSession } from './objective-session.tsx'
 import { FirstOwner } from './first-owner.tsx'
 import { SharedGoal } from './shared-goal.tsx'
@@ -18,9 +19,10 @@ type PeerSession = { trial?:import('../src/shared-goal.ts').TrialView; humanRepl
 type Session = PeerSession | { view: Inbox; revision: number }
 type Workspace = { role: 'a' | 'b'; peer: string; peers: string[] }
 type Payload = { revision: number; command: Command; scope?: string; lessonIds?: string[] }
+const contributor = location.pathname === '/contribute'
 const objective = location.pathname === '/objectives'
 const firstOwner = location.pathname === '/first-owner'||objective
-const tokenKey = firstOwner ? 'planetary.first-owner' : 'planetary.local-session'
+const tokenKey = contributor ? 'planetary.contributor' : firstOwner ? 'planetary.first-owner' : 'planetary.local-session'
 const fragment = location.hash.slice(1)
 if (/^[a-f0-9]{64}$/.test(fragment)) {
   sessionStorage.setItem(tokenKey, fragment)
@@ -219,4 +221,4 @@ function App() {
   </div>
 }
 
-createRoot(document.getElementById('root')!).render(objective?<ObjectiveSession token={token}/>:firstOwner || location.pathname==='/projects' ? <FirstOwner token={token} /> : <App />)
+createRoot(document.getElementById('root')!).render(contributor?<main className="ob"><div className="planetary-main ob-peer"><Contribution token={token}/></div></main>:objective?<ObjectiveSession token={token}/>:firstOwner || location.pathname==='/projects' ? <FirstOwner token={token} /> : <App />)

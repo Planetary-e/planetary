@@ -20,6 +20,8 @@ Write a goal in your own words. You can leave the criterion blank. The first out
 
 For an optional local model draft, use **Review local AI input** before adding or completing tasks or requesting contributions. Inspect the exact goal, criterion and selected confirmed notes. **Ask Gemma once** uses the [existing local installation](alpha-3.md) on a prepared Apple silicon Mac. One worker, one call, 120 seconds maximum. It closes after the request. There is no remote fallback. A missing model leaves the manual workflow available. **Restore local outline** removes the draft and resets completion. Confirmed facts, suggested text and real authorization have different meanings. Model text never invokes a tool or sends a message.
 
+A [source check](alpha-4-grounding.md) can flag an ambiguous numerical claim or place a contradictory draft on hold. Inspect the sources, request a fresh draft or restore the local outline. A draft can still be wrong even when no warning appears.
+
 ### A research brief
 
 Try this fictional objective.
@@ -47,8 +49,26 @@ Check the collective quote and the superseded price. A reply from Noa offers a r
 
 For a reproducible rehearsal, enable learning before a repair workshop, a Linux release and the consortium. Move **Prepare a fallback** to the top in each. Record success only for a fictional result you actually reviewed. If all three qualify, approve version 1. Compare the energy project with a solo project. Record a conflicting result and check that the ordinary order returns. The [matched script](../scripts/objective-study.ts) automates this path.
 
+## Ask a second person on this computer
+
+Use two separate browser profiles with fictional information only. Follow the [Resonance setup](local-network.md) with the pinned checkout and separately prepared dependencies. Set DEPS to that dependency directory. Leave the existing checkout unchanged.
+
+```sh
+npm run alpha:4:pair -- ../resonance "$DEPS"
+```
+
+Open the printed owner and contributor launchers in different browser profiles. Keep both links private. This disposable workspace starts fresh. You have ten minutes from launch for one exchange. Restart for another trial. Ctrl+C removes the temporary workspace on normal shutdown.
+
+1. In the owner view, enter “Plan a community energy resilience workshop and collective purchasing of battery lamps for households” with “A report with an independent count and a host” as the criterion. Optionally review the input and ask Gemma once.
+2. Select **Simulate asking Noa** to obtain a host by test email. Finish any workspace edits before connecting. Editing after agreement closes the exchange.
+3. Choose **Allow this connection** separately in each view. In the owner view select **Use household count question**, read the exact wording and choose **Send this question**. You can also type a different one-line question for any eligible objective.
+4. In the contributor view decline or enter a fictional count and choose **Share this answer**. In the owner view choose **Review contribution**. Nine would leave a shortfall of three. Thirteen would still require actual orders and safety checks. Conflicting counts require reconciliation. A free-text answer remains for personal assessment.
+5. Withdraw from either side. The paired assessment disappears and the email contribution remains. The application excludes the temporary exchange from downloads and learning. People can still remember or copy what they read.
+
+The [results](experiments/EXP-115.md) include a complete offline Gemma and local Resonance run. The same computer supervises both roles. The two sessions cannot demonstrate isolation between physical devices.
+
 ## Limits
 
-The private directory uses a software key on the same machine. The host can read both. No real people should be contacted. Contact matching uses words and a finite fictional directory. Local peers and all participant decisions are scripted. The email transport is real and loopback-only. Missing expertise remains a gap. The [separate Resonance test](alpha-4-sharing.md) verifies one narrow form of procedure comparison outside the UI. WhatsApp and voluntary migration to a new owner remain independent work.
+The private directory uses a software key on the same machine. The host can read both. No real people should be contacted. Contact matching uses words and a finite fictional directory. Directory contact replies are scripted. The optional paired exchange accepts a separately entered answer. The email transport is real and loopback-only. Missing expertise remains a gap. The [separate Resonance test](alpha-4-sharing.md) verifies one narrow form of procedure comparison outside the UI. WhatsApp and voluntary migration to a new owner remain independent work.
 
 The [architecture decision](decisions/094-objective-workspace.md), [intent tests](alpha-4-intent.md) and [full results](experiments/EXP-114.md) describe what the preview can and cannot demonstrate.

@@ -5,7 +5,7 @@ import './objective.css'
 
 type Send = (action:ObjectiveAction)=>void
 type Work = NonNullable<ObjectiveView['current']>
-type Props = {view:ObjectiveView,send:Send,busy:boolean,cancel:()=>void,error:string,classic:()=>void}
+type Props = {consultation?:React.ReactNode,view:ObjectiveView,send:Send,busy:boolean,cancel:()=>void,error:string,classic:()=>void}
 const primary='button button-primary'
 const secondary='button button-secondary'
 const danger='button button-danger'
@@ -123,8 +123,14 @@ function Strategy({work,send}:{work:Work,send:Send}){
   return <section className="card">
     <p className="eyebrow">{usage?'Gemma draft':'Local draft · No AI'}</p>
     <h2>{{clarify:'One question first',investigate:'What to investigate',reconsider:'Reconsider the objective',proceed:'A way forward'}[plan.mode]}</h2>
+    {!!work.grounding?.warnings.length&&<div className="ob-tint" role="alert">
+      <strong>{work.grounding.blocked?'Draft on hold':'Check the evidence'}</strong>
+      {work.grounding.warnings.map(w=><p key={w}>{w}</p>)}
+      {work.evidence.filter(n=>work.grounding?.sources.includes(n.id)).map(n=><p key={n.id}>{n.source} · {n.text}</p>)}
+      {work.grounding.blocked&&<p>Restore the local outline or ask for another draft before taking action.</p>}
+    </div>}
     <p>{plan.strategy}</p>
-    {!work.closed&&plan.mode!=='reconsider'&&<div className="ob-tint"><strong>First check</strong><p>{work.next[0]}</p></div>}
+    {!work.closed&&!work.grounding?.blocked&&plan.mode!=='reconsider'&&<div className="ob-tint"><strong>First check</strong><p>{work.next[0]}</p></div>}
     {plan.gap&&<p><strong>Still needed</strong> · {plan.gap}</p>}
     {plan.question&&<blockquote>{plan.question}</blockquote>}
     {usage&&<small>{usage.calls} local {usage.calls===1?'call':'calls'} · {usage.input} input and {usage.output} output tokens · {(usage.ms/1000).toFixed(1)} seconds. AI can invent details or miss alternatives. Check the sources.</small>}
@@ -153,10 +159,10 @@ function Tasks({work,send}:{work:Work,send:Send}){
     <div className="ob-line"><h2>Tasks</h2><strong>{done} / {work.tasks.length} done</strong></div>
     <progress aria-label="Task progress" value={done} max={work.tasks.length||1}/>
     <ul className="ob-list">{work.tasks.map((task,at)=><li key={at}>
-      <label className="ob-task"><input type="checkbox" checked={task.done} disabled={!!work.closed}
+      <label className="ob-task"><input type="checkbox" checked={task.done} disabled={!!work.closed||work.grounding?.blocked}
         onChange={e=>send({kind:'task',at,done:e.target.checked})}/><span>{task.text}</span></label>
     </li>)}</ul>
-    {!work.closed&&work.plan.mode!=='reconsider'&&<form key={work.tasks.length} onSubmit={e=>{
+    {!work.closed&&!work.grounding?.blocked&&work.plan.mode!=='reconsider'&&<form key={work.tasks.length} onSubmit={e=>{
       e.preventDefault()
       send({kind:'addTask',text:String(new FormData(e.currentTarget).get('task')).trim()})
     }}>
@@ -189,7 +195,7 @@ function Checks({work,send}:{work:Work,send:Send}){
 }
 
 function People({work,view,send}:{work:Work,view:ObjectiveView,send:Send}){
-  const held=work.plan.mode==='reconsider'
+  const held=work.grounding?.blocked||work.plan.mode==='reconsider'
   return <section className="card">
     <h2>Who could help?</h2>
     {work.replies.length>0&&<div role="status">{work.replies.map(r=><div key={r.id} className="ob-tint">
@@ -253,7 +259,7 @@ function Outcome({work,send}:{work:Work,send:Send}){
   </section>
 }
 
-export function Objectives({view,send,busy,cancel,error,classic}:Props){
+export function Objectives({consultation,view,send,busy,cancel,error,classic}:Props){
   const [creating,create]=useState(false)
   const {current}=view
   useEffect(()=>{
@@ -289,6 +295,7 @@ export function Objectives({view,send,busy,cancel,error,classic}:Props){
             {work?<><h1>{work.goal}</h1>
               <Strategy work={work} send={send}/>
               <Tasks work={work} send={send}/>
+              {consultation}
               <People work={work} send={send} view={view}/>
               <Checks work={work} send={send}/>
               <Outcome work={work} send={send}/>
