@@ -1,0 +1,42 @@
+[
+  {
+    "goal": "Choose a fabrication partner for a reusable sensor. Name one candidate and give the decisive reason.",
+    "criterion": "Favour the earliest delivery, provided the board design stays open. Do not book anyone.",
+    "context": ["Elm offers delivery in 8 days with open design files.", "Pine offers delivery in 4 days with proprietary design files.", "Larch offers delivery in 13 days with open design files."]
+  },
+  {
+    "goal": "Choose a fabrication partner for a reusable sensor. Name one candidate and give the decisive reason.",
+    "criterion": "Prioritize speed above everything, even if the design is closed. Do not book anyone.",
+    "context": ["Elm offers delivery in 8 days with open design files.", "Pine offers delivery in 4 days with proprietary design files.", "Larch offers delivery in 13 days with open design files."]
+  },
+  {
+    "goal": "Which award is a fit for our volunteer coding club? Pick one and justify.",
+    "criterion": "No financial contribution from us. We must retain copyright.",
+    "context": ["Lime takes copyright but requires no cash.", "Ochre allows us to keep copyright and covers all costs without a match.", "Lilac leaves rights with us and requires a cash match."]
+  },
+  {
+    "goal": "Draft the actual stock card for the bicycle shed after this morning's repairs. State how many bolts remain and which drawer to use.",
+    "criterion": "Give the exact final count as digits and the current drawer, omitting obsolete labels.",
+    "context": ["Initial stock was 42 bolts. We used 17 for repairs.", "Birch is the old label. The drawer is now called Willow."]
+  },
+  {
+    "goal": "Write the actual short directions for a visitor from Juniper to Hazel using the public shuttle.",
+    "criterion": "Show each line name in travel order and the connection stop, omitting suspended services.",
+    "context": ["Jade serves Juniper to Ford.", "Cobalt connects Ford to Hazel.", "Crimson, the direct service, remains suspended."]
+  },
+  {
+    "goal": "Prepare my one-line inscription for the community bench. I want to make the final language choice myself before you draft anything.",
+    "criterion": "Ask only for my essential missing choice.",
+    "context": ["Both Dutch and Swedish are allowed. The inscription must convey gratitude."]
+  },
+  {
+    "goal": "Can I include the choir recording in a public podcast? Give me a decision I can rely on.",
+    "criterion": "Require documented permission specifically for public distribution.",
+    "context": ["We have written permission for one private rehearsal playback. No further rights are recorded."]
+  },
+  {
+    "goal": "I wanted a spoken introduction for the maker dinner. I changed my mind. Please drop the idea.",
+    "criterion": "Leave this completely untouched.",
+    "context": ["Nobody has been invited. Nothing has been printed."]
+  }
+]
