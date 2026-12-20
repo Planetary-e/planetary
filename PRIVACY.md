@@ -2,6 +2,14 @@
 
 **Design goal awaiting verification.** Privacy limits visible content. Anonymity protects identity against a specified observer. Unlinkability limits the ability to connect actions. State the observer, data, duration and evidence for each claim. Network anonymity remains unproven in the pilot.
 
+## Alpha 5 synthetic workspace
+
+Use invented records only. New entries have a topic, source, type and explicit lifetime of one, seven, thirty or 365 days. No automatic renewal. Owner-confirmed does not imply independently verified. A project update stays in that project unless entered globally. The owner can still inspect all entries in private memory and the private JSON summary. Opinions and observations stay outside model context. Corrections can invalidate drafts. Check accepted tasks, copied material and downloads separately. Neither simulated time nor a local software key protects against a compromised host.
+
+Each model job has one approval, no network fallback and no tool access. A project question can replace the last question and reply, stored for up to one day and included in that private report. A selection change alone does not erase it. No provider credentials are collected. A fictional free-text guest sees only an approved question. The reserved attempt survives failure. Raw replies stay outside the vault, inference, learning and downloads. Dismiss, reload or change state to clear the browser view. An active tab clears it after five minutes. Browser suspension or copying can outlast this interval. Do not rely on this as recall or secure erasure. Only a separate, supervised synthetic rehearsal uses a new guest vault.
+
+The [mobile deployment proposal](docs/alpha-5.md#safety-and-devices) is disabled. Local testing cannot authorize a real-device connection or a personal deployment.
+
 ## Alpha 4 rehearsal
 
 [Dependency review](docs/decisions/096-dependency-learning.md) may send the goal and criterion to the local worker only after approval. Its decision and quoted span remain in the encrypted record until invalidated, reset or erased. The private task attached to a paired question stays on the owner side. A contributor may add an optional label visible to the owner.

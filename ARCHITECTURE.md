@@ -2,6 +2,10 @@
 
 The [Planetary glossary](docs/glossary.md) names the people, agent roles, processes and shared services in the prototype.
 
+## Personal continuity
+
+[Decision 097](docs/decisions/097-personal-continuity.md) extends the same local owner process and encrypted workspace. Source-labelled records support joint scope and topic conflict checks, project-only visibility, explicit replacement and expiry. The [catch-up view](src/objective/continuity.ts) is derived on read. A reviewed local follow-up survives restart for up to a day. There is no transcript cache. [Role choices](src/objective/engines.ts) bind model, effort and token ceiling at the server. They grant no authority to call a worker. [Free-form guest mail](src/objective/letters.ts) uses a reserved single attempt and a disposable loopback mailbox. It is separate from project evidence, inference, learning and the paired Resonance session. See the [audit](docs/alpha-5-inference.md) for what actually runs.
+
 ## The objective workspace
 
 [Decision 094](docs/decisions/094-objective-workspace.md) adds an objective-first view to the same authenticated owner service, with a separate default runtime and a private record in the existing vault. The [workspace](src/objective/workspace.ts) recomputes evidence, eligible contributors and an owner-only report. Optional local [reasoning](src/objective/reasoning.ts) returns drafts. The [learner](src/objective/learning.ts) can only reorder five checks. The [communication boundary](src/objective/contributor.ts) accepts public fictional requests, uses the loopback SMTP mailbox for agentless participation and simulates peer responses. [Resonance transfer](docs/alpha-4-sharing.md) remains a separate verification.
