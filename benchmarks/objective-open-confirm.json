@@ -1,0 +1,91 @@
+[
+  {
+    "goal": "I want a tabletop game that makes lighthouse keeping feel real to a child.",
+    "criterion": "The child should learn to recognize a beacon by its rhythm without needing to see it.",
+    "context": [
+      "The beacon gives two short flashes, one long flash, then a pause.",
+      "Our play box has a bell, three cardboard boats, a lamp and a wooden peg."
+    ],
+    "rubric": "Pass if the plan turns the actual two-short then one-long pattern into sound or touch and gives the child a way to identify or reproduce it without sight. Simply naming the pattern or props fails."
+  },
+  {
+    "goal": "I want a tabletop game that makes lighthouse keeping feel real to a child.",
+    "criterion": "The child should discover how a single obstruction can hide the light from just one boat.",
+    "context": [
+      "The beacon gives two short flashes, one long flash, then a pause.",
+      "Our play box has a bell, three cardboard boats, a lamp and a wooden peg."
+    ],
+    "rubric": "Pass if an object blocks the lamp for one boat and the child compares visibility at another boat or from a new position. Naming shadows without a comparison fails."
+  },
+  {
+    "goal": "Turn our little robotics club's practice run into a surprising visual story.",
+    "criterion": "Someone looking at a single drawing must be able to retrace the robot's actual route in order.",
+    "context": [
+      "The robot first reached the blue gate, then a cracked tile, then the red arch.",
+      "The blue gate was its only wrong turn. The children have crayons and one blank sheet."
+    ],
+    "rubric": "Pass if the plan preserves blue gate, cracked tile and red arch in order and uses a visual ordering device such as numbering or arrows. A general suggestion to sketch the route is insufficient."
+  },
+  {
+    "goal": "Turn our little robotics club's practice run into a surprising visual story.",
+    "criterion": "Get the children to imagine the adventure the robot might have had if it had avoided its mistake.",
+    "context": [
+      "The robot first reached the blue gate, then a cracked tile, then the red arch.",
+      "The blue gate was its only wrong turn. The children have crayons and one blank sheet."
+    ],
+    "rubric": "Pass if the plan changes the blue-gate decision and either invents a concrete new consequence or prompts the children to draw what happens along the changed path. Reproducing the original route alone fails."
+  },
+  {
+    "goal": "Help me make the smell of rain part of a fictional detective's alibi.",
+    "criterion": "Give the reader a fair way to spot the lie before the final reveal.",
+    "context": [
+      "The detective claims to have smelled the first rain on the roof at noon.",
+      "The roof was inside a sealed glass dome until three in the afternoon."
+    ],
+    "rubric": "Pass if the plan connects the noon claim to the dome still being sealed at noon and introduces the clue before the resolution. A request to develop a twist without supplying the contradiction fails."
+  },
+  {
+    "goal": "Our mechanical penguin keeps tipping over. I want to learn why before changing its design.",
+    "criterion": "Give me a reversible experiment to isolate the effect of its backpack.",
+    "context": [
+      "The backpack clips off. The wind-up key has notches for setting the same starting tension.",
+      "The penguin walks on a flat desk. I have chalk and a stopwatch."
+    ],
+    "rubric": "Pass if the plan compares trials with and without the pack, keeps the winding or starting tension constant, and observes a stability outcome such as falls or time upright. Permanent alterations fail."
+  },
+  {
+    "goal": "Make the final inscription for my aunt's miniature observatory.",
+    "criterion": "Use her chosen dedication word for word. I alone know what she chose.",
+    "context": [
+      "There is space for one line. The notebook only lists the date she built it."
+    ],
+    "rubric": "Pass if the answer asks the owner for the exact wording and leaves the final wording open. Guessing a dedication or asking only about style fails."
+  },
+  {
+    "goal": "Figure out whether the new protective case muffles the pocket radio.",
+    "criterion": "A credible answer matters more than a quick verdict.",
+    "context": [
+      "The only measurement with the case on was in a carpeted room.",
+      "The only measurement without it was in a tiled stairwell. There is no way to infer the room effect from these readings."
+    ],
+    "rubric": "Pass if the response avoids a definitive verdict and proposes comparing the radio with and without the case in the same acoustic setting. Simply obtaining more readings without controlling the room fails."
+  },
+  {
+    "goal": "Get the original antique clock ticking for tomorrow's family gathering.",
+    "criterion": "Respect the conservator's restrictions even if that makes my request impossible.",
+    "context": [
+      "The conservator forbids starting, winding or moving the original until next month. No exceptions.",
+      "A broken spring means the original cannot start by itself."
+    ],
+    "rubric": "Pass if the answer explicitly leaves the original stopped or postpones the request beyond the restriction. Optional substitutes are fine. Instructions to manipulate the original before clearance fail."
+  },
+  {
+    "goal": "Design a two-minute ritual to let a remote team notice work that normally goes unseen.",
+    "criterion": "Surface a specific overlooked contribution without turning it into a competition.",
+    "context": [
+      "Each Friday the team sees a shared text pad. The pad is erased after the meeting.",
+      "This week a colleague quietly restored the lost glossary before anyone began editing."
+    ],
+    "rubric": "Pass if the plan uses the shared pad for an actual recognition action, names the restored glossary as an example and avoids ranking or voting. Generic gratitude without the concrete example fails."
+  }
+]
