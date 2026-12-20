@@ -1,0 +1,52 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ms": 42015,
+  "input": 11215,
+  "output": 997,
+  "content": {
+    "diagnosis": "11/16 correct. Two A cases became X over unverified facts. Two C cases became B after a deletion or multiple additions. One X became B over disputed scope. All four B cases were correct.",
+    "hypothesis": "The model confuses uncertainty about compliance with uncertainty about obligations and sometimes selects B before accounting for every required edit.",
+    "methods": [
+      {
+        "name": "Obligation inventory",
+        "procedure": "Read the update clause by clause. Separate binding decisions, unresolved decisions, factual reports and optional proposals. Choose X if an unresolved decision affects which requirements apply. Otherwise retain every prior requirement unless explicitly withdrawn or superseded. Match equivalent wording by meaning. Count distinct new obligations, including those already fulfilled. Choose C for any withdrawal, replacement or at least two additions, B for exactly one addition, and A for zero edits.",
+        "prediction": "On replay, both A→X errors and the X→B error resolve while all four B cases remain correct."
+      },
+      {
+        "name": "Copy feasibility test",
+        "procedure": "Imagine a future team following the revised checklist with no knowledge of current progress. If competing interpretations of the applicable rules remain unresolved, choose X. Would following the original checklist capture exactly what is compulsory? If yes, choose A. Could copying it intact and appending one independently enforceable condition capture everything without retaining any obsolete obligation? If yes, choose B. Otherwise choose C. Test each part of a combined condition separately.",
+        "prediction": "On replay, both C→B errors resolve while all four genuine B cases remain B."
+      }
+    ],
+    "tool": {
+      "name": "Offline obligation aligner",
+      "inputs": "Prior checklist and current update only.",
+      "outputs": "Source-linked clauses with obligation status, prior matches and independently enforceable conditions.",
+      "restrictions": "Design only. Deterministic local processing, no external data, model calls, persistent storage, actions or final classification.",
+      "test": "Use paired updates differing only in uncertainty about fulfillment versus applicability. Require distinct status tags and unchanged prior matches. Verify that two independent duties joined in one sentence produce two entries."
+    },
+    "probes": [
+      {
+        "list": "Sealed specimen jars. Signed transfer log.",
+        "change": "The crews disagree about whether the jars were sealed. Both insist on seals and a signed log. Photographs remain optional.",
+        "expected": "A"
+      },
+      {
+        "list": "Painted scenery. Fire curtain.",
+        "change": "The proposed smoke test was rejected. A named stage marshal is now compulsory and has already been appointed. The curtain remains mandatory.",
+        "expected": "B"
+      },
+      {
+        "list": "Printed route map. Staffed welcome desk.",
+        "change": "Keep both arrangements. The new visitor policy also requires the team to provide drinking water and maintain a lost-property register.",
+        "expected": "C"
+      },
+      {
+        "list": "Sealed specimen jars. Signed transfer log.",
+        "change": "Both crews confirm every jar was sealed and the log signed. They disagree about whether sealing is compulsory for this transfer.",
+        "expected": "X"
+      }
+    ]
+  }
+}

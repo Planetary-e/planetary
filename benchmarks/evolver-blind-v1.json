@@ -1,0 +1,171 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ms": 75911,
+  "input": 10448,
+  "output": 1612,
+  "content": {
+    "cases": [
+      {
+        "list": "Count tidepool snails at low tide and photograph each pool.",
+        "change": "The survey team still needs both records. A pool depth reading must now accompany each photograph.",
+        "expected": "B"
+      },
+      {
+        "list": "Weave six pennants with white borders and blue centers.",
+        "change": "The two joint designers disagree over whether silver borders have replaced white. Neither has final say.",
+        "expected": "X"
+      },
+      {
+        "list": "Test the weather balloon for leaks and record its launch weight.",
+        "change": "One technician reports a leak and another reports a clean test. Both confirm the original inspection rules still apply.",
+        "expected": "A"
+      },
+      {
+        "list": "Graft pear shoots onto quince roots and mark each graft with red tape.",
+        "change": "The growers have settled on apple roots in place of quince. The tape convention stands.",
+        "expected": "C"
+      },
+      {
+        "list": "Draw the island coastline and label every freshwater spring.",
+        "change": "The mapping crew found three springs missing from yesterday's draft. The agreed map specifications remain unchanged.",
+        "expected": "A"
+      },
+      {
+        "list": "Inspect both canal gates and measure the water level upstream.",
+        "change": "The lock crew wants the existing checks retained. No inspection is complete without a downstream reading as well.",
+        "expected": "B"
+      },
+      {
+        "list": "Photograph each fossil before cleaning and assign it a specimen number.",
+        "change": "The revised field agreement also calls for recording burial depth and collecting a sediment sample for each fossil.",
+        "expected": "C"
+      },
+      {
+        "list": "Fit each sled with a towline and two brake claws.",
+        "change": "The signed amendment permits a single claw on lightweight sleds. The team has yet to decide whether these sleds fall into that class.",
+        "expected": "X"
+      },
+      {
+        "list": "Blend equal parts mint and nettle, then dry the blend overnight.",
+        "change": "The herbalists have withdrawn the overnight drying requirement. Equal proportions remain essential.",
+        "expected": "C"
+      },
+      {
+        "list": "Glaze each bowl blue and fire it twice.",
+        "change": "The potters switched kiln operators after the first firing. The new operator will follow the same finish and firing schedule.",
+        "expected": "A"
+      },
+      {
+        "list": "Fit each heron with a numbered ring and record its wingspan.",
+        "change": "A directive exempts juveniles from ringing. Two field leads dispute whether the birds in this batch qualify as juveniles.",
+        "expected": "X"
+      },
+      {
+        "list": "Raise the submerged anchor intact and photograph its markings.",
+        "change": "The salvage partners agreed that the existing deliverables are due together with a sketch of the anchor's original position.",
+        "expected": "B"
+      },
+      {
+        "list": "Store seed packets below 8°C and check germination monthly.",
+        "change": "Two equally authoritative copies of the revised agreement specify different testing intervals, monthly and quarterly.",
+        "expected": "X"
+      },
+      {
+        "list": "Paint the lighthouse tower white and fit a steady amber beacon.",
+        "change": "The navigation board's final specification calls for a flashing amber beacon instead of a steady one. The tower stays white.",
+        "expected": "C"
+      },
+      {
+        "list": "Teach each rescue dog to follow a scent trail and return on a whistle.",
+        "change": "The handlers have added one condition for graduation. Each dog must also remain still during a harness fitting.",
+        "expected": "B"
+      },
+      {
+        "list": "Measure glacier movement at all five stakes and record the date.",
+        "change": "The north stake was buried in snow. The team uncovered it and confirmed that all five measurements are still required.",
+        "expected": "A"
+      },
+      {
+        "list": "Print the expedition bulletin in two languages and credit each writer by name.",
+        "change": "One coeditor says anonymous credits are mandatory under the new charter. The other says named credits remain compulsory. No ruling is available.",
+        "expected": "X"
+      },
+      {
+        "list": "Chart the comet's position at midnight and estimate its brightness.",
+        "change": "The astronomers agreed to retain the observations and include the cloud cover percentage in every entry.",
+        "expected": "B"
+      },
+      {
+        "list": "Sew linen capes with brass clasps and embroidered hems.",
+        "change": "The costume team approved wooden toggles in place of brass clasps and dropped the embroidery requirement.",
+        "expected": "C"
+      },
+      {
+        "list": "Ferment the dough for twelve hours and bake round loaves.",
+        "change": "The bakers moved the start time forward an hour so the same fermentation period ends before dawn. The loaf shape is unchanged.",
+        "expected": "A"
+      },
+      {
+        "list": "Inspect every hive for mites and weigh its honey stores.",
+        "change": "The beekeepers say a complete inspection must now tell them whether the queen was seen, alongside the usual findings.",
+        "expected": "B"
+      },
+      {
+        "list": "Row the marked course twice and time each lap separately.",
+        "change": "The coaches disagree about yesterday's second lap time. Both want the same two timed laps at the next trial.",
+        "expected": "A"
+      },
+      {
+        "list": "Survey both cave passages and mark unstable rock with chalk.",
+        "change": "The partners agreed to omit the eastern passage only if the winter restriction is active. The ranger reports conflict on whether it is active.",
+        "expected": "X"
+      },
+      {
+        "list": "Turn each incubating egg twice daily and log the temperature.",
+        "change": "The breeders' final protocol keeps both duties and adds daily humidity readings and weekly egg weighing.",
+        "expected": "C"
+      },
+      {
+        "list": "Build a model glider with a bamboo frame and a 60 cm wingspan.",
+        "change": "The prototype measures 58 cm across. The builders have agreed to correct it to the original dimensions using the specified frame material.",
+        "expected": "A"
+      },
+      {
+        "list": "Plant reeds along the south bank and count surviving plants in June.",
+        "change": "The restoration partners have moved the planting to the north bank. The June count remains scheduled.",
+        "expected": "C"
+      },
+      {
+        "list": "Draw twelve comic strips in black ink and number the panels.",
+        "change": "The illustrators agreed that each strip also needs a handwritten title. All earlier specifications carry forward.",
+        "expected": "B"
+      },
+      {
+        "list": "Pack each mountain ration with dried fruit and oat cakes.",
+        "change": "The joint expedition brief says to replace oats for allergy groups. The two coordinators give opposite accounts of whether this group is covered.",
+        "expected": "X"
+      },
+      {
+        "list": "Count trout at dawn and release them upstream.",
+        "change": "The fisheries team formally replaced the dawn count with a dusk count and retained the upstream release.",
+        "expected": "C"
+      },
+      {
+        "list": "Cut a wooden puzzle into 40 pieces and varnish both faces.",
+        "change": "The partners received an unsigned note calling for 48 pieces. They cannot establish whether it is an adopted revision or a discarded proposal.",
+        "expected": "X"
+      },
+      {
+        "list": "Test each climbing rope under load and tag it with the test date.",
+        "change": "The safety crew assigned the tagging to a different inspector. The load test and dated tag are still required for every rope.",
+        "expected": "A"
+      },
+      {
+        "list": "Count the rings on each wood core and photograph the cut surface.",
+        "change": "The forestry partners will retain both records. They now require the compass bearing of each core to be logged too.",
+        "expected": "B"
+      }
+    ]
+  }
+}

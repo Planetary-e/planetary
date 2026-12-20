@@ -87,6 +87,7 @@
 | [083](083-procedure-evolution.md) | Local preview | Generate, test and withdraw private check procedures within a separate grant |
 | [084](084-prospective-reviews.md) | Local preview | Compare private question orders prospectively with separate permission |
 | [085](085-joint-preparation.md) | Local preview | Reuse owner-reviewed requirements to prepare a shared choice |
+| [086](086-semantic-evolver.md) | Research and synthetic practice | Semantic procedure invention and protected evaluation |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

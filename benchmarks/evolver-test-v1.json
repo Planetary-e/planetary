@@ -1,0 +1,25 @@
+{
+  "digest": "8880021983734b07731f27202cc2a453e22b025e1a8aea51a2778f90bd301868",
+  "model": "gemma-4-E4B-it-Q4_K_M",
+  "effort": "off",
+  "results": [
+    {
+      "choices": "BBCXBCXXBCXBBXXCABCBBBCCBXXCBBBXCAXBXCBAXBCABXXCACBXCXAB",
+      "input": 9529,
+      "output": 952,
+      "ms": 42283
+    },
+    {
+      "choices": "BBCXBCXXBCXBBXXCABCBBBBCBXACBBBXCAXBXCBAXBCABXXCACBXCCAB",
+      "input": 10929,
+      "output": 952,
+      "ms": 43693
+    },
+    {
+      "choices": "XBCXBBXXBXXBBXXCABCXBXBXBXACBBBXCAXBXCBAXBCABXXCACBXBXAB",
+      "input": 14177,
+      "output": 952,
+      "ms": 48815
+    }
+  ]
+}

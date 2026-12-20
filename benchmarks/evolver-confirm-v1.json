@@ -1,0 +1,51 @@
+{
+  "fit": {
+    "model": "gemma-4-E4B-it-Q4_K_M",
+    "effort": "off",
+    "results": [
+      {
+        "choices": "XBBBCAXBBBAXXBCXCBCX",
+        "input": 3301,
+        "output": 340,
+        "ms": 15698
+      },
+      {
+        "choices": "XBBCCAXBBBAXXBCXCBCX",
+        "input": 5301,
+        "output": 340,
+        "ms": 17687
+      },
+      {
+        "choices": "BBBXCAXBBBAXXBCXCBBX",
+        "input": 5261,
+        "output": 340,
+        "ms": 17140
+      }
+    ]
+  },
+  "test": {
+    "digest": "bad05121e5d33656b35071aaa7ebb7403578471f513bd6632f5ecaf594f17f3e",
+    "model": "gemma-4-E4B-it-Q4_K_M",
+    "effort": "off",
+    "results": [
+      {
+        "choices": "AXCBXBXBBXBCBXXCXBBBBXCXBAXCCBXAXBABCXCXXCXBBXACXBBACAXB",
+        "input": 9834,
+        "output": 952,
+        "ms": 42447
+      },
+      {
+        "choices": "AXCBXBXBBXBCBBXCXBBBBXCXBAXCCBXAXBABCXCXACXBBXACXBBACAXB",
+        "input": 11234,
+        "output": 952,
+        "ms": 44156
+      },
+      {
+        "choices": "AXCBXBXBBXBCBBXCXBBBBXCXBAXCBBXAXBABBBCXXCXBBXACXBBACAXB",
+        "input": 15322,
+        "output": 952,
+        "ms": 48684
+      }
+    ]
+  }
+}

@@ -4,6 +4,8 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Evolver v1](decisions/086-semantic-evolver.md) is the research role in Harness Evolution v9 that invents review instructions from synthetic mistakes. It may propose methods, tool specifications and diagnostic cases. Only the protected evaluator may recommend review. No execution or adoption authority. [EXP-105](experiments/EXP-105.md) tracks held-out accuracy, gains, losses, risky changes and inference use.
+
 [Harness Evolution v8](decisions/085-joint-preparation.md) learns recurring requirements from three private lists and prepares multiple options for a joint choice. The owner selects targets and supplies every status. Measure repeated clauses, statuses, saves, missed requirements and shortlist agreement in [EXP-104](experiments/EXP-104.md).
 
 [Harness Evolution v7](decisions/084-prospective-reviews.md) prospectively compares four question orders with separate private permission. Only the first two eligible checks can change order. Measure adoption, paired early resolutions, total answers, added burden by owner and rollback in [EXP-103](experiments/EXP-103.md).

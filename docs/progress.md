@@ -2,6 +2,8 @@
 
 ## Direction · 20 December 2026
 
+[Evolver v1](decisions/086-semantic-evolver.md) invents, tests and revises instructions in a bounded synthetic research cycle. In [EXP-105](experiments/EXP-105.md), the two selected procedures scored 88/112 versus 90 for direct Gemma and 90 for a short hint. Five new risky errors blocked adoption. Alpha 3 includes a private practice exercise. Next test an explicit comparison of changed obligations against side-by-side manual review before considering generated tools.
+
 [Harness Evolution v8](decisions/085-joint-preparation.md) adds [joint preparation](alpha-3.md#prepare-a-joint-choice) from three ordinary lists, plus one-time reuse without learning. In [EXP-104](experiments/EXP-104.md), repeated clauses fell from 512 to 56 across 96 synthetic projects. All 512 status judgments remained. Six harder cases would have produced incorrect shortlists without owner intervention. V7 stays unchanged after two shorter trials failed. Next measure how often people catch omitted conditions and whether reusable lists actually reduce effort.
 
 [Harness Evolution v7](decisions/084-prospective-reviews.md) adds an optional [randomized comparison](alpha-3.md#compare-orders-as-i-work) with a frozen proposal and two independent requirements for adoption. In [EXP-103](experiments/EXP-103.md), 20/192 new stable profiles qualified versus zero with v6. Follow-up gained 98 early resolutions. Over the whole sequence, 58 profiles spent more answers. Changing the schedule reduced adoption to 14. Keep this optional and investigate lower exposure to experimental orders.

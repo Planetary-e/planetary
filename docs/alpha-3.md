@@ -32,6 +32,10 @@ Library lab becomes the fallback. The private question asks only whether Marta i
 
 Under **Review conditions**, update a status or **Forget checks and hold option**. Adding fresh requirements can release the hold. Edits reopen your decision and clear any retained group choice for this project. A checked offer replacement also needs fresh review. Checks expire within 24 hours. Shorten this by moving the project deadline earlier. Changing the goal or deadline requires rechecking. A live group review must end before edits. See [the measurements and limitations](experiments/EXP-097.md).
 
+## Practice spotting changes
+
+Under **Prepare a joint choice**, open **Practice spotting changes before reusing a list**. Choose what to do with a fictional update. Compare your judgment with the expected change and the two recorded suggestions. Open **Why keep manual review?** to see how the procedures performed. Closing the exercise clears your answer. No model, account, saved example or permission is needed. The exercise never reads or edits your lists. [EXP-105](experiments/EXP-105.md) explains the limitations.
+
 ## Prepare a joint choice
 
 In the standalone preview, find **Prepare a joint choice**. If an earlier list already fits, select it under **Use a previous list once**. This requires no learning. Select the destination options and review every fact separately.
