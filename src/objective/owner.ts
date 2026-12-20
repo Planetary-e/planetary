@@ -51,16 +51,23 @@ export function words(input:string){
 function overlap(query:Set<string>,text:string){
   return [...words(text)].filter(x=>query.has(x)).length
 }
-export function recall(notes:Note[],text:string){
+export function recall(notes:Note[],text:string,project?:string){
+  notes=notes.filter(n=>!n.project||n.project===project)
+  // A local and a global assertion may disagree on this project only.
+  // Never mutate the owner's global record or let another project see the local fact.
+  const assertions=notes.filter(n=>n.category==='fact'||n.category==='preference')
+  notes=notes.map(n=>n.category&&assertions.some(other=>other.category===n.category&&
+    other.topic===n.topic&&other.text!==n.text)?{...n,state:'disputed'}:n)
   const query=words(text)
-  const scored=notes.map(n=>({n,score:overlap(query,n.text+' '+n.source)}))
+  const scored=notes.map(n=>({n,score:(n.project?100:0)+overlap(query,n.text+' '+n.source+' '+(n.topic??''))}))
   // Retain contradictory and superseded records next to a matching source,
   // but keep them out of the model context.
   const matched=new Set(scored.filter(x=>x.score).map(x=>x.n.id))
+  const topics=new Set(notes.filter(n=>n.topic&&matched.has(n.id)).map(n=>n.topic))
   const paired:Record<string,string>={annex:'call',rumour:'call',discount:'purchase',audit:'prototype',prior:'ledger'}
   return scored
-    .filter(x=>x.score||matched.has(paired[x.n.id])||['ledger','values'].includes(x.n.id))
-    .sort((a,b)=>b.score-a.score).slice(0,12).map(x=>x.n)
+    .filter(x=>x.score||x.n.topic&&topics.has(x.n.topic)||matched.has(paired[x.n.id])||['ledger','values'].includes(x.n.id))
+    .sort((a,b)=>b.score-a.score).filter((x,i)=>i<12||x.n.category&&x.n.state==='disputed').map(x=>x.n)
 }
 export function related(text:string){
   const query=words(text)

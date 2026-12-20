@@ -1,3 +1,4 @@
+import type { Assignment } from './engines.ts'
 import type { Need } from './dependency.ts'
 import type { ProcedureCommand,ProcedureView } from './procedure.ts'
 import type { reviewDependency } from './dependency-model.ts'
@@ -9,13 +10,22 @@ export const reminders:Record<Check,string>={
   source:'Check the source and date',fallback:'Prepare a fallback',limits:'Verify time and cost',
   consent:'Review what may be shared',review:'Compare with the success criterion'
 }
-export type Note={id:string,text:string,source:string,state:'confirmed'|'unverified'|'disputed'|'outdated',until:number}
+export type Category='fact'|'preference'|'observation'|'opinion'
+export type RecordAction={kind:'record',text:string,source:string,topic:string,category:Category,
+  days:1|7|30|365,replace:string,approved:true,attached?:true}
+export type Note={at?:number,topic?:string,category?:Category,project?:string,id:string,text:string,source:string,state:'confirmed'|'unverified'|'disputed'|'outdated',until:number}
 export type Contact={id:string,name:string,skill:string,channel:'Test email'|'Local peer',message:string}
 export type Reply={id:string,name:string,status:'declined'|'committed'|'withdrawn',contribution:string,until:number}
+export type LetterAction={kind:'letter',approved:true,question:string,recipient:'Mira'}
+export type MailReview={status:'declined'|'withdrawn'|'reply',text:string}
+export type Reflection={at:number,until:number,engine:string,question:string,text:string,check:string,held:boolean}
 export type ObjectiveView={
+  resources:Assignment,spent:{calls:number,input:number,output:number,ms:number},
   procedure?:ProcedureView,now:number,relationships:{id:string,name:string,until:number}[],expires?:number,goals:{id:string,goal:string,closed:boolean}[],notes:Note[],learning?:LearningView,
   current?:{
-    dependency:{need:Need,why:string,owner?:Need,assessment?:Awaited<ReturnType<typeof reviewDependency>>,canReview:boolean},
+    projectContext:string[],answer?:Reflection,canAsk:boolean,catchUp:ReturnType<typeof import('./continuity.ts').catchUp>,canAskGuest:boolean,
+    draftEngine:string,draftLimit:number,previousEngine?:string,
+    dependency:{engine:string,previousEngine?:string,enabled:boolean,limit:number,need:Need,why:string,owner?:Need,assessment?:Awaited<ReturnType<typeof reviewDependency>>,canReview:boolean},
     example?:boolean,suggestedTask?:string,procedureEligible:boolean,grounding?:{warnings:string[],sources:string[],blocked:boolean},canReason:boolean,canFinish:boolean,canChange:boolean,learningEligible:boolean,id:string,goal:string,criterion:string,confirmed:boolean,plan:Draft,tasks:{text:string,done:boolean}[],
     calculations:string[],next:string[],checks:Check[],suggested:Check[],evidence:Note[],context:string[],contacts:Contact[],replies:Reply[],
     report:string,verdict:string,closed?:{success:boolean,outcome:string},usage?:{calls:number,input:number,output:number,ms:number}}
@@ -33,6 +43,11 @@ export type ObjectiveAction=
   | {kind:'forgetContact',id:string}
   | {kind:'withdraw',id:string}
   | {kind:'finish',success:boolean,outcome:string}
+  | {kind:'resources',selection:Assignment}
+  | RecordAction
+  | LetterAction
+  | {kind:'ask',question:string,approved:true,context:string[],projectOnly?:true}
+  | {kind:'forgetAnswer'}
   | {kind:'addNote',text:string}
   | {kind:'forgetNote',id:string}
   | {kind:'start',approved:true,delivery?:true}

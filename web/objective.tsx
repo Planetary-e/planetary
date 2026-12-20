@@ -1,3 +1,4 @@
+import { CatchUp,Guest,Intelligence,Preferences } from './personal.tsx'
 import { Dependency,Procedure,SuggestedTask } from './objective-adaptation.tsx'
 import { useEffect, useState } from 'react'
 import { reminders, type Note, type ObjectiveAction, type ObjectiveView } from '../src/objective/contract.ts'
@@ -6,7 +7,7 @@ import './objective.css'
 
 type Send = (action:ObjectiveAction)=>void
 type Work = NonNullable<ObjectiveView['current']>
-type Props = {consultation?:React.ReactNode,view:ObjectiveView,send:Send,busy:boolean,cancel:()=>void,error:string,classic:()=>void}
+type Props = {letter?:import('../src/objective/contract.ts').MailReview,dismiss:()=>void,consultation?:React.ReactNode,view:ObjectiveView,send:Send,busy:boolean,cancel:()=>void,error:string,classic:()=>void}
 const primary='button button-primary'
 const secondary='button button-secondary'
 const danger='button button-danger'
@@ -44,7 +45,7 @@ function Notes({notes,forget}:{notes:Note[],forget?:(id:string)=>void}){
   return <ul className="ob-list">{notes.map(n=><li key={n.id}>
     <strong className={'ob-tag ob-'+n.state}>{n.state}</strong>
     <p>{n.text}</p>
-    <small>{n.source}{Number.isFinite(n.until)&&n.until>0&&n.until<8640000000000000?' · Until '+date(n.until):''}</small>
+    <small>{n.category&&n.category+' · '}{n.project&&'Project only · '}{n.source}{Number.isFinite(n.until)&&n.until>0&&n.until<8640000000000000?' · Until '+date(n.until):''}</small>
     {forget&&<button type="button" className={secondary} aria-label={'Forget note · '+short(n.text)} onClick={()=>{if(confirm('Forget this note? Any AI draft using it may be removed.'))forget(n.id)}}>Forget note</button>}
   </li>)}</ul>
 }
@@ -52,7 +53,7 @@ function Notes({notes,forget}:{notes:Note[],forget?:(id:string)=>void}){
 function Memory({view,send}:{view:ObjectiveView,send:Send}){
   return <details className="card">
     <summary>Private memory</summary>
-    <p>Save a fictional fact for the next 30 days. To correct it, forget the old note and add a new one.</p>
+    <p>Save a fictional fact for the next 30 days. You can also correct records under “Tell me what changed”.</p>
     <form key={view.notes.length} onSubmit={e=>{
       e.preventDefault()
       send({kind:'addNote',text:String(new FormData(e.currentTarget).get('note')).trim()})
@@ -123,7 +124,7 @@ function Criterion({work,send}:{work:Work,send:Send}){
 function Strategy({work,send}:{work:Work,send:Send}){
   const {usage,plan}=work
   return <section className="card">
-    <p className="eyebrow">{work.example?'Private example · Check before use':usage?'Gemma draft':'Local draft · No AI'}</p>
+    <p className="eyebrow">{work.example?'Private example · Check before use':usage?work.previousEngine+' draft':'Local draft · No AI'}</p>
     <h2>{{clarify:'One question first',investigate:'What to investigate',reconsider:'Reconsider the objective',proceed:'A way forward'}[plan.mode]}</h2>
     {!!work.grounding?.warnings.length&&<div className="ob-tint" role="alert">
       <strong>{work.grounding.blocked?'Draft on hold':'Check the evidence'}</strong>
@@ -146,14 +147,14 @@ function Strategy({work,send}:{work:Work,send:Send}){
     <Criterion work={work} send={send} key={JSON.stringify([work.criterion,plan.criterion,work.confirmed])}/>
     {!work.closed&&work.canReason&&<details className="ob-inset">
       <summary>Review local AI input</summary>
-      <p>Ask Gemma to replace this draft on this device. One local call, up to 120 seconds. No cloud fallback or payment. AI can invent details or miss alternatives.</p>
+      <p>Ask {work.draftEngine} to replace this draft on this device. One local call, up to 120 seconds and {work.draftLimit} generated tokens including thinking. No cloud fallback or payment. AI can invent details or miss alternatives.</p>
       {work.dependency.owner&&<p><strong>Your decision</strong> · {work.dependency.owner==='solo'?'Independent work':work.dependency.owner==='outside'?'A contribution is needed':'Undecided'}</p>}
       <p><strong>Objective</strong> · {work.goal}</p>
       <p><strong>Criterion</strong> · {work.criterion||'None specified'}</p>
       {work.context.length>0?<ul>{work.context.map((text,i)=><li key={i}>{text}</li>)}</ul>:<small>No additional context.</small>}
       <p>Choose a plan with tasks or ask for a private first example you can try. Each choice replaces the current draft. Nothing is sent.</p>
       <div className="actions">
-        <button className={secondary} onClick={()=>send({kind:'reason',approved:true,context:work.context})}>Ask Gemma once</button>
+        <button className={secondary} onClick={()=>send({kind:'reason',approved:true,context:work.context})}>Ask {work.draftEngine} once</button>
         <button className={secondary} onClick={()=>send({kind:'example',approved:true,context:work.context})}>Draft an example</button>
       </div>
     </details>}
@@ -275,7 +276,7 @@ function Outcome({work,send}:{work:Work,send:Send}){
   </section>
 }
 
-export function Objectives({consultation,view,send,busy,cancel,error,classic}:Props){
+export function Objectives({letter,dismiss,consultation,view,send,busy,cancel,error,classic}:Props){
   const [creating,create]=useState(false)
   const {current}=view
   useEffect(()=>{
@@ -293,7 +294,7 @@ export function Objectives({consultation,view,send,busy,cancel,error,classic}:Pr
       {error&&<div className="ob-notice" role="alert">{error}</div>}
       <fieldset className="interaction" disabled={busy}>
         <div className="ob-bar">
-          <div className="eyebrow">Alpha 4 · Private workspace</div>
+          <div className="eyebrow">Personal workspace · Private</div>
           {view.goals.length>0&&<div className="ob-switch">
             <label htmlFor="ob-saved">Saved objectives</label>
             <select id="ob-saved" value={work?.id??''} onChange={e=>{
@@ -309,10 +310,12 @@ export function Objectives({consultation,view,send,busy,cancel,error,classic}:Pr
         <div className="ob-grid">
           <div className="ob-column" key={work?.id}>
             {work?<><h1>{work.goal}</h1>
+              <CatchUp view={view} send={send}/>
               <Dependency work={work} send={send}/>
               <Strategy work={work} send={send}/>
               <Tasks work={work} send={send}/>
               <SuggestedTask work={work} view={view} send={send}/>
+              <Guest view={view} send={send} letter={letter} dismiss={dismiss}/>
               {consultation}
               <People work={work} send={send} view={view}/>
               <Checks work={work} send={send}/>
@@ -329,12 +332,14 @@ export function Objectives({consultation,view,send,busy,cancel,error,classic}:Pr
               <p>Start with a plan, check the evidence and decide who could help. No account, payment or AI model needed.</p>
               <p>Keep this device and launcher private. The encrypted workspace and its key share this computer.</p>
             </section>}
+            <Preferences view={view} send={send}/>
             <Memory view={view} send={send}/>
             <Procedure view={view} send={send}/>
             <Learning view={view} send={send}/>
+            <Intelligence view={view}/>
             <button className={secondary} onClick={classic}>Open Alpha 3</button>
             <button className={danger} onClick={()=>{
-              if(confirm('Erase your Alpha 4 objectives, notes, contact preferences, results and learning from this workspace?'))send({kind:'erase'})
+              if(confirm('Erase your objectives, notes, contact preferences, results and learning from this workspace?'))send({kind:'erase'})
             }}>Erase workspace</button>
           </aside>
         </div>

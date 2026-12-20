@@ -1,5 +1,5 @@
 import { startGemma,type Usage } from '../qwen.ts'
-import { quick } from '../effort.ts'
+import { quick,thinkingTokens } from '../effort.ts'
 import { line,requireThat } from '../policy.ts'
 import { shape } from '../tools/contract.ts'
 import type { Need } from './dependency.ts'
@@ -23,16 +23,17 @@ export function parseDependency(text:string,input:Intake){
     (input.goal.includes(evidence)||input.criterion.includes(evidence))&&(need==='unclear'||evidence.trim().length>0))
   return {need,evidence}
 }
-export async function reviewDependency(input:Intake,signal:AbortSignal){
+export async function reviewDependency(input:Intake,signal:AbortSignal,run=startGemma,config=quick){
   const job=dependencyJob(input)
   const stop=AbortSignal.any([signal,AbortSignal.timeout(120000)])
   const usage:Usage={promptTokens:0,completionTokens:0,maxCompletion:0,completed:0}
   const start=performance.now()
-  const worker=await startGemma(stop,usage,quick)
+  const worker=await run(stop,usage,config)
   try{
     const result=parseDependency(await worker.choose(job,stop),input)
     stop.throwIfAborted()
-    requireThat(usage.completed===1)
+    requireThat(usage.completed===1&&usage.promptTokens>0&&usage.completionTokens>0&&
+      usage.completionTokens<=192+thinkingTokens[config.effort]&&usage.promptTokens+usage.completionTokens<=16384)
     return {...result,ms:Math.round(performance.now()-start),input:usage.promptTokens,output:usage.completionTokens}
   }finally{await worker.close()}
 }

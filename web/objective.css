@@ -79,3 +79,15 @@
 .ob .ob-peer { max-width:640px; margin:auto; padding-inline:16px }
 .ob-pair .ob-line { justify-content:flex-start; margin-block:12px }
 .ob-pair textarea,.ob-pair input,.ob-pair select { display:block; width:100%; min-width:0 }
+
+.ob-today { background: #f0f5e9; border: 1px solid #d5e0ce }
+.ob-trail { list-style:none; padding:0; margin:18px 0 0 }
+.ob-trail li { border-left:3px solid #8da288; padding-left:14px; margin-top:12px }
+.ob-trail small { margin-bottom:3px }
+.ob .card select { width:100%; min-width:0; margin-top:6px; height:44px; text-overflow:ellipsis }
+.ob .card label textarea { display:block; margin-top:6px }
+@media (max-width:640px) {
+  .ob input,.ob textarea,.ob select { font-size:16px }
+  .ob summary { padding-block:8px }
+}
+.ob .ob-scope input { width:20px; height:20px; margin-right:10px; vertical-align:middle }

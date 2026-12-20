@@ -1,0 +1,162 @@
+import { useState } from 'react'
+import type { Category,MailReview,ObjectiveAction,ObjectiveView,RecordAction } from '../src/objective/contract.ts'
+import type { Resource } from '../src/objective/engines.ts'
+type Props={view:ObjectiveView,send:(action:ObjectiveAction)=>void}
+const secondary='button button-secondary'
+const primary='button button-primary'
+const day=(ms:number)=>new Date(ms).toLocaleDateString(undefined,{month:'short',day:'numeric'})
+const clip=(t:string)=>t.length>46?t.slice(0,45)+'…':t
+
+function exportPersonal(view:ObjectiveView){
+  if(view.expires&&view.expires<=Date.now())return
+  const {notes,goals,relationships,learning,procedure,resources,spent}=view
+  const data={format:'planetary.owner-summary.v1',asOf:view.now,notes,goals,relationships,learning,procedure,resources,spent}
+  const link=document.createElement('a')
+  link.download='private-planetary-summary.json'
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+
+export function Preferences({view,send}:Props){
+  const {resources,spent}=view
+  return <details className="card">
+    <summary>How I get help</summary>
+    <p>Choose separately for each job. Your notes stay here when you switch. Each call needs your approval.</p>
+    <form key={JSON.stringify(resources)} onSubmit={e=>{
+      e.preventDefault()
+      const fields=new FormData(e.currentTarget)
+      send({kind:'resources',selection:{draft:fields.get('draft') as Resource,dependency:fields.get('dependency') as Resource}})
+    }}>
+      {(['draft','dependency'] as const).map(role=><label key={role}>{role==='draft'?'Writing a plan or example':'Checking who is needed'}
+        <select name={role} defaultValue={resources[role]}>
+          <option value="rules">No AI</option>
+          <option value="gemma">Gemma 4 E4B</option>
+          <option value="deliberate">Gemma 4 E4B · more thinking</option>
+          <option value="qwen">Qwen 3.5 4B</option>
+        </select>
+      </label>)}
+      <small>Offline on this computer. Models require a local installation. No cloud fallback or provider fees. Hardware and electricity costs unknown.</small>
+      <button className={secondary}>Save processing choices</button>
+    </form>
+    <small>Completed here since tracking began · {spent.calls} calls · {spent.input} input and {spent.output} output tokens · {(spent.ms/1000).toFixed(1)} seconds. Failed calls excluded.</small>
+  </details>
+}
+export function Intelligence({view}:{view:ObjectiveView}){
+  return <details className="card">
+    <summary>Take my information with me</summary>
+    <p>Includes all current notes, project titles, contact preferences, processing choices and visible learning summaries. Download individual briefs separately. No inbox, authorization keys or active permissions.</p>
+    <small>This unencrypted copy will not expire or follow later deletions. Store it privately.</small>
+    <button className={secondary} onClick={()=>exportPersonal(view)}>Download private summary</button>
+  </details>
+}
+
+export function CatchUp({view,send}:Props){
+  const w=view.current!
+  const {updates,attention,open}=w.catchUp
+  const [selected,select]=useState('')
+  const prior=view.notes.find(n=>n.id===selected)
+  const choices=view.notes.filter(n=>!n.project||n.project===w.id)
+  const other=view.goals.filter(x=>x.id!==w.id&&!x.closed)
+  return <section className="card ob-today">
+    <p className="eyebrow">Where we left off · {open} open tasks</p>
+    <h2>{w.closed?'Recorded outcome':w.catchUp.conflicts.length?'Let’s check the sources':w.plan.mode==='reconsider'?'On hold':'What needs attention'}</h2>
+    <p>{w.closed?w.closed.outcome:w.plan.mode==='reconsider'||w.grounding?.blocked?w.verdict:
+      !w.confirmed?'Decide what would count as success.':attention[0]??w.verdict}</p>
+    {updates.length>0&&<ol className="ob-trail">{updates.slice(0,4).map(n=><li key={n.id}>
+      <small>{day(n.at!)} · {n.source} · {n.category} · {n.state}</small>{n.text}
+    </li>)}</ol>}
+    <FollowUp view={view} send={send}/>
+    {!w.closed&&<details className="ob-inset">
+      <summary>Tell me what changed</summary>
+      <p>Save a short update or correct an earlier record. Facts and preferences are your assertions. Opinions and observations stay outside AI input.</p>
+      <label>Correct a source
+        <select value={prior?.id??''} onChange={e=>select(e.target.value)}>
+          <option value="">Add an update</option>
+          {choices.map(n=><option key={n.id} value={n.id}>{clip(n.source+' · '+n.text)}</option>)}
+        </select>
+      </label>
+      {prior&&<p>This removes the old record wherever it was used and can discard a draft. Check any tasks you copied yourself. Select scope and lifetime again.</p>}
+      <form key={(prior?.id??'')+view.now} onSubmit={e=>{
+        e.preventDefault()
+        const data=new FormData(e.currentTarget)
+        const field=(k:string)=>String(data.get(k)??'').trim()
+        send({kind:'record',text:field('text').replace(/\s*\r?\n\s*/g,' '),topic:field('topic'),source:field('source'),
+          category:field('category') as Category,days:Number(field('days')) as RecordAction['days'],
+          replace:prior?.id??'',approved:true,...(data.has('here')?{attached:true as const}:{})})
+        select('')
+      }}>
+        <label>What changed?<textarea name="text" defaultValue={prior?.text} rows={3} required maxLength={200} autoComplete="off" spellCheck={false}/></label>
+        <label>Topic<input name="topic" required maxLength={60} defaultValue={prior?.topic??prior?.source.slice(0,60)} placeholder="For example, pilot budget"/></label>
+        <small>Use the same topic and type to flag differences within the same scope.</small>
+        <label>Source<input name="source" required maxLength={80} defaultValue={prior?.source??'My update'}/></label>
+        <label>What kind of information?
+          <select name="category" defaultValue={prior?.category??'observation'}>
+            <option value="observation">Unverified observation</option><option value="opinion">Opinion</option>
+            <option value="fact">Fact I confirm</option><option value="preference">My preference</option>
+          </select>
+        </label>
+        <label>Keep for<select name="days" defaultValue={prior?'1':'7'}>
+          <option value="1">One day</option><option value="7">One week</option>
+          <option value="30">30 days</option><option value="365">One year</option>
+        </select></label>
+        {prior?.project?<><input type="hidden" name="here" value="on"/><small>Only for this objective</small></>:
+          <label className="ob-scope"><input type="checkbox" name="here" defaultChecked={!prior}/>Only for this objective</label>}
+        <button className={primary}>{prior?'Replace record':'Save update'}</button>
+      </form>
+    </details>}
+    {other.length>0&&<details className="ob-inset"><summary>Other open work · {other.length}</summary>
+      {other.map(o=><button key={o.id} className={secondary} onClick={()=>send({kind:'open',id:o.id})}>{clip(o.goal)}</button>)}
+    </details>}
+  </section>
+}
+
+export function Guest({view,send,letter,dismiss}:Props&{letter?:MailReview,dismiss:()=>void}){
+  const [question,edit]=useState('')
+  if(letter)return <section className="card" role="status"><h2>Mira’s reply</h2>
+    <blockquote>{letter.text||'No contribution · '+letter.status}</blockquote>
+    <p>For your review only. No agreement or permission inferred. This reply clears on the next change, reload or dismissal, or after five minutes in an active tab.</p>
+    <button className={secondary} onClick={dismiss}>Dismiss reply</button>
+  </section>
+  if(!view.current?.canAskGuest)return null
+  return <details className="card">
+    <summary>Ask a guest by test email</summary>
+    <p>Mira is a fictional commercial partner who can discuss a public pilot. Only your exact question goes to a scripted mailbox on this computer. One attempt per workspace, even if delivery is uncertain.</p>
+    <label>Question for Mira<input autoComplete="off" spellCheck={false} value={question} maxLength={500} onChange={e=>edit(e.target.value)}/></label>
+    <small>Fictional details only. Her reply stays out of AI, notes, exports and learning.</small>
+    <button className={primary} disabled={!question.trim()} onClick={()=>send({kind:'letter',approved:true,question:question.trim(),recipient:'Mira'})}>Send this test email</button>
+  </details>
+}
+
+function FollowUp({view,send}:Props){
+  const [question,edit]=useState('')
+  const [broader,include]=useState(false)
+  const w=view.current!,answer=w.answer
+  const attached=w.projectContext
+  const restricted=!!attached.length&&!broader
+  const context=restricted?attached:w.context
+  return <>
+    {answer&&<div className="ob-tint" role="status">
+      <small>You asked</small><p>{answer.question}</p>
+      <small>{answer.engine} · {answer.held?'On hold':'Unverified reply'}</small>
+      <p>{answer.text}</p>
+      {answer.check&&<p>Suggested check · {answer.check}</p>}
+      <button className={secondary} onClick={()=>send({kind:'forgetAnswer'})}>Forget reply</button>
+    </div>}
+    {w.canAsk&&<details className="ob-inset">
+      <summary>Ask about this project</summary>
+      <label>Your question<input autoComplete="off" spellCheck={false} value={question} maxLength={240}
+        onChange={e=>edit(e.target.value)} placeholder="Which option fits my limits?"/></label>
+      {attached.length>0&&<label className="ob-scope"><input type="checkbox" checked={broader}
+        onChange={e=>include(e.target.checked)}/>Include other matching notes beyond this project</label>}
+      <small>One offline call to {w.draftEngine} using your question and the text below. No earlier replies, emails or task history. Up to {w.draftLimit} generated tokens. Replaces the last question and reply, kept privately for up to a day and included in your private brief.</small>
+      <p>{w.goal}</p>{w.criterion&&<p>{w.criterion}</p>}
+      {w.dependency.owner&&<p>Scope · {w.dependency.owner}</p>}
+      <ul>{context.map((text,i)=><li key={i}>{text}</li>)}</ul>
+      <button className={primary} disabled={!question.trim()} onClick={()=>{
+        send({kind:'ask',approved:true,question:question.trim(),context,...(restricted?{projectOnly:true as const}:{})})
+        edit('')
+      }}>Ask on this device</button>
+    </details>}
+  </>
+}

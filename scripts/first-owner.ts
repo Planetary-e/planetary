@@ -1,3 +1,4 @@
+import { correspond } from '../src/objective/letters.ts'
 import { advise,privateComparison,validateAdvice,type Advice,type StartAdvice } from '../src/tools/advice.ts'
 import { changeLibrary,type Response as ToolResponse } from '../src/tools/library.ts'
 import { selectTool } from '../src/tools/judge.ts'
@@ -68,16 +69,21 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           const signal=AbortSignal.any([control.signal,AbortSignal.timeout(120000)])
           if(command.kind==='erase')pair?.end()
           else pair?.edited()
+          let letter:Awaited<ReturnType<typeof correspond>>|undefined
           const issued=revision=randomUUID()
           clearPending()
           try{
             const next=await change(state,command,now,signal,{...services,clock:Date.now})
             requireThat(!signal.aborted&&revision===issued)
             store.saveWorkspace(next)
+            if(command.kind==='letter'){
+              letter=await correspond(command.question,signal)
+              requireThat(!signal.aborted&&revision===issued&&(!data.expires||Date.now()<data.expires))
+            }
             revision=randomUUID()
           }finally{active=undefined}
           res.setHeader('Content-Type','application/json')
-          res.end(JSON.stringify({revision,paired:pair?true:undefined,view:display(store.workspace()!,Date.now())}))
+          res.end(JSON.stringify({revision,letter,paired:pair?true:undefined,view:display(store.workspace()!,Date.now())}))
           return
         }
         pair?.edited()
@@ -221,8 +227,9 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
 
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   process.umask(0o077)
-  const alpha4=process.argv.includes('--alpha-four')
-  process.env.PLANETARY_RUNTIME=resolve(runtime(),alpha4?'alpha-four':'alpha-three')
+  const five=process.argv.includes('--alpha-five')
+  const alpha4=five||process.argv.includes('--alpha-four')
+  process.env.PLANETARY_RUNTIME=resolve(runtime(),five?'alpha-five':alpha4?'alpha-four':'alpha-three')
   const app=await firstOwner(undefined,alpha4)
   console.log('Open the private launcher on this computer · '+app.launcher)
   process.once('SIGINT',()=>void app.close())
