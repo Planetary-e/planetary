@@ -44,6 +44,8 @@ Use the [component record](../docs/glossary.md#component-records). Register each
 
 Keep the reference stable while evaluating a candidate. The runner prints proposals to stdout and never overwrites the baseline. For a new evaluation protocol, score the previous and proposed implementations on the same bank. Preserve the earlier reference and report, review the evidence and version the replacement explicitly. Record unseen challenges separately before reusing them as regression cases. See [Decision 044](../docs/decisions/044-evaluation.md) and [EXP-052](../docs/experiments/EXP-052.md).
 
+**Evolver v2** extends Collaboration and offer review. Run `npm run study:evolver:targets` to rescore [separate routing and planning comparisons](../docs/experiments/EXP-107.md) offline. Compare each role with its own baseline. A missed permission boundary or new loss blocks advancement even if accuracy improves.
+
 **Evolver crossover** belongs to Collaboration and offer review. Run `npm run study:evolver:cross` to score the [fixed inventor and executor comparison](../docs/experiments/EXP-106.md) offline. Compare each draft with its executor's original contract, including paired gains and losses, missed clarifications, new risks, time and tokens. The research command never runs as part of ordinary evaluation.
 
 **Harness Evolution v9** adds the Evolver test group under Collaboration and offer review. Run `npm run study:evolver` for the [paired comparison](../docs/experiments/EXP-105.md). It rescores fixed Gemma decisions on both original and revised test sets. Track exact recommendations, losses, new risky edits and tokens. No credentials or inference are needed for replay. The research runner is separate from the historical reference.

@@ -7,6 +7,7 @@ import { contract, actions, action, cases } from '../../src/evolver.ts'
 import { requireThat } from '../../src/policy.ts'
 import { retired, type Round } from './trial.ts'
 import { checkDesign } from './design.ts'
+import { designer,targets } from '../../src/evolution-policy.ts'
 import { experience } from './experience.ts'
 import start from '../../benchmarks/evolver-start-v1.json' with {type:'json'}
 
@@ -43,12 +44,23 @@ export async function runFrontierCross(){
   })
 }
 
-function isolated(prompt:string,format:object){
-  requireThat(process.argv[2]==='--send-synthetic-cycle'||process.argv[2]==='--send-synthetic-cross')
+export async function targetStudy(){
+  requireThat(process.argv.length===4&&process.argv[2]==='--send-synthetic-targets')
+  const {research}=await import('./target-research.ts')
+  const stage=process.argv[3]
+  const role=stage==='design'?designer:targets.planning
+  return research(stage,(input,schema)=>isolated(input,schema,role))
+}
+
+function isolated(prompt:string,format:object,role?:typeof designer|typeof targets.planning){
+  requireThat(['--send-synthetic-cycle','--send-synthetic-cross','--send-synthetic-targets'].includes(process.argv[2]))
+  // Keep the earlier controls pinned. A future target profile needs its own
+  // authorized adapter. Never fall back to a different model or level.
+  const {model,effort}=role??{model:'gpt-6.3-astra',effort:'high'}
+  requireThat(model==='gpt-6.3-astra'&&effort==='high')
   const root=mkdtempSync(join(tmpdir(),'planetary-evolver-'))
   const schema=join(root,'schema.json')
   writeFileSync(schema,JSON.stringify(format),{mode:0o600})
-  const model='gpt-6.3-astra',effort='high'
   const flags=['exec','--ephemeral','--ignore-user-config','--skip-git-repo-check','-s','read-only',
     ...['hooks','apps','plugins','shell_tool','memories','multi_agent','in_app_browser'].flatMap(x=>['--disable',x]),
     '-c','web_search="disabled"','-c','project_doc_max_bytes=0','-c','model_reasoning_effort="'+effort+'"',

@@ -4,6 +4,8 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Evolver v2](decisions/087-target-specific-evolution.md) designs instructions separately for a named role, model, effort and contract revision. It uses Astra high in authorized synthetic research, including when the intended executor is Gemma. No adoption authority. [EXP-107](experiments/EXP-107.md) tracks paired accuracy, risky recommendations, time and token consumption per role.
+
 [Evolver v1](decisions/086-semantic-evolver.md) is the research role in Harness Evolution v9 that invents review instructions from synthetic mistakes. It may propose methods, tool specifications and diagnostic cases. Only the protected evaluator may recommend review. No execution or adoption authority. [EXP-105](experiments/EXP-105.md) tracks held-out accuracy, gains, losses, risky changes and inference use. [EXP-106](experiments/EXP-106.md) separates the model that proposes a procedure from the model that executes it.
 
 [Harness Evolution v8](decisions/085-joint-preparation.md) learns recurring requirements from three private lists and prepares multiple options for a joint choice. The owner selects targets and supplies every status. Measure repeated clauses, statuses, saves, missed requirements and shortlist agreement in [EXP-104](experiments/EXP-104.md).

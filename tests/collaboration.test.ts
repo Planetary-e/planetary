@@ -1,3 +1,4 @@
+import './target-evolution.cases.ts'
 import './cross.cases.ts'
 import './evolver.cases.ts'
 import './preparation.cases.ts'

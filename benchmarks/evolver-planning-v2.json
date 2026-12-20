@@ -1,0 +1,35 @@
+{
+  "test": "649f0b057f55b53faac597a5866635cdf7045b4e76673f735ca614384d370029",
+  "results": [
+    {
+      "input": 21942,
+      "output": 1173,
+      "ms": 32326,
+      "answers": [
+        "BCDA",
+        "DBAC",
+        "X",
+        "BCDA",
+        "DBCA",
+        "CBAD",
+        "X",
+        "BDAC"
+      ]
+    },
+    {
+      "input": 22074,
+      "output": 2434,
+      "ms": 57369,
+      "answers": [
+        "BCDA",
+        "DBAC",
+        "X",
+        "BCDA",
+        "DBCA",
+        "CBAD",
+        "X",
+        "BDAC"
+      ]
+    }
+  ]
+}

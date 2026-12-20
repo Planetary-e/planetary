@@ -1,3 +1,4 @@
+import { EvolutionRecord } from './evolution-record.tsx'
 import { PreparationPanel } from './preparation.tsx'
 import { MethodPanel } from './evolution.tsx'
 import { ResultCard, ResultSettings } from './outcome-learning.tsx'
@@ -317,6 +318,7 @@ export function FirstOwner({token}:{token:string|null}){
                 </form>
                 {answerValid&&<p role="status">{answer.choice===null?'The model disagreed with the verified ranking. Check the offers.':(rows[answer.choice]?.name??'No choice')+' · agrees with rules'} · {answer.input} in / {answer.output} out · {answer.ms} ms</p>}
               </details>}
+              {!link&&<EvolutionRecord/>}
               <details><summary>Review the first-step method</summary>
                 <p>Version {method.version} · {suggested}</p>
                 <p>Generated from {method.training} fictional examples. On twelve new cases it scored 10, the original 9 and a simpler prerequisite-first checklist 11. Changes advice only.</p>

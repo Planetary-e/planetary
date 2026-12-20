@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-107](EXP-107.md) uses Astra as the designer for both a local Judge and a frontier Doer. A permission miss and a planning tie kept both original methods.
+
 [EXP-106](EXP-106.md) crosses Gemma and Astra as inventors and executors of review procedures. It shows how both Gemma drafts suppressed necessary clarifications when Astra followed them.
 
 [EXP-105](EXP-105.md) compares four agent-invented procedures in two rounds. Both selected candidates failed the protected test. Keep manual review.

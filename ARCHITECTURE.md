@@ -6,6 +6,8 @@ The [Planetary glossary](docs/glossary.md) names the people, agent roles, proces
 
 [Decision 073](docs/decisions/073-first-owner.md) describes the inference contract, project memory and safe method evolution. [Alpha 3](docs/alpha-3.md) implements a separate owner process with a private decision file, bounded local review and a simulated contact. The [baseline inventory](docs/inference-audit.md) identifies every existing inference path. [Subscription and API integrations](docs/inference-providers.md) remain proposals. No provider is required for coordination.
 
+[Evolver v2](docs/decisions/087-target-specific-evolution.md) assigns method design to the strongest approved research model, currently Astra high. The same designer can improve local routing and frontier planning through separate, versioned trials. The designer cannot run a proposal, change permissions or activate a method. The app displays only the frozen evidence.
+
 [Harness Evolution v9](docs/decisions/086-semantic-evolver.md) separates semantic procedure invention from local execution, held-out scoring and owner authority. The research adapter only accepts fixed fictional experiences. Alpha 3 shows a frozen practice exercise. It cannot run the research adapter or activate generated procedures.
 
 [Harness Evolution v8](docs/decisions/085-joint-preparation.md) derives common requirement wording from references to independent owner reviews. One-time copying and learned reuse converge on the same atomic evidence edit. The existing shortlist and shared decision paths retain control of eligibility and disclosure. The system never copies a status or infers group permission.

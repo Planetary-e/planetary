@@ -20,6 +20,10 @@ Open the printed **first-owner.html** file locally and follow its link. Keep it 
 4. Switch to **European research proposal**. The reserve still applies. Read the older correspondence, change a quote, move the deadline, or forget the reserve. Changes reopen affected decisions. Inspect the last ten decisions per project. Corrections can replace an offer with a new owner-verified source. No automatic verification of the owner's claim is possible.
 5. Under **Private assistance**, inspect the experimental method, its limitations and its rules. Try it once and restore the original. It can only suggest a first step. **Export owner data** downloads plaintext. **Erase changes** replaces this workspace with a new fictional scenario. It does not erase prior downloads, device snapshots or backups.
 
+## Who improves the assistant?
+
+Under **Private assistance**, inspect two [Evolver trials](experiments/EXP-107.md). Astra designed both changes. Gemma tested a routing change and Astra tested a planning change. You can read the original and revised scores, time and proposed instructions. The report uses saved fictional results and cannot connect an account, read a project or run a model.
+
 ## Check a mixed update
 
 Start with the unmodified Porto workshop and no reserve. Under **Studio annex** open **Review conditions**. Enter this fictional update.

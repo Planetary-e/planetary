@@ -2,6 +2,8 @@
 
 ## Direction · 20 December 2026
 
+[Evolver v2](decisions/087-target-specific-evolution.md) assigns Astra high to design separate changes for Gemma routing and Astra planning. [EXP-107](experiments/EXP-107.md) improved routing from 12/16 to 13/16 but missed a permission boundary. Planning stayed at 8/8 and took longer. Both original procedures remain. Prioritize robust detection of action requests, withdrawals and draft-only requests before adoption.
+
 [EXP-106](experiments/EXP-106.md) separates the inventor and executor of a procedure. Direct Gemma scored 36/48. Astra's drafts gave Gemma 41 and 37, each with new risks. Direct Astra and its own drafts scored 48. Both Gemma drafts reduced Astra to 36 by suppressing every necessary clarification. Keep the existing defaults. Test a new method against its intended executor and protect clarification before any adoption.
 
 [Evolver v1](decisions/086-semantic-evolver.md) invents, tests and revises instructions in a bounded synthetic research cycle. In [EXP-105](experiments/EXP-105.md), the two selected procedures scored 88/112 versus 90 for direct Gemma and 90 for a short hint. Five new risky errors blocked adoption. Alpha 3 includes a private practice exercise. Next test an explicit comparison of changed obligations against side-by-side manual review before considering generated tools.
