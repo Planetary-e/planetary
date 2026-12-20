@@ -4,10 +4,13 @@ import { countQuestion } from '../src/objective/contract.ts'
 
 const primary='button button-primary'
 const secondary='button button-secondary'
+const labels={supports:'Supporting information',obstacle:'Possible obstacle',unsure:'Still uncertain'}
 const complete=(p:SessionView)=>['declined','ended','failed'].includes(p.phase)
-export function Contribution({token,workspace}:{token:string|null,workspace?:string}){
+export function Contribution({token,workspace,tasks}:{token:string|null,workspace?:string,tasks?:{text:string,done:boolean}[]}){
   const [pair,update]=useState<SessionView>()
   const [error,warn]=useState('')
+  const [task,focus]=useState('')
+  const [label,mark]=useState<keyof typeof labels|''>('')
   const [text,edit]=useState('')
   const [busy,work]=useState(false)
   const pending=useRef<AbortController|null>(null)
@@ -72,6 +75,8 @@ export function Contribution({token,workspace}:{token:string|null,workspace?:str
         {phase==='sending'&&<p>Sending securely…</p>}
         {phase==='ready'&&!owner&&<p>Waiting for a question.</p>}
         {(phase==='ready'||phase==='invitation')&&owner&&!pair.canAsk&&<p>Only confirmed, active objectives that allow collaboration can be shared.</p>}
+        {pair.focus&&<p><strong>Private task</strong> · {pair.focus}</p>}
+        {pair.assessment&&<p>{labels[pair.assessment]}</p>}
         {pair.question&&<blockquote>{pair.question}</blockquote>}
         {phase==='asked'&&owner&&<p>Waiting for a reply.</p>}
         {pair.answer!==undefined&&<p><strong>Unverified reply</strong> · {pair.answer}</p>}
@@ -79,17 +84,30 @@ export function Contribution({token,workspace}:{token:string|null,workspace?:str
       </div>
       {phase==='ready'&&owner&&pair.canAsk&&<>
         {pair.countAvailable&&<button className={secondary} disabled={busy} onClick={()=>edit(countQuestion)}>Use household count question</button>}
+        {tasks&&text!==countQuestion&&<label>Which step could this change? (private)
+          <select value={task} onChange={e=>focus(e.target.value)} disabled={busy}>
+            <option value="">Overall objective</option>
+            {tasks.map((t,i)=>!t.done&&<option value={i} key={i}>{t.text}</option>)}
+          </select>
+        </label>}
         <label>Question to share<textarea autoComplete="off" spellCheck={false} value={text} maxLength={240} disabled={busy} onChange={e=>edit(e.target.value)}/></label>
         <small>Only the exact question above goes to the contributor. Leave private context out.</small>
       </>}
       {phase==='asked'&&!owner&&<label>{numeric?'Interested households':'Your answer'}
         <input autoComplete="off" spellCheck={false} type={numeric?'number':'text'} min={0} max={100000} maxLength={240} value={text} disabled={busy} onChange={e=>edit(e.target.value)}/>
       </label>}
+      {phase==='asked'&&!owner&&!numeric&&<label>What does your answer add?
+        <select value={label} disabled={busy} onChange={e=>mark(e.target.value as typeof label)}>
+          <option value="">Share the answer alone</option>
+          {Object.entries(labels).map(([id,name])=><option key={id} value={id}>{name}</option>)}
+        </select>
+        <small>Your answer and the optional label go to the owner together. Neither creates a commitment.</small>
+      </label>}
       <div className="ob-line">
         {phase==='invitation'&&<button disabled={busy||owner&&!pair.canAsk} className={primary} onClick={()=>refresh({kind:'allow',approved:true})}>Allow this connection</button>}
-        {phase==='ready'&&owner&&pair.canAsk&&<button className={primary} disabled={busy||!text.trim()||text!==text.trim()} onClick={()=>refresh({kind:'ask',approved:true,question:text})}>Send this question</button>}
+        {phase==='ready'&&owner&&pair.canAsk&&<button className={primary} disabled={busy||!text.trim()||text!==text.trim()} onClick={()=>refresh({kind:'ask',approved:true,question:text,...(task!==''&&text!==countQuestion?{task:Number(task)}:{})})}>Send this question</button>}
         {phase==='asked'&&!owner&&<button className={primary} disabled={busy||!text.trim()||numeric&&(!Number.isSafeInteger(value)||Number(value)<0||Number(value)>100000)}
-          onClick={()=>refresh({kind:'answer',approved:true,answer:value})}>Share this answer</button>}
+          onClick={()=>refresh({kind:'answer',approved:true,answer:value,...(label&&!numeric?{assessment:label}:{})})}>Share this answer</button>}
         {phase==='answered'&&owner&&<button className={primary} disabled={busy} onClick={()=>refresh({kind:'review',approved:true})}>Review contribution</button>}
         {!owner&&(phase==='invitation'||phase==='asked')&&<button className={secondary} disabled={busy} onClick={()=>refresh({kind:'decline'})}>Decline</button>}
         <button className="button button-danger" onClick={()=>refresh({kind:'withdraw'})}>Withdraw from exchange</button>
