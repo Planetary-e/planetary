@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-116](EXP-116.md) separates needing another person from finding a contact, compares two offline assessments and tests a new verification step across projects. An explicit conditional rule tied learning.
+
 [EXP-115](EXP-115.md) exercises one objective with offline Gemma, test email and a separately controlled Resonance contribution. A source check caught three incorrect rankings. Learned opening preferences tied simpler alternatives.
 
 [EXP-114](EXP-114.md) tests open objectives, local model reasoning, a participant decline, actual test email, transfer to a different project and reversal. Three fewer repeated edits and no gain in final evidence coverage from learning.

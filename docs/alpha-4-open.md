@@ -71,4 +71,4 @@ JS
 tail -1 "$D/run.ndjson"
 ```
 
-The frozen runner SHA-256 was `e4d703b972883874b4288d3fdf5a743e95b4291148d51eba9748aa9c25381f33`. The rubric through the end of the scoring plan, including its trailing newline, was `2ca38bb0c3946dd8cf27ddbbb6beff8613516b0e8c305392f6495734b022215c`.
+The frozen runner at commit fc0f12b had SHA-256 `e4d703b972883874b4288d3fdf5a743e95b4291148d51eba9748aa9c25381f33`. The rubric through the end of the scoring plan, including its trailing newline, was `2ca38bb0c3946dd8cf27ddbbb6beff8613516b0e8c305392f6495734b022215c`.

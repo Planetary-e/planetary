@@ -8,6 +8,8 @@ The [Planetary glossary](docs/glossary.md) names the people, agent roles, proces
 
 [Decision 095](docs/decisions/095-reviewed-contributions.md) checks model rankings against the approved notes and adds a separately launched [temporary exchange](src/objective/consultation.ts) to the same workspace. Two private browser origins share one trusted supervisor. Only the optional launcher loads the [Resonance adapter](src/objective/resonance-pair.mjs) after both opt in. Received messages remain outside the working brief, learner and inference context.
 
+[Decision 096](docs/decisions/096-dependency-learning.md) separates dependency assessment, directory eligibility and contact authorization. Two independent grants cover reminder ordering and [verification step learning](src/objective/procedure.ts). Generated checks require later independent observation and owner approval. A private task can be associated with an outgoing question without sending that task. The [evaluation](docs/experiments/EXP-116.md) distinguishes local inference, replay and human decisions.
+
 ## The first owner
 
 [Decision 073](docs/decisions/073-first-owner.md) describes the inference contract, project memory and safe method evolution. [Alpha 3](docs/alpha-3.md) implements a separate owner process with a private decision file, bounded local review and a simulated contact. The [baseline inventory](docs/inference-audit.md) identifies every existing inference path. [Subscription and API integrations](docs/inference-providers.md) remain proposals. No provider is required for coordination.
