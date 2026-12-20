@@ -53,6 +53,6 @@ export function ObjectiveSession({token}:{token:string|null}){
   },[state])
   if(!state)return <main className="loading-screen">{error?<div role="alert">{error} <button type="button" onClick={()=>location.reload()}>Reload</button></div>:'Opening your objectives…'}</main>
   return <Objectives view={state.view} send={send} busy={busy} cancel={()=>running.current?.abort()} error={error}
-    consultation={state.paired&&<Contribution key={state.revision} token={token} workspace={state.revision}/>}
+    consultation={state.paired&&<Contribution key={state.revision} token={token} workspace={state.revision} tasks={state.view.current?.tasks}/>}
     classic={()=>location.assign('/first-owner')}/>
 }

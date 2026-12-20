@@ -1,3 +1,5 @@
+import './objective-adaptive.cases.ts'
+import './objective-procedure.cases.ts'
 import './objective-grounding.cases.ts'
 import './objective-review.cases.ts'
 import './objective-independent.cases.ts'

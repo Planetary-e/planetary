@@ -4,6 +4,8 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Private example v1, Dependency review v1, Harness Evolution v20, Verification step learner v1 and Reviewed contribution v2](decisions/096-dependency-learning.md) draft one private artifact, estimate the need for help, scope the order of reminders, learn one reusable verification task and connect a reply with a private step. Each remains advisory. Monitor false dependencies, missed dependencies, unwarranted certainty, mismatched templates, scope errors, extra calls, recipient burden and withdrawal in [EXP-116](experiments/EXP-116.md).
+
 [Objective grounding v1 and Reviewed contribution v1](decisions/095-reviewed-contributions.md) check numerical claims and enable one temporary question and reply respectively. Track harmful misses, unnecessary holds, calls, latency, request burden, conflicting evidence and withdrawal in [EXP-115](experiments/EXP-115.md).
 
 [Objective workspace v1](decisions/094-objective-workspace.md) assembles the owner’s private working brief from an open goal, approved criterion, dated evidence and limited contributions. **Harness Evolution v19** learns the order of five preparation checks from corrected workflows and outcomes. Only the owner can approve a tested order. Neither a model nor a procedure grants authority to act. Track source coverage, edits, transfers, first-offer relevance, holds, rollback, message burden and verified outcomes in [EXP-114](experiments/EXP-114.md).

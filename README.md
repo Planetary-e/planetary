@@ -6,6 +6,8 @@ Planetary is an open-source project to help people find one another, agree on wh
 
 **[Try Alpha 4 · From a goal to a working brief](docs/alpha-4.md)** with `npm run alpha:4`. Start in ordinary language. Review sources, tasks and consent, try a fictional contribution by test email and decide whether a learned procedure belongs in the next project. Optional offline Gemma. [Evidence and limitations](docs/experiments/EXP-114.md).
 
+[Draft a private example](docs/alpha-4.md#try-a-concrete-example) with the optional offline model. Alpha 4 now separates the need for another person from directory matching and can [learn a verification step](docs/alpha-4.md#learn-a-verification-step) from checks you add. Try the zero-model path or opt into a local assessment. [EXP-116](docs/experiments/EXP-116.md) reports where a simple manual preference ties learning.
+
 The optional [two-browser rehearsal](docs/alpha-4.md#ask-a-second-person-on-this-computer) adds a reviewed Resonance exchange to the same objective. [EXP-115](docs/experiments/EXP-115.md) reports the evidence checks, withdrawal test and tie with a saved preference.
 
 **[Try Alpha 3 · The first owner](docs/alpha-3.md)** with `npm run alpha:3` after installing the Node dependencies. Make a private decision, revise a budget and test how a single fictional answer changes the plan. No paid service, invitation or model required. The contact is simulated. See the [runtime audit](docs/inference-audit.md) and [provider feasibility review](docs/inference-providers.md).

@@ -49,6 +49,19 @@ function values(refs:Reference[],unit:string){
   return refs.flatMap(r=>r.measures.filter(x=>x.unit===unit))
 }
 
+// Only explicit small integer expressions. No string evaluation and no
+// interpretation of date ranges, money formats, rates or unrelated amounts.
+function arithmetic(line:string){
+  const words=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve']
+  const result=/^(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,6})\s+(?:more|fewer|less|extra)\b[^()]{0,150}\((\d{1,6})\s+(plus|minus|times)\s+(\d{1,6})\)/i.exec(line)
+  const equation=/(?<![\w,.\-])(\d{1,6})\s+(plus|minus|times|[+\-*×])\s+(\d{1,6})\s*(?:=|equals)\s*(-?\d{1,12})(?![\w,]|[.]\d)/i.exec(line)
+  if(!result&&!equation)return
+  const [a,op,b,claimed]=result?[result[2],result[3],result[4],result[1]]:equation!.slice(1)
+  const answer=words.includes(claimed.toLowerCase())?words.indexOf(claimed.toLowerCase()):Number(claimed)
+  const value=/^(plus|\+)$/i.test(op)?Number(a)+Number(b):/^(minus|-)$/i.test(op)?Number(a)-Number(b):Number(a)*Number(b)
+  if(value!==answer)return 'Check the arithmetic. '+a+' '+op+' '+b+' equals '+value+'.'
+}
+
 export function ground(draft:Draft,notes:Note[]):{warnings:string[],sources:string[],blocked:boolean}{
   const refs=notes.filter(n=>n.state==='confirmed').map(reference)
   const sources=new Set<string>(),warnings=new Set<string>()
@@ -59,6 +72,8 @@ export function ground(draft:Draft,notes:Note[]):{warnings:string[],sources:stri
     if(hold)blocked=true
   }
   for(const line of [draft.strategy,...draft.tasks]){
+    const issue=arithmetic(line)
+    if(issue)flag(issue,[])
     // Distinguish proposed actions and targets from assertions of existing facts.
     if(line.endsWith('?')||/^(?:verify|ask|find|request|check|confirm|target|aim|seek|investigate|estimate|compare)\b/i.test(line))continue
     const words=new Set(line.toLowerCase().match(/\p{L}+/gu))

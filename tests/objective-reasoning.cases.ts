@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { objectiveJob,parseDraft,reason,type Request } from '../src/objective/reasoning.ts'
+import { objectiveJob,parseDraft,parseExample,reason,type Request } from '../src/objective/reasoning.ts'
 import { formatJob } from '../src/qwen.ts'
 
 const request:Request={goal:'Invent a portable gallery.',criterion:'No mains electricity.',context:['Fictional sawmill offers scrap wood.']}
@@ -64,4 +64,22 @@ test('Objective reasoning · cancellation, invalid usage and malformed replies a
   }
   assert.equal(opened,3)
   assert.equal(closed,3)
+})
+
+test('Objective reasoning · one example has its own schema, guardrails and bounded verification step',async()=>{
+  const answer={mode:'proceed',example:'Fold the paper into a zigzag display.',trial:'Try it on a desk.'}
+  const job=await reason(request,signal,async(_,usage,config)=>({
+    async choose(input){
+      assert.equal(formatJob(input,config).response_format.json_schema.name,'example')
+      Object.assign(usage,{completed:1,promptTokens:421,completionTokens:81})
+      return JSON.stringify(answer)
+    },async close(){}
+  }),'example')
+  assert.equal(job.draft.strategy,answer.example)
+  assert.deepEqual(job.draft.tasks,[answer.trial])
+  for(const extra of [{tool:'post'},{mode:'publish'},{example:'<|bad'},{example:'x'.repeat(621)},{trial:''}])
+    assert.throws(()=>parseExample(JSON.stringify({...answer,...extra}),request.criterion))
+  const waiting=parseExample(JSON.stringify({...answer,mode:'clarify',example:'Which room?'}),'')
+  assert.equal(waiting.question,'Which room?')
+  assert.deepEqual(waiting.tasks,[])
 })

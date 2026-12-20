@@ -12,6 +12,8 @@ Read [engineering progress](docs/progress.md) before resuming the local network.
 
 For objective-first work read [Alpha 4](docs/alpha-4.md) and [Decision 094](docs/decisions/094-objective-workspace.md). Reproduce the affected controls in [EXP-114](docs/experiments/EXP-114.md). Distinguish scripted outcomes, open-ended planning quality and actual owner effort.
 
+For [dependency review and verification learning](docs/decisions/096-dependency-learning.md), follow [EXP-116](docs/experiments/EXP-116.md). Preserve version 19 grants and the independent procedure grant. Keep case labels outside any model input. Test the scope correction, later validation, omission, restart, expiry and rollback. Use a fresh private runtime when testing older binaries.
+
 For [reviewed contributions](docs/decisions/095-reviewed-contributions.md), run the tests in [EXP-115](docs/experiments/EXP-115.md). Keep the historical relay fixture unchanged. Test separate roles, expiry, in-flight withdrawal and the standalone path. Label the transport double and real loopback runs separately.
 
 For first-owner work start with [Decision 073](docs/decisions/073-first-owner.md), [Alpha 3](docs/alpha-3.md) and the [baseline audit](docs/inference-audit.md). Run `npm run study:first`, `node scripts/method-study.ts` and `npm run e2e:first`. Preserve the zero-model path. Do not import development credentials or interpret a simulated confirmation as real consent.

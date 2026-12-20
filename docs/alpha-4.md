@@ -2,6 +2,8 @@
 
 Can the same owner get better at an unfamiliar project by retaining useful experience and cooperating with other people? [EXP-114](experiments/EXP-114.md) shows a small saving in repeated edits and a clear contribution from other participants. The experiment did not show a gain in overall project quality from learning.
 
+[EXP-116](experiments/EXP-116.md) follows up with a separate estimate of who is needed and a way to reuse verification steps across projects. Both forms of learning are optional.
+
 ## Start privately
 
 Use fictional information only. In Planetary, use Node 24.15 or later in the 24 series and a current browser. Install dependencies with `npm ci --ignore-scripts` if missing.
@@ -21,6 +23,25 @@ Write a goal in your own words. You can leave the criterion blank. The first out
 For an optional local model draft, use **Review local AI input** before adding or completing tasks or requesting contributions. Inspect the exact goal, criterion and selected confirmed notes. **Ask Gemma once** uses the [existing local installation](alpha-3.md) on a prepared Apple silicon Mac. One worker, one call, 120 seconds maximum. It closes after the request. There is no remote fallback. A missing model leaves the manual workflow available. **Restore local outline** removes the draft and resets completion. Confirmed facts, suggested text and real authorization have different meanings. Model text never invokes a tool or sends a message.
 
 A [source check](alpha-4-grounding.md) can flag an ambiguous numerical claim or place a contradictory draft on hold. Inspect the sources, request a fresh draft or restore the local outline. A draft can still be wrong even when no warning appears.
+
+### Try a concrete example
+
+Before you add tasks or ask for help, open **Review local AI input**. **Ask Gemma once** offers a strategy and tasks. **Draft an example** asks for a piece of usable work and a way to test it. Choose either one. Each replaces the current draft with one local call after your review. Keep anything sensitive out of the input. Check the result yourself. The sample can include private details, make arithmetic errors or miss important requirements.
+
+Try this fictional solo task with the installed offline worker.
+
+1. In **Private memory** add “Ferry guide. The Otter sails from Market Pier to Lime Island. The Finch sails from Lime Island to Orchard Wharf.”
+2. Start “Make a pocket ferry guide. Write the actual card text.” Set the criterion to “Give first-time passengers the boat names and transfer stop from Market Pier to Orchard Wharf.”
+3. Inspect the records selected for the call and choose **Draft an example**. Check both boats, their order and the change at Lime Island. The private download includes your other retrieved evidence. Never forward the whole report as a public card.
+4. Choose **Restore local outline** to remove the example. No message is sent. Without a local model, the private outline, notes, tasks, checks and report are still available.
+
+### Check who is needed
+
+Before starting tasks, decide whether the immediate result depends on someone else. The initial local language estimate is weak. Change it with **I can finish alone** or **I need someone**. An independent project can contain a research keyword without needing a researcher. An interpreter may be necessary even when nobody in the directory can help.
+
+On a prepared Mac use **Check with local AI** and inspect the goal and criterion before selecting **Check who is needed**. This optional call is separate from strategy generation. A fresh worker takes up to two minutes and reads no memory or directory. The quoted phrase can be consistent with a wrong conclusion. **Reset assessment** clears the local decision. This never approves contact. When the result is unclear, the new learning methods skip it until resolved.
+
+The upgraded encrypted workspace is readable by this preview. A previous build cannot reopen the upgraded record. Use a separate temporary runtime if switching between versions.
 
 ### A research brief
 
@@ -49,6 +70,24 @@ Check the collective quote and the superseded price. A reply from Noa offers a r
 
 For a reproducible rehearsal, enable learning before a repair workshop, a Linux release and the consortium. Move **Prepare a fallback** to the top in each. Record success only for a fictional result you actually reviewed. If all three qualify, approve version 1. Compare the energy project with a solo project. Record a conflicting result and check that the ordinary order returns. The [matched script](../scripts/objective-study.ts) automates this path.
 
+## Learn a verification step
+
+This grant is separate from learning reminder order. Try it without any model or contact. Use the exact wording below to reproduce one success. The app can learn combinations of verification words around a different criterion each time. Paraphrases, long criteria, commands and unfamiliar terminology may be excluded.
+
+1. Open **Learn a verification step** and choose **Learn from checks I add** before starting.
+2. On each of the first three projects, enter the goal and criterion, then add the indicated task through **New task**. Complete the tasks and record a fictional success. Only do this with synthetic information.
+3. After the second project a candidate awaits testing. After the third review its wording and choose **Approve verification step**.
+4. Open the fourth project. Decide whether to **Add this check**. Inspect the report before and after accepting. The suggestion never marks a task complete.
+
+| Objective | Success criterion | Extra task |
+|---|---|---|
+| Audit my travel claims | the travel expense total | Verify the travel expense total with a second source. |
+| Draft a family history | the birth dates | Verify the birth dates with a second source. |
+| Calculate the greenhouse yield | the harvest weight | Verify the harvest weight with a second source. |
+| Review the cost of a new rehearsal studio | the rental estimate | Inspect the suggestion |
+
+Open a project that needs someone else. The solo rule should stay out. On a new matching project try recording a setback. The suggestion should be withdrawn. Undo, stop and forget controls affect learning. Tasks you already added remain in their projects. The application does not send the learned text anywhere.
+
 ## Ask a second person on this computer
 
 Use two separate browser profiles with fictional information only. Follow the [Resonance setup](local-network.md) with the pinned checkout and separately prepared dependencies. Set DEPS to that dependency directory. Leave the existing checkout unchanged.
@@ -64,6 +103,8 @@ Open the printed owner and contributor launchers in different browser profiles. 
 3. Choose **Allow this connection** separately in each view. In the owner view select **Use household count question**, read the exact wording and choose **Send this question**. You can also type a different one-line question for any eligible objective.
 4. In the contributor view decline or enter a fictional count and choose **Share this answer**. In the owner view choose **Review contribution**. Nine would leave a shortfall of three. Thirteen would still require actual orders and safety checks. Conflicting counts require reconciliation. A free-text answer remains for personal assessment.
 5. Withdraw from either side. The paired assessment disappears and the email contribution remains. The application excludes the temporary exchange from downloads and learning. People can still remember or copy what they read.
+
+For a different project, choose an unfinished task under **Which step could this change?** and write your own question. Only the question leaves your view. The contributor can answer freely or add a label such as **Possible obstacle**. Review the temporary recommendation in context. The private task remains yours. No label establishes delivery.
 
 The [results](experiments/EXP-115.md) include a complete offline Gemma and local Resonance run. The same computer supervises both roles. The two sessions cannot demonstrate isolation between physical devices.
 

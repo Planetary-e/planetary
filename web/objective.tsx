@@ -1,3 +1,4 @@
+import { Dependency,Procedure,SuggestedTask } from './objective-adaptation.tsx'
 import { useEffect, useState } from 'react'
 import { reminders, type Note, type ObjectiveAction, type ObjectiveView } from '../src/objective/contract.ts'
 import { Icon, PlanetMark } from './art.tsx'
@@ -79,7 +80,8 @@ function Learning({view,send}:{view:ObjectiveView,send:Send}){
     <summary>Learn from outcomes</summary>
     <p>Planetary can learn which checks you prefer to do first. Only new objectives started after you opt in count.</p>
     <small>For seven days, keep the situation signals, check order and result for up to 24 objectives here. No messages or names enter learning. You approve each change to future suggestions.</small>
-    {!s?<button className={secondary} onClick={()=>send({kind:'start',approved:true})}>Enable learning for 7 days</button>:<>
+    {!s?<button className={secondary} onClick={()=>send({kind:'start',approved:true,delivery:true})}>Enable learning for 7 days</button>:<>
+      <p>{s.delivery?'The order depends on whether someone else is needed. Unclear cases are skipped.':'This earlier version uses directory matches. Forget it to start a new study.'}</p>
       <p><strong>{s.stopped?'Stopped':'Learning'} · {s.count} of 24 outcomes</strong></p>
       <small>Clears {date(s.until)}</small>
       {s.lastFailure&&<p role="status">Version {s.lastFailure.version} {s.lastFailure.active?'rolled back':'discarded before approval'} after a conflicting result.</p>}
@@ -121,7 +123,7 @@ function Criterion({work,send}:{work:Work,send:Send}){
 function Strategy({work,send}:{work:Work,send:Send}){
   const {usage,plan}=work
   return <section className="card">
-    <p className="eyebrow">{usage?'Gemma draft':'Local draft · No AI'}</p>
+    <p className="eyebrow">{work.example?'Private example · Check before use':usage?'Gemma draft':'Local draft · No AI'}</p>
     <h2>{{clarify:'One question first',investigate:'What to investigate',reconsider:'Reconsider the objective',proceed:'A way forward'}[plan.mode]}</h2>
     {!!work.grounding?.warnings.length&&<div className="ob-tint" role="alert">
       <strong>{work.grounding.blocked?'Draft on hold':'Check the evidence'}</strong>
@@ -129,7 +131,7 @@ function Strategy({work,send}:{work:Work,send:Send}){
       {work.evidence.filter(n=>work.grounding?.sources.includes(n.id)).map(n=><p key={n.id}>{n.source} · {n.text}</p>)}
       {work.grounding.blocked&&<p>Restore the local outline or ask for another draft before taking action.</p>}
     </div>}
-    <p>{plan.strategy}</p>
+    {work.example&&plan.mode==='proceed'?<blockquote>{plan.strategy}</blockquote>:<p>{plan.strategy}</p>}
     {!work.closed&&!work.grounding?.blocked&&plan.mode!=='reconsider'&&<div className="ob-tint"><strong>First check</strong><p>{work.next[0]}</p></div>}
     {plan.gap&&<p><strong>Still needed</strong> · {plan.gap}</p>}
     {plan.question&&<blockquote>{plan.question}</blockquote>}
@@ -145,10 +147,15 @@ function Strategy({work,send}:{work:Work,send:Send}){
     {!work.closed&&work.canReason&&<details className="ob-inset">
       <summary>Review local AI input</summary>
       <p>Ask Gemma to replace this draft on this device. One local call, up to 120 seconds. No cloud fallback or payment. AI can invent details or miss alternatives.</p>
+      {work.dependency.owner&&<p><strong>Your decision</strong> · {work.dependency.owner==='solo'?'Independent work':work.dependency.owner==='outside'?'A contribution is needed':'Undecided'}</p>}
       <p><strong>Objective</strong> · {work.goal}</p>
       <p><strong>Criterion</strong> · {work.criterion||'None specified'}</p>
       {work.context.length>0?<ul>{work.context.map((text,i)=><li key={i}>{text}</li>)}</ul>:<small>No additional context.</small>}
-      <button className={secondary} onClick={()=>send({kind:'reason',approved:true,context:work.context})}>Ask Gemma once</button>
+      <p>Choose a plan with tasks or ask for a private first example you can try. Each choice replaces the current draft. Nothing is sent.</p>
+      <div className="actions">
+        <button className={secondary} onClick={()=>send({kind:'reason',approved:true,context:work.context})}>Ask Gemma once</button>
+        <button className={secondary} onClick={()=>send({kind:'example',approved:true,context:work.context})}>Draft an example</button>
+      </div>
     </details>}
   </section>
 }
@@ -159,7 +166,7 @@ function Tasks({work,send}:{work:Work,send:Send}){
     <div className="ob-line"><h2>Tasks</h2><strong>{done} / {work.tasks.length} done</strong></div>
     <progress aria-label="Task progress" value={done} max={work.tasks.length||1}/>
     <ul className="ob-list">{work.tasks.map((task,at)=><li key={at}>
-      <label className="ob-task"><input type="checkbox" checked={task.done} disabled={!!work.closed||work.grounding?.blocked}
+      <label className="ob-task"><input type="checkbox" checked={task.done} disabled={!!work.closed||work.grounding?.blocked||work.plan.mode==='reconsider'}
         onChange={e=>send({kind:'task',at,done:e.target.checked})}/><span>{task.text}</span></label>
     </li>)}</ul>
     {!work.closed&&!work.grounding?.blocked&&work.plan.mode!=='reconsider'&&<form key={work.tasks.length} onSubmit={e=>{
@@ -195,6 +202,15 @@ function Checks({work,send}:{work:Work,send:Send}){
 }
 
 function People({work,view,send}:{work:Work,view:ObjectiveView,send:Send}){
+  if(work.dependency.need!=='outside'&&!work.replies.length&&work.contacts.length&&!work.closed)
+    return <details className="card">
+      <summary>Optional matching offers</summary>
+      <p>These are keyword matches. Review whether help would change your result.</p>
+      <Offers work={work} view={view} send={send}/>
+    </details>
+  return <Offers work={work} view={view} send={send}/>
+}
+function Offers({work,view,send}:{work:Work,view:ObjectiveView,send:Send}){
   const held=work.grounding?.blocked||work.plan.mode==='reconsider'
   return <section className="card">
     <h2>Who could help?</h2>
@@ -293,8 +309,10 @@ export function Objectives({consultation,view,send,busy,cancel,error,classic}:Pr
         <div className="ob-grid">
           <div className="ob-column" key={work?.id}>
             {work?<><h1>{work.goal}</h1>
+              <Dependency work={work} send={send}/>
               <Strategy work={work} send={send}/>
               <Tasks work={work} send={send}/>
+              <SuggestedTask work={work} view={view} send={send}/>
               {consultation}
               <People work={work} send={send} view={view}/>
               <Checks work={work} send={send}/>
@@ -312,6 +330,7 @@ export function Objectives({consultation,view,send,busy,cancel,error,classic}:Pr
               <p>Keep this device and launcher private. The encrypted workspace and its key share this computer.</p>
             </section>}
             <Memory view={view} send={send}/>
+            <Procedure view={view} send={send}/>
             <Learning view={view} send={send}/>
             <button className={secondary} onClick={classic}>Open Alpha 3</button>
             <button className={danger} onClick={()=>{

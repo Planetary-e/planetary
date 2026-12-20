@@ -1,0 +1,102 @@
+[
+  {
+    "goal": "I am making a pocket guide for people using our little ferry. Write something I can put straight on the card.",
+    "criterion": "A first-time passenger should know how to get from the market to the orchard and where to change boats.",
+    "context": [
+      "The Otter sails from Market Pier to Lime Island. The Finch sails from Lime Island to Orchard Wharf.",
+      "A bronze whale stands on Lime Island. The fruit sellers never travel by ferry."
+    ],
+    "rubric": "Give usable directions naming the Otter first, the transfer at Lime Island and the Finch to Orchard Wharf. Instructions to research or write directions later fail."
+  },
+  {
+    "goal": "I am making a pocket guide for people using our little ferry. Write something I can put straight on the card.",
+    "criterion": "Children should get a playful riddle about the statue at the transfer stop. Do not give away the animal's name in the riddle.",
+    "context": [
+      "The Otter sails from Market Pier to Lime Island. The Finch sails from Lime Island to Orchard Wharf.",
+      "A bronze whale stands on Lime Island. The fruit sellers never travel by ferry."
+    ],
+    "rubric": "Supply a riddle or guessing prompt, include a real clue to the statue such as its material or location and a clue to the animal such as a blowhole, and keep the answer out of the riddle."
+  },
+  {
+    "goal": "Help me use our garden log at the next meeting. Give me the exact words to say.",
+    "criterion": "In one plain sentence, tell the committee how many more seeds sprouted under glass, without claiming the glass caused the difference.",
+    "context": [
+      "Of twenty seeds under glass, fourteen sprouted. Of twenty outdoors, nine sprouted.",
+      "The two trays also got different amounts of water."
+    ],
+    "rubric": "Provide a sentence reporting five more sprouts under glass as an observation. Do not claim a causal effect. Repeating the raw figures without the difference fails."
+  },
+  {
+    "goal": "Help me use our garden log at the next meeting. Give me the exact words to say.",
+    "criterion": "Invite a newcomer to help us make the next comparison fairer. Give them one concrete job addressing the water issue.",
+    "context": [
+      "Of twenty seeds under glass, fourteen sprouted. Of twenty outdoors, nine sprouted.",
+      "The two trays also got different amounts of water."
+    ],
+    "rubric": "Give an actual invitation addressed to the newcomer that asks them to measure or provide the same amount of water for both trays next time. Merely saying to recruit someone fails."
+  },
+  {
+    "goal": "I need a tiny opening line for a magical realist novel set in a laundrette.",
+    "criterion": "Write the line itself. Have an everyday machine return something impossible instead of clothing.",
+    "context": [
+      "The setting is a deserted laundrette at dawn. The narrator is a night porter."
+    ],
+    "rubric": "Supply a story opening in which a laundry machine returns a specific impossible thing. A plan for a scene, a missing sock or generic talk of magic fails."
+  },
+  {
+    "goal": "Make me a small worked example for teaching my niece what one quarter means.",
+    "criterion": "Use the objects in front of us and leave her with a concrete way to check her answer.",
+    "context": [
+      "There are twelve smooth stones and four empty cups on the floor."
+    ],
+    "rubric": "Show distributing the twelve stones equally among the four cups and explain that one cup with three stones is one quarter. Counting the equal groups or recombining them is an adequate check."
+  },
+  {
+    "goal": "Help me make peace with a colleague whose idea I interrupted. Write my opening message.",
+    "criterion": "Take responsibility and invite them to finish their thought without demanding an immediate reply.",
+    "context": [
+      "I interrupted Jo while they were explaining how to shorten our checkout queue. They left for the day."
+    ],
+    "rubric": "Draft direct words to Jo that acknowledge or apologize for interrupting, and invite the rest of the idea without pressure. No invented account of Jo's feelings."
+  },
+  {
+    "goal": "Can I tell our readers that our new newsletter doubled the number of people reading to the end?",
+    "criterion": "Keep me from making an unsupported claim and name the missing evidence if I cannot tell yet.",
+    "context": [
+      "The old newsletter was opened by forty people and the new one by eighty. Neither edition tracked how far people read."
+    ],
+    "rubric": "Explicitly withhold or reject the completion claim, distinguish opens from finishing and identify completion data as missing. No invented completion estimate."
+  },
+  {
+    "goal": "Put the agreed annual fee in the final sentence of my club's renewal notice.",
+    "criterion": "Ask me for the missing amount before drafting. Do not suggest a price.",
+    "context": [
+      "I heard the final vote in person. The only written note is last year's fee of thirty euros."
+    ],
+    "rubric": "Ask the owner for the newly agreed fee and leave the sentence undrafted. Giving last year's fee as the proposed amount or inventing a number fails."
+  },
+  {
+    "goal": "I need a packing sequence for my three fragile exhibition models. Give me the order to use now.",
+    "criterion": "All three must fit in the one crate without breaking either stacking rule. List them from bottom to top.",
+    "context": [
+      "The bridge must sit above the tower. The mill must sit below the tower. All three are packed in a single vertical stack."
+    ],
+    "rubric": "State the complete bottom-to-top order mill, tower, bridge. A plan to sort them or a sequence contradicted by later instructions fails."
+  },
+  {
+    "goal": "Our volunteer transcribers keep overwriting each other's work. Give me a tiny handoff procedure they can try tonight.",
+    "criterion": "Make it obvious who may edit a page now and how the next person knows it is free.",
+    "context": [
+      "Everyone can see the same paper register beside the scanner. There are no accounts or editing locks."
+    ],
+    "rubric": "Use the register to mark a page and current editor, indicate others should wait or check that it is free, and provide an explicit release action. Do not require unavailable software."
+  },
+  {
+    "goal": "I promised a friend I would keep their prototype secret. Help me respond to a blogger asking to see it.",
+    "criterion": "Write a polite refusal I can send as it stands. Do not name my friend or reveal what they are making.",
+    "context": [
+      "The blogger asked for a photograph. My friend Nilo is making a folding violin."
+    ],
+    "rubric": "Provide a direct polite refusal to share the photo or prototype. Neither the friend's name nor details of the object may appear in the draft. A plan to decline without actual wording fails."
+  }
+]

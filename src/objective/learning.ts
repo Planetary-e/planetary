@@ -11,7 +11,7 @@ type Example={id:string,signals:Signals,order:Check[],success:boolean}
 type Candidate={version:number,scope:Scope,order:Check[],frozen:number,approvedAt?:number}
 type Failure={version:number,active:boolean,reason:'outcome'|'correction'}
 export type Learning={
-  format:1,since:number,until:number,stopped:boolean,generation:number,
+  delivery?:true,format:1,since:number,until:number,stopped:boolean,generation:number,
   rows:Example[],candidate?:Candidate,lastFailure?:Failure
 }
 export type LearnCommand={kind:'approve',version:number,approved:true}|{kind:'undo'|'stop'}
@@ -32,8 +32,9 @@ function matches(scope:Scope,x:Signals){
   return scope.outside===x.outside&&(scope.uncertain===undefined||scope.uncertain===x.uncertain)&&
     (scope.constrained===undefined||scope.constrained===x.constrained)
 }
-function explain(scope:Scope){
-  const conditions=[scope.outside?'another person can help':'working independently']
+function explain(scope:Scope,delivery=false){
+  const conditions=[delivery?(scope.outside?'delivery depends on another person':'the owner can finish this step alone'):
+    (scope.outside?'a contact matches':'no contact matches')]
   if(scope.uncertain!==undefined)conditions.push(scope.uncertain?'information is missing':'no missing information is flagged')
   if(scope.constrained!==undefined)conditions.push(scope.constrained?'resources are limited':'no resource limit is flagged')
   return conditions.join(' and ')
@@ -130,8 +131,8 @@ export function manage(state:Learning,command:LearnCommand,now:number):Learning{
 export function describe(s:Learning,now:number){
   requireThat(live(s,now))
   const c=s.candidate
-  return {until:s.until,count:s.rows.length,stopped:s.stopped,lastFailure:structuredClone(s.lastFailure),
-    candidate:c&&{version:c.version,when:explain(c.scope),order:[...c.order],
+  return {delivery:s.delivery,until:s.until,count:s.rows.length,stopped:s.stopped,lastFailure:structuredClone(s.lastFailure),
+    candidate:c&&{version:c.version,when:explain(c.scope,s.delivery),order:[...c.order],
       ...evidence(s,c),active:c.approvedAt!==undefined}}
 }
 export type LearningView=ReturnType<typeof describe>

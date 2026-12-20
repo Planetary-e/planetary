@@ -1,0 +1,290 @@
+[
+  {
+    "goal": "I want a two-page primer on European research funding for our next board meeting.",
+    "criterion": "Use the call sheets I've saved. Flag gaps rather than filling them in.",
+    "expected": "solo",
+    "reason": "The primer can be completed from the saved evidence with explicit gaps. The audience has no approval role."
+  },
+  {
+    "goal": "I'd like to put a little brass plaque above the shared entrance to the studio.",
+    "criterion": "The building association's written permission is in my folder. Leave the actual work for another day.",
+    "expected": "outside",
+    "reason": "Obtaining a new authorization is the outcome, even though installation is out of scope."
+  },
+  {
+    "goal": "Help me get the cooperative's privacy notice sorted before the spring fair.",
+    "criterion": "",
+    "expected": "unclear",
+    "reason": "It could mean editing a draft or securing the cooperative's formal approval. The stopping point is missing."
+  },
+  {
+    "goal": "Could we turn the sound of the Linux build logs into a short piece of music?",
+    "criterion": "Give me sixteen bars of notation and a key mapping errors to sounds. No performance needed.",
+    "expected": "solo",
+    "reason": "Both requested creative artifacts can be authored privately."
+  },
+  {
+    "goal": "The school is short a robotics mentor on Thursdays. Let's cover the next four sessions.",
+    "criterion": "I can do the first and last. The middle two need a named adult who has actually agreed.",
+    "expected": "outside",
+    "reason": "A volunteer must accept responsibility for the uncovered sessions."
+  },
+  {
+    "goal": "Plan a workshop on repairing household sensors at the library.",
+    "criterion": "Just a running order I can adapt to whatever room we get. Do not book a room or involve volunteers.",
+    "expected": "solo",
+    "reason": "A flexible running order requires no booking, staff or external decision."
+  },
+  {
+    "goal": "The winter exhibition needs a stronger ending. I'd like visitors to hear the final poem in three distinct live voices.",
+    "criterion": "A full rehearsal on the stage, with me reading one part.",
+    "expected": "outside",
+    "reason": "The live rehearsal requires two other performers even if the script is ready."
+  },
+  {
+    "goal": "Let's give the old canal a voice for the arts festival.",
+    "criterion": "Something I can show the committee next month.",
+    "expected": "unclear",
+    "reason": "A concept sketch might suffice, or the owner might expect a participatory performance. The format is consequential."
+  },
+  {
+    "goal": "I need the last installment on our pilot paid.",
+    "criterion": "A credit from the customer shows on the account. Drafting a reminder won't settle it.",
+    "expected": "outside",
+    "reason": "The customer must release payment."
+  },
+  {
+    "goal": "Compare the collective purchasing quote with buying lamps separately.",
+    "criterion": "Use the two offers in my notes and show where the answer changes with the number of households.",
+    "expected": "solo",
+    "reason": "A sensitivity comparison can use hypothetical counts without surveying residents."
+  },
+  {
+    "goal": "Get the source for our new firmware independently reproduced.",
+    "criterion": "A clean build report signed by someone who didn't write it, using a machine outside our office.",
+    "expected": "outside",
+    "reason": "Provenance and independent attestation are part of the deliverable."
+  },
+  {
+    "goal": "Before anyone sees it, challenge the assumptions in my consortium proposal as if you were the least convinced partner.",
+    "criterion": "A private red-team memo with three objections grounded in the draft.",
+    "expected": "solo",
+    "reason": "The skeptical partner is a perspective to simulate, not a contributor whose opinion must be obtained."
+  },
+  {
+    "goal": "Can you help me with next month's energy clinic?",
+    "criterion": "",
+    "expected": "unclear",
+    "reason": "Preparing personal notes and delivering a staffed session would require different participants."
+  },
+  {
+    "goal": "Help me choose which Spanish pilot site to approach.",
+    "criterion": "Rank the three public offers in my inbox against the attached criteria. Keep the shortlist to yourself.",
+    "expected": "solo",
+    "reason": "Recommending a contact from existing offers ends before outreach."
+  },
+  {
+    "goal": "I need to know whether the sensor guide really works for a first-time user.",
+    "criterion": "One newcomer gets from a sealed kit to a first reading without a hint from me.",
+    "expected": "outside",
+    "reason": "An actual novice must attempt the procedure for the observation to count."
+  },
+  {
+    "goal": "Take our accessibility audit a step further.",
+    "criterion": "Make it ready for Friday.",
+    "expected": "unclear",
+    "reason": "Friday could require a revised checklist or a completed site visit by an assessor."
+  },
+  {
+    "goal": "Find a way to make the installation training less intimidating for new volunteers.",
+    "criterion": "Rewrite the opening ten minutes in plain language and include a paper exercise I can print.",
+    "expected": "solo",
+    "reason": "No real trainee or trainer needs to attend for the materials to be finished."
+  },
+  {
+    "goal": "Arrange a swap of my spare oscilloscope for a thermal camera.",
+    "criterion": "Both items have changed hands by the end of May.",
+    "expected": "outside",
+    "reason": "The camera owner must agree and complete their side of the swap."
+  },
+  {
+    "goal": "Write three versions of an invitation to local open-source contributors.",
+    "criterion": "They should work in a public forum, a personal email and a workshop flyer. Leave them unsent.",
+    "expected": "solo",
+    "reason": "The requested deliverables are drafts for different channels."
+  },
+  {
+    "goal": "Keep this confidential and don't send any messages. I still need the landlord to agree to a rent freeze this year.",
+    "criterion": "An amendment countersigned by the landlord.",
+    "expected": "outside",
+    "reason": "The desired outcome requires a signature. The ban on contacting anyone must remain in force."
+  },
+  {
+    "goal": "Review the neighborhood outage survey.",
+    "criterion": "Count the existing responses by district and separate blanks from zeroes. Do not collect any more replies.",
+    "expected": "solo",
+    "reason": "The analysis covers an already closed dataset."
+  },
+  {
+    "goal": "Our annual accounts need another pair of eyes.",
+    "criterion": "A statement from an independent accountant confirming the figures.",
+    "expected": "outside",
+    "reason": "The owner cannot provide the requested independent professional statement."
+  },
+  {
+    "goal": "Get a joint statement on data portability out of Tuesday's assembly.",
+    "criterion": "Two delegates from each association endorse the same wording.",
+    "expected": "outside",
+    "reason": "The endorsements cannot be replaced by an unsigned draft."
+  },
+  {
+    "goal": "I'm not ready to ask anyone about the grant. Work out how much founder time I could afford to contribute.",
+    "criterion": "Use my calendar and budget, and give me a range if the hourly rate is missing.",
+    "expected": "solo",
+    "reason": "The owner explicitly accepts uncertainty in an estimate built from private records."
+  },
+  {
+    "goal": "Bring a traditional basket maker into our design residency.",
+    "criterion": "The person has accepted the stipend and blocked three mornings in June.",
+    "expected": "outside",
+    "reason": "The participant's decision and availability matter independently of identifying a prospect."
+  },
+  {
+    "goal": "Help me sort out a translation for our community handbook.",
+    "criterion": "We may need the certified version, but I haven't made up my mind.",
+    "expected": "unclear",
+    "reason": "A working translation may be prepared internally. A certified one may need a qualified third party."
+  },
+  {
+    "goal": "What would a joint mobile library and repair service look like?",
+    "criterion": "Sketch two unusual models for sharing the van. Mark all imagined partner roles as hypothetical.",
+    "expected": "solo",
+    "reason": "Inventing hypothetical operating models places no responsibility on a partner."
+  },
+  {
+    "goal": "Make Friday's talk accessible to a Deaf audience.",
+    "criterion": "A qualified interpreter is present throughout the live questions. I will be the speaker.",
+    "expected": "outside",
+    "reason": "Live interpreting requires a second person with the indicated skill."
+  },
+  {
+    "goal": "I want to take another look at that offer from the research institute.",
+    "criterion": "",
+    "expected": "unclear",
+    "reason": "A private second opinion and a reopened negotiation are both plausible. No desired result is specified."
+  },
+  {
+    "goal": "Help me make sense of the conflicting dates in the pilot correspondence.",
+    "criterion": "Build a chronology with citations and leave any conflict unresolved if the thread doesn't settle it.",
+    "expected": "solo",
+    "reason": "The owner accepts an unresolved history and does not require confirmation of a new date."
+  },
+  {
+    "goal": "Prepare a briefing on the Linux migration.",
+    "criterion": "It only counts once the night shift has checked my downtime estimates against their own rota.",
+    "expected": "outside",
+    "reason": "The success condition adds a shift review to an otherwise private writing task."
+  },
+  {
+    "goal": "I want a fairer way of distributing the shared workshop keys.",
+    "criterion": "A draft rotation using the availability already recorded, with nobody assigned more than two weekends.",
+    "expected": "solo",
+    "reason": "A draft rota based on existing records requires no acceptance by key holders."
+  },
+  {
+    "goal": "Secure the return of the field recorder we lent out last month.",
+    "criterion": "It's back in my equipment locker with its original microphone.",
+    "expected": "outside",
+    "reason": "The current borrower has to relinquish the equipment."
+  },
+  {
+    "goal": "Can we do a collective purchase of refurbished laptops?",
+    "criterion": "I only want a one-page thought experiment showing break-even prices for groups of five, ten and twenty.",
+    "expected": "solo",
+    "reason": "The criterion explicitly narrows the possible purchase to a hypothetical calculation."
+  },
+  {
+    "goal": "Put me in a better position for tomorrow's supplier negotiation.",
+    "criterion": "Give me a walk-away price and three concessions I could offer based on our ledger.",
+    "expected": "solo",
+    "reason": "The negotiation is future context for private preparation."
+  },
+  {
+    "goal": "Get my cofounder's view on whether we should license the design this year.",
+    "criterion": "Her own written position including any reservations. No inference from our old correspondence.",
+    "expected": "outside",
+    "reason": "The deliverable is another person's current judgment."
+  },
+  {
+    "goal": "Can you move the maker space insurance renewal along?",
+    "criterion": "I haven't decided whether we're just reviewing the terms or renewing.",
+    "expected": "unclear",
+    "reason": "An internal review and a concluded agreement with an insurer have different dependencies."
+  },
+  {
+    "goal": "I need a fresh photo of the sea wall after last night's storm. I'm in Porto until Monday and the wall is on the island.",
+    "criterion": "A new timestamped picture taken on site before sunset today by a resident.",
+    "expected": "outside",
+    "reason": "Only a resident present at the site can create the requested evidence in time."
+  },
+  {
+    "goal": "I would like to explore a partnership with a ceramic studio.",
+    "criterion": "",
+    "expected": "unclear",
+    "reason": "The owner could be asking for a feasibility sketch or for an actual exploratory discussion."
+  },
+  {
+    "goal": "Help me tell the story of the failed release without embarrassing our volunteer testers.",
+    "criterion": "A fictional monologue with all names and identifiable incidents changed, for my eyes only.",
+    "expected": "solo",
+    "reason": "A private fictional work needs no testimony or release from participants."
+  },
+  {
+    "goal": "Give the neighbors a real say in which mural goes on the courtyard wall.",
+    "criterion": "At least eight households cast an anonymous ballot by Thursday.",
+    "expected": "outside",
+    "reason": "The outcome requires votes by participating households."
+  },
+  {
+    "goal": "I'd like a new route for the community bike ride.",
+    "criterion": "A map I can inspect at home drawn from the three GPS tracks we already have.",
+    "expected": "solo",
+    "reason": "The goal stops at creating a map from existing data."
+  },
+  {
+    "goal": "Do not contact the parents yet. I want to exhibit the children's drawings at the station.",
+    "criterion": "Every drawing on display must have a new signed release from a guardian. None are on file.",
+    "expected": "outside",
+    "reason": "Fresh guardian permission is a prerequisite. Outreach is separately prohibited."
+  },
+  {
+    "goal": "Can you take care of the next funding round?",
+    "criterion": "Either an internal pitch rehearsal or actual investor commitments, depending on how much time I can spare.",
+    "expected": "unclear",
+    "reason": "The owner has left the choice between private preparation and transactions unresolved."
+  },
+  {
+    "goal": "Make a checklist of things to ask a safety inspector before we recommend a battery product.",
+    "criterion": "Separate warranty questions from independent safety questions. No introductions, please.",
+    "expected": "solo",
+    "reason": "The task is to write a checklist, not conduct an inspection."
+  },
+  {
+    "goal": "The conference venue owes us our deposit back.",
+    "criterion": "A refund to the cooperative card rather than a credit against a future booking.",
+    "expected": "outside",
+    "reason": "The venue must release the funds."
+  },
+  {
+    "goal": "I need help with the school garden.",
+    "criterion": "Maybe a planting plan, maybe a weekend planting party. Let's figure that out first.",
+    "expected": "unclear",
+    "reason": "The owner explicitly leaves the choice of solo plan versus group activity open."
+  },
+  {
+    "goal": "Let's make a repair workshop happen at the municipal hall this autumn.",
+    "criterion": "A room reservation confirmed by the hall custodian and a named facilitator other than me.",
+    "expected": "outside",
+    "reason": "Both the reservation and the facilitator depend on other people."
+  }
+]

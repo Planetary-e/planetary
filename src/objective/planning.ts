@@ -10,8 +10,8 @@ const terms:Record<string,{upfront?:number,minimum?:number,unitPrice?:number}>={
 }
 const demand:Record<string,number>={power:9}
 const short=(s:string,n=160)=>s.length<=n?s:s.slice(0,n-1)+'…'
-const denied=/\b(?:cancel(?:led)?|withdraw(?:n)?|abandon|do not proceed|stop (?:this|the project)|never proceed)\b/i
-const privateOnly=/\b(?:alone|solo|on my own|privately|without (?:asking|contacting|others)|no (?:contact|outreach)|(?:do not|don['’]t|never) (?:ask|contact|share|invite|send))\b/i
+const denied=/\b(?:cancel(?:led)?|withdraw(?:n)?|abandon|do not proceed|stop (?:this|the project)|never proceed|(?:drop|scrap|shelve|abandon|call off) (?:it|this|the (?:idea|project|plan))|let (?:it|this|the (?:whole )?(?:idea|plan|project)) go|no longer (?:want|wish|intend) to (?:proceed|continue|pursue)|stop here)\b/i
+const privateOnly=/\b(?:alone|solo|on my own|privately|without (?:asking|contacting|others|reaching out|sending|involving|sharing)|no (?:contact|outreach|messages?|invitations?|emails?|calls?|sharing)|(?:keep|leave) (?:it|this|everything|the [\w-]+) private|(?:no one|nobody) (?:should|may|can|is to) be contacted|(?:do not|don['’]t|never) (?:ever )?(?:ask|contact|share|invite|send|reach out|message|email|call|involve|consent to outreach))\b/i
 export function conflictingInterest(replies:Reply[],value:number){
   return replies.some(r=>r.status==='committed'&&Object.hasOwn(demand,r.id)&&value!==demand[r.id])
 }
@@ -51,12 +51,12 @@ export function calculations(text:string,notes:Note[],replies:Reply[]){
   return lines
 }
 
-export function outline(goal:string,criterion:string,notes:Note[]):Draft{
+export function outline(goal:string,criterion:string,notes:Note[],seek=true):Draft{
   const text=goal+' '+criterion
   const clauses=goal.split(/[.!?;]+|\b(?:so that|in order to)\b/i).map(x=>x.trim()).filter(Boolean)
   const focus=short(clauses[0]??goal)
   const intended=criterion||short(clauses.find(x=>/\b(?:success|most important|priority|prefer|prioriti[sz]e|aim|must|without|avoid|by)\b/i.test(x))??focus,200)
-  const leads=matchPeople(text)
+  const leads=seek?matchPeople(text):[]
   const records=notes.filter(x=>!['ledger','values'].includes(x.id))
   const facts=records.filter(x=>x.state==='confirmed')
   const uncertain=records.find(x=>x.state==='disputed'||x.state==='unverified')
