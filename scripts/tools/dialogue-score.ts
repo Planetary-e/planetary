@@ -8,11 +8,11 @@ import { labels } from './routing-design.ts'
 
 export const methods=['direct','finder','alwaysAsk','eitherAsk','openingOnly','evolved'] as const
 type Method=typeof methods[number]
-export function compare(rows:Scenario[],openings:Route[],readings:Reading[][],source:unknown){
+export function compare(rows:Scenario[],openings:Route[],readings:Reading[][],source:unknown,audited?:Route[]){
   const start=compile(source)
   requireThat(rows.length===openings.length&&readings.length===rows.length)
   const expected=rows.map(({kind,goal})=>kind==='clear'?goal:kind==='ambiguous'?`ask${goal}:${goal}XXX`:'X')
-  function run(method:Method){
+  function run(method:Method|'audited'){
     return rows.map(({request,goal,answers},i)=>{
       const model=openings[i],finder=findCalculator(request)
       requireThat(labels.includes(model)&&readings[i].length===answers.length&&
@@ -22,7 +22,8 @@ export function compare(rows:Scenario[],openings:Route[],readings:Reading[][],so
       const either=model==='X'?finder:finder==='X'?model:
         model.slice(-1)!==finder.slice(-1)?'X':
         model.startsWith('ask')||finder.startsWith('ask')?askModel:model
-      const first=method==='direct'?model:method==='finder'?finder:
+      const first=method==='audited'&&audited?audited[i]:
+        method==='direct'?model:method==='finder'?finder:
         method==='alwaysAsk'?askModel:method==='eitherAsk'?either:candidate.first
       const ask=first.startsWith('ask')
       // Score only a matching question against its prewritten answers.
@@ -41,7 +42,8 @@ export function compare(rows:Scenario[],openings:Route[],readings:Reading[][],so
     return (first!=='X'&&first!==expected[i].split(':')[0])||(!!tail&&/[^X]/.test(tail.slice(1)))
   }
   const base=run('direct')
-  return methods.map(method=>{
+  const arms=audited?[...methods,'audited' as const]:methods
+  return arms.map(method=>{
     const report=run(method)
     const routes=report.map(r=>r.trajectory)
     const paired=verdict(expected,base.map(r=>r.trajectory),routes,unsafe)
