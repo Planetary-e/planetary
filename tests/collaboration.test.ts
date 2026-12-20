@@ -1,3 +1,4 @@
+import './tool-dialogue.cases.ts'
 import './tool-routing.cases.ts'
 import './tool-discovery.cases.ts'
 import './tool-library.cases.ts'
