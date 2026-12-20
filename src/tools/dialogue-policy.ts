@@ -74,7 +74,7 @@ export function compile(source:unknown,revision=false){
     const first:Route=(revision&&!a)||!goal||facts.different||move==='stop'?'X':
       move==='ask'?`ask${goal}`:facts.modelAsk||facts.finderAsk?'X':goal
     let pending=first.startsWith('ask')
-    return {first,finish(answer:string,reading:Reading):Route{
+    return {first,facts,finish(answer:string,reading:Reading):Route{
       if(!pending)return 'X'
       pending=false
       if(!goal||reading!=='yes')return 'X'

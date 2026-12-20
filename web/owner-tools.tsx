@@ -34,6 +34,10 @@ export function OwnerTools({data,now,send,save,panel}:{
   }
   return <section className="card">
     <h2>My tools</h2>
+    {panel.personal&&!panel.personal.stopped&&panel.personal.since<=now&&now<panel.personal.until&&<div>
+      <p>Private learning is on for calculator advice. Review it under Everyday calculations → Ask Gemma which calculator fits.</p>
+      <button type="button" className={secondary} onClick={()=>panel.submit({kind:'stopPersonalAdvice'})}>Turn off calculator learning</button>
+    </div>}
     <Calculations panel={panel} send={send} answer={data.calculation}/>
     <p>Assign four volunteer teams to simultaneous activities. Compare total attendance with a plan that protects the smallest group.</p>
     <details>
