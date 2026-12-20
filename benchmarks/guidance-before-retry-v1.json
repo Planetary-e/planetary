@@ -1,0 +1,144 @@
+{
+  "skills": {
+    "routing": {
+      "later": 144,
+      "original": 65,
+      "latest": 93,
+      "adaptive": 104,
+      "gains": 44,
+      "losses": 5,
+      "active": 61,
+      "rollbacks": 5,
+      "permissionChanges": 0,
+      "firstFour": 18,
+      "signals": 192,
+      "bySchedule": [
+        12,
+        12,
+        12,
+        12,
+        11,
+        3,
+        7,
+        6,
+        6,
+        6,
+        6,
+        11
+      ]
+    },
+    "retrieval": {
+      "later": 144,
+      "original": 65,
+      "latest": 93,
+      "adaptive": 104,
+      "gains": 44,
+      "losses": 5,
+      "active": 61,
+      "rollbacks": 5,
+      "permissionChanges": 0,
+      "firstFour": 18,
+      "signals": 192,
+      "bySchedule": [
+        12,
+        12,
+        12,
+        12,
+        11,
+        3,
+        7,
+        6,
+        6,
+        6,
+        6,
+        11
+      ]
+    },
+    "clarification": {
+      "later": 144,
+      "original": 65,
+      "latest": 93,
+      "adaptive": 104,
+      "gains": 44,
+      "losses": 5,
+      "active": 61,
+      "rollbacks": 5,
+      "permissionChanges": 0,
+      "firstFour": 18,
+      "signals": 192,
+      "bySchedule": [
+        12,
+        12,
+        12,
+        12,
+        11,
+        3,
+        7,
+        6,
+        6,
+        6,
+        6,
+        11
+      ]
+    },
+    "decomposition": {
+      "later": 144,
+      "original": 65,
+      "latest": 93,
+      "adaptive": 104,
+      "gains": 44,
+      "losses": 5,
+      "active": 61,
+      "rollbacks": 5,
+      "permissionChanges": 0,
+      "firstFour": 18,
+      "signals": 192,
+      "bySchedule": [
+        12,
+        12,
+        12,
+        12,
+        11,
+        3,
+        7,
+        6,
+        6,
+        6,
+        6,
+        11
+      ]
+    }
+  },
+  "burden": [
+    {
+      "blocker": 0,
+      "original": 1,
+      "adapted": 6
+    },
+    {
+      "blocker": 1,
+      "original": 2,
+      "adapted": 5
+    },
+    {
+      "blocker": 2,
+      "original": 3,
+      "adapted": 4
+    },
+    {
+      "blocker": 3,
+      "original": 4,
+      "adapted": 3
+    },
+    {
+      "blocker": 4,
+      "original": 5,
+      "adapted": 2
+    },
+    {
+      "blocker": 5,
+      "original": 6,
+      "adapted": 1
+    }
+  ]
+}

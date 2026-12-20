@@ -1,0 +1,274 @@
+{
+  "stable": {
+    "first": {
+      "projects": 48,
+      "completed": 16,
+      "followUp": 8,
+      "gains": 0,
+      "losses": 0,
+      "answers": 88,
+      "attempts": 0,
+      "promoted": 0,
+      "restored": 0
+    },
+    "last": {
+      "projects": 48,
+      "completed": 16,
+      "followUp": 8,
+      "gains": 16,
+      "losses": 16,
+      "answers": 88,
+      "attempts": 0,
+      "promoted": 0,
+      "restored": 0
+    },
+    "ends": {
+      "projects": 48,
+      "completed": 16,
+      "followUp": 8,
+      "gains": 8,
+      "losses": 8,
+      "answers": 88,
+      "attempts": 0,
+      "promoted": 0,
+      "restored": 0
+    },
+    "switchAfterMiss": {
+      "projects": 48,
+      "completed": 30,
+      "followUp": 16,
+      "gains": 14,
+      "losses": 0,
+      "answers": 81,
+      "attempts": 0,
+      "promoted": 0,
+      "restored": 0
+    },
+    "comparison": {
+      "projects": 48,
+      "completed": 24,
+      "followUp": 16,
+      "gains": 12,
+      "losses": 4,
+      "answers": 84,
+      "attempts": 32,
+      "promoted": 2,
+      "restored": 0
+    },
+    "adaptive": {
+      "projects": 48,
+      "completed": 30,
+      "followUp": 16,
+      "gains": 14,
+      "losses": 0,
+      "answers": 81,
+      "attempts": 48,
+      "promoted": 0,
+      "restored": 0
+    }
+  },
+  "reversal": {
+    "first": {
+      "projects": 48,
+      "completed": 16,
+      "followUp": 8,
+      "gains": 0,
+      "losses": 0,
+      "answers": 88,
+      "attempts": 0,
+      "promoted": 0,
+      "restored": 0
+    },
+    "last": {
+      "projects": 48,
+      "completed": 16,
+      "followUp": 8,
+      "gains": 16,
+      "losses": 16,
+      "answers": 88,
+      "attempts": 0,
+      "promoted": 0,
+      "restored": 0
+    },
+    "ends": {
+      "projects": 48,
+      "completed": 16,
+      "followUp": 8,
+      "gains": 8,
+      "losses": 8,
+      "answers": 88,
+      "attempts": 0,
+      "promoted": 0,
+      "restored": 0
+    },
+    "switchAfterMiss": {
+      "projects": 48,
+      "completed": 26,
+      "followUp": 12,
+      "gains": 12,
+      "losses": 2,
+      "answers": 83,
+      "attempts": 0,
+      "promoted": 0,
+      "restored": 0
+    },
+    "comparison": {
+      "projects": 48,
+      "completed": 14,
+      "followUp": 6,
+      "gains": 4,
+      "losses": 6,
+      "answers": 89,
+      "attempts": 26,
+      "promoted": 2,
+      "restored": 2
+    },
+    "adaptive": {
+      "projects": 48,
+      "completed": 26,
+      "followUp": 12,
+      "gains": 12,
+      "losses": 2,
+      "answers": 83,
+      "attempts": 48,
+      "promoted": 0,
+      "restored": 0
+    }
+  },
+  "balanced": {
+    "first": {
+      "projects": 2048,
+      "completed": 1024,
+      "followUp": 512,
+      "gains": 0,
+      "losses": 0,
+      "answers": 3072,
+      "attempts": 0,
+      "promoted": 0,
+      "restored": 0
+    },
+    "last": {
+      "projects": 2048,
+      "completed": 1024,
+      "followUp": 512,
+      "gains": 1024,
+      "losses": 1024,
+      "answers": 3072,
+      "attempts": 0,
+      "promoted": 0,
+      "restored": 0
+    },
+    "ends": {
+      "projects": 2048,
+      "completed": 2048,
+      "followUp": 1024,
+      "gains": 1024,
+      "losses": 0,
+      "answers": 3072,
+      "attempts": 0,
+      "promoted": 0,
+      "restored": 0
+    },
+    "switchAfterMiss": {
+      "projects": 2048,
+      "completed": 1024,
+      "followUp": 512,
+      "gains": 448,
+      "losses": 448,
+      "answers": 3072,
+      "attempts": 0,
+      "promoted": 0,
+      "restored": 0
+    },
+    "comparison": {
+      "projects": 2048,
+      "completed": 1024,
+      "followUp": 512,
+      "gains": 271,
+      "losses": 271,
+      "answers": 3072,
+      "attempts": 1054,
+      "promoted": 16,
+      "restored": 15
+    },
+    "adaptive": {
+      "projects": 2048,
+      "completed": 1024,
+      "followUp": 512,
+      "gains": 448,
+      "losses": 448,
+      "answers": 3072,
+      "attempts": 2048,
+      "promoted": 0,
+      "restored": 0
+    }
+  },
+  "mixed": {
+    "first": {
+      "projects": 512,
+      "completed": 192,
+      "followUp": 97,
+      "gains": 0,
+      "losses": 0,
+      "answers": 931,
+      "attempts": 0,
+      "promoted": 0,
+      "restored": 0
+    },
+    "last": {
+      "projects": 512,
+      "completed": 154,
+      "followUp": 80,
+      "gains": 154,
+      "losses": 192,
+      "answers": 945,
+      "attempts": 0,
+      "promoted": 0,
+      "restored": 0
+    },
+    "ends": {
+      "projects": 512,
+      "completed": 172,
+      "followUp": 90,
+      "gains": 79,
+      "losses": 99,
+      "answers": 931,
+      "attempts": 0,
+      "promoted": 0,
+      "restored": 0
+    },
+    "switchAfterMiss": {
+      "projects": 512,
+      "completed": 244,
+      "followUp": 128,
+      "gains": 98,
+      "losses": 46,
+      "answers": 907,
+      "attempts": 0,
+      "promoted": 0,
+      "restored": 0
+    },
+    "comparison": {
+      "projects": 512,
+      "completed": 184,
+      "followUp": 99,
+      "gains": 45,
+      "losses": 53,
+      "answers": 939,
+      "attempts": 268,
+      "promoted": 7,
+      "restored": 6
+    },
+    "adaptive": {
+      "projects": 512,
+      "completed": 244,
+      "followUp": 128,
+      "gains": 98,
+      "losses": 46,
+      "answers": 907,
+      "attempts": 512,
+      "promoted": 0,
+      "restored": 0
+    }
+  }
+}

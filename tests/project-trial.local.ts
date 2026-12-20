@@ -1,3 +1,4 @@
+import { prepareWorkshop, privateConditions } from './preparation-browser.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
@@ -16,9 +17,15 @@ async function submit(p:Page,name:string){
   const response=await done
   if(!response.ok())throw Error(name+' · '+(await response.json()).error)
 }
+const preparation=process.env.PLANETARY_PREPARATION_TEST==='1'
 const marker='PRIVATE_BRIEF_SENTINEL'
 const retention=process.env.PLANETARY_KEEP_TEST==='1'
-const evidence=process.env.PLANETARY_EVIDENCE_TEST==='1'
+const prospective=process.env.PLANETARY_PROSPECTIVE_TEST==='1'
+const procedures=prospective||process.env.PLANETARY_PROCEDURE_TEST==='1'
+const comparison=process.env.PLANETARY_OUTCOME_TEST==='1'
+const guidance=process.env.PLANETARY_GUIDANCE_TEST==='1'
+const learning=guidance||process.env.PLANETARY_LEARNING_TEST==='1'
+const evidence=learning||process.env.PLANETARY_EVIDENCE_TEST==='1'
 const proof='Private witness'
 const quotes=process.env.PLANETARY_QUOTES_TEST==='1'
 const labels=['Library lab','Studio annex']
@@ -46,13 +53,35 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
         await studio.getByLabel('What verified this?',{exact:false}).fill('PRIVATE_FEE_SOURCE')
         await submit(page,'Confirm offer and reopen')
       }
+      if(preparation)await prepareWorkshop(page)
+      if(guidance){
+        await page.getByLabel('Where to start',{exact:true}).check()
+        await submit(page,'Allow selected trials')
+        await submit(page,'Review records')
+      }
+      if(learning)await submit(page,'Allow automatic wording for 24 hours')
       if(evidence){
         const studio=page.locator('.fo-row').filter({hasText:'Studio annex'}).first()
         await studio.getByText('Review conditions').click()
-        await studio.getByLabel('Fictional update').fill(proof+' might be available.')
+        await studio.getByLabel('Fictional update').fill(learning?'Waiting for '+proof:proof+' might be available.')
+        if(learning)await studio.getByLabel('Required fact').fill(proof+' is available')
         await submit(page,'Save private checks')
         await button(page,'Choose Library lab').waitFor()
         await submit(page,'Yes, confirmed')
+      }
+      if(procedures){
+        await page.getByText('Test a new procedure').click()
+        if(prospective){
+          await page.getByText('Compare orders as I work').click()
+          await page.getByLabel('Allow random changes to question order during this comparison').check()
+          await submit(page,'Start private comparison')
+        }else await submit(page,'Rehearse with fictional reviews')
+        if(comparison)await submit(page,'Stop and restore previous order')
+      }
+      if(comparison){
+        await page.getByText('Compare two approaches').click()
+        await submit(page,'Allow comparison for up to 24 hours')
+        await submit(page,'Try this approach')
       }
       await page.getByLabel('My next step').fill(marker)
       await submit(page,'Choose Studio annex')
@@ -83,6 +112,34 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
       const [url,secret]=network.lee.split('#')
       assert(!(await fetch(new URL('/api/first',url),{headers:{authorization:'Bearer '+secret}})).ok)
       await a.getByText(marker,{exact:true}).waitFor({timeout:5000})
+      if(preparation){
+        assert(!('preparation' in (await project()).p))
+        assert(!(await post({kind:'forgetPreparation'})).ok)
+        assert(!(await post({kind:'learnPreparation',approved:true})).ok)
+        assert(!(await post({kind:'prepareEvidence',approved:true,claims:privateConditions,targets:[]})).ok)
+      }
+      if(procedures){
+        assert(!(await post({kind:'forgetEvolution'})).ok)
+        assert(!('evolution' in (await project()).p))
+        assert(!(await post({kind:'startEvolution',tour:true,auto:false,approved:true})).ok)
+        assert(!(await post({kind:'startProspective',varyOrder:true,auto:true,approved:true})).ok)
+      }
+      if(comparison){
+        assert(!('comparison' in (await project()).p))
+        assert(!(await post({kind:'forgetResults'})).ok)
+        assert(!(await post({kind:'learnChecks',usual:'first',approved:true})).ok)
+        assert(!(await post({kind:'compareResults',skill:'routing',usual:'compare',approved:true})).ok)
+      }
+      if(learning){
+        assert(!('learning' in (await project()).p))
+        if(guidance){
+          assert(!('guidance' in (await project()).p))
+          assert(!(await post({kind:'forgetGuidance',skill:'all'})).ok)
+          assert(!(await post({kind:'useGuidance',skill:'routing',choice:'plan',urgent:false})).ok)
+        }
+        assert(!(await post({kind:'enableLearning',approved:true})).ok)
+        assert(!(await post({kind:'stopLearning'})).ok)
+      }
       await submit(a,'I support these options · Save privately')
       assert.equal(network.mail.box.inbox().length,0)
       if(quotes){
@@ -105,7 +162,7 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
       await b.getByText(goal,{exact:true}).waitFor()
       const peerText=await b.locator('body').innerText()
       assert(!peerText.includes(marker))
-      for(const value of [proof,'PRIVATE_FEE_SOURCE','€585','€35','€620'])assert(!peerText.includes(value))
+      for(const value of [...privateConditions,proof,'PRIVATE_FEE_SOURCE','€585','€35','€620'])assert(!peerText.includes(value))
       for(const label of labels)await b.getByRole('checkbox',{name:new RegExp('^[AB] · '+label)}).check()
       await b.getByRole('checkbox',{name:/I checked that every selected/}).check()
       await b.getByRole('checkbox',{name:/Let Alex email Sam/}).check()
@@ -117,7 +174,7 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
       const invitation=network.mail.box.inbox()[0].body
       assert(invitation.includes(projectRequest))
       assert(invitation.includes(goal)&&labels.every(v=>invitation.includes(v)))
-      for(const value of [proof,marker,'Foundry hall','650','Inés','PRIVATE_FEE_SOURCE','€585','€35','€620'])assert(!invitation.includes(value))
+      for(const value of [...privateConditions,proof,marker,'Foundry hall','650','Inés','PRIVATE_FEE_SOURCE','€585','€35','€620'])assert(!invitation.includes(value))
       assert.equal(await a.getByRole('button',{name:/Confirm and share/}).count(),0)
       await reply(join(dir,'venue'),network.mail,'I checked and support '+letter+'. You may share the choice.'+(allowed?projectRequest:'')+resultRequest)
       await submit(a,'Check test email')
@@ -193,6 +250,11 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
       const page=await context.newPage()
       await page.goto(resumed.url)
       await page.getByText(marker,{exact:true}).waitFor()
+      if(preparation)await page.getByText('Recurring requirements ready').waitFor()
+      if(procedures)await page.getByText(prospective?/Randomized comparison ·/:/Fictional rehearsal ·/).waitFor()
+      if(comparison)await page.getByText(/An attempt was skipped/).waitFor()
+      if(guidance)await page.getByText('Where to start · Learning · 1/2 choices').waitFor()
+      if(learning)await page.getByText('waiting for [subject] → [subject] is available',{exact:true}).waitFor()
       assert.equal(await page.getByText(/Group recommendation/).count(),0)
       const previous=page.getByText('Saved group choice · Library lab',{exact:true})
       if(allowed){

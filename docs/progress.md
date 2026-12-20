@@ -1,6 +1,20 @@
 # Engineering progress
 
-## Direction · 19 December 2026
+## Direction · 20 December 2026
+
+[Harness Evolution v8](decisions/085-joint-preparation.md) adds [joint preparation](alpha-3.md#prepare-a-joint-choice) from three ordinary lists, plus one-time reuse without learning. In [EXP-104](experiments/EXP-104.md), repeated clauses fell from 512 to 56 across 96 synthetic projects. All 512 status judgments remained. Six harder cases would have produced incorrect shortlists without owner intervention. V7 stays unchanged after two shorter trials failed. Next measure how often people catch omitted conditions and whether reusable lists actually reduce effort.
+
+[Harness Evolution v7](decisions/084-prospective-reviews.md) adds an optional [randomized comparison](alpha-3.md#compare-orders-as-i-work) with a frozen proposal and two independent requirements for adoption. In [EXP-103](experiments/EXP-103.md), 20/192 new stable profiles qualified versus zero with v6. Follow-up gained 98 early resolutions. Over the whole sequence, 58 profiles spent more answers. Changing the schedule reduced adoption to 14. Keep this optional and investigate lower exposure to experimental orders.
+
+[Harness Evolution v6](decisions/083-procedure-evolution.md) adds an optional [private procedure trial](alpha-3.md#test-a-new-private-procedure) with two bounded versions and automatic withdrawal. [EXP-102](experiments/EXP-102.md) found 331/384 early resolutions versus 145 with original order after complete synthetic teaching. Ordinary answers qualified zero of 96 profiles. The blind language check regressed before fallback. Keep ordinary order as the default. Next investigate prospective comparisons using only observed private outcomes.
+
+[Harness Evolution v5](decisions/082-verified-checks.md) scores private check resolution automatically with a separate grant. [EXP-101](experiments/EXP-101.md) matched the fully reported sequence on 512 previous and 1,024 new cases. First then last resolved 701 new cases versus 581 for the learner. Keep the original default.
+
+[Harness Evolution v4](decisions/081-outcome-learning.md) uses explicit private results. [EXP-100](experiments/EXP-100.md) found 52 more resolutions in 512 mixed cases with automatic question ordering, including 46 lost successes. The 24 answers saved required 512 outcome reports. Human benefit remains open.
+
+[Harness Evolution v3](decisions/080-project-guidance.md) adds four independently reversible project preferences. [EXP-099](experiments/EXP-099.md) matched 393/512 later choices versus 237 for defaults and 450 for recent choices grouped by deadline. Reversing question order saved no answers overall. Keep the trials optional.
+
+[Harness Evolution v2](decisions/079-automatic-wording.md) runs bounded private trials automatically after opt-in. [EXP-098](experiments/EXP-098.md) found 28 correct drafts, four wrong and 16 blank after retrial on 48 later updates. Reusing the latest correction gave 43 correct and five wrong. Keep the feature optional until the relative burden is measured.
 
 [Evidence review v1](decisions/078-evidence-review.md) separates private requirements and asks one question that can change a decision. [EXP-097](experiments/EXP-097.md) matched the sorted checklist on 88 synthetic cases. The narrower grammar still needed rewrites on 13 of 24 separate updates. No human performance advantage is established.
 

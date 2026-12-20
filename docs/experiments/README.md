@@ -1,5 +1,19 @@
 # Experiments
 
+[EXP-104](EXP-104.md) compares recurring private requirements, one-time copying and manual review across projects. Two shorter v7 policies failed to qualify any stable procedure.
+
+[EXP-103](EXP-103.md) compares randomized private question ordering with passive learning. Twenty of 192 stable profiles qualified, while 58 needed more answers over the full sequence.
+
+[EXP-102](EXP-102.md) tests local and frontier procedures, incomplete feedback and reversal. No method qualified in 96 ordinary short-review profiles.
+
+[EXP-101](EXP-101.md) reproduces the reported question sequences with zero extra ratings. Checking both ends wins on the new synthetic set.
+
+[EXP-100](EXP-100.md) tests reported outcomes. Switching after a miss resolved 244/512 mixed cases versus 192 for fixed order. A fixed strategy won on endpoint-only cases.
+
+[EXP-099](EXP-099.md) compares adaptive project guidance with defaults and recent preferences. It finds a simpler winner and no reduction in clarification burden.
+
+[EXP-098](EXP-098.md) tests automatic learning from corrections, rollback and one replacement against Gemma and simpler wording shortcuts.
+
 [EXP-097](EXP-097.md) compares 88 evidence decisions, 24 language probes and two connected rehearsals. A sorted checklist matched the new private workflow.
 
 [EXP-096](EXP-096.md) compares direct local model judgments, checked prices and a closed vocabulary checklist on 24 fresh workshop cases.

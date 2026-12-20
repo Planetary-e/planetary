@@ -1,3 +1,8 @@
+import { changePreparation, livePreparation, trackPreparation, type Preparation, type PrepareEdit } from './preparation.ts'
+import { changeEvolution, liveEvolution, trackReview, type Evolution, type EvolveEdit } from './evolution.ts'
+import { changeComparison, liveComparison, observeChecks, record, skip, startAttempt, type Comparison, type ComparisonEdit } from './outcome-learning.ts'
+import { advance, changeGuidance, guide, liveGuidance, type GuideEdit, type Guidance } from './guidance.ts'
+import { configure, learn, liveLearning, type Learning, type LearningEdit } from './evidence-learning.ts'
 import { inspect, update, type Evidence, type EvidenceEdit } from './evidence.ts'
 import { checkQuote } from './quote.ts'
 import { advice, changeMethod, type MethodState } from './learned-method.ts'
@@ -11,7 +16,7 @@ export type Project = {
 }
 export type Portfolio = {
   projects:Project[], reserve?:{euros:number, confirmed:number, expires:number},
-  method?:MethodState, disabled:string[]
+  preparation?:Preparation, evolution?:Evolution, comparison?:Comparison, guidance?:Guidance, learning?:Learning, method?:MethodState, disabled:string[]
 }
 export const day = hour*24
 export const founder = 'Inés Vidal'
@@ -123,10 +128,10 @@ export function brief(p:Portfolio,index:number,now:number) {
 }
 
 export type Edit =
-  | EvidenceEdit
+  | PrepareEdit | EvolveEdit | EvidenceEdit | LearningEdit | GuideEdit | ComparisonEdit
   | {kind:'revise', goal:string, euros:number, hours:number, deadline:number, minimum?:number}
   | {kind:'reserve',euros:number} | {kind:'forget'|'reopen'|'restore'|'adopt'|'erase'}
-  | {kind:'decide', choice:number, next:string} | {kind:'evaluate',outcome:string}
+  | {kind:'decide', choice:number, next:string} | {kind:'evaluate',outcome:string,completed?:boolean}
   | {kind:'exclude',name:string}
   | {kind:'quote',slot:number,name:string,base:number,fee:number,hours:number,reach:number,source:string}
   | {kind:'offer',slot:number,name:string,euros:number,hours:number,reach:number,source:string}
@@ -141,17 +146,66 @@ function reopen(project:Project){
   project.history=[{name:project.offers[choice].name,...details},...project.history??[]].slice(0,10)
   delete project.decision
 }
-export function edit(original:Portfolio,index:number,cmd:Edit,now:number):Portfolio {
+export function edit(original:Portfolio,index:number,cmd:Edit,now:number,standalone=true):Portfolio {
   const p=structuredClone(original)
-  const {project,best,valid,ask}=current(p,index,now)
+  const view=current(p,index,now)
+  const {project,best,valid,ask}=view
+  const before=JSON.stringify(project)
+  if(!livePreparation(p,now))delete p.preparation
+  const lab=liveEvolution(p,now)
+  if(!lab)delete p.evolution
+  const c=liveComparison(p,now)
+  if(!c)delete p.comparison
+  let tracking=c?.pending?.index===index?c:undefined
   switch(cmd.kind){
+    case 'learnPreparation':case 'forgetPreparation':case 'declinePreparation':case 'prepareEvidence':case 'copyEvidence':
+      requireThat(standalone)
+      if(cmd.kind==='prepareEvidence'||cmd.kind==='copyEvidence'){
+        requireThat(!tracking&&!lab?.sources.some(s=>!lab.stopped&&!s.done&&s.index===index),
+          'Finish the existing private comparison before preparing options.')
+      }
+      changePreparation(p,view,cmd,now)
+      if(cmd.kind==='prepareEvidence'||cmd.kind==='copyEvidence')reopen(project)
+      break
+    case 'startProspective':case 'startEvolution':case 'useProcedure':case 'stopEvolution':case 'forgetEvolution':
+      requireThat(standalone)
+      if(cmd.kind==='startEvolution'||cmd.kind==='startProspective')requireThat(!c&&!liveGuidance(p.guidance,now)?.trials.clarification,
+        'Delete the other comparison and forget the question order trial first.')
+      changeEvolution(p,cmd,now)
+      break
+    case 'learnChecks':case 'compareResults':case 'tryProcedure':case 'skipProcedure':case 'failedAttempt':
+    case 'restoreProcedure':case 'forgetResults':case 'correctResult':
+      requireThat(standalone)
+      requireThat(!lab||lab.stopped,'Stop the procedure trial before comparing approaches.')
+      changeComparison(p,index,view,cmd,now)
+      break
+    case 'allowGuidance':case 'useGuidance':case 'restoreGuidance':case 'forgetGuidance':
+      requireThat(standalone)
+      if(lab&&!lab.stopped&&cmd.kind==='allowGuidance')
+        requireThat(!cmd.skills.includes('clarification'),'Stop the procedure trial before learning another question order.')
+      if(tracking&&cmd.kind==='useGuidance')skip(tracking)
+      changeGuidance(p,index,view,cmd,now)
+      break
+    case 'enableLearning':case 'stopLearning':case 'restorePattern':
+      configure(p,cmd,now)
+      break
     case 'addEvidence':case 'answerEvidence':case 'correctEvidence':case 'forgetEvidence':{
       const offer=project.offers[number(cmd.slot,2)]
       if(cmd.kind==='answerEvidence'){
-        requireThat(ask?.i===cmd.slot&&ask.evidence.item===cmd.item&&ask.evidence.question===cmd.question&&!!cmd.question,
+        const config=standalone?guide(p,index,view,now):undefined
+        const target=standalone?config?.question:ask?.evidence
+        requireThat(ask?.i===cmd.slot&&target?.item===cmd.item&&target.question===cmd.question&&!!cmd.question,
           'Review the current question before answering.')
+        if(config?.automatic&&cmd.state!=='paused'&&c){
+          startAttempt(c,index,view,config.automatic,now,p.reserve?.expires)
+          tracking=c
+        }
       }
       offer.checks=update(offer.checks,cmd,project.deadline,now)
+      if(cmd.kind==='addEvidence'&&cmd.lesson!==undefined){
+        requireThat(cmd.items.length===1)
+        learn(p,index,cmd.slot,cmd.lesson,now)
+      }
       reopen(project)
       break
     }
@@ -204,12 +258,60 @@ export function edit(original:Portfolio,index:number,cmd:Edit,now:number):Portfo
       break
     case 'evaluate':
       requireThat(valid&&project.decision&&!project.decision.outcome)
+      if(cmd.completed!==undefined){
+        requireThat(standalone&&typeof cmd.completed==='boolean'&&tracking&&tracking.pending?.decision===project.decision.at)
+        record(tracking,index,cmd.completed,now)
+      }else if(tracking)skip(tracking)
       project.decision.outcome=line(cmd.outcome,160)
       break
     case 'reopen':reopen(project);break
     case 'adopt':case 'restore':p.method=changeMethod(p.method,cmd.kind);break
     case 'erase':return portfolio(now)
     default:requireThat(false)
+  }
+  trackPreparation(p,index,cmd,now,standalone)
+  if(lab)trackReview(p,index,cmd,now,standalone,
+    lab.trial&&cmd.kind==='addEvidence'?current(p,index,now).ask?.i:undefined)
+  if(c?.pending&&(cmd.kind==='forget'||cmd.kind==='reserve'))skip(c)
+  if(tracking?.pending){
+    if(!standalone||['reopen','offer','quote','revise','forgetEvidence','addEvidence','correctEvidence'].includes(cmd.kind))
+      skip(tracking)
+    else if(cmd.kind==='answerEvidence'){
+      if(cmd.state==='paused')skip(tracking)
+      else{
+        tracking.pending.checks++
+        if(tracking.version===2)observeChecks(tracking,index,cmd.slot,current(p,index,now),now)
+      }
+    }
+    else if(cmd.kind==='decide'){
+      if(tracking.version===2)skip(tracking)
+      else tracking.pending.decision=now
+    }
+  }
+  if(c?.version===2){
+    for(const result of c.results){
+      const o=result.observation
+      if(!o||o.replaced||result.index!==index)continue
+      // A replacement is a new candidate. An evidence correction or
+      // withdrawal removes the dependent trial including later adaptations.
+      if((cmd.kind==='offer'||cmd.kind==='quote')&&cmd.slot===o.slot)o.replaced=true
+      if(cmd.kind==='revise'||(cmd.kind==='correctEvidence'||cmd.kind==='forgetEvidence'||cmd.kind==='addEvidence')&&cmd.slot===o.slot)
+        delete p.comparison
+    }
+  }
+  if(p.guidance){
+    if(before!==JSON.stringify(project))advance(p,index,['forgetEvidence','correctEvidence','offer','quote','revise'].includes(cmd.kind))
+    if(cmd.kind==='reserve'||cmd.kind==='forget'){
+      for(const i of p.projects.keys())for(const trial of Object.values(p.guidance.trials))delete trial.overrides[i]
+    }
+    const live=liveGuidance(p.guidance,now)
+    if(live)p.guidance=live
+    else delete p.guidance
+  }
+  if(p.learning){
+    const live=liveLearning(p,now)
+    if(live)p.learning=live
+    else delete p.learning
   }
   return p
 }

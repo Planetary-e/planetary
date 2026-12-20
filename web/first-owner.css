@@ -45,3 +45,8 @@
 .fo-conditions > div, .fo-conditions form > div > div { margin-block: 14px; padding: 14px; border-left: 3px solid var(--accent); background: #f5f7f1 }
 .fo-conditions select, .fo-conditions input { max-width: 100%; min-width: 0 }
 .fo-question small { margin-top: 12px }
+
+.fo-guidance { display:flex; flex-wrap:wrap; gap:6px; margin-block:12px }
+.fo .fo-guidance button { margin:0; font-size:14px; padding:10px 12px; min-height:42px }
+.fo .fo-guidance [aria-pressed=true] { background:var(--accent-strong); color:white; border-color:var(--accent-strong) }
+.fo .card input[type=checkbox] { width:18px; height:18px; margin-right:6px; vertical-align:middle }

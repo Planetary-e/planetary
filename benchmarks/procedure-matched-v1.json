@@ -1,0 +1,57 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "rows": [
+    {
+      "mode": "owner0",
+      "ms": 8340,
+      "input": 10775,
+      "output": 174,
+      "plan": {
+        "when": "outside",
+        "yes": [
+          "timing",
+          "permission"
+        ],
+        "no": [
+          "other",
+          "resources"
+        ]
+      }
+    },
+    {
+      "mode": "owner1",
+      "ms": 15786,
+      "input": 10773,
+      "output": 410,
+      "plan": {
+        "when": "urgent",
+        "yes": [
+          "timing",
+          "resources"
+        ],
+        "no": [
+          "permission",
+          "other"
+        ]
+      }
+    },
+    {
+      "mode": "owner2",
+      "ms": 6480,
+      "input": 10773,
+      "output": 83,
+      "plan": {
+        "when": "always",
+        "yes": [
+          "resources",
+          "timing"
+        ],
+        "no": [
+          "resources",
+          "timing"
+        ]
+      }
+    }
+  ]
+}

@@ -32,6 +32,80 @@ Library lab becomes the fallback. The private question asks only whether Marta i
 
 Under **Review conditions**, update a status or **Forget checks and hold option**. Adding fresh requirements can release the hold. Edits reopen your decision and clear any retained group choice for this project. A checked offer replacement also needs fresh review. Checks expire within 24 hours. Shorten this by moving the project deadline earlier. Changing the goal or deadline requires rechecking. A live group review must end before edits. See [the measurements and limitations](experiments/EXP-097.md).
 
+## Prepare a joint choice
+
+In the standalone preview, find **Prepare a joint choice**. If an earlier list already fits, select it under **Use a previous list once**. This requires no learning. Select the destination options and review every fact separately.
+
+To try learning on a fresh fictional workspace, open **Reuse recurring requirements** and choose **Learn from three private lists**. Under **European research proposal**, use **Review conditions** to save each of these fictional updates on its own option.
+
+| Option | Fictional update |
+|---|---|
+| Baltic visit | Clearance is approved and Backup is ready and Travel is included |
+| Partner briefing | Clearance is approved and Backup is ready and Translation is ready |
+| Open clinic | Clearance is approved and Backup is ready and Venue is booked |
+
+Return to **Porto workshop**. Inspect the two recurring requirements and their sources. Select **Check Library lab** and **Check Studio annex**. Every status starts uncertain. If a new requirement applies, enter it before saving. For this demonstration, confirm both facts for Library lab and only clearance for Studio annex. Choose **Save reviewed requirements**. Only one option qualifies. Confirm the backup when asked. Both options now qualify for separate review in the [connected preview](#take-the-same-project-to-a-group). No message has been sent.
+
+A rule can miss new obligations. Use ordinary review if several conditions change. **These no longer apply** stops suggestions. **Delete preparation rule** removes the rule. Use **Review conditions** on each destination to change or forget a saved check. The grant lasts at most 24 hours and allows four uses. Reusing the words never renews authority to share anything. See [EXP-104](experiments/EXP-104.md) for costs and failure cases.
+
+## Compare orders as I work
+
+Use fictional information only. In standalone Alpha 3 open **Improve how I check options**, **Test a new procedure**, then **Compare orders as I work**. Read the cost warning. Leave automatic application unchecked if you want to decide after seeing the results. Separately allow the trial to vary question order and choose **Start private comparison**. Existing checks keep their order.
+
+On a fresh **Porto workshop**, open **Review conditions** for Studio annex. Enter “Permit might be ready and Equipment may be ready and Schedule might be ready.” Save the checks. The trial chooses a starting order. Answer only what you know. A failed requirement ends that review. The trial never asks you to continue for its benefit. Pausing an assigned review ends the comparison.
+
+Only new eligible lists of three to six entirely unknown checks count. Eight reviews teach a procedure. If it passes, sixteen later reviews compare four orders. A qualifying procedure may be used for up to eight further reviews, all within the original 24 hours. Inspect **Actual answers by order** after a complete comparison. An inconclusive trial returns to ordinary guidance. **Stop and restore previous order** disables ordering. **Delete procedure trial** removes its records without deleting the project checks.
+
+[EXP-103](experiments/EXP-103.md) found that some fictional owners needed more answers. Prefer ordinary order for occasional or unfamiliar work.
+
+## Test a new private procedure
+
+In a fresh standalone preview, open **Improve how I check options** and **Test a new procedure**. Choose **Rehearse with fictional reviews**. Inspect the proposed rule, alternatives and comparison with original order. Choose **Use this order privately**.
+
+On **Porto workshop**, open **Review conditions** for Studio annex. Enter “Permit might be ready and Equipment may be ready and Schedule might be ready.” Save the private checks. The rehearsal puts equipment first. Confirm it and reload. The schedule comes next. Choose **Stop and restore previous order** to return to the permit. **Delete procedure trial** removes the trial. The actual project checks remain until separately removed or expired.
+
+Alternatively, choose **Learn from future reviews** for a separate experiment on invented data. Decide up front whether to apply qualifying versions automatically. Eight new resolved reviews teach a procedure. Four later reviews test it. A negative answer can resolve a review early. Never fill in missing facts for the learner. The rule may never qualify. You can stop, inspect and delete it. No model or external participant is required. Do not mix with the question-order trials below.
+
+[EXP-102](experiments/EXP-102.md) explains why this stays optional. The rehearsal is a demonstration. Ordinary stop-on-failure feedback did not justify adoption in either synthetic cohort.
+
+## Learn automatically from private checks
+
+On a fresh **Porto workshop**, open **Review conditions** for Studio annex. Enter “Nora may be ready and Lia might be available and Sol might be ready.” and save the checks. Under **Learn from results → Compare two approaches**, select **Which private question comes first** and **Learn automatically from private checks**. Leave **First unresolved** selected. Choose **Allow automatic scoring for up to 24 hours**.
+
+Answer yes twice. One check remains, so the trial records a miss within two answers. You may still finish checking this option. On the next eligible option Planetary will start at the other end. A single no or confirmation of every condition within the budget counts as a resolution. Neither completes the project. You can inspect the reason, stop or delete the comparison. The trial scores at most eight options. Your existing outcome-reporting permission cannot enable this mode. See [EXP-101](experiments/EXP-101.md) for when simpler ordering did better.
+
+## Learn from results
+
+Try this in a fresh fictional Porto workshop. Open **Review conditions** for Studio annex, enter “Nora may be ready and Lia might be available and Sol might be ready.” and save the checks. Open **Learn from results → Compare two approaches**. Select **Which private question comes first**, **Change order after a miss** and **First unresolved**. Allow the comparison.
+
+Confirm Nora. This starts the attempt automatically. If the attempt fell short, choose **I tried it and fell short before deciding**. Sol should now come before Lia. Stop and restore guidance to see Lia first again. No message goes out. For a completed attempt, choose the verified option and report the result with your private note. Leaving the result blank keeps only the note and stops the trial.
+
+Alternatively compare two approaches across four different open projects. Start each attempt explicitly. You can compare the first screen, record source, question order or work breakdown. Report the actual fictional outcome regardless of which approach you prefer. Review the results to correct an entry. Delete the comparison separately from the project notes. All trials expire within 24 hours. [EXP-100](experiments/EXP-100.md) explains the limitations.
+
+## Personalize project guidance
+
+In the standalone workspace open **Personalize project guidance**. Select only the capabilities you want and choose **Allow selected trials**. Each grant lasts up to 24 hours. The private guidance card appears above your verified option.
+
+- **Where to start** learns whether to compare offers, review records or plan first.
+- **Which records to open** prioritizes the project file, offer sources or previous decisions when available.
+- **Which private question comes first** changes the order when a contender has multiple unresolved checks. All requirements still need evidence.
+- **How to divide the work** learns whether to present one sequence or separate evidence and resource checks before a joint review.
+
+Try enabling the first and fourth trials. In each of the four fictional projects, choose **Plan the work** and then **Separate workstreams**. The first pair proposes a rule. The next pair tests it. Inspect the result under **Personalize project guidance**. Change one offer or add a private requirement to see which view opens for the revised project. Choosing another starting point stops that rule. Opening a second tool after the first choice is ordinary navigation.
+
+**Restore default** stops an individual rule. **Forget this trial** deletes its settings. **Forget all guidance trials** leaves the separate wording trial and project checks intact. No trial sends anything, assigns work or chooses an inference provider. [See the measured trade-offs](experiments/EXP-099.md).
+
+## Automate a wording trial
+
+In the standalone workspace choose **Learn from my wording** and **Allow automatic wording for 24 hours**. This optional setting covers all private projects for this owner. No service needs to run overnight. Nothing is learned from received email or shared decisions.
+
+1. Choose an option with room for at least five checks. Under **Review conditions** enter “Waiting for Kara”. In the blank field enter “Kara is available”. Leave the evidence uncertain and save.
+2. Repeat separately with Juno, Nika and Kai. The first pair creates a pattern. Two later matching entries test it without prefill. Inspect progress under **Learn from my wording**.
+3. Enter “Waiting for Ada”. The proposed requirement should be “Ada is available” with the status still uncertain. Decide what the actual evidence supports. Editing the requirement to “Ada is ready” before saving stops the pattern. Four fresh unaided entries may qualify one replacement.
+4. **Restore original wording** stops a pattern. **Turn off and forget patterns** deletes the learning record and keeps the checks. Forget checks separately to remove them. Saved checks can reopen an existing decision. Use only fictional updates.
+
+This editor supports a small English vocabulary and a single subject per correction. It will sometimes leave the wording blank. See [the comparison with a simpler shortcut](experiments/EXP-098.md).
+
 ## Check a new quote
 
 In a fresh Porto workshop project, set **Minimum reach** to 20 and choose **Update and reopen**. Under **Compare options**, replace Studio annex with a fictional verified offer. Enter €600 as the base and €51 as required fees. The total exceeds the €650 limit by €1. Include a short fictional source. Confirming records the quote for comparison. The library falls two places short, and the hall still needs evidence. No verified option fits. Change the fee to €50 in a fresh replacement to see an exact fit. Leave an unknown quote unconfirmed. Enter zero only for an inclusive price or confirmed waiver.

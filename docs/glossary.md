@@ -4,6 +4,20 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Harness Evolution v8](decisions/085-joint-preparation.md) learns recurring requirements from three private lists and prepares multiple options for a joint choice. The owner selects targets and supplies every status. Measure repeated clauses, statuses, saves, missed requirements and shortlist agreement in [EXP-104](experiments/EXP-104.md).
+
+[Harness Evolution v7](decisions/084-prospective-reviews.md) prospectively compares four question orders with separate private permission. Only the first two eligible checks can change order. Measure adoption, paired early resolutions, total answers, added burden by owner and rollback in [EXP-103](experiments/EXP-103.md).
+
+[Harness Evolution v6](decisions/083-procedure-evolution.md) is a private process for proposing, testing and withdrawing two-step check procedures. It can only reorder existing requirements. Measure paired early resolutions, question counts, qualification, fallback and regression after change in [EXP-102](experiments/EXP-102.md).
+
+[Harness Evolution v5](decisions/082-verified-checks.md) uses private check resolution to adjust question order. No real-world outcome is inferred. [EXP-101](experiments/EXP-101.md) tracks sequence agreement, resolutions, extra reports, lost successes and answer counts.
+
+[Harness Evolution v4](decisions/081-outcome-learning.md) proposes a starting procedure from private completion reports. It can change question order within one material option. It cannot change eligibility, contact people or expand its scope. [EXP-100](experiments/EXP-100.md) tracks resolutions within two answers, paired losses, reports and withdrawals.
+
+[Harness Evolution v3](decisions/080-project-guidance.md) learns private starting points for routing, retrieval, question order and work breakdown. It cannot change a permission or execute a plan. [EXP-099](experiments/EXP-099.md) measures preference matches, losses against original order, rollbacks and question burden.
+
+[Harness Evolution v2](decisions/079-automatic-wording.md) learns private wording patterns from reviewed edits, checks them on later inputs and stops on disagreement. It can prefill only a blank requirement with uncertain status. [EXP-098](experiments/EXP-098.md) measures exact drafts, incorrect suggestions, blanks and recovery after change.
+
 [Evidence review v1](decisions/078-evidence-review.md) proposes and tracks private requirements for each offer. It can hold an option and ask its owner one question. It cannot authorize outreach. [EXP-097](experiments/EXP-097.md) measures supported choices, needless questions, rewrites and unsupported suggestions.
 
 [Quote check v1 and Owner router v2](decisions/077-quote-check.md) enforce inclusive costs and minimum reach before offering an optional second opinion. Neither can authorize an action. [EXP-096](experiments/EXP-096.md) measures exact checks, unsafe choices, recipient requests and inference cost.

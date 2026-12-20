@@ -6,6 +6,20 @@ The [Planetary glossary](docs/glossary.md) names the people, agent roles, proces
 
 [Decision 073](docs/decisions/073-first-owner.md) describes the inference contract, project memory and safe method evolution. [Alpha 3](docs/alpha-3.md) implements a separate owner process with a private decision file, bounded local review and a simulated contact. The [baseline inventory](docs/inference-audit.md) identifies every existing inference path. [Subscription and API integrations](docs/inference-providers.md) remain proposals. No provider is required for coordination.
 
+[Harness Evolution v8](docs/decisions/085-joint-preparation.md) derives common requirement wording from references to independent owner reviews. One-time copying and learned reuse converge on the same atomic evidence edit. The existing shortlist and shared decision paths retain control of eligibility and disclosure. The system never copies a status or infers group permission.
+
+[Harness Evolution v7](docs/decisions/084-prospective-reviews.md) adds a separately authorized schedule of private question orders. Assignment precedes feedback. The v6 replay and a comparison of actual answers must both pass before adoption. The local owner process enforces the trial limit and withdrawal. No model or peer participates.
+
+[Harness Evolution v6](docs/decisions/083-procedure-evolution.md) separates local search, a frozen comparison, activation and withdrawal. A bounded interpreter can select two indices into a new private checklist. The owner edit validates the displayed question. The procedure cannot modify evidence, scoring, grants, the chosen offer or contact decisions. The preview has no dependency on the frontier research runner.
+
+[Harness Evolution v5](docs/decisions/082-verified-checks.md) binds a private check to the original option and scores it in the local answer edit. After separate approval, it can reuse or reverse the order for the next eligible option. Project completion remains an explicit owner judgment. Other trials retain their original scope.
+
+[Harness Evolution v4](docs/decisions/081-outcome-learning.md) adds one separately authorized outcome trial. The local decision edit binds an approach before scoring an explicit owner report. It can alternate private question order after a miss or compare two procedures across four projects. It leaves ranking, execution, the model contract and the connected decision path unchanged.
+
+[Harness Evolution v3](docs/decisions/080-project-guidance.md) uses separate, time-limited owner trials for the starting view, record source, private question order and work breakdown. Each frozen rule is tested on subsequent first choices. It can change presentation only. Original eligibility, explicit review, permission checks and the connected projection remain authoritative.
+
+[Harness Evolution v2](docs/decisions/079-automatic-wording.md) turns an optional owner-approved edit into a bounded trial. The browser replaces the subject with a slot. The local process stores a rule referencing reviewed checks, evaluates subsequent corrections and restores the original behavior on disagreement. Only the standalone private editor can use it. It runs without a model or background service.
+
 [Evidence review v1](docs/decisions/078-evidence-review.md) drafts conditions in the owner tab. The server checks approval, portfolio revision, current relevance and expiry. Private review, optional local inference and shared shortlists all use the same eligibility checks. Only the owner can correct or withdraw an entry.
 
 [Quote check v1](docs/decisions/077-quote-check.md) computes the inclusive price and checks reach against owner limits before selection. Owner router v2 restricts local comparison to eligible totals, reach and letters. The server verifies the answer before display.

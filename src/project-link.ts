@@ -1,3 +1,4 @@
+import { skip } from './outcome-learning.ts'
 import { randomUUID } from 'node:crypto'
 import { exact } from './connection.ts'
 import type { Work } from './collaboration.ts'
@@ -59,6 +60,14 @@ export function projectLink(book:{
         requireThat(command.goal===goal&&JSON.stringify(command.labels)===JSON.stringify(labels),
           'Verify the current shortlist first.')
         const objective=encode({goal,labels})
+        // Sharing never supplies training evidence. End a private attempt
+        // before any disclosure, even if the transport subsequently fails.
+        if(p.comparison?.pending?.index===index){
+          const next=structuredClone(p)
+          skip(next.comparison!)
+          book.save(next,'skipProcedure',index)
+          p=next
+        }
         await access.prepare({goal,labels},'ABC'.slice(0,labels.length))
         const work=access.work()
         requireThat(work?.shared&&work.objective===objective&&work.expires<=deadline)
@@ -94,14 +103,17 @@ export function projectLink(book:{
         }
       }else{
         requireThat(!binding||state.closed,'Withdraw the shared goal before changing the private record.')
-        const next=edit(p,index,command as Edit,now)
+        requireThat(!['enableLearning','stopLearning','restorePattern'].includes(command.kind)&&!('lesson' in command),
+          'Manage private learning in the standalone owner workspace.')
+        const next=edit(p,index,command as Edit,now,false)
         book.save(next,command.kind,index)
         p=next
       }
       revision=randomUUID()
     }
     const now=clock()
-    return {revision,p,now,link:status(now),outcomes:book.outcomes?.()}
+    const {learning,guidance,comparison,evolution,preparation,...projectView}=p
+    return {revision,p:projectView,now,link:status(now),outcomes:book.outcomes?.()}
   }
   return handle
 }

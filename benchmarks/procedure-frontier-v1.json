@@ -1,0 +1,57 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "rows": [
+    {
+      "mode": "untrained",
+      "ms": 15813,
+      "input": 10452,
+      "output": 427,
+      "plan": {
+        "when": "outside",
+        "yes": [
+          "people",
+          "timing"
+        ],
+        "no": [
+          "permission",
+          "resources"
+        ]
+      }
+    },
+    {
+      "mode": "trained",
+      "ms": 5248,
+      "input": 10775,
+      "output": 56,
+      "plan": {
+        "when": "outside",
+        "yes": [
+          "permission",
+          "people"
+        ],
+        "no": [
+          "resources",
+          "timing"
+        ]
+      }
+    },
+    {
+      "mode": "reflected",
+      "ms": 5791,
+      "input": 10930,
+      "output": 62,
+      "plan": {
+        "when": "outside",
+        "yes": [
+          "permission",
+          "people"
+        ],
+        "no": [
+          "resources",
+          "timing"
+        ]
+      }
+    }
+  ]
+}

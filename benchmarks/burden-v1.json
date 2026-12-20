@@ -1,0 +1,238 @@
+{
+  "baseline": {
+    "seeds": [
+      10307,
+      10317,
+      10327,
+      10337
+    ],
+    "mode": "stable",
+    "owners": 192,
+    "ordinaryAnswers": 18521,
+    "ordinaryEarly": 2447,
+    "v7": {
+      "assigned": 2864,
+      "qualified": 20,
+      "stoppedForWork": 0,
+      "answers": 17922,
+      "early": 2671,
+      "earlyLater": 707,
+      "ownersMore": 58,
+      "ownersLess": 120,
+      "worstExtra": 16,
+      "extraTotal": 239
+    },
+    "limited": {
+      "assigned": 642,
+      "qualified": 0,
+      "stoppedForWork": 181,
+      "answers": 18552,
+      "early": 2442,
+      "earlyLater": 609,
+      "ownersMore": 117,
+      "ownersLess": 57,
+      "worstExtra": 3,
+      "extraTotal": 252
+    },
+    "light": {
+      "assigned": 1536,
+      "qualified": 0,
+      "stoppedForWork": 0,
+      "answers": 18562,
+      "early": 2439,
+      "earlyLater": 609,
+      "ownersMore": 98,
+      "ownersLess": 94,
+      "worstExtra": 3,
+      "extraTotal": 271
+    }
+  },
+  "fresh": {
+    "seeds": [
+      10401,
+      10402,
+      10403,
+      10404
+    ],
+    "mode": "stable",
+    "owners": 192,
+    "ordinaryAnswers": 18458,
+    "ordinaryEarly": 2452,
+    "v7": {
+      "assigned": 2600,
+      "qualified": 13,
+      "stoppedForWork": 0,
+      "answers": 17897,
+      "early": 2655,
+      "earlyLater": 669,
+      "ownersMore": 59,
+      "ownersLess": 120,
+      "worstExtra": 17,
+      "extraTotal": 220
+    },
+    "limited": {
+      "assigned": 641,
+      "qualified": 0,
+      "stoppedForWork": 181,
+      "answers": 18437,
+      "early": 2453,
+      "earlyLater": 607,
+      "ownersMore": 117,
+      "ownersLess": 69,
+      "worstExtra": 3,
+      "extraTotal": 246
+    },
+    "light": {
+      "assigned": 1536,
+      "qualified": 0,
+      "stoppedForWork": 0,
+      "answers": 18488,
+      "early": 2446,
+      "earlyLater": 607,
+      "ownersMore": 100,
+      "ownersLess": 92,
+      "worstExtra": 3,
+      "extraTotal": 271
+    }
+  },
+  "confirmation": {
+    "seeds": [
+      10421,
+      10423,
+      10425,
+      10427
+    ],
+    "mode": "stable",
+    "owners": 192,
+    "ordinaryAnswers": 18475,
+    "ordinaryEarly": 2439,
+    "v7": {
+      "assigned": 2856,
+      "qualified": 17,
+      "stoppedForWork": 0,
+      "answers": 17877,
+      "early": 2696,
+      "earlyLater": 692,
+      "ownersMore": 53,
+      "ownersLess": 133,
+      "worstExtra": 10,
+      "extraTotal": 245
+    },
+    "limited": {
+      "assigned": 681,
+      "qualified": 0,
+      "stoppedForWork": 177,
+      "answers": 18528,
+      "early": 2425,
+      "earlyLater": 605,
+      "ownersMore": 120,
+      "ownersLess": 58,
+      "worstExtra": 3,
+      "extraTotal": 270
+    },
+    "light": {
+      "assigned": 1536,
+      "qualified": 0,
+      "stoppedForWork": 0,
+      "answers": 18497,
+      "early": 2440,
+      "earlyLater": 605,
+      "ownersMore": 92,
+      "ownersLess": 100,
+      "worstExtra": 3,
+      "extraTotal": 257
+    }
+  },
+  "random": {
+    "seeds": [
+      10405,
+      10406
+    ],
+    "mode": "random",
+    "owners": 96,
+    "ordinaryAnswers": 9421,
+    "ordinaryEarly": 1175,
+    "v7": {
+      "assigned": 793,
+      "qualified": 0,
+      "stoppedForWork": 0,
+      "answers": 9181,
+      "early": 1245,
+      "earlyLater": 306,
+      "ownersMore": 25,
+      "ownersLess": 63,
+      "worstExtra": 8,
+      "extraTotal": 82
+    },
+    "limited": {
+      "assigned": 381,
+      "qualified": 0,
+      "stoppedForWork": 89,
+      "answers": 9165,
+      "early": 1242,
+      "earlyLater": 306,
+      "ownersMore": 15,
+      "ownersLess": 77,
+      "worstExtra": 3,
+      "extraTotal": 32
+    },
+    "light": {
+      "assigned": 770,
+      "qualified": 0,
+      "stoppedForWork": 0,
+      "answers": 9311,
+      "early": 1209,
+      "earlyLater": 306,
+      "ownersMore": 27,
+      "ownersLess": 69,
+      "worstExtra": 7,
+      "extraTotal": 73
+    }
+  },
+  "mixed": {
+    "seeds": [
+      10407,
+      10408
+    ],
+    "mode": "mixed",
+    "owners": 96,
+    "ordinaryAnswers": 9932,
+    "ordinaryEarly": 1131,
+    "v7": {
+      "assigned": 820,
+      "qualified": 0,
+      "stoppedForWork": 0,
+      "answers": 9886,
+      "early": 1143,
+      "earlyLater": 285,
+      "ownersMore": 41,
+      "ownersLess": 42,
+      "worstExtra": 7,
+      "extraTotal": 131
+    },
+    "limited": {
+      "assigned": 398,
+      "qualified": 0,
+      "stoppedForWork": 74,
+      "answers": 9911,
+      "early": 1134,
+      "earlyLater": 285,
+      "ownersMore": 54,
+      "ownersLess": 31,
+      "worstExtra": 3,
+      "extraTotal": 110
+    },
+    "light": {
+      "assigned": 772,
+      "qualified": 0,
+      "stoppedForWork": 0,
+      "answers": 9943,
+      "early": 1119,
+      "earlyLater": 285,
+      "ownersMore": 46,
+      "ownersLess": 41,
+      "worstExtra": 7,
+      "extraTotal": 102
+    }
+  }
+}
