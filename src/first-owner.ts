@@ -156,9 +156,9 @@ export function edit(original:Portfolio,index:number,cmd:Edit,now:number,standal
   if(!c)delete p.comparison
   let tracking=c?.pending?.index===index?c:undefined
   switch(cmd.kind){
-    case 'startEvolution':case 'useProcedure':case 'stopEvolution':case 'forgetEvolution':
+    case 'startProspective':case 'startEvolution':case 'useProcedure':case 'stopEvolution':case 'forgetEvolution':
       requireThat(standalone)
-      if(cmd.kind==='startEvolution')requireThat(!c&&!liveGuidance(p.guidance,now)?.trials.clarification,
+      if(cmd.kind==='startEvolution'||cmd.kind==='startProspective')requireThat(!c&&!liveGuidance(p.guidance,now)?.trials.clarification,
         'Delete the other comparison and forget the question order trial first.')
       changeEvolution(p,cmd,now)
       break
@@ -258,7 +258,8 @@ export function edit(original:Portfolio,index:number,cmd:Edit,now:number,standal
     case 'erase':return portfolio(now)
     default:requireThat(false)
   }
-  if(lab)trackReview(p,index,cmd,now,standalone)
+  if(lab)trackReview(p,index,cmd,now,standalone,
+    lab.trial&&cmd.kind==='addEvidence'?current(p,index,now).ask?.i:undefined)
   if(c?.pending&&(cmd.kind==='forget'||cmd.kind==='reserve'))skip(c)
   if(tracking?.pending){
     if(!standalone||['reopen','offer','quote','revise','forgetEvidence','addEvidence','correctEvidence'].includes(cmd.kind))

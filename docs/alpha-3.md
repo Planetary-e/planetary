@@ -32,6 +32,16 @@ Library lab becomes the fallback. The private question asks only whether Marta i
 
 Under **Review conditions**, update a status or **Forget checks and hold option**. Adding fresh requirements can release the hold. Edits reopen your decision and clear any retained group choice for this project. A checked offer replacement also needs fresh review. Checks expire within 24 hours. Shorten this by moving the project deadline earlier. Changing the goal or deadline requires rechecking. A live group review must end before edits. See [the measurements and limitations](experiments/EXP-097.md).
 
+## Compare orders as I work
+
+Use fictional information only. In standalone Alpha 3 open **Improve how I check options**, **Test a new procedure**, then **Compare orders as I work**. Read the cost warning. Leave automatic application unchecked if you want to decide after seeing the results. Separately allow the trial to vary question order and choose **Start private comparison**. Existing checks keep their order.
+
+On a fresh **Porto workshop**, open **Review conditions** for Studio annex. Enter “Permit might be ready and Equipment may be ready and Schedule might be ready.” Save the checks. The trial chooses a starting order. Answer only what you know. A failed requirement ends that review. The trial never asks you to continue for its benefit. Pausing an assigned review ends the comparison.
+
+Only new eligible lists of three to six entirely unknown checks count. Eight reviews teach a procedure. If it passes, sixteen later reviews compare four orders. A qualifying procedure may be used for up to eight further reviews, all within the original 24 hours. Inspect **Actual answers by order** after a complete comparison. An inconclusive trial returns to ordinary guidance. **Stop and restore previous order** disables ordering. **Delete procedure trial** removes its records without deleting the project checks.
+
+[EXP-103](experiments/EXP-103.md) found that some fictional owners needed more answers. Prefer ordinary order for occasional or unfamiliar work.
+
 ## Test a new private procedure
 
 In a fresh standalone preview, open **Improve how I check options** and **Test a new procedure**. Choose **Rehearse with fictional reviews**. Inspect the proposed rule, alternatives and comparison with original order. Choose **Use this order privately**.

@@ -6,6 +6,8 @@ The [Planetary glossary](docs/glossary.md) names the people, agent roles, proces
 
 [Decision 073](docs/decisions/073-first-owner.md) describes the inference contract, project memory and safe method evolution. [Alpha 3](docs/alpha-3.md) implements a separate owner process with a private decision file, bounded local review and a simulated contact. The [baseline inventory](docs/inference-audit.md) identifies every existing inference path. [Subscription and API integrations](docs/inference-providers.md) remain proposals. No provider is required for coordination.
 
+[Harness Evolution v7](docs/decisions/084-prospective-reviews.md) adds a separately authorized schedule of private question orders. Assignment precedes feedback. The v6 replay and a comparison of actual answers must both pass before adoption. The local owner process enforces the trial limit and withdrawal. No model or peer participates.
+
 [Harness Evolution v6](docs/decisions/083-procedure-evolution.md) separates local search, a frozen comparison, activation and withdrawal. A bounded interpreter can select two indices into a new private checklist. The owner edit validates the displayed question. The procedure cannot modify evidence, scoring, grants, the chosen offer or contact decisions. The preview has no dependency on the frontier research runner.
 
 [Harness Evolution v5](docs/decisions/082-verified-checks.md) binds a private check to the original option and scores it in the local answer edit. After separate approval, it can reuse or reverse the order for the next eligible option. Project completion remains an explicit owner judgment. Other trials retain their original scope.

@@ -4,6 +4,8 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Harness Evolution v7](decisions/084-prospective-reviews.md) prospectively compares four question orders with separate private permission. Only the first two eligible checks can change order. Measure adoption, paired early resolutions, total answers, added burden by owner and rollback in [EXP-103](experiments/EXP-103.md).
+
 [Harness Evolution v6](decisions/083-procedure-evolution.md) is a private process for proposing, testing and withdrawing two-step check procedures. It can only reorder existing requirements. Measure paired early resolutions, question counts, qualification, fallback and regression after change in [EXP-102](experiments/EXP-102.md).
 
 [Harness Evolution v5](decisions/082-verified-checks.md) uses private check resolution to adjust question order. No real-world outcome is inferred. [EXP-101](experiments/EXP-101.md) tracks sequence agreement, resolutions, extra reports, lost successes and answer counts.

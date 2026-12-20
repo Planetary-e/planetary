@@ -18,7 +18,8 @@ async function submit(p:Page,name:string){
 }
 const marker='PRIVATE_BRIEF_SENTINEL'
 const retention=process.env.PLANETARY_KEEP_TEST==='1'
-const procedures=process.env.PLANETARY_PROCEDURE_TEST==='1'
+const prospective=process.env.PLANETARY_PROSPECTIVE_TEST==='1'
+const procedures=prospective||process.env.PLANETARY_PROCEDURE_TEST==='1'
 const comparison=process.env.PLANETARY_OUTCOME_TEST==='1'
 const guidance=process.env.PLANETARY_GUIDANCE_TEST==='1'
 const learning=guidance||process.env.PLANETARY_LEARNING_TEST==='1'
@@ -67,7 +68,11 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
       }
       if(procedures){
         await page.getByText('Test a new procedure').click()
-        await submit(page,'Rehearse with fictional reviews')
+        if(prospective){
+          await page.getByText('Compare orders as I work').click()
+          await page.getByLabel('Allow random changes to question order during this comparison').check()
+          await submit(page,'Start private comparison')
+        }else await submit(page,'Rehearse with fictional reviews')
         if(comparison)await submit(page,'Stop and restore previous order')
       }
       if(comparison){
@@ -108,6 +113,7 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
         assert(!(await post({kind:'forgetEvolution'})).ok)
         assert(!('evolution' in (await project()).p))
         assert(!(await post({kind:'startEvolution',tour:true,auto:false,approved:true})).ok)
+        assert(!(await post({kind:'startProspective',varyOrder:true,auto:true,approved:true})).ok)
       }
       if(comparison){
         assert(!('comparison' in (await project()).p))
@@ -235,7 +241,7 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
       const page=await context.newPage()
       await page.goto(resumed.url)
       await page.getByText(marker,{exact:true}).waitFor()
-      if(procedures)await page.getByText(/Fictional rehearsal ·/).waitFor()
+      if(procedures)await page.getByText(prospective?/Randomized comparison ·/:/Fictional rehearsal ·/).waitFor()
       if(comparison)await page.getByText(/An attempt was skipped/).waitFor()
       if(guidance)await page.getByText('Where to start · Learning · 1/2 choices').waitFor()
       if(learning)await page.getByText('waiting for [subject] → [subject] is available',{exact:true}).waitFor()

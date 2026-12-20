@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-103](EXP-103.md) compares randomized private question ordering with passive learning. Twenty of 192 stable profiles qualified, while 58 needed more answers over the full sequence.
+
 [EXP-102](EXP-102.md) tests local and frontier procedures, incomplete feedback and reversal. No method qualified in 96 ordinary short-review profiles.
 
 [EXP-101](EXP-101.md) reproduces the reported question sequences with zero extra ratings. Checking both ends wins on the new synthetic set.
