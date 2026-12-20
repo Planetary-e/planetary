@@ -4,6 +4,8 @@
 
 ## Alpha 4 rehearsal
 
+The optional [paired rehearsal](docs/decisions/095-reviewed-contributions.md) uses a fresh temporary directory and two private launchers. Both participants consent to a synthetic match before any connection. The contributor sees timing, exchange status and the approved question and answer. A trusted local supervisor can read both sides. Either person can withdraw. The session expires within ten minutes of launch. Polling, suspended tabs and networks may delay visible removal. Withdrawal cannot retract data already delivered. Do not copy real material into a message. The application excludes the exchange from the workspace database, downloads, learning and model input. Stop the process normally to remove rehearsal files.
+
 Use invented objectives and notes exclusively. [Decision 094](docs/decisions/094-objective-workspace.md) specifies the local storage, expiry and authority boundaries. The owner can inspect the exact text of an optional single Gemma call. No live provider or automatic failover. Each fictional request needs separate approval. Only the displayed question goes to the test participant. The temporary mailbox uses loopback SMTP and an in-memory database. Active summaries expire after 30 minutes. The owner can withdraw them earlier. Suppression of declined offers persists in the fictional workspace.
 
 A saved contact preference and the separate checklist learning grant last up to seven days. Neither authorizes contact. Owner-entered notes last 30 days. Drafts, outcomes and progress remain in the encrypted file until removed or invalidated. The software key is on the same host. Plaintext report downloads, copied text and backups survive deletion. Reset restores the fictional seed. Do not enter real information.

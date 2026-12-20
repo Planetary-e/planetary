@@ -6,6 +6,8 @@ The [Planetary glossary](docs/glossary.md) names the people, agent roles, proces
 
 [Decision 094](docs/decisions/094-objective-workspace.md) adds an objective-first view to the same authenticated owner service, with a separate default runtime and a private record in the existing vault. The [workspace](src/objective/workspace.ts) recomputes evidence, eligible contributors and an owner-only report. Optional local [reasoning](src/objective/reasoning.ts) returns drafts. The [learner](src/objective/learning.ts) can only reorder five checks. The [communication boundary](src/objective/contributor.ts) accepts public fictional requests, uses the loopback SMTP mailbox for agentless participation and simulates peer responses. [Resonance transfer](docs/alpha-4-sharing.md) remains a separate verification.
 
+[Decision 095](docs/decisions/095-reviewed-contributions.md) checks model rankings against the approved notes and adds a separately launched [temporary exchange](src/objective/consultation.ts) to the same workspace. Two private browser origins share one trusted supervisor. Only the optional launcher loads the [Resonance adapter](src/objective/resonance-pair.mjs) after both opt in. Received messages remain outside the working brief, learner and inference context.
+
 ## The first owner
 
 [Decision 073](docs/decisions/073-first-owner.md) describes the inference contract, project memory and safe method evolution. [Alpha 3](docs/alpha-3.md) implements a separate owner process with a private decision file, bounded local review and a simulated contact. The [baseline inventory](docs/inference-audit.md) identifies every existing inference path. [Subscription and API integrations](docs/inference-providers.md) remain proposals. No provider is required for coordination.

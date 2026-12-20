@@ -4,7 +4,7 @@
 
 ## Current priority · 20 December 2026
 
-[Alpha 4](docs/alpha-4.md) asks whether independent owners can accomplish unfamiliar objectives more effectively by accumulating knowledge, developing methods and cooperating. [EXP-114](docs/experiments/EXP-114.md) shows a narrow editing benefit and no gain in final evidence coverage from learning. Next compare against a persistent manual preference, test reliable grounding of model claims in authorized sources, and bring independently controlled contributions into the same objective with reviewed disclosure. Keep voluntary adoption, contact burden and WhatsApp interoperability separate from any inference provider choice.
+[Alpha 4](docs/alpha-4.md) asks whether independent owners can accomplish unfamiliar objectives more effectively by accumulating knowledge, developing methods and cooperating. [EXP-114](docs/experiments/EXP-114.md) shows a narrow editing benefit and no gain in final evidence coverage from learning. [EXP-115](docs/experiments/EXP-115.md) found a tie with a saved preference, held three erroneous model rankings and tested a reviewed contribution through Resonance under a shared supervisor. Next separate the need for another person from directory matching, measure unnecessary requests and missed dependencies, and verify improvements on fresh objectives before broadening learning. Independent hosts remain unverified. Keep voluntary adoption, contact burden and WhatsApp interoperability separate from any inference provider choice.
 
 ## Earlier priority · 19 December 2026
 
