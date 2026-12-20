@@ -122,3 +122,8 @@ export function ground(draft:Draft,notes:Note[]):{warnings:string[],sources:stri
   }
   return {warnings:[...warnings],sources:[...sources],blocked}
 }
+
+export function numbers(input:{criterion:string,deliverable:string,notes:string[]}){
+  return ground({mode:'proceed',strategy:input.deliverable,criterion:input.criterion,tasks:[],gap:'',question:''},
+    input.notes.map((text,i)=>({text,id:String(i),source:'',until:Infinity,state:'confirmed'})))
+}

@@ -11,7 +11,12 @@ test('Personal workspace · project updates, approved question, switch, test ema
   const root=mkdtempSync(join(tmpdir(),'planetary-mobile-')),prior=process.env.PLANETARY_RUNTIME
   process.env.PLANETARY_RUNTIME=root
   const live=process.env.PLANETARY_OBJECTIVE_LIVE==='1'
-  const services:Services=live?{}:{reason:async req=>{
+  const services:Services=live?{}:{inspect:async input=>{
+    assert('notes' in input)
+    assert.equal(input.goal,'What is the exact venue name?')
+    assert.deepEqual(input.notes,['The only pilot venue is Arc Hall.'])
+    return {review:{kind:'artifact',issue:'clear',quote:'Arc Hall',check:'Compare the venue.'},input:50,output:12,ms:20}
+  },reason:async req=>{
     assert(req.context.some(t=>t.includes('Arc Hall')))
     return {draft:{mode:'proceed',criterion:req.criterion,strategy:'Arc Hall is listed.',tasks:['Check date.'],gap:'',question:''},
       input:40,output:12,calls:1,ms:23}
@@ -46,12 +51,26 @@ test('Personal workspace · project updates, approved question, switch, test ema
     await field('What changed?').fill('The only pilot venue is Arc Hall.')
     await field('Topic').fill('Venue')
     await page.locator('select[name=category]').selectOption('fact')
-    await submit('Save update')
+    await page.locator('select[name=valid]').selectOption('1')
+    const savedUpdate=await submit('Save update')
+    assert(savedUpdate.view.notes[0].validUntil<savedUpdate.view.notes[0].until)
     await open('Ask about this project')
     await field('Your question').fill('What is the exact venue name?')
+    await field('Find notes for this question').check()
     const result=await submit('Ask on this device')
     assert.match(result.view.current.answer.text,/Arc Hall/i)
     assert.equal(result.view.spent.calls,1)
+    if(!live){
+      await open('Check the actual work')
+      await button('Use last reply').click()
+      await open('Choose supporting notes')
+      await page.getByRole('checkbox',{name:/The only pilot venue/}).check()
+      const reviewed=await submit('Review on this device')
+      assert.equal(reviewed.view.spent.calls,2)
+      await page.getByText('Compare the venue.',{exact:true}).waitFor()
+      await button('Clear draft').click()
+      assert(!await page.getByText('Compare the venue.',{exact:true}).isVisible())
+    }
     await app.close()
     app=await firstOwner(undefined,true,services)
     await page.goto(app.url)

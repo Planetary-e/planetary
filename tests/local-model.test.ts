@@ -1,3 +1,4 @@
+import './alpha-five-review.cases.ts'
 import './alpha-five-owner.cases.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
