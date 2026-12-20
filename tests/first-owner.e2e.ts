@@ -99,12 +99,85 @@ test('First owner · private browser, consent, correction, persistent decision a
     await page.getByText('Previous decisions',{exact:false}).click()
     await page.getByText(/Library lab · Prepare a checklist.*All kits fitted/).waitFor()
     assert.deepEqual(outbound,[])
+    await page.getByLabel('Minimum reach').fill('20')
+    await click('Update and reopen')
+    const row=page.locator('.fo-row').filter({hasText:'Revised studio quote'})
+    await row.getByText('Replace with a verified offer').click()
+    await row.getByLabel('Alternative').fill('New studio')
+    await row.getByLabel('Base price (€)').fill('600')
+    const fees=row.getByLabel('Required fees (€)')
+    assert.equal(await fees.inputValue(),'')
+    await fees.fill('51')
+    await row.getByText('Total €651 · €1 over budget').waitFor()
+    await row.getByLabel('What verified this?',{exact:false}).fill('Reviewed quote')
+    await click('Confirm offer and reopen')
+    await page.getByText('No option fits yet').waitFor()
+    await page.reload()
+    await page.getByText('No option fits yet').waitFor()
+    await page.getByText('2 below minimum reach',{exact:true}).waitFor()
+    assert.equal(await page.getByLabel('Minimum reach').inputValue(),'20')
     await app.close()
     renameSync(file,file+'.lost')
     await assert.rejects(firstOwner(),/database missing/)
   } finally{
     await browser.close()
     await app.close()
+    rmSync(root,{recursive:true,force:true})
+  }
+})
+
+test('Evidence review · mobile private clarification, persistence and withdrawal',async()=>{
+  const prior=process.env.PLANETARY_RUNTIME
+  const root=mkdtempSync(resolve(tmpdir(),'planetary-checks-'))
+  process.env.PLANETARY_RUNTIME=root
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  let app=await firstOwner()
+  try{
+    const page=await browser.newPage({viewport:{width:390,height:840}})
+    page.setDefaultTimeout(5000)
+    const raw='We have the equipment, and Marta might be available on Saturday.'
+    const outbound:string[]=[]
+    await page.route('**/*',route=>{
+      const req=route.request()
+      if(req.postData()?.includes('might be available')||new URL(req.url()).origin!==new URL(app.url).origin){
+        outbound.push('unexpected')
+        return route.abort()
+      }
+      return route.continue()
+    })
+    await page.goto(app.url)
+    const studio=page.locator('.fo-row').filter({hasText:'Revised studio quote'})
+    const click=async(name:string)=>{
+      const response=page.waitForResponse(r=>r.request().method()==='POST')
+      await page.getByRole('button',{name,exact:true}).click()
+      assert((await response).ok())
+    }
+    await studio.getByText('Review conditions').click()
+    await studio.getByLabel('Fictional update').fill(raw)
+    assert.deepEqual(await studio.locator('select').evaluateAll(nodes=>nodes.map(n=>(n as HTMLSelectElement).value)),['yes','unknown'])
+    await click('Save private checks')
+    await page.getByRole('heading',{name:'Can you confirm that Marta is available on Saturday?'}).waitFor()
+    await page.getByRole('button',{name:'Choose Library lab'}).waitFor()
+    assert(!await page.getByText('Simulate asking Sol').count())
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await click('Yes, confirmed')
+    await page.getByRole('button',{name:'Choose Studio annex'}).waitFor()
+    await page.goto('about:blank')
+    await app.close()
+    assert(!readFileSync(databasePath('a','first-owner','first-owner.sqlite')).includes('Marta'))
+    app=await firstOwner()
+    await page.goto(app.url)
+    await studio.getByText('Review conditions · 2').click()
+    await studio.getByText('Marta is available on Saturday',{exact:true}).waitFor()
+    await click('Forget checks and hold option')
+    await page.getByRole('button',{name:'Choose Library lab'}).waitFor()
+    assert(!await page.getByText(/Marta/).count())
+    assert.deepEqual(outbound,[])
+  }finally{
+    await app.close()
+    await browser.close()
+    if(prior===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=prior
     rmSync(root,{recursive:true,force:true})
   }
 })

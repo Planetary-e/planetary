@@ -1,5 +1,5 @@
 import { collectEvidence, roleCard, roles, verifySession } from '../scripts/workshop-community.ts'
-import { peerAllows, resultRequest, withPermission } from '../src/result-mail.ts'
+import { peerAllows, projectRequest, resultRequest, withPermission } from '../src/result-mail.ts'
 import { goalMemory } from '../src/goal-memory.ts'
 import { notebook } from '../src/memory.ts'
 import { clarifyNeed, interpretNeed, warning } from '../src/requirement.ts'
@@ -826,4 +826,82 @@ test('workshop consent and receipt cannot be inferred from matching times or a c
   const lines=['Saturday 10:00','Saturday 10:00','seen','unknown']
   const result=await collectEvidence(async()=>lines.shift()!)
   assert(!verifySession(0,'A',result).verified)
+})
+
+test('Project brief · redisplay requires the original sole email and the same confirmed task',async()=>{
+  for(const mode of ['withdraw','replace','different','expired','task','restart']){
+    const {w,thread,reply,inbox,out,check,now}=choiceFixture()
+    reply.body=support('A')
+    const start=()=>sharedGoal('a',w.expires,thread,{
+      async replies(){return inbox},async send(m){out.push(m)}
+    },'default',undefined,true,true)
+    const trial=start()
+    await trial.act({action:'askVenue'},w,1,check)
+    await trial.act({action:'readVenue'},w,1,check)
+    const token=trial.view(w,1).review!.token
+    const release=await trial.act({action:'shareChoice',option:'A',token},w,1,check)
+    assert(release?.action==='reviewWork')
+    await assert.rejects(trial.verifyChoice(w))
+    decide(w,'a',release,now)
+    await trial.verifyChoice(w)
+    if(mode==='withdraw')inbox.push({...reply,id:randomUUID(),body:'Withdraw'})
+    if(mode==='replace')reply.id=randomUUID()
+    if(mode==='different')reply.body=support('B')
+    if(mode==='expired')w.expires=Date.now()-1
+    if(mode==='task')w.task=randomUUID()
+    const active=mode==='restart'?start():trial
+    await assert.rejects(active.verifyChoice(w))
+    assert.equal(out.length,1)
+  }
+})
+
+test('Outcome memory · a receipt, a vote and permission to keep the result are independent',async()=>{
+  for(const peer of [false,true])for(const sam of [false,true])for(const receipt of [false,true]){
+    const {w,thread,reply,inbox,out,check,now}=choiceFixture()
+    w.response!.source=withPermission(proposalSource,receipt?true:undefined,peer?true:undefined)
+    reply.body=support('A')+(sam?projectRequest:'')+(receipt?resultRequest:'')
+    const trial=sharedGoal('a',w.expires,thread,{async send(m){out.push(m)},async replies(){return inbox}},
+      'default',undefined,true,true,true)
+    await trial.act({action:'askVenue'},w,1,check)
+    assert(out[0].body.includes(projectRequest))
+    await trial.act({action:'readVenue'},w,1,check)
+    const token=trial.view(w,1).review!.token
+    const release=await trial.act({action:'shareChoice',option:'A',token},w,1,check)
+    assert(release?.action==='reviewWork')
+    decide(w,'a',release,now)
+    const until=await trial.verifyChoice(w)
+    assert.equal(!!until,peer&&sam)
+    assert.equal(!!trial.view(w,2).receipt,receipt)
+    if(until){
+      assert(until<=Date.now()+86400000&&until>=now+86400000)
+      assert.equal(await trial.verifyChoice(w),until)
+      const original=reply.body
+      reply.body=support('A')+(receipt?resultRequest:'')
+      await assert.rejects(trial.verifyChoice(w))
+      reply.body=original.replace('support','SUPPORT')
+      await assert.rejects(trial.verifyChoice(w))
+      reply.body=original
+      const prior=w.response!.source
+      w.response!.source=withPermission(proposalSource,receipt?true:undefined)
+      await assert.rejects(trial.verifyChoice(w))
+      w.response!.source=prior
+      inbox.push({...reply,id:randomUUID(),body:'Withdraw'})
+      await assert.rejects(trial.verifyChoice(w))
+    }else if(!sam){
+      reply.body=support('A')+projectRequest+(receipt?resultRequest:'')
+      await assert.rejects(trial.verifyChoice(w))
+    }
+  }
+})
+
+test('Outcome memory · grants cannot be inferred from free text or applied to other workflows',async()=>{
+  const {w,reply,thread,now,check}=choiceFixture()
+  for(const suffix of [' Probably keep it.',projectRequest+projectRequest,projectRequest+' Unless I change my mind.']){
+    reply.body=support('A')+suffix
+    assert.equal(assess(w.id,w,thread,[reply],now,true,true),undefined)
+  }
+  reply.body=support('A')+projectRequest
+  assert.equal(assess(w.id,w,thread,[reply],now,true),undefined)
+  const other=sharedGoal('b',w.expires,undefined,undefined,'default',undefined,true,true)
+  await assert.rejects(other.act({action:'contribute',checked:true,options:'A',keep:true},w,1,check))
 })

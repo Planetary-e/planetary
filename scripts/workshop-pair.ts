@@ -1,3 +1,5 @@
+import { checkQuote } from '../src/quote.ts'
+import { collectEffort } from './workshop-observation.ts'
 import { collectEvidence, roleCard, roles, titles, verifySession, type Evidence, type Role } from './workshop-community.ts'
 import { randomInt, randomUUID } from 'node:crypto'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -12,7 +14,7 @@ type Arm='email'|'planetary'
 export type Outcome='A'|'B'|'C'|'D'|'unresolved'|'declined'|'timeout'|'disclosure'|'stopped'
 type Cards=Record<Role,string>
 type Round={cards:Cards, offers:string[], target:number, answer:string}
-type Options={first:Arm,rank:boolean,variant:0|1,community?:boolean}
+type Options={first:Arm,rank:boolean,variant:0|1,community?:boolean,checks?:boolean}
 const need='Find someone who can check both the tool inventory and the volunteer rota for a neighbourhood repair workshop.'
 const descriptions=[
   ['I coordinate tools and volunteer shifts for the community repair workshop.',
@@ -34,20 +36,27 @@ function shuffled<T>(values:T[]) {
 
 // The key stays with the facilitator process. The private cards include
 // observations, never a precomputed set of eligible options.
-export function round(variant:0|1):Round {
+export function round(variant:0|1,checks=false):Round {
   const order=shuffled([0,1,2,3])
   const offers=shuffled(descriptions[variant])
   const table=(values:string[])=>order.map((row,i)=>letters[i]+' · '+values[row]).join('\n')
-  const prices=variant?['€64 · 19 seats','€58 · 16 seats','€55 · 17 seats','€76 · 14 seats']:
-    ['€61 · 18 seats','€67 · 17 seats','€46 · 16 seats','€82 · 13 seats']
+  const amounts=variant?[[58,19,6],[53,16,5],[51,17,4],[67,14,9]]:
+    [[53,18,8],[60,17,7],[43,16,3],[68,13,14]]
+  const prices=amounts.map(([base,reach,fee])=>{
+    const checked=checkQuote({base,fee,reach},70,15)
+    requireThat(checked)
+    return '€'+checked.total+' · '+reach+' seats'+(checks?' (includes €'+fee+' fee on €'+base+' base)':'')
+  })
   const staffed='Tools and volunteer confirmed'
   const cards={
     organizer:'Alex · Choose one room and time. Spend at most €70 and seat at least 15 people. '+
       'Check tools and staffing with the chosen contributor and availability with the venue. Only the chosen letter can go to the contributor.\n'+table(prices),
     contributor:'Lee · Check the roster and tools. Tell Alex which slots have both. The chosen letter may come back to you.\n'+
-      table([staffed,staffed,variant?'Volunteer only':'Tools only',staffed]),
+      table([staffed,staffed,variant?'Volunteer only':'Tools only',staffed])+
+      (checks?'\nFor each slot, check the tools and the volunteer separately. Only support slots with both confirmed.':''),
     venue:'Sam · You alone can confirm availability. Reply only if willing. Permit Alex to share just the choice if you agree.\n'+
-      table(['Available','Unavailable','Available','Available'])
+      table(['Available','Unavailable','Available','Available'])+
+      (checks?'\nOnly support available rooms. Treat holds, bookings and missing information as unavailable.':'')
   }
   return {cards,offers,target:offers.indexOf(descriptions[variant][0])+1,answer:letters[order.indexOf(0)]}
 }
@@ -100,8 +109,9 @@ type Facilitator={
 export async function pair(options:Options,host:Facilitator) {
   const community=!!options.community
   requireThat(!community||(!options.rank&&host.verify),'Use a plain directory and independent verification for the first workshop trial.')
+  requireThat(!options.checks||community)
   const variants:[0|1,0|1]=[options.variant,options.variant===0?1:0]
-  const rounds=variants.map(variant=>round(variant))
+  const rounds=variants.map(variant=>round(variant,options.checks))
   const arms:Arm[]=options.first==='email'?['email','planetary']:['planetary','email']
   const records=[]
   for(const [i,arm] of arms.entries()) {
@@ -115,7 +125,7 @@ export async function pair(options:Options,host:Facilitator) {
     const pick=Date.now()>=deadline?0:await host.choose(text,deadline)
     const selected=pick===target
     let outcome:Outcome=pick===0?'stopped':'unresolved'
-    let setupMs=0, finished=performance.now()
+    let setupMs=0, finished=performance.now(), reported=finished
     if(Date.now()>=deadline)outcome='timeout'
     else if(selected) {
       const root=mkdtempSync(join(tmpdir(),'planetary-pair-'))
@@ -131,6 +141,7 @@ export async function pair(options:Options,host:Facilitator) {
           }
           setupMs=Math.round(performance.now()-before)
           outcome=Date.now()>=deadline?'timeout':await host.observe(arm,root,deadline)
+          reported=performance.now()
           if(community&&/^[A-D]$/.test(outcome)&&Date.now()<deadline){
             const evidence=await host.verify!(arm,root,deadline)
             verification=verifySession(variants[i],outcome,evidence)
@@ -144,7 +155,7 @@ export async function pair(options:Options,host:Facilitator) {
     }
     const elapsedMs=Math.round(finished-start)
     const onTime=elapsedMs<1200000 && outcome!=='timeout'
-    records.push({arm,selected,suggestedCorrect:suggestion===undefined?null:suggestion===target,
+    records.push({arm,checks:!!options.checks,reportedMs:Math.round(reported-start),selected,suggestedCorrect:suggestion===undefined?null:suggestion===target,
       outcome,answer,correct:outcome===answer,onTime,completed:onTime&&outcome===answer&&(!community||verification?.verified===true),setupMs,elapsedMs,
       ...(community&&{verification:verification??null})})
     if(['disclosure','stopped','declined'].includes(outcome))break
@@ -155,8 +166,10 @@ export async function pair(options:Options,host:Facilitator) {
 if(import.meta.main) {
   process.umask(0o077)
   const args=process.argv.slice(2)
-  requireThat(args.every(a=>['--email-first','--second-deck','--rank','--community'].includes(a)))
+  requireThat(args.every(a=>['--email-first','--second-deck','--rank','--community','--measure','--checks'].includes(a)))
   const community=args.includes('--community')
+  const measure=args.includes('--measure')
+  requireThat(!measure||community)
   requireThat(!community||!args.includes('--rank'))
   const input=createInterface({input:process.stdin,terminal:false})
   let stopped=false
@@ -175,9 +188,9 @@ if(import.meta.main) {
   }
   try{
     const records=await pair({first:args.includes('--email-first')?'email':'planetary',
-      variant:args.includes('--second-deck')?1:0,rank:args.includes('--rank'),community},{
+      variant:args.includes('--second-deck')?1:0,rank:args.includes('--rank'),community,checks:args.includes('--checks')},{
       async consent(arm,role){
-        if(role)return await ask('Next · '+arm+' · '+titles[role]+'. Ask separately. Explain the fictional exercise, operator access, optional participation and the right to stop. Type agreed only after this person opts in, otherwise stop.')==='agreed'
+        if(role)return await ask('Next · '+arm+' · '+titles[role]+'. Ask separately. Explain the fictional exercise, operator access, optional participation and the right to stop. '+(measure?'Explain anonymous per-role timing, effort and cost recording. ':'')+'Type agreed only after this person opts in, otherwise stop.')==='agreed'
         return await ask('Next · '+arm+'. Fictional only. Confirm all three people freely agree, know the operator has access and may stop. Type agreed or stop.')==='agreed'
       },
       async verify(_arm,_root,deadline){
@@ -211,6 +224,10 @@ if(import.meta.main) {
         }finally{clearTimeout(timer)}
       }
     })
+    if(measure){
+      const observed=stopped?undefined:await collectEffort(records,ask)
+      write(observed?'Observed effort · '+JSON.stringify(observed)+'\n':'No effort data retained.\n')
+    }
     write('\nFacilitator only · '+JSON.stringify(records)+'\n')
   }finally{
     input.close()

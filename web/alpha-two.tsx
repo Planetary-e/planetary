@@ -37,7 +37,7 @@ function progress(a:boolean,w:Work|undefined,t:TrialView,c:ChannelView,ended:boo
 }
 
 export function AlphaTwo({owner,trial,work:w,organizer:a,channel:c,perform,draft,until,children}:Props){
-  const [page,show]=useState<Page>('Home')
+  const [page,show]=useState<Page>(trial.alpha?.project?'Shared goal':'Home')
   const [warning,warn]=useState(false)
   const [minutes,setMinutes]=useState(10)
   const offer=useRef<HTMLTextAreaElement>(null)
@@ -60,6 +60,7 @@ export function AlphaTwo({owner,trial,work:w,organizer:a,channel:c,perform,draft
   const link=(target:Page,label:string,secondary=false)=><Action secondary={secondary} onClick={()=>go(target)}>{label}</Action>
   const connection=<ChannelStatus channel={c} organizer={a} perform={perform}/>
   return <main className="planetary-main alpha-two">
+    {trial.alpha?.project&&<p><a className="button button-secondary" href="/projects">Return to my project</a> Inés is using the organizer name Alex for this exercise.</p>}
     <nav aria-label="My workspace">{pages.map((item,i)=><button type="button" key={item}
       onClick={()=>go(item)} aria-current={item===page?'page':undefined}><Icon name={icons[i]} size={18}/>{item}</button>)}</nav>
     <div className="alpha-heading">

@@ -5,13 +5,14 @@ import { useContext, useState } from 'react'
 import type { Proposal } from '../src/proposal.ts'
 import { Action, Card, Disclosure, type Perform } from './shared.tsx'
 
-export function ProposalForm({perform,proposal,draft}:{perform:Perform,proposal?:Proposal,draft?:[string,(v:string)=>void]}){
+export function ProposalForm({perform,proposal,draft,canKeep}:{canKeep?:boolean,perform:Perform,proposal?:Proposal,draft?:[string,(v:string)=>void]}){
   const rule=useContext(ReviewContext)?.rule
   const own=useState('')
   const [goal,setGoal]=draft??own
   const [labels,setLabels]=useState(['',''])
   const [alternative,setAlternative]=useState('')
   const [result,notify]=useState(false)
+  const [keep,allowCopy]=useState(false)
   const [picked,setPicked]=useState('')
   const choices=proposal?.labels??labels.map(s=>s.trim())
   const options=[...'ABCD'].filter(id=>picked.includes(id)).join('')
@@ -43,7 +44,7 @@ export function ProposalForm({perform,proposal,draft}:{perform:Perform,proposal?
       const id='ABCD'[i]
       const alert=rule&&!options.includes(id)&&warning(rule,name)
       return <div key={id}><label className="attest"><input type="checkbox" disabled={!name} checked={picked.includes(id)}
-        onChange={e=>setPicked(e.target.checked?picked+id:picked.replace(id,''))}/>{id} · {name||'Enter a name above'}</label>
+        onChange={e=>{allowCopy(false);setPicked(e.target.checked?picked+id:picked.replace(id,''))}}/>{id} · {name||'Enter a name above'}</label>
         {alert&&<p role="status">Possible conflict for {id} · {alert}</p>}
       </div>
     })}
@@ -54,12 +55,14 @@ export function ProposalForm({perform,proposal,draft}:{perform:Perform,proposal?
     </Disclosure>}
     {proposal&&<label className="attest"><input type="checkbox" checked={result} onChange={e=>notify(e.target.checked)}/>
       Let Alex email Sam the chosen letter once if Sam asks. Your list stays private.</label>}
+    {proposal&&canKeep&&<label className="attest"><input type="checkbox" checked={keep} onChange={e=>allowCopy(e.target.checked)}/>
+      Let Alex keep only the chosen option offline in this project for up to 24 hours from confirmation, even after closure. No AI or export. Withdraw before confirmation. A saved copy cannot be recalled remotely.</label>}
     <PrivateCheck scope={JSON.stringify([goal,choices,options])}
       names={[...options].map(id=>choices['ABCD'.indexOf(id)])}>
       {checked=><div className="actions">
-      <Action disabled={!ready||!checked} onClick={()=>perform(proposal?{action:'contribute',options,checked:true,...(result&&{result:true})}:
+      <Action disabled={!ready||!checked} onClick={()=>perform(proposal?{action:'contribute',options,checked:true,...(keep&&canKeep&&{keep:true}),...(result&&{result:true})}:
         {action:'propose',goal:goal.trim(),labels:choices,options,checked:true})}>{proposal?'Send my choices':'Save privately'}</Action>
-      {proposal&&<Action secondary disabled={!ready||!checked} onClick={()=>perform({action:'allowRevision',options,checked:true,...(result&&{result:true})})}>Send choices and allow one revision</Action>}
+      {proposal&&<Action secondary disabled={!ready||!checked||keep} onClick={()=>perform({action:'allowRevision',options,checked:true,...(result&&{result:true})})}>Send choices and allow one revision</Action>}
       </div>}
     </PrivateCheck>
     {proposal&&<Action secondary onClick={()=>perform({action:'declineWork'})}>Decline task</Action>}

@@ -217,4 +217,4 @@ function App() {
   </div>
 }
 
-createRoot(document.getElementById('root')!).render(firstOwner ? <FirstOwner token={token} /> : <App />)
+createRoot(document.getElementById('root')!).render(firstOwner || location.pathname==='/projects' ? <FirstOwner token={token} /> : <App />)

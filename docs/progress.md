@@ -2,11 +2,21 @@
 
 ## Direction · 19 December 2026
 
+[Evidence review v1](decisions/078-evidence-review.md) separates private requirements and asks one question that can change a decision. [EXP-097](experiments/EXP-097.md) matched the sorted checklist on 88 synthetic cases. The narrower grammar still needed rewrites on 13 of 24 separate updates. No human performance advantage is established.
+
+[Quote check v1](decisions/077-quote-check.md) enforces itemized fees and minimum reach. [EXP-096](experiments/EXP-096.md) reduced incorrect choices from five to one by moving calculations out of the model. The closed vocabulary checklist beat both inference routes. Misread staffing evidence and the cost of checking it with people remain open.
+
+[Coordination effort v1](decisions/076-coordination-effort.md) separates measured software latency, offline decision replay and observed work. [EXP-095](experiments/EXP-095.md) found the simulated host unreliable. No human effort or productivity advantage has been measured.
+
+[Outcome memory v1](decisions/075-outcome-memory.md) adds an optional next-day return. [EXP-094](experiments/EXP-094.md) tests three independent approvals, refusal, restart and deletion in the same project. Scripted mail took less machine time. The owner can delete a copy. Remote recall after saving is unavailable.
+
 [Decision 060](decisions/060-peoples-network.md) prioritizes verified cooperation and participant effort. [Shared goal review v1](shared-goal.md) addresses the separate email and team objectives in [EXP-068](experiments/EXP-068.md). [EXP-078](experiments/EXP-078.md) compares a one-host rehearsal with ordinary test email. The venue changes the decision. Email remains the simpler control. Validate the effort of each person before any broader pilot. Alpha 1 and earlier results remain available.
 
 ## Current milestone · 19 December 2026
 
-[Alpha 3](alpha-3.md) adds a synthetic single-owner path. The [audit](inference-audit.md) covers the baseline through EXP-089. [EXP-090](experiments/EXP-090.md) finds no decision advantage over a complete checklist. Remembering the reserve saves eight scripted entries. [EXP-091](experiments/EXP-091.md) shortens two Alpha 2 runs under normal relay limits. [EXP-092](experiments/EXP-092.md) preserves a simpler method's win. The next question is whether a voluntary, scoped fact from a separate participant can update the brief and benefit the recipient without adding unnecessary work.
+[Connected brief v1](decisions/074-connected-brief.md) brings one shared decision back to the original project for a limited time. [EXP-093](experiments/EXP-093.md) compares a local Resonance and SMTP rehearsal with scripted email. It checks private state after withdrawal and restart. Whether the added controls justify the extra work for people remains unknown.
+
+[Alpha 3](alpha-3.md) adds a synthetic single-owner path. The [audit](inference-audit.md) covers the baseline through EXP-089. [EXP-090](experiments/EXP-090.md) finds no decision advantage over a complete checklist. Remembering the reserve saves eight scripted entries. [EXP-091](experiments/EXP-091.md) shortens two Alpha 2 runs under normal relay limits. [EXP-092](experiments/EXP-092.md) preserves a simpler method's win. The original preview used a simulated contact.
 
 [Alpha 2](alpha-2.md) is available as a local preview alongside Alpha 1. [EXP-089](experiments/EXP-089.md) delivered two different decisions with ordinary email as the deciding contribution, and exercised offline planning separately. Email alone reached the same results faster. [Decision 072](decisions/072-alpha-two.md) records the release boundary. Test human effort and comprehension before expanding the preview.
 

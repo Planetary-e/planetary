@@ -6,7 +6,7 @@ import { once } from 'node:events'
 import { pathToFileURL } from 'node:url'
 import { allowance, contribution, current, edit, invitation, type RequestCard } from '../src/first-owner.ts'
 import { firstStore } from '../src/first-store.ts'
-import { localPolicy, reviewer, reviewScope, type Answer } from '../src/owner-router.ts'
+import { localPolicy, reviewer, reviewScope, type Review } from '../src/owner-router.ts'
 import { Blocked, requireThat } from '../src/policy.ts'
 import { repo,runtime,writeLauncher } from '../src/runtime.ts'
 
@@ -33,7 +33,7 @@ export async function firstOwner() {
         return
       }
       requireThat(path==='/api/first'&&req.headers.authorization==='Bearer '+token)
-      let answer:Answer|undefined
+      let answer:Review|undefined
       if(req.method==='POST'){
         requireThat(req.headers.origin===origin&&req.headers['content-type']==='application/json')
         const chunks:Buffer[]=[]
@@ -46,14 +46,15 @@ export async function firstOwner() {
         const {revision:expected,index,command}=JSON.parse(Buffer.concat(chunks).toString())
         const now=Date.now()
         requireThat(expected===revision,'This view has changed. Reload before continuing.')
-        const {project}=current(p,index,now)
+        const {project,rows}=current(p,index,now)
         if(command.kind==='review'){
           requireThat(!active&&['off','medium','high'].includes(command.effort))
           const policy=localPolicy(name,command.effort)
           const reserve=allowance(p,now)
           requireThat(command.reserve===reserve&&command.deadline===project.deadline&&now<project.deadline)
           const task=index+'/'+revision
-          const expires=Math.min(now+policy.maxMs,project.deadline,reserve?p.reserve!.expires:Infinity)
+          const expiry=rows.filter(o=>!o.pending&&!o.issues.length).map(o=>o.evidence.until)
+          const expires=Math.min(...expiry,now+policy.maxMs,project.deadline,reserve?p.reserve!.expires:Infinity)
           const grant={...reviewScope(policy,task,project,reserve,now),approved:true,expires}
           const control=active=new AbortController()
           res.once('close',()=>control.abort())
@@ -61,7 +62,9 @@ export async function firstOwner() {
           try{answer=await review(policy,task,project,reserve,grant,control.signal)}
           finally{active=undefined}
         }else{
-          if(command.kind==='ask'){
+          if(command.kind==='forgetGroup'){
+            store.forget(index,command.saved)
+          }else if(command.kind==='ask'){
             const next=invitation(p,index,now,command.name)
             requireThat(!card||card.expires<=now)
             requireThat(next.question===command.question)
@@ -75,7 +78,7 @@ export async function firstOwner() {
             card=undefined
           }else{
             const next=edit(p,index,command,now)
-            store.save(next)
+            store.save(next,command.kind,index)
             p=next
             card=undefined
           }
@@ -87,7 +90,7 @@ export async function firstOwner() {
       if(card&&now>=card.expires)card=undefined
       const shared=card
       res.setHeader('Content-Type','application/json')
-      res.end(JSON.stringify({revision,p,now,shared,answer}))
+      res.end(JSON.stringify({revision,p,now,shared,answer,outcomes:store.outcomes()}))
     }catch(error){
       res.writeHead(403,{'Content-Type':'application/json'})
       res.end(JSON.stringify({error:error instanceof Blocked?error.message:'Action stopped. Refresh your private view.'}))

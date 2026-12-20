@@ -135,7 +135,7 @@ export function SharedGoal({owner,trial,view,channel,perform:submit}:{owner?:Own
     if(a&&w.decision==='accepted'&&!w.request)return <Card title={'Question for '+person}>
       {choice?<p>Share the goal and named alternatives above. Your own choices stay private.</p>:<p>{pickup?'Which equipment pickup slots A–D have a van?':'Which repair workshop slots A–D have tools and a volunteer?'} Only the chosen ID will return. No booking.</p>}
       <Action onClick={()=>perform({action:'askPeer'})}>Send question</Action></Card>
-    if(!a&&w.request&&!w.response&&proposal)return <ProposalForm proposal={proposal} perform={perform}/>
+    if(!a&&w.request&&!w.response&&proposal)return <ProposalForm key={w.task} canKeep={trial.alpha?.canKeep} proposal={proposal} perform={perform}/>
     if(!a&&w.request&&!w.response)return <><p>{w.request.text}</p><Slots pickup={pickup} owner={false} perform={perform}/></>
     if(!w.response)return waiting
     const paused=!!channel.resumeAt&&channel.resumeAt>Date.now()

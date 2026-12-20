@@ -84,16 +84,17 @@ async function handle(req: IncomingMessage, res: ServerResponse, remote?: Worksp
   try {
     requireThat(req.headers.host === (remote ? remote.host + ':' + remote.target : '127.0.0.1:' + port))
     const path = req.url ?? ''
-    if (!remote && req.method === 'GET' && (path === '/' || /^\/assets\/[\w.-]+\.(js|css)$/.test(path))) {
-      const file = path === '/' ? 'index.html' : path.slice(1)
+    const projects=role==='a'&&!!process.env.PLANETARY_FIRST_ROOT
+    if (!remote && req.method === 'GET' && (path === '/' || (projects&&path==='/projects') || /^\/assets\/[\w.-]+\.(js|css)$/.test(path))) {
+      const file = path === '/' || path==='/projects' ? 'index.html' : path.slice(1)
       const content = readFileSync(resolve(repo, 'web/dist', file))
-      res.setHeader('Content-Type', path === '/' ? 'text/html' : path.endsWith('.css') ? 'text/css' : 'text/javascript')
+      res.setHeader('Content-Type', file === 'index.html' ? 'text/html' : path.endsWith('.css') ? 'text/css' : 'text/javascript')
       return res.end(content)
     }
     const notes = path === '/api/memory'
     if (notes) requireThat(!remote && role !== 'c' && req.method === 'POST')
     const team = !routed && path === '/api/team' && role === 'a' && !!process.env.PLANETARY_TEAM
-    const owner = !remote && (path === '/api' || notes || team)
+    const owner = !remote && (path === '/api' || notes || team || projects&&path==='/api/first')
     if (remote) {
       requireThat(role === 'b' && path === '/peer' && !req.headers.authorization && !req.headers['planetary-peer'])
     } else {

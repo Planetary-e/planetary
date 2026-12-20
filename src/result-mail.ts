@@ -6,23 +6,34 @@ import { requireThat } from './policy.ts'
 export const proposalSource='My supported alternatives. Return only the chosen ID.'
 export const openSource='Return one chosen ID or ask once about a new alternative.'
 export const renewedSource='Share only the decision for this revision.'
+const projectPermission=' Keep option offline for this project for up to 24h.'
+export const projectRequest=' Keep the choice in this project for up to 24 hours.'
+export const projectInstructions='\nOptional. Only if everyone agrees, Alex may keep just the chosen option offline in this project for up to 24 hours from confirmation, including after closure. No AI, export or other use. Withdraw before confirmation. Saved copies cannot be recalled remotely. To allow this, append this exact sentence before any receipt request.'+projectRequest
 const peerPermission=' Sam may get one result.'
 export const resultRequest=' Email me the result once.'
 export const resultInstructions='\nOptional. You can request one result in this thread. Reply again before it is sent to cancel. To request it, append this sentence to your approval.'+resultRequest
 
-export function withPermission(source:string,allowed?:true){
+export function withPermission(source:string,allowed?:true,keep?:true){
   requireThat(allowed===undefined||allowed===true)
-  return allowed?source+peerPermission:source
+  requireThat(keep===undefined||keep===true&&source===proposalSource)
+  return source+(allowed?peerPermission:'')+(keep?projectPermission:'')
 }
 
 export function accepts(source:string|undefined,base:string){
-  return source===base||source===base+peerPermission
+  return source===base||source===base+peerPermission||base===proposalSource&&
+    (source===base+projectPermission||source===base+peerPermission+projectPermission)
 }
 
 export function peerAllows(w:Work){
   const approval=w.clarification?w.clarification.answer:w.response
   const eligible=w.clarification?[renewedSource]:[openSource,proposalSource]
-  return approval?.model===false&&eligible.some(source=>approval.source===source+peerPermission)
+  return approval?.model===false&&eligible.some(source=>approval.source===source+peerPermission||
+    source===proposalSource&&approval.source===source+peerPermission+projectPermission)
+}
+
+export function peerAllowsCopy(w:Work){
+  return !w.clarification&&w.response?.model===false&&accepts(w.response.source,proposalSource)&&
+    w.response.source.endsWith(projectPermission)
 }
 
 export function stripRequest(body:string,permitted:boolean){

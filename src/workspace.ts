@@ -126,7 +126,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
     identity!.binding,round,Number(process.env.PLANETARY_SHARED_UNTIL)) : undefined
   const trial = process.env.PLANETARY_SHARED_UNTIL && role!=='c'
     ? (await import('./shared-goal.ts')).sharedGoal(role,Number(process.env.PLANETARY_SHARED_UNTIL),
-        process.env.TRIAL_THREAD,mail,name,round,process.env.PLANETARY_PROPOSAL==='1',!!edition) : undefined
+        process.env.TRIAL_THREAD,mail,name,round,process.env.PLANETARY_PROPOSAL==='1',!!edition,process.env.PLANETARY_PROJECT_TRIAL==='1') : undefined
   const reviewer=edition&&role==='a'?reviewerNote(new DatabaseSync(databasePath(role,name,'roles.sqlite')),
     existing=>{memory!();return memoryKey(role,name,unlockedWith!,existing)},identity!.binding,edition,deadline):undefined
   const connected=()=>{
@@ -187,6 +187,34 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
     state.revision++
   }
 
+  const projectRoot=process.env.PLANETARY_FIRST_ROOT
+  const projectMode=!!projectRoot&&role==='a'&&!!edition&&!!trial&&!!requirements&&!!channel&&name==='default'
+  requireThat(!projectRoot||projectMode)
+  const project:ReturnType<typeof import('./project-link.ts').projectLink>|undefined=projectMode?(await import('./project-link.ts')).projectLink(
+    (await import('./first-store.ts')).openProjectBook(projectRoot!),{
+      work:()=>{
+        const {view}=load()
+        requireThat(view.role==='a')
+        return view.work
+      },
+      prepare:async(proposal,options)=>{
+        const state=load()
+        const stamp=requirements!.view(undefined)
+        requireThat(!stamp.using,'Finish the private requirement check before starting another goal.')
+        await route('/api','POST',{revision:state.revision,scope,command:{
+          ...proposal,action:'propose',checked:true,options,stamp:stamp.version}},undefined,undefined,true)
+      },
+      stop:async()=>{await route('/api','POST',{revision:load().revision,scope,command:{action:'closeWork'}})},
+      available:connected,
+      verify:async()=>{
+        requireThat(connected())
+        await channel!.checkWork()
+        const {view}=load()
+        requireThat(connected()&&view.role==='a'&&view.work)
+        return trial!.verifyChoice(view.work)
+      }
+    },deadline):undefined
+
   function snapshot() {
     syncPairing()
     const state = load()
@@ -197,7 +225,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
         save(state)
         return snapshot()
       }
-      return { trial:trial && {...trial.view(work,state.revision),...(edition&&{alpha:{edition,reviewer:reviewer?.view(work,connected())}}),memory:requirements?.view(work),...(round && {round,learning:learning?.view(work,!!channel?.view().verified&&!channel.view().paused&&!channel.view().unavailable)}),
+      return { trial:trial && {...trial.view(work,state.revision),...(edition&&{alpha:{edition,project:projectMode,canKeep:process.env.PLANETARY_PROJECT_TRIAL==='1',reviewer:reviewer?.view(work,connected())}}),memory:requirements?.view(work),...(round && {round,learning:learning?.view(work,!!channel?.view().verified&&!channel.view().paused&&!channel.view().unavailable)}),
         ...(routed && {recipient:displayName(name),routes:routing?.view()})}, revision: state.revision, view: { role, work }, peerReady: !!pairing?.active(), channel: channel?.view() }
     }
     if (state.view.role !== 'c') {
@@ -223,7 +251,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
     return { ...state, peerReady: pairing?.active() ?? false, channel: channel?.view() }
   }
 
-  async function route(path: string, method: string, data: any, remote?: IncomingMessage, disconnected?: AbortSignal) {
+  async function route(path: string, method: string, data: any, remote?: IncomingMessage, disconnected?: AbortSignal,fromProject=false) {
     syncPairing()
     if (remote) {
       requireThat(!channel && identity && authenticated(remote.socket, identity))
@@ -231,6 +259,11 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
       requireThat(typeof caller === 'string')
       identifier(caller)
       local.bind(identity.binding, caller, advisor => incoming(advisor, data, Date.now()))
+    }
+    if(path==='/api/first'){
+      requireThat(project&&!remote)
+      if(method==='POST')exact(data,'command,index,revision')
+      return project(method==='POST'?data:undefined)
     }
     if (path === '/api/memory') {
       if(trial){
@@ -356,6 +389,7 @@ export async function workspace(role: Role, name: string, scoped: boolean, base:
       if(trial) {
         requireThat(!remote && channel && state.view.role!=='c')
         exact(data,'command,revision,scope')
+        if(project&&command.action==='propose')requireThat(fromProject,'Start this question from the project shortlist.')
         if(edition&&command.action==='reviewerNote'){
           requireThat(reviewer&&(command.choice==='forget'||connected()))
           await reviewer.change(command,state.view.work,async()=>{await channel.checkWork();requireThat(connected())})

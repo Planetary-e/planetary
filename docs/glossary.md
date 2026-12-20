@@ -4,6 +4,16 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Evidence review v1](decisions/078-evidence-review.md) proposes and tracks private requirements for each offer. It can hold an option and ask its owner one question. It cannot authorize outreach. [EXP-097](experiments/EXP-097.md) measures supported choices, needless questions, rewrites and unsupported suggestions.
+
+[Quote check v1 and Owner router v2](decisions/077-quote-check.md) enforce inclusive costs and minimum reach before offering an optional second opinion. Neither can authorize an action. [EXP-096](experiments/EXP-096.md) measures exact checks, unsafe choices, recipient requests and inference cost.
+
+[Coordination effort v1](decisions/076-coordination-effort.md) scores anonymous observer measurements per verified outcome. It cannot grant permissions or infer attention from clicks. [EXP-095](experiments/EXP-095.md) reports simulation errors, computational cost and missing human evidence.
+
+[Outcome memory v1](decisions/075-outcome-memory.md) holds a separately authorized option for one project for at most a day. It can display and forget that choice. It cannot change a plan or supply learning data. [EXP-094](experiments/EXP-094.md) measures correct recovery, denied copies, deletion and extra work.
+
+[Connected brief v1](decisions/074-connected-brief.md) binds a private shortlist to one shared task. It can return the supported option to the same project for a limited time. [EXP-093](experiments/EXP-093.md) measures correct returns, disclosure checks, actions and duration.
+
 [First owner v1, Owner router v1 and Method induction v1](decisions/073-first-owner.md#components-and-authority) support one private brief, an optional numeric second opinion and a reversible first-step suggestion. [EXP-090](experiments/EXP-090.md) measures decision accuracy and repetition. [EXP-092](experiments/EXP-092.md) measures transfer and rollback. None can contact people.
 
 [Alpha 2](decisions/072-alpha-two.md) is a product workflow. Two people on enrolled nodes and an email participant can review the same fictional goal. The assistant can prepare an owner-controlled draft before collaboration. Only people authorize publication, invitations, responses, memory and the final recommendation. [EXP-089](experiments/EXP-089.md) measures supported recommendations received, actions, failures and elapsed time. Real human effort remains unmeasured.

@@ -1,3 +1,4 @@
+import { collectEffort } from '../scripts/workshop-observation.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { execFile } from 'node:child_process'
@@ -99,6 +100,7 @@ async function network(root:string) {
   }finally{await browser.close()}
 }
 const community=process.env.PLANETARY_WORKSHOP_COMMUNITY==='1'
+const checks=community&&process.env.PLANETARY_QUOTES_TEST==='1'
 const rank=!community&&!!process.env.RESONANCE_MODELS
 const orders=community?['planetary','email'] as const:[rank?'email':'planetary'] as const
 for(const first of orders)test('workshop with ordinary mail · '+first+' first', {timeout:245000},async()=>{
@@ -112,7 +114,7 @@ for(const first of orders)test('workshop with ordinary mail · '+first+' first',
   const roots:string[]=[]
   const optIns:string[]=[]
   let received:Outcome='unresolved'
-  const results=await pair({first,variant:0,rank,community},{
+  const results=await pair({first,variant:0,rank,community,checks},{
     async consent(arm,role){optIns.push(arm+' '+role);return true},
     async verify(_,root){
       function readTime(role:string){
@@ -130,6 +132,11 @@ for(const first of orders)test('workshop with ordinary mail · '+first+' first',
     },
     async observe(arm,root){
       roots.push(root)
+      if(checks){
+        assert(card(root,'organizer').includes('fee on'))
+        assert(card(root,'contributor').includes('separately'))
+        assert(card(root,'venue').includes('missing information'))
+      }
       received=await (arm==='email'?manual(root):network(root))
       return received
     }
@@ -137,6 +144,10 @@ for(const first of orders)test('workshop with ordinary mail · '+first+' first',
   if(community){
     assert.deepEqual(optIns,results.flatMap(r=>['organizer','contributor','venue'].map(role=>r.arm+' '+role)))
     assert(results.every(row=>row.verification?.verified))
+    assert(results.every(row=>row.reportedMs>0&&row.reportedMs<=row.elapsedMs))
+    // Fake observer input only. These values never enter the timing report.
+    const empty=await collectEffort(results,async()=>'? ? ? ? ? ? ? ?')
+    assert(empty?.every(total=>total.completed===1&&total.secondsPerCompletion===null))
     assert(!JSON.stringify(results).match(/Saturday|Sunday|[0-9]:00/))
   }
   assert.equal(roots.length,2)

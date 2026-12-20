@@ -39,7 +39,8 @@ export async function testMail(root:string,deadline:number,port=0,replies=join(r
   return {thread,secret,account,box,async close(){await box.close();db.close()}}
 }
 
-export async function launch(root:string,base:number,deadline:number,routed=false,round?:Round,portable=false,continueOwners=false,alpha=false) {
+export async function launch(root:string,base:number,deadline:number,routed=false,round?:Round,portable=false,continueOwners=false,alpha=false,projectRoot?:string) {
+  requireThat(!projectRoot||alpha&&!continueOwners&&process.platform==='darwin'&&realpathSync(projectRoot)===projectRoot)
   requireThat(!alpha||portable)
   requireThat(Number(!!round)+Number(routed)+Number(portable)<=1)
   requireThat(Number.isInteger(base) && base>=1024 && base<=(routed?65522:65531))
@@ -112,6 +113,7 @@ export async function launch(root:string,base:number,deadline:number,routed=fals
     async function owner(role:'a'|'b',dir:string,i=0) {
       const token=key(), port=role==='a'?base:i===0?base+1:base+3+i
       const blocked=[a,...homes,join(root,'venue'),routed?join(root,'links'):join(root,'relay')].filter(path=>path!==dir)
+      if(projectRoot&&role==='b')blocked.push(projectRoot)
       if(scratch)blocked.push(join(scratch,role==='a'?'b':'a'))
       // Deny the other owner's entire runtime, including its launcher.
       // The supervisor remains privileged and handles enrollment only here.
@@ -123,6 +125,8 @@ export async function launch(root:string,base:number,deadline:number,routed=fals
             process.execPath,'--experimental-transform-types']
         }),
         silent:true,env:{
+          ...(projectRoot&&{PLANETARY_PROJECT_TRIAL:'1'}),
+          ...(projectRoot&&role==='a'&&{PLANETARY_FIRST_ROOT:projectRoot}),
           ...(alpha && ['reference','candidate'].includes(process.env.PLANETARY_LATENCY??'') && {PLANETARY_LATENCY:process.env.PLANETARY_LATENCY}),
           ...(alpha && {PLANETARY_ALPHA_TWO:continueOwners?'return':'first'}),...(portable && {PLANETARY_PROPOSAL:'1'}),...(round && {PLANETARY_LEARNING_ROUND:round}),OWNER:token,BASE:String(port-Number(role==='b')),PLANETARY_RUNTIME:realpathSync(dir),
           ...(routed ? {PLANETARY_TEAM:JSON.stringify(role==='a'?settings:{[names[i]]:settings[names[i]]})}
@@ -137,7 +141,7 @@ export async function launch(root:string,base:number,deadline:number,routed=fals
         child.once('message',()=>ready())
         child.once('exit',()=>fail(Error('Owner failed to start. Check the prepared checkout and local ports.')))
       })
-      const url='http://'+host+':'+port+'/#'+token
+      const url='http://'+host+':'+port+(projectRoot&&role==='a'?'/projects#':'/#')+token
       writeLauncher(join(dir,'open.html'),'<meta name="referrer" content="no-referrer"><a href="'+url+'">Open my '+(alpha?'Planetary workspace':'workshop')+'</a>')
       return url
     }

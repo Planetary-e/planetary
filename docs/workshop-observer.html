@@ -17,7 +17,17 @@ th,td{border:1px solid #8da49e;text-align:left;padding:.4rem}
 th{background:#edf5ee}th:first-child{width:45%}td{width:18%}
 section{padding:.75rem;border:1.5px solid #2c6e5c;margin-top:1rem}
 .line{height:2rem;border-bottom:1px solid #8da49e}
-@media print{body{margin:0;padding:0;font-size:10pt}table{font-size:9pt}h1{font-size:18pt}h2{font-size:11pt}th,td{padding:4pt}section{break-inside:avoid}}
+#timing{background:#f5f8f6;border-radius:12px}
+button{color:#164336;border:1px solid #96ada2;font:inherit;min-height:44px;background:white;border-radius:8px;padding:.45rem .7rem}
+button:enabled{cursor:pointer}
+button[aria-pressed=true],#begin{background:#185842;color:white;border-color:#185842}
+button:disabled{opacity:.55}
+fieldset{border:0;border-top:1px solid #becfc6;margin:1rem 0;padding:.6rem 0;min-width:0}
+legend{font-weight:bold;padding-right:.6rem}
+.modes{display:flex;flex-wrap:wrap;gap:.45rem}
+.clock{font-variant-numeric:tabular-nums;font-size:.95rem;margin:.5rem 0}
+#discard{color:#8f2f28}
+@media print{#timing{display:none}body{margin:0;padding:0;font-size:10pt}table{font-size:9pt}h1{font-size:18pt}h2{font-size:11pt}th,td{padding:4pt}section{break-inside:avoid}}
 </style>
 <header><small>PLANETARY &nbsp; / &nbsp; LOCAL REHEARSAL</small>
 <h1>Repair workshop · Observer sheet</h1>
@@ -26,11 +36,23 @@ section{padding:.75rem;border:1.5px solid #2c6e5c;margin-top:1rem}
 <p>Independent opt-in &nbsp; □ Organizer &nbsp; □ Volunteer &nbsp; □ Host &nbsp; □ Operator access and stopping explained</p>
 <p>Round &nbsp; 1 / 2 &nbsp; · &nbsp; Email / Planetary &nbsp; · &nbsp; Ranking on / off &nbsp; · &nbsp; Deck 1 / 2</p>
 <p>Could Alex already identify a willing contributor? &nbsp; Yes / No / Unsure</p></section>
+<section id="timing" hidden>
+<small>OPTIONAL &nbsp; / &nbsp; ONE ROUND</small>
+<h2>Time each person’s work</h2>
+<p>Use only with everyone’s permission. Choose one activity per person. Pause when they turn to unrelated work. Count reading, deciding and drafting under <b>Think &amp; reply</b>. Active time includes this and other work. Waiting is separate.</p>
+<p>Keep this page private. No messages or names are collected. Times stay in this tab until discarded or closed. Use a fresh tab for each round.</p>
+<button id="begin">Everyone agreed · Enable timers</button>
+<div id="clocks"></div>
+<button id="finish" hidden>Stop all timers</button>
+<button id="discard" hidden>Discard times</button>
+</section>
 <h2>1 &nbsp; Observe each role separately</h2>
 <p>Exclude waiting from active time. Count a context switch only when someone stops other work to respond. Keep setup separate from task work. Include help from the facilitator.</p>
 <table><tr><th scope="col">Measure</th><th scope="col">Alex</th><th scope="col">Lee</th><th scope="col">Sam</th></tr>
-<tr><th scope="row">Setup minutes</th><td></td><td></td><td></td></tr>
-<tr><th scope="row">Active task minutes</th><td></td><td></td><td></td></tr>
+<tr><th scope="row">Setup seconds</th><td></td><td></td><td></td></tr>
+<tr><th scope="row">Active task seconds</th><td></td><td></td><td></td></tr>
+<tr><th scope="row">Of which thinking and replying</th><td></td><td></td><td></td></tr>
+<tr><th scope="row">Waiting seconds</th><td></td><td></td><td></td></tr>
 <tr><th scope="row">Messages sent / received</th><td></td><td></td><td></td></tr>
 <tr><th scope="row">Interruptions / unwanted requests</th><td></td><td></td><td></td></tr>
 <tr><th scope="row">Corrections / facilitator interventions</th><td></td><td></td><td></td></tr>
@@ -47,4 +69,65 @@ section{padding:.75rem;border:1.5px solid #2c6e5c;margin-top:1rem}
 <p>Summarize recurring issues without names, personal details, message text or identifiers.</p>
 <div class="line"></div><div class="line"></div>
 <section><strong>Stop on withdrawal or unexpected disclosure.</strong> Never retry a declined request. Keep missed attempts in the denominator. A correct answer without authority or delivery does not count as completion.</section>
+<script>
+const panel=document.getElementById('timing')
+const begin=document.getElementById('begin')
+const finish=document.getElementById('finish')
+const discard=document.getElementById('discard')
+const clocks=document.getElementById('clocks')
+panel.hidden=false
+let jobs=[],timer
+function clock(title){
+  const group=document.createElement('fieldset')
+  group.innerHTML='<legend></legend><div class="modes"></div><div class="clock"></div>'
+  group.querySelector('legend').textContent=title
+  const total=[0,0,0,0]
+  let mode=4,since=performance.now(),used=false
+  const buttons=['Setup','Think & reply','Other work','Waiting','Pause'].map((name,i)=>{
+    const button=document.createElement('button')
+    button.textContent=name
+    button.onclick=()=>change(i)
+    group.querySelector('.modes').append(button)
+    return button
+  })
+  function render(now){
+    const [setup,thinking,other,waiting]=total.map((ms,i)=>ms+(i===mode?now-since:0))
+    const sec=ms=>Math.round(ms/1000)
+    group.querySelector('.clock').textContent=used?
+      'Setup '+sec(setup)+' s · Active '+sec(thinking+other)+' s · Thinking and replying '+sec(thinking)+' s · Waiting '+sec(waiting)+' s':'Unmeasured'
+  }
+  function change(next,now=performance.now()){
+    if(mode<4)total[mode]+=now-since
+    mode=next
+    since=now
+    used=used||mode<4
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)))
+    render(now)
+  }
+  change(4)
+  clocks.append(group)
+  return {render,stop(now){change(4,now);buttons.forEach(b=>b.disabled=true)}}
+}
+begin.onclick=()=>{
+  begin.hidden=true
+  discard.hidden=finish.hidden=false
+  jobs=['Alex · Organizer','Lee · Volunteer','Sam · Host'].map(clock)
+  timer=setInterval(()=>jobs.forEach(job=>job.render(performance.now())),250)
+}
+finish.onclick=()=>{
+  clearInterval(timer)
+  const now=performance.now()
+  jobs.forEach(job=>job.stop(now))
+  finish.hidden=true
+}
+function reset(){
+  clearInterval(timer)
+  jobs=[]
+  clocks.replaceChildren()
+  begin.hidden=false
+  discard.hidden=finish.hidden=true
+}
+discard.onclick=reset
+window.addEventListener('pagehide',reset)
+</script>
 </html>

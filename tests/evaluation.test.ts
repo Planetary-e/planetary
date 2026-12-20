@@ -1,3 +1,4 @@
+import './workshop-effort.cases.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync } from 'node:fs'
