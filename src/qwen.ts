@@ -28,6 +28,11 @@ function sandbox(root:string, weights:string) {
 const string = (description:string) => ({ type:'string', description })
 const bool = (description:string) => ({ type:'boolean', description })
 const schemas = {
+  artifact:{
+    issue:{type:'string',enum:['contradiction','missing','unsupported','clear']},
+    quote:string('Copy one short exact span from the submitted work, criterion or sources.'),
+    check:string('One concrete comparison the owner can repeat, in at most 24 words.')
+  },
   example:{
     mode:{type:'string',enum:['proceed','clarify','investigate','reconsider']},
     example:string('Usable private example or the essential question or blocker.'),
@@ -224,7 +229,7 @@ export function formatJob(input:unknown, config:Reasoning=quick) {
   const budget = independent ? 0 : thinkingTokens[config.effort]
   exact(job,['data','instructions',mode].sort().join())
   const { instructions,data } = job
-  const planning = independent || mode==='objective' || mode==='example' || mode==='triage' || mode==='advice' || mode==='detailed' || mode==='prioritized' || mode==='reflection'
+  const planning = independent || mode==='artifact' || mode==='objective' || mode==='example' || mode==='triage' || mode==='advice' || mode==='detailed' || mode==='prioritized' || mode==='reflection'
   const limit = planning ? briefBytes + (config.loop ? 7200 : 3600) : 3600
   requireThat(typeof instructions==='string' && Buffer.byteLength(instructions)<=1800 &&
     typeof data==='string' && Buffer.byteLength(data)<=limit &&
