@@ -89,6 +89,7 @@
 | [085](085-joint-preparation.md) | Local preview | Reuse owner-reviewed requirements to prepare a shared choice |
 | [086](086-semantic-evolver.md) | Research and synthetic practice | Semantic procedure invention and protected evaluation |
 | [087](087-target-specific-evolution.md) | Synthetic research and owner report | One frontier designer and separate executor trials |
+| [088](088-owner-tools.md) | Alpha 3 preview and bounded research | Private calculators, generation, checks, maintenance and voluntary exchange |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

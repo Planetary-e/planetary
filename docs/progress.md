@@ -2,6 +2,8 @@
 
 ## Direction · 20 December 2026
 
+[Harness Evolution v10–v14](decisions/088-owner-tools.md) now supports [private workshop calculations](alpha-3.md#plan-a-workshop), inspection of Astra-generated formulas, a temporary local routine, reversible maintenance and exchange by file. An independent offline Resonance transfer passed in the test harness. [EXP-108](experiments/EXP-108.md) found the lowest overhead with the built-in calculator. Both selectors got 16/16, including 15 cases distinct from screening. A deliberately flawed formula passed all 64 screening tests and failed during use. Keep the per-call check and automatic quarantine. All 478 platform checks passed with eight earlier reports validated. The historical model comparison remains incomparable. Next require measurable value over a simple algorithm before expanding this language or allowing automated adoption.
+
 [Evolver v2](decisions/087-target-specific-evolution.md) assigns Astra high to design separate changes for Gemma routing and Astra planning. [EXP-107](experiments/EXP-107.md) improved routing from 12/16 to 13/16 but missed a permission boundary. Planning stayed at 8/8 and took longer. Both original procedures remain. Prioritize robust detection of action requests, withdrawals and draft-only requests before adoption.
 
 [EXP-106](experiments/EXP-106.md) separates the inventor and executor of a procedure. Direct Gemma scored 36/48. Astra's drafts gave Gemma 41 and 37, each with new risks. Direct Astra and its own drafts scored 48. Both Gemma drafts reduced Astra to 36 by suppressing every necessary clarification. Keep the existing defaults. Test a new method against its intended executor and protect clarification before any adoption.

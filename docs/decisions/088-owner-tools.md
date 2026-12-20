@@ -1,0 +1,31 @@
+# 088 · Owner-controlled calculators
+
+20 December 2026 · Alpha 3 preview and bounded research · [EXP-108](../experiments/EXP-108.md)
+
+## Decision
+
+Give the workshop organizer a private answer to a concrete question. Which of four volunteer teams should cover each activity under a spending limit? The organizer can maximize total attendance or protect the smallest group first. Keep the exact built-in calculator as the default. Anyone can use it without a model, connection, installation of a new formula or learning. Nothing books a team.
+
+Extend [Decision 087](087-target-specific-evolution.md) with one bounded family of tools. Each stage below refers to an implemented slice of Harness Evolution. General software generation, open-ended planning, arbitrary tool chains and public distribution remain outside this decision.
+
+| Stage | Responsibility and evidence | Boundary |
+|---|---|---|
+| v10 · Registry and calls | [Tool registry v1](../../src/tools/contract.ts) describes two operations. The owner chooses a goal, input and implementation. Judge v1 can suggest an operation. Measure correct selections, refusals and time. | The host supplies the exact numbers. A different goal, tool, version, owner, task or expired grant stops execution. One request, no recursive calls. |
+| v11 · Generation | Toolsmith v1 is the Evolver's design role. Astra high wrote two ranking programs and a diagnostic in one isolated research session. [Tool runner v1](../../src/tools/runner.ts) interprets formulas. Measure independent agreement, work and rejected programs. | Toolsmith sees a fictional contract and aggregates. No owner record, tool access, activation rights or runtime subscription access. |
+| v12 · Recognizing repetition | The [research detector](../../scripts/tools/opportunity.ts) recognizes a costly repeated computation with no observed gain. One authorized research command may then ask for programs. The [private library](../../src/tools/library.ts) can separately compose a reserve and calculator after three distinct feasible plans. Track qualification, successful reuse and expiry. | The local routine is deterministic composition, limited to a chosen goal and euro reserve. It has a 24-hour learning grant, 24 synthetic checks and a separate run button. No background frontier requests. |
+| v13 · Maintenance | Tool runner v2 reuses exact expression prefixes only within one assignment. Require agreement on 64 cases and fewer interpreted operations before switching. Compare operations, elapsed time, losses and disagreements. | Owner can restore v1, retire or delete. A live mismatch withholds the answer and disables use, sharing and restoration of that entry. A failed entry must be removed before inspecting a replacement. |
+| v14 · Voluntary exchange | A file shares only the formula, format and integrity fingerprint. [Resonance handoff](../../src/tools/exchange.mjs) is a separate local integration test of an approved offline copy. Track receipt, separate checks, denial, installation and removal. | Sender controls release. Receiver inspects, rechecks, installs and runs independently. No inherited authority, usage data, owner routine, cross-owner updates or remote deletion. |
+
+## Guardrails
+
+The local [caller](../../src/tools/call.ts) binds the authorized payload to one use inside the authenticated request. The server also checks the current workspace revision before saving, consumes it on success and cancels in-flight work on disconnect or other changes. The single-use in-memory grant is an internal object. It is never accepted from a browser or another owner. Optional offline Gemma sees only the selected objective. The high-effort experimental comparison gave both models more data than the product does. Gemma cannot invent or install an operation. Astra has no product execution path.
+
+Only the [integer expression language](../../src/tools/program.ts) is executable. The host enumerates at most 24 complete assignments, skips unavailable pairs and applies the reserve first. A program contains one predicate and one to three ranking expressions. Each expression has at most 24 tokens. There are no loops, dynamic names, arbitrary scripts, I/O or callable services. Bound interpreter work to 2,400 instructions per matrix. A worker gets a fresh empty environment, a 3-second deadline and V8 heap limits of 32 MiB old and 8 MiB young. Worker threads share the process. The limited language is essential. Worker limits alone cannot isolate arbitrary software.
+
+A separately implemented recursive solver computes the expected optimum on every call. Ranking ties go to lower cost, then alphabetical team order. A checked program supplies the assignment, and the trusted solver supplies the totals. A program passing public screening may still be wrong. [A regression test](../../tests/tool-library.cases.ts) demonstrates exactly this on zero attendance. Failed checks never authorize silent substitution. The diagnostic proposed by Toolsmith cannot replace the independent solver.
+
+Local inspection can run the formula on fictional checks before installation. It has no access to the owner's estimates. The library stores one pending proposal and one entry per goal in the existing encrypted vault. The calculator fingerprint detects content changes, and does not establish authorship or safety. A formula can itself carry information. Inspect the complete formula before copying it. The recipient controls received files. Revocation prevents future authorized operations and cannot recall a released copy.
+
+## Alternatives and follow-up
+
+Direct Gemma made errors and direct Astra offered no extra accuracy on the small study. The built-in path already solves this family, with much less overhead than verifying a generated equivalent. Keep experimental tools optional. Reconsider automated adoption only after a new family with a cheaper independent verifier shows a repeatable advantage over a simple algorithm, including construction, checks, review and maintenance. Require separate authority and isolation design before considering side effects, network tools or general software. The connected collaboration screen retains its existing protocol. The new handoff has no production inbox or contact picker.

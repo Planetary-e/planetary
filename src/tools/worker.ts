@@ -1,0 +1,13 @@
+import { parentPort, workerData } from 'node:worker_threads'
+import { interpret, parseProgram } from './program.ts'
+import { validate, type Plan } from './contract.ts'
+
+// The worker loads only the fixed interpreter. Program text is never
+// compiled as JavaScript. No owner record, key, credential or endpoint.
+const {program,plans,revision}=workerData
+const p=parseProgram(program)
+const answer=plans.map((plan:Plan)=>{
+  validate({goal:p.goal,plan,reserve:0})
+  return interpret(p,plan,revision)
+})
+parentPort!.postMessage(answer)

@@ -1,0 +1,33 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ms": 7894,
+  "input": 10552,
+  "output": 158,
+  "reach": {
+    "goal": "reach",
+    "where": "c0 c1 + c2 + c3 + budget <=",
+    "order": [
+      "p0 p1 + p2 + p3 +",
+      "c0 c1 + c2 + c3 + neg"
+    ]
+  },
+  "balance": {
+    "goal": "balance",
+    "where": "c0 c1 + c2 + c3 + budget <=",
+    "order": [
+      "p0 p1 min p2 min p3 min",
+      "p0 p1 + p2 + p3 +",
+      "c0 c1 + c2 + c3 + neg"
+    ]
+  },
+  "diagnostic": {
+    "costs": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "budget": 14
+  }
+}

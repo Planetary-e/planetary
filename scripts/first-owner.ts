@@ -1,3 +1,6 @@
+import { changeLibrary,type Response as ToolResponse } from '../src/tools/library.ts'
+import { selectTool } from '../src/tools/judge.ts'
+import { shape } from '../src/tools/contract.ts'
 import { createServer } from 'node:http'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -33,7 +36,7 @@ export async function firstOwner() {
         return
       }
       requireThat(path==='/api/first'&&req.headers.authorization==='Bearer '+token)
-      let answer:Review|undefined
+      let answer:Review|undefined,tools:ToolResponse|undefined
       if(req.method==='POST'){
         requireThat(req.headers.origin===origin&&req.headers['content-type']==='application/json')
         const chunks:Buffer[]=[]
@@ -47,7 +50,20 @@ export async function firstOwner() {
         const now=Date.now()
         requireThat(expected===revision,'This view has changed. Reload before continuing.')
         const {project,rows}=current(p,index,now)
-        if(command.kind==='review'){
+        if(command.kind==='tool'){
+          shape(command,'approved,kind,operation')
+          requireThat(!active&&command.approved===true)
+          const control=active=new AbortController()
+          res.once('close',()=>control.abort())
+          const signal=AbortSignal.any([control.signal,AbortSignal.timeout(60000)])
+          try{
+            tools=await changeLibrary(store.tools(),command.operation,{owner:name,revision,now,until:now+60000,
+              signal,clock:Date.now,judge:selectTool})
+            requireThat(!signal.aborted&&expected===revision)
+            store.saveTools(tools.library)
+            revision=randomUUID()
+          }finally{active=undefined}
+        }else if(command.kind==='review'){
           requireThat(!active&&['off','medium','high'].includes(command.effort))
           const policy=localPolicy(name,command.effort)
           const reserve=allowance(p,now)
@@ -90,7 +106,7 @@ export async function firstOwner() {
       if(card&&now>=card.expires)card=undefined
       const shared=card
       res.setHeader('Content-Type','application/json')
-      res.end(JSON.stringify({revision,p,now,shared,answer,outcomes:store.outcomes()}))
+      res.end(JSON.stringify({revision,p,now,shared,answer,outcomes:store.outcomes(),tools:tools??{library:store.tools()}}))
     }catch(error){
       res.writeHead(403,{'Content-Type':'application/json'})
       res.end(JSON.stringify({error:error instanceof Blocked?error.message:'Action stopped. Refresh your private view.'}))
