@@ -10,7 +10,9 @@ Read [engineering progress](docs/progress.md) before resuming the local network.
 
 ## Default product priority
 
-Follow [Decision 060](docs/decisions/060-peoples-network.md) and the [shared goal trial](docs/shared-goal.md) for the next implementation. First reproduce the gap in EXP-068. Preserve Alpha 1. Deliver the smallest change that lets an ordinary test email reply affect the same outcome as a peer contribution. Keep the reply outside model inputs and learning. Report what the organizer, contributor and email participant can each do, what each had to spend or disclose and where manual coordination still wins.
+For first-owner work start with [Decision 073](docs/decisions/073-first-owner.md), [Alpha 3](docs/alpha-3.md) and the [baseline audit](docs/inference-audit.md). Run `npm run study:first`, `node scripts/method-study.ts` and `npm run e2e:first`. Preserve the zero-model path. Do not import development credentials or interpret a simulated confirmation as real consent.
+
+Follow [Decision 060](docs/decisions/060-peoples-network.md) and the [shared goal trial](docs/shared-goal.md) for multi-party rehearsal. Preserve Alpha 1 and the integrated Alpha 2 resolution of the gap in EXP-068. Check that an ordinary test email reply can still affect the same outcome as a peer contribution. Keep the reply outside model inputs and learning. Report what the organizer, contributor and email participant can each do, what each had to spend or disclose and where manual coordination still wins.
 
 Prioritize useful routing, owner-controlled memory and reversible method improvements. Keep provider choice independent of collaboration. Defer unrelated simulation, infrastructure and benchmark expansion. Track WhatsApp feasibility independently. A passing test cannot substitute for observed human effort.
 

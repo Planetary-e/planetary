@@ -1,0 +1,110 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync,readFileSync,rmSync,statSync,renameSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { resolve } from 'node:path'
+import { chromium } from 'playwright'
+import { firstOwner } from '../scripts/first-owner.ts'
+import { databasePath } from '../src/storage.ts'
+
+test('First owner · private browser, consent, correction, persistent decision and recovery',async()=>{
+  const root=mkdtempSync(resolve(tmpdir(),'planetary-first-'))
+  process.env.PLANETARY_RUNTIME=root
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  let app=await firstOwner()
+  try{
+    const page=await browser.newPage({viewport:{width:1180,height:940}})
+    page.setDefaultTimeout(5000)
+    const outbound:string[]=[]
+    await page.route('**/*',route=>{
+      const url=new URL(route.request().url())
+      if(url.origin===new URL(app.url).origin)return route.continue()
+      outbound.push(url.protocol)
+      return route.abort()
+    })
+    const button=(name:string)=>page.getByRole('button',{name,exact:true})
+    const click=async (name:string)=>{
+      const response=page.waitForResponse(r=>r.request().method()==='POST',{timeout:70000})
+      await button(name).click()
+      assert((await response).ok(),name)
+    }
+    const [url,token]=app.url.split('#')
+    const origin=new URL(url).origin
+    const api=origin+'/api/first'
+    const headers={authorization:'Bearer '+token,'content-type':'application/json',origin}
+    assert.equal((await fetch(api)).status,403)
+    const {revision,p}=await (await fetch(api,{headers})).json()
+    const forged={revision,index:0,command:{kind:'erase'}}
+    const post=(body:object,from=origin)=>fetch(api,{headers:{...headers,origin:from},method:'POST',body:JSON.stringify(body)})
+    assert.equal((await post(forged,'https://example.test')).status,403)
+    assert.equal((await post({...forged,command:{kind:'ask',name:'Sol',question:'Share my notes'}})).status,403)
+    assert.equal(statSync(app.launcher).mode&0o777,0o600)
+    await page.goto(app.url)
+    await button('Choose Studio annex').waitFor()
+    assert(!page.url().includes('#'))
+    const shoot=async(name:string)=>{
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+      if(process.env.ALPHA_PREVIEW)await page.screenshot({path:resolve(process.env.ALPHA_PREVIEW,name+'.png')})
+    }
+    await shoot('first-desktop')
+    await page.setViewportSize({width:390,height:844})
+    await shoot('first-mobile')
+    const limits=page.getByLabel('Describe new limits')
+    await limits.fill('I have €550 and 7 hours')
+    assert.equal(await page.getByLabel('Budget (€)').inputValue(),'550')
+    await button('Choose Studio annex').waitFor()
+    await limits.clear()
+    assert.equal(await page.getByLabel('Budget (€)').inputValue(),'650')
+    await click('Confirm reserve')
+    await button('Choose Library lab').waitFor()
+    assert.equal((await post(forged)).status,403)
+    await click('Update and reopen')
+    assert.equal((await (await fetch(api,{headers})).json()).p.projects[0].deadline,p.projects[0].deadline)
+    await click('Choose Library lab')
+    await page.getByLabel('What worked').fill('All kits fitted')
+    await click('Record outcome')
+    const saving=page.waitForEvent('download')
+    await button('Save private brief').click()
+    const plan=readFileSync(await (await saving).path(),'utf8')
+    assert.match(plan,/All kits fitted/)
+    assert(!plan.includes('Family archive'))
+    await click('Simulate asking Sol')
+    await page.getByText('With this check, choose Foundry hall.',{exact:false}).waitFor()
+    await page.getByLabel('My projects').selectOption('3')
+    assert.equal(await page.getByText('With this check',{exact:false}).count(),0)
+    await button('Return to the temporary check for Porto workshop').click()
+    const used=await (await fetch(api,{headers})).json()
+    await click('Withdraw and clear')
+    const cleared=await (await fetch(api,{headers})).json()
+    assert(!cleared.shared)
+    assert.equal((await post({revision:cleared.revision,index:0,command:{kind:'ask',name:'Sol',question:used.shared.question}})).status,403)
+    assert.equal(await button('Simulate asking Sol').count(),0)
+    await page.getByText('Review the first-step method').click()
+    await click('Try generated method')
+    await click('Restore original')
+    if(process.env.PLANETARY_TEST_MODEL==='gemma'){
+      await page.getByText('Get a local second opinion').click()
+      await click('Review once')
+      await page.getByText(/in \/ \d+ out/).waitFor()
+    }
+    await app.close()
+    const file=databasePath('a','first-owner','first-owner.sqlite')
+    assert(!readFileSync(file).includes('All kits fitted'))
+    app=await firstOwner()
+    await page.goto(app.url)
+    await page.getByText(/All kits fitted/).waitFor()
+    assert.equal(await button('Simulate asking Sol').count(),0)
+    await click('Forget reserve')
+    await button('Choose Studio annex').waitFor()
+    await page.getByText('Previous decisions',{exact:false}).click()
+    await page.getByText(/Library lab · Prepare a checklist.*All kits fitted/).waitFor()
+    assert.deepEqual(outbound,[])
+    await app.close()
+    renameSync(file,file+'.lost')
+    await assert.rejects(firstOwner(),/database missing/)
+  } finally{
+    await browser.close()
+    await app.close()
+    rmSync(root,{recursive:true,force:true})
+  }
+})

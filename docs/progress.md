@@ -6,6 +6,8 @@
 
 ## Current milestone · 19 December 2026
 
+[Alpha 3](alpha-3.md) adds a synthetic single-owner path. The [audit](inference-audit.md) covers the baseline through EXP-089. [EXP-090](experiments/EXP-090.md) finds no decision advantage over a complete checklist. Remembering the reserve saves eight scripted entries. [EXP-091](experiments/EXP-091.md) shortens two Alpha 2 runs under normal relay limits. [EXP-092](experiments/EXP-092.md) preserves a simpler method's win. The next question is whether a voluntary, scoped fact from a separate participant can update the brief and benefit the recipient without adding unnecessary work.
+
 [Alpha 2](alpha-2.md) is available as a local preview alongside Alpha 1. [EXP-089](experiments/EXP-089.md) delivered two different decisions with ordinary email as the deciding contribution, and exercised offline planning separately. Email alone reached the same results faster. [Decision 072](decisions/072-alpha-two.md) records the release boundary. Test human effort and comprehension before expanding the preview.
 
 [Harness Evolution v1](decisions/071-harness-evolution.md) lets a person [test a private note order](local-network.md#try-a-different-order-for-related-notes), inspect paired results, approve a change or restore the original. [EXP-088](experiments/EXP-088.md) ran 200 offline Gemma decisions. With enriched notes, the learned method scored 19/24 versus 20 for fixed overlap. With mixed note categories, personalized ordering scored 13/16 versus 11 for the strongest fixed rule. Both tests required frequent simulated ratings. Keep it optional and session-only. No human effort or collaboration benefit has been established.

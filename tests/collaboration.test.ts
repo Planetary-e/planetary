@@ -1,3 +1,5 @@
+import './first-owner.cases.ts'
+import './method.cases.ts'
 import './alpha-two.cases.ts'
 import './shared-goal.cases.ts'
 import { gemmaId } from '../src/effort.ts'

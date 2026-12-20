@@ -2,6 +2,10 @@
 
 The [Planetary glossary](docs/glossary.md) names the people, agent roles, processes and shared services in the prototype.
 
+## The first owner
+
+[Decision 073](docs/decisions/073-first-owner.md) describes the inference contract, project memory and safe method evolution. [Alpha 3](docs/alpha-3.md) implements a separate owner process with a private decision file, bounded local review and a simulated contact. The [baseline inventory](docs/inference-audit.md) identifies every existing inference path. [Subscription and API integrations](docs/inference-providers.md) remain proposals. No provider is required for coordination.
+
 ## Design direction for the People’s Network
 
 [Decision 060](docs/decisions/060-peoples-network.md) separates three responsibilities. These are design requirements. The sections below describe implemented boundaries.

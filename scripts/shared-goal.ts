@@ -122,7 +122,9 @@ export async function launch(root:string,base:number,deadline:number,routed=fals
             blocked.map(path=>'(subpath '+JSON.stringify(realpathSync(path))+')').join(' ')+')',
             process.execPath,'--experimental-transform-types']
         }),
-        silent:true,env:{...(alpha && {PLANETARY_ALPHA_TWO:continueOwners?'return':'first'}),...(portable && {PLANETARY_PROPOSAL:'1'}),...(round && {PLANETARY_LEARNING_ROUND:round}),OWNER:token,BASE:String(port-Number(role==='b')),PLANETARY_RUNTIME:realpathSync(dir),
+        silent:true,env:{
+          ...(alpha && ['reference','candidate'].includes(process.env.PLANETARY_LATENCY??'') && {PLANETARY_LATENCY:process.env.PLANETARY_LATENCY}),
+          ...(alpha && {PLANETARY_ALPHA_TWO:continueOwners?'return':'first'}),...(portable && {PLANETARY_PROPOSAL:'1'}),...(round && {PLANETARY_LEARNING_ROUND:round}),OWNER:token,BASE:String(port-Number(role==='b')),PLANETARY_RUNTIME:realpathSync(dir),
           ...(routed ? {PLANETARY_TEAM:JSON.stringify(role==='a'?settings:{[names[i]]:settings[names[i]]})}
             : {PLANETARY_CHANNEL:settings.default}),PLANETARY_SHARED_UNTIL:String(deadline),
           RESONANCE_CHECKOUT:checkout,RESONANCE_DEPENDENCIES:deps,
