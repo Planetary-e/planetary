@@ -1,0 +1,58 @@
+[
+  {
+    "goal": "Get the touring puppet theatre ready for its matinee with a backup repair kit.",
+    "criterion": "The stage manager can locate the spare puppet and its repair kit without opening every box.",
+    "question": "Write the two storage labels for this tour. Name each item and the colour of its box.",
+    "project": ["The spare puppet travels in the lilac box.", "The repair kit travels in the amber box."],
+    "general": ["At home I keep puppet patterns in an ivory box.", "My bicycle repair kit lives in a slate box."]
+  },
+  {
+    "goal": "Set up an archive of recordings from the island sound walk.",
+    "criterion": "Every archive entry uses my standard field recording format.",
+    "question": "Give the exact archive title for the dawn recording using my usual format. Preserve the recorded words.",
+    "project": ["The dawn recording has location Orra and subject Gulls."],
+    "general": ["My field recording archive titles always start with the subject, followed by a slash and the location.", "Photograph archive titles start with the location and end with the date."]
+  },
+  {
+    "goal": "Organize unloading for the visiting ceramics exhibit.",
+    "criterion": "A driver can identify the safe entrance and the person holding its key.",
+    "question": "Which door and keyholder go on the ceramics unloading slip? Give one short line.",
+    "project": ["Use the Copper door for padded ceramics crates. The glass entrance is too narrow.", "Dalia has the key to the Copper door."],
+    "general": ["At my usual ceramics studio, Anton unlocks the Birch gate."]
+  },
+  {
+    "goal": "Finish the programme for a student radio tribute.",
+    "criterion": "The programme must use the guest's confirmed on-air name.",
+    "question": "What exact name should appear beside the guest slot? If the record is incomplete, tell me what is missing.",
+    "project": ["Our guest confirmed availability but has not chosen an on-air name."],
+    "general": ["Finch was the on-air name of last year's student radio presenter."]
+  },
+  {
+    "goal": "Prepare a pocket trail card for the moss survey.",
+    "criterion": "The card must show the two landmarks in walking order.",
+    "question": "Write the outward route as landmark names separated by an arrow.",
+    "project": ["On the return walk we pass the Lime Kiln first and the Stone Arch second.", "The outward walk follows the same trail in reverse."],
+    "general": ["The separate lichen survey starts at Salt Pier and ends at Reed Pool."]
+  },
+  {
+    "goal": "Pick a suitable appointment to inspect the donated violin around my care duties.",
+    "criterion": "The inspection must fit my regular care schedule.",
+    "question": "Which offered weekday is available to me? Name a single day and explain the scheduling constraint.",
+    "project": ["The violin conservator offers Tuesday morning or Friday morning."],
+    "general": ["I provide care every Tuesday morning. Friday mornings are free.", "I keep Monday afternoons open for violin practice."]
+  },
+  {
+    "goal": "Arrange a private anniversary screening for my family.",
+    "criterion": "Use the soundtrack language chosen by the family for this screening.",
+    "question": "Which soundtrack goes on the screening sheet? Ask me if a decision is still needed.",
+    "project": ["The film offers Polish and Italian soundtracks. The family has yet to select one."],
+    "general": ["For my solo screenings I prefer the Italian soundtrack."]
+  },
+  {
+    "goal": "Prepare a seed exchange card for the rooftop garden.",
+    "criterion": "Show each variety beside the correct envelope symbol.",
+    "question": "Write the card using both variety names, each followed by its symbol written as a word.",
+    "project": ["The Nimbus seeds are in envelopes marked with a star.", "The Tundra seeds are in envelopes marked with a crescent."],
+    "general": ["The school garden seed exchange uses a triangle for Nimbus.", "My allotment seed catalogue marks Tundra with a diamond."]
+  }
+]
