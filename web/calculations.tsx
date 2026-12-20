@@ -10,12 +10,26 @@ const results:Record<Operation,string>={
   E:'Seconds of audio after trimming and repeating',
   F:'Litres of rainwater that spill over'
 }
+const guidance:Record<Operation,{check:string,reason:string}>={
+  A:{check:'Check the date on each schedule. Both intervals must start and end on the same calendar day.',
+    reason:'This calculator cannot distinguish times on different days.'},
+  B:{check:'Check that each person gets one identical item and agrees to split the full cost equally.',
+    reason:'An equal share could overcharge someone if items or shares differ.'},
+  C:{check:'Check that the two tasks start together and that the final step waits for both.',
+    reason:'The longer task alone cannot tell you when staggered work ends.'},
+  D:{check:'Check which printed pages are still usable. Count only those pages toward the total.',
+    reason:'Subtracting unusable pages would leave you short of paper.'},
+  E:{check:'Check whether the cuts apply to the original recording or to the finished loop.',
+    reason:'Trimming the combined track can give a different length from trimming every play.'},
+  F:{check:'Check the inlet, outlet and drain during collection. Only the collected rain should change the water level.',
+    reason:'Other water entering or leaving the tank changes the overflow.'}
+}
 const secondary='button button-secondary'
 
 // The guide can open a blank form. It never receives the dispatcher or the numbers.
 function Guide({open,cancel}:{open:(op:Operation)=>void,cancel:()=>void}){
   const [goal,choose]=useState<Operation>()
-  const [declined,decline]=useState(false)
+  const [answer,respond]=useState<'no'|'unsure'>()
   return <>
     {!goal?<>
       <p>Which result would help? Choosing here stays on this device.</p>
@@ -25,13 +39,18 @@ function Guide({open,cancel}:{open:(op:Operation)=>void,cancel:()=>void}){
       </div>
     </>:<>
       <p><strong>{calculations[goal].name}</strong> · {calculations[goal].note}</p>
-      {declined?<p role="status">This calculator may give the wrong answer. Your current numbers are unchanged.</p>:<>
+      {answer?<>
+        <p role="status">{answer==='no'?guidance[goal].reason:guidance[goal].check}</p>
+        <p>Your current numbers are unchanged.</p>
+        <button type="button" className={secondary} onClick={()=>respond(undefined)}>Review my answer</button>
+      </>:<>
         <p role="status">{questions[goal]}</p>
         <p>Opening a blank form replaces the numbers in your current form.</p>
         <button type="button" className="button button-primary" onClick={()=>open(goal)}>Yes, open blank form</button>
-        <button type="button" className={secondary} onClick={()=>decline(true)}>No or unsure</button>
+        <button type="button" className={secondary} onClick={()=>respond('no')}>No, stop here</button>
+        <button type="button" className={secondary} onClick={()=>respond('unsure')}>I’m not sure</button>
       </>}
-      <button type="button" className={secondary} onClick={()=>{choose(undefined);decline(false)}}>Choose another result</button>
+      <button type="button" className={secondary} onClick={()=>{choose(undefined);respond(undefined)}}>Choose another result</button>
     </>}
     <button type="button" className={secondary} onClick={cancel}>Cancel guide</button>
   </>

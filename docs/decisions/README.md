@@ -92,6 +92,7 @@
 | [088](088-owner-tools.md) | Alpha 3 preview and bounded research | Private calculators, generation, checks, maintenance and voluntary exchange |
 | [089](089-discover-calculations.md) | Synthetic discovery and six local calculators | Find missing calculations in mixed experience and verify each proposed tool |
 | [090](090-tool-routing.md) | Alpha 3 guide and prospective research | Ask what result the owner needs and keep execution separate |
+| [091](091-clarification-procedures.md) | Synthetic research and Alpha 3 guide | Evolve when to ask, interpret a reply and stop |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 
