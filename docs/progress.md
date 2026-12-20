@@ -1,6 +1,8 @@
 # Engineering progress
 
-## Direction · 19 December 2026
+## Direction · 20 December 2026
+
+[Harness Evolution v6](decisions/083-procedure-evolution.md) adds an optional [private procedure trial](alpha-3.md#test-a-new-private-procedure) with two bounded versions and automatic withdrawal. [EXP-102](experiments/EXP-102.md) found 331/384 early resolutions versus 145 with original order after complete synthetic teaching. Ordinary answers qualified zero of 96 profiles. The blind language check regressed before fallback. Keep ordinary order as the default. Next investigate prospective comparisons using only observed private outcomes.
 
 [Harness Evolution v5](decisions/082-verified-checks.md) scores private check resolution automatically with a separate grant. [EXP-101](experiments/EXP-101.md) matched the fully reported sequence on 512 previous and 1,024 new cases. First then last resolved 701 new cases versus 581 for the learner. Keep the original default.
 

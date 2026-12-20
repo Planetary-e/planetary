@@ -1,3 +1,4 @@
+import { MethodPanel } from './evolution.tsx'
 import { ResultCard, ResultSettings } from './outcome-learning.tsx'
 import { guide } from '../src/guidance.ts'
 import { GuideCard, PracticeSettings, Order } from './guidance.tsx'
@@ -61,7 +62,7 @@ export function FirstOwner({token}:{token:string|null}){
   // Send only an invalidation, never an option, token or project ID.
   const tabs=useRef<BroadcastChannel|null>(null)
   useEffect(()=>{
-    const hide=()=>setView(v=>v&&({...v,p:{...v.p,learning:undefined,guidance:undefined,comparison:undefined},outcomes:[]}))
+    const hide=()=>setView(v=>v&&({...v,p:{...v.p,learning:undefined,guidance:undefined,comparison:undefined,evolution:undefined},outcomes:[]}))
     const channel=tabs.current=typeof BroadcastChannel==='function'?new BroadcastChannel('project-changed'):null
     channel?.addEventListener('message',hide)
     window.addEventListener('pagehide',hide)
@@ -82,6 +83,7 @@ export function FirstOwner({token}:{token:string|null}){
       if(!view&&data.link?.index!==undefined)select(data.link.index)
       if(command&&(JSON.stringify(data.outcomes)!==JSON.stringify(view?.outcomes)||
         JSON.stringify(data.p.learning)!==JSON.stringify(view?.p.learning)||
+        JSON.stringify(data.p.evolution)!==JSON.stringify(view?.p.evolution)||
         JSON.stringify(data.p.comparison)!==JSON.stringify(view?.p.comparison)||
         JSON.stringify(data.p.guidance)!==JSON.stringify(view?.p.guidance)))tabs.current?.postMessage('invalidate')
       setDraft('')
@@ -127,7 +129,7 @@ export function FirstOwner({token}:{token:string|null}){
   const {project,best,ask,available,rows,valid,suggested}=assessment
   const config=guide(p,index,assessment,now)
   const learning=link?undefined:liveLearning(p,now)
-  const {learning:excluded,guidance:hidden,comparison:privateTrial,...exportable}=p
+  const {learning:excluded,guidance:hidden,comparison:privateTrial,evolution:privateProcedures,...exportable}=p
   const locked=link?.index!==undefined&&!link.closed
   const projected=shortlist(p,index,now)
   const group=link?.result&&link.index===index&&link.result.until>now?rows[link.result.slot]:undefined
@@ -197,6 +199,7 @@ export function FirstOwner({token}:{token:string|null}){
             {!link&&<GuideCard config={config} send={send} view={assessment} index={index}/>}
             {ask&&config.question&&<>
               {!link&&<Order config={config} send={send} skill="clarification"/>}
+              {!link&&config.evolved&&<small>Using your private procedure · {config.evolved.why}</small>}
               <Clarify slot={ask.i} item={config.question.item} name={ask.name} question={config.question.question} send={send}/>
             </>}
             <section className="card fo-pick" aria-live="polite">
@@ -288,6 +291,7 @@ export function FirstOwner({token}:{token:string|null}){
               </form>
               <small>Changes close temporary checks and reopen the decision.</small>
             </section>
+            {!link&&<MethodPanel p={p} now={now} send={send}/>}
             {!link&&<ResultSettings config={config} send={send} projects={p.projects}/>}
             {!link&&<PracticeSettings config={config} send={send}/>}
             {!link&&<LearningPanel learning={learning} send={send}/>}
@@ -319,7 +323,7 @@ export function FirstOwner({token}:{token:string|null}){
                 {method.active&&<button className={secondary} onClick={()=>send({kind:'restore'})}>Restore original</button>}
               </details>
               <details><summary>Export or erase workspace</summary>
-                <p>Local encrypted storage. The key is on the same device. Downloads are unencrypted. Owner data includes private checks. Learning patterns, guidance trials, comparisons and saved group choices are excluded. Use fictional information only.</p>
+                <p>Local encrypted storage. The key is on the same device. Downloads are unencrypted. Owner data includes private checks. Learning patterns, guidance trials, comparisons, procedure trials and saved group choices are excluded. Use fictional information only.</p>
                 <button className={secondary} onClick={()=>download('fictional-owner.json',JSON.stringify({version:p.projects.some(project=>project.offers.some(o=>o.checks))?2:1,p:exportable},null,2))}>Export owner data</button>
                 <button className="button button-danger" onClick={()=>{if(confirm('Replace all saved changes and decisions with the original fictional data?'))void send({kind:'erase'})}}>Erase changes</button>
               </details>

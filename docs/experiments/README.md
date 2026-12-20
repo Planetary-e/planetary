@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-102](EXP-102.md) tests local and frontier procedures, incomplete feedback and reversal. No method qualified in 96 ordinary short-review profiles.
+
 [EXP-101](EXP-101.md) reproduces the reported question sequences with zero extra ratings. Checking both ends wins on the new synthetic set.
 
 [EXP-100](EXP-100.md) tests reported outcomes. Switching after a miss resolved 244/512 mixed cases versus 192 for fixed order. A fixed strategy won on endpoint-only cases.

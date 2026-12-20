@@ -1,3 +1,4 @@
+import { evolvedQuestion } from './evolution.ts'
 import { liveComparison, assessment, canTry } from './outcome-learning.ts'
 import type { current, Portfolio } from './first-owner.ts'
 import { questionFor, status } from './evidence.ts'
@@ -134,10 +135,11 @@ export function guide(p:Portfolio,index:number,view:View,now:number){
     const learned=t&&active(t.attempt)?(urgent?t.attempt.rule!.urgent:t.attempt.rule!.normal):undefined
     return manual&&allowed.includes(manual)?manual:learned&&allowed.includes(learned)?learned:allowed[0]
   }
-  const item=entries[select('clarification')]
+  const evolved=evolvedQuestion(p,view,now)
+  const item=evolved?.item??entries[select('clarification')]
   const check=item===undefined?undefined:view.ask?.checks?.[item]
   const question=check&&item!==undefined?{item,question:questionFor(check.claim)}:undefined
-  return {open,urgent,trials,choices,select,question,comparison,trying,automatic,advised,time:now}
+  return {open,urgent,evolved,trials,choices,select,question,comparison,trying,automatic,advised,time:now}
 }
 
 export function changeGuidance(p:Portfolio,index:number,view:View,command:GuideEdit,now:number){

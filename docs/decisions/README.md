@@ -84,6 +84,7 @@
 | [080](080-project-guidance.md) | Local preview | Learn and reverse four private project preferences independently |
 | [081](081-outcome-learning.md) | Local preview | Learn private question order from explicit results and compare procedures |
 | [082](082-verified-checks.md) | Local preview | Learn from private check resolution without requesting a separate rating |
+| [083](083-procedure-evolution.md) | Local preview | Generate, test and withdraw private check procedures within a separate grant |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

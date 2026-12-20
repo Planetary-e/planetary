@@ -18,6 +18,7 @@ async function submit(p:Page,name:string){
 }
 const marker='PRIVATE_BRIEF_SENTINEL'
 const retention=process.env.PLANETARY_KEEP_TEST==='1'
+const procedures=process.env.PLANETARY_PROCEDURE_TEST==='1'
 const comparison=process.env.PLANETARY_OUTCOME_TEST==='1'
 const guidance=process.env.PLANETARY_GUIDANCE_TEST==='1'
 const learning=guidance||process.env.PLANETARY_LEARNING_TEST==='1'
@@ -64,6 +65,11 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
         await button(page,'Choose Library lab').waitFor()
         await submit(page,'Yes, confirmed')
       }
+      if(procedures){
+        await page.getByText('Test a new procedure').click()
+        await submit(page,'Rehearse with fictional reviews')
+        if(comparison)await submit(page,'Stop and restore previous order')
+      }
       if(comparison){
         await page.getByText('Compare two approaches').click()
         await submit(page,'Allow comparison for up to 24 hours')
@@ -98,6 +104,11 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
       const [url,secret]=network.lee.split('#')
       assert(!(await fetch(new URL('/api/first',url),{headers:{authorization:'Bearer '+secret}})).ok)
       await a.getByText(marker,{exact:true}).waitFor({timeout:5000})
+      if(procedures){
+        assert(!(await post({kind:'forgetEvolution'})).ok)
+        assert(!('evolution' in (await project()).p))
+        assert(!(await post({kind:'startEvolution',tour:true,auto:false,approved:true})).ok)
+      }
       if(comparison){
         assert(!('comparison' in (await project()).p))
         assert(!(await post({kind:'forgetResults'})).ok)
@@ -224,6 +235,7 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
       const page=await context.newPage()
       await page.goto(resumed.url)
       await page.getByText(marker,{exact:true}).waitFor()
+      if(procedures)await page.getByText(/Fictional rehearsal ·/).waitFor()
       if(comparison)await page.getByText(/An attempt was skipped/).waitFor()
       if(guidance)await page.getByText('Where to start · Learning · 1/2 choices').waitFor()
       if(learning)await page.getByText('waiting for [subject] → [subject] is available',{exact:true}).waitFor()

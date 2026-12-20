@@ -407,3 +407,58 @@ test('Outcome learning · compare, correct, delete and switch questions on mobil
     rmSync(root,{recursive:true,force:true})
   }
 })
+
+test('Procedure evolution · try, inspect, use and withdraw a new method on mobile',async()=>{
+  const prior=process.env.PLANETARY_RUNTIME
+  const root=mkdtempSync(resolve(tmpdir(),'planetary-guide-'))
+  process.env.PLANETARY_RUNTIME=root
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  const app=await firstOwner()
+  try{
+    const page=await browser.newPage({viewport:{width:390,height:844}})
+    page.setDefaultTimeout(5000)
+    const errors:string[]=[]
+    page.on('request',req=>{
+      if(new URL(req.url()).origin!==new URL(app.url).origin)errors.push('external')
+      if(req.method()==='POST'&&req.postDataJSON().command.kind==='review')errors.push('review')
+    })
+    await page.goto(app.url)
+    const button=(name:string)=>page.getByRole('button',{name,exact:true})
+    const use=async(name:string)=>{
+      const result=page.waitForResponse(r=>r.request().method()==='POST')
+      await button(name).click()
+      assert((await result).ok(),name)
+    }
+    await page.getByText('Test a new procedure').click()
+    await use('Rehearse with fictional reviews')
+    await page.getByText('Version 1 · Ready for your review').waitFor()
+    await page.getByText('Why this order?').click()
+    await page.getByText(/0 losses in 16 extra order checks/).waitFor()
+    await use('Use this order privately')
+    const studio=page.locator('.fo-row').filter({hasText:'Revised studio quote'})
+    await studio.getByText('Review conditions').click()
+    await studio.getByLabel('Fictional update').fill('Permit might be ready and Equipment may be ready and Schedule might be ready.')
+    await use('Save private checks')
+    await page.getByRole('heading',{name:'Can you confirm that Equipment is ready?'}).waitFor()
+    await use('Yes, confirmed')
+    await page.reload()
+    await page.getByRole('heading',{name:'Can you confirm that Schedule is ready?'}).waitFor()
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await page.getByText('Export or erase workspace').click()
+    const download=page.waitForEvent('download')
+    await button('Export owner data').click()
+    assert(!('evolution' in JSON.parse(readFileSync(await (await download).path(),'utf8')).p))
+    await use('Stop and restore previous order')
+    await page.getByRole('heading',{name:'Can you confirm that Permit is ready?'}).waitFor()
+    await use('Delete procedure trial')
+    await page.reload()
+    await page.getByText('Test a new procedure').waitFor()
+    assert.deepEqual(errors,[])
+  }finally{
+    await app.close()
+    await browser.close()
+    if(prior===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=prior
+    rmSync(root,{recursive:true,force:true})
+  }
+})

@@ -1,0 +1,451 @@
+{
+  "teachingCases": 12,
+  "personal": {
+    "profiles": 48,
+    "accepted": 38,
+    "perPeriod": 384,
+    "totals": {
+      "transfer": {
+        "original": {
+          "resolved": 145,
+          "answers": 696,
+          "gains": 0,
+          "losses": 0
+        },
+        "ends": {
+          "resolved": 156,
+          "answers": 696,
+          "gains": 84,
+          "losses": 73
+        },
+        "reverse": {
+          "resolved": 164,
+          "answers": 684,
+          "gains": 164,
+          "losses": 145
+        },
+        "recent": {
+          "resolved": 188,
+          "answers": 640,
+          "gains": 77,
+          "losses": 34
+        },
+        "uniform": {
+          "resolved": 237,
+          "answers": 655,
+          "gains": 137,
+          "losses": 45
+        },
+        "cold": {
+          "resolved": 162,
+          "answers": 693,
+          "gains": 101,
+          "losses": 84
+        },
+        "taught": {
+          "resolved": 166,
+          "answers": 682,
+          "gains": 103,
+          "losses": 82
+        },
+        "reflected": {
+          "resolved": 166,
+          "answers": 682,
+          "gains": 103,
+          "losses": 82
+        },
+        "local": {
+          "resolved": 384,
+          "answers": 576,
+          "gains": 239,
+          "losses": 0
+        },
+        "withSeed": {
+          "resolved": 384,
+          "answers": 576,
+          "gains": 239,
+          "losses": 0
+        },
+        "governed": {
+          "resolved": 331,
+          "answers": 599,
+          "gains": 186,
+          "losses": 0
+        },
+        "switch": {
+          "resolved": 155,
+          "answers": 687,
+          "gains": 78,
+          "losses": 68
+        }
+      },
+      "changed": {
+        "original": {
+          "resolved": 133,
+          "answers": 708,
+          "gains": 0,
+          "losses": 0
+        },
+        "ends": {
+          "resolved": 141,
+          "answers": 708,
+          "gains": 81,
+          "losses": 73
+        },
+        "reverse": {
+          "resolved": 175,
+          "answers": 687,
+          "gains": 175,
+          "losses": 133
+        },
+        "recent": {
+          "resolved": 123,
+          "answers": 704,
+          "gains": 40,
+          "losses": 50
+        },
+        "uniform": {
+          "resolved": 102,
+          "answers": 716,
+          "gains": 63,
+          "losses": 94
+        },
+        "cold": {
+          "resolved": 140,
+          "answers": 693,
+          "gains": 93,
+          "losses": 86
+        },
+        "taught": {
+          "resolved": 136,
+          "answers": 704,
+          "gains": 82,
+          "losses": 79
+        },
+        "reflected": {
+          "resolved": 136,
+          "answers": 704,
+          "gains": 82,
+          "losses": 79
+        },
+        "local": {
+          "resolved": 0,
+          "answers": 768,
+          "gains": 0,
+          "losses": 133
+        },
+        "withSeed": {
+          "resolved": 0,
+          "answers": 768,
+          "gains": 0,
+          "losses": 133
+        },
+        "governed": {
+          "resolved": 31,
+          "answers": 753,
+          "gains": 0,
+          "losses": 102
+        },
+        "switch": {
+          "resolved": 155,
+          "answers": 700,
+          "gains": 94,
+          "losses": 72
+        }
+      },
+      "returning": {
+        "original": {
+          "resolved": 165,
+          "answers": 690,
+          "gains": 0,
+          "losses": 0
+        },
+        "ends": {
+          "resolved": 149,
+          "answers": 690,
+          "gains": 71,
+          "losses": 87
+        },
+        "reverse": {
+          "resolved": 138,
+          "answers": 697,
+          "gains": 138,
+          "losses": 165
+        },
+        "recent": {
+          "resolved": 199,
+          "answers": 640,
+          "gains": 67,
+          "losses": 33
+        },
+        "uniform": {
+          "resolved": 232,
+          "answers": 650,
+          "gains": 122,
+          "losses": 55
+        },
+        "cold": {
+          "resolved": 162,
+          "answers": 693,
+          "gains": 97,
+          "losses": 100
+        },
+        "taught": {
+          "resolved": 166,
+          "answers": 682,
+          "gains": 101,
+          "losses": 100
+        },
+        "reflected": {
+          "resolved": 166,
+          "answers": 682,
+          "gains": 101,
+          "losses": 100
+        },
+        "local": {
+          "resolved": 384,
+          "answers": 576,
+          "gains": 219,
+          "losses": 0
+        },
+        "withSeed": {
+          "resolved": 384,
+          "answers": 576,
+          "gains": 219,
+          "losses": 0
+        },
+        "governed": {
+          "resolved": 341,
+          "answers": 598,
+          "gains": 176,
+          "losses": 0
+        },
+        "switch": {
+          "resolved": 152,
+          "answers": 696,
+          "gains": 64,
+          "losses": 77
+        }
+      },
+      "mixed": {
+        "original": {
+          "resolved": 144,
+          "answers": 686,
+          "gains": 0,
+          "losses": 0
+        },
+        "ends": {
+          "resolved": 140,
+          "answers": 686,
+          "gains": 49,
+          "losses": 53
+        },
+        "reverse": {
+          "resolved": 126,
+          "answers": 704,
+          "gains": 98,
+          "losses": 116
+        },
+        "recent": {
+          "resolved": 164,
+          "answers": 656,
+          "gains": 45,
+          "losses": 25
+        },
+        "uniform": {
+          "resolved": 165,
+          "answers": 683,
+          "gains": 76,
+          "losses": 55
+        },
+        "cold": {
+          "resolved": 144,
+          "answers": 694,
+          "gains": 72,
+          "losses": 72
+        },
+        "taught": {
+          "resolved": 144,
+          "answers": 693,
+          "gains": 65,
+          "losses": 65
+        },
+        "reflected": {
+          "resolved": 144,
+          "answers": 693,
+          "gains": 65,
+          "losses": 65
+        },
+        "local": {
+          "resolved": 227,
+          "answers": 644,
+          "gains": 108,
+          "losses": 25
+        },
+        "withSeed": {
+          "resolved": 227,
+          "answers": 644,
+          "gains": 108,
+          "losses": 25
+        },
+        "governed": {
+          "resolved": 207,
+          "answers": 654,
+          "gains": 84,
+          "losses": 21
+        },
+        "switch": {
+          "resolved": 143,
+          "answers": 692,
+          "gains": 60,
+          "losses": 61
+        }
+      }
+    }
+  },
+  "matched": [
+    {
+      "frontier": [
+        8,
+        0,
+        5
+      ],
+      "local": [
+        8,
+        0,
+        5
+      ]
+    },
+    {
+      "frontier": [
+        8,
+        0,
+        5
+      ],
+      "local": [
+        8,
+        0,
+        5
+      ]
+    },
+    {
+      "frontier": [
+        8,
+        0,
+        5
+      ],
+      "local": [
+        8,
+        0,
+        5
+      ]
+    }
+  ],
+  "ordinary": {
+    "profiles": 48,
+    "complete": 137,
+    "partial": 439,
+    "answers": 1807,
+    "completeOnlyGenerated": 0,
+    "generated": 48,
+    "adopted": 0,
+    "settled": 203,
+    "transfer": 145,
+    "shadow": 384
+  },
+  "ordinaryRepeat": {
+    "profiles": 48,
+    "complete": 131,
+    "partial": 445,
+    "answers": 1748,
+    "completeOnlyGenerated": 0,
+    "generated": 48,
+    "adopted": 0,
+    "settled": 219,
+    "transfer": 160,
+    "shadow": 384
+  },
+  "monitoring": {
+    "withdrawn": 41,
+    "replaced": 31,
+    "secondWithdrawals": 31,
+    "windows": [
+      {
+        "active": 41,
+        "settled": 61,
+        "first": 75,
+        "ends": 79,
+        "frozen": 11
+      },
+      {
+        "active": 0,
+        "settled": 80,
+        "first": 80,
+        "ends": 76,
+        "frozen": 11
+      },
+      {
+        "active": 0,
+        "settled": 85,
+        "first": 85,
+        "ends": 79,
+        "frozen": 14
+      },
+      {
+        "active": 98,
+        "settled": 134,
+        "first": 74,
+        "ends": 76,
+        "frozen": 9
+      },
+      {
+        "active": 31,
+        "settled": 61,
+        "first": 80,
+        "ends": 81,
+        "frozen": 176
+      }
+    ]
+  },
+  "language": [
+    {
+      "domain": "Workshop",
+      "attempts": 384,
+      "resolved": 357,
+      "first": 166,
+      "ends": 165,
+      "answers": 590,
+      "applied": 328
+    },
+    {
+      "domain": "Software release",
+      "attempts": 384,
+      "resolved": 357,
+      "first": 166,
+      "ends": 165,
+      "answers": 590,
+      "applied": 328
+    },
+    {
+      "domain": "Collective purchase",
+      "attempts": 384,
+      "resolved": 357,
+      "first": 166,
+      "ends": 165,
+      "answers": 590,
+      "applied": 328
+    }
+  ],
+  "blind": {
+    "cases": 12,
+    "first": 5,
+    "ends": 5,
+    "reverse": 4,
+    "procedure": 5,
+    "unguarded": 4,
+    "fallback": 12,
+    "cold": 4,
+    "answers": 21,
+    "other": 33
+  }
+}

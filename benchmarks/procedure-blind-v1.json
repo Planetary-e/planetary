@@ -1,0 +1,167 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ms": 51400,
+  "input": 10433,
+  "output": 1325,
+  "content": {
+    "cases": [
+      {
+        "title": "Community pottery workshop",
+        "outside": true,
+        "urgent": true,
+        "checks": [
+          "Is the studio deposit due tomorrow?",
+          "Does the studio host need to confirm the workshop plan?",
+          "Does the clay inventory cover all 16 registered participants?",
+          "Does the booking include use of the drying racks?",
+          "Has the instructor reserved two hours for the session?"
+        ],
+        "rejected": 2
+      },
+      {
+        "title": "Neighbourhood bicycle workshop",
+        "outside": false,
+        "urgent": false,
+        "checks": [
+          "Does the equipment inventory include six repair stands?",
+          "Is the registration deadline ten days away?",
+          "Does the coordinator have final authority over the workshop plan?",
+          "Does the hall reservation include the covered courtyard?",
+          "Have eight participants requested help with brake adjustments?"
+        ],
+        "rejected": 0
+      },
+      {
+        "title": "Local printmaking workshop",
+        "outside": true,
+        "urgent": false,
+        "checks": [
+          "Does the venue booking cover three hours?",
+          "Has the materials budget been set at 180 euros?",
+          "Is the workshop proposal due in seven days?",
+          "Does the arts committee need to confirm the session plan?",
+          "Does the supply inventory include 24 printing rollers?"
+        ],
+        "rejected": 4
+      },
+      {
+        "title": "Community gardening workshop",
+        "outside": false,
+        "urgent": true,
+        "checks": [
+          "Is the seed order due within 24 hours?",
+          "Does the registration list include twelve beginners?",
+          "Does the coordinator have sole authority to finalize the plan?",
+          "Has the garden reserved four planting beds for the session?",
+          "Does the workshop budget cover 20 pairs of gloves?"
+        ],
+        "rejected": 1
+      },
+      {
+        "title": "Open source calendar release",
+        "outside": true,
+        "urgent": true,
+        "checks": [
+          "Have all twelve calendar import tests passed?",
+          "Does the release plan require confirmation from another maintainer?",
+          "Is the publication deadline tomorrow?",
+          "Does the release summary cover all six fixed defects?",
+          "Has the project reserved version 2.4.0 for this release?"
+        ],
+        "rejected": 3
+      },
+      {
+        "title": "Open source graphics library release",
+        "outside": false,
+        "urgent": false,
+        "checks": [
+          "Is the publication deadline eight days away?",
+          "Have the rendering tests passed on all three supported platforms?",
+          "Does the release lead have sole publication authority?",
+          "Does the release summary describe the new colour controls?",
+          "Has the team recorded the package size for this version?"
+        ],
+        "rejected": 1
+      },
+      {
+        "title": "Open source translation release",
+        "outside": false,
+        "urgent": true,
+        "checks": [
+          "Does the translation inventory include all 18 planned languages?",
+          "Has the team recorded the results of the accessibility review?",
+          "Is the release due within 36 hours?",
+          "Does the project grant final approval to the release coordinator?",
+          "Have all five language selection tests passed?"
+        ],
+        "rejected": 0
+      },
+      {
+        "title": "Open source audio editor release",
+        "outside": true,
+        "urgent": false,
+        "checks": [
+          "Does the release schedule reserve a four-hour publication window?",
+          "Is the release decision due in six days?",
+          "Have all eight audio export tests passed?",
+          "Does the testing coordinator need to confirm the release plan?",
+          "Does the release summary describe the new trimming controls?"
+        ],
+        "rejected": 2
+      },
+      {
+        "title": "Collective olive oil purchase",
+        "outside": true,
+        "urgent": false,
+        "checks": [
+          "Does the order ledger include 30 households?",
+          "Is the payment deadline nine days away?",
+          "Does the buying group require its treasurer to confirm the order?",
+          "Does the agreed budget cover delivery charges?",
+          "Have contributions been recorded for all 60 bottles?"
+        ],
+        "rejected": 4
+      },
+      {
+        "title": "Shared stationery purchase",
+        "outside": false,
+        "urgent": true,
+        "checks": [
+          "Is the order deadline tomorrow?",
+          "Does the purchasing coordinator have sole authority to place the order?",
+          "Does the group budget allocate 120 euros for notebooks?",
+          "Do the individual requests total 48 packs of pencils?",
+          "Has the group reserved a collection room for two hours?"
+        ],
+        "rejected": 3
+      },
+      {
+        "title": "Collective firewood purchase",
+        "outside": true,
+        "urgent": true,
+        "checks": [
+          "Does the order require confirmation from a second group member?",
+          "Is the deposit due within 30 hours?",
+          "Does the storage allocation cover all eight pallets?",
+          "Have ten households recorded their preferred delivery dates?",
+          "Does the agreed price include unloading?"
+        ],
+        "rejected": 2
+      },
+      {
+        "title": "Shared kitchen equipment purchase",
+        "outside": false,
+        "urgent": false,
+        "checks": [
+          "Do the recorded contributions cover the full purchase price?",
+          "Does the coordinator have final authority over the purchase?",
+          "Has the group allocated space for three mixers?",
+          "Is the purchasing deadline two weeks away?",
+          "Does the approved budget include replacement mixing bowls?"
+        ],
+        "rejected": 0
+      }
+    ]
+  }
+}

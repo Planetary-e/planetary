@@ -1,3 +1,4 @@
+import { changeEvolution, liveEvolution, trackReview, type Evolution, type EvolveEdit } from './evolution.ts'
 import { changeComparison, liveComparison, observeChecks, record, skip, startAttempt, type Comparison, type ComparisonEdit } from './outcome-learning.ts'
 import { advance, changeGuidance, guide, liveGuidance, type GuideEdit, type Guidance } from './guidance.ts'
 import { configure, learn, liveLearning, type Learning, type LearningEdit } from './evidence-learning.ts'
@@ -14,7 +15,7 @@ export type Project = {
 }
 export type Portfolio = {
   projects:Project[], reserve?:{euros:number, confirmed:number, expires:number},
-  comparison?:Comparison, guidance?:Guidance, learning?:Learning, method?:MethodState, disabled:string[]
+  evolution?:Evolution, comparison?:Comparison, guidance?:Guidance, learning?:Learning, method?:MethodState, disabled:string[]
 }
 export const day = hour*24
 export const founder = 'Inés Vidal'
@@ -126,7 +127,7 @@ export function brief(p:Portfolio,index:number,now:number) {
 }
 
 export type Edit =
-  | EvidenceEdit | LearningEdit | GuideEdit | ComparisonEdit
+  | EvolveEdit | EvidenceEdit | LearningEdit | GuideEdit | ComparisonEdit
   | {kind:'revise', goal:string, euros:number, hours:number, deadline:number, minimum?:number}
   | {kind:'reserve',euros:number} | {kind:'forget'|'reopen'|'restore'|'adopt'|'erase'}
   | {kind:'decide', choice:number, next:string} | {kind:'evaluate',outcome:string,completed?:boolean}
@@ -149,17 +150,28 @@ export function edit(original:Portfolio,index:number,cmd:Edit,now:number,standal
   const view=current(p,index,now)
   const {project,best,valid,ask}=view
   const before=JSON.stringify(project)
+  const lab=liveEvolution(p,now)
+  if(!lab)delete p.evolution
   const c=liveComparison(p,now)
   if(!c)delete p.comparison
   let tracking=c?.pending?.index===index?c:undefined
   switch(cmd.kind){
+    case 'startEvolution':case 'useProcedure':case 'stopEvolution':case 'forgetEvolution':
+      requireThat(standalone)
+      if(cmd.kind==='startEvolution')requireThat(!c&&!liveGuidance(p.guidance,now)?.trials.clarification,
+        'Delete the other comparison and forget the question order trial first.')
+      changeEvolution(p,cmd,now)
+      break
     case 'learnChecks':case 'compareResults':case 'tryProcedure':case 'skipProcedure':case 'failedAttempt':
     case 'restoreProcedure':case 'forgetResults':case 'correctResult':
       requireThat(standalone)
+      requireThat(!lab||lab.stopped,'Stop the procedure trial before comparing approaches.')
       changeComparison(p,index,view,cmd,now)
       break
     case 'allowGuidance':case 'useGuidance':case 'restoreGuidance':case 'forgetGuidance':
       requireThat(standalone)
+      if(lab&&!lab.stopped&&cmd.kind==='allowGuidance')
+        requireThat(!cmd.skills.includes('clarification'),'Stop the procedure trial before learning another question order.')
       if(tracking&&cmd.kind==='useGuidance')skip(tracking)
       changeGuidance(p,index,view,cmd,now)
       break
@@ -246,6 +258,7 @@ export function edit(original:Portfolio,index:number,cmd:Edit,now:number,standal
     case 'erase':return portfolio(now)
     default:requireThat(false)
   }
+  if(lab)trackReview(p,index,cmd,now,standalone)
   if(c?.pending&&(cmd.kind==='forget'||cmd.kind==='reserve'))skip(c)
   if(tracking?.pending){
     if(!standalone||['reopen','offer','quote','revise','forgetEvidence','addEvidence','correctEvidence'].includes(cmd.kind))

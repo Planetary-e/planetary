@@ -32,6 +32,16 @@ Library lab becomes the fallback. The private question asks only whether Marta i
 
 Under **Review conditions**, update a status or **Forget checks and hold option**. Adding fresh requirements can release the hold. Edits reopen your decision and clear any retained group choice for this project. A checked offer replacement also needs fresh review. Checks expire within 24 hours. Shorten this by moving the project deadline earlier. Changing the goal or deadline requires rechecking. A live group review must end before edits. See [the measurements and limitations](experiments/EXP-097.md).
 
+## Test a new private procedure
+
+In a fresh standalone preview, open **Improve how I check options** and **Test a new procedure**. Choose **Rehearse with fictional reviews**. Inspect the proposed rule, alternatives and comparison with original order. Choose **Use this order privately**.
+
+On **Porto workshop**, open **Review conditions** for Studio annex. Enter “Permit might be ready and Equipment may be ready and Schedule might be ready.” Save the private checks. The rehearsal puts equipment first. Confirm it and reload. The schedule comes next. Choose **Stop and restore previous order** to return to the permit. **Delete procedure trial** removes the trial. The actual project checks remain until separately removed or expired.
+
+Alternatively, choose **Learn from future reviews** for a separate experiment on invented data. Decide up front whether to apply qualifying versions automatically. Eight new resolved reviews teach a procedure. Four later reviews test it. A negative answer can resolve a review early. Never fill in missing facts for the learner. The rule may never qualify. You can stop, inspect and delete it. No model or external participant is required. Do not mix with the question-order trials below.
+
+[EXP-102](experiments/EXP-102.md) explains why this stays optional. The rehearsal is a demonstration. Ordinary stop-on-failure feedback did not justify adoption in either synthetic cohort.
+
 ## Learn automatically from private checks
 
 On a fresh **Porto workshop**, open **Review conditions** for Studio annex. Enter “Nora may be ready and Lia might be available and Sol might be ready.” and save the checks. Under **Learn from results → Compare two approaches**, select **Which private question comes first** and **Learn automatically from private checks**. Leave **First unresolved** selected. Choose **Allow automatic scoring for up to 24 hours**.
