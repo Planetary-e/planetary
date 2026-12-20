@@ -140,7 +140,24 @@ for(const letter of ['A','B'])test('Alpha 3 · existing owner, two nodes and ord
       assert.equal(!!shown.link.result.keepUntil,allowed)
       if(allowed){
         const approval={kind:'keepGroup',slot:0,expires:shown.link.result.keepUntil,approved:true}
-        await submit(a,'Save group choice privately')
+        try{
+          await submit(a,'Save group choice privately')
+        }catch(error){
+          if(!(error instanceof Error)||error.message!=='Save group choice privately · Waiting for the local relay allowance. The deadline stays unchanged.')throw error
+          // The first attempt failed closed. Simulate a fresh review after
+          // the normal relay window, never a replay of the failed command.
+          assert.deepEqual((await project()).outcomes,[])
+          console.log('Private copy blocked by relay allowance. Rechecking after one window.')
+          await a.waitForTimeout(62000)
+          await result.waitFor({state:'hidden',timeout:5000})
+          await submit(a,'Check group choice')
+          await result.waitFor({timeout:5000})
+          const refreshed=await project()
+          assert.equal(refreshed.link.result.slot,approval.slot)
+          assert.equal(refreshed.link.result.keepUntil,approval.expires)
+          assert.deepEqual(refreshed.outcomes,[])
+          await submit(a,'Save group choice privately')
+        }
         const saved=await project()
         assert.deepEqual(Object.keys(saved.outcomes[0]).sort(),['expires','index','saved','slot'])
         assert.equal(saved.outcomes[0].slot,0)
