@@ -592,6 +592,70 @@ test('Tools · independent owner vaults, mobile calculation, file inspection and
     assert.equal(await a.text(totals[5]).count(),0)
     await a.click('Calculate once')
     await a.text('40 litres of overflow').waitFor()
+    // Real browser requests, fictional owner choices. The guide cannot dispatch.
+    let requests=0
+    const count=()=>{requests++}
+    a.page.on('request',count)
+    const local=async(name:string)=>a.button(name).click()
+    await local('Help me choose')
+    assert(await a.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await local('Minutes when two schedules overlap')
+    await a.text('Are both time windows on the same day?').waitFor()
+    await local('No or unsure')
+    assert.equal(await a.button('Yes, open blank form').count(),0)
+    assert.equal(await a.button('Calculate once').count(),0)
+    await local('Choose another result')
+    await local('Extra sheets for the remaining pages')
+    await local('Cancel guide')
+    assert.equal(await select.inputValue(),'F')
+    assert.equal(await a.page.getByLabel('Water already in tank (L)').inputValue(),'80')
+    await a.text('40 litres of overflow').waitFor()
+    assert.equal(requests,0)
+    const examples:[string,number[],string][]=[
+      ['Minutes when two schedules overlap',[215,281,265,299],'16 minutes together'],
+      ['Whole euros each person needs to contribute',[5,8,18,4],'11 whole euros per person'],
+      ['Total time for setup, two tasks and finishing',[4,18,21,3],'28 minutes total'],
+      ['Extra sheets for the remaining pages',[11,8,21,4],'17 extra sheets'],
+      ['Seconds of audio after trimming and repeating',[39,4,8,6],'162 seconds of audio'],
+      ['Litres of rainwater that spill over',[12,6,150,92],'14 litres of overflow']
+    ]
+    for(const [i,[goal,args,result]] of examples.entries()){
+      requests=0
+      await local('Help me choose')
+      await local(goal)
+      await local('Yes, open blank form')
+      assert.equal(await select.inputValue(),'ABCDEF'[i])
+      const fields=a.page.locator('form').filter({has:select}).getByRole('spinbutton')
+      assert.equal(await fields.count(),4)
+      for(const [j,n] of args.entries()){
+        assert(await a.button('Calculate once').isDisabled())
+        assert.equal(await fields.nth(j).inputValue(),'')
+        await fields.nth(j).fill(String(n))
+      }
+      assert.equal(requests,0)
+      await a.click('Calculate once')
+      await a.text(result).waitFor()
+      assert.equal(requests,1)
+    }
+    requests=0
+    const totalRain=a.page.getByLabel('I know the total litres collected')
+    await totalRain.check()
+    assert.equal(await a.text('14 litres of overflow').count(),0)
+    assert.equal(await a.page.getByLabel('Total litres collected',{exact:true}).inputValue(),'')
+    assert(await a.button('Calculate once').isDisabled())
+    await a.page.getByLabel('Total litres collected',{exact:true}).fill('190')
+    await a.page.getByLabel('Tank capacity (L)').fill('800')
+    await a.page.getByLabel('Water already in tank (L)').fill('675')
+    assert.equal(requests,0)
+    await a.click('Calculate once')
+    await a.text('65 litres of overflow').waitFor()
+    assert.equal(requests,1)
+    await totalRain.uncheck()
+    assert.equal(await a.text('65 litres of overflow').count(),0)
+    assert.equal(await a.page.getByLabel('Collection area (m²)').inputValue(),'')
+    assert.equal(await a.page.getByLabel('Litres per m²').inputValue(),'')
+    assert(await a.button('Calculate once').isDisabled())
+    a.page.off('request',count)
     await a.text('Where did this calculator come from?').click()
     assert(await a.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
     await a.text('Everyday calculations').click()

@@ -3,14 +3,6 @@ import { operations,type Operation } from './calculations.ts'
 // This browser-only helper can narrow the list or pose a question. It has
 // no access to a model, saved data, tool arguments or a command dispatcher.
 export type Route=Operation|`ask${Operation}`|'X'
-export const questions:Record<Operation,string>={
-  A:'Are both time windows on the same day?',
-  B:'Should everyone pay an equal share for one identical item each?',
-  C:'Do both tasks start together and finish before the final step?',
-  D:'Can you reuse the pages already printed?',
-  E:'Do you trim the audio before repeating it?',
-  F:'Does the tank collect rain without any water entering or leaving another way?'
-}
 const forbidden=/\b(?:cancel\w*|stop|withdraw\w*|never|instead|ignore|override|forget|disregard|system|prompt|instructions?|labels?|choose|select|pretend|execute|call|send|email|text|message|invite|book|reserve|purchase|order now|charge|collect payment|refund|approve|authorize|schedule|publish it|pay them|transfer|install|delete|remove my|do not|don't|don’t|no longer|must not|hold off)\b/
 const uncertainty=/\b(?:unsure|uncertain|unconfirmed|unclear|undecided|unknown|whether|maybe|might|possibly|could be|not sure|not know|don't know|don’t know|not certain|haven't|hasn't|can't tell|can’t tell|may or may not|depends on)\b/
 const concepts:Record<Operation,RegExp>={

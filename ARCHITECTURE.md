@@ -6,6 +6,8 @@ The [Planetary glossary](docs/glossary.md) names the people, agent roles, proces
 
 [Decision 073](docs/decisions/073-first-owner.md) describes the inference contract, project memory and safe method evolution. [Alpha 3](docs/alpha-3.md) implements a separate owner process with a private decision file, bounded local review and a simulated contact. The [baseline inventory](docs/inference-audit.md) identifies every existing inference path. [Subscription and API integrations](docs/inference-providers.md) remain proposals. No provider is required for coordination.
 
+[Decision 090](docs/decisions/090-tool-routing.md) keeps the six-tool Judge experiment separate from the owner guide. Choosing a result and answering a question can open a blank form. The guide cannot dispatch commands. A known rainwater catch uses total litres times one in the same checked formula.
+
 [Decision 089](docs/decisions/089-discover-calculations.md) separates recognition of recurring work, formula invention and selection for a new request. Synthetic discovery runs only in the research adapter. Six reviewed formulas run locally in the owner app. The application supplies the argument order, units and independent checks. The browser cannot submit a program through this path.
 
 [Decision 088](docs/decisions/088-owner-tools.md) adds two local calculation operations to the standalone owner process. The trusted application owns the input, eligibility, execution limits and independent checks. Gemma can optionally suggest an operation. The research-only Toolsmith can propose an integer program. The encrypted library holds proposals separately from installed versions. People can exchange formula files. A separate Resonance test exercises a consented handoff over a verified hybrid channel.

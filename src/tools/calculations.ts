@@ -27,6 +27,15 @@ export const calculations={
     fields:['Collection area (m²)','Litres per m²','Tank capacity (L)','Water already in tank (L)'],sample:[50,4,240,75]}
 } as const
 
+export const questions:Record<Operation,string>={
+  A:'Are both time windows on the same day?',
+  B:'Should everyone pay an equal share for one identical item each?',
+  C:'Do both tasks start together and finish before the final step?',
+  D:'Can you reuse the pages already printed?',
+  E:'Do you trim the audio before repeating it?',
+  F:'Does the tank collect rain without any water entering or leaving another way?'
+}
+
 export function formula(operation:Operation){
   requireThat(operations.includes(operation))
   const index=operations.indexOf(operation)

@@ -4,6 +4,8 @@ Use these names in design conversations, incident reports and experiments. They 
 
 ## People and assistants
 
+[Harness Evolution v16](decisions/090-tool-routing.md) tests the **Judge** on six calculators. Its research role is to select, ask or decline, with no execution authority. The optional **calculator guide v1** lets the person pick a result and check an assumption in the browser. It can only open a blank form or return to the previous form. [EXP-110](experiments/EXP-110.md) measures paired routing errors, model usage, requests before submission and checked answers. Human benefit remains unmeasured.
+
 [Toolsmith v2](decisions/089-discover-calculations.md) identifies missing arithmetic operations from unlabeled fictional requests and outcomes, then proposes formulas. **Tool runner v3** executes a separate four-input expression language and checks reviewed results locally. Neither chooses a tool for the owner, edits a project or installs a proposal. [EXP-109](experiments/EXP-109.md) measures exact evidence groups, false proposals, unseen calculations and routing errors.
 
 [Toolsmith v1](decisions/088-owner-tools.md) is the research role of Evolver that proposes bounded calculation programs. The **Tool registry v1** describes available operations and keeps owner-approved implementations separate. **Tool runner v1** executes the integer expressions under a work limit. **Tool runner v2** reuses intermediate results within one assignment. None can grant permissions or send results. [EXP-108](experiments/EXP-108.md) measures exact assignments, operation counts, live disagreement, latency and design cost. Human effort remains unmeasured.

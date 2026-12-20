@@ -1,6 +1,41 @@
 import { useState } from 'react'
-import { calculations,formula,operations,type Operation } from '../src/tools/calculations.ts'
+import { calculations,formula,operations,questions,type Operation } from '../src/tools/calculations.ts'
 import type { Command,Response } from '../src/tools/library.ts'
+
+const results:Record<Operation,string>={
+  A:'Minutes when two schedules overlap',
+  B:'Whole euros each person needs to contribute',
+  C:'Total time for setup, two tasks and finishing',
+  D:'Extra sheets for the remaining pages',
+  E:'Seconds of audio after trimming and repeating',
+  F:'Litres of rainwater that spill over'
+}
+const secondary='button button-secondary'
+
+// The guide can open a blank form. It never receives the dispatcher or the numbers.
+function Guide({open,cancel}:{open:(op:Operation)=>void,cancel:()=>void}){
+  const [goal,choose]=useState<Operation>()
+  const [declined,decline]=useState(false)
+  return <>
+    {!goal?<>
+      <p>Which result would help? Choosing here stays on this device.</p>
+      <div className="fo-fields">
+        {operations.map(k=><button type="button" className={secondary} key={k}
+          onClick={()=>choose(k)}>{results[k]}</button>)}
+      </div>
+    </>:<>
+      <p><strong>{calculations[goal].name}</strong> · {calculations[goal].note}</p>
+      {declined?<p role="status">This calculator may give the wrong answer. Your current numbers are unchanged.</p>:<>
+        <p role="status">{questions[goal]}</p>
+        <p>Opening a blank form replaces the numbers in your current form.</p>
+        <button type="button" className="button button-primary" onClick={()=>open(goal)}>Yes, open blank form</button>
+        <button type="button" className={secondary} onClick={()=>decline(true)}>No or unsure</button>
+      </>}
+      <button type="button" className={secondary} onClick={()=>{choose(undefined);decline(false)}}>Choose another result</button>
+    </>}
+    <button type="button" className={secondary} onClick={cancel}>Cancel guide</button>
+  </>
+}
 
 export function Calculations({send,answer}:{
   send:(command:Command)=>void,answer:Response['calculation']
@@ -8,44 +43,62 @@ export function Calculations({send,answer}:{
   const [op,select]=useState<Operation>('A')
   const [inputs,edit]=useState<string[]>(()=>calculations.A.sample.map(String))
   const [dirty,setDirty]=useState(true)
+  const [guiding,guide]=useState(false)
+  const [totalRain,setTotalRain]=useState(false)
+  function show(next:Operation,example:boolean){
+    select(next)
+    setTotalRain(false)
+    edit(calculations[next].sample.map(n=>example?String(n):''))
+    setDirty(true)
+    guide(false)
+  }
   const spec=calculations[op]
   const current=!dirty&&answer?.operation===op&&inputs.every((v,i)=>v!==''&&Number(v)===answer.values[i])
-  return <details>
+  const ready=inputs.every(v=>v!=='')
+  return <details onToggle={e=>{if(!e.currentTarget.open)guide(false)}}>
     <summary>Everyday calculations</summary>
-    <p>Try a fictional example or change the numbers. This runs once on this device. Nothing is saved or sent to a model.</p>
-    <form onSubmit={e=>{
-      e.preventDefault()
-      setDirty(false)
-      send({op:'calculate',operation:op,values:inputs.map(Number)})
-    }}>
-      <label>What do you need to calculate?
-        <select value={op} onChange={e=>{
-          const next=e.target.value as Operation
-          select(next)
-          edit(calculations[next].sample.map(String))
-          setDirty(true)
-        }}>
-          {operations.map(k=><option key={k} value={k}>{calculations[k].name}</option>)}
-        </select>
-      </label>
-      <p>{spec.note}</p>
-      <div className="fo-fields">
-        {spec.fields.map((field,i)=><label key={field}>{field}
-          <input required type="number" step={1} min={(op==='B'&&i===0)||(op==='D'&&i===3)?1:0}
-            max={op==='A'?1440:100000} value={inputs[i]} onChange={e=>{
-              edit(inputs.map((x,j)=>j===i?e.target.value:x))
-              setDirty(true)
-            }}/>
-        </label>)}
-      </div>
-      <button className="button button-primary">Calculate once</button>
-    </form>
-    {current&&<p role="status"><strong>{answer.result} {spec.unit}</strong> · checked locally</p>}
-    <details>
-      <summary>Where did this calculator come from?</summary>
-      <p>Astra identified this recurring calculation in four invented examples. Planetary checked the formula on 128 other inputs and checks your answer independently each time. You choose the calculation.</p>
-      <p>Formula in stack order. The inputs above are a, b, c and d. Each operator uses the previous two values. The division operator rounds up.</p>
-      <code style={{overflowWrap:'anywhere'}}>{formula(op)}</code>
-    </details>
+    {guiding?<Guide open={next=>show(next,false)} cancel={()=>guide(false)}/>:<>
+      <p>Try a fictional example or enter your numbers. This runs once on this device. Nothing is saved or sent to a model.</p>
+      <button type="button" className={secondary} onClick={()=>guide(true)}>Help me choose</button>
+      <form onSubmit={e=>{
+        e.preventDefault()
+        if(!ready)return
+        setDirty(false)
+        send({op:'calculate',operation:op,values:inputs.map(Number)})
+      }}>
+        <label>What do you need to calculate?
+          <select value={op} onChange={e=>show(e.target.value as Operation,true)}>
+            {operations.map(k=><option key={k} value={k}>{calculations[k].name}</option>)}
+          </select>
+        </label>
+        <p>{spec.note}</p>
+        {op==='F'&&<label>
+          <input type="checkbox" checked={totalRain} onChange={e=>{
+            const total=e.target.checked
+            setTotalRain(total)
+            edit(['',total?'1':'',...inputs.slice(2)])
+            setDirty(true)
+          }}/> I know the total litres collected
+        </label>}
+        {totalRain&&<p>Enter the catch directly. The formula uses total litres × 1 in place of area × litres per square metre.</p>}
+        <div className="fo-fields">
+          {spec.fields.map((field,i)=>totalRain&&i===1?null:<label key={field}>{totalRain&&i===0?'Total litres collected':field}
+            <input required type="number" step={1} min={(op==='B'&&i===0)||(op==='D'&&i===3)?1:0}
+              max={op==='A'?1440:100000} value={inputs[i]} onChange={e=>{
+                edit(inputs.map((x,j)=>j===i?e.target.value:x))
+                setDirty(true)
+              }}/>
+          </label>)}
+        </div>
+        <button disabled={!ready} className="button button-primary">Calculate once</button>
+      </form>
+      {current&&<p role="status"><strong>{answer.result} {spec.unit}</strong> · checked locally</p>}
+      <details>
+        <summary>Where did this calculator come from?</summary>
+        <p>Astra identified this recurring calculation in four invented examples. Planetary checked the formula on 128 other inputs and checks your answer independently each time. You choose the calculation.</p>
+        <p>Formula in stack order. The inputs above are a, b, c and d. Each operator uses the previous two values. The division operator rounds up.</p>
+        <code style={{overflowWrap:'anywhere'}}>{formula(op)}</code>
+      </details>
+    </>}
   </details>
 }
