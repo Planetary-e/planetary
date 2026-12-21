@@ -6,6 +6,8 @@ For product decisions use the [shared goal comparison](../docs/shared-goal.md). 
 
 ## Alpha 5 references
 
+[EXP-119](../docs/experiments/EXP-119.md) registers Memory writer v1 under Local inference through [writer cases](../tests/alpha-five-writer.cases.ts). Run `node scripts/alpha-five-writer.ts --first` and `node scripts/alpha-five-writer.ts` for archived comparisons. Measure strict source-backed answers, stance mistakes, lost evidence, incorrect abstentions, write costs and affected rights. The model schema changed. Repeat the existing platform comparison with offline Qwen and `--live` for the older tasks.
+
 [EXP-118](../docs/experiments/EXP-118.md) registers Project update v2, Private follow-up v2 and the Reviewer's work and offer checks under Local inference through [these cases](../tests/alpha-five-review.cases.ts). Report exact stored records, required evidence, unsupported claims of authority, completed replies, false clears, unsuitable offers and missed matches with calls and tokens. Run the linked memory and review scripts for paired outcomes. Adding the artifact schema changes the model fingerprint. Use the existing comparator with `--live --against=benchmarks/platform-alpha-five.json` on prepared hardware. The portable comparison alone reports incomparable.
 
 Follow [EXP-117](../docs/experiments/EXP-117.md). [Model matrix v1](../docs/alpha-5-matrix.md) checks model costs, exact responses and warm latency on one bank. [Personal context](../docs/alpha-5-focus.md) and the [year](../docs/alpha-5-year.md) have separate inputs and scoring rules. Keep the keys out of participant contexts. Report misses and masked review separately.

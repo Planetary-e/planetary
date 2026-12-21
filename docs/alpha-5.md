@@ -2,6 +2,20 @@
 
 Use only invented information. Inés Vidal runs an engineering business, works on an open network and still has a life outside work. Try recovering her plan after an interrupted week. A model and another Planetary account are optional.
 
+## Remember a statement
+
+Open a project, then **Remember a statement**. Try this fictional example.
+
+- For the speaker enter **Dani**. For the source enter **Studio log**.
+- For the original words enter “Ada refused the poster credit. A different file concerned the flyer.”
+- Choose **Suggest a record** for one approved offline call or **Enter it myself** for no AI. Check the subject **Ada**, the item **poster credit** and the exact passage **Ada refused the poster credit.** Include any qualification, date or exception that changes the meaning.
+- Classify the statement yourself. Here choose **Refused, denied or withdrew**. Choose how long to keep it and how long it remains current. Leaving the box unchecked keeps the entry for private inspection only. Selecting it makes the current statement available to the project brief and separately approved local inference.
+- Review the displayed text and save. In **Private memory**, inspect or forget it. To correct it, use **Remember a statement**, choose the earlier record and enter the new source. Replacing it removes the old record and may discard dependent answers. A new source never silently supersedes a prior one.
+
+The speaker may be reporting someone else's decision. A report of an agreement cannot grant consent. A copied passage can omit context. An uncertain record stays outside reasoning. The model's suggested classification is withheld after [the refusal failures](experiments/EXP-119.md). Quick notes and typed updates remain separate, simpler options.
+
+Older binaries cannot open a workspace while it contains version 18 attributed records. Use a fresh test directory with an older build. Exported summaries include saved statements, even those retained only for inspection. Keep those exports private.
+
 ## Check evidence, work and people
 
 [EXP-118](experiments/EXP-118.md) reports the limitations. Try the following with fictional data and a confirmed objective. Local AI is optional. Choosing **No AI** for checks leaves manual review and the number check available.

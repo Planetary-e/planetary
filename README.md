@@ -6,6 +6,8 @@ Planetary is an open-source project to help people find one another, agree on wh
 
 **[Try Alpha 5 · Pick up where you left off](docs/alpha-5.md)** with `npm run alpha:5`. For a populated week run `npm run build` then `node scripts/alpha-five-week.ts --preview`. Use fictional information only. Change a project fact, inspect what needs attention, try a guest conversation and review your personal methods. [Results and limits](docs/experiments/EXP-117.md). See the [memory assessment](docs/alpha-5-memory.md) and [checks on real model outputs and fictional offers](docs/experiments/EXP-118.md).
 
+Use [Remember a statement](docs/alpha-5.md#remember-a-statement) to review a fictional excerpt, correct its attribution and decide whether this project may use it.
+
 **[Try Alpha 4 · From a goal to a working brief](docs/alpha-4.md)** with `npm run alpha:4`. Start in ordinary language. Review sources, tasks and consent, try a fictional contribution by test email and decide whether a learned procedure belongs in the next project. Optional offline Gemma. [Evidence and limitations](docs/experiments/EXP-114.md).
 
 [Draft a private example](docs/alpha-4.md#try-a-concrete-example) with the optional offline model. Alpha 4 now separates the need for another person from directory matching and can [learn a verification step](docs/alpha-4.md#learn-a-verification-step) from checks you add. Try the zero-model path or opt into a local assessment. [EXP-116](docs/experiments/EXP-116.md) reports where a simple manual preference ties learning.

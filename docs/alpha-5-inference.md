@@ -7,6 +7,7 @@ The baseline is Git main 6d242a1. The [Alpha 2 inventory](inference-audit.md), [
 | Entry | How it works | Generative calls per owner operation |
 |---|---|---:|
 | [Workspace](../src/objective/workspace.ts), home and report | Source and word overlap, filtering, chronology, correction, dependency cues, contact eligibility and ranking, expiry, tasks, typed costs, exact conflict and outcome checks | 0 |
+| [Memory writer](../src/objective/writer.ts) | Draft assignment, speaker and one excerpt only. Validates verbatim spans. Owner supplies classification, use, replacement and deadlines. | 0 manually or 1 approved suggestion |
 | [Focus](../src/objective/selection.ts) | Optional question and objective weighting after permission and status filtering. Exact texts only. | 0 |
 | [Work check](../src/objective/review.ts) | Criterion, objective or matching follow-up question, one submitted work and up to eight owner-selected texts. Copied span validated. | 1 after approval |
 | [Offer check](../src/objective/review.ts) | One requirement and one currently available public skill. Both checks use the local dependency assignment. No outreach. | 1 after approval |

@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 5 · Memory writer · 21 December 2026
+
+[EXP-119](experiments/EXP-119.md) compares 48 statements and 24 questions with Gemma held fixed. Full automatic extraction tied verbatim replay at 12/24 strict answers, perfect synthetic correction reached 14. The writer labelled all three refusals as positive reports. [Remember a statement](alpha-5.md#remember-a-statement) now withholds the model classification and requires owner choice before allowing project use. Next isolate two-source citation failures and absent evidence. Keep the application synthetic.
+
 ## Alpha 5 · 21 December 2026
 
 [Memory assessment](alpha-5-memory.md) and [117-experiment ledger](alpha-5-history.md). [EXP-118](experiments/EXP-118.md) found 10/30 complete masked replies with focused broader evidence against 7/30 before. Both produced five wrong replies, including an erroneous attribution of approval in the new arm. Keep scope explicit and selection optional. The reviewer missed seven flawed or incomplete replies. Separate suitability review avoided all unsuitable offers in this small bank and missed four suitable ones. No automatic decision or outreach. Next isolate recognition of the subject and object of a claim at write time and reading time.

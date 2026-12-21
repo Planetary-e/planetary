@@ -2,6 +2,10 @@
 
 Use these names in design conversations, incident reports and experiments. They describe the local prototype. A name identifies a responsibility and stays useful when the model, device or implementation changes.
 
+## Memory writer v1
+
+The [Memory writer](decisions/099-memory-writer.md) proposes evidence from a single supplied excerpt inside an objective. It can neither save, classify for the owner, replace, authorize nor contact. The workspace validates the owner command and applies expiry. Measure per-field accuracy, incorrect positive classifications in research, strict answers with citations, correction burden and tokens in [EXP-119](experiments/EXP-119.md).
+
 ## Evidence review
 
 [Decision 098](decisions/098-evidence-review.md) and [EXP-118](experiments/EXP-118.md) define scope, budgets and versions.
