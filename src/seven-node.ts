@@ -13,8 +13,8 @@ export type Config={personal:boolean,relationships:boolean,procedure?:Proposal}
 export type Operation=
   | {kind:'draft',objective:string,directory:Directory}
   | {kind:'reply',request:string,offer:string,passages:string[],unavailable:boolean}
-  | {kind:'decide'|'finish',objective:string,documents:string[],update?:string,received:Evidence[],
-    available:Directory,previous?:Plan,config:Config}
+  | {kind:'decide'|'finish'|'inspectWork',objective:string,documents:string[],update?:string,received:Evidence[],
+    available:Directory,previous?:Plan,config:Config,verification?:Record<string,string>}
   | {kind:'remember',objective:string,observations:{id:string,event:string,context:string}[],approved:true}
   | {kind:'inspect'|'evolve'}
   | {kind:'forget',id:string}
@@ -72,10 +72,11 @@ async function serve(){
           documents:op.passages.map((text,i)=>({number:i+1,text}))}})
         return {position:result.position,passages:selectPassages(op.passages,result)}
       }
+      case 'inspectWork':return infer({stage:'inspect',input:{objective:op.objective,documents:op.documents,received:op.received,update:op.update}})
       case 'finish':
       case 'decide':{
         const {objective,documents,update,received,available,previous,config}=op
-        const context={objective,documents,update,received,
+        const context={objective,documents,update,received,verification:op.verification,
           earlierWork:config.personal&&earlierWork.length?earlierWork:undefined,
           observations:config.relationships&&observations.length?observations:undefined,procedure:config.procedure}
         if(op.kind==='decide')return decide(infer,context,available,previous)

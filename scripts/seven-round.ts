@@ -1,4 +1,4 @@
-import { canConsult } from '../src/objective/planning.ts'
+import { allowsOutreach } from './seven-grant.ts'
 import { line,requireThat } from '../src/policy.ts'
 import type { Directory,Evidence,Plan,Infer } from '../src/seven.ts'
 import type { Config } from '../src/seven-node.ts'
@@ -20,8 +20,8 @@ export async function round(world:Case,scope:Scope,documents?:RecordSet){
   const {root,now,config,learn,infer,signal}=scope
   const started=Date.now(),until=started+10*60_000
   const valid=()=>{signal.throwIfAborted();requireThat(Date.now()>=started&&Date.now()<until)}
-  const directory:Directory=documents||!canConsult(world.goal)?[]:world.people.map(({id,offer})=>({id,offer}))
-  if(!documents&&world.mail&&canConsult(world.goal))directory.push({id:'email',offer:world.mail.offer})
+  const directory:Directory=documents||!allowsOutreach(world.goal)?[]:world.people.filter(p=>!p.unavailable).map(({id,offer})=>({id,offer}))
+  if(!documents&&world.mail&&allowsOutreach(world.goal))directory.push({id:'email',offer:world.mail.offer})
   requireThat(new Set(directory.map(p=>p.id)).size===directory.length&&directory.length<=8)
   const owner=personalNode(join(root,'owner'),infer('owner'),signal)
   const peers=new Map<string,ReturnType<typeof personalNode>>()
@@ -48,8 +48,9 @@ export async function round(world:Case,scope:Scope,documents?:RecordSet){
       const id=previous.next
       decisions.push(id)
       if(['abstain','finish','clarify'].includes(id))break
-      const question=grants.get(id)
-      requireThat(question&&context().available.some(p=>p.id===id))
+      const draft=grants.get(id)
+      requireThat(draft&&context().available.some(p=>p.id===id))
+      const question=line(objective+' '+draft,960)
       grants.delete(id)
       attempted.push(id)
       if(id==='email'){
@@ -87,7 +88,10 @@ export async function round(world:Case,scope:Scope,documents?:RecordSet){
     }
     valid()
     requireThat(previous&&['finish','abstain','clarify'].includes(previous.next))
-    const artifact=await owner.run<string>({kind:'finish',...context()},now)
+    const verification=decisions.length<6?
+      await owner.run<Record<string,string>>({kind:'inspectWork',...context()},now):undefined
+    valid()
+    const artifact=await owner.run<string>({kind:'finish',...context(),verification},now)
     valid()
     if(learn){
       const observations=received.filter(r=>r.id!=='email').map(r=>({
