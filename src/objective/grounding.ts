@@ -63,7 +63,7 @@ function arithmetic(line:string){
 }
 
 export function ground(draft:Draft,notes:Note[]):{warnings:string[],sources:string[],blocked:boolean}{
-  const refs=notes.filter(n=>n.state==='confirmed').map(reference)
+  const refs=notes.filter(n=>n.state==='confirmed'&&!n.claim).map(reference)
   const sources=new Set<string>(),warnings=new Set<string>()
   let blocked=false
   function flag(reason:string,used:Reference[],hold=true){
@@ -121,4 +121,9 @@ export function ground(draft:Draft,notes:Note[]):{warnings:string[],sources:stri
     }
   }
   return {warnings:[...warnings],sources:[...sources],blocked}
+}
+
+export function numbers(input:{criterion:string,deliverable:string,notes:string[]}){
+  return ground({mode:'proceed',strategy:input.deliverable,criterion:input.criterion,tasks:[],gap:'',question:''},
+    input.notes.map((text,i)=>({text,id:String(i),source:'',until:Infinity,state:'confirmed'})))
 }

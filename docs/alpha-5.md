@@ -2,6 +2,31 @@
 
 Use only invented information. Inés Vidal runs an engineering business, works on an open network and still has a life outside work. Try recovering her plan after an interrupted week. A model and another Planetary account are optional.
 
+## Remember a statement
+
+Open a project, then **Remember a statement**. Try this fictional example.
+
+- For the speaker enter **Dani**. For the source enter **Studio log**.
+- For the original words enter “Ada refused the poster credit. A different file concerned the flyer.”
+- Choose **Suggest a record** for one approved offline call or **Enter it myself** for no AI. Check the subject **Ada**, the item **poster credit** and the exact passage **Ada refused the poster credit.** Include any qualification, date or exception that changes the meaning.
+- Classify the statement yourself. Here choose **Refused, denied or withdrew**. Choose how long to keep it and how long it remains current. Leaving the box unchecked keeps the entry for private inspection only. Selecting it makes the current statement available to the project brief and separately approved local inference.
+- Review the displayed text and save. In **Private memory**, inspect or forget it. To correct it, use **Remember a statement**, choose the earlier record and enter the new source. Replacing it removes the old record and may discard dependent answers. A new source never silently supersedes a prior one.
+
+The speaker may be reporting someone else's decision. A report of an agreement cannot grant consent. A copied passage can omit context. An uncertain record stays outside reasoning. The model's suggested classification is withheld after [the refusal failures](experiments/EXP-119.md). Quick notes and typed updates remain separate, simpler options.
+
+Older binaries cannot open a workspace while it contains version 18 attributed records. Use a fresh test directory with an older build. Exported summaries include saved statements, even those retained only for inspection. Keep those exports private.
+
+## Check evidence, work and people
+
+[EXP-118](experiments/EXP-118.md) reports the limitations. Try the following with fictional data and a confirmed objective. Local AI is optional. Choosing **No AI** for checks leaves manual review and the number check available.
+
+1. In **Tell me what changed**, add a project fact, source and topic. Keep it a week and use it as current information for one day. Inspect the exact record and any same-topic disagreement before saving. For a correction select the original explicitly. A quick note instead asserts a fact across projects.
+2. In **Ask about this project**, enter a question. Toggle **Find notes for this question** and inspect what changes. Scope is a separate choice. Watch for dropped conditions. Do not rely on an answer as evidence of consent.
+3. In **Check the actual work**, paste a short fictional submission or use the last reply. Select only authorized evidence. Check the visible task and criterion. A matching last reply uses its question. Review on this device only if desired. Verify the quoted passage against the source. A clean check can still be wrong. Clear the draft after use.
+4. In **Who could help?**, open **Would this offer help?** and name the work and any constraints. The optional local check sees just that and one offered skill. Review availability and the message yourself. This never sends a request. Invitations remain a separate decision.
+
+Review results leave the browser view after five minutes, a new workspace action or reload. Form fields can remain until cleared or reloaded. No review result is added to memory, shared, used for learning or exported. Summary exports can include retained historical facts. They are private copies outside the app's deletion controls. Use a fresh test directory for earlier binaries. Older builds cannot open a workspace while it contains records with separate validity.
+
 ## Start with the week
 
 On the computer running the node, use Node 24.15 or a newer 24.x release. From the Planetary repository install dependencies with `npm ci --ignore-scripts` if missing. Then run

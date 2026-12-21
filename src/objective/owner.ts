@@ -51,13 +51,16 @@ export function words(input:string){
 function overlap(query:Set<string>,text:string){
   return [...words(text)].filter(x=>query.has(x)).length
 }
-export function recall(notes:Note[],text:string,project?:string){
-  notes=notes.filter(n=>!n.project||n.project===project)
+export function scopedNotes(notes:Note[],project?:string):Note[]{
+  notes=notes.filter(n=>n.state!=='outdated'&&(!n.claim||n.claim.use==='evidence')&&(!n.project||n.project===project))
   // A local and a global assertion may disagree on this project only.
   // Never mutate the owner's global record or let another project see the local fact.
   const assertions=notes.filter(n=>n.category==='fact'||n.category==='preference')
-  notes=notes.map(n=>n.category&&assertions.some(other=>other.category===n.category&&
+  return notes.map(n=>n.category&&assertions.some(other=>other.category===n.category&&
     other.topic===n.topic&&other.text!==n.text)?{...n,state:'disputed'}:n)
+}
+export function recall(notes:Note[],text:string,project?:string){
+  notes=[...scopedNotes(notes,project),...notes.filter(n=>n.state==='outdated'&&!n.category&&(!n.project||n.project===project))]
   const query=words(text)
   const scored=notes.map(n=>({n,score:(n.project?100:0)+overlap(query,n.text+' '+n.source+' '+(n.topic??''))}))
   // Retain contradictory and superseded records next to a matching source,

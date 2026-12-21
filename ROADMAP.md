@@ -4,6 +4,10 @@
 
 ## Alpha 5 · Personal intelligence
 
+[EXP-119](docs/experiments/EXP-119.md) keeps memory writing owner-reviewed. Next test source attribution across two linked claims and explicit abstention on missing authority. Compare direct source inspection with generated answers before automating further.
+
+[EXP-118](docs/experiments/EXP-118.md) prioritizes who asserted what about which object, under which permission and for how long. Test this on new conversations before introducing unattended memory writes, automatic verification or contact recommendations. Keep the current question selector optional.
+
 [The personal workspace](docs/alpha-5.md) brings ongoing projects, owner-selected local reasoning and reversible learning together. [EXP-117](docs/experiments/EXP-117.md) found that access to relevant sources matters, that an incorrect context can make a correct answer worse and that many proposed contacts need a role check. Next compare against a checklist and identical documents on independently assessed work. Require evidence for each proposed contributor, action and dependency. Personal deployment requires an independent security review and separate consent. Keep WhatsApp, optional inference services and mobile connectivity independent.
 
 ## Alpha 4 · 20 December 2026

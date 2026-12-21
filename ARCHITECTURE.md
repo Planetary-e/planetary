@@ -4,6 +4,10 @@ The [Planetary glossary](docs/glossary.md) names the people, agent roles, proces
 
 ## Personal continuity
 
+[Decision 099](docs/decisions/099-memory-writer.md) adds an optional [proposal](src/objective/writer.ts) and an independent [owner write](src/objective/claim.ts) to the same objective workspace. Exact speaker, subject, object, support, owner classification, scope, permitted use and deadlines travel with the record. Inspection entries do not join the evidence pool. The local worker has no save command. Reported statements cannot supply arithmetic inputs or create permissions. The synthetic study isolates the writer from a fixed short-answer reader.
+
+[Decision 098](docs/decisions/098-evidence-review.md) adds an optional validity deadline within retention, a question-aware projection on approved records and separate local reviews of submitted work and offered skills. The server recomputes eligibility and rechecks the reviewed input. No review is persisted to the owner record. The original authority checks remain separate. [Memory assessment](docs/alpha-5-memory.md) explains why the encrypted workspace remains the only store here.
+
 [Decision 097](docs/decisions/097-personal-continuity.md) extends the same local owner process and encrypted workspace. Source-labelled records support joint scope and topic conflict checks, project-only visibility, explicit replacement and expiry. The [catch-up view](src/objective/continuity.ts) is derived on read. A reviewed local follow-up survives restart for up to a day. There is no transcript cache. [Role choices](src/objective/engines.ts) bind model, effort and token ceiling at the server. They grant no authority to call a worker. [Free-form guest mail](src/objective/letters.ts) uses a reserved single attempt and a disposable loopback mailbox. It is separate from project evidence, inference, learning and the paired Resonance session. See the [audit](docs/alpha-5-inference.md) for what actually runs.
 
 ## The objective workspace

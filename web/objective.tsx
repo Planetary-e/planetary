@@ -1,3 +1,4 @@
+import { Deliverable,Fit } from './objective-review.tsx'
 import { CatchUp,Guest,Intelligence,Preferences } from './personal.tsx'
 import { Dependency,Procedure,SuggestedTask } from './objective-adaptation.tsx'
 import { useEffect, useState } from 'react'
@@ -54,9 +55,9 @@ function Start({send}:{send:Send}){
 
 function Notes({notes,forget}:{notes:Note[],forget?:(id:string)=>void}){
   return <ul className="ob-list">{notes.map(n=><li key={n.id}>
-    <strong className={'ob-tag ob-'+n.state}>{n.state}</strong>
+    <strong className={'ob-tag ob-'+n.state}>{n.claim&&n.state==='confirmed'?'owner reviewed':n.state}</strong>
     <p>{n.text}</p>
-    <small>{n.category&&n.category+' · '}{n.project&&'Project only · '}{n.source}{Number.isFinite(n.until)&&n.until>0&&n.until<8640000000000000?' · Until '+date(n.until):''}</small>
+    <small>{n.claim?(n.claim.use==='inspect'?'Inspection only · ':'Reviewed statement · '):n.category&&n.category+' · '}{n.project&&'Project only · '}{n.source}{n.validUntil&&' · Current until '+date(n.validUntil)}{Number.isFinite(n.until)&&n.until>0&&n.until<8640000000000000?' · Delete '+date(n.until):''}</small>
     {forget&&<button type="button" className={secondary} aria-label={'Forget note · '+short(n.text)} onClick={()=>{if(confirm('Forget this note? Any AI draft using it may be removed.'))forget(n.id)}}>Forget note</button>}
   </li>)}</ul>
 }
@@ -64,7 +65,7 @@ function Notes({notes,forget}:{notes:Note[],forget?:(id:string)=>void}){
 function Memory({view,send}:{view:ObjectiveView,send:Send}){
   return <details className="card">
     <summary>Private memory</summary>
-    <p>Save a fictional fact for the next 30 days. You can also correct records under “Tell me what changed”.</p>
+    <p>A quick note counts as a confirmed fact across all projects for 30 days. Use “Tell me what changed” for temporary, uncertain or project-only information. You can also correct records under “Tell me what changed”.</p>
     <form key={view.notes.length} onSubmit={e=>{
       e.preventDefault()
       send({kind:'addNote',text:String(new FormData(e.currentTarget).get('note')).trim()})
@@ -246,6 +247,7 @@ function Offers({work,view,send}:{work:Work,view:ObjectiveView,send:Send}){
           <div className="ob-line"><strong>{person.name}</strong><small>{person.channel==='Local peer'?'Simulated peer':'Test email'}</small></div>
           <p>{person.skill}</p>
           <blockquote>{person.message}</blockquote>
+          {work.confirmed&&<Fit view={view} send={send} person={person}/>}
           <button className={secondary} disabled={!work.confirmed}
             onClick={()=>send({kind:'invite',id:person.id,message:person.message,approved:true})}>Simulate asking {person.name}</button>
         </li>)}</ul>
@@ -321,9 +323,11 @@ export function Objectives({letter,dismiss,consultation,view,send,busy,cancel,er
         <div className="ob-grid">
           <div className="ob-column" key={work?.id}>
             {work?<><ProjectTitle goal={work.goal}/>
-              <CatchUp view={view} send={send}/>
+              <CatchUp key={view.notes.map(n=>n.id).join()} view={view} send={send}/>
               <Dependency work={work} send={send}/>
               <Strategy work={work} send={send}/>
+              {work.confirmed&&!work.closed&&work.plan.mode!=='reconsider'&&!work.catchUp.conflicts.length&&
+                <Deliverable key={JSON.stringify([work.answer?.at,work.plan.strategy,work.pool.map(n=>n.id)])} view={view} send={send}/>}
               <Tasks work={work} send={send}/>
               <SuggestedTask work={work} view={view} send={send}/>
               <Guest view={view} send={send} letter={letter} dismiss={dismiss}/>

@@ -1,3 +1,5 @@
+import { MemoryWriter } from './memory-writer.tsx'
+import { focus } from '../src/objective/selection.ts'
 import { useState } from 'react'
 import type { Category,MailReview,ObjectiveAction,ObjectiveView,RecordAction } from '../src/objective/contract.ts'
 import type { Resource } from '../src/objective/engines.ts'
@@ -28,7 +30,7 @@ export function Preferences({view,send}:Props){
       const fields=new FormData(e.currentTarget)
       send({kind:'resources',selection:{draft:fields.get('draft') as Resource,dependency:fields.get('dependency') as Resource}})
     }}>
-      {(['draft','dependency'] as const).map(role=><label key={role}>{role==='draft'?'Writing a plan or example':'Checking who is needed'}
+      {(['draft','dependency'] as const).map(role=><label key={role}>{role==='draft'?'Writing plans, replies and memory suggestions':'Checking needs, work and offers'}
         <select name={role} defaultValue={resources[role]}>
           <option value="rules">No AI</option>
           <option value="gemma">Gemma 4 E4B</option>
@@ -55,8 +57,18 @@ export function CatchUp({view,send}:Props){
   const w=view.current!
   const {updates,attention,open}=w.catchUp
   const [selected,select]=useState('')
+  const [life,keep]=useState(7)
+  const [preview,review]=useState<{topic:string,type:string,text:string,source:string}>()
+  function update(form:HTMLFormElement){
+    const data=new FormData(form)
+    const field=(k:string)=>String(data.get(k)??'').trim()
+    review({topic:field('topic').normalize('NFKC').toLowerCase(),type:field('category'),
+      text:field('text').replace(/\s*\r?\n\s*/g,' '),source:field('source')})
+  }
   const prior=view.notes.find(n=>n.id===selected)
-  const choices=view.notes.filter(n=>!n.project||n.project===w.id)
+  const choices=view.notes.filter(n=>!n.claim&&(!n.project||n.project===w.id))
+  const clashes=preview&&['fact','preference'].includes(preview.type)?choices.filter(n=>
+    n.id!==prior?.id&&n.state!=='outdated'&&n.category===preview.type&&n.topic===preview.topic&&n.text!==preview.text):[]
   const other=view.goals.filter(x=>x.id!==w.id&&!x.closed)
   return <section className="card ob-today">
     <p className="eyebrow">Where we left off · {open} open tasks</p>
@@ -67,24 +79,26 @@ export function CatchUp({view,send}:Props){
       <small>{day(n.at!)} · {n.source} · {n.category} · {n.state}</small>{n.text}
     </li>)}</ol>}
     <FollowUp view={view} send={send}/>
+    {!w.closed&&<MemoryWriter view={view} send={send}/>}
     {!w.closed&&<details className="ob-inset">
       <summary>Tell me what changed</summary>
       <p>Save a short update or correct an earlier record. Facts and preferences are your assertions. Opinions and observations stay outside AI input.</p>
       <label>Correct a source
-        <select value={prior?.id??''} onChange={e=>select(e.target.value)}>
+        <select value={prior?.id??''} onChange={e=>{review(undefined);select(e.target.value);keep(e.target.value?1:7)}}>
           <option value="">Add an update</option>
           {choices.map(n=><option key={n.id} value={n.id}>{clip(n.source+' · '+n.text)}</option>)}
         </select>
       </label>
       {prior&&<p>This removes the old record wherever it was used and can discard a draft. Check any tasks you copied yourself. Select scope and lifetime again.</p>}
-      <form key={(prior?.id??'')+view.now} onSubmit={e=>{
+      <form key={prior?.id??''} onChange={e=>update(e.currentTarget)} onSubmit={e=>{
         e.preventDefault()
         const data=new FormData(e.currentTarget)
         const field=(k:string)=>String(data.get(k)??'').trim()
         send({kind:'record',text:field('text').replace(/\s*\r?\n\s*/g,' '),topic:field('topic'),source:field('source'),
           category:field('category') as Category,days:Number(field('days')) as RecordAction['days'],
+          ...(field('valid')?{validDays:Number(field('valid')) as RecordAction['validDays']}:{}),
           replace:prior?.id??'',approved:true,...(data.has('here')?{attached:true as const}:{})})
-        select('')
+        select('');keep(7);review(undefined)
       }}>
         <label>What changed?<textarea name="text" defaultValue={prior?.text} rows={3} required maxLength={200} autoComplete="off" spellCheck={false}/></label>
         <label>Topic<input name="topic" required maxLength={60} defaultValue={prior?.topic??prior?.source.slice(0,60)} placeholder="For example, pilot budget"/></label>
@@ -96,12 +110,22 @@ export function CatchUp({view,send}:Props){
             <option value="fact">Fact I confirm</option><option value="preference">My preference</option>
           </select>
         </label>
-        <label>Keep for<select name="days" defaultValue={prior?'1':'7'}>
+        <label>Keep for<select name="days" value={life} onChange={e=>keep(Number(e.target.value))}>
           <option value="1">One day</option><option value="7">One week</option>
           <option value="30">30 days</option><option value="365">One year</option>
         </select></label>
+        {life>1&&<label>Use as current information for<select name="valid" key={life} defaultValue="">
+          <option value="">As long as I keep it</option>
+          {[1,7,30].filter(d=>d<life).map(d=><option key={d} value={d}>{d} {d===1?'day':'days'}</option>)}
+        </select><small>After this, the note stays in Private memory for inspection only until deletion.</small></label>}
         {prior?.project?<><input type="hidden" name="here" value="on"/><small>Only for this objective</small></>:
           <label className="ob-scope"><input type="checkbox" name="here" defaultChecked={!prior}/>Only for this objective</label>}
+        {preview?.text&&<div className="ob-tint">
+          <small>Exact record · {preview.source} · {preview.type}</small>
+          <p>{preview.text}</p>
+          {clashes.map(n=><p key={n.id}>Different entry here from {n.source} · {n.text}</p>)}
+          {!!clashes.length&&<small>Saving both keeps this topic out of answers. Correct the earlier entry if it has changed.</small>}
+        </div>}
         <button className={primary}>{prior?'Replace record':'Save update'}</button>
       </form>
     </details>}
@@ -132,14 +156,16 @@ function FollowUp({view,send}:Props){
   const [question,edit]=useState('')
   const [broader,include]=useState(false)
   const w=view.current!,answer=w.answer
+  const [focused,narrow]=useState(false)
   const attached=w.projectContext
   const restricted=!!attached.length&&!broader
-  const context=restricted?attached:w.context
+  const matches=focused?focus(w.pool,question,w.goal+' '+w.criterion,restricted):[]
+  const context=focused?matches.map(n=>n.text):restricted?attached:w.context
   return <>
     {answer&&<div className="ob-tint" role="status">
       <small>You asked</small><p>{answer.question}</p>
       <small>{answer.engine} · {answer.held?'On hold':'Unverified reply'}</small>
-      <p>{answer.text}</p>
+      <p>{answer.text}</p><small>A suggestion cannot confirm permission. Check the exact person, work and conditions with the source.</small>
       {answer.check&&<p>Suggested check · {answer.check}</p>}
       <button className={secondary} onClick={()=>send({kind:'forgetAnswer'})}>Forget reply</button>
     </div>}
@@ -149,12 +175,14 @@ function FollowUp({view,send}:Props){
         onChange={e=>edit(e.target.value)} placeholder="Which option fits my limits?"/></label>
       {attached.length>0&&<label className="ob-scope"><input type="checkbox" checked={broader}
         onChange={e=>include(e.target.checked)}/>Include other matching notes beyond this project</label>}
+      <label className="ob-scope"><input type="checkbox" checked={focused} onChange={e=>narrow(e.target.checked)}/>Find notes for this question</label>
+      {focused&&<small>Up to four matches by wording. Check for missing constraints. {context.length?'':'No match. Change the question or use the original selection.'}</small>}
       <small>One offline call to {w.draftEngine} using your question and the text below. No earlier replies, emails or task history. Up to {w.draftLimit} generated tokens. Replaces the last question and reply, kept privately for up to a day and included in your private brief.</small>
       <p>{w.goal}</p>{w.criterion&&<p>{w.criterion}</p>}
       {w.dependency.owner&&<p>Scope · {w.dependency.owner}</p>}
-      <ul>{context.map((text,i)=><li key={i}>{text}</li>)}</ul>
-      <button className={primary} disabled={!question.trim()} onClick={()=>{
-        send({kind:'ask',approved:true,question:question.trim(),context,...(restricted?{projectOnly:true as const}:{})})
+      <ul>{context.map((text,i)=><li key={i}>{text}{matches[i]&&<small>Source for your review only · {matches[i].source}</small>}</li>)}</ul>
+      <button className={primary} disabled={!question.trim()||focused&&!context.length} onClick={()=>{
+        send({kind:'ask',approved:true,question:question.trim(),context,...(focused?{focused:true as const}:{}),...(restricted?{projectOnly:true as const}:{})})
         edit('')
       }}>Ask on this device</button>
     </details>}

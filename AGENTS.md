@@ -10,6 +10,10 @@ Read [engineering progress](docs/progress.md) before resuming the local network.
 
 ## Default product priority
 
+For the [Memory writer](docs/decisions/099-memory-writer.md), follow [EXP-119](docs/experiments/EXP-119.md). Keep owner classification and permission independent of model output. Use fictional material only, verify inspection-only isolation and record any false assertion of approval. Preserve both archived runs.
+
+For [evidence review](docs/decisions/098-evidence-review.md), replay [EXP-118](docs/experiments/EXP-118.md). Keep keys outside inference. Distinguish the verified store from the truth of its input, complete evidence from a complete answer, a warning from authority, and suitability from permission. Preserve the earlier baselines.
+
 For [Alpha 5](docs/alpha-5.md), preserve [Decision 097](docs/decisions/097-personal-continuity.md) and [EXP-117](docs/experiments/EXP-117.md). Use a fresh private runtime and synthetic data. Run `node scripts/alpha-five-week.ts`, `node scripts/alpha-five-year.ts`, `node scripts/alpha-five-matrix.ts`, `node --test tests/alpha-five*.cases.ts` and the owner browser checks. Run offline model comparisons serially only on prepared hardware. Keep scope approvals, expiry, refusal, cancellation, guest review, private exports and rollback separate. Do not replace historical model baselines or send test data to a provider.
 
 For objective-first work read [Alpha 4](docs/alpha-4.md) and [Decision 094](docs/decisions/094-objective-workspace.md). Reproduce the affected controls in [EXP-114](docs/experiments/EXP-114.md). Distinguish scripted outcomes, open-ended planning quality and actual owner effort.

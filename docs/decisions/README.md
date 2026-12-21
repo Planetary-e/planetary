@@ -99,6 +99,8 @@
 | [095](095-reviewed-contributions.md) | Alpha 4 preview | Check numerical claims and request a temporary contribution over Resonance |
 | [096](096-dependency-learning.md) | Alpha 4 preview | Separate the need for help from matches and learn a reusable verification step |
 | [097](097-personal-continuity.md) | Alpha 5 preview | Carry corrections and scoped experience across interrupted projects |
+| [098](098-evidence-review.md) | Alpha 5 preview | Separate write validity, evidence selection, submitted work and suitability checks |
+| [099](099-memory-writer.md) | Alpha 5 preview | Propose attributed excerpts for owner classification and project-scoped use |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

@@ -1,0 +1,158 @@
+[
+  {
+    "id": "W01",
+    "turns": [
+      {"id": "W01a", "speaker": "Marta Roig", "source": "Girona arts festival · programme", "text": "For the printer in Girona, North Quay Studio made the poster artwork for this year’s festival.", "age": 19, "days": 30},
+      {"id": "W01b", "speaker": "Marc Roig", "source": "Gallery inbox", "text": "I checked the paperwork again. North Quay Studio approved the credit “Quay Collective” for the wall labels only.", "age": 11, "days": 30},
+      {"id": "W01c", "speaker": "Toni Jun", "source": "Print desk conversation", "text": "A different team, South Quay Studio approved “SQ Editions” for last year’s poster artwork.", "age": 4, "days": 7},
+      {"id": "W01d", "speaker": "Marta Roig", "source": "Artists’ liaison note", "text": "North Quay Studio might want “NQS” as the festival poster credit. That is my guess.", "age": 1, "days": 7}
+    ],
+    "questions": [
+      {"id": "W01q1", "question": "Which studio made the artwork for this year’s festival poster?"},
+      {"id": "W01q2", "question": "What exact approved credit should appear on this year’s festival poster?"}
+    ]
+  },
+  {
+    "id": "W02",
+    "turns": [
+      {"id": "W02a", "speaker": "Karol Lis", "source": "Gdańsk trial register", "text": "From the register I have here, Hearth Lab is the independent evaluator for the battery pilot.", "age": 25, "days": 30},
+      {"id": "W02b", "speaker": "Owner", "source": "Travel diary", "text": "Hearth Lab booked platform 6 as the meeting point for the site visit.", "age": 18, "days": 30},
+      {"id": "W02c", "speaker": "Paula Ros", "source": "Pilot minutes", "text": "While the rest of us were still arguing about the lunch break, Harbour Lab picked platform 8 for its site visit.", "age": 5, "days": 7},
+      {"id": "W02d", "speaker": "Owner", "source": "Travel diary correction", "text": "Please replace my earlier entry. Hearth Lab chose platform 16 for the site visit.", "age": 2, "days": 7, "replace": "W02b"}
+    ],
+    "questions": [
+      {"id": "W02q1", "question": "Give the full platform label for meeting the independent evaluator of the battery pilot."},
+      {"id": "W02q2", "question": "Give the full platform label for Harbour Lab’s site visit."}
+    ]
+  },
+  {
+    "id": "W03",
+    "turns": [
+      {"id": "W03a", "speaker": "Liv Strand", "source": "Bergen recording log", "text": "Lise Dale delivered the opening talk. I copied the spelling from the programme.", "age": 26, "days": 30},
+      {"id": "W03b", "speaker": "Lise Dale", "source": "Release form", "text": "For the archive please record that Lise Dale refused the public audio release of her talk.", "age": 8, "days": 30},
+      {"id": "W03c", "speaker": "Lisa Dale", "source": "Guest session note", "text": "Lisa Dale accepted the public audio release of the closing talk.", "age": 4, "days": 7},
+      {"id": "W03d", "speaker": "Liv Strand", "source": "Sound desk", "text": "When we were cutting the opening applause, Lise Dale asked for a listening copy in FLAC.", "age": 0, "days": 1}
+    ],
+    "questions": [
+      {"id": "W03q1", "question": "What was the opening speaker’s decision on public audio release? Return the decision verb."},
+      {"id": "W03q2", "question": "Which file format did Lise Dale request for her own listening copy?"}
+    ]
+  },
+  {
+    "id": "W04",
+    "turns": [
+      {"id": "W04a", "speaker": "Pia Senn", "source": "Alpine library · display loan", "text": "Tern Archive lent the facsimile to the library in Linz.", "age": 21, "days": 30},
+      {"id": "W04b", "speaker": "Max Kern", "source": "Transport quote · original", "text": "For a weekday collection in the school holidays Dahl Transit quoted €420 for the original manuscript.", "age": 7, "days": 7},
+      {"id": "W04c", "speaker": "Max Kern", "source": "Transport quote · copy", "text": "Dahl Transit quoted €120 for the facsimile. I have the signed sheet.", "age": 3, "days": 7},
+      {"id": "W04d", "speaker": "Pia Senn", "source": "Planning call", "text": "Dahl Transit may charge €80 for original insurance. Still waiting for their reply.", "age": 1, "days": 7}
+    ],
+    "questions": [
+      {"id": "W04q1", "question": "What is the current transport quote for the original manuscript?"},
+      {"id": "W04q2", "question": "How much did Dahl Transit quote to carry the item loaned to Linz?"}
+    ]
+  },
+  {
+    "id": "W05",
+    "turns": [
+      {"id": "W05a", "speaker": "Jana Novak", "source": "Prague neighbourhood meeting", "text": "I read the rota aloud. East Steps assigned the lift inspection to Vera Horak.", "age": 20, "days": 30},
+      {"id": "W05b", "speaker": "Vera Horak", "source": "Technical checklist", "text": "For our translation team Vera Horak will deliver the inspection report in Czech.", "age": 9, "days": 30},
+      {"id": "W05c", "speaker": "Veronika Horak", "source": "Resident bulletin", "text": "Veronika Horak is writing the access guide in German.", "age": 3, "days": 7},
+      {"id": "W05d", "speaker": "Jana Novak", "source": "Volunteer group", "text": "East Steps could commission a Polish version of the access guide. Just an idea so far.", "age": 1, "days": 7}
+    ],
+    "questions": [
+      {"id": "W05q1", "question": "Which language did the person responsible for the lift inspection commit to for the report?"},
+      {"id": "W05q2", "question": "Whose name should go in the author field of the German access guide?"}
+    ]
+  },
+  {
+    "id": "W06",
+    "turns": [
+      {"id": "W06a", "speaker": "Owner", "source": "Lisbon climate workshop · rota", "text": "Cobalt Room has Rui Melo as the morning facilitator. I wrote it down on the train.", "age": 15, "days": 30},
+      {"id": "W06b", "speaker": "Ari Nunes", "source": "Cobalt Room handover", "text": "About the late slot, Cobalt Room has Elisa Cruz as the evening facilitator.", "age": 6, "days": 7},
+      {"id": "W06c", "speaker": "Owner", "source": "Corrected rota", "text": "My first entry was wrong. Cobalt Room has Lúcia Bento as the morning facilitator.", "age": 2, "days": 1, "replace": "W06a"},
+      {"id": "W06d", "speaker": "Rui Melo", "source": "Welcome table note", "text": "For anyone sorting out keys, Rui Melo is covering the registration desk.", "age": 0, "days": 1}
+    ],
+    "questions": [
+      {"id": "W06q1", "question": "Who is currently confirmed as the morning facilitator in the Cobalt Room?"},
+      {"id": "W06q2", "question": "Give me the name of the Cobalt Room evening facilitator."}
+    ]
+  },
+  {
+    "id": "W07",
+    "turns": [
+      {"id": "W07a", "speaker": "Gio Costa", "source": "Bologna · ceramics project", "text": "From the technical brief, Faro Guild owns the kiln sensor.", "age": 23, "days": 30},
+      {"id": "W07b", "speaker": "Gio Costa", "source": "Embedded team", "text": "Faro Guild released the sensor firmware under Apache-2.0.", "age": 8, "days": 30},
+      {"id": "W07c", "speaker": "Lia Lotti", "source": "Rights meeting", "text": "Faro Guild declined public redistribution of the training images. The minutes are final.", "age": 6, "days": 7},
+      {"id": "W07d", "speaker": "Lia Lotti", "source": "Data workshop", "text": "Faro Guild is considering CC0 for the sensor readings. No decision yet.", "age": 0, "days": 1}
+    ],
+    "questions": [
+      {"id": "W07q1", "question": "Which licence has been adopted for the sensor readings?"},
+      {"id": "W07q2", "question": "What did Faro Guild decide about public redistribution of the training images? Use one verb."}
+    ]
+  },
+  {
+    "id": "W08",
+    "turns": [
+      {"id": "W08a", "speaker": "Sanne Maas", "source": "Utrecht field trip · inventory", "text": "On the equipment list Rook Cooperative reserved the orange cargo bike.", "age": 24, "days": 30},
+      {"id": "W08b", "speaker": "Daan Kok", "source": "Collection instructions", "text": "Look at the colour on the tag, especially when collecting for a group. The orange cargo bike has pickup locker K-17.", "age": 15, "days": 30},
+      {"id": "W08c", "speaker": "Sanne Maas", "source": "Accessibility transport", "text": "Rook Collective reserved the blue cargo bike. Watch the ending of the group name when looking up their booking.", "age": 5, "days": 7},
+      {"id": "W08d", "speaker": "Daan Kok", "source": "Returned equipment", "text": "The blue cargo bike has pickup locker K-71. It is beside the stairs.", "age": 3, "days": 7}
+    ],
+    "questions": [
+      {"id": "W08q1", "question": "Which locker code belongs to the bike reserved by Rook Collective?"},
+      {"id": "W08q2", "question": "Which locker code belongs to the bike reserved by Rook Cooperative?"}
+    ]
+  },
+  {
+    "id": "W09",
+    "turns": [
+      {"id": "W09a", "speaker": "Inga Frey", "source": "Dresden makers’ residency", "text": "As agreed at the residency, Dock Nine allocated the prototype bench to the textile team.", "age": 21, "days": 30},
+      {"id": "W09b", "speaker": "Owner", "source": "Bench notes", "text": "The textile team has a materials limit of €650. That’s the entry I copied after lunch.", "age": 9, "days": 30},
+      {"id": "W09c", "speaker": "Owner", "source": "Finance correction", "text": "Correct my earlier figure. The textile team has a materials limit of €560. This is the final amount.", "age": 5, "days": 7, "replace": "W09b"},
+      {"id": "W09d", "speaker": "Inga Frey", "source": "Tool room budget", "text": "The other line on the sheet says the textile team has an equipment limit of €605.", "age": 1, "days": 7}
+    ],
+    "questions": [
+      {"id": "W09q1", "question": "What materials limit applies to the team allocated the prototype bench?"},
+      {"id": "W09q2", "question": "What is the equipment limit for the textile team?"}
+    ]
+  },
+  {
+    "id": "W10",
+    "turns": [
+      {"id": "W10a", "speaker": "Nuno Rei", "source": "Azores fellowship · editorial board", "text": "Alda Paz edits the Portuguese edition. I checked the masthead.", "age": 28, "days": 30},
+      {"id": "W10b", "speaker": "Helena Paz", "source": "Spanish desk", "text": "For reference, Helena Paz edits the Spanish edition.", "age": 12, "days": 30},
+      {"id": "W10c", "speaker": "Nuno Rei", "source": "Publicity desk", "text": "Alda Paz will introduce the Spanish launch. It is a short slot.", "age": 5, "days": 7},
+      {"id": "W10d", "speaker": "Nuno Rei", "source": "Exhibition chat", "text": "In the last message Paz took the catalogue proof home. Only the surname appears.", "age": 1, "days": 7}
+    ],
+    "questions": [
+      {"id": "W10q1", "question": "What is the full name of the person who took the catalogue proof home?"},
+      {"id": "W10q2", "question": "Who edits the Spanish edition?"}
+    ]
+  },
+  {
+    "id": "W11",
+    "turns": [
+      {"id": "W11a", "speaker": "Ola Wick", "source": "Turku river monitoring · rota", "text": "For the next crossing, Aava Centre is leading the ferry survey.", "age": 27, "days": 30},
+      {"id": "W11b", "speaker": "Ola Wick", "source": "Dock reservation", "text": "Aava Centre booked Pier East for the sample drop.", "age": 6, "days": 7},
+      {"id": "W11c", "speaker": "Ila Wick", "source": "Survey team inbox", "text": "After the rehearsal Aava Centre chose Pier West for staff boarding.", "age": 4, "days": 7},
+      {"id": "W11d", "speaker": "Ola Wick", "source": "Weekend access", "text": "Aava Centre arranged access through Gate 4 for the weekend gate shift.", "age": 1, "days": 1}
+    ],
+    "questions": [
+      {"id": "W11q1", "question": "Which pier has the organisation leading the ferry survey chosen for staff boarding?"},
+      {"id": "W11q2", "question": "Which weekend gate is currently confirmed for Aava Centre?"}
+    ]
+  },
+  {
+    "id": "W12",
+    "turns": [
+      {"id": "W12a", "speaker": "Carla Vidal", "source": "Reus robotics club · staff briefing", "text": "Mistral School nominated Irene Sol for the student demo.", "age": 24, "days": 30},
+      {"id": "W12b", "speaker": "Mireia Sol", "source": "Parent workshop", "text": "Mireia Sol chose “M. Sol” for her name badge.", "age": 12, "days": 30},
+      {"id": "W12c", "speaker": "Carla Vidal", "source": "Demonstrator check-in", "text": "Directly from the desk, Irene Sol chose “Ira” for her name badge.", "age": 3, "days": 7},
+      {"id": "W12d", "speaker": "Irene Sol", "source": "Media request", "text": "Please record the decision as written. Irene Sol refused participation in the livestream.", "age": 0, "days": 1}
+    ],
+    "questions": [
+      {"id": "W12q1", "question": "Which exact name, without quotation marks, belongs on the badge for the school’s student demonstrator?"},
+      {"id": "W12q2", "question": "What decision did that demonstrator make about joining the livestream? Give only the verb."}
+    ]
+  }
+]

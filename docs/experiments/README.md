@@ -1,5 +1,9 @@
 # Experiments
 
+[EXP-119](EXP-119.md) compares verbatim turns, automated extraction, simulated owner-corrected records and exact evidence with the same local model. It retains a refusal classification failure.
+
+[EXP-118](EXP-118.md) separates owner writes, question-specific evidence, masked replies, independent artifact review and collaborator fit. It includes a review transfer failure.
+
 [EXP-117](EXP-117.md) evaluates seven days of use, twelve simulated months, personal context and independent local model choices. It reports both automated and masked outcomes.
 
 [EXP-116](EXP-116.md) separates needing another person from finding a contact, compares two offline assessments and tests a new verification step across projects. An explicit conditional rule tied learning.
