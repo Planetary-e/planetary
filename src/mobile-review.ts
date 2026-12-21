@@ -90,7 +90,7 @@ export function mobileReview(book:Book,project:string,active:()=>boolean,clock=D
       return present(inspect())
     }finally{busy=false}
   }
-  return {handle,stop}
+  return {handle,stop,checkScope:()=>inspect().stamp}
 }
 
 // Each call has a fresh authenticated peer socket. Authority is bounded

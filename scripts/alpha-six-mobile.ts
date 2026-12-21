@@ -81,7 +81,8 @@ export async function companion(){
   }catch(error){await revoke();throw error}
 }
 
-export async function mobilePage(client:Awaited<ReturnType<typeof companion>>,headless:boolean){
+type CompanionDisplay={code:string,lock:()=>void,request:(packet:object)=>Promise<unknown>}
+export async function mobilePage(client:CompanionDisplay,headless:boolean){
   const browser=await chromium.launch({headless,executablePath:process.env.CHROMIUM_PATH})
   try{
     const context=await browser.newContext({viewport:{width:375,height:812},isMobile:true,hasTouch:true,serviceWorkers:'block'})
