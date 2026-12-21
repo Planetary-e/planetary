@@ -1,3 +1,5 @@
+import { topicGap } from './memory-context.ts'
+import type { Finding } from './memory-reader.ts'
 import { createHmac,randomBytes,randomUUID } from 'node:crypto'
 import { hour,requireThat } from '../policy.ts'
 import type { Note } from './contract.ts'
@@ -6,13 +8,14 @@ import { words } from './owner.ts'
 
 export type MemoryStudyView={
   version:string,until:number,weights:Weights,phase:'learning'|'testing'|'ready'|'active'|'withdrawn',
+  context?:{minimum:number,engine:string,lastCheck?:{before:boolean,after:boolean}}
   trained:number,checks:number,wins:number,monitored:number
 }
 export type MemoryStudy=MemoryStudyView&{since:number,last:number,key:string,tags:string[],dependencies:string[]}
 
 export function describeStudy(s:MemoryStudy):MemoryStudyView{
   const {version,until,weights,phase,trained,checks,wins,monitored}=s
-  return {version,until,weights,phase,trained,checks,wins,monitored}
+  return {version,until,weights,phase,trained,checks,wins,monitored,...(s.context?{context:structuredClone(s.context)}:{})}
 }
 export function liveStudy(s:MemoryStudy,now:number){
   return s.since<=s.last&&s.last<=now&&now<s.until&&s.until<=s.since+7*24*hour
@@ -23,13 +26,7 @@ export function startStudy(now:number):MemoryStudy{
     key:randomBytes(32).toString('hex'),tags:[],dependencies:[]}
 }
 
-// Learn only ordering. No model, original query, copied words, authority,
-// outside contacts or cross-project examples. Freeze before testing.
-export function teach(s:MemoryStudy,pool:Note[],project:string,question:string,target:string,now:number){
-  const notes=pool.filter(n=>n.project===project)
-  const wanted=notes.find(n=>n.id===target)
-  const first=lookupNotes(notes,question,project,false)[0]
-  requireThat(liveStudy(s,now)&&wanted&&s.phase!=='withdrawn'&&s.phase!=='ready')
+function registerExample(s:MemoryStudy,notes:Note[],question:string,wanted:Note,now:number){
   const query=[...words(question)].sort()
   requireThat(query.length,'Include a distinctive word in your question.')
   if(s.phase!=='active'){
@@ -42,6 +39,16 @@ export function teach(s:MemoryStudy,pool:Note[],project:string,question:string,t
   s.last=now
   s.until=Math.min(s.until,...notes.map(n=>Math.min(n.until,n.validUntil??n.until)))
   s.dependencies=[...new Set([...s.dependencies,...notes.map(n=>n.id)])]
+}
+
+// Learn only ordering. No model, original query, copied words, authority,
+// outside contacts or cross-project examples. Freeze before testing.
+export function teach(s:MemoryStudy,pool:Note[],project:string,question:string,target:string,now:number){
+  const notes=pool.filter(n=>n.project===project)
+  const wanted=notes.find(n=>n.id===target)
+  const first=lookupNotes(notes,question,project,false)[0]
+  requireThat(!s.context&&liveStudy(s,now)&&wanted&&s.phase!=='withdrawn'&&s.phase!=='ready')
+  registerExample(s,notes,question,wanted,now)
   if(s.phase==='learning'){
     requireThat(first&&first!==wanted,'The original search already puts that record first.')
     const before=signals(first,question),after=signals(wanted,question)
@@ -59,4 +66,32 @@ export function teach(s:MemoryStudy,pool:Note[],project:string,question:string,t
   s.checks++
   if(candidate!==wanted)s.phase='withdrawn'
   else if(first!==wanted&&++s.wins>=2)s.phase='ready'
+}
+
+// A second trial shares the lifecycle of the original order experiment.
+// The two methods never run together. Only the threshold is fitted.
+export function prepareContextCheck(s:MemoryStudy,pool:Note[],project:string,question:string,target:string,now:number){
+  requireThat(s.context&&liveStudy(s,now)&&(s.phase==='learning'||s.phase==='testing'))
+  const notes=pool.filter(n=>n.project===project)
+  const wanted=notes.find(n=>n.id===target&&n.state==='confirmed'&&!n.claim)
+  requireThat(wanted,'Choose an eligible project note.')
+  const gap=topicGap(wanted,question)
+  if(s.phase==='learning')requireThat(gap>0,'Choose a note whose topic adds a word from your question.')
+  registerExample(s,notes,question,wanted,now)
+  if(s.phase==='learning'){
+    s.context.minimum=Math.min(s.context.minimum||3,gap)
+    if(++s.trained===2)s.phase='testing'
+    return
+  }
+  return wanted
+}
+
+export function scoreContext(s:MemoryStudy,original:Finding,candidate:Finding,id:string,answer:string){
+  requireThat(s.context&&s.phase==='testing')
+  const correct=(f:Finding)=>'answer' in f&&f.ids.length===1&&f.ids[0]===id&&f.answer===answer
+  const before=correct(original),after=correct(candidate)
+  s.checks++
+  if(!after)s.phase='withdrawn'
+  else if(!before&&++s.wins>=2)s.phase='ready'
+  s.context.lastCheck={before,after}
 }

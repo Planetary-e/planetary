@@ -51,6 +51,7 @@ export function Preferences({view,send}:Props){
         </select>
       </label>
       <small>Offline on this computer. Models require a local installation. No cloud fallback or provider fees. Hardware and electricity costs unknown.</small>
+      {view.memoryStudies?.some(row=>row.study.context)&&<p>Changing the memory engine erases topic trials across your projects.</p>}
       <button className={secondary}>Save processing choices</button>
     </form>
     <small>Completed here since tracking began · {spent.calls} calls · {spent.input} input and {spent.output} output tokens · {(spent.ms/1000).toFixed(1)} seconds. Failed calls excluded.</small>

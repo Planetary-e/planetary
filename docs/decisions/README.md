@@ -106,3 +106,4 @@
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 
 [Decision 004](004-open-source.md) establishes public development under the MIT license. Keep decision records in English.
+| [101](101-memory-context.md) | Alpha 5 preview | Compare owner-approved topic hints against plain passages and require correctly cited answers |

@@ -1,0 +1,302 @@
+[
+  {
+    "question": "How long is the Portuguese narration for the children's planetarium show?",
+    "records": [
+      {
+        "topic": "Planetarium archive reel",
+        "source": "Chamber log",
+        "text": "The Portuguese narration for the original full-length show lasts 23 minutes."
+      },
+      {
+        "topic": "Planetarium school matinee",
+        "source": "Box office diary",
+        "text": "The children's planetarium show has a 35 minute booking slot including questions."
+      },
+      {
+        "topic": "Planetarium junior score",
+        "source": "Recording notes",
+        "text": "The music track for the children's show lasts 14 minutes in both languages."
+      },
+      {
+        "topic": "Children's planetarium show Portuguese voice",
+        "source": "Studio receipt",
+        "text": "The finished narration runs for 11 minutes."
+      },
+      {
+        "topic": "Children's planetarium show Italian voice",
+        "source": "Voice booth slip",
+        "text": "The finished narration runs for 13 minutes."
+      }
+    ]
+  },
+  {
+    "question": "Which paper did we end up using for the outside of the pocket cycling atlas?",
+    "records": [
+      {
+        "topic": "Cycling atlas pocket cover",
+        "source": "Printer invoice",
+        "text": "The print run used flax board."
+      },
+      {
+        "topic": "Cycling atlas wall edition cover",
+        "source": "Print docket",
+        "text": "The print run used mulberry stock."
+      },
+      {
+        "topic": "Pocket cycling atlas cover tests",
+        "source": "Bindery folder",
+        "text": "We considered poplar card for the outside of the pocket cycling atlas. The sample split along the fold."
+      },
+      {
+        "topic": "Pocket cycling atlas inside pages",
+        "source": "Press delivery",
+        "text": "The print run used onion skin paper."
+      },
+      {
+        "topic": "Pocket walking atlas cover",
+        "source": "Book fair file",
+        "text": "The print run used recycled rag paper."
+      }
+    ]
+  },
+  {
+    "question": "How many packets of blue corn did the seed library send to Linden School?",
+    "records": [
+      {
+        "topic": "Seed library dispatch totals",
+        "source": "Van sheet",
+        "text": "Linden School received 42 packets of seed across seven varieties. The blue corn line has no quantity."
+      },
+      {
+        "topic": "Blue corn request",
+        "source": "School letter",
+        "text": "Linden School asked the seed library for 12 packets of blue corn."
+      },
+      {
+        "topic": "Blue corn reserve",
+        "source": "Store index",
+        "text": "The seed library held back 9 packets of blue corn for germination trials."
+      },
+      {
+        "topic": "Linden School returns",
+        "source": "Intake book",
+        "text": "Linden School returned 2 unopened packets of blue corn from the latest delivery."
+      },
+      {
+        "topic": "Birch School delivery",
+        "source": "Dispatch register",
+        "text": "Birch School received 16 packets of blue corn from the seed library."
+      }
+    ]
+  },
+  {
+    "question": "What battery pack actually powered the offshore hydrophone overnight?",
+    "records": [
+      {
+        "topic": "Offshore hydrophone night kit",
+        "source": "Equipment issue slip",
+        "text": "Pack M7 was listed for the offshore hydrophone overnight but failed the bench check."
+      },
+      {
+        "topic": "Deployment notes page three",
+        "source": "Survey fieldbook",
+        "text": "The offshore hydrophone ran on pack R2 for the entire night."
+      },
+      {
+        "topic": "Bench observations",
+        "source": "Test ledger",
+        "text": "The offshore hydrophone ran on pack S6 during the indoor simulation."
+      },
+      {
+        "topic": "Overnight buoy power",
+        "source": "Float maintenance",
+        "text": "The tracking beacon above the offshore hydrophone ran on pack J4 overnight."
+      },
+      {
+        "topic": "Morning survey",
+        "source": "Data retrieval sheet",
+        "text": "Pack B8 powered the offshore hydrophone after sunrise."
+      }
+    ]
+  },
+  {
+    "question": "Who took over the seated dance warmup on Sundays after the rota changed?",
+    "records": [
+      {
+        "topic": "Seated dance warmup Sunday rota",
+        "source": "Old calendar",
+        "text": "Nina Vale led the seated dance warmup on Sundays before the rota changed."
+      },
+      {
+        "topic": "Volunteer introductions",
+        "source": "Welcome file",
+        "text": "Arlo Finch offered to take over the Sunday seated dance warmup but withdrew."
+      },
+      {
+        "topic": "Sunday floor team",
+        "source": "Caretaker memo",
+        "text": "Teri Glass took over the standing dance warmup on Sundays after the rota changed."
+      },
+      {
+        "topic": "Autumn log entry six",
+        "source": "Session ledger",
+        "text": "Jo Lime took over the seated dance warmup on Saturdays after the rota changed."
+      },
+      {
+        "topic": "Autumn log entry seven",
+        "source": "Instructor minutes",
+        "text": "Ena Reed took over the seated dance warmup on Sundays when the rota changed."
+      }
+    ]
+  },
+  {
+    "question": "Where do the spare oars for the east pier rescue skiff live?",
+    "records": [
+      {
+        "topic": "East pier training skiff spare oars",
+        "source": "Rowing club index",
+        "text": "The storage spot is the red cage."
+      },
+      {
+        "topic": "East pier rescue skiff spare lifejackets",
+        "source": "Boat shed slip",
+        "text": "The storage spot is the canvas locker."
+      },
+      {
+        "topic": "East pier rescue skiff spare oars",
+        "source": "Equipment map",
+        "text": "The storage spot is the loft rack."
+      },
+      {
+        "topic": "West pier rescue skiff spare oars",
+        "source": "Cabinet notes",
+        "text": "The storage spot is the yellow drum."
+      },
+      {
+        "topic": "East pier rescue skiff spare oar purchase",
+        "source": "Club expense entry",
+        "text": "A second set of spare oars arrived for the east pier rescue skiff in June."
+      }
+    ]
+  },
+  {
+    "question": "What texture marks the tram tracks on the final tactile map of Moss Square?",
+    "records": [
+      {
+        "topic": "Moss Square tactile map texture trial",
+        "source": "Draft sleeve",
+        "text": "The prototype used dots for the tram tracks."
+      },
+      {
+        "topic": "Final map texture register",
+        "source": "Maker register",
+        "text": "On the final tactile map of Moss Square, ridges mark the tram tracks."
+      },
+      {
+        "topic": "Moss Square sign off",
+        "source": "Joint minutes",
+        "text": "Two final texture records disagree about the tram tracks on the tactile map. The team has yet to resolve the discrepancy."
+      },
+      {
+        "topic": "Final map texture directory",
+        "source": "Maker directory",
+        "text": "On the final tactile map of Moss Square, dimples mark the tram tracks."
+      },
+      {
+        "topic": "Moss Square pedestrian features",
+        "source": "Walk audit",
+        "text": "The final tactile map of Moss Square uses smooth lines for steps near the tram tracks."
+      }
+    ]
+  },
+  {
+    "question": "Under which licence did we release the circuit drawings for the first public rain gauge?",
+    "records": [
+      {
+        "topic": "Rain gauge software licence",
+        "source": "Release summary",
+        "text": "The first public rain gauge firmware shipped under MIT."
+      },
+      {
+        "topic": "Rain gauge prototype drawings",
+        "source": "Lab handover",
+        "text": "We kept the circuit drawings for the unpublished rain gauge prototype under CERN-OHL-P."
+      },
+      {
+        "topic": "Rain gauge public release one schematics",
+        "source": "Hardware manifest",
+        "text": "The circuit drawings went out under CERN-OHL-S."
+      },
+      {
+        "topic": "Rain gauge public release two schematics",
+        "source": "Second manifest",
+        "text": "The circuit drawings went out under CERN-OHL-W."
+      },
+      {
+        "topic": "Rain gauge licence discussion",
+        "source": "Working group",
+        "text": "The first public rain gauge circuit drawings were discussed at the licence meeting. The vote was postponed."
+      }
+    ]
+  },
+  {
+    "question": "Which group collected the leftover bread from the covered market on the strike day?",
+    "records": [
+      {
+        "topic": "Covered market leftover bread",
+        "source": "Routine schedule",
+        "text": "On ordinary weekdays the leftover bread from the covered market goes to Crescent Kitchen."
+      },
+      {
+        "topic": "Strike day exceptions",
+        "source": "Custodian diary",
+        "text": "The Dock Co-op collected the leftover bread from the covered market on the strike day."
+      },
+      {
+        "topic": "Covered market strike day fruit",
+        "source": "Vendors log",
+        "text": "Hill Pantry collected the leftover fruit from the covered market on the strike day."
+      },
+      {
+        "topic": "Strike day bread collection",
+        "source": "Dispatch slips",
+        "text": "South Shelter collected leftover bread from the street stalls on the strike day."
+      },
+      {
+        "topic": "Covered market proposed collection",
+        "source": "Kitchen call log",
+        "text": "Quarry Club offered to collect the leftover bread from the covered market on the strike day but could not get a van."
+      }
+    ]
+  },
+  {
+    "question": "What was the agreed reference pitch for the chamber choir's winter recording?",
+    "records": [
+      {
+        "topic": "Chamber choir winter concert pitch",
+        "source": "Concert file",
+        "text": "The agreed reference was 442 Hz."
+      },
+      {
+        "topic": "Chamber choir summer recording pitch",
+        "source": "Summer session",
+        "text": "The agreed reference was 440 Hz."
+      },
+      {
+        "topic": "Winter recording rehearsal",
+        "source": "Piano diary",
+        "text": "The chamber choir tested 438 Hz in rehearsal for the winter recording but did not keep that pitch."
+      },
+      {
+        "topic": "Chamber choir winter recording pitch",
+        "source": "Tuning card",
+        "text": "The agreed reference was 435 Hz."
+      },
+      {
+        "topic": "Youth choir winter recording pitch",
+        "source": "Junior session",
+        "text": "The agreed reference was 441 Hz."
+      }
+    ]
+  }
+]

@@ -1,6 +1,6 @@
 import { requireThat } from '../policy.ts'
 import { shape } from '../tools/contract.ts'
-import { startGemma,startQwen } from '../qwen.ts'
+import { gemmaId,modelId,startGemma,startQwen } from '../qwen.ts'
 import { thinkingTokens,type Reasoning } from '../effort.ts'
 
 export type Resource='rules'|'gemma'|'deliberate'|'qwen'
@@ -39,4 +39,11 @@ export function memoryEngine(selection:Assignment){
   if(name!=='thinking')return localEngine({...selection,draft:name},'draft')
   const config:Reasoning={effort:'medium',loop:false}
   return {name,label:'Gemma with thinking',config,ceiling:192+thinkingTokens.medium,start:startGemma}
+}
+
+// A changed reader must earn its own evidence before reusing a topic policy.
+export function contextReader(selection:Assignment){
+  const engine=memoryEngine(selection)
+  const model=engine.name==='qwen'?modelId:engine.start?gemmaId:'manual'
+  return ['lookup-v2',model,engine.config.effort,engine.ceiling].join('/')
 }

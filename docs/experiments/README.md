@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-122](EXP-122.md) tests whether optional topic context improves cited answers when source labels remain private.
+
 [EXP-121](EXP-121.md) integrates local thinking for writing and lookup, then separates personal ranking from source labels on a crowded evidence bank.
 
 [EXP-120](EXP-120.md) changes the model while holding corrected evidence fixed. It separates answer phrases, complete citations, abstentions and the classification of refusals.
