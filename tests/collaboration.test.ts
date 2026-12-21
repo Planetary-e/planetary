@@ -1,3 +1,6 @@
+import './seven-introduction.cases.ts'
+import './seven-referral.cases.ts'
+import './seven-confirmation.cases.ts'
 import './seven-source.cases.ts'
 import './seven-method.cases.ts'
 import './seven-grade.cases.ts'

@@ -39,7 +39,7 @@ export function personalNode(home:string,infer:Infer,signal:AbortSignal){
       let reply=await response
       if(reply.job){
         const job=reply.job as Job
-        const allowed={inspectWork:'inspect',decide:'choose',finish:'deliver',draft:'outreach',reply:'offer',evolve:'evolve'}
+        const allowed={inspectWork:'inspect',decide:'choose',finish:'deliver',draft:'outreach',reply:'offer',evolve:'evolve',revise:'evolve'}
         requireThat(Object.hasOwn(allowed,op.kind)&&allowed[op.kind as keyof typeof allowed]===job.stage)
         const output=await infer(job)
         signal.throwIfAborted()

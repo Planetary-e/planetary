@@ -18,6 +18,7 @@ export type Operation=
   | {kind:'remember',objective:string,stop?:string,observations:{id:string,event:string,context:string}[],approved:true}
   | {kind:'recordParticipation',approved:true}
   | {kind:'inspect'|'evolve'}
+  | {kind:'revise',approved:true,corrections:string[]}
   | {kind:'forget',id:string}
   | {kind:'probe',paths:string[]}
 
@@ -56,16 +57,22 @@ async function serve(){
       case 'remember':{
         requireThat(op.approved===true)
         const old=book.current(now)
-        if(op.objective.length<=240&&!earlierWork.includes(op.objective)&&earlierWork.length<12)
-          book.change({action:'remember',kind:'goal',approved:true,text:op.stop&&op.objective.length<200?op.objective+' [Stopped: '+op.stop+']':op.objective,hours:24},old.revision,now)
+        const entry=op.stop&&op.objective.length<200?op.objective+' [Stopped: '+op.stop+']':op.objective
+        const goal=entry.length>240?'too-long':earlierWork.includes(entry)?'duplicate':earlierWork.length>=12?'full':'saved'
+        if(goal==='saved')book.change({action:'remember',kind:'goal',approved:true,text:entry,hours:24},old.revision,now)
+        const before=lessons.list(now).length
         for(const row of op.observations){
           if(lessons.list(now).length>=16)break
           const text=JSON.stringify(row)
           if(text.length<=240)lessons.learn({approved:true,type:'relationship',text,reason:'Observed exchange. Expertise and future availability unverified.',
             outcome:row.event==='shared evidence'?'accepted':'rejected'},true,now)
         }
-        return true
+        return {goal,observationsOmitted:op.observations.length-(lessons.list(now).length-before)}
       }
+      case 'revise':
+        requireThat(op.approved===true&&op.corrections.length===3&&
+          op.corrections.every(t=>typeof t==='string'&&t.trim()&&t.length<=180))
+        return proposed(await infer({stage:'evolve',input:{ownerCorrections:op.corrections}}))
       case 'evolve':
         requireThat(earlierWork.length>=2)
         return proposed(await infer({stage:'evolve',input:{earlierWork,observations}}))

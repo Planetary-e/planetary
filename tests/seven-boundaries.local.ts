@@ -112,7 +112,10 @@ test('Two real macOS workers · sandbox, encrypted restart, projection, forgetti
     const memory=(objective:string,id:string,context:string):Operation=>({
       kind:'remember',objective,approved:true,observations:[{id,context,event:'shared evidence'}]
     })
-    await owner.run(memory('Owner history HU-45','fern','Earlier session MM-66'),now)
+    assert.deepEqual(await owner.run({kind:'remember',approved:true,objective:'x'.repeat(241),observations:[]},now),
+      {goal:'too-long',observationsOmitted:0})
+    assert.deepEqual(await owner.run(memory('Owner history HU-45','fern','Earlier session MM-66'),now),
+      {goal:'saved',observationsOmitted:0})
     await peer.run(memory('Independent work WK-29','owner','Peer copy TA-77'),now)
     for(const [worker,own,other] of [[owner,ownerHome,peerHome],[peer,peerHome,ownerHome]] as const){
       const paths=[db(own),key(own),db(other),key(other),holdout]

@@ -298,10 +298,10 @@ async function verified(name:string,sha:string,signal:AbortSignal) {
   return path
 }
 
-function call(socketPath:string, signal:AbortSignal, body?:object,tokenize=false,key?:string):Promise<any> {
+function call(socketPath:string, signal:AbortSignal, body?:object,tokenize=false,key?:string,slots=false):Promise<any> {
   return new Promise((resolve,reject)=>{
     const req = request({socketPath,signal,agent:false,method:body?'POST':'GET',
-      path:tokenize?'/tokenize':body?'/v1/chat/completions':'/health',headers:{'content-type':'application/json',...(key&&{authorization:'Bearer '+key})}},res=>{
+      path:slots?'/slots':tokenize?'/tokenize':body?'/v1/chat/completions':'/health',headers:{'content-type':'application/json',...(key&&{authorization:'Bearer '+key})}},res=>{
       let value = ''
       res.setEncoding('utf8')
       res.on('error',reject)
@@ -440,8 +440,9 @@ async function isolatedGemma(signal:AbortSignal,config:Reasoning,usage?:Usage){
 }
 
 async function launch(signal:AbortSignal, usage:Usage|undefined, config:Reasoning,
-  pinned={file:model,sha:'00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4'},windowSize:number=contextTokens,study?:StudyMeter,isolated?:{dir:string,ready:(e:Endpoint)=>void},cpu=false,monitor?:(v:AgentUsage)=>void) {
+  pinned={file:model,sha:'00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4'},windowSize:number=contextTokens,study?:StudyMeter,isolated?:{dir:string,ready:(e:Endpoint)=>void},cpu=false,monitor?:(v:AgentUsage)=>void,scheduling?:1|2) {
   requireThat(process.platform==='darwin' && process.arch==='arm64')
+  const slots=scheduling??1
   const weights = await verified(pinned.file,pinned.sha,signal)
   const archive = await verified('runtime.tgz','70f1232461e26b002b1fe414e355fb4e5da89aac935632df3f035c683294881b',signal)
   signal.throwIfAborted()
@@ -458,7 +459,8 @@ async function launch(signal:AbortSignal, usage:Usage|undefined, config:Reasonin
   const child = spawn('/usr/bin/sandbox-exec',['-p',sandbox(root,weights),join(root,'llama-b13331','llama-server'),
     ...(key?['--api-key-file',join(root,'auth')]:[]),
     ...(cpu?['--device','none','--n-gpu-layers','0','--threads','5','--no-repack','--batch-size','256','--ubatch-size','128']:[]),
-    '--host',socket,'--offline','--no-webui','--model',weights,'--ctx-size',String(windowSize),'--parallel','1',
+    '--host',socket,'--offline','--no-webui','--model',weights,'--ctx-size',String(windowSize*slots),'--parallel',String(slots),
+    ...(scheduling?['--slots']:[]),
     '--cache-ram',(study?.cache??config.loop)?'256':'0','--no-context-shift','--no-warmup','--n-predict',String(maximum),
     '--reasoning',budget?'auto':'off','--reasoning-format','deepseek','--reasoning-budget',String(budget),
     '--no-reasoning-preserve'],
@@ -493,23 +495,28 @@ async function launch(signal:AbortSignal, usage:Usage|undefined, config:Reasonin
       await delay(150)
     }
     requireThat(!closed && !startup.aborted,'Offline model failed to start.')
+    if(scheduling){
+      const pool=await call(socket,startup,undefined,false,key,true)
+      requireThat(Array.isArray(pool)&&pool.length===slots&&pool.every(s=>s.n_ctx===windowSize),
+        'Unable to verify the requested slot capacity.')
+    }
     if(key)isolated!.ready({socket,key})
   } catch (e) { stop(); await exit; throw e }
-  let busy = false
+  let busy = 0
   return {
     get closed(){return closed},
     async close(){ stop(); await exit },
     async choose(input:unknown, deadline:AbortSignal) {
       deadline.throwIfAborted()
       signal.throwIfAborted()
-      requireThat(!closed && !busy)
+      requireThat(!closed && busy<slots)
       const job = format(input,config,!!monitor)
       if(study){
         requireThat(job.response_format.json_schema.name==='measure')
         job.max_tokens=maximum
         job.cache_prompt=study.cache
       }
-      busy = true
+      busy++
       deadline.addEventListener('abort',stop,{once:true})
       try {
         const start=performance.now()
@@ -553,7 +560,7 @@ async function launch(signal:AbortSignal, usage:Usage|undefined, config:Reasonin
           usage.completed++
         }
         return result.text
-      } finally { busy = false; deadline.removeEventListener('abort',stop) }
+      } finally { busy--; deadline.removeEventListener('abort',stop) }
     }
   }
 }
@@ -570,12 +577,15 @@ export async function startQwen(signal:AbortSignal, usage?:Usage, config:Reasoni
 // A separate explicit entry point. Existing participant APIs retain the
 // validated schemas and generation limits of their own model profiles.
 export type AgentUsage={input:number,output:number,ms:number,rssKiB:number,finish:string}
-export async function startCollaboration(model:'gemma'|'qwen',signal:AbortSignal,monitor:(u:AgentUsage)=>void){
+export async function startCollaboration(model:'gemma'|'qwen',signal:AbortSignal,monitor:(u:AgentUsage)=>void,scheduling?:1|2){
   requireThat(model==='gemma'||model==='qwen')
+  if(scheduling!==undefined)requireThat(process.argv.includes('--synthetic-only')&&
+    (scheduling===1||scheduling===2&&process.argv.includes('--two-slots')))
   const [id,sha]=candidates.e4b
   const engine=await launch(signal,undefined,quick,model==='gemma'?{file:'../exp041/'+id+'.gguf',sha}:undefined,
-    contextTokens,undefined,undefined,false,monitor)
+    contextTokens,undefined,undefined,false,monitor,scheduling)
   return {close:engine.close,async infer(job:Job,deadline:AbortSignal){
+    if(scheduling)requireThat(job.stage==='offer')
     return JSON.parse(await engine.choose({[job.stage]:true,...prompt(job)},deadline)) as Record<string,string>
   }}
 }
