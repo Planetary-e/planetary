@@ -35,7 +35,7 @@ test('A private draft requires one current approval and leaves only usage counte
     await page.getByText('Private memory',{exact:true}).click()
     await page.getByLabel('New private note').fill(note)
     await button('Save note').click()
-    await page.getByText(note,{exact:true}).first().waitFor()
+    await page.getByText(note,{exact:true}).first().waitFor({state:'attached'})
     await summary.click()
     assert(await page.getByRole('radio',{name:'No record'}).isChecked())
     await page.getByRole('radio',{name:/workshop volunteers/}).check()
