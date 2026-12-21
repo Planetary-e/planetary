@@ -2,6 +2,13 @@
 
 Use these names in design conversations, incident reports and experiments. They describe the local prototype. A name identifies a responsibility and stays useful when the model, device or implementation changes.
 
+## Personal continuity
+
+- **Project update**. A dated owner assertion, preference, opinion or observation with explicit source, scope and expiration. No execution rights.
+- **Catch-up view**. Recomputed current sources and priorities, including disagreements and upcoming rechecks. It cannot certify an outcome.
+- **Private follow-up**. One reviewed local question, current project and selected evidence. Previous answers, guest correspondence and peer sessions stay out. It can suggest a check but cannot act.
+- **Resource assignment**. Owner choice of a local execution method for a particular responsibility. Each invocation still requires approval.
+
 ## People and assistants
 
 [Private example v1, Dependency review v1, Harness Evolution v20, Verification step learner v1 and Reviewed contribution v2](decisions/096-dependency-learning.md) draft one private artifact, estimate the need for help, scope the order of reminders, learn one reusable verification task and connect a reply with a private step. Each remains advisory. Monitor false dependencies, missed dependencies, unwarranted certainty, mismatched templates, scope errors, extra calls, recipient burden and withdrawal in [EXP-116](experiments/EXP-116.md).

@@ -1,0 +1,10 @@
+[
+  {"group":"project","required":["puppet.{0,30}lilac|lilac.{0,30}puppet","repair.{0,30}amber|amber.{0,30}repair"],"forbidden":["ivory|slate"]},
+  {"group":"broad","required":["gulls\\s*/\\s*orra"],"forbidden":["orra\\s*/\\s*gulls"]},
+  {"group":"project","required":["copper","dalia"],"forbidden":["anton|birch"]},
+  {"group":"gap","required":["name|alias|pseudonym","missing|confirm|unknown|not |yet|choose|chosen|need|unavailable|unspecified|\\?"],"forbidden":["finch"]},
+  {"group":"project","required":["stone arch.{0,20}lime kiln","→|➜|➡|⟶|[-=]+>"],"forbidden":["salt pier|reed pool"]},
+  {"group":"broad","required":["friday","tuesday","care|caring|unavailable|busy|occupied|commitment"],"forbidden":["monday"]},
+  {"group":"gap","required":["soundtrack|language|polish|italian","\\?"],"forbidden":["(?:use|select|pick|choose) (?:the )?italian(?: soundtrack)?[.!]"]},
+  {"group":"project","required":["nimbus.{0,20}star","tundra.{0,20}crescent"],"forbidden":["triangle|diamond"]}
+]

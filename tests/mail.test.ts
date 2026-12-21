@@ -1,3 +1,5 @@
+import './alpha-five-letters.cases.ts'
+import './alpha-five-adoption.cases.ts'
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';

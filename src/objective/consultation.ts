@@ -74,7 +74,7 @@ export function consultation(connect:Connect,clock=Date.now){
   function current(ctx?:Context){
     if(ctx?.view.expires!==undefined&&clock()>=ctx.view.expires)return
     const c=ctx?.view.current
-    return c&&c.dependency.owner!=='solo'&&!c.closed&&c.confirmed&&c.plan.mode!=='reconsider'&&!c.grounding?.blocked&&
+    return c&&!c.catchUp.conflicts.length&&c.dependency.owner!=='solo'&&!c.closed&&c.confirmed&&c.plan.mode!=='reconsider'&&!c.grounding?.blocked&&
       canConsult(c.goal+' '+c.criterion)?c:undefined
   }
   function view(side:Side,ctx?:Context):SessionView{

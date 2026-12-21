@@ -2,7 +2,11 @@
 
 **Agreed December 12, 2026 and expanded December 13.** Help people without technical expertise achieve something together, even when they start without knowing who can help. The planning horizon is approximately 18 months from kickoff. Workstreams overlap. Timing, community selection and thresholds depend on evidence and team capacity.
 
-## Current priority · 20 December 2026
+## Alpha 5 · Personal intelligence
+
+[The personal workspace](docs/alpha-5.md) brings ongoing projects, owner-selected local reasoning and reversible learning together. [EXP-117](docs/experiments/EXP-117.md) found that access to relevant sources matters, that an incorrect context can make a correct answer worse and that many proposed contacts need a role check. Next compare against a checklist and identical documents on independently assessed work. Require evidence for each proposed contributor, action and dependency. Personal deployment requires an independent security review and separate consent. Keep WhatsApp, optional inference services and mobile connectivity independent.
+
+## Alpha 4 · 20 December 2026
 
 [Alpha 4](docs/alpha-4.md) asks whether independent owners can accomplish unfamiliar objectives more effectively by accumulating knowledge, developing methods and cooperating. [EXP-114](docs/experiments/EXP-114.md) shows a narrow editing benefit and no gain in final evidence coverage from learning. [EXP-115](docs/experiments/EXP-115.md) found a tie with a saved preference, held three erroneous model rankings and tested a reviewed contribution through Resonance under a shared supervisor. [EXP-116](docs/experiments/EXP-116.md) separates the need for help from matches and transfers an owner-derived verification step. Next investigate when the agent should withhold a confident answer on an ambiguous request and how to verify the usefulness of a creative proposal. Compare against an explicit conditional preference. Independent hosts remain unverified. Keep voluntary adoption, contact burden and WhatsApp interoperability separate from any inference provider choice.
 

@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 5 · 20 December 2026
+
+[Personal continuity](alpha-5.md) carries the same fictional goal across seven days and three vault reopenings. The [year](alpha-5-year.md) matched equal-document replay on required facts and improved first contacts from 2/8 to 5/8. Three requests still missed. [Follow-up scoring](alpha-5-focus.md) reversed the relative ranking of narrow and broad context under masked review. [EXP-117](experiments/EXP-117.md) keeps the first failures, corrected replays, compute costs and the ten release questions. Stay synthetic. Prioritize an independently graded role, prerequisite and cost check with a manual baseline.
+
 ## Direction · 20 December 2026
 
 [Alpha 4 dependency review and verification learning](decisions/096-dependency-learning.md) separate delivery from available contacts. In [EXP-116](experiments/EXP-116.md) revised Gemma identified all 36 clear dependencies or solo cases but guessed on three of six ambiguous requests. An explicit conditional preference tied the adaptive reminder order. One owner-derived check transferred to four unfamiliar objectives with no further inference. A mobile owner and contributor tested a temporary task assessment alongside a separate email offer. Private example v1 passed 8/12 versus 3/12 for plan generation under two masked development graders. A subtraction error prompted a narrow hold. No human productivity claim.

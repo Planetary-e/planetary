@@ -25,7 +25,16 @@ export function matchPeople(text:string){
 export function calculations(text:string,notes:Note[],replies:Reply[]){
   // The account balance is not the owner's permission to spend. A date,
   // matched grant or unfamiliar amount cannot silently raise a project cap.
-  const statements=[text,...notes.filter(n=>n.source==='Owner note').map(n=>n.text)].join(' ')
+  // Compare only a narrow, positive assertion of an upfront requirement.
+  // Never treat an amount in a request or quote as available funds.
+  const advances=new Map<string,number>()
+  for(const n of notes){
+    if(n.state!=='confirmed'||n.category!=='fact')continue
+    const m=/^[\p{L} -]{1,60} requires €(\d{1,6}) in advance\.?$/iu.exec(n.text)
+    if(m&&!/\b(?:never|not|no|unless|if|perhaps|formerly|previously|neither|unlikely)\b/i.test(n.text))
+      advances.set(n.id,Number(m[1]))
+  }
+  const statements=[text,...notes.filter(n=>!advances.has(n.id)&&n.state==='confirmed'&&(n.source==='Owner note'||n.category==='fact'||n.category==='preference')).map(n=>n.text)].join(' ')
   const money=statements.match(/€|\bEUR\b|\beuros?\b/gi)??[]
   const budget=statements.match(/\b(?:budget(?: of)?|at most|limit(?: of)?|no more than|never spend more than|cap(?: of)?)\s*€\s*(\d{1,3},\d{3}|\d{1,6})(?![\d.,]\d)(?!\d)/i)
   const ledger=notes.some(n=>n.id==='ledger')
@@ -33,7 +42,7 @@ export function calculations(text:string,notes:Note[],replies:Reply[]){
   const cap=unclear?undefined:budget?Math.min(Number(budget[1].replace(',','')),ledger?1200:Infinity):ledger?1200:undefined
   const lines:string[]=unclear?['Clarify the available budget and currency before comparing costs.']:[]
   for(const n of notes){
-    const t=terms[n.id]
+    const t=advances.has(n.id)?{upfront:advances.get(n.id)}:terms[n.id]
     if(!t||n.state!=='confirmed')continue
     if(t.upfront!==undefined&&cap!==undefined){
       const diff=cap-t.upfront
@@ -67,6 +76,10 @@ export function outline(goal:string,criterion:string,notes:Note[],seek=true):Dra
       !facts.length?'No matching confirmed source. Identify a source or add a private note.':''
   const tasks:string[]=[]
   if(uncertain)tasks.push('Resolve the open claim in '+uncertain.source+' before relying on it.')
+  // Ask the owner to check an explicit prerequisite. Quote their own record
+  // intact so that negations and exceptions cannot turn into instructions.
+  for(const n of facts.filter(n=>n.project&&n.category==='fact'&&/\bbefore\b/i.test(n.text)).slice(0,3))
+    tasks.push('Check the prerequisite in '+n.source+' against the plan. Owner record · “'+n.text+'”')
   const checks=calculations(text,notes,[])
   for(const result of checks.slice(0,2))tasks.push('Verify the inputs for '+result)
   if(facts.length)tasks.push('Extract the usable evidence from '+facts.slice(0,2).map(n=>n.source).join(' and ')+'.')

@@ -4,6 +4,12 @@ Use the [Planetary glossary](../docs/glossary.md) to identify the process being 
 
 For product decisions use the [shared goal comparison](../docs/shared-goal.md). Report participant effort and verified completion separately from software checks, model scores and simulated behaviour. Existing reference results retain their original scope.
 
+## Alpha 5 references
+
+Follow [EXP-117](../docs/experiments/EXP-117.md). [Model matrix v1](../docs/alpha-5-matrix.md) checks model costs, exact responses and warm latency on one bank. [Personal context](../docs/alpha-5-focus.md) and the [year](../docs/alpha-5-year.md) have separate inputs and scoring rules. Keep the keys out of participant contexts. Report misses and masked review separately.
+
+The existing comparator fingerprints its inventory code. The first [provisional snapshot](platform-alpha-five-preliminary.json) changed that fingerprint and failed the earlier intelligence comparator. The release restores the original comparator, registers cases through existing test files and uses a separate [Alpha 5 software snapshot](platform-alpha-five.json). Run `NODE_OPTIONS=--experimental-transform-types npm run eval -- --against=benchmarks/platform-alpha-five.json`. This is a repeatability check, never a live semantic comparison. The legacy source digest is shallow. Rerun targeted objective tests after changing nested files even when this digest is unchanged.
+
 ## Platform evaluation v1
 
 Run from the Planetary Git root with the installed dependencies and Node 24.15+ on the 24 series. The default comparison uses synthetic data and starts local test listeners. It needs no model installation, credentials or separate checkout.

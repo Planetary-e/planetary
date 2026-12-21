@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-117](EXP-117.md) evaluates seven days of use, twelve simulated months, personal context and independent local model choices. It reports both automated and masked outcomes.
+
 [EXP-116](EXP-116.md) separates needing another person from finding a contact, compares two offline assessments and tests a new verification step across projects. An explicit conditional rule tied learning.
 
 [EXP-115](EXP-115.md) exercises one objective with offline Gemma, test email and a separately controlled Resonance contribution. A source check caught three incorrect rankings. Learned opening preferences tied simpler alternatives.

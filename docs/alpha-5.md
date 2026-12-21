@@ -1,0 +1,49 @@
+# Alpha 5 · Pick up where you left off
+
+Use only invented information. Inés Vidal runs an engineering business, works on an open network and still has a life outside work. Try recovering her plan after an interrupted week. A model and another Planetary account are optional.
+
+## Start with the week
+
+On the computer running the node, use Node 24.15 or a newer 24.x release. From the Planetary repository install dependencies with `npm ci --ignore-scripts` if missing. Then run
+
+```sh
+npm run build
+node scripts/alpha-five-week.ts --preview
+```
+
+Open the printed **first-owner.html** file locally. Choose **Open the fictional workspace**. The second printed file is your private working brief. The demonstration uses a new private temporary directory and an in-memory SMTP mailbox. The launcher contains a credential. Do not send it to anyone. Quit with Ctrl+C. Each new week run starts a separate rehearsal. Kept temporary directories and unencrypted downloads need separate deletion.
+
+Use `node scripts/alpha-five-week.ts --preview --gemma` on a prepared Mac to add a private answer using the eight shown matching records. See [model setup](local-network.md#local-gemma-setup) and [the measured configuration](alpha-5-matrix.md). A failed installation never starts a cloud call.
+
+## Start your own fictional project
+
+Use `npm run alpha:5` for a persistent workspace with the original fictional material and no completed demonstration. The default private directory is `../runtime/alpha-five`. Restart with the same command and open the newly printed launcher. Use a separate owner-only PLANETARY_RUNTIME outside the repositories to isolate other rehearsals. Earlier Alpha launchers keep their own directories. The owner app is shared. The current build reads earlier objective vaults and writes version 16. Older binaries cannot read upgraded workspaces. Avoid opening an original vault with an older build. Back up the entire closed fictional runtime before testing migration.
+
+1. State the outcome you want. Confirm or change the proposed success test. Try starting alone. The local outline, source list, checks, tasks and private report work without a model.
+2. Open **Tell me what changed**. Save a fact, a preference or an unverified account with a source and duration. Project updates default to this objective. To correct a source, choose the original record. Replacement removes that record wherever used. Check the new scope and lifetime. Two different factual assertions with the same topic trigger a hold. Topic matching misses paraphrases and the historic simple note path has no conflict key.
+3. **Ask about this project** shows the exact evidence for one local follow-up. It starts with attached facts and preferences when present. Include other matching notes explicitly for broader advice. A new question replaces the previous exchange. The model sees the question, goal, criterion, explicit scope and selected notes. It cannot see tasks, previous conversation, email or the partner directory. Its answer cannot change the plan. Check suggestions against primary documents.
+4. **How I get help** sets separate choices for drafting and judging the need for help. No AI leaves both roles manual when chosen for both. The usage counter covers successful objective calls after the upgrade. Spending on external inference is disabled. See [provider status](alpha-5-providers.md).
+5. To see the guest flow, use a fresh workspace and a confirmed objective that allows contact. Under **Ask a guest by test email**, ask Mira what she could offer for a public pilot. Only the displayed question is sent to a fictional responder. Review her reply now. No permissions follow. **Dismiss reply** clears the view. A single attempt per fictional workspace prevents repeated requests after a refusal or uncertain delivery. This is a prototype limitation.
+6. In **Private memory**, remove any record you no longer want. Under the learning controls, inspect and approve a candidate, stop use or forget its evidence. Follow the [verification tutorial](alpha-4.md#learn-a-verification-step). Accepted tasks remain ordinary project records. Compare the private project report with **Take my information with me**. The latter is a readable JSON summary of project titles, personal records, learning summaries, preferences and usage. Neither is a restorable backup or a portable grant.
+
+## Safety and devices
+
+The service binds to 127.0.0.1. On a shared machine keep the private directory, launcher, downloads and browser profile inaccessible to other accounts. The software key shares the computer with the encrypted vault. A compromised session or host can read it. Current deletion changes the working records. It cannot revoke earlier delivery, manual copies, file-system snapshots or browser downloads. Unattended sessions, device loss, source credibility and enrollment require review before using real information.
+
+| Intended device | Safe rehearsal today | Still needed |
+|---|---|---|
+| M3 Pro | Measured here on Apple silicon with 18 GiB, Node 24.19. Run the above commands. | Independent physical peer. |
+| M4 Max | Same commands and pinned model prerequisites as M3. Start with a separate empty runtime. | Verify model digests, peak memory, cold starts, sleep and recovery on device. |
+| Intel Mac | Node 24, dependencies and the model-free preview only, if supported by that OS. | Minimum OS and memory, browser and performance tests. |
+| DGX Sparks and RTX machines | In separate Linux checkouts with Node 24 run `npm ci --ignore-scripts`, `npm run build` and `node scripts/alpha-five-week.ts` without model flags. | No NVIDIA inference adapter validated. Test a pinned local server on each host independently before considering remote access. Split production and design roles, weights, credentials and workspaces. |
+| iPhone | Desktop Chromium at 375 pixels only. | Real Safari, pairing, revocation and interrupted sessions. |
+
+### Proposed mobile pilot, disabled
+
+Keep the primary node on loopback. Do not port-forward it, share launcher URLs or publish a proxy. The pilot needs an authenticated device channel, an owner-confirmed pairing code checked on both displays, a device-bound short session, TLS with pinned service identity, explicit origin and request verification, and immediate per-device revocation. A private network alone would not satisfy these requirements. An iPhone should not receive the desktop bearer secret. Keep credentials and mail out of analytics, history, notifications, backups and offline caches. On disconnect expire pending approvals and require a fresh view before resubmission.
+
+The pilot should use [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html) when reviewing authentication, replay resistance and session lifecycle. This is a proposed test design. It does not claim a NIST assurance level.
+
+The proposed configuration for the future transport test is one loopback owner process, one paired read-only phone, ten minutes maximum session, one-use approval challenges bound to device, exact payload, expiry and revision, no proxy forwarding and no cloud fallback. There is no remote listener or deployable pairing configuration in this release. Before enabling it, use an isolated synthetic network to test stolen device, forged origin, swapped endpoint, replay, suspended tab, clock rollback, stale approval and lost connection after sending. Require rejection without a second send, a way to revoke from the primary node, and independent security review. Current local timestamps and software custody cannot defend against a malicious host.
+
+For two browser roles on one Mac use the [reviewed Resonance pair](alpha-4.md#ask-a-second-person-on-this-computer). The [transfer exercise](alpha-5-transfer.md) separately covers two temporary stores and an optional new owner. [Results and remaining questions](experiments/EXP-117.md).

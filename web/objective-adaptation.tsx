@@ -14,7 +14,7 @@ export function Dependency({work,send}:{work:Work,send:Send}){
     <p>{why}</p>
     {assessment&&<>
       {assessment.evidence&&<blockquote>{assessment.evidence}</blockquote>}
-      <small>Gemma · {(assessment.ms/1000).toFixed(1)} seconds · {assessment.input} input and {assessment.output} output tokens</small>
+      <small>{work.dependency.previousEngine} · {(assessment.ms/1000).toFixed(1)} seconds · {assessment.input} input and {assessment.output} output tokens</small>
     </>}
     {need==='outside'&&!work.contacts.length&&!work.replies.length&&<p>No current offer. Identify the missing skill or decision before depending on anyone.</p>}
     {canReview&&<>
@@ -24,9 +24,9 @@ export function Dependency({work,send}:{work:Work,send:Send}){
         {(owner||assessment)&&<button className={secondary} onClick={()=>send({kind:'need',need:'reset'})}>Reset assessment</button>}
       </div>
       <small>No one is contacted. Changing the scope removes a previous AI draft and any added verification suggestion. Your choice guides the plan and any learning you enable.</small>
-      {!owner&&<details className="ob-inset">
+      {!owner&&work.dependency.enabled&&<details className="ob-inset">
         <summary>Check with local AI</summary>
-        <p>One offline Gemma call with just the following text. No directory, memory, or messages. Up to two minutes.</p>
+        <p>One offline {work.dependency.engine} call (up to {work.dependency.limit} generated tokens) with just the following text. No directory, memory, or messages. Up to two minutes.</p>
         <p>{work.goal}</p>
         <p>{work.criterion||'No criterion yet.'}</p>
         <button className={secondary} onClick={()=>send({kind:'reviewNeed',goal:work.goal,criterion:work.criterion,approved:true})}>Check who is needed</button>
