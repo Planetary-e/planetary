@@ -1,0 +1,132 @@
+[
+  {
+    "question": "Which embossed symbol marks the ticket window on the Bracken ferry?",
+    "records": [
+      {
+        "source": "Sea Poppy ferry · access audit",
+        "text": "A raised crescent marks the ticket window. The tactile panel is fixed at elbow height."
+      },
+      {
+        "source": "Dunlin ferry · passenger guide",
+        "text": "The embossed symbol at the ticket window is a spiral."
+      },
+      {
+        "source": "Bracken ferry · boarding inspection",
+        "text": "A ridged star identifies the ticket window."
+      },
+      {
+        "source": "Bracken ferry · deck fittings",
+        "text": "The luggage hatch has a smooth oval. Keep the spare embossed symbols in the deck locker."
+      },
+      {
+        "source": "Mallow ferry · retrofit diary",
+        "text": "The ticket window now carries an embossed square instead of the painted stripe."
+      }
+    ],
+    "expected": 2
+  },
+  {
+    "question": "For the Pomelo kiln, what glaze code did the potters settle on for the tea bowls?",
+    "records": [
+      {
+        "source": "Pomelo kiln · firing notes",
+        "text": "The potters chose glaze H-31 for the tea bowls after the small test batch."
+      },
+      {
+        "source": "Quince kiln · studio log",
+        "text": "The glaze code for the tea bowls is H-13."
+      },
+      {
+        "source": "Nectarine kiln · order sheet",
+        "text": "The potters settled on glaze R-12 for the tea bowls. Use a single dip."
+      },
+      {
+        "source": "Pomelo kiln · trimming bench",
+        "text": "The saucers take glaze code B-76. Keep them separate from the tea bowls."
+      },
+      {
+        "source": "Citron kiln · colour chart",
+        "text": "Only glaze N-88 belongs on the tea bowls in this firing."
+      }
+    ],
+    "expected": 0
+  },
+  {
+    "question": "Where should I mount the dawn microphone for the Blue Fen bird census?",
+    "records": [
+      {
+        "source": "Grey Reed census · recorder plan",
+        "text": "Mount the dawn microphone on the west observation tower, just below the rail."
+      },
+      {
+        "source": "Salt Flats census · acoustic survey",
+        "text": "The dawn microphone belongs on the roof of the hide."
+      },
+      {
+        "source": "Blue Fen census · evening round",
+        "text": "The dusk microphone hangs under the jetty while the dawn team is off duty."
+      },
+      {
+        "source": "Heather Pool census · bird count",
+        "text": "The bird census coordinator wants the dawn microphone beside the willow gate."
+      },
+      {
+        "source": "Blue Fen census · acoustic survey",
+        "text": "Fasten the dawn microphone to the eastern sluice post. Use the padded clamp."
+      }
+    ],
+    "expected": 4
+  },
+  {
+    "question": "Which thread was approved for rebinding the Ember atlas?",
+    "records": [
+      {
+        "source": "Ember atlas · conservation desk",
+        "text": "The Ember atlas needs a new spine lining in unbleached cotton. Thread samples are in the drawer."
+      },
+      {
+        "source": "Bindery decisions · spring batch",
+        "text": "The conservator approved waxed linen thread for rebinding the Ember atlas."
+      },
+      {
+        "source": "Ember atlas · reference material",
+        "text": "For comparison, rebinding the Ash atlas involved hemp thread."
+      },
+      {
+        "source": "Map collection · restoration ledger",
+        "text": "The approved thread for rebinding the Cinder atlas is braided silk."
+      },
+      {
+        "source": "Bindery supplies · open orders",
+        "text": "The workshop ordered flax thread for rebinding the charts in the Flare atlas."
+      }
+    ],
+    "expected": 1
+  },
+  {
+    "question": "Which exit cue should the stage manager use for the Kestrel puppet in the finale?",
+    "records": [
+      {
+        "source": "Kestrel puppet · rehearsal log",
+        "text": "During the finale the Kestrel puppet enters on three sharp knocks."
+      },
+      {
+        "source": "Prompt book · afternoon rehearsal",
+        "text": "The Heron puppet has a single whistle as its exit cue in the finale."
+      },
+      {
+        "source": "Kestrel puppet · stage manager notes",
+        "text": "The exit cue for the Kestrel puppet in the prologue is a drum roll."
+      },
+      {
+        "source": "Prompt book · signed running order",
+        "text": "In the finale, the stage manager sends the Kestrel puppet off at the second chime."
+      },
+      {
+        "source": "Puppet theatre · sound desk",
+        "text": "The Magpie puppet exits the finale on a burst of applause."
+      }
+    ],
+    "expected": 3
+  }
+]
