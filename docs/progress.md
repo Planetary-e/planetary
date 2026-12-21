@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 5 · Task requirements · 21 December 2026
+
+[Decision 104](decisions/104-task-requirements.md) maps 18 responsibilities. Ten have a measured comparison from existing archives, eight include Astra. [The owner guide](alpha-5.md#compare-task-requirements) shows results for saved settings. The Memory Evolver uses one-source evidence to suggest what to check during topic trials. Gemma quick passed all eight one-source questions but only five of sixteen two-source questions. Extra thinking changed those results to five and thirteen. This is a retrospective analysis. No automatic model selection or general minimum was established.
+
 ## Alpha 5 · Memory verification · 21 December 2026
 
 [Decision 103](decisions/103-memory-verification.md) adds an experimental local second reading for one approved lookup. [EXP-124](experiments/EXP-124.md) compares 32 Gemma and 32 Astra calls on identical synthetic evidence. Gemma fell from 12/16 to 8/16 when exact agreement was required. Astra stayed at 16/16. Neither released an answer on the four insufficient cases. The additional Gemma check lost four valid answers and kept one mismatch against the key. Retain the single reading by default. Compare future synthetic reader changes with Astra and separate unsafe claims from formatting errors.

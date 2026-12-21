@@ -6,6 +6,8 @@ For product decisions use the [shared goal comparison](../docs/shared-goal.md). 
 
 ## Alpha 5 references
 
+[Task map v1](../docs/decisions/104-task-requirements.md) runs in Local inference through [task map cases](../tests/alpha-five-task-map.cases.ts). Run `node scripts/alpha-five-task-map.ts` offline to reproduce matched success counts and missing evidence for each profile. The [report](../scripts/alpha-five-task-map.ts) checks the source archives for EXP-118, EXP-120 and EXP-124. A score of zero and an absent comparison have different meanings. There is no model authorization path.
+
 [EXP-124](../docs/experiments/EXP-124.md) registers Memory lookup v4 under Local inference through [verification cases](../tests/alpha-five-verification.cases.ts). Run `node scripts/alpha-five-verification-report.ts` offline to compare incorrect releases, false holds, correct outputs and usage for Gemma and Astra. The separate live CLI requires explicit authority to use a subscription on synthetic data.
 
 [EXP-123](../docs/experiments/EXP-123.md) registers Project update v3 and Memory lookup v3 under Local inference through [capture cases](../tests/alpha-five-capture.cases.ts). Run `node scripts/alpha-five-capture.ts` for context sizes and ranks. Use `node scripts/alpha-five-capture-report.ts` for strict cited answers, abstentions, disclosure and costs. Preserve the separate diagnostic for phrase boundaries.

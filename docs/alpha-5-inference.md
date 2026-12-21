@@ -1,5 +1,7 @@
 # Alpha 5 inference and capability audit
 
+[Task map v1](decisions/104-task-requirements.md) links the owner and Memory Evolver to historical results by task, model and reasoning budget. It runs locally with zero inference calls. Unmeasured configurations remain unknown. No qualification can grant permission.
+
 [EXP-124](experiments/EXP-124.md) adds a synthetic reference using Astra high with a separate session for each reading. In the product the optional second reading uses the same assigned local model and budget in a fresh worker. Both invocations share a 120-second deadline. Any approved optional fields are repeated exactly.
 
 [EXP-120](experiments/EXP-120.md) compares local readers and a separately authorized Astra reference. The CPU profile and subscription CLI are research controls. Neither is an owner option. No background escalation or provider access was added.

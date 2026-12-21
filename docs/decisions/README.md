@@ -105,6 +105,7 @@
 | [101](101-memory-context.md) | Alpha 5 preview | Compare owner-approved topic hints against plain passages and require correctly cited answers |
 | [102](102-memory-capture.md) | Alpha 5 preview | Preserve a project heading separately and compare exact answers on the same passages |
 | [103](103-memory-verification.md) | Alpha 5 experiment | Check an excerpt with a second blind local reading before release on request |
+| [104](104-task-requirements.md) | Alpha 5 preview | Share task requirements and matched model evidence with the owner and Memory Evolver |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 
