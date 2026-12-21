@@ -1,6 +1,6 @@
 import { projectContext,withHeadings,type Snapshot } from './memory-context.ts'
 import { attribution,checkExcerpt,claimTopic,describeClaim,type Claim } from './claim.ts'
-import { describeStudy,liveStudy,startStudy,teach,prepareContextCheck,scoreContext,type MemoryStudy } from './memory-evolver.ts'
+import { nextMemoryCheck,describeStudy,liveStudy,startStudy,teach,prepareContextCheck,scoreContext,type MemoryStudy } from './memory-evolver.ts'
 import { corroborate,memoryJob,readFinding,verificationJob,type Finding } from './memory-reader.ts'
 import { memoryCall,proposeClaim } from './writer.ts'
 import { inspect,type Inspection } from './review.ts'
@@ -294,6 +294,7 @@ function prepare(s:Workspace,g:Goal,now:number){
   }))
   return {signals,sources,excluded,view:{pool,...(Object.keys(availableHeadings).length?{availableHeadings}:{}),
     memoryEngine:memory.label,memoryLimit:memory.ceiling,canLookup:open&&!!memory.start,
+    ...(g.study?{nextMemoryCheck:nextMemoryCheck(g.study,s.resources??standard)}:{}),
     study:g.study&&describeStudy(g.study),projectContext:sources.filter(n=>n.project===g.id).map(n=>n.text),canAsk,answer:g.answer,canAskGuest,catchUp:summary,draftEngine:engine.label,draftLimit:engine.ceiling,previousEngine:ai?g.draftEngine??'Gemma':undefined,example:ai?.example,dependency,suggestedTask,procedureEligible,grounding,id:g.id,goal:g.goal,criterion:g.criterion,confirmed:g.confirmed,plan,tasks,checks,suggested,next,
     calculations:facts,evidence,context,contacts:disputed||grounding?.blocked||g.closed||draft.mode==='reconsider'?[]:contacts,replies,report,verdict,closed:g.closed,usage,canReason,canFinish,canChange,learningEligible}}
 }

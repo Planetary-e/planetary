@@ -33,7 +33,7 @@ export type ObjectiveView={
   procedure?:ProcedureView,now:number,relationships:{id:string,name:string,until:number}[],expires?:number,goals:{id:string,goal:string,closed:boolean}[],notes:Note[],learning?:LearningView,
   current?:{
     availableHeadings?:Record<string,string>,pool:Note[],projectContext:string[],answer?:Reflection,canAsk:boolean,catchUp:ReturnType<typeof import('./continuity.ts').catchUp>,canAskGuest:boolean,
-    memoryEngine:string,memoryLimit:number,canLookup:boolean,study?:MemoryStudyView,
+    memoryEngine:string,memoryLimit:number,canLookup:boolean,nextMemoryCheck?:string,study?:MemoryStudyView,
     draftEngine:string,draftLimit:number,previousEngine?:string,
     dependency:{engine:string,previousEngine?:string,enabled:boolean,limit:number,need:Need,why:string,owner?:Need,assessment?:Awaited<ReturnType<typeof reviewDependency>>,canReview:boolean},
     example?:boolean,suggestedTask?:string,procedureEligible:boolean,grounding?:{warnings:string[],sources:string[],blocked:boolean},canReason:boolean,canFinish:boolean,canChange:boolean,learningEligible:boolean,id:string,goal:string,criterion:string,confirmed:boolean,plan:Draft,tasks:{text:string,done:boolean}[],

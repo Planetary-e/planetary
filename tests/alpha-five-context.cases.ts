@@ -98,6 +98,7 @@ test('Only a correct excerpt with the sole right citation earns credit, even whe
   for(const bad of [raw('',0),raw(cmd.answer,0),raw(cmd.answer.slice(0,1),cmd.candidate.ids.indexOf(cmd.target)+1),'{}']){
     const next=await submit(s,cmd,double(i=>i===1?baseline:bad).services)
     assert.equal(view(next).study?.phase,'withdrawn')
+    assert.match(view(next).nextMemoryCheck!,/original answer passed/)
     await assert.rejects(submit(next,{kind:'approveMemory',project,version,approved:true}))
   }
   assert.equal(grade({hold:'missing'},undefined,''),'abstain')

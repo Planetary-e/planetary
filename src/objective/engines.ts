@@ -1,3 +1,4 @@
+import { memoryChoice } from './task-map.ts'
 import { requireThat } from '../policy.ts'
 import { shape } from '../tools/contract.ts'
 import { gemmaId,modelId,startGemma,startQwen } from '../qwen.ts'
@@ -35,7 +36,7 @@ export function localEngine(selection:Assignment,role:'draft'|'dependency'){
 // Only Gemma memory jobs get the EXP-120 medium budget by default.
 export function memoryEngine(selection:Assignment){
   validateAssignment(selection)
-  const name=selection.memory??(selection.draft==='gemma'?'thinking':selection.draft)
+  const name=memoryChoice(selection)
   if(name!=='thinking')return localEngine({...selection,draft:name},'draft')
   const config:Reasoning={effort:'medium',loop:false}
   return {name,label:'Gemma with thinking',config,ceiling:192+thinkingTokens.medium,start:startGemma}
