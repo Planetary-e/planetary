@@ -1,10 +1,12 @@
+import { Connections } from './connections.tsx'
+import type { ConnectionAction,ConnectionState } from '../src/objective/connections.ts'
 import { PreflightContext,usePreflight } from './preflight.tsx'
 import { Contribution } from './contribution.tsx'
 import { useEffect,useRef,useState } from 'react'
 import type { MailReview,ObjectiveAction,ObjectiveView } from '../src/objective/contract.ts'
 import { Objectives } from './objective.tsx'
 
-type State={letter?:MailReview,paired?:boolean,view:ObjectiveView,revision:string}
+type State={connections?:ConnectionState,letter?:MailReview,paired?:boolean,view:ObjectiveView,revision:string}
 export function ObjectiveSession({token}:{token:string|null}){
   const advice=usePreflight()
   const [state,show]=useState<State>()
@@ -12,20 +14,23 @@ export function ObjectiveSession({token}:{token:string|null}){
   const [busy,setBusy]=useState(false)
   const running=useRef<AbortController|null>(null)
   const tabs=useRef<BroadcastChannel|null>(null)
-  async function send(command?:ObjectiveAction){
+  async function send(command?:ObjectiveAction|ConnectionAction){
     if(running.current)return
+    if(command&&command.kind!=='disconnect'&&state?.connections?.mode==='workshop'&&
+      !confirm('This change stops both workshop nodes and removes the team’s temporary notes and test mail. End the workshop and continue?'))return
     const control=running.current=new AbortController()
     setBusy(true)
     warn('')
     const headers={authorization:'Bearer '+token,'content-type':'application/json'}
-    async function read(action?:ObjectiveAction){
-      const response=await fetch('/api/objectives',{method:action?'POST':'GET',headers,credentials:'omit',
+    async function read(action?:ObjectiveAction|ConnectionAction){
+      const managing=action?.kind==='connect'||action?.kind==='pair'||action?.kind==='disconnect'
+      const response=await fetch(managing?'/api/connections':'/api/objectives',{method:action?'POST':'GET',headers,credentials:'omit',
         redirect:'error',cache:'no-store',signal:action?control.signal:AbortSignal.timeout(6000),
         body:action?JSON.stringify({revision:state?.revision,expires:state?.view.expires??null,command:action}):undefined})
       const data=await response.json()
       if(!response.ok)throw Error(data.error)
       if(action)control.signal.throwIfAborted()
-      advice.complete(action,data.view)
+      advice.complete(managing?undefined:action,data.view)
       show(data)
     }
     try{
@@ -61,8 +66,31 @@ export function ObjectiveSession({token}:{token:string|null}){
     const timer=setTimeout(()=>show(current=>current===state?{...state,letter:undefined,view:{...state.view,conditionCheck:undefined,review:undefined,proposal:undefined,finding:undefined}}:current),5*60*1000)
     return ()=>clearTimeout(timer)
   },[state])
+  useEffect(()=>{
+    if(!state?.connections||state.connections.mode==='off'||state.connections.mode==='contributor')return
+    const control=new AbortController()
+    let polling=false
+    async function check(){
+      if(document.hidden||polling||running.current)return
+      polling=true
+      try{
+        const response=await fetch('/api/connections',{headers:{authorization:'Bearer '+token},
+          redirect:'error',cache:'no-store',credentials:'omit',
+          signal:AbortSignal.any([control.signal,AbortSignal.timeout(3000)])})
+        if(!response.ok)return
+        const update=await response.json()
+        if(!control.signal.aborted&&!update.busy&&!running.current&&
+          (update.revision!==state?.revision||update.connections.mode!==state?.connections?.mode))await send()
+      }catch{/* A disconnected view cannot approve a stale revision. */}
+      finally{polling=false}
+    }
+    const timer=setInterval(check,1500)
+    document.addEventListener('visibilitychange',check)
+    return ()=>{clearInterval(timer);control.abort();document.removeEventListener('visibilitychange',check)}
+  },[state])
   if(!state)return <main className="loading-screen">{error?<div role="alert">{error} <button type="button" onClick={()=>location.reload()}>Reload</button></div>:'Opening your objectives…'}</main>
   return <PreflightContext.Provider value={advice}><Objectives letter={state.letter} dismiss={()=>show({...state,letter:undefined})} view={state.view} send={send} busy={busy} cancel={()=>running.current?.abort()} error={error}
+    connections={state.connections&&state.view.current&&<Connections key={state.connections.mode} state={state.connections} work={state.view.current} send={send}/>}
     consultation={state.paired&&<Contribution key={state.revision} token={token} workspace={state.revision} tasks={state.view.current?.tasks}/>}
     classic={()=>location.assign('/first-owner')}/></PreflightContext.Provider>
 }

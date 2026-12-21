@@ -28,7 +28,7 @@ function plain(value:unknown){
 
 // Trusted local rehearsal. The supervisor coordinates consent and lifetime.
 // The receiving view uses only decoded application messages, never the sender's draft.
-export function consultation(connect:Connect,clock=Date.now){
+export function consultation(connect:Connect,clock=Date.now,onEnd?:()=>void){
   const start=clock(),controller=new AbortController()
   let until=start+600000,phase:Phase='invitation',revision=randomUUID()
   const approved=new Set<Side>()
@@ -49,6 +49,7 @@ export function consultation(connect:Connect,clock=Date.now){
     done?.()
     endpoint?.close()
     endpoint=undefined
+    onEnd?.()
   }
   function valid(){
     if(clock()<start||clock()>=until)end()

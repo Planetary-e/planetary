@@ -10,7 +10,7 @@ import './objective.css'
 
 type Send = (action:ObjectiveAction)=>void
 type Work = NonNullable<ObjectiveView['current']>
-type Props = {letter?:import('../src/objective/contract.ts').MailReview,dismiss:()=>void,consultation?:React.ReactNode,view:ObjectiveView,send:Send,busy:boolean,cancel:()=>void,error:string,classic:()=>void}
+type Props = {letter?:import('../src/objective/contract.ts').MailReview,dismiss:()=>void,connections?:React.ReactNode,consultation?:React.ReactNode,view:ObjectiveView,send:Send,busy:boolean,cancel:()=>void,error:string,classic:()=>void}
 const primary='button button-primary'
 const secondary='button button-secondary'
 const danger='button button-danger'
@@ -321,7 +321,7 @@ function Outcome({work,send}:{work:Work,send:Send}){
   </section>
 }
 
-export function Objectives({letter,dismiss,consultation,view,send,busy,cancel,error,classic}:Props){
+export function Objectives({letter,dismiss,connections,consultation,view,send,busy,cancel,error,classic}:Props){
   const [creating,create]=useState(false)
   const {current}=view
   useEffect(()=>{
@@ -357,6 +357,8 @@ export function Objectives({letter,dismiss,consultation,view,send,busy,cancel,er
             {work?<><ProjectTitle goal={work.goal}/>
               <ResetWarnings/>
               <CatchUp key={JSON.stringify([work.id,view.notes.map(n=>n.id),Object.keys(view.headings??{})])} view={view} send={send}/>
+              {connections}
+              {consultation}
               <Dependency work={work} send={send}/>
               <Strategy work={work} send={send}/>
               {work.confirmed&&!work.closed&&work.plan.mode!=='reconsider'&&!work.catchUp.conflicts.length&&
@@ -364,7 +366,6 @@ export function Objectives({letter,dismiss,consultation,view,send,busy,cancel,er
               <Tasks work={work} send={send}/>
               <SuggestedTask work={work} view={view} send={send}/>
               <Guest view={view} send={send} letter={letter} dismiss={dismiss}/>
-              {consultation}
               <People work={work} send={send} view={view}/>
               <Checks work={work} send={send}/>
               <Outcome work={work} send={send}/>

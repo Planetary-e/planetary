@@ -25,7 +25,7 @@ export function servePage(req:IncomingMessage,res:ServerResponse,origin:string,p
 }
 
 export async function contributionRequest(pair:Consultation,req:IncomingMessage,res:ServerResponse,
-  origin:string,token:string,owner?:()=>Context&{busy:boolean}){
+  origin:string,token:string,owner?:()=>Context&{busy:boolean},bound=false){
   requireThat(req.url==='/api/contribution'&&req.headers.authorization==='Bearer '+token)
   const side=owner?'owner':'peer'
   if(req.method==='POST'){
@@ -40,7 +40,8 @@ export async function contributionRequest(pair:Consultation,req:IncomingMessage,
     const data=JSON.parse(Buffer.concat(chunks).toString())
     shape(data,owner?'action,revision,workspace':'action,revision')
     const ctx=owner?.()
-    if(owner&&data.action.kind!=='withdraw')requireThat(ctx&&!ctx.busy&&data.workspace===ctx.revision)
+    if(owner&&(bound||data.action.kind!=='withdraw'))
+      requireThat(ctx&&data.workspace===ctx.revision&&(!ctx.busy||data.action.kind==='withdraw'))
     pair.view(side,ctx)
     await pair.act(side,data.revision,data.action,ctx)
   }else requireThat(req.method==='GET')
