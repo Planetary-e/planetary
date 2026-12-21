@@ -1,0 +1,7 @@
+[
+  {"id":2,"quick":{"input":363,"output":41,"ms":13379,"correct":true},"thinking":{"input":365,"output":303,"ms":23911,"correct":false}},
+  {"id":3,"quick":{"input":376,"output":40,"ms":14716,"correct":true},"thinking":{"input":378,"output":299,"ms":21397,"correct":true}},
+  {"id":4,"quick":{"input":356,"output":40,"ms":13977,"correct":true},"thinking":{"input":358,"output":299,"ms":23047,"correct":true}},
+  {"id":7,"quick":{"input":361,"output":53,"ms":13832,"correct":true},"thinking":{"input":363,"output":311,"ms":20842,"correct":false}},
+  {"id":10,"quick":{"input":356,"output":42,"ms":14940,"correct":false},"thinking":{"input":358,"output":301,"ms":21642,"correct":false}}
+]
