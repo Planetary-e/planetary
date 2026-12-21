@@ -27,6 +27,9 @@ export function calculations(text:string,notes:Note[],replies:Reply[]){
   // matched grant or unfamiliar amount cannot silently raise a project cap.
   // Compare only a narrow, positive assertion of an upfront requirement.
   // Never treat an amount in a request or quote as available funds.
+  // Statements about another person's position cannot supply owner funds
+  // or establish an advance. Only the original typed budget inputs apply.
+  notes=notes.filter(n=>!n.claim)
   const advances=new Map<string,number>()
   for(const n of notes){
     if(n.state!=='confirmed'||n.category!=='fact')continue
@@ -78,7 +81,7 @@ export function outline(goal:string,criterion:string,notes:Note[],seek=true):Dra
   if(uncertain)tasks.push('Resolve the open claim in '+uncertain.source+' before relying on it.')
   // Ask the owner to check an explicit prerequisite. Quote their own record
   // intact so that negations and exceptions cannot turn into instructions.
-  for(const n of facts.filter(n=>n.project&&n.category==='fact'&&/\bbefore\b/i.test(n.text)).slice(0,3))
+  for(const n of facts.filter(n=>!n.claim&&n.project&&n.category==='fact'&&/\bbefore\b/i.test(n.text)).slice(0,3))
     tasks.push('Check the prerequisite in '+n.source+' against the plan. Owner record · “'+n.text+'”')
   const checks=calculations(text,notes,[])
   for(const result of checks.slice(0,2))tasks.push('Verify the inputs for '+result)

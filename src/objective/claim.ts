@@ -25,6 +25,8 @@ export function checkClaim(input:Excerpt,claim:Claim){
     const value=field(claim[key],key==='quote'?160:48)
     requireThat(input.text.includes(value),'Copy the subject, object and evidence exactly from the excerpt.')
   }
+  requireThat(claim.quote.includes(claim.subject)&&claim.quote.includes(claim.object),
+    'The supporting words must include both the subject and the item.')
 }
 // An attribution is a report of what somebody said. It never grants authority.
 export function describeClaim(c:Attribution){

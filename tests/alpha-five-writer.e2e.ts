@@ -15,7 +15,7 @@ test('Mobile statement · check a proposed attribution, correct it, review scope
   const input={speaker:'Dani',text:quote+' Another file concerned the flyer.'}
   const services:Services=live?{}:{proposeClaim:async excerpt=>{
     assert.deepEqual(excerpt,input)
-    return {claim:{subject:'Ada',object:'flyer',status:'asserted',quote},input:92,output:22,ms:32}
+    return {claim:{subject:'Ada',object:'credit',status:'asserted',quote},input:92,output:22,ms:32}
   }}
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
   let app=await firstOwner(undefined,true,services)
@@ -50,7 +50,10 @@ test('Mobile statement · check a proposed attribution, correct it, review scope
     const result=await submit('Suggest a record')
     assert(result.proposal&&result.spent.calls===1&&!result.notes.some((n:{claim:unknown})=>n.claim))
     if(live)console.log('Offline proposal',!!result.proposal.claim,result.spent)
-    else assert.equal(await field('Which item or action?').inputValue(),'flyer')
+    else assert.equal(await field('Which item or action?').inputValue(),'credit')
+    assert(!result.proposal.claim||!('status' in result.proposal.claim))
+    assert.equal(await page.getByRole('combobox',{name:'How was it stated?'}).inputValue(),'uncertain')
+    assert(!await page.getByRole('checkbox',{name:/Use in this project/}).count())
     await field('Who or what is this about?').fill('Ada')
     await field('Which item or action?').fill('poster')
     await field('Supporting words').fill('Ada approved.')
@@ -64,7 +67,7 @@ test('Mobile statement · check a proposed attribution, correct it, review scope
     const saved=await submit('Save reviewed statement')
     assert.equal(saved.notes[0].claim.object,'poster')
     assert.equal(saved.notes[0].claim.status,'denied')
-    assert(!JSON.stringify(saved).includes('flyer'))
+    assert(!JSON.stringify(saved).includes('Another file concerned'))
     assert(saved.current.context.some((x:string)=>x.includes('Ada refused')))
     await app.close()
     app=await firstOwner(undefined,true,services)

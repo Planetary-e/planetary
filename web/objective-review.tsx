@@ -34,7 +34,7 @@ export function Deliverable({view,send}:Props){
   const {action,result}=view.review??{}
   const match=action?.kind==='inspect'&&result?.kind==='artifact'&&action.deliverable===deliverable&&
     JSON.stringify(action.ids)===JSON.stringify(ids)&&result
-  const warnings=numbers({criterion:w.criterion,deliverable,notes:context}).warnings
+  const warnings=numbers({criterion:w.criterion,deliverable,notes:chosen.filter(n=>!n.claim).map(n=>n.text)}).warnings
   return <details className="card">
     <summary>Check the actual work</summary>
     <p>{question??w.goal}</p><strong>Success means</strong><p>{w.criterion}</p>
@@ -51,7 +51,7 @@ export function Deliverable({view,send}:Props){
       </label>)}
     </details>
     {deliverable&&<div role="status">
-      <p>Number check · {warnings.length?warnings.join(' '):'No warning on recognized quantities. Check the claims yourself.'}</p>
+      <p>Number check · {warnings.length?warnings.join(' '):'Check the claims yourself. Attributed statements cannot verify quantities.'}</p>
     </div>}
     {d.enabled&&<>
       <small>One separate call to {d.engine} on this device, up to {d.limit} tokens. Only the {question?'follow-up question':'objective'}, success criterion, work and selected texts are included. No history or source labels. The review clears after five minutes or the next change. Clear your draft below when finished.</small>

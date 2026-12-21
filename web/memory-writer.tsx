@@ -47,7 +47,7 @@ export function MemoryWriter({view,send}:Props){
     <button className={secondary} onClick={clear}>Clear statement</button>
     {proposed&&!proposed.claim&&<p role="status">No reliable excerpt was found. Select the words yourself.</p>}
     {ready&&(manual||proposed)&&<Review key={manual?'manual':String(view.now)}
-      initial={proposed?.claim??blank} source={source.trim()} input={input} replace={replace} view={view} send={send}/>}
+      initial={{...blank,...proposed?.claim}} source={source.trim()} input={input} replace={replace} view={view} send={send}/>}
     <small>Source labels and saved details are in your private export. The full excerpt is used to check the selected words. Clear unsaved fields or reload when finished.</small>
   </details>
 }
@@ -63,17 +63,17 @@ function Review({initial,input,replace,source,view,send}:Props&Pick<SaveClaim,'i
   const conflicts=use==='evidence'&&view.notes.some(n=>n.project===project&&n.id!==replace&&n.claim?.use==='evidence'&&
     n.state!=='outdated'&&n.topic===claimTopic(claim)&&n.text!==preview)
   const fields=['subject','object','quote'] as const
-  const valid=fields.every(k=>claim[k]&&claim[k].trim()===claim[k]&&input.text.includes(claim[k]))
+  const valid=claim.quote.includes(claim.subject)&&claim.quote.includes(claim.object)&&fields.every(k=>claim[k]&&claim[k].trim()===claim[k]&&input.text.includes(claim[k]))
   return <div className="ob-tint">
     <strong>Check the meaning</strong>
-    <p>Copy exact words. Keep any limits or exceptions. The speaker may be talking about someone else.</p>
+    <p>Copy exact words, including limits and exceptions. Decide for yourself whether this was a refusal. A speaker may be quoting someone else.</p>
     {fields.map((k,i)=><label key={k}>{['Who or what is this about?','Which item or action?','Supporting words'][i]}
       <input value={claim[k]} autoComplete="off" spellCheck={false} maxLength={k==='quote'?160:48}
         onChange={e=>{allow(false);update({...claim,[k]:e.target.value})}}/></label>)}
     <label>How was it stated?<select value={claim.status} onChange={e=>{allow(false);update({...claim,status:e.target.value as Claim['status']})}}>
       <option value="uncertain">Uncertain or proposed</option>
-      <option value="asserted">Stated as true</option>
-      <option value="denied">Denied or withdrawn</option>
+      <option value="asserted">Confirmed a positive statement</option>
+      <option value="denied">Refused, denied or withdrew</option>
     </select></label>
     <label>Keep record for<select value={days} onChange={e=>{
       const n=Number(e.target.value) as SaveClaim['days']
@@ -83,7 +83,7 @@ function Review({initial,input,replace,source,view,send}:Props&Pick<SaveClaim,'i
       {periods.filter(n=>n<=days).map(n=><option value={n} key={n}>{label(n)}</option>)}</select></label>
     {claim.status!=='uncertain'&&<label className="ob-scope"><input type="checkbox" checked={evidence}
       onChange={e=>allow(e.target.checked)}/>Use in this project's brief and approved local reasoning</label>}
-    <p>{valid?preview:'All three passages must appear exactly in the original words.'}</p>
+    <p>{valid?preview:'Copy one exact passage containing both the subject and the item.'}</p>
     {!source&&<small>Add a source label before saving.</small>}
     {conflicts&&<p role="alert">This differs from another current record. Both will be withheld from answers until resolved.</p>}
     <small>{use==='inspect'?'Private inspection only.':'Only for this objective while current.'} You confirm the attribution. No authority to act or contact anyone.</small>

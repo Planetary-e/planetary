@@ -6,7 +6,7 @@ import { hour } from '../policy.ts'
 export function catchUp(notes:Note[],tasks:{text:string,done:boolean}[],replies:Reply[],now:number){
   const updates=notes.filter(n=>n.at!==undefined).sort((a,b)=>b.at!-a.at!)
   const disputed=updates.filter(n=>n.state==='disputed')
-  const conflicts=[...new Set(disputed.map(n=>n.topic!))]
+  const conflicts=[...new Set(disputed.map(n=>n.claim?n.claim.subject+' · '+n.claim.object:n.topic!))]
   const expiring=updates.filter(n=>(n.validUntil??n.until)-now<=day).map(n=>n.source)
   const open=tasks.filter(t=>!t.done)
   const attention=[

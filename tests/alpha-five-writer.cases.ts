@@ -21,20 +21,20 @@ const save=(s:Workspace):SaveClaim=>({kind:'saveClaim',project:s.selected!,appro
 const view=(s:Workspace)=>display(s,now).current!
 test('Propose from just the approved segment without changing memory or granting rights',async()=>{
   const s=await begin()
-  let proposed:Claim|undefined
+  let proposed:Omit<Claim,'status'>|undefined
   const services:Services={proposeClaim:async (excerpt,_,engine,config)=>{
     assert.equal(engine,startGemma)
     const job=formatJob(writerJob(excerpt),config)
     assert.equal(job.cache_prompt,false)
     assert.deepEqual(JSON.parse(job.messages[1].content),input)
-    return {claim,input:3,output:4,ms:17}
+    return {claim:{...claim,status:'asserted'},input:3,output:4,ms:17}
   },onProposal:c=>{proposed=c}}
   await assert.rejects(step(s,{...proposal(s),project:'other'},services))
   await assert.rejects(step(s,{...proposal(s),approved:false} as unknown as ObjectiveAction,services))
   await assert.rejects(step(s,proposal(s),{...services,clock:()=>now+120000}))
   assert.equal(proposed,undefined)
   const next=await step(s,proposal(s),services)
-  assert.deepEqual(proposed,claim)
+  assert.deepEqual(proposed,{subject:'Ada',object:'poster',quote:claim.quote})
   assert.deepEqual(next,{...pruned(s,now),spent:{input:3,output:4,ms:17,calls:1}})
   const disabled=await step(s,{kind:'resources',selection:{draft:'rules',dependency:'gemma'}})
   await assert.rejects(step(disabled,proposal(s),services))
@@ -43,7 +43,7 @@ test('Propose from just the approved segment without changing memory or granting
 test('Unsupported spans, injected actions, excess retention and unapproved evidence fail closed',async()=>{
   const s=await begin(),cmd=save(s)
   assert.deepEqual(parseClaim(JSON.stringify(claim),input),claim)
-  for(const extra of [{subject:'Maria'},{object:'painting'},{quote:'Ada approved'},{status:'approved'},{tool:'invite'}]){
+  for(const extra of [{subject:'Bruno'},{quote:'Bruno agreed to the banner.'},{subject:'Maria'},{object:'painting'},{quote:'Ada approved'},{status:'approved'},{tool:'invite'}]){
     assert.throws(()=>parseClaim(JSON.stringify({...claim,...extra}),input))
     await assert.rejects(step(s,{...cmd,claim:{...claim,...extra}} as SaveClaim))
   }
@@ -75,6 +75,7 @@ test('Differing current statements require resolution. Correction, expiry and de
     input:{speaker:'Jo',text:'Ada accepted the poster.'}}
   const conflict=await step(a,alternative)
   assert(view(conflict).catchUp.conflicts.length&&!view(conflict).pool.length&&!view(conflict).canAsk)
+  assert.deepEqual(view(conflict).catchUp.conflicts,['Ada · poster'])
   const fixed=await step(a,{...alternative,replace:a.notes[0].id})
   assert(!JSON.stringify(fixed).includes('declined use'))
   const answer=await change(fixed,{kind:'ask',approved:true,question:'Who accepted?',context:view(fixed).context},
@@ -120,4 +121,27 @@ test('Encrypted restart preserves attribution, use and deadlines, then retires b
     else process.env.PLANETARY_RUNTIME=previous
     rmSync(root,{recursive:true,force:true})
   }
+})
+
+test('A report about somebody else cannot create funds or an owner prerequisite',async()=>{
+  const base=await begin()
+  const s=await step(base,{kind:'record',text:'Ferry requires €100 in advance.',topic:'ferry',source:'Ferry',
+    approved:true,attached:true,category:'fact',days:7,replace:''})
+  for(const status of ['denied','asserted'] as const){
+    const quote='Alex '+(status==='denied'?'rejected':'accepted')+' a budget of €750 before the trip.'
+    const updated=await step(s,{...save(s),input:{text:quote,speaker:'Jo'},claim:{subject:'Alex',object:'budget',quote,status}})
+    assert.deepEqual(view(updated).calculations,view(s).calculations)
+    assert(!view(updated).tasks.some(t=>t.text.includes(quote)))
+  }
+})
+test('An inspection-only note cannot erase an independent reply on expiry or deletion',async()=>{
+  const s=await begin()
+  const a=await step(s,{...save(s),use:'inspect'})
+  const answer=await change(a,{kind:'ask',approved:true,question:'What is known?',context:[]},
+    now+500,new AbortController().signal,{reason:async()=>({
+      draft:{mode:'proceed',criterion:'A printable option',strategy:'Check the layout.',tasks:[],question:'',gap:''},calls:1,input:10,output:2,ms:1
+    })})
+  assert(display(answer,now+day).current!.answer)
+  const removed=await change(answer,{kind:'forgetNote',id:a.notes[0].id},now+501,new AbortController().signal)
+  assert(removed.goals[0].answer)
 })

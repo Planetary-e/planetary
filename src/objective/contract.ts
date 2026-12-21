@@ -21,7 +21,7 @@ export type LetterAction={kind:'letter',approved:true,question:string,recipient:
 export type MailReview={status:'declined'|'withdrawn'|'reply',text:string}
 export type Reflection={at:number,until:number,engine:string,question:string,text:string,check:string,held:boolean}
 export type ObjectiveView={
-  proposal?:{input:Excerpt,claim?:Claim},
+  proposal?:{input:Excerpt,claim?:Omit<Claim,'status'>},
   review?:{result:import('./review.ts').Inspection,action:Extract<ObjectiveAction,{kind:'fit'|'inspect'}>},
   resources:Assignment,spent:{calls:number,input:number,output:number,ms:number},
   procedure?:ProcedureView,now:number,relationships:{id:string,name:string,until:number}[],expires?:number,goals:{id:string,goal:string,closed:boolean}[],notes:Note[],learning?:LearningView,

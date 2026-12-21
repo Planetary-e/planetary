@@ -72,8 +72,9 @@ function reconcile(s:Workspace){
   }
 }
 function removeNotes(s:Workspace,ids:string[]){
-  const affected=s.notes.filter(n=>ids.includes(n.id))
+  const affected=s.notes.filter(n=>ids.includes(n.id)&&n.claim?.use!=='inspect')
   s.notes=s.notes.filter(n=>!ids.includes(n.id))
+  if(!affected.length)return
   reconcile(s)
   for(const g of s.goals){
     // Completed tasks can contain source-derived wording too.
@@ -269,7 +270,7 @@ export function display(state:Workspace,now:number):ObjectiveView{
     procedure:s.procedure&&describeProcedure(s.procedure,now),learning:s.learning&&describe(s.learning,now),current:g&&prepare(s,g,now).view}
 }
 
-export type Services={proposeClaim?:typeof proposeClaim,onProposal?:(claim?:Claim)=>void,inspect?:typeof inspect,onReview?:(review:Inspection)=>void,reviewNeed?:typeof reviewDependency,reason?:typeof reason,exchange?:Exchange,clock?:()=>number}
+export type Services={proposeClaim?:typeof proposeClaim,onProposal?:(claim?:Omit<Claim,'status'>)=>void,inspect?:typeof inspect,onReview?:(review:Inspection)=>void,reviewNeed?:typeof reviewDependency,reason?:typeof reason,exchange?:Exchange,clock?:()=>number}
 // This is the only mutation entry point. The browser supplies intent and
 // approval. The server reconstructs evidence, recipient, message and costs.
 export async function change(state:Workspace,cmd:ObjectiveAction,now:number,signal:AbortSignal,services:Services={}){
@@ -407,7 +408,10 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       const result=await (services.proposeClaim??proposeClaim)(cmd.input,signal,engine.start,engine.config)
       guard()
       meter(result)
-      services.onProposal(result.claim)
+      // EXP-119 found a verbatim refusal labelled as a positive assertion.
+      // Let the owner classify the passage independently, even on a valid span.
+      const c=result.claim
+      services.onProposal(c&&{subject:c.subject,object:c.object,quote:c.quote})
       break
     }
     case 'saveClaim':{
