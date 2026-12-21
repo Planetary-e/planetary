@@ -142,7 +142,7 @@ async function trial(set:'transfer'|'replay',lane:number,lanes:number,resume:boo
 }
 if(import.meta.main){
   const [set,permission,mode]=process.argv.slice(2)
-  if(set==='scale'&&permission==='--send-synthetic-only'&&mode&&process.argv.length===5){
+  if((set==='scale'||set==='scale-remaining')&&permission==='--send-synthetic-only'&&mode&&process.argv.length===5){
     const {externalStudy}=await import('./seven-scale.ts')
     const root=mkdtempSync(join(tmpdir(),'planetary-astra-'))
     let attempts=0
@@ -154,7 +154,7 @@ if(import.meta.main){
         await included(root)
         signal.throwIfAborted()
         return isolated(root,job,signal,profile)
-      })
+      },set==='scale-remaining')
     }finally{rmSync(root,{recursive:true,force:true})}
   }else if(set==='seven'&&permission==='--send-synthetic-only'&&mode&&process.argv.length===5){
     const {paired}=await import('./seven-paired.ts')

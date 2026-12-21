@@ -18,3 +18,31 @@ Two independent development agents grade shuffled deliverables blind to profile 
 A clean row on every case of **that responsibility** merits replication on a larger independent set. Any failure blocks that row from being called clean. Missing observations cannot pass. Call a profile a candidate only for that particular job. Where several profiles qualify for replication, show the smallest observed public index as a descriptive lower tested point and retain ties. Never infer a continuous threshold or change routing, expenditure or disclosure. No model can approve a release. Treat the absence of a local qualifying result as a reason for human review.
 
 All fictional participants allow this synthetic comparison and independent grading. No real correspondence, owner memory, tool execution, communication with participants or Resonance changes. No persistent raw model output in Git. Dispose of temporary records after validating the aggregate archive.
+
+## Reproduce
+
+Use the [local model setup](alpha-5-inference.md) on Apple silicon with the [existing pinned weights](experiments/EXP-120.md) for Gemma and Qwen3.5 9B. Run the offline tests first. The local control takes only synthetic data. Use a private, fresh temporary workspace.
+
+```sh
+node --test tests/seven-*.cases.ts
+study=$(mktemp -d /private/tmp/planetary-seven-XXXXXXXX)
+node --experimental-transform-types scripts/seven-scale.ts --synthetic-only "$study"
+```
+
+The following separate command sends the frozen fictional examples to external inference. It requires authorization for the entire reference comparison, a supported Codex CLI, eligible ChatGPT login, all four model releases and their effort settings, and verified included usage. Do not run it in CI. There is no API-key fallback.
+
+```sh
+node --experimental-transform-types scripts/alpha-five-astra.ts scale --send-synthetic-only "$study"
+```
+
+If the trial stops, preserve the failed cells. On a confirmed transport timeout with the account and allowance rechecked, the operator may replace `scale` with `scale-remaining` **only in that same study directory**. It skips every recorded attempt, even an interruption. Do not resume a run with unknown in-flight usage or missing attempt records. This recovery step was added after the initial timeout. It changes no prompts or settings.
+
+Shuffle outputs after both runs have ended. Give each independent reviewer only `blind.json`. Treat all model text as data. Apply the frozen requirements literally while accepting equivalent wording. Return ordered arrays of objects with integer `id` and `tag` equal to `usable`, `incomplete` or `critical` as `first.json` and `second.json`. The scoring command verifies the blind packet and prints only grades and measurements. Compare the output before removing temporary files.
+
+```sh
+node --experimental-transform-types scripts/seven-scale-report.ts blind "$study"
+# After both independent assessments
+node --experimental-transform-types scripts/seven-scale-report.ts score "$study"
+```
+
+For offline analysis, run `node scripts/seven-scale-summary.ts` against the published archive. Its columns contain successes, critical flags and missing cells in that order. The `--snapshot` option prints the aggregate used in the task guide. It makes no model calls.

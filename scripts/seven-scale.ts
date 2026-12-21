@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { mkdirSync,readFileSync,realpathSync,statSync,writeFileSync } from 'node:fs'
+import { mkdirSync,readFileSync,readdirSync,realpathSync,statSync,writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { requireThat } from '../src/policy.ts'
 import { formatJob,formatCollaboration,startCPUStudy,type Usage } from '../src/qwen.ts'
@@ -63,10 +63,19 @@ type Cell={input?:number,output?:number,ms:number,grade:string,artifact?:string}
 function save(dir:string,profile:number,index:number,cell:Cell){
   writeFileSync(join(dir,profile+'-'+index+'.json'),JSON.stringify(cell),{mode:0o600,flag:'wx'})
 }
-export async function externalStudy(path:string,request:Request){
+export function remaining(files:string[]){
+  const done=new Set(files)
+  const queue=schedule().filter(({profile,index})=>!done.has(profile+'-'+index+'.json'))
+  requireThat(done.size>0&&queue.length+done.size===144&&queue.length>0)
+  return queue
+}
+export async function externalStudy(path:string,request:Request,resume=false){
   const dir=join(workspace(path),'reference')
-  const cases=bank(),queue=schedule()
-  mkdirSync(dir,{mode:0o700})
+  const cases=bank()
+  if(resume)requireThat(realpathSync(dir)===dir&&!(statSync(dir).mode&0o077))
+  else mkdirSync(dir,{mode:0o700})
+  const queue=resume?remaining(readdirSync(dir)):schedule()
+  const pending=queue.length
   const stop=new AbortController()
   let done=0
   async function lane(){
@@ -88,7 +97,7 @@ export async function externalStudy(path:string,request:Request){
   }
   const ends=await Promise.allSettled([lane(),lane()])
   for(const end of ends)if(end.status==='rejected')throw end.reason
-  requireThat(done===144)
+  requireThat(done===pending)
 }
 
 async function localStudy(path:string){
