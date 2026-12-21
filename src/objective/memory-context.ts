@@ -44,3 +44,10 @@ export function withHeadings(base:Projection,headings:Record<string,string>={}):
     'Heading: '+headings[n.id]+' · '+snapshot.context[i]:snapshot.context[i])
   return {notes,snapshot:{ids:snapshot.ids,context}}
 }
+
+// A repeated heading can group different decisions. Show both originals
+// for inspection without asserting that the passages contradict each other.
+export function sharedHeadings(notes:Note[],headings:Record<string,string>={}){
+  const key=(n:Note)=>headings[n.id]?.normalize('NFKC').trim().toLowerCase()
+  return notes.filter(n=>key(n)&&notes.some(other=>other.id!==n.id&&other.text!==n.text&&key(n)===key(other)))
+}

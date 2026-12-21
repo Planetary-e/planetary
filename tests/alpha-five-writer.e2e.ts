@@ -265,3 +265,85 @@ test('Mobile memory context · two owner checks, one-call disclosure and reporte
     rmSync(root,{recursive:true,force:true})
   }
 })
+
+test('Mobile memory · split a heading on request, keep drafts across unrelated actions and erase only the heading',async()=>{
+  const root=mkdtempSync(join(tmpdir(),'planetary-capture-')),previous=process.env.PLANETARY_RUNTIME
+  process.env.PLANETARY_RUNTIME=root
+  const heading='Clock exhibition · loan cover · '+'H'.repeat(64)
+  const passage='The amount is €800. '+('Additional remarks. '.repeat(9)).trim()
+  assert(heading.length<=96&&passage.length<=200&&heading.length+passage.length>200)
+  let calls=0
+  const services:Services={readMemory:async job=>{
+    const {sources}=JSON.parse((job as {data:string}).data)
+    const source=sources.findIndex((entry:{text:string})=>entry.text.includes(passage))+1
+    assert(source>0)
+    assert.equal(JSON.stringify(job).includes(heading),calls===0)
+    assert(!JSON.stringify(job).includes('Private slip'))
+    calls++
+    return {raw:JSON.stringify({answer:'€800',source,other:0,question:''}),input:110,output:21,ms:33}
+  }}
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  let app=await firstOwner(undefined,true,services)
+  try{
+    const page=await browser.newPage({viewport:{width:375,height:812},isMobile:true,hasTouch:true})
+    page.setDefaultTimeout(7500)
+    const open=(name:string)=>page.locator('summary').getByText(name,{exact:true}).click()
+    const field=(name:string)=>page.getByLabel(name,{exact:true})
+    const button=(name:string)=>page.getByRole('button',{name,exact:true})
+    const submit=async(name:string)=>{
+      const result=page.waitForResponse(r=>r.url().endsWith('/api/objectives')&&r.request().method()==='POST')
+      await button(name).click()
+      const response=await result
+      assert.equal(response.status(),200)
+      await page.locator('fieldset.interaction:enabled').waitFor()
+      return (await response.json()).view
+    }
+    await page.goto(app.url)
+    await field('What would you like to accomplish?').fill('Prepare the autumn loan register.')
+    await submit('Start objective')
+    await open('Tell me what changed')
+    await field('What changed?').fill(heading+'\n'+passage)
+    await field('Topic').fill('Exhibition amount')
+    await page.locator('select[name=category]').selectOption('fact')
+    await field('Source').fill('Private slip')
+    assert(!await button('Save update').isEnabled())
+    await button('Keep first line as heading').click()
+    assert.equal(await field('Original heading (optional)').inputValue(),heading)
+    assert.equal(await field('What changed?').inputValue(),passage)
+    const saved=await submit('Save update')
+    const id=saved.notes[0].id
+    assert.equal(saved.notes[0].text,passage)
+    assert.equal(saved.headings[id],heading)
+    assert(!saved.current.report.includes(heading))
+    await app.close()
+    app=await firstOwner(undefined,true,services)
+    await page.goto(app.url)
+    await open('Tell me what changed')
+    await field('What changed?').fill('A draft to finish later.')
+    await open('Look up a fact in memory')
+    await field('What do you want to find?').fill('What is the exhibition amount?')
+    const mode=page.getByLabel('Topics for this call')
+    assert.equal(await mode.inputValue(),'')
+    await mode.selectOption('headings')
+    const first=await submit('Check these records')
+    assert.equal(first.finding.result.answer,'€800')
+    assert.equal(first.finding.topics,'headings')
+    assert.equal(await mode.inputValue(),'')
+    await submit('Check these records')
+    assert.equal(calls,2)
+    assert.equal(await field('What changed?').inputValue(),'A draft to finish later.')
+    await open('Private memory')
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth))
+    page.once('dialog',dialog=>dialog.accept())
+    const cleared=await submit('Forget heading')
+    assert(!JSON.stringify(cleared).includes(heading))
+    assert.equal(cleared.notes[0].text,passage)
+    assert.equal(calls,2)
+  }finally{
+    await app.close()
+    await browser.close()
+    if(previous===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=previous
+    rmSync(root,{recursive:true,force:true})
+  }
+})

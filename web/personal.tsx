@@ -13,7 +13,7 @@ const clip=(t:string)=>t.length>46?t.slice(0,45)+'…':t
 function exportPersonal(view:ObjectiveView){
   if(view.expires&&view.expires<=Date.now())return
   const {notes,goals,relationships,learning,procedure,resources,spent}=view
-  const data={format:'planetary.owner-summary.v1',memoryStudies:view.memoryStudies,asOf:view.now,notes,goals,relationships,learning,procedure,resources,spent}
+  const data={format:'planetary.owner-summary.v1',memoryStudies:view.memoryStudies,headings:view.headings,asOf:view.now,notes,goals,relationships,learning,procedure,resources,spent}
   const link=document.createElement('a')
   link.download='private-planetary-summary.json'
   link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
@@ -60,7 +60,7 @@ export function Preferences({view,send}:Props){
 export function Intelligence({view}:{view:ObjectiveView}){
   return <details className="card">
     <summary>Take my information with me</summary>
-    <p>Includes all current notes, project titles, contact preferences, processing choices and visible learning summaries. Download individual briefs separately. No inbox, authorization keys or active permissions.</p>
+    <p>Includes all current notes, saved headings, project titles, contact preferences, processing choices and visible learning summaries. Download individual briefs separately. No inbox, authorization keys or active permissions.</p>
     <small>This unencrypted copy will not expire or follow later deletions. Store it privately.</small>
     <button className={secondary} onClick={()=>exportPersonal(view)}>Download private summary</button>
   </details>
@@ -71,14 +71,19 @@ export function CatchUp({view,send}:Props){
   const {updates,attention,open}=w.catchUp
   const [selected,select]=useState('')
   const [life,keep]=useState(7)
-  const [preview,review]=useState<{topic:string,type:string,text:string,source:string}>()
+  const [preview,review]=useState<{topic:string,type:string,text:string,source:string,heading:string,
+    firstLine?:string,attached:boolean}>()
   function update(form:HTMLFormElement){
     const data=new FormData(form)
     const field=(k:string)=>String(data.get(k)??'').trim()
-    review({topic:field('topic').normalize('NFKC').toLowerCase(),type:field('category'),
+    const [first,...rest]=field('text').split(/\r?\n/)
+    const firstLine=rest.join('').trim()&&first.trim().length<=96?first.trim():undefined
+    review({heading:field('heading'),attached:data.has('here'),firstLine,topic:field('topic').normalize('NFKC').toLowerCase(),type:field('category'),
       text:field('text').replace(/\s*\r?\n\s*/g,' '),source:field('source')})
   }
   const prior=view.notes.find(n=>n.id===selected)
+  const headingAllowed=preview?preview.attached&&preview.type==='fact':prior?.category==='fact'&&prior.project
+  const savedHeading=prior?view.headings?.[prior.id]:undefined
   const choices=view.notes.filter(n=>!n.claim&&(!n.project||n.project===w.id))
   const clashes=preview&&['fact','preference'].includes(preview.type)?choices.filter(n=>
     n.id!==prior?.id&&n.state!=='outdated'&&n.category===preview.type&&n.topic===preview.topic&&n.text!==preview.text):[]
@@ -109,12 +114,12 @@ export function CatchUp({view,send}:Props){
         const data=new FormData(e.currentTarget)
         const field=(k:string)=>String(data.get(k)??'').trim()
         send({kind:'record',text:field('text').replace(/\s*\r?\n\s*/g,' '),topic:field('topic'),source:field('source'),
+          ...(field('heading')?{heading:field('heading')}:{}),
           category:field('category') as Category,days:Number(field('days')) as RecordAction['days'],
           ...(field('valid')?{validDays:Number(field('valid')) as RecordAction['validDays']}:{}),
           replace:prior?.id??'',approved:true,...(data.has('here')?{attached:true as const}:{})})
-        select('');keep(7);review(undefined)
       }}>
-        <label>What changed?<textarea name="text" defaultValue={prior?.text} rows={3} required maxLength={200} autoComplete="off" spellCheck={false}/></label>
+        <label>What changed?<textarea name="text" defaultValue={prior?.text} rows={3} required autoComplete="off" spellCheck={false}/></label>
         <label>Topic<input name="topic" required maxLength={60} defaultValue={prior?.topic??prior?.source.slice(0,60)} placeholder="For example, pilot budget"/></label>
         <small>Use the same topic and type to flag differences within the same scope.</small>
         <label>Source<input name="source" required maxLength={80} defaultValue={prior?.source??'My update'}/></label>
@@ -134,13 +139,30 @@ export function CatchUp({view,send}:Props){
         </select><small>After this, the note stays in Private memory for inspection only until deletion.</small></label>}
         {prior?.project?<><input type="hidden" name="here" value="on"/><small>Only for this objective</small></>:
           <label className="ob-scope"><input type="checkbox" name="here" defaultChecked={!prior}/>Only for this objective</label>}
+        {(headingAllowed||savedHeading||preview?.heading)&&<>
+          <label>Original heading (optional)<input name="heading" defaultValue={savedHeading}
+            autoComplete="off" spellCheck={false} placeholder="For example, Elm Lane · Tuesday mornings"/></label>
+          <small>Copy the heading only if it helps explain the passage. It stays separate and private until you choose to include it in a local lookup. It expires when this fact stops being current.</small>
+          {headingAllowed&&preview?.firstLine&&!preview.heading&&<button type="button" className={secondary} onClick={e=>{
+            const form=e.currentTarget.form!
+            const passage=form.elements.namedItem('text') as HTMLTextAreaElement
+            const heading=form.elements.namedItem('heading') as HTMLInputElement
+            heading.value=preview.firstLine!
+            passage.value=passage.value.trim().split(/\r?\n/).slice(1).join(' ').trim()
+            update(form)
+          }}>Keep first line as heading</button>}
+          {!headingAllowed&&(preview?.heading??savedHeading)&&<p>Clear the heading or choose a confirmed fact for this objective only.</p>}
+        </>}
         {preview?.text&&<div className="ob-tint">
           <small>Exact record · {preview.source} · {preview.type}</small>
+          {preview.heading&&<p>Private heading · {preview.heading}</p>}
           <p>{preview.text}</p>
           {clashes.map(n=><p key={n.id}>Different entry here from {n.source} · {n.text}</p>)}
           {!!clashes.length&&<small>Saving both keeps this topic out of answers. Correct the earlier entry if it has changed.</small>}
         </div>}
-        <button className={primary}>{prior?'Replace record':'Save update'}</button>
+        {preview&&preview.text.length>200&&<p role="alert">Keep the passage within 200 characters. You can separate its first line for a confirmed project fact.</p>}
+        {preview&&preview.heading.length>96&&<p role="alert">Keep the heading within 96 characters.</p>}
+        <button className={primary} disabled={!!preview&&(preview.text.length>200||preview.heading.length>96||!!preview.heading&&!headingAllowed)}>{prior?'Replace record':'Save update'}</button>
       </form>
     </details>}
     {other.length>0&&<details className="ob-inset"><summary>Other open work · {other.length}</summary>
