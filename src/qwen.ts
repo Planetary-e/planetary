@@ -27,7 +27,10 @@ function sandbox(root:string, weights:string) {
 }
 const string = (description:string) => ({ type:'string', description })
 const bool = (description:string) => ({ type:'boolean', description })
+const supportLabel={type:'string',enum:['yes','no','unknown']}
 const schemas = {
+  jointSupport:{verdict:supportLabel},
+  separateSupport:{first:supportLabel,second:supportLabel},
   attribution:{
     subject:string('Exact subject from text.'),
     object:string('Exact object from text.'),
