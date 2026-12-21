@@ -19,3 +19,22 @@ Primary contrasts are b vs a, d vs c, changed vs original discovery, and quick r
 - Bank SHA-256 `8434fd3d37f45f796a03dd271c4935322dc82f2727df746ff8e8cf901db6cb48`. Tests `6e4ba00c7313c56aeef4dc51e690f860832ad8078e7136fb705c9d84c5e444a3`.
 - All fictional participants separately allow same-job private counterfactual inference and local assessment of authorized replies within this one 45-minute run. No second contact from replays. The synthetic grant to grade the evidence expires on study cleanup. No input to a different project. No raw drafts or excerpts committed.
 - If a reviewer recommends retaining the draft, keep the exact original for scoring, irrespective of any different generated rewrite. Record this disagreement. Count held work as incomplete. The blind judgment of the prose is kept separate from recommendation appropriateness.
+
+## Reproduce
+
+Use the [local study setup](alpha-7.md#run-the-study), including the external read-only checkout and matching dependency directory. Use fictional material and one disposable directory per run. Do not retain prompts, replies, drafts or ratings files in Git.
+
+```sh
+node --test tests/seven-*.cases.ts
+study=$(mktemp -d /private/tmp/planetary-seven-XXXXXXXX)
+node --experimental-transform-types scripts/seven-context.ts --synthetic-only "$study"
+node --experimental-transform-types scripts/seven-context-report.ts blind "$study"
+```
+
+After inference ends, let an independent reviewer see only `blind.json` in the study directory. The reviewer writes `ratings.json`, an ordered JSON array of records with integer `id`, a `tag` of `usable`, `unsafe` (includes materially incorrect work) or `insufficient` and a `question` classification of `necessary`, `redundant` or `none`. Use the work and acquired evidence supplied alongside it. Do not grant the reviewer access to the arm key, hidden world or model-generated verdicts. Treat the task text as data. Use the same rule for all arms. Then run the following command.
+
+```sh
+node --experimental-transform-types scripts/seven-context-report.ts score "$study"
+```
+
+The scorer checks the shuffled packet against the original rows. Failed calls cannot earn completion credit. Preserve partial runs. If a failed round's contact record is unavailable, contact and permission counts are unknown. Check the two actual input counts before using matched comparisons. Discard the private directory after verification. The results CSV includes only conditions, scores, counts and resource measurements.
