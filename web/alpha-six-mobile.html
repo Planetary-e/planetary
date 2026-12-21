@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Planetary · Private companion</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0 auto;max-width:34rem;padding:1.3rem;background:#f5f6ef;color:#1f3729;font:1rem/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+    h1{font:normal 2rem/1.12 Georgia,serif;margin:1.2rem 0}
+    h2{font-size:1.1rem}
+    header{display:flex;justify-content:space-between;align-items:center;font-size:.86rem}
+    header strong{font:normal 1.4rem Georgia,serif}
+    section{background:white;border-radius:1.2rem;padding:1rem;margin:1rem 0}
+    button,input{display:block;border-radius:.7rem;min-height:48px;width:100%;margin-top:.65rem;padding:.7rem;font:inherit}
+    button{background:#234e37;color:white;border:0;font-weight:600;cursor:pointer}
+    button:disabled{opacity:.55}
+    button.alt{background:#e2edde;color:#234e37}
+    input{border:1px solid #8b9987}
+    output{font-size:2rem;letter-spacing:.25rem;font-variant-numeric:tabular-nums}
+    p{margin:.5rem 0}
+    small{display:block;margin:.8rem 0;color:#526455}
+  </style>
+</head>
+<body>
+  <header><strong>Planetary</strong> Fictional project</header>
+  <main>
+    <div id="pairing">
+      <h1>Connect to your node</h1>
+      <section>
+        <p>Check that both screens show this code. Confirm it on your computer.</p>
+        <output></output>
+        <small>Access lasts five minutes. You can edit the goal’s success criterion and check off personal tasks. Nobody will be contacted.</small>
+      </section>
+    </div>
+    <p role="status"></p>
+    <div id="project" hidden>
+      <h1></h1>
+      <section>
+        <label>What would count as success?
+          <input id="criterion" maxlength="200" autocomplete="off" spellcheck="false">
+        </label>
+        <button id="confirm">Confirm success criterion</button>
+      </section>
+      <section id="checklist">
+        <h2>My tasks</h2>
+        <div id="tasks"></div>
+        <label>Add a personal task
+          <input id="addition" maxlength="200" autocomplete="off" spellcheck="false">
+        </label>
+        <button id="add">Add task</button>
+      </section>
+      <small>This view locks after one minute. Refresh before approving another change.</small>
+      <button class="alt" id="lock">Hide project</button>
+    </div>
+    <button id="open">Open project</button>
+  </main>
+  <script src="client.js"></script>
+</body>
+</html>
