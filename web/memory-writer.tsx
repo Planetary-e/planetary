@@ -36,8 +36,8 @@ export function MemoryWriter({view,send}:Props){
     <label>Who said this?<input value={speaker} maxLength={36} autoComplete="off" spellCheck={false} onChange={e=>{reset();who(e.target.value)}}/></label>
     <label>Original words<textarea rows={3} value={text} maxLength={600} autoComplete="off" spellCheck={false} onChange={e=>{reset();edit(e.target.value)}}/></label>
     <label>Source label<input value={source} maxLength={50} autoComplete="off" spellCheck={false} onChange={e=>locate(e.target.value)} placeholder="Meeting note, 3 May"/></label>
-    {w.draftLimit>0&&<>
-      <small>Only the speaker and original words go to {w.draftEngine} on this device. One call, up to {w.draftLimit} tokens. Nothing is saved as memory until you choose.</small>
+    {w.memoryLimit>0&&<>
+      <small>Only the speaker and original words go to {w.memoryEngine} on this device. One call, up to {w.memoryLimit} tokens. Nothing is saved as memory until you choose.</small>
       <button className={secondary} disabled={!ready} onClick={()=>{
         reset()
         send({kind:'proposeClaim',project:w.id,input,approved:true})

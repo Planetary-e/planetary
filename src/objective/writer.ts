@@ -1,5 +1,5 @@
 import { startGemma,type Usage } from '../qwen.ts'
-import { quick,thinkingTokens } from '../effort.ts'
+import { type Reasoning,thinkingTokens } from '../effort.ts'
 import { requireThat } from '../policy.ts'
 import { checkClaim,checkExcerpt,type Claim,type Excerpt } from './claim.ts'
 
@@ -12,8 +12,7 @@ export function parseClaim(raw:string,input:Excerpt):Claim{
   checkClaim(input,c)
   return c
 }
-export async function proposeClaim(input:Excerpt,signal:AbortSignal,start=startGemma,config=quick){
-  const job=writerJob(input)
+export async function memoryCall(job:unknown,signal:AbortSignal,start:typeof startGemma,config:Reasoning){
   const stop=AbortSignal.any([signal,AbortSignal.timeout(120000)])
   const usage:Usage={promptTokens:0,completionTokens:0,maxCompletion:0,completed:0}
   const began=performance.now()
@@ -23,8 +22,13 @@ export async function proposeClaim(input:Excerpt,signal:AbortSignal,start=startG
     stop.throwIfAborted()
     requireThat(usage.completed===1&&usage.promptTokens>0&&usage.completionTokens>0&&
       usage.completionTokens<=192+thinkingTokens[config.effort]&&usage.promptTokens+usage.completionTokens<=16384)
-    let claim:Claim|undefined
-    try{claim=parseClaim(raw,input)}catch{ /* Unanchored suggestions have no usable fields. */ }
-    return {claim,input:usage.promptTokens,output:usage.completionTokens,ms:Math.round(performance.now()-began)}
+    return {raw,input:usage.promptTokens,output:usage.completionTokens,ms:Math.round(performance.now()-began)}
   }finally{await worker.close()}
+}
+
+export async function proposeClaim(input:Excerpt,signal:AbortSignal,start=startGemma,config:Reasoning={effort:'medium',loop:false}){
+  const {raw,...usage}=await memoryCall(writerJob(input),signal,start,config)
+  let claim:Claim|undefined
+  try{claim=parseClaim(raw,input)}catch{ /* Unanchored suggestions have no usable fields. */ }
+  return {claim,...usage}
 }

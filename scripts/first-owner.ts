@@ -69,13 +69,15 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           const signal=AbortSignal.any([control.signal,AbortSignal.timeout(120000)])
           if(command.kind==='erase')pair?.end()
           else pair?.edited()
+          let finding:import('../src/objective/contract.ts').ObjectiveView['finding']
           let proposal:import('../src/objective/contract.ts').ObjectiveView['proposal']
           let review:import('../src/objective/contract.ts').ObjectiveView['review']
           let letter:Awaited<ReturnType<typeof correspond>>|undefined
           const issued=revision=randomUUID()
           clearPending()
           try{
-            const next=await change(state,command,now,signal,{...services,clock:Date.now,onProposal:claim=>{proposal={claim,input:command.input}},onReview:result=>{review={result,action:command}}})
+            const next=await change(state,command,now,signal,{...services,clock:Date.now,
+              onFinding:result=>{finding={question:command.question,broader:command.broader,labels:command.labels===true,result}},onProposal:claim=>{proposal={claim,input:command.input}},onReview:result=>{review={result,action:command}}})
             requireThat(!signal.aborted&&revision===issued)
             store.saveWorkspace(next)
             if(command.kind==='letter'){
@@ -86,6 +88,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           }finally{active=undefined}
           res.setHeader('Content-Type','application/json')
           const view=display(store.workspace()!,Date.now())
+          if(finding&&(!data.expires||view.now<data.expires))view.finding=finding
           if(proposal&&(!data.expires||view.now<data.expires))view.proposal=proposal
           if(review&&(!data.expires||view.now<data.expires))view.review=review
           res.end(JSON.stringify({revision,letter,paired:pair?true:undefined,view}))

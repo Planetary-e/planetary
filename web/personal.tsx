@@ -1,3 +1,4 @@
+import { MemoryLookup } from './memory-lookup.tsx'
 import { MemoryWriter } from './memory-writer.tsx'
 import { focus } from '../src/objective/selection.ts'
 import { useState } from 'react'
@@ -12,7 +13,7 @@ const clip=(t:string)=>t.length>46?t.slice(0,45)+'…':t
 function exportPersonal(view:ObjectiveView){
   if(view.expires&&view.expires<=Date.now())return
   const {notes,goals,relationships,learning,procedure,resources,spent}=view
-  const data={format:'planetary.owner-summary.v1',asOf:view.now,notes,goals,relationships,learning,procedure,resources,spent}
+  const data={format:'planetary.owner-summary.v1',memoryStudies:view.memoryStudies,asOf:view.now,notes,goals,relationships,learning,procedure,resources,spent}
   const link=document.createElement('a')
   link.download='private-planetary-summary.json'
   link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
@@ -24,13 +25,14 @@ export function Preferences({view,send}:Props){
   const {resources,spent}=view
   return <details className="card">
     <summary>How I get help</summary>
-    <p>Choose separately for each job. Your notes stay here when you switch. Each call needs your approval.</p>
+    <p>Choose separately for each job. Your notes stay here when you switch. Each call needs your approval. Plans may still use the records in their own preview.</p>
     <form key={JSON.stringify(resources)} onSubmit={e=>{
       e.preventDefault()
       const fields=new FormData(e.currentTarget)
-      send({kind:'resources',selection:{draft:fields.get('draft') as Resource,dependency:fields.get('dependency') as Resource}})
+      const memory=fields.get('memory') as Resource|'thinking'|''
+      send({kind:'resources',selection:{...(memory?{memory}:{}),draft:fields.get('draft') as Resource,dependency:fields.get('dependency') as Resource}})
     }}>
-      {(['draft','dependency'] as const).map(role=><label key={role}>{role==='draft'?'Writing plans, replies and memory suggestions':'Checking needs, work and offers'}
+      {(['draft','dependency'] as const).map(role=><label key={role}>{role==='draft'?'Writing plans and replies':'Checking needs, work and offers'}
         <select name={role} defaultValue={resources[role]}>
           <option value="rules">No AI</option>
           <option value="gemma">Gemma 4 E4B</option>
@@ -38,6 +40,16 @@ export function Preferences({view,send}:Props){
           <option value="qwen">Qwen 3.5 4B</option>
         </select>
       </label>)}
+      <label>Memory suggestions and fact lookup
+        <select name="memory" defaultValue={resources.memory??''}>
+          <option value="">Follow writing choice · Gemma thinks for memory</option>
+          <option value="thinking">Gemma 4 E4B · 256 thinking tokens</option>
+          <option value="gemma">Gemma 4 E4B · quick</option>
+          <option value="deliberate">Gemma 4 E4B · 768 thinking tokens</option>
+          <option value="qwen">Qwen 3.5 4B · quick</option>
+          <option value="rules">No AI for memory jobs</option>
+        </select>
+      </label>
       <small>Offline on this computer. Models require a local installation. No cloud fallback or provider fees. Hardware and electricity costs unknown.</small>
       <button className={secondary}>Save processing choices</button>
     </form>
@@ -78,6 +90,7 @@ export function CatchUp({view,send}:Props){
     {updates.length>0&&<ol className="ob-trail">{updates.slice(0,4).map(n=><li key={n.id}>
       <small>{day(n.at!)} · {n.source} · {n.category} · {n.state}</small>{n.text}
     </li>)}</ol>}
+    {!w.closed&&<MemoryLookup key={w.id} view={view} send={send}/>}
     <FollowUp view={view} send={send}/>
     {!w.closed&&<MemoryWriter view={view} send={send}/>}
     {!w.closed&&<details className="ob-inset">
@@ -156,7 +169,8 @@ function FollowUp({view,send}:Props){
   const [question,edit]=useState('')
   const [broader,include]=useState(false)
   const w=view.current!,answer=w.answer
-  const [focused,narrow]=useState(false)
+  const [useFocus,narrow]=useState(false)
+  const focused=useFocus&&w.canLookup
   const attached=w.projectContext
   const restricted=!!attached.length&&!broader
   const matches=focused?focus(w.pool,question,w.goal+' '+w.criterion,restricted):[]
@@ -175,9 +189,9 @@ function FollowUp({view,send}:Props){
         onChange={e=>edit(e.target.value)} placeholder="Which option fits my limits?"/></label>
       {attached.length>0&&<label className="ob-scope"><input type="checkbox" checked={broader}
         onChange={e=>include(e.target.checked)}/>Include other matching notes beyond this project</label>}
-      <label className="ob-scope"><input type="checkbox" checked={focused} onChange={e=>narrow(e.target.checked)}/>Find notes for this question</label>
+      {w.canLookup&&<label className="ob-scope"><input type="checkbox" checked={focused} onChange={e=>narrow(e.target.checked)}/>Find notes for this question</label>}
       {focused&&<small>Up to four matches by wording. Check for missing constraints. {context.length?'':'No match. Change the question or use the original selection.'}</small>}
-      <small>One offline call to {w.draftEngine} using your question and the text below. No earlier replies, emails or task history. Up to {w.draftLimit} generated tokens. Replaces the last question and reply, kept privately for up to a day and included in your private brief.</small>
+      <small>One offline call to {focused?w.memoryEngine:w.draftEngine} using your question and the text below. No earlier replies, emails or task history. Up to {focused?w.memoryLimit:w.draftLimit} generated tokens. Replaces the last question and reply, kept privately for up to a day and included in your private brief.</small>
       <p>{w.goal}</p>{w.criterion&&<p>{w.criterion}</p>}
       {w.dependency.owner&&<p>Scope · {w.dependency.owner}</p>}
       <ul>{context.map((text,i)=><li key={i}>{text}{matches[i]&&<small>Source for your review only · {matches[i].source}</small>}</li>)}</ul>
