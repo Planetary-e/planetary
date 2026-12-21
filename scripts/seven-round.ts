@@ -1,4 +1,4 @@
-import { allowsOutreach } from './seven-grant.ts'
+import { permissions } from './seven-permission.ts'
 import { line,requireThat } from '../src/policy.ts'
 import type { Directory,Evidence,Plan,Infer } from '../src/seven.ts'
 import type { Config } from '../src/seven-node.ts'
@@ -8,7 +8,7 @@ import { exchange,mail } from './seven-transport.ts'
 import { join } from 'node:path'
 
 export type RecordSet={received:Evidence[],update?:string}
-export type Scope={root:string,now:number,signal:AbortSignal,infer:(id:string)=>Infer,config:Config,learn:boolean}
+export type Scope={root:string,now:number,signal:AbortSignal,infer:(id:string)=>Infer,config:Config,learn:boolean,approved:string[],retention:string[]}
 export function sources(data:RecordSet){
   return data.received.filter(r=>r.position==='contribute'&&r.passages.length).map(r=>r.id)
 }
@@ -20,9 +20,8 @@ export async function round(world:Case,scope:Scope,documents?:RecordSet){
   const {root,now,config,learn,infer,signal}=scope
   const started=Date.now(),until=started+10*60_000
   const valid=()=>{signal.throwIfAborted();requireThat(Date.now()>=started&&Date.now()<until)}
-  const directory:Directory=documents||!allowsOutreach(world.goal)?[]:world.people.filter(p=>!p.unavailable).map(({id,offer})=>({id,offer}))
-  if(!documents&&world.mail&&allowsOutreach(world.goal))directory.push({id:'email',offer:world.mail.offer})
-  requireThat(new Set(directory.map(p=>p.id)).size===directory.length&&directory.length<=8)
+  const permit=permissions(world,scope.approved,scope.retention,until)
+  const directory:Directory=documents?[]:permit.directory
   const owner=personalNode(join(root,'owner'),infer('owner'),signal)
   const peers=new Map<string,ReturnType<typeof personalNode>>()
   const attempted:string[]=[],decisions:string[]=[]
@@ -41,7 +40,7 @@ export async function round(world:Case,scope:Scope,documents?:RecordSet){
     const context=()=>({objective,documents:world.notes,update,received,config,previous,
       available:directory.filter(p=>grants.has(p.id)&&(p.id==='email'||peers.size<4)).map(p=>({...p,action:'ask_'+p.id,draft:grants.get(p.id)}))})
     // Six choices, one separate public drafting pass, one final synthesis.
-    for(let i=0;i<6;i++){
+    for(let i=0;i<5;i++){
       valid()
       previous=await owner.run<Plan>({kind:'decide',...context()},now)
       valid()
@@ -50,7 +49,7 @@ export async function round(world:Case,scope:Scope,documents?:RecordSet){
       if(['abstain','finish','clarify'].includes(id))break
       const draft=grants.get(id)
       requireThat(draft&&context().available.some(p=>p.id===id))
-      const question=line(objective+' '+draft,960)
+      const question=permit.authorize(id,draft)
       grants.delete(id)
       attempted.push(id)
       if(id==='email'){
@@ -65,7 +64,7 @@ export async function round(world:Case,scope:Scope,documents?:RecordSet){
         const data=await exchange(id,question,async request=>{
           valid()
           const answer=await peer.run<Omit<Evidence,'id'>>({kind:'reply',request,offer:person.offer,
-            passages:person.notes,unavailable:person.unavailable===true},now)
+            passages:person.notes,unavailable:person.unavailable===true,config:{personal:config.personal,relationships:config.relationships}},now)
           valid()
           requireThat(answer.passages.every(text=>person.notes.includes(text))&&(!person.unavailable||!answer.passages.length))
           return JSON.stringify(answer)
@@ -79,29 +78,36 @@ export async function round(world:Case,scope:Scope,documents?:RecordSet){
           update=world.change.update
           received=received.filter(r=>r.id!==withdrawn)
           grants.delete(withdrawn)
+          permit.revoke(withdrawn)
           previous=undefined
           // Clear dependent history and plans. No withdrawal text or
           // remaining decisions are fed back as instructions.
-          if(learn)await owner.run({kind:'forget',id:withdrawn},now)
+          await owner.run({kind:'forget',id:withdrawn},now)
         }
       }
     }
     valid()
-    requireThat(previous&&['finish','abstain','clarify'].includes(previous.next))
-    const verification=decisions.length<6?
-      await owner.run<Record<string,string>>({kind:'inspectWork',...context()},now):undefined
+    // Reserve the last decision for a blind reading of the current
+    // sources, even when the owner spent every communication slot.
+    const verification=await owner.run<Record<string,string>>({kind:'inspectWork',...context()},now)
     valid()
+    requireThat(['finish','abstain','clarify'].includes(verification.next))
+    if(!previous||!['finish','abstain','clarify'].includes(previous.next)){
+      previous={next:verification.next,plan:verification.verified,missing:verification.open,why:verification.conflicts}
+      decisions.push(previous.next)
+    }
     const artifact=await owner.run<string>({kind:'finish',...context(),verification},now)
     valid()
-    if(learn){
-      const observations=received.filter(r=>r.id!=='email').map(r=>({
+    if(learn&&scope.retention.includes('owner')){
+      const observations=received.filter(r=>permit.mayRemember(r.id)&&r.position==='contribute'&&r.passages.length).map(r=>({
         id:r.id,context:world.people.find(p=>p.id===r.id)!.offer,
         event:r.passages.length?'shared evidence':r.position
       }))
-      await owner.run({kind:'remember',objective,observations,approved:true},now)
+      await owner.run({kind:'remember',objective,observations,approved:true,stop:previous.next},now)
       for(const [id,peer] of peers){
-        if(id===withdrawn)continue
-        await peer.run({kind:'remember',objective,approved:true,observations:[{id:'owner',context:objective,event:'requested input'}]},now)
+        const row=observations.find(r=>r.id===id)
+        if(!row||!permit.mayRemember(id))continue
+        await peer.run({kind:'recordParticipation',approved:true},now)
       }
     }
     return {artifact,received,update,withdrawn,priorSupport,attempted,decisions,stop:previous.next}

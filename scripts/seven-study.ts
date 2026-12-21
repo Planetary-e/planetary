@@ -42,7 +42,11 @@ async function run(world:Case,arm:string,config:Config,learn=false,documents?:Re
   const start=wall()
   ledger=[]
   try{
-    const result=await round(world,{root,config,infer,signal,learn,now:now(world)},documents)
+    // Scripted approvals are issued per case, never by a model.
+    const approved=documents?[]:world.people.filter(p=>!p.unavailable).map(p=>p.id)
+    const retention=learn?['owner',...approved]:[]
+    if(!documents&&world.mail)approved.push('email')
+    const result=await round(world,{root,config,infer,signal,learn,now:now(world),approved,retention},documents)
     const {received,update,artifact,...trace}=result
     const participants=sources(result)
     const evaluation=grade(world.id,artifact,participants)

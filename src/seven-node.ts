@@ -12,10 +12,11 @@ import { decide,selectPassages,synthesize,proposed,type Evidence,type Plan,type 
 export type Config={personal:boolean,relationships:boolean,procedure?:Proposal}
 export type Operation=
   | {kind:'draft',objective:string,directory:Directory}
-  | {kind:'reply',request:string,offer:string,passages:string[],unavailable:boolean}
+  | {kind:'reply',request:string,offer:string,passages:string[],unavailable:boolean,config?:Config}
   | {kind:'decide'|'finish'|'inspectWork',objective:string,documents:string[],update?:string,received:Evidence[],
     available:Directory,previous?:Plan,config:Config,verification?:Record<string,string>}
-  | {kind:'remember',objective:string,observations:{id:string,event:string,context:string}[],approved:true}
+  | {kind:'remember',objective:string,stop?:string,observations:{id:string,event:string,context:string}[],approved:true}
+  | {kind:'recordParticipation',approved:true}
   | {kind:'inspect'|'evolve'}
   | {kind:'forget',id:string}
   | {kind:'probe',paths:string[]}
@@ -28,6 +29,7 @@ async function serve(){
   const book=notebook(db,{role:'a',name:'default',key})
   const lessons=experience(db,key,'seven')
   let now=0
+  let participated:string|undefined
   async function infer(job:Job){
     const reply=once(process,'message')
     process.send!({job})
@@ -44,11 +46,18 @@ async function serve(){
       case 'forget':
         for(const row of lessons.list(now))if(JSON.parse(row.text).id===op.id)lessons.forget(row.id)
         return true
+      case 'recordParticipation':{
+        requireThat(op.approved&&participated)
+        lessons.learn({type:'relationship',text:JSON.stringify({id:'owner',event:'provided evidence',context:participated}),
+          approved:true,reason:'Own offer used on a prior request. No renewed commitment.',outcome:'accepted'},true,now)
+        participated=undefined
+        return true
+      }
       case 'remember':{
         requireThat(op.approved===true)
         const old=book.current(now)
         if(op.objective.length<=240&&!earlierWork.includes(op.objective)&&earlierWork.length<12)
-          book.change({action:'remember',kind:'goal',approved:true,text:op.objective,hours:24},old.revision,now)
+          book.change({action:'remember',kind:'goal',approved:true,text:op.stop&&op.objective.length<200?op.objective+' [Stopped: '+op.stop+']':op.objective,hours:24},old.revision,now)
         for(const row of op.observations){
           if(lessons.list(now).length>=16)break
           const text=JSON.stringify(row)
@@ -69,8 +78,11 @@ async function serve(){
       case 'reply':{
         if(op.unavailable)return {position:'unavailable',passages:[]}
         const result=await infer({stage:'offer',input:{request:op.request,yourOffer:op.offer,
+          pastParticipation:op.config?.relationships&&observations.length?observations:undefined,
           documents:op.passages.map((text,i)=>({number:i+1,text}))}})
-        return {position:result.position,passages:selectPassages(op.passages,result)}
+        const passages=selectPassages(op.passages,result)
+        if(passages.length)participated=op.offer
+        return {position:result.position,passages}
       }
       case 'inspectWork':return infer({stage:'inspect',input:{objective:op.objective,documents:op.documents,received:op.received,update:op.update}})
       case 'finish':
