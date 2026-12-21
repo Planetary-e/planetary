@@ -1,3 +1,4 @@
+import './alpha-five-qualification.cases.ts'
 import './alpha-five-task-map.cases.ts'
 import './alpha-five-verification.cases.ts'
 import './alpha-five-capture.cases.ts'

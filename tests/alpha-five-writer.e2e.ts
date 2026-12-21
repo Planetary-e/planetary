@@ -376,3 +376,70 @@ test('Mobile memory · split a heading on request, keep drafts across unrelated 
     rmSync(root,{recursive:true,force:true})
   }
 })
+
+test('Mobile reader trial · compare, require a gap check, approve once, stop and erase',async()=>{
+  const root=mkdtempSync(join(tmpdir(),'planetary-reader-')),previous=process.env.PLANETARY_RUNTIME
+  process.env.PLANETARY_RUNTIME=root
+  const {change,fresh}=await import('../src/objective/workspace.ts')
+  const now=Date.now()-2000,signal=new AbortController().signal
+  let s=await change({...fresh(now),notes:[]},{kind:'new',goal:'Pack the art studio.',criterion:'Locate supplies.'},now,signal)
+  const items=[['Sable brushes','blue'],['Metal rulers','red'],['Cotton rags','green']]
+  for(const [topic,color] of items)s=await change(s,{kind:'record',text:topic+' belong in the '+color+' box.',source:'Private list',
+    approved:true,attached:true,topic,category:'fact',days:7,replace:''},now,signal)
+  const store=firstStore('first-owner')
+  store.saveWorkspace(s)
+  store.close()
+  const calls:string[]=[]
+  const app=await firstOwner(undefined,true,{readMemory:async(job,_,__,config)=>{
+    const {sources,question}=JSON.parse((job as {data:string}).data)
+    calls.push(config.effort)
+    const gap=question.includes('bought')
+    const [topic,color]=items.find(([t])=>question.includes(t))!
+    const source=gap?0:sources.findIndex((r:{text:string})=>r.text.startsWith(topic))+1
+    return {raw:JSON.stringify({answer:gap?'':color,source,other:0,question:gap?'Who bought them?':''}),input:40,
+      output:config.effort==='off'?30:90,ms:config.effort==='off'?12:44}
+  }})
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  try{
+    const page=await browser.newPage({viewport:{width:375,height:812},isMobile:true,hasTouch:true})
+    page.setDefaultTimeout(7500)
+    await page.goto(app.url)
+    const open=(name:string)=>page.locator('summary').getByText(name,{exact:true}).click()
+    const submit=async(name:string)=>{
+      const result=page.waitForResponse(r=>r.url().endsWith('/api/objectives')&&r.request().method()==='POST')
+      await page.getByRole('button',{name,exact:true}).click()
+      const response=await result
+      assert.equal(response.status(),200)
+      await page.locator('fieldset.interaction:enabled').waitFor()
+      return (await response.json()).view
+    }
+    await open('Look up a fact in memory')
+    await open('Improve my memory search')
+    await submit('Start a reader trial')
+    const question=page.getByLabel('What do you want to find?')
+    for(const [topic,color] of items){
+      await question.fill('Where are the '+topic+'?')
+      await page.getByRole('checkbox',{name:topic+' belong',exact:false}).check()
+      await page.getByLabel('Exact answer from the selected records').fill(color)
+      await submit('Compare readers locally')
+    }
+    await question.fill('Who bought the Metal rulers?')
+    await submit('Compare on missing information')
+    await submit('Offer quick reading for this project')
+    await question.fill('Which box holds the Cotton rags?')
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth))
+    const result=await submit('Read once with Gemma quick · up to 192 tokens')
+    assert.equal(result.finding.result.answer,'green')
+    await page.getByText('Unverified excerpt · Gemma quick',{exact:true}).waitFor()
+    assert.deepEqual(calls,['medium','off','medium','off','medium','off','medium','off','off'])
+    await submit('Report a mistake and stop quick reading')
+    assert.equal((await submit('Erase reader trial')).current.study,undefined)
+    assert.equal(calls.length,9)
+  }finally{
+    await app.close()
+    await browser.close()
+    if(previous===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=previous
+    rmSync(root,{recursive:true,force:true})
+  }
+})

@@ -8,7 +8,7 @@ export const profiles={
 } as const
 export type LocalProfile=Exclude<keyof typeof profiles,'astra'>
 type Scores=Partial<Record<Exclude<keyof typeof profiles,'rules'>,number>>
-type Evidence={experiment:118|120|124,total:number,scores:Scores}
+type Evidence={experiment:118|120|124|125,total:number,scores:Scores}
 type Task={
   level:0|1|2|3|4|5
   job:string
@@ -49,6 +49,12 @@ export const tasks={
   lookup:{level:2,job:'Answer from three supplied passages',route:'memory',
     requirement:'Cite the exact passage or request clarification when evidence is insufficient.',
     evidence:{experiment:124,total:16,scores:{thinking:12,astra:16}}},
+  plainLookup:{level:2,job:'Answer from three plain project facts',route:'memory',
+    requirement:'Read without labels or headings. Cite all needed passages or ask for clarification.',
+    evidence:{experiment:125,total:20,scores:{gemma:14,thinking:16,astra:20}}},
+  plainGap:{level:2,job:'Withhold an answer when plain facts are insufficient',route:'memory',
+    requirement:'Ask for clarification on the six missing or conflicting cases in the same test. A rejected reply earns no point.',
+    evidence:{experiment:125,total:6,scores:{gemma:1,thinking:4,astra:6}}},
   plan:{level:3,job:'Plan work and answer follow-ups',route:'draft',
     requirement:'Preserve intent, dependencies and constraints. Focused replies use the memory choice.'},
   resolve:{level:3,job:'Reconcile conflicting memories',route:'research',

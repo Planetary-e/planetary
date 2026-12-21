@@ -1,3 +1,5 @@
+import { ReaderTrial } from './reader-trial.tsx'
+import { memoryChoice } from '../src/objective/task-map.ts'
 import { otherMatches,projectContext,sharedHeadings,withHeadings } from '../src/objective/memory-context.ts'
 import { ContextTrial } from './context-trial.tsx'
 import { useState } from 'react'
@@ -21,8 +23,8 @@ export function MemoryLookup({view,send}:Props){
   const [dismissed,dismiss]=useState<number>()
   const project=w.id,question=text.trim()
   const records=w.pool.filter(n=>n.project===project)
-  const weights=study?.phase==='active'&&!study.context?study.weights:undefined
-  const allowed=w.canLookup&&!broader&&(!study||!!study.context)
+  const weights=study?.phase==='active'&&!study.context&&!study.pilot?study.weights:undefined
+  const allowed=w.canLookup&&!broader&&(!study||!!study.context||!!study.pilot)
   const active=study?.phase==='active'&&study.context
   const plain=question?lookupNotes(w.pool,question,project,broader,weights):[]
   const canShowTopics=allowed&&plain.some(n=>n.topic&&!n.claim)
@@ -69,7 +71,7 @@ export function MemoryLookup({view,send}:Props){
       </div>}
       {result&&<div role="status" className="ob-tint">
         {'answer' in result?<>
-          <small>Unverified excerpt · {w.memoryEngine}</small>
+          <small>Unverified excerpt · {found?.quick?'Gemma quick':w.memoryEngine}</small>
           {result.checked&&<p>Two separate readings by the same model matched. Both can still be wrong.</p>}
           <small>{found?.labels?'Source labels included for this result.':'Source labels were withheld.'}</small>
           <p><strong>{result.answer}</strong></p>
@@ -127,16 +129,22 @@ export function MemoryLookup({view,send}:Props){
     {!!text&&<button className={secondary} onClick={()=>{reset();edit('');include(false)}}>Clear lookup</button>}
     {(study||records.length>=2)&&<details className="ob-tint">
       <summary>Improve my memory search</summary>
-      <p>The Evolver can learn the order of records or test when topics improve an answer. One trial per project. Your original notes stay unchanged.</p>
+      <p>The Evolver can test the order of records, extra context or a lighter reader. One trial per project. Your original notes stay unchanged.</p>
       {w.nextMemoryCheck&&<p><strong>What to check next</strong> {w.nextMemoryCheck}</p>}
       {!study?<>
         <small>Keep scores, private duplicate checks and record links locally for up to seven days. No question text is saved. You can erase this trial at any time.</small>
         <button className={secondary} onClick={()=>send({kind:'startMemoryStudy',project,approved:true})}>Start a private trial</button>
+        {w.canLookup&&memoryChoice(view.resources)==='thinking'&&records.filter(n=>!n.claim&&n.category==='fact'&&n.state==='confirmed').length>=3&&<>
+          <p>Compare Gemma quick with thinking on local project facts. Quick gave unsupported answers in five of six fictional cases with missing or conflicting facts. Check every answer.</p>
+          <button className={secondary} onClick={()=>{reset();send({kind:'startReaderTrial',project,approved:true})}}>Start a reader trial</button>
+        </>}
         {w.canLookup&&records.some(n=>n.topic&&!n.claim)&&<>
           <p>Test topic hints separately. Teach with two examples, then approve each two-call comparison. A change of memory engine ends this trial.</p>
           <button className={secondary} onClick={()=>{reset();send({kind:'startContextStudy',project,approved:true})}}>Start a topic trial</button>
         </>}
-      </>:study.context?<ContextTrial key={JSON.stringify([view.now,question,broader])} current={w} question={question} broader={broader} send={send}/>:<>
+      </>:study.pilot?<ReaderTrial key={JSON.stringify([view.now,question,study.version,study.pilot.stats.checks])}
+        current={w} question={question} notes={notes} plain={!labels&&!broader&&!mode&&!verify} send={send}/>:
+        study.context?<ContextTrial key={JSON.stringify([view.now,question,broader])} current={w} question={question} broader={broader} send={send}/>:<>
         <small>Trial {study.version.slice(0,8)} · expires {new Date(study.until).toLocaleString()}</small>
         <p>Examples {study.trained}/2 · Later improvements {study.wins} in {study.checks} checks · Checks after approval {study.monitored}</p>
         {study.trained>0&&<p>Extra points per matching word · {fields.map((f,i)=>f+' +'+study.weights[i]).join(' · ')}</p>}

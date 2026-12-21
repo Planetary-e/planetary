@@ -26,7 +26,7 @@ export type Reflection={at:number,until:number,engine:string,question:string,tex
 export type ObjectiveView={
   headings?:Record<string,string>,
   memoryStudies?:{project:string,study:MemoryStudyView}[],
-  finding?:{question:string,broader:boolean,labels:boolean,topics?:'all'|'adaptive'|'headings',result:Finding},
+  finding?:{quick?:true,question:string,broader:boolean,labels:boolean,topics?:'all'|'adaptive'|'headings',result:Finding},
   proposal?:{input:Excerpt,claim?:Omit<Claim,'status'>},
   review?:{result:import('./review.ts').Inspection,action:Extract<ObjectiveAction,{kind:'fit'|'inspect'}>},
   resources:Assignment,spent:{calls:number,input:number,output:number,ms:number},
@@ -55,6 +55,10 @@ export type ObjectiveAction=
   | {kind:'finish',success:boolean,outcome:string}
   | {kind:'resources',selection:Assignment}
   | {kind:'lookup',verify?:true,topics?:'all'|'adaptive'|'headings',version?:string,labels?:true,project:string,question:string,broader:boolean,ids:string[],context:string[],approved:true}
+  | {kind:'startReaderTrial',project:string,approved:true}
+  | {kind:'compareReader',project:string,question:string,version:string,preview:Snapshot,support:string[],answer:string,approved:true}
+  | {kind:'useReader',project:string,question:string,version:string,preview:Snapshot,approved:true}
+  | {kind:'stopReader',project:string,version:string}
   | {kind:'startContextStudy',project:string,approved:true}
   | {kind:'teachContext',project:string,version:string,question:string,target:string,approved:true}
   | {kind:'checkContext',project:string,version:string,question:string,target:string,answer:string,plain:Snapshot,candidate:Snapshot,approved:true}
