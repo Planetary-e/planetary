@@ -128,6 +128,7 @@ export function MemoryLookup({view,send}:Props){
     {(study||records.length>=2)&&<details className="ob-tint">
       <summary>Improve my memory search</summary>
       <p>The Evolver can learn the order of records or test when topics improve an answer. One trial per project. Your original notes stay unchanged.</p>
+      {w.nextMemoryCheck&&<p><strong>What to check next</strong> {w.nextMemoryCheck}</p>}
       {!study?<>
         <small>Keep scores, private duplicate checks and record links locally for up to seven days. No question text is saved. You can erase this trial at any time.</small>
         <button className={secondary} onClick={()=>send({kind:'startMemoryStudy',project,approved:true})}>Start a private trial</button>
