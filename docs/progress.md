@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 7 · Use different models for different jobs · 21 December 2026
+
+[EXP-133](experiments/EXP-133.md) used Luna for questions and contributions, Terra for decisions and drafting, and Astra for checking evidence. Both reviewers accepted 6/6 network drafts. Frozen checks passed 3/6. The network reached three people beyond the required set and changed language once. One independent comparison was interrupted. Improve the stopping decision before expanding the study.
+
 ## Alpha 7 · Reasoning by responsibility · 21 December 2026
 
 [EXP-132](experiments/EXP-132.md) compared twelve settings on sixteen new fictional tasks. Terra low, Terra high and Astra high passed all sixteen. Both reviewers accepted four of four Luna max drafts and one of four Luna low drafts. No local setting produced a complete draft in four attempts. The lookup key was ambiguous on one item and two reference requests were interrupted. [Compare the results offline](alpha-7.md#try-it-in-your-project). Keep owner choices intact and replicate with harder evidence before changing any route.

@@ -32,3 +32,7 @@ Have two independent reviewers use only `blind.json` and provide `ratings.json` 
 node --experimental-transform-types scripts/seven-context-report.ts score "$study" --routed
 node --experimental-transform-types scripts/seven-context-report.ts usage "$study" --routed
 ```
+
+## Recovery amendment after the first stop
+
+The fourth Astra comparison ended near the request deadline. The provider-side cause and usage are unknown. Preserve seven completed outputs and leave the interrupted comparison missing. An operator can separately run `routed-solo` in place of `routed` only with those seven files present. This checks authentication and included allowance again, reserves the continuation once, and limits it to eight attempts across the two untouched objectives with no contacts. Report this batch separately. No model or prompt changes.

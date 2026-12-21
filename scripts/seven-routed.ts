@@ -1,4 +1,4 @@
-import { rmSync,writeFileSync } from 'node:fs'
+import { rmSync,writeFileSync,readdirSync,statSync,realpathSync } from 'node:fs'
 import { join } from 'node:path'
 import { requireThat } from '../src/policy.ts'
 import type { Job } from '../src/seven.ts'
@@ -42,11 +42,27 @@ export function broker(request:Request,signal:AbortSignal){
   }
 }
 
-export async function routed(path:string,request:Request){
-  const home=prepareStudy(path)
+// Operator-only continuation for the two untouched private jobs after
+// the fourth comparator stopped. Never replay a question or a draft.
+export function untouchedSolo(files:string[]){
+  const expected=Array.from({length:7},(_,i)=>Math.floor(i/2)+'-'+arms[i%2]+'.json')
+  requireThat(files.length===expected.length&&expected.every(name=>files.includes(name)))
+  const todo=probes.slice(4)
+  requireThat(todo.length===2&&todo.every(p=>!p.world.people.length&&!p.world.mail))
+  return [4,5]
+}
+export async function routed(path:string,request:Request,solo=false){
+  const home=prepareStudy(path,solo)
+  let todo:number[]|undefined
+  if(solo){
+    requireThat(realpathSync(home)===home&&!(statSync(home).mode&0o077))
+    todo=untouchedSolo(readdirSync(home))
+    writeFileSync(join(home,'solo-started'),'1',{flag:'wx',mode:0o600})
+  }
   const signal=AbortSignal.timeout(45*60000)
   const call=broker(request,signal)
   for(const [i,{world}] of probes.entries()){
+    if(todo&&!todo.includes(i))continue
     const root=join(home,'nodes-'+i)
     let final:Job|undefined
     const approved=world.people.filter(p=>!p.unavailable).map(p=>p.id)

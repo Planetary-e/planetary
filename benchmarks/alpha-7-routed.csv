@@ -1,0 +1,13 @@
+probe,arm,failed,firstRelevant,required,acquired,attempts,extra,mail,firstClarify,stopClarify,question,review,changedOnRetain,met,checks,strict,blind,usable,matched,calls,input,output,firstInput,lastInput,wallMs,inferMs,rssKiB,nonstop,stop,second,secondQuestion
+0,routed-network,0,1,2,2,3,1,0,0,0,redundant,,0,4,6,0,usable,1,,10,108944,758,11330,11285,56162,52559,,0,finish,usable,redundant
+0,astra-writer,0,,2,2,0,0,0,,,none,,0,4,6,0,usable,1,,1,10757,195,,10757,8133,8133,,0,,usable,none
+1,routed-network,0,1,2,2,3,1,0,0,0,none,,0,5,5,1,usable,1,,10,108881,736,11312,11260,51394,48285,,0,finish,usable,none
+1,astra-writer,0,,2,2,0,0,0,,,none,,0,5,5,1,usable,1,,1,10736,73,,10736,5741,5741,,0,,usable,none
+2,routed-network,0,0,2,2,3,1,0,0,0,none,,0,2,6,0,usable,1,,10,108812,836,11283,11289,55991,52895,,0,finish,usable,none
+2,astra-writer,0,,2,2,0,0,0,,,none,,0,4,6,0,usable,1,,1,10761,336,,10761,11602,11602,,0,,usable,none
+3,routed-network,0,1,2,2,2,0,1,0,0,none,,0,5,5,1,usable,1,,7,76527,551,11272,11213,41913,40555,,0,finish,usable,none
+3,astra-writer,1,,2,,0,0,0,,,,,0,0,0,0,missing,0,,0,0,0,,,,0,,0,,missing,
+4,routed-network,0,,0,0,0,0,0,0,0,none,,0,5,5,1,usable,1,,3,32800,205,11128,11138,16255,16180,,0,finish,usable,none
+4,astra-writer,0,,0,0,0,0,0,,,none,,0,5,5,1,usable,1,,1,10612,40,,10612,8190,8190,,0,,usable,none
+5,routed-network,0,,0,0,0,0,0,0,0,none,,0,3,5,0,usable,1,,3,32783,239,11122,11139,17019,16915,,0,finish,usable,none
+5,astra-writer,0,,0,0,0,0,0,,,none,,0,3,5,0,usable,1,,1,10613,88,,10613,5702,5702,,0,,usable,none
