@@ -8,6 +8,18 @@ Open **How I get help** and then **What can my settings handle?**. Expand **Simp
 
 The comparisons use fictional examples. A blank comparison means the setting has no matched result. The app never sends a question to Astra. During a search trial, **What to check next** explains what the Memory Evolver recommends inspecting. No comparison starts a new trial or changes your settings. See [the full map and limits](decisions/104-task-requirements.md).
 
+## Try a lighter reader
+
+Run `npm run alpha:5` with the existing Gemma installation. Use fictional material only. This experiment runs on the computer hosting the node. Choose **Gemma 4 E4B · 256 thinking tokens** for memory or the standard Gemma writing and memory defaults. No account is needed.
+
+1. Start a project to pack an art studio. Save three confirmed project facts with separate topics, for example “Sable brushes belong in the blue box”, “Metal rulers belong in the red box” and “Cotton rags belong in the green box”.
+2. Open **Look up a fact in memory → Improve my memory search → Start a reader trial**. Use plain project facts. Leave general notes, labels, topics and the second reading off.
+3. Ask “Where are the Sable brushes?” Select the record and enter “blue” as the exact answer. Compare locally. If the trial continues, ask about the rulers and rags in turn. Use a new question and a different leading record each time. Different wording may fail exact scoring.
+4. If prompted, ask “Who bought the Metal rulers?” Check that no record establishes the answer before choosing **Compare on missing information**. A miss or inadequate savings ends the trial. A stopped trial is a valid outcome.
+5. Inspect the counts, timings and estimated cost recovery. After a successful trial you may approve an option for that project. Try “Which box holds the Cotton rags?” and select **Read once with Gemma quick**. The ordinary lookup still uses your saved choice. Inspect the evidence. Report a mistake to withdraw the option or erase the trial.
+
+[The study](experiments/EXP-125.md) found frequent unsupported answers. A successful trial on four questions is weak evidence. Never rely on this check for permissions. Workspaces with a reader trial require format 22.
+
 ## Look up a fact in memory
 
 Source labels and note topics are optional. Both stay out of an ordinary lookup. When **Topics for this lookup** is available you can include the displayed project topics once. Check them for sensitive information even if the source labels stay private. **Review other project matches** shows records with matching words that were left out. Reading these records takes no model call.

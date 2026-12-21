@@ -4,6 +4,8 @@ The [Planetary glossary](docs/glossary.md) names the people, agent roles, proces
 
 ## Personal continuity
 
+[Decision 105](docs/decisions/105-reader-qualification.md) extends the Memory Evolver with a reversible trial of two local Gemma budgets. It can offer a separately approved quick lookup in one project. The ordinary reader and all authority checks stay in place.
+
 [Task map v1](docs/decisions/104-task-requirements.md) records the capability a job requires and its historical evidence by profile. The owner guide and Memory Evolver share this reference. The local engine registry and permission checks operate independently of the scores.
 
 [Decision 103](docs/decisions/103-memory-verification.md) adds an optional second local reading after a valid first excerpt. A fresh worker reconstructs the answer from identical approved evidence. Only matching text and ordered citations can be shown when selected. The two readings share model weights. Agreement confers no authority.

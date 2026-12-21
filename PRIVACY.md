@@ -4,6 +4,8 @@
 
 ## Alpha 5 synthetic workspace
 
+[Reader trials](docs/decisions/105-reader-qualification.md) send the same displayed plain facts and question to two local workers. The scoring key stays outside the prompts. The encrypted trial keeps aggregate results, usage, private duplicate checks and evidence links for up to seven days. The question and owner-provided answer are excluded from trial storage. The owner summary includes visible statistics. Erasing a trial preserves source notes, global usage and previous downloads. External research is limited to separate pinned fiction.
+
 [A second reading](docs/decisions/103-memory-verification.md) requires approval for this lookup. Both local workers receive the same question and selected details. The second sees no generated answer. The temporary result can include the matching excerpt or a hold. The private workspace retains usage totals. No question, generated text or agreement is added to memory by this operation. The separate Astra study uses only pinned fiction. No product operation invokes it.
 
 [Saved headings](docs/decisions/102-memory-capture.md) may contain private names, dates and locations. Keep only the necessary line from a fictional document. The owner can read it and export it with the private summary. The model sees a separately stored heading only when the owner approves **Include displayed topics and saved headings** for that lookup. Text pasted into the passage itself follows the passage’s permissions. Forgetting a heading preserves the passage. Downloaded copies are outside the deletion mechanism.

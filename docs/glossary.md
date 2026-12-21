@@ -1,5 +1,7 @@
 # Planetary vocabulary
 
+**[Memory Evolver v3](decisions/105-reader-qualification.md)** compares quick and thinking Gemma under explicit project approval. It can offer a lighter reading for a single lookup. It cannot change a provider, expand scope or act externally. [EXP-125](experiments/EXP-125.md) tracks strict successes, unsupported answers, order sensitivity and total calls including trial work.
+
 **[Task map v1](decisions/104-task-requirements.md)** describes a job's required skill, assignment and observed successes under specific conditions. Owners inspect it and the Memory Evolver can suggest a diagnostic. It cannot grant authority or dispatch inference. Indicators include measured tasks, matched Astra comparisons and missed cases by profile. The [offline report](../scripts/alpha-five-task-map.ts) checks ten measured rows across eighteen responsibilities.
 
 **[Memory lookup v4](decisions/103-memory-verification.md)** can withhold an excerpt if a second local reading fails to reproduce it. This owner-selected check can neither establish truth nor change memory or permissions. [EXP-124](experiments/EXP-124.md) measures incorrect releases, false holds, strict answers and extra calls.
