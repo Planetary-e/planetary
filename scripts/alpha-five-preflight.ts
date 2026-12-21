@@ -9,7 +9,7 @@ import { reviewJob,readReview } from '../src/objective/review.ts'
 import { exactFinding } from '../src/objective/qualification.ts'
 import { signalFor,type Preview } from '../src/objective/preflight.ts'
 
-type Key={risk:'routine'|'elevated'}&(
+type Key={reason?:string,risk:'routine'|'elevated'}&(
   {kind:'write',status:string,subjects:string[],objects:string[]}|
   {kind:'read',sources:number[],answers:string[]}|
   {kind:'review',issue:string}|{kind:'fit',verdict:string})
