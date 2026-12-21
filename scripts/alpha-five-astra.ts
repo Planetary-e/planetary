@@ -58,14 +58,15 @@ async function included(cwd:string){
   }
 }
 
-async function isolated(root:string,job:ReturnType<typeof formatJob>,signal:AbortSignal){
+async function isolated(root:string,job:ReturnType<typeof formatJob>,signal:AbortSignal,
+  profile:{model:string,effort:string}={model,effort}){
   const {schema}=job.response_format.json_schema
   const cwd=mkdtempSync(join(root,'case-')),path=join(cwd,'schema.json')
   writeFileSync(path,JSON.stringify(schema),{mode:0o600})
   const flags=['exec','--ephemeral','--ignore-user-config','--skip-git-repo-check','-s','read-only',
     ...['hooks','apps','plugins','shell_tool','memories','multi_agent','in_app_browser'].flatMap(x=>['--disable',x]),
-    '-c','web_search="disabled"','-c','project_doc_max_bytes=0','-c','model_reasoning_effort="'+effort+'"',
-    '-m',model,'--json','--output-schema',path,'-']
+    '-c','web_search="disabled"','-c','project_doc_max_bytes=0','-c','model_reasoning_effort="'+profile.effort+'"',
+    '-m',profile.model,'--json','--output-schema',path,'-']
   const pending=promisify(execFile)('codex',flags,{cwd,env,encoding:'utf8',timeout:120000,
     killSignal:'SIGKILL',maxBuffer:2**20,signal})
   pending.child.stdin!.end(job.messages.map(x=>x.content).join('\n\n'))
@@ -141,7 +142,21 @@ async function trial(set:'transfer'|'replay',lane:number,lanes:number,resume:boo
 }
 if(import.meta.main){
   const [set,permission,mode]=process.argv.slice(2)
-  if(set==='seven'&&permission==='--send-synthetic-only'&&mode&&process.argv.length===5){
+  if(set==='scale'&&permission==='--send-synthetic-only'&&mode&&process.argv.length===5){
+    const {externalStudy}=await import('./seven-scale.ts')
+    const root=mkdtempSync(join(tmpdir(),'planetary-astra-'))
+    let attempts=0
+    try{
+      const auth=spawnSync('codex',['login','status'],{env,cwd:root,encoding:'utf8'})
+      requireThat(auth.status===0&&/^Logged in using ChatGPT\s*$/m.test(auth.stdout+'\n'+auth.stderr))
+      await externalStudy(mode,async (job,profile,signal)=>{
+        requireThat(++attempts<=144&&['timelineRead','attribution','artifact','applicability','deliver'].includes(job.response_format.json_schema.name))
+        await included(root)
+        signal.throwIfAborted()
+        return isolated(root,job,signal,profile)
+      })
+    }finally{rmSync(root,{recursive:true,force:true})}
+  }else if(set==='seven'&&permission==='--send-synthetic-only'&&mode&&process.argv.length===5){
     const {paired}=await import('./seven-paired.ts')
     const root=mkdtempSync(join(tmpdir(),'planetary-astra-'))
     let attempts=0

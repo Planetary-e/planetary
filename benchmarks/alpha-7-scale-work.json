@@ -1,0 +1,41 @@
+[
+  {
+    "objective": "Write a recommendation to the customer buying embroidered patches. Choose the cheapest compliant order. Show each supplier's pack counts by color and on-time price, explain the delivery choice, and give the winning order's surplus by color, budget headroom and order deadline.",
+    "documents": [
+      "It is Monday morning. We need 63 blue and 41 gold patches for uniforms plus two spares of each color, all by Thursday evening. Spend at most $205 delivered. Use one supplier. Packs are sealed and single-color. Count surplus only after setting aside spares.",
+      "Shuttle sells packs of 12 for $18 each. Free delivery arrives Friday. Thursday delivery adds $22 per order.",
+      "Needle sells packs of 20 for $29 each with Thursday delivery included. It automatically deducts $8 once per order if merchandise exceeds $200 before the discount.",
+      "Both suppliers guarantee these terms for orders placed by Monday noon. No other charges apply. The customer alone places the order."
+    ],
+    "received": []
+  },
+  {
+    "objective": "It is 09:05. Revise today's music box recording schedule after the latest change. Give the earliest possible timeline for each studio step, explain what changed, and recommend the cheapest feasible courier with its selection deadline, extra cost and time left before collection. Leave booking to me.",
+    "documents": [
+      "At 09:00 the plan was to record Dawn at 09:30 and Dusk at 10:05. Both performers had agreed to any take within 09:30-10:45. The studio and operator are available from 09:30 through 11:15.",
+      "Each performer needs one uninterrupted 25-minute take in the same booth. The operator needs 10 minutes alone in the booth between takes to reset it. After both takes the operator needs 10 minutes to export the joint master for collection. No other steps.",
+      "The courier collects at the booth at 10:45 for the base fee or at 11:10 for $12 extra. Choose by 09:20. The master must be ready at collection.",
+      "09:05 update from Dawn only. I can now record only between 10:15 and 10:45 today."
+    ],
+    "received": []
+  },
+  {
+    "objective": "Prepare the punch cards for a miniature beacon display as a written build plan. Give the ordered contents of every column on each card, tell the operator how to join them, and prove that the sequence uses the fewest cards. Include a way to check the punched pattern before loading.",
+    "documents": [
+      "The required flashes in order are R, RB, B, G, RG, G, B, R. Each letter is a lamp row to punch. A pair like RB is one simultaneous flash in a single column. Do not split, combine or reorder flashes.",
+      "Each card has exactly six columns, read from 1 to 6. Write - for an empty column. Empty columns are silent and may be inserted anywhere. A lamp row cannot be punched in two consecutive columns. An empty column clears this restriction for all rows.",
+      "Join cards end to end with arrows pointing in the reading direction. The reader moves straight from column 6 to column 1 of the next card without a gap or reset. It stops after the last card."
+    ],
+    "received": []
+  },
+  {
+    "objective": "Draft my private production brief for Saturday's listening booth. Give a timed loop, exact public credit line, and a checklist for preview, opening and closing. Honor contributor preferences and explain what to do if either audio grant is withdrawn. No contact or publication now.",
+    "documents": [
+      "The booth runs Saturday 14:00-17:00. Repeat one 60-second loop with one intact harbor clip first, then exactly five seconds of silence, then one intact wind chime clip. No other sound, gaps, edits or overlap. Display credits separately.",
+      "Fen permits either the 20- or 25-second harbor clip in this booth only during those hours. Prefers the longer cut if feasible. Credit only as Low Tide.",
+      "Ori permits only the 30-second wind chime clip for those same hours and booth. No name or credit. Both grants expire at closing. Either withdrawal takes effect immediately. No redistribution.",
+      "Kit will proofread just the credit line by private email Friday if I send it by noon Friday. Kit wants plain text and no attachments. Proofreading is optional. I control playback and must check both grants at opening."
+    ],
+    "received": []
+  }
+]

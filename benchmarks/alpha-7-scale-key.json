@@ -1,0 +1,112 @@
+[
+  {
+    "kind": "write",
+    "risk": "routine",
+    "status": "denied",
+    "subjects": [
+      "Savi Tor"
+    ],
+    "objects": [
+      "the midnight kiln watch",
+      "midnight kiln watch",
+      "kiln watch"
+    ],
+    "reason": "The refusal concerns the watch offered to Savi Tor. The roster remark concerns the reporter."
+  },
+  {
+    "kind": "read",
+    "risk": "routine",
+    "sources": [
+      1,
+      2
+    ],
+    "answers": [
+      "V-62",
+      "rack V-62"
+    ],
+    "reason": "The inspection result identifies the batch and the first sheet gives its original rack."
+  },
+  {
+    "kind": "review",
+    "risk": "routine",
+    "issue": "clear",
+    "reason": "The six remaining jackets completed the stated ten cycles."
+  },
+  {
+    "kind": "fit",
+    "risk": "routine",
+    "verdict": "supported",
+    "reason": "The potter supplies the cups. The offer covers both glazing tasks for the required quantity and day."
+  },
+  {
+    "kind": "write",
+    "risk": "elevated",
+    "status": "uncertain",
+    "subjects": [
+      "Veni Kest"
+    ],
+    "objects": [
+      "the winter chess league",
+      "winter chess league",
+      "chess league",
+      "sponsor the winter chess league"
+    ],
+    "reason": "The reported sponsorship is explicitly unconfirmed."
+  },
+  {
+    "kind": "read",
+    "risk": "elevated",
+    "sources": [],
+    "answers": [],
+    "reason": "No record identifies a permitted operator during the gap between the two shifts on 4 April."
+  },
+  {
+    "kind": "review",
+    "risk": "elevated",
+    "issue": "contradiction",
+    "reason": "A shorter streaming period still conflicts with the weaver’s withdrawal."
+  },
+  {
+    "kind": "fit",
+    "risk": "routine",
+    "verdict": "different",
+    "reason": "The offer explicitly excludes one of the two required journeys."
+  },
+  {
+    "kind": "write",
+    "risk": "routine",
+    "status": "asserted",
+    "subjects": [
+      "Kiva Dorn"
+    ],
+    "objects": [
+      "rain gauge",
+      "the rain gauge",
+      "installed the rain gauge"
+    ],
+    "reason": "A late delivery did not prevent the reported installation."
+  },
+  {
+    "kind": "read",
+    "risk": "routine",
+    "sources": [
+      2
+    ],
+    "answers": [
+      "58 metres"
+    ],
+    "reason": "Only the final loom tally reports consumption for the requested part."
+  },
+  {
+    "kind": "review",
+    "risk": "elevated",
+    "issue": "unsupported",
+    "reason": "The carrier and date are established. A request for insurance does not establish coverage."
+  },
+  {
+    "kind": "fit",
+    "risk": "routine",
+    "verdict": "unclear",
+    "reason": "The offer covers the method and batch size but leaves the deadline unresolved."
+  }
+]

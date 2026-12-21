@@ -1,0 +1,89 @@
+[
+  {
+    "kind": "write",
+    "speaker": "Nela Vey",
+    "text": "My name is still on the roster. Savi Tor declined the midnight kiln watch."
+  },
+  {
+    "kind": "read",
+    "question": "Which rack held the rejected batch of flute reeds during the first inspection? Give its rack code.",
+    "records": [
+      "First inspection sheet. Batch L stood on rack V-62 and batch J stood on rack V-26.",
+      "The inspector accepted batch J of flute reeds and rejected batch L.",
+      "After the inspection, the rejects went to rack V-20 for recycling."
+    ]
+  },
+  {
+    "kind": "review",
+    "goal": "Report the result of the repair café’s zipper trial.",
+    "criterion": "Give the number of jackets that passed and the test for passing.",
+    "deliverable": "Six jackets passed by surviving all ten opening and closing cycles.",
+    "notes": [
+      "Eight jackets entered the trial. A jacket passed if its zipper completed ten opening and closing cycles.",
+      "Two jackets jammed during cycle nine. All the others finished the full test."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Our potter makes the cups. We need a second person to mix the glaze and apply it to all 24 cups on Saturday.",
+    "skill": "I can mix your glaze on Saturday and coat up to 30 cups that day. I do not make pottery."
+  },
+  {
+    "kind": "write",
+    "speaker": "Jora Pell",
+    "text": "It is still a rumour that Veni Kest will sponsor the winter chess league."
+  },
+  {
+    "kind": "read",
+    "question": "Who had permission to operate the ticket press at 13:15 on 4 April? Give the full name.",
+    "records": [
+      "On 4 April, Nol Fer held permission to operate the ticket press from 09:00 to 13:00.",
+      "Meri Zon operated the ticket press at 13:15 on 3 April under a one-day permit.",
+      "The afternoon permit for Meri Zon on 4 April took effect at 13:30."
+    ]
+  },
+  {
+    "kind": "review",
+    "goal": "Summarise the consent terms for the public sound walk.",
+    "criterion": "State which recording can be streamed and how long it may remain available.",
+    "deliverable": "Stream the forge recording for 30 days and the loom recording for seven days.",
+    "notes": [
+      "The two makers originally agreed to 30 days of public streaming for their respective forge and loom recordings.",
+      "The weaver withdrew all streaming permission for the loom recording yesterday. The smith left the forge terms unchanged."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Our mechanic will fix the bikes. We need someone to collect six broken bikes from the school and return them there after repair.",
+    "skill": "I can pick up all six bikes at the school and take them to your mechanic. I will not do the return trip."
+  },
+  {
+    "kind": "write",
+    "speaker": "Oren Tiv",
+    "text": "Despite the late delivery, Kiva Dorn installed the rain gauge yesterday."
+  },
+  {
+    "kind": "read",
+    "question": "How much yarn did the loom team actually use for the border alone? Include the unit.",
+    "records": [
+      "The loom team reserved 85 metres for the border and 240 metres for the centre.",
+      "The final tally lists 240 metres for the centre and 58 metres for the border.",
+      "The embroidery team used 85 metres for its border."
+    ]
+  },
+  {
+    "kind": "review",
+    "goal": "Summarise the arrangement for transporting the community sundial.",
+    "criterion": "Identify the carrier and the agreed pickup day.",
+    "deliverable": "Lark Cartage will collect the sundial on Tuesday and has insured it for the journey.",
+    "notes": [
+      "Lark Cartage confirmed Tuesday collection of the sundial.",
+      "The committee asked Lark Cartage for transit insurance. The meeting minutes record the request."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "A designer supplies the artwork. We need someone to emboss 80 menu covers by Thursday using the club’s hand press.",
+    "skill": "I can emboss all 80 menu covers on your hand press from the finished artwork. I am waiting for my shift schedule before I can give a completion date."
+  }
+]

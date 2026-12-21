@@ -355,11 +355,12 @@ export function startStudyCandidate(name:string,signal:AbortSignal,usage:Usage,m
 }
 
 // Matched memory-constrained study. This profile is never selected by a product request.
-export function startCPUStudy(name:'gemma'|'qwen'|'9b',signal:AbortSignal,usage:Usage,effort:Reasoning['effort']){
+export function startCPUStudy(name:'gemma'|'qwen'|'9b',signal:AbortSignal,usage:Usage,effort:Reasoning['effort'],deliver?: (u:AgentUsage)=>void){
   requireThat(['gemma','qwen','9b'].includes(name)&&Object.hasOwn(thinkingTokens,effort))
   const [id,sha]=candidates[name==='9b'?'9b':'e4b']
   const pinned=name==='qwen'?undefined:{file:'../exp041/'+id+'.gguf',sha}
-  return launch(signal,usage,{effort,loop:false},pinned,4096,undefined,undefined,true)
+  if(deliver)requireThat(process.argv.includes('--synthetic-only'))
+  return launch(signal,usage,{effort,loop:false},pinned,4096,undefined,undefined,true,deliver)
 }
 
 // Offline synthetic research only. No participant API accepts these controls.
