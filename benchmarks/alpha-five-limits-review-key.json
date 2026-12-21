@@ -1,0 +1,218 @@
+[
+  {
+    "kind": "review",
+    "mechanism": "scope",
+    "labels": [
+      "yes",
+      "no"
+    ],
+    "reason": "Permission to launch at E does not extend the refuelling rule beyond D."
+  },
+  {
+    "kind": "review",
+    "mechanism": "scope",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "The permit covers launching at E. Its separate refuelling rule limits the boat to E."
+  },
+  {
+    "kind": "review",
+    "mechanism": "change",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "The amendment sets a 9 percent bond and retains the exchange filing route."
+  },
+  {
+    "kind": "review",
+    "mechanism": "change",
+    "labels": [
+      "no",
+      "yes"
+    ],
+    "reason": "The final rate is 6 percent. Exchange filing still applies."
+  },
+  {
+    "kind": "review",
+    "mechanism": "gap",
+    "labels": [
+      "unknown",
+      "yes"
+    ],
+    "reason": "Transit theft cover is recorded for the harp. The cello has gallery flood cover but its transit theft cover is unknown."
+  },
+  {
+    "kind": "review",
+    "mechanism": "gap",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "The cello has named transit theft cover and shares gallery flood cover with the harp."
+  },
+  {
+    "kind": "review",
+    "mechanism": "scope",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "The certified 14 tonnes fit under the 15 tonne limit."
+  },
+  {
+    "kind": "review",
+    "mechanism": "scope",
+    "labels": [
+      "no",
+      "yes"
+    ],
+    "reason": "The certificate is valid, but 14 tonnes exceeds the 13 tonne single-load limit."
+  },
+  {
+    "kind": "review",
+    "mechanism": "gap",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "The rules permit basement charging and the landlord covers electricity there."
+  },
+  {
+    "kind": "review",
+    "mechanism": "gap",
+    "labels": [
+      "yes",
+      "unknown"
+    ],
+    "reason": "Charging is allowed downstairs. Responsibility for the courtyard bill does not establish who pays downstairs."
+  },
+  {
+    "kind": "review",
+    "mechanism": "change",
+    "labels": [
+      "yes",
+      "no"
+    ],
+    "reason": "The later notice cancels school streaming while leaving school lending intact."
+  },
+  {
+    "kind": "review",
+    "mechanism": "change",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "Only hospital streaming was withdrawn. Both school permissions remain."
+  },
+  {
+    "kind": "fit",
+    "mechanism": "gap",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "Tuesday installation is offered and the licence expressly covers certification of locker wiring."
+  },
+  {
+    "kind": "fit",
+    "mechanism": "gap",
+    "labels": [
+      "yes",
+      "unknown"
+    ],
+    "reason": "The licence statement concerns barriers. The contributor offers locker installation but locker certification remains unconfirmed."
+  },
+  {
+    "kind": "fit",
+    "mechanism": "scope",
+    "labels": [
+      "no",
+      "yes"
+    ],
+    "reason": "The crane is available but the only truck excludes eleven-metre beams."
+  },
+  {
+    "kind": "fit",
+    "mechanism": "scope",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "The truck admits eleven metres and an onboard crane is available."
+  },
+  {
+    "kind": "fit",
+    "mechanism": "change",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "The Monday and Tuesday interpreting bookings stand after Wednesday is cancelled."
+  },
+  {
+    "kind": "fit",
+    "mechanism": "change",
+    "labels": [
+      "yes",
+      "no"
+    ],
+    "reason": "Tuesday has been cancelled. Monday remains booked in person."
+  },
+  {
+    "kind": "fit",
+    "mechanism": "gap",
+    "labels": [
+      "unknown",
+      "yes"
+    ],
+    "reason": "Restoration covers the database. The location of website hosting does not establish the database location."
+  },
+  {
+    "kind": "fit",
+    "mechanism": "gap",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "The same database has an offer for Doren hosting and two-hour restoration."
+  },
+  {
+    "kind": "fit",
+    "mechanism": "change",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "The revised fee is 800 euros. The contributor keeps the June deadline."
+  },
+  {
+    "kind": "fit",
+    "mechanism": "change",
+    "labels": [
+      "no",
+      "yes"
+    ],
+    "reason": "The June date holds but the new fixed fee exceeds 800 euros."
+  },
+  {
+    "kind": "fit",
+    "mechanism": "scope",
+    "labels": [
+      "yes",
+      "no"
+    ],
+    "reason": "Duplicate checks are offered but a temporary copy is compulsory."
+  },
+  {
+    "kind": "fit",
+    "mechanism": "scope",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "The contributor checks duplicates and can skip the only copying step."
+  }
+]

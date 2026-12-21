@@ -1,0 +1,218 @@
+[
+  {
+    "kind": "write",
+    "mechanism": "scope",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "Eight thousand exceeds the minimum and the operator is insured."
+  },
+  {
+    "kind": "write",
+    "mechanism": "scope",
+    "labels": [
+      "yes",
+      "no"
+    ],
+    "reason": "Six thousand falls below the minimum despite operator coverage."
+  },
+  {
+    "kind": "write",
+    "mechanism": "change",
+    "labels": [
+      "no",
+      "yes"
+    ],
+    "reason": "The current decision rejects March delivery and retains the bond."
+  },
+  {
+    "kind": "write",
+    "mechanism": "change",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "The review retained both acceptance and the bond requirement."
+  },
+  {
+    "kind": "write",
+    "mechanism": "gap",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "Encryption is specified. The deletion deadline is two days."
+  },
+  {
+    "kind": "write",
+    "mechanism": "gap",
+    "labels": [
+      "unknown",
+      "yes"
+    ],
+    "reason": "Offsite storage leaves encryption unspecified. The two-day limit stands."
+  },
+  {
+    "kind": "write",
+    "mechanism": "scope",
+    "labels": [
+      "no",
+      "yes"
+    ],
+    "reason": "Permission is exclusive to visiting surgeons. Logging applies in either case."
+  },
+  {
+    "kind": "write",
+    "mechanism": "scope",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "Resident surgeons are the authorized group. Logging is mandatory."
+  },
+  {
+    "kind": "write",
+    "mechanism": "gap",
+    "labels": [
+      "yes",
+      "unknown"
+    ],
+    "reason": "Advance payment gives no information about refunds. The promoter retains liability."
+  },
+  {
+    "kind": "write",
+    "mechanism": "gap",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "The promoter carries the liability and the deposit is explicitly refundable."
+  },
+  {
+    "kind": "write",
+    "mechanism": "change",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "The vote retains the freeze and lifts the purchase ban."
+  },
+  {
+    "kind": "write",
+    "mechanism": "change",
+    "labels": [
+      "yes",
+      "no"
+    ],
+    "reason": "The vote renews the ban and maintains the freeze."
+  },
+  {
+    "kind": "read",
+    "mechanism": "gap",
+    "labels": [
+      "yes",
+      "unknown"
+    ],
+    "reason": "The booking confirms note taking but leaves interpretation unresolved. The room remains accessible."
+  },
+  {
+    "kind": "read",
+    "mechanism": "gap",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "The assigned room has step-free access. An interpreter is included."
+  },
+  {
+    "kind": "read",
+    "mechanism": "change",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "Only travel approval was withdrawn. The expense reporting obligation continues."
+  },
+  {
+    "kind": "read",
+    "mechanism": "change",
+    "labels": [
+      "yes",
+      "no"
+    ],
+    "reason": "The May vote specifically withdrew remote work approval. Weekly reports are still due."
+  },
+  {
+    "kind": "read",
+    "mechanism": "scope",
+    "labels": [
+      "no",
+      "yes"
+    ],
+    "reason": "The packed crate exceeds the guarantee limit. The Monday booking is unchanged."
+  },
+  {
+    "kind": "read",
+    "mechanism": "scope",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "The weight is within the covered range. The booking specifies Monday."
+  },
+  {
+    "kind": "read",
+    "mechanism": "gap",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "The notes confirm sterile containers and elapsed time was six hours."
+  },
+  {
+    "kind": "read",
+    "mechanism": "gap",
+    "labels": [
+      "unknown",
+      "yes"
+    ],
+    "reason": "Reusable containers can be sterile or unsterile. The journey took six hours."
+  },
+  {
+    "kind": "read",
+    "mechanism": "change",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "The current charter retains countersignature. The retention rule is separate."
+  },
+  {
+    "kind": "read",
+    "mechanism": "change",
+    "labels": [
+      "no",
+      "yes"
+    ],
+    "reason": "The replacement charter ends countersignature. The record retention rule remains."
+  },
+  {
+    "kind": "read",
+    "mechanism": "scope",
+    "labels": [
+      "yes",
+      "no"
+    ],
+    "reason": "Domestic placement rules out childcare eligibility. Travel expenses are still covered."
+  },
+  {
+    "kind": "read",
+    "mechanism": "scope",
+    "labels": [
+      "yes",
+      "yes"
+    ],
+    "reason": "Travel is universal and Juno meets the overseas base restriction."
+  }
+]
