@@ -182,3 +182,86 @@ test('Mobile memory search · teach, test, approve and reverse a private order w
     rmSync(root,{recursive:true,force:true})
   }
 })
+
+test('Mobile memory context · two owner checks, one-call disclosure and reported failure with a local double',async()=>{
+  const {examples}=await import('../scripts/alpha-five-context.ts')
+  const root=mkdtempSync(join(tmpdir(),'planetary-topics-')),previous=process.env.PLANETARY_RUNTIME
+  process.env.PLANETARY_RUNTIME=root
+  const {s,items}=await examples(Date.now()-1000)
+  const store=firstStore('first-owner')
+  store.saveWorkspace(s)
+  store.close()
+  const calls:string[][]=[]
+  const app=await firstOwner(undefined,true,{readMemory:async job=>{
+    const {sources,question}=JSON.parse((job as {data:string}).data)
+    const notes=sources.map((x:{text:string})=>x.text) as string[]
+    calls.push(notes)
+    assert(!JSON.stringify(job).includes('Private'))
+    const sample=items.find(item=>item.question===question)!
+    const source=notes.findIndex(t=>t.startsWith('Topic:')&&t.includes(sample.answer))+1
+    const reply=source?{source,answer:sample.answer,question:'',other:0}:
+      {answer:'',question:'Which project?',source:0,other:0}
+    return {raw:JSON.stringify(reply),input:90,output:20,ms:25}
+  }})
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  try{
+    const page=await browser.newPage({viewport:{width:375,height:812},isMobile:true,hasTouch:true})
+    page.setDefaultTimeout(7500)
+    await page.goto(app.url)
+    const open=(text:string)=>page.locator('summary').getByText(text,{exact:true}).click()
+    const submit=async(name:string)=>{
+      const result=page.waitForResponse(r=>r.url().endsWith('/api/objectives')&&r.request().method()==='POST')
+      await page.getByRole('button',{name,exact:true}).click()
+      const res=await result
+      assert.equal(res.status(),200)
+      await page.locator('fieldset.interaction:enabled').waitFor()
+      return (await res.json()).view
+    }
+    await open('Look up a fact in memory')
+    await open('Improve my memory search')
+    await submit('Start a topic trial')
+    const question=page.getByLabel('What do you want to find?')
+    const topics=page.getByLabel('Topics for this call')
+    for(const [i,item] of items.entries()){
+      await question.fill(item.question)
+      await page.getByLabel('Which note answers this question?').selectOption(item.target)
+      if(i<2)await submit('Teach from this note')
+      else{
+        await page.getByLabel('Exact short answer from this note').fill(item.answer)
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth))
+        const includeLabels=page.getByLabel('Include the displayed source labels in this call')
+        await includeLabels.check()
+        await submit('Compare both answers locally')
+        assert(!await includeLabels.isChecked())
+      }
+    }
+    assert.equal(calls.length,4)
+    const active=await submit('Make this method available')
+    assert.equal(active.current.study.phase,'active')
+    await question.fill(items[0].question)
+    assert.equal(await topics.inputValue(),'')
+    await topics.selectOption('adaptive')
+    assert(!await page.getByLabel('Include the displayed source labels in this call').count())
+    const lookup=await submit('Check these records')
+    assert.equal(lookup.finding.result.answer,items[0].answer)
+    assert.equal(await topics.inputValue(),'')
+    await submit('Check these records')
+    assert(calls[4].some(t=>t.startsWith('Topic:')))
+    assert(!calls[5].some(t=>t.startsWith('Topic:')))
+    const stopped=await submit('Report a mistake and stop')
+    assert.equal(stopped.current.study.phase,'withdrawn')
+    assert(!await topics.locator('option[value=adaptive]').count())
+    await question.fill('Which badge colour, parcel code and studio number?')
+    await page.locator('summary').filter({hasText:'Review other project matches'}).click()
+    await page.getByText('These records share words',{exact:false}).waitFor()
+    assert.equal(calls.length,6)
+    assert.equal((await submit('Erase topic trial')).current.study,undefined)
+    assert.equal(calls.length,6)
+  }finally{
+    await browser.close()
+    await app.close()
+    if(previous===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=previous
+    rmSync(root,{recursive:true,force:true})
+  }
+})

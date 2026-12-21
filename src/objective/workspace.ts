@@ -6,7 +6,7 @@ import { memoryCall,proposeClaim } from './writer.ts'
 import { inspect,type Inspection } from './review.ts'
 import { focus,lookupContext,lookupNotes } from './selection.ts'
 import { catchUp } from './continuity.ts'
-import { memoryEngine,localEngine,standard,validateAssignment,type Assignment } from './engines.ts'
+import { contextReader,memoryEngine,localEngine,standard,validateAssignment,type Assignment } from './engines.ts'
 import { assess,type Need } from './dependency.ts'
 import { reviewDependency } from './dependency-model.ts'
 import { beginProcedure,describeProcedure,liveProcedure,manageProcedure,observeProcedure,suggestProcedure,type Procedure } from './procedure.ts'
@@ -121,7 +121,7 @@ function prune(s:Workspace,now:number){
   }
   for(const g of s.goals){
     if(g.study&&!liveStudy(g.study,now))delete g.study
-    if(g.study?.context&&g.study.context.engine!==memoryEngine(s.resources??standard).name)delete g.study
+    if(g.study?.context&&g.study.context.engine!==contextReader(s.resources??standard))delete g.study
     if(g.answer&&(g.answer.at>now||g.answer.until<=now))delete g.answer
     if(!s.procedure||s.procedure.since!==g.procedureGrant){delete g.procedureGrant;delete g.procedureVersion}
     if(!s.learning||s.learning.since!==g.grant)delete g.grant
@@ -325,7 +325,7 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
     case 'resources':
       shape(cmd,'kind,selection')
       validateAssignment(cmd.selection)
-      const nextEngine=memoryEngine(cmd.selection).name
+      const nextEngine=contextReader(cmd.selection)
       for(const row of s.goals)if(row.study?.context&&row.study.context.engine!==nextEngine)delete row.study
       s.resources={...cmd.selection}
       return s
@@ -435,6 +435,11 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       if(cmd.topics)requireThat(!cmd.labels&&!cmd.broader&&(!g.study||!!g.study.context))
       if(adaptive)requireThat(g.study?.context&&g.study.phase==='active'&&cmd.version===g.study.version)
       const projection=cmd.topics?projectContext(v.pool,question,g.id,adaptive?g.study!.context!.minimum:'all'):undefined
+      if(adaptive){
+        const original=projectContext(v.pool,question,g.id,'plain')
+        requireThat(projection!.snapshot.context.some((text,i)=>text!==original.snapshot.context[i]),
+          'This method changes nothing for this question. Use ordinary lookup.')
+      }
       const notes=projection?.notes??lookupNotes(v.pool,question,g.id,cmd.broader,
         g.study?.phase==='active'&&!g.study.context?g.study.weights:undefined)
       const context=projection?.snapshot.context??lookupContext(notes,cmd.labels)
@@ -452,7 +457,7 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       shape(cmd,'approved,kind,project')
       requireThat(!g.study&&cmd.approved===true&&cmd.project===g.id&&v.canLookup)
       g.study=startStudy(now)
-      g.study.context={minimum:0,engine:memoryEngine(s.resources??standard).name}
+      g.study.context={minimum:0,engine:contextReader(s.resources??standard)}
       break
     case 'reportContextMiss':
       shape(cmd,'kind,project,version')

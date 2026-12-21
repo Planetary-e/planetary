@@ -25,3 +25,13 @@ export function projectContext(pool:Note[],question:string,project:string,mode:'
     'Topic: '+n.topic+' · '+n.text:n.text)
   return {notes,snapshot:{ids:notes.map(n=>n.id),context}}
 }
+
+// A local inspection list only. Preserve project eligibility and omit notes
+// already in the preview. No automatic widening of any inference call.
+export function otherMatches(pool:Note[],question:string,project:string,shown:Note[]){
+  const terms=words(question)
+  return pool.filter(n=>n.project===project&&n.state==='confirmed'&&
+    (!n.claim||n.claim.use==='evidence'&&n.claim.status!=='uncertain')&&
+    !shown.some(row=>row.id===n.id)&&
+    [...words([n.topic,n.text,n.source].join(' '))].some(word=>terms.has(word)))
+}

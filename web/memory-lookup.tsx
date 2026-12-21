@@ -1,3 +1,5 @@
+import { otherMatches,projectContext } from '../src/objective/memory-context.ts'
+import { ContextTrial } from './context-trial.tsx'
 import { useState } from 'react'
 import type { ObjectiveAction,ObjectiveView } from '../src/objective/contract.ts'
 import { words } from '../src/objective/owner.ts'
@@ -10,13 +12,25 @@ export function MemoryLookup({view,send}:Props){
   const w=view.current!,study=w.study
   const [text,edit]=useState('')
   const [broader,include]=useState(false)
-  const [labels,identify]=useState(false)
+  const [labelView,identify]=useState<number>()
+  const labels=labelView===view.now
+  const [choice,choose]=useState<{mode:'adaptive'|'all',at:number}>()
   const [target,pick]=useState('')
   const [dismissed,dismiss]=useState<number>()
   const project=w.id,question=text.trim()
   const records=w.pool.filter(n=>n.project===project)
-  const weights=study?.phase==='active'?study.weights:undefined
-  const notes=question?lookupNotes(w.pool,question,project,broader,weights):[]
+  const weights=study?.phase==='active'&&!study.context?study.weights:undefined
+  const allowed=w.canLookup&&!broader&&(!study||!!study.context)
+  const active=study?.phase==='active'&&study.context
+  const plain=question?lookupNotes(w.pool,question,project,broader,weights):[]
+  const canShowTopics=allowed&&plain.some(n=>n.topic&&!n.claim)
+  const learned=allowed&&active&&question?projectContext(w.pool,question,project,active.minimum):undefined
+  const addsContext=learned?.snapshot.context.some((text,i)=>text!==plain[i]?.text)
+  const mode=choice?.at===view.now&&(choice.mode==='all'?canShowTopics:addsContext)?choice.mode:undefined
+  const projection=mode==='adaptive'?learned:mode==='all'?projectContext(w.pool,question,project,'all'):undefined
+  const notes=projection?.notes??plain
+  const context=projection?.snapshot.context??lookupContext(notes,labels)
+  const omitted=question&&!broader?otherMatches(w.pool,question,project,notes):[]
   const query=words(question)
   const labelHint=notes.some(n=>{
     const passage=words(n.text)
@@ -27,7 +41,8 @@ export function MemoryLookup({view,send}:Props){
   function reset(){
     dismiss(view.now)
     pick('')
-    identify(false)
+    choose(undefined)
+    identify(undefined)
   }
   return <details className="ob-inset">
     <summary>Look up a fact in memory</summary>
@@ -43,32 +58,61 @@ export function MemoryLookup({view,send}:Props){
           <small>Unverified excerpt · {w.memoryEngine}</small>
           <small>{found?.labels?'Source labels included for this result.':'Source labels were withheld.'}</small>
           <p><strong>{result.answer}</strong></p>
-          <p>Check {result.ids.map(id=>'record '+(notes.findIndex(n=>n.id===id)+1)).join(' and ')} below. A quote may omit a condition or refusal. No permission is granted.</p>
+          {found?.topics&&<small>Topics were enabled for this lookup only.</small>}
+          {result.ids.map(id=>{
+            const cited=w.pool.find(n=>n.id===id)
+            return cited&&<p key={id}>Cited · {cited.source} · {cited.text}</p>
+          })}
+          <p>A quote may omit a condition or refusal. No permission is granted.</p>
         </>:<p>{result.hold==='missing'?'More information is needed. Check who, what and when.':'I could not verify the excerpt against its citations. Check the records below.'}</p>}
       </div>}
-      <ol className="ob-trail">{notes.map(n=><li key={n.id}>
-        <small>{n.source}{result&&'ids' in result&&result.ids.includes(n.id)?' · Cited':''}</small>{n.text}
+      {(canShowTopics||addsContext)&&<label>Topics for this call
+        <select value={mode??''} onChange={e=>{
+          reset()
+          const value=e.target.value
+          if(value==='all'||value==='adaptive')choose({mode:value,at:view.now})
+        }}>
+          <option value="">Keep topics private</option>
+          {canShowTopics&&<option value="all">Include all displayed note topics</option>}
+          {addsContext&&<option value="adaptive">Use learned topics for this question</option>}
+        </select>
+      </label>}
+      <ol className="ob-trail">{notes.map((n,i)=><li key={n.id}>
+        <small>{n.source}{result&&'ids' in result&&result.ids.includes(n.id)?' · Cited':''}</small>{mode?context[i]:n.text}
       </li>)}</ol>
       <small>Up to four records. Other evidence may be missing. {weights&&!broader?'Using your approved order.':''}</small>
       {w.canLookup&&<>
-        {!labels&&labelHint&&<p>Some words in your question match a label but are missing from its record. Check the labels yourself or include them if appropriate.</p>}
-        <label className="ob-scope"><input type="checkbox" checked={labels} onChange={e=>{dismiss(view.now);identify(e.target.checked)}}/>Include the displayed source labels in this call</label>
+        {!labels&&!mode&&labelHint&&<p>Some words in your question match a label but are missing from its record. Check the labels yourself or include them if appropriate.</p>}
+        {!mode&&<label className="ob-scope"><input type="checkbox" checked={labels} onChange={e=>{dismiss(view.now);identify(e.target.checked?view.now:undefined)}}/>Include the displayed source labels in this call</label>}
         <p>One local call to {w.memoryEngine}, up to {w.memoryLimit} generated tokens. The model sees the question and numbered texts above{labels?', including their labels':', without their labels'}. The result is temporary.</p>
         <button className="button button-primary" onClick={()=>{
           send({kind:'lookup',approved:true,question,project,broader,...(labels?{labels:true as const}:{}),
-            ids:notes.map(n=>n.id),context:lookupContext(notes,labels)})
-          identify(false)
+            ...(mode?{topics:mode}:{}),...(mode==='adaptive'?{version:study!.version}:{}),
+            ids:notes.map(n=>n.id),context})
+          choose(undefined)
+          identify(undefined)
         }}>Check these records</button>
       </>}
     </>}
+    {omitted.length>0&&<details className="ob-tint" key={JSON.stringify([view.now,question,mode])}>
+      <summary>Review other project matches ({omitted.length})</summary>
+      <small>These records share words with your question. They stay outside the lookup above. You can read them here or refine your question.</small>
+      <ul className="ob-trail">{omitted.map(n=><li key={n.id}>
+        <small>{!n.claim&&n.topic?n.topic+' · ':''}{n.source}</small>{n.text}
+      </li>)}</ul>
+    </details>}
     {!!text&&<button className={secondary} onClick={()=>{reset();edit('');include(false)}}>Clear lookup</button>}
     {(study||records.length>=2)&&<details className="ob-tint">
       <summary>Improve my memory search</summary>
-      <p>The Evolver learns which project records to show first. It cannot change a record or use a model. Only examples you choose count.</p>
+      <p>The Evolver can learn the order of records or test when topics improve an answer. One trial per project. Your original notes stay unchanged.</p>
       {!study?<>
         <small>Keep scores, private duplicate checks and record links locally for up to seven days. No question text is saved. You can erase this trial at any time.</small>
         <button className={secondary} onClick={()=>send({kind:'startMemoryStudy',project,approved:true})}>Start a private trial</button>
-      </>:<>
+        {w.canLookup&&records.some(n=>n.topic&&!n.claim)&&<>
+          <p>Test topic hints separately. Teach with two examples, then approve each two-call comparison. A change of memory engine ends this trial.</p>
+          <button className={secondary} onClick={()=>{reset();send({kind:'startContextStudy',project,approved:true})}}>Start a topic trial</button>
+        </>}
+      </>:study.context?<ContextTrial key={JSON.stringify([view.now,question,broader])} current={w} question={question} broader={broader} send={send}/>:<>
         <small>Trial {study.version.slice(0,8)} · expires {new Date(study.until).toLocaleString()}</small>
         <p>Examples {study.trained}/2 · Later improvements {study.wins} in {study.checks} checks · Checks after approval {study.monitored}</p>
         {study.trained>0&&<p>Extra points per matching word · {fields.map((f,i)=>f+' +'+study.weights[i]).join(' · ')}</p>}
