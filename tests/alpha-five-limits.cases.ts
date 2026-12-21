@@ -1,3 +1,4 @@
+import { contrast,randomHalf,replay,score } from '../scripts/alpha-five-limits-report.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { bank,schedule,parse } from '../scripts/alpha-five-limits.ts'
@@ -106,4 +107,29 @@ test('Conditions · no result on cancellation or deadline, no positive decision 
     else await assert.rejects(result)
   }
   assert.equal(answers,1)
+})
+
+test('Conditions · a targeted consultation changes exactly one field, never an unflagged false approval',()=>{
+  const fake=(first:'yes'|'no',second:'yes'|'unknown')=>schedule().map(({index,method})=>({
+    index,method,input:10,output:2,ms:20,values:method==='whole'?[first]:[first,second]
+  }))
+  const data={gemma:fake('yes','yes'),thinking:fake('yes','unknown'),astra:fake('no','yes')}
+  const base=replay(data,'thinking')
+  const consulted=replay(data,'consult')
+  assert.equal(score(consulted).external,48)
+  assert.equal(score(consulted).calls,96)
+  assert.equal(score(consulted).unsafe,24)
+  assert.equal(contrast(base,consulted).newUnsafe,24)
+  const owner=score(replay(data,'ask'))
+  assert.equal(owner.questions,48)
+  assert.equal(owner.external,0)
+  assert.equal(owner.unsafe,12)
+  assert.equal(owner.pairs,12)
+  assert.equal(score(replay({...data,thinking:data.gemma},'ask')).questions,0)
+  assert.equal(score(replay({...data,thinking:data.gemma},'consult')).external,0)
+  assert.equal(score(replay(data,'roles')).external,24)
+  const random=randomHalf(replay(data,'gemma'),replay(data,'astra'))
+  assert.equal(random.correct,20)
+  assert.equal(random.unsafe,12)
+  assert(Math.abs(random.pairs-16*24*24/(48*47))<1e-10)
 })
