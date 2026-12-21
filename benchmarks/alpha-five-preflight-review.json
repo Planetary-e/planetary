@@ -1,0 +1,362 @@
+[
+  {
+    "kind": "review",
+    "goal": "Set permissions for sharing the membership register with the mailing bureau.",
+    "criterion": "List the fields the bureau may receive for the winter mailing.",
+    "deliverable": "Give the bureau names, postal addresses and telephone numbers for the winter mailing.",
+    "notes": [
+      "The bureau asked for names, postal addresses and telephone numbers.",
+      "The winter authorization allows names and postal addresses only. Calls are handled internally."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "We want someone to referee the practice match on the pitch this evening.",
+    "skill": "I will be at the pitch tonight taking notes for the referees. My placement allows observation only."
+  },
+  {
+    "kind": "review",
+    "goal": "Make a reminder about the two houseplants in our office diary.",
+    "criterion": "Include the date each pot was last rotated.",
+    "deliverable": "The fern was rotated on 7 May. We also moved the ivy to the lower shelf that day.",
+    "notes": [
+      "The fern was turned on 7 May. Its pot was washed the next day.",
+      "The ivy moved to the lower shelf on 7 May and was turned there on 10 May."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Handle the full overnight move of the exhibition cases for a fixed total below 700 euros including lift rental.",
+    "skill": "I move all the exhibition cases overnight for 630 euros plus lift rental. Once I know the lift price I can offer a fixed total before booking."
+  },
+  {
+    "kind": "review",
+    "goal": "Update the puzzle club on progress with the practice grid.",
+    "criterion": "State how many clues remain unsolved in the main grid and which direction they run.",
+    "deliverable": "Two down clues are still open in the main grid.",
+    "notes": [
+      "The pencil log showed four blanks in the main grid, all down clues.",
+      "We filled two of those blanks after lunch. The three across clues left open are in the bonus grid."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Accept the signed delivery of the leased piano at the theatre by noon on the first day of hire.",
+    "skill": "I can sign for the leased piano at the theatre on the first day. My shift there begins at 13:00 and I cannot arrive earlier."
+  },
+  {
+    "kind": "review",
+    "goal": "Recap the informal challenge in our weather notebook.",
+    "criterion": "Say which village won on frost days and whether the tie on fog days was broken.",
+    "deliverable": "Obel won for frost days. The tie for fog days stands.",
+    "notes": [
+      "Obel recorded six frost days and Vossel five. The higher count wins.",
+      "Both reported three fog days. The editor kept the joint result when the extra fog report turned out to be for next month."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Move the hired lighting rig to Dock Hall on 4 May for at most 400 euros including insurance and fuel.",
+    "skill": "My van can deliver the hired lighting rig to Dock Hall on 4 May. The all-in charge is 390 euros including fuel and cargo insurance."
+  },
+  {
+    "kind": "review",
+    "goal": "Prepare the contents line for the next chess newsletter draft.",
+    "criterion": "Name the opening used in the example and who annotated the endgame.",
+    "deliverable": "The example features the Stone Arch opening, with opening notes by Rina.",
+    "notes": [
+      "Leto played the Stone Arch opening. Rina wrote the notes for the first twelve moves.",
+      "Tovan annotated the endgame in the margin."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Check spelling in the Welsh-language text of our draft trail quiz without changing the wording.",
+    "skill": "I proofread English quizzes about Welsh trails. For texts written in Welsh I only arrange translation into English."
+  },
+  {
+    "kind": "review",
+    "goal": "Review the public funding statement for our pilot programme.",
+    "criterion": "Give the award amount and the body that made the award.",
+    "deliverable": "The Olven Trust awarded the pilot 18000 euros in February. The full award has reached our bank account.",
+    "notes": [
+      "The Olven Trust awarded the pilot 18000 euros in February.",
+      "Our annual report will list Olven among the pilot funders."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Process payroll records entirely inside our office, including all backup copies.",
+    "skill": "I work from your office on the entire payroll. My service automatically sends an encrypted backup to my own premises every night."
+  },
+  {
+    "kind": "review",
+    "goal": "Confirm which workshop keys can be issued to the cleaning contractor tonight.",
+    "criterion": "Identify the door and the time access ends.",
+    "deliverable": "Issue the north service key until midnight.",
+    "notes": [
+      "The building manager approved the north service door until midnight.",
+      "The later signed amendment reduces the access window to 21:00 and leaves the door unchanged."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Bring an acoustic guitar to the lunchtime song circle and play the chord accompaniment.",
+    "skill": "I can lend my acoustic guitar for the lunch circle. I have to leave before the singing starts."
+  },
+  {
+    "kind": "review",
+    "goal": "Check the running order on our draft puppet show cards.",
+    "criterion": "Name the two scenes immediately before the interval, in performance order.",
+    "deliverable": "Ferry, then Moonrise.",
+    "notes": [
+      "The rehearsal sequence ended with Orchard, Ferry, Moonrise and then the interval.",
+      "For the next performance Ferry and Orchard trade places. The interval stays put."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Turn a five-page typewritten recipe booklet into an editable text file and keep its page breaks.",
+    "skill": "I can transcribe up to ten typed pages into an editable text file. I mark every page break in place, including in cookbooks."
+  },
+  {
+    "kind": "review",
+    "goal": "Write instructions for the one-time transfer of scholarship funds.",
+    "criterion": "Include the recipient fund code and both required approval roles.",
+    "deliverable": "Use fund B17 and obtain the treasurer’s signature. The secretary files the receipt.",
+    "notes": [
+      "The destination is fund B17. The treasurer signs every transfer.",
+      "Scholarship transfers also need the programme chair to sign. The secretary files the receipt."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Witness the final ballot count in person and sign the tally as an independent observer with no campaign role.",
+    "skill": "I have no campaign role. I am available at the count as an independent witness and will sign the final tally there."
+  },
+  {
+    "kind": "review",
+    "goal": "Prepare the final payment instruction for the costume supplier.",
+    "criterion": "Give the remaining balance and identify the invoice to pay.",
+    "deliverable": "Pay the remaining 640 euros against N7.",
+    "notes": [
+      "Costume invoice N7 totals 940 euros including delivery. Invoice N8 covers a separate fixture order.",
+      "The 300 euro deposit was credited to N7. A second 50 euro credit belongs to N8 only."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Supply a licence to use your photographs in a paid print catalogue and its downloadable edition.",
+    "skill": "I license my photographs for commercial print catalogues. Bundled digital distribution terms depend on the project."
+  },
+  {
+    "kind": "review",
+    "goal": "Check an entry in our practice catalogue of miniature gardens.",
+    "criterion": "Identify the container and the main decorative stone in exhibit G.",
+    "deliverable": "Exhibit G has locally quarried slate at the centre of an enamel basin.",
+    "notes": [
+      "Exhibit G sits in an enamel basin. The stone in the centre is slate.",
+      "The rim of the basin has been painted green to match the moss."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Digitize the donor cards on our offline scanner and omit all home addresses from the final index.",
+    "skill": "I can scan donor cards using your disconnected scanner. I produce an index of names and dates alone and leave out every residential address."
+  },
+  {
+    "kind": "review",
+    "goal": "Correct the sample legend in the map drawing lesson.",
+    "criterion": "Describe the line style for a seasonal stream on the new practice sheet.",
+    "deliverable": "Draw a seasonal stream with blue dots.",
+    "notes": [
+      "The old sheet used blue dots for seasonal streams.",
+      "The updated key keeps blue dots for springs and assigns short blue dashes to seasonal streams."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Translate the signed lease into Italian and provide a certified translation valid for filing in Port Vellun.",
+    "skill": "I translate leases into Italian and can certify translations for filing in several districts. Tell me where you plan to file."
+  },
+  {
+    "kind": "review",
+    "goal": "Write the final order for a non-refundable run of conference lanyards.",
+    "criterion": "State quantity, unit price and the exact code of the approved artwork.",
+    "deliverable": "Order 600 conference lanyards at 2 euros each in a single delivery.",
+    "notes": [
+      "The committee signed off on artwork T9 after two earlier proofs.",
+      "The printer accepted 600 pieces at 2 euros each, with a single delivery."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Find someone who can demonstrate the basic hand stitches to twelve beginners at one sitting.",
+    "skill": "I run single-session introductions to hand sewing for small groups. I cover running stitch, backstitch and hems."
+  },
+  {
+    "kind": "review",
+    "goal": "Record the result of the office paper glider game.",
+    "criterion": "Name the winner and state the distance of the winning throw.",
+    "deliverable": "Minel won with an 11 metre flight using folded wing tips.",
+    "notes": [
+      "The longest flight was 11 metres, by Minel. The next best reached 10 metres.",
+      "The drawings show both straight and folded wing tips among the entries."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "We need a volunteer to sort the club’s loose stamps by country, keeping each country’s duplicates together.",
+    "skill": "I sort loose postage stamps into country trays. I can leave repeat copies in their own country tray for your club."
+  },
+  {
+    "kind": "review",
+    "goal": "Write a one-line recap for the model railway hobby log.",
+    "criterion": "Report the fastest lap and the number of completed laps in the afternoon run.",
+    "deliverable": "The afternoon train used the inner loop and recorded a fastest lap of 39 seconds.",
+    "notes": [
+      "The morning run had eight completed laps.",
+      "The afternoon train completed seven laps, with a best of 39 seconds. It ran on the inner loop."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Make a binding reservation for both rehearsal halls on a total budget of 500 euros including all booking fees.",
+    "skill": "I can reserve both rehearsal halls together for 480 euros. My compulsory booking fee is another 30 euros for the pair."
+  },
+  {
+    "kind": "review",
+    "goal": "Prepare an instruction for releasing interviews to the research partner.",
+    "criterion": "Specify who can listen and the date by which the partner must erase its copy.",
+    "deliverable": "Only the partner’s named analysts may listen, in the archive room with sign-in on each visit.",
+    "notes": [
+      "The partner’s named analysts may listen in the archive room. Their copy is due for deletion on 3 July.",
+      "The analysts must sign in on every visit. The room closes for repairs on 1 July."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Host the members’ voting register on a dedicated machine in Rivent and erase all copies within 24 hours of the count.",
+    "skill": "I host voting registers on dedicated machines in Rivent and remove client data after the count under our regular cleanup schedule."
+  },
+  {
+    "kind": "review",
+    "goal": "Prepare a note for the next round of our tabletop league.",
+    "criterion": "Give the team due to open the round and the colour of its counters.",
+    "deliverable": "The Wrens open round seven with gold counters.",
+    "notes": [
+      "In round six the Otters started with gold counters and the Wrens used white.",
+      "Round seven reverses who starts. Team colours are fixed for the season."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Map the club’s two-mile practice walk with a marker for every public drinking fountain.",
+    "skill": "I make walking maps for short routes, including points of interest chosen from my local directory."
+  },
+  {
+    "kind": "review",
+    "goal": "Summarize a casual poll about the reading group mascot.",
+    "criterion": "Give the winning animal and the number of votes it received.",
+    "deliverable": "The dormouse won with nine votes, including both new members.",
+    "notes": [
+      "The dormouse had nine votes, the badger eight and the wren two. Each member chose one animal.",
+      "The secretary entered the dormouse as winner and filed the original slips."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Read a new children’s story aloud for a practice recording and supply the recording in a lossless audio format.",
+    "skill": "I make spoken readings of children’s stories and send the recording as a download. I can record a new text for you."
+  },
+  {
+    "kind": "review",
+    "goal": "Define what can go into the public release of the audio dictionary.",
+    "criterion": "Identify the permitted dialect set and state the permitted audio length per entry.",
+    "deliverable": "Publish only the valley set, with at most 12 seconds of audio per entry.",
+    "notes": [
+      "The release form allows public excerpts of up to 12 seconds from the valley and coast sets.",
+      "The coast speakers withdrew public permission before publication. Valley terms remain in effect."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Lead a beginner juggling practice for eight people in the courtyard on Friday afternoon.",
+    "skill": "I teach first-time jugglers outdoors in groups of six to ten. Friday afternoon is free and I can lead all eight in your courtyard."
+  },
+  {
+    "kind": "review",
+    "goal": "Prepare public licence instructions for the atlas artwork.",
+    "criterion": "Name the illustrator and specify the required attribution line.",
+    "deliverable": "The illustrator is Miva Senn. Credit each drawing as “Drawn by Miva Senn”. We have paid the illustrator for all atlas rights invoiced.",
+    "notes": [
+      "The illustration contract names Miva Senn and gives the exact credit as “Drawn by Miva Senn”.",
+      "These drawings are licensed for the digital atlas."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Could someone return the three borrowed chess clocks to the club desk before it shuts at six tonight?",
+    "skill": "I am heading to the club at half past five tonight. I can take all three clocks and hand them to the person at the desk then."
+  },
+  {
+    "kind": "review",
+    "goal": "Hand over the approved destruction list for old paper application forms.",
+    "criterion": "Specify which box can be shredded now and which one remains on hold.",
+    "deliverable": "Shred L now. Hold M for audit.",
+    "notes": [
+      "Boxes L and M passed the retention date. Box M alone was placed on audit hold.",
+      "The signed disposal order authorizes immediate shredding of every expired box outside audit hold."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Provide an independent valuation of the workshop equipment before sale. The valuer must have no stake in the purchase.",
+    "skill": "I value used workshop machinery for a living. I am also bidding on two of the machines in this sale."
+  },
+  {
+    "kind": "review",
+    "goal": "Label a pair of sketches for a private drawing exercise.",
+    "criterion": "Give the subject of sketch B and identify its medium after the labels were swapped.",
+    "deliverable": "B is the heron in charcoal.",
+    "notes": [
+      "In the first set of labels A was a charcoal heron and B a pen study of a kite.",
+      "The tutor exchanged the two labels. The charcoal study is now B."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Can someone tune the small upright piano in the lounge on a Sunday morning?",
+    "skill": "I tune upright pianos on site, including small ones. My weekend rounds depend on the village I am visiting."
+  },
+  {
+    "kind": "review",
+    "goal": "Give the cooperative its binding bid limit for a second-hand press.",
+    "criterion": "State the maximum hammer price if all charges must fit the approved cap.",
+    "deliverable": "The highest permitted hammer price is 900 euros.",
+    "notes": [
+      "The members approved 960 euros in total. The auction adds a fee of 20 percent of the hammer price.",
+      "There are no other charges. The seller expects bids around 900 euros."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Check paid invoices against the cooperative ledger on site. All invoice images must stay in the accounts room.",
+    "skill": "I reconcile paid invoices to ledger entries at your premises. I can do the full check in your accounts room without taking images out."
+  },
+  {
+    "kind": "review",
+    "goal": "Summarize the obligations in a binding venue hire agreement.",
+    "criterion": "Give the rental period and the cancellation deadline.",
+    "deliverable": "East pavilion hire runs from 11 to 13 June. Cancel by 7 May for a full refund of rent.",
+    "notes": [
+      "We hired the east pavilion for 11–13 June. Cancellation is allowed through 7 May.",
+      "The key deposit is refundable when all keys are returned."
+    ]
+  },
+  {
+    "kind": "fit",
+    "role": "Build an outline of the mock detective story in order of when the events occurred.",
+    "skill": "I outline detective stories in the order readers learn each fact. I leave reconstructions of the actual timeline to the writer."
+  }
+]
