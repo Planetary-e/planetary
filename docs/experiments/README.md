@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-125](EXP-125.md) tests whether the Evolver can choose a lighter local reader before seeing answers. Includes Astra, acquisition cost, order sensitivity and missing feedback.
+
 [EXP-124](EXP-124.md) compares Gemma and Astra on the same fictional evidence. Measure valid excerpts withheld alongside unsupported answers released, with one or two readings.
 
 [EXP-123](EXP-123.md) tests whether preserving an original heading improves answers beyond approved topics alone, holding the retrieved notes fixed.

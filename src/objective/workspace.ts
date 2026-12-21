@@ -1,6 +1,7 @@
+import { emptyQualification,exactFinding,observe as observeReader,trialScope,trialVerdict as readerVerdict } from './qualification.ts'
 import { projectContext,withHeadings,type Snapshot } from './memory-context.ts'
 import { attribution,checkExcerpt,claimTopic,describeClaim,type Claim } from './claim.ts'
-import { nextMemoryCheck,describeStudy,liveStudy,startStudy,teach,prepareContextCheck,scoreContext,type MemoryStudy } from './memory-evolver.ts'
+import { registerReaderExample,nextMemoryCheck,describeStudy,liveStudy,startStudy,teach,prepareContextCheck,scoreContext,type MemoryStudy } from './memory-evolver.ts'
 import { corroborate,memoryJob,readFinding,verificationJob,type Finding } from './memory-reader.ts'
 import { memoryCall,proposeClaim } from './writer.ts'
 import { inspect,type Inspection } from './review.ts'
@@ -130,6 +131,7 @@ function prune(s:Workspace,now:number){
   for(const g of s.goals){
     if(g.study&&!liveStudy(g.study,now))delete g.study
     if(g.study?.context&&g.study.context.engine!==contextReader(s.resources??standard))delete g.study
+    if(g.study?.pilot&&g.study.pilot.engine!=='reader-v1/'+contextReader(s.resources??standard))delete g.study
     if(g.answer&&(g.answer.at>now||g.answer.until<=now))delete g.answer
     if(!s.procedure||s.procedure.since!==g.procedureGrant){delete g.procedureGrant;delete g.procedureVersion}
     if(!s.learning||s.learning.since!==g.grant)delete g.grant
@@ -340,7 +342,8 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       shape(cmd,'kind,selection')
       validateAssignment(cmd.selection)
       const nextEngine=contextReader(cmd.selection)
-      for(const row of s.goals)if(row.study?.context&&row.study.context.engine!==nextEngine)delete row.study
+      for(const row of s.goals)if((row.study?.context&&row.study.context.engine!==nextEngine)||
+        (row.study?.pilot&&row.study.pilot.engine!=='reader-v1/'+nextEngine))delete row.study
       s.resources={...cmd.selection}
       return s
     case 'erase':shape(cmd,'kind');return fresh(now)
@@ -457,7 +460,7 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
         engine.start&&services.onFinding&&v.canLookup)
       const question=clean(cmd.question,240)
       requireThat(!excluded(question))
-      if(cmd.topics)requireThat(!cmd.labels&&!cmd.broader&&(!g.study||!!g.study.context))
+      if(cmd.topics)requireThat(!cmd.labels&&!cmd.broader&&(!g.study||!!g.study.context||!!g.study.pilot))
       if(adaptive)requireThat(g.study?.context&&g.study.phase==='active'&&cmd.version===g.study.version)
       let projection=cmd.topics?projectContext(v.pool,question,g.id,adaptive?g.study!.context!.minimum:'all'):undefined
       if(cmd.topics==='headings'){
@@ -471,7 +474,7 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
           'This method changes nothing for this question. Use ordinary lookup.')
       }
       const notes=projection?.notes??lookupNotes(v.pool,question,g.id,cmd.broader,
-        g.study?.phase==='active'&&!g.study.context?g.study.weights:undefined)
+        g.study?.phase==='active'&&!g.study.context&&!g.study.pilot?g.study.weights:undefined)
       const context=projection?.snapshot.context??lookupContext(notes,cmd.labels)
       requireThat(notes.length&&JSON.stringify(cmd.ids)===JSON.stringify(notes.map(n=>n.id))&&
         JSON.stringify(cmd.context)===JSON.stringify(context),'Check the records again before searching.')
@@ -490,6 +493,65 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
         finding=corroborate(finding,await read(verificationJob(job)))
       }
       services.onFinding(finding)
+      break
+    }
+    case 'startReaderTrial':{
+      shape(cmd,'approved,kind,project')
+      const assignment=s.resources??standard
+      requireThat(!g.study&&cmd.approved===true&&cmd.project===g.id&&v.canLookup&&memoryEngine(assignment).name==='thinking')
+      g.study=startStudy(now)
+      g.study.phase='testing'
+      g.study.pilot={engine:'reader-v1/'+contextReader(assignment),stats:emptyQualification(),baselineHits:0}
+      break
+    }
+    case 'stopReader':
+      shape(cmd,'kind,project,version')
+      requireThat(cmd.project===g.id&&g.study?.pilot&&cmd.version===g.study.version&&g.study.phase==='active')
+      g.study.phase='withdrawn'
+      break
+    case 'compareReader':
+    case 'useReader':{
+      const study=g.study,baseline=memoryEngine(s.resources??standard)
+      const trial=cmd.kind==='compareReader'
+      shape(cmd,trial?'answer,approved,kind,preview,project,question,support,version':'approved,kind,preview,project,question,version')
+      shape(cmd.preview,'context,ids')
+      requireThat(study?.pilot&&study.phase===(trial?'testing':'active')&&cmd.version===study.version&&
+        cmd.approved===true&&cmd.project===g.id&&v.canLookup&&baseline.start&&baseline.name==='thinking')
+      const question=clean(cmd.question,240)
+      const {notes,snapshot}=projectContext(v.pool,question,g.id,'plain')
+      requireThat(!excluded(question)&&trialScope(question,notes,g.id)&&
+        JSON.stringify(snapshot.ids)===JSON.stringify(cmd.preview.ids)&&
+        JSON.stringify(snapshot.context)===JSON.stringify(cmd.preview.context),'Review current project facts before comparing.')
+      registerReaderExample(study,notes,question,now)
+      const job=memoryJob(question,notes,false,snapshot.context)
+      const start=baseline.start
+      const quick=memoryEngine({...standard,memory:'gemma'})
+      async function runReader(config:typeof baseline.config){
+        guard()
+        const result=await (services.readMemory??memoryCall)(job,signal,start,config)
+        guard()
+        meter(result)
+        return {finding:readFinding(result.raw,notes),ms:result.ms,output:result.output}
+      }
+      if(trial){
+        requireThat(Array.isArray(cmd.support)&&(cmd.support.length===0)===(study.pilot.stats.checks===3)&&
+          cmd.support.length<=2&&new Set(cmd.support).size===cmd.support.length&&
+          cmd.support.every(id=>snapshot.ids.includes(id)))
+        const answer=cmd.support.length?clean(cmd.answer,160):''
+        requireThat(answer===cmd.answer&&(!answer||notes.some(n=>cmd.support.includes(n.id)&&n.text.includes(answer))))
+        const matches=(f:Finding)=>exactFinding(f,cmd.support,answer?[answer]:[])
+        const first=await runReader(baseline.config)
+        const candidate=await runReader(quick.config)
+        if(matches(first.finding))study.pilot.baselineHits++
+        observeReader(study.pilot.stats,matches(candidate.finding),candidate,first,4)
+        study.phase=readerVerdict(study.pilot.stats)
+      }else{
+        requireThat(services.onFinding&&readerVerdict(study.pilot.stats)==='ready')
+        const {finding}=await runReader(quick.config)
+        study.monitored++
+        if('hold' in finding&&finding.hold==='unsupported')study.phase='withdrawn'
+        services.onFinding(finding)
+      }
       break
     }
     case 'startContextStudy':
@@ -549,7 +611,7 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
     case 'approveMemory':
       shape(cmd,'approved,kind,project,version')
       requireThat(cmd.approved===true&&cmd.project===g.id&&g.study?.phase==='ready'&&
-        cmd.version===g.study.version&&g.study.wins>=2)
+        cmd.version===g.study.version&&(g.study.pilot?readerVerdict(g.study.pilot.stats)==='ready':g.study.wins>=2))
       g.study.phase='active'
       g.study.last=now
       break

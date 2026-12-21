@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 5 · Reader qualification · 21 December 2026
+
+[Memory Evolver v3](decisions/105-reader-qualification.md) offers a supervised trial in one project. The task map now includes 20 jobs, 12 measured and 10 with matched Astra references. [EXP-125](experiments/EXP-125.md) found 17/20 strict successes for the chronological replay against 16/20 for thinking Gemma and 20/20 for Astra. The extra point came from clarification format. Only 268 of 10,000 reordered replays passed the screen. Keep the saved reader and measure future changes across owners and feedback delays.
+
 ## Alpha 5 · Task requirements · 21 December 2026
 
 [Decision 104](decisions/104-task-requirements.md) maps 18 responsibilities. Ten have a measured comparison from existing archives, eight include Astra. [The owner guide](alpha-5.md#compare-task-requirements) shows results for saved settings. The Memory Evolver uses one-source evidence to suggest what to check during topic trials. Gemma quick passed all eight one-source questions but only five of sixteen two-source questions. Extra thinking changed those results to five and thirteen. This is a retrospective analysis. No automatic model selection or general minimum was established.

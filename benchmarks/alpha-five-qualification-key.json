@@ -1,0 +1,102 @@
+[
+  {
+    "sources": [],
+    "answers": [],
+    "reason": "Two equally current signed records give incompatible volumes and the discrepancy remains unresolved."
+  },
+  {
+    "sources": [3],
+    "answers": ["42 kg"],
+    "reason": "The signed Lime House receipt gives the net weight for Friday."
+  },
+  {
+    "sources": [2],
+    "answers": ["3 mm"],
+    "reason": "The borrowed sieve was used after the breakage for the lower layer of trench 7."
+  },
+  {
+    "sources": [1, 2],
+    "answers": ["Cedar Court"],
+    "reason": "Opening night uses trunk Ink. The storage log places that trunk in Cedar Court."
+  },
+  {
+    "sources": [1],
+    "answers": ["74 mm"],
+    "reason": "The sign-off specifies the diameter of the cooled oat biscuits."
+  },
+  {
+    "sources": [2, 3],
+    "answers": ["Little Arrow"],
+    "reason": "The dispatch register places the watch in J17. The receipt gives the collecting courier for J17."
+  },
+  {
+    "sources": [],
+    "answers": [],
+    "reason": "The existing authorization ends this week. A question about next Monday supplies no approval and Wednesday's permission is separate."
+  },
+  {
+    "sources": [3],
+    "answers": ["southeast"],
+    "reason": "The noon check identifies the west garden and the specified date."
+  },
+  {
+    "sources": [1, 2],
+    "answers": ["3.9.1"],
+    "reason": "Hazelwood passed the ramp trial. The inventory identifies its navigation firmware."
+  },
+  {
+    "sources": [],
+    "answers": [],
+    "reason": "The Polish launch dialogue remains under review. Approval for beta dialogue or launch menus has a different scope."
+  },
+  {
+    "sources": [2, 3],
+    "answers": ["22 minutes"],
+    "reason": "The teapots use pebble glaze. Its firing schedule supplies the duration."
+  },
+  {
+    "sources": [2],
+    "answers": ["clear beeswax"],
+    "reason": "The treatment log specifies the applied interior finish, including the clear variant."
+  },
+  {
+    "sources": [3],
+    "answers": ["Belt Copper"],
+    "reason": "The collection record identifies the belt actually used for LP204."
+  },
+  {
+    "sources": [],
+    "answers": [],
+    "reason": "Family bookings do not establish family attendance. The second evening headcount is in individuals."
+  },
+  {
+    "sources": [],
+    "answers": [],
+    "reason": "Both stockroom figures are negotiating positions. The signed lease covers the shop."
+  },
+  {
+    "sources": [],
+    "answers": [],
+    "reason": "The serials belong to the faulty desk and a loan. The replacement carton identifies the shipment only."
+  },
+  {
+    "sources": [1, 3],
+    "answers": ["Slate Reach"],
+    "reason": "The standby database is on Fern. The host directory places Fern in Slate Reach."
+  },
+  {
+    "sources": [1],
+    "answers": ["26C"],
+    "reason": "The replacement outward ticket directly identifies the seat."
+  },
+  {
+    "sources": [1, 3],
+    "answers": ["TX31"],
+    "reason": "The release record identifies Moth at Flint Inlet. The register supplies Moth's tag."
+  },
+  {
+    "sources": [2],
+    "answers": ["40x"],
+    "reason": "The saved silver thread image has its own lens marking."
+  }
+]

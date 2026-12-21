@@ -4,6 +4,8 @@
 
 ## Alpha 5 · Personal intelligence
 
+[EXP-125](docs/experiments/EXP-125.md) found a strong dependence on task order and immediate feedback. Keep lighter reading optional. Next test how to recognize insufficient evidence with delayed or missing feedback, using fresh owner sequences and a matched Astra reference. Include qualification effort, cold startup and severe mistakes in the decision.
+
 [Decision 104](docs/decisions/104-task-requirements.md) distinguishes task requirements from model performance. Next test pre-inference task identification without grader labels, compare matched Gemma and Astra profiles, and measure harmful errors separately from abstention. Preserve owner control over each disclosure.
 
 [EXP-124](docs/experiments/EXP-124.md) tests agreement between two separate readings. Keep the second reading experimental. Next compare a single counterevidence prompt against a direct check of whether the evidence supports a proposed statement. Include false assertions drawn from the right record and correct answers phrased differently. Keep Astra as a paired synthetic reference.

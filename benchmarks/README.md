@@ -6,6 +6,8 @@ For product decisions use the [shared goal comparison](../docs/shared-goal.md). 
 
 ## Alpha 5 references
 
+[EXP-125](../docs/experiments/EXP-125.md) registers Memory Evolver v3 under Local inference through [qualification cases](../tests/alpha-five-qualification.cases.ts). Run `node scripts/alpha-five-qualification-report.ts` for graded evidence, per-case unsafe releases, qualification overhead and shuffled replays. Use `node scripts/alpha-five-reader-cold.ts` for the separate startup diagnostic. Both reports are offline.
+
 [Task map v1](../docs/decisions/104-task-requirements.md) runs in Local inference through [task map cases](../tests/alpha-five-task-map.cases.ts). Run `node scripts/alpha-five-task-map.ts` offline to reproduce matched success counts and missing evidence for each profile. The [report](../scripts/alpha-five-task-map.ts) checks the source archives for EXP-118, EXP-120 and EXP-124. A score of zero and an absent comparison have different meanings. There is no model authorization path.
 
 [EXP-124](../docs/experiments/EXP-124.md) registers Memory lookup v4 under Local inference through [verification cases](../tests/alpha-five-verification.cases.ts). Run `node scripts/alpha-five-verification-report.ts` offline to compare incorrect releases, false holds, correct outputs and usage for Gemma and Astra. The separate live CLI requires explicit authority to use a subscription on synthetic data.

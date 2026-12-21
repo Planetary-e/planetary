@@ -1,5 +1,7 @@
 # Alpha 5 inference and capability audit
 
+[Reader qualification](decisions/105-reader-qualification.md) adds two local calls per explicit comparison, each on the same plain evidence. A subsequent approved quick lookup takes one local call. The app has no subscription path. [EXP-125](experiments/EXP-125.md) reports warm policy replays, an isolated Astra reference and a separate cold diagnostic.
+
 [Task map v1](decisions/104-task-requirements.md) links the owner and Memory Evolver to historical results by task, model and reasoning budget. It runs locally with zero inference calls. Unmeasured configurations remain unknown. No qualification can grant permission.
 
 [EXP-124](experiments/EXP-124.md) adds a synthetic reference using Astra high with a separate session for each reading. In the product the optional second reading uses the same assigned local model and budget in a fresh worker. Both invocations share a 120-second deadline. Any approved optional fields are repeated exactly.

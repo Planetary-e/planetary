@@ -1,3 +1,4 @@
+import { report as qualification } from './alpha-five-qualification-report.ts'
 import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
 import { inputs } from './alpha-five-models.ts'
@@ -70,6 +71,11 @@ export async function checkTaskMap(){
     return {fit:eligible.length===k.eligible.length&&eligible.every(id=>k.eligible.includes(id)),review:row.audit.label===k.issue}
   })
   for(const id of ['fit','review'] as const)verify(id,118,keys.length,{gemma:matched.filter(r=>r[id]).length})
+  const {summary}=qualification()
+  for(const [id,metric,total] of [['plainLookup','correct',20],['plainGap','clarified',6]] as const){
+    const score=(model:string)=>summary.find(row=>row.name===model)![metric]
+    verify(id,125,total,{gemma:score('quick'),thinking:score('thinking'),astra:score('astra')})
+  }
   const rows=taskMap(standard)
   assert.deepEqual(checked,new Set(rows.filter(r=>r.evidence).map(r=>r.id)))
   return rows

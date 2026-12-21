@@ -9,7 +9,7 @@ import { contextTokens,thinkingTokens } from '../src/effort.ts'
 
 test('Task map · every score reproduces from its matched historical cases, including zero and missing cells',async()=>{
   const rows=await checkTaskMap()
-  assert.equal(rows.filter(r=>r.evidence).length,10)
+  assert.equal(rows.filter(r=>r.evidence).length,12)
   assert.deepEqual(new Set(rows.map(r=>r.level)),new Set([0,1,2,3,4,5]))
   assert.equal(assessTask('refusal',{...standard,memory:'gemma'}).score,0)
   assert.equal(assessTask('fit',standard).evidence?.scores.astra,undefined)

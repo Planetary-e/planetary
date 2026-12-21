@@ -79,16 +79,18 @@ async function isolated(root:string,job:ReturnType<typeof formatJob>,signal:Abor
   return {raw:rows[0].item.text,input:u.input_tokens,output:u.output_tokens}
 }
 
-async function verification(){
-  const {verifyBank}=await import('./alpha-five-verification.ts')
+async function verification(set:'verify'|'qualify'){
+  const runBank=set==='verify'?(await import('./alpha-five-verification.ts')).verifyBank:
+    (await import('./alpha-five-qualification.ts')).qualifyBank
+  const limit=set==='verify'?32:20
   const root=mkdtempSync(join(tmpdir(),'planetary-astra-'))
   let attempts=0
   try{
     const auth=spawnSync('codex',['login','status'],{env,cwd:root,encoding:'utf8'})
     requireThat(auth.status===0&&/^Logged in using ChatGPT\s*$/m.test(auth.stdout+'\n'+auth.stderr))
-    await verifyBank(async input=>{
+    await runBank(async input=>{
       const job=formatJob(input)
-      requireThat(job.response_format.json_schema.name==='timelineRead'&&++attempts<=32)
+      requireThat(job.response_format.json_schema.name==='timelineRead'&&++attempts<=limit)
       await included(root)
       const began=performance.now()
       const result=await isolated(root,job,AbortSignal.timeout(120000))
@@ -136,7 +138,7 @@ async function trial(set:'transfer'|'replay',lane:number,lanes:number,resume:boo
 }
 if(import.meta.main){
   const [set,permission,mode]=process.argv.slice(2)
-  if(set==='verify'&&permission==='--send-synthetic-only'&&process.argv.length===4)await verification()
+  if((set==='verify'||set==='qualify')&&permission==='--send-synthetic-only'&&process.argv.length===4)await verification(set)
   else{
     requireThat((set==='transfer'||set==='replay')&&permission==='--send-synthetic-only'&&(process.argv.length===4||mode==='--exp120-recovery'&&process.argv.length===5))
     const lanes=set==='replay'?2:1

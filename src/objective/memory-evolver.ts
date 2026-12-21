@@ -1,3 +1,4 @@
+import { leadingRecord,type Qualification } from './qualification.ts'
 import { assessTask } from './task-map.ts'
 import type { Assignment } from './engines.ts'
 import { topicGap } from './memory-context.ts'
@@ -10,6 +11,7 @@ import { words } from './owner.ts'
 
 export type MemoryStudyView={
   version:string,until:number,weights:Weights,phase:'learning'|'testing'|'ready'|'active'|'withdrawn',
+  pilot?:{engine:string,stats:Qualification,baselineHits:number}
   context?:{minimum:number,engine:string,lastCheck?:{before:boolean,after:boolean}}
   trained:number,checks:number,wins:number,monitored:number
 }
@@ -18,6 +20,11 @@ export type MemoryStudy=MemoryStudyView&{since:number,last:number,key:string,tag
 // Recommend a diagnostic only. The two training examples, approval gates
 // and private project scores are never evidence of general model ability.
 export function nextMemoryCheck(s:MemoryStudy,a:Assignment){
+  if(s.pilot){
+    const gap=assessTask('plainGap',{...a,memory:'gemma'})
+    return 'Quick correctly asked for clarification in '+gap.score+' of '+gap.evidence!.total+
+      ' fictional cases with insufficient evidence. Check for conflicts even when a record matches the question.'
+  }
   if(!s.context)return 'Check the first result on a new question. Ranking alone cannot validate an answer.'
   if(s.phase==='withdrawn'){
     if(s.context.lastCheck?.before&&!s.context.lastCheck.after)
@@ -34,7 +41,7 @@ export function nextMemoryCheck(s:MemoryStudy,a:Assignment){
 
 export function describeStudy(s:MemoryStudy):MemoryStudyView{
   const {version,until,weights,phase,trained,checks,wins,monitored}=s
-  return {version,until,weights,phase,trained,checks,wins,monitored,...(s.context?{context:structuredClone(s.context)}:{})}
+  return {version,until,weights,phase,trained,checks,wins,monitored,...(s.pilot?{pilot:structuredClone(s.pilot)}:{}),...(s.context?{context:structuredClone(s.context)}:{})}
 }
 export function liveStudy(s:MemoryStudy,now:number){
   return s.since<=s.last&&s.last<=now&&now<s.until&&s.until<=s.since+7*24*hour
@@ -45,12 +52,12 @@ export function startStudy(now:number):MemoryStudy{
     key:randomBytes(32).toString('hex'),tags:[],dependencies:[]}
 }
 
-function registerExample(s:MemoryStudy,notes:Note[],question:string,wanted:Note,now:number){
+function registerExample(s:MemoryStudy,notes:Note[],question:string,wanted:Note,now:number,gap=false){
   const query=[...words(question)].sort()
   requireThat(query.length,'Include a distinctive word in your question.')
   if(s.phase!=='active'){
     const hash=(x:string)=>createHmac('sha256',s.key).update(x).digest('hex')
-    const tags=[hash(JSON.stringify(query)),hash(wanted.text)]
+    const tags=[hash(JSON.stringify(query)),...(gap?[]:[hash(wanted.text)])]
     requireThat(!tags.some(t=>s.tags.includes(t)),'Use a new question and a different target record.')
     requireThat(s.tags.length<48,'This trial is full. Clear it to start again.')
     s.tags.push(...tags)
@@ -66,7 +73,7 @@ export function teach(s:MemoryStudy,pool:Note[],project:string,question:string,t
   const notes=pool.filter(n=>n.project===project)
   const wanted=notes.find(n=>n.id===target)
   const first=lookupNotes(notes,question,project,false)[0]
-  requireThat(!s.context&&liveStudy(s,now)&&wanted&&s.phase!=='withdrawn'&&s.phase!=='ready')
+  requireThat(!s.context&&!s.pilot&&liveStudy(s,now)&&wanted&&s.phase!=='withdrawn'&&s.phase!=='ready')
   registerExample(s,notes,question,wanted,now)
   if(s.phase==='learning'){
     requireThat(first&&first!==wanted,'The original search already puts that record first.')
@@ -113,4 +120,19 @@ export function scoreContext(s:MemoryStudy,original:Finding,candidate:Finding,id
   if(!after)s.phase='withdrawn'
   else if(!before&&++s.wins>=2)s.phase='ready'
   s.context.lastCheck={before,after}
+}
+
+// A trial never stores a raw challenge or owner answer. The keyed tags
+// reject training questions on reuse and duplicate leads in the first three checks.
+export function registerReaderExample(s:MemoryStudy,notes:Note[],question:string,now:number){
+  requireThat(s.pilot&&liveStudy(s,now)&&(s.phase==='testing'||s.phase==='active'))
+  const query=words(question)
+  const lead=notes[leadingRecord(question,notes.map(n=>n.text))]
+  requireThat(lead)
+  if(s.phase==='testing')registerExample(s,notes,question,lead,now,s.pilot.stats.checks===3)
+  else{
+    const tag=createHmac('sha256',s.key).update(JSON.stringify([...query].sort())).digest('hex')
+    requireThat(!s.tags.includes(tag),'Try a different question from the trial.')
+    registerExample(s,notes,question,lead,now)
+  }
 }
