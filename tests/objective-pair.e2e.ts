@@ -2,7 +2,11 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium,type Page } from 'playwright'
 import { readFileSync } from 'node:fs'
-import { localChannel,rehearsal } from '../scripts/objective-pair.ts'
+import { mkdtempSync,rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { firstOwner } from '../scripts/first-owner.ts'
+import { localChannel,resumePair,rehearsal } from '../scripts/objective-pair.ts'
 import { countQuestion } from '../src/objective/contract.ts'
 
 const deps=process.env.PLANETARY_PAIR_DEPS
@@ -119,4 +123,74 @@ test('Objective pair · a second tab cannot open a connection against an obsolet
     assert.equal((await pending).status,403)
     assert(!started)
   }finally{release();await app.close()}
+})
+
+test('Alpha 6 · take a saved project into a paired session, keep the reply out of persistent memory',
+  {timeout:140000},async()=>{
+  const base=mkdtempSync(join(tmpdir(),'six-pair-')),prior=process.env.PLANETARY_RUNTIME
+  const root=join(base,'alpha-six')
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  let solo:Awaited<ReturnType<typeof firstOwner>>|undefined
+  let pair:Awaited<ReturnType<typeof resumePair>>|undefined
+  try{
+    process.env.PLANETARY_RUNTIME=root
+    solo=await firstOwner(undefined,true)
+    const page=await browser.newPage({viewport:{width:375,height:812}})
+    page.setDefaultTimeout(15000)
+    const objective='Find research partners and a host for a repair workshop.'
+    await page.goto(solo.url)
+    await page.getByLabel('What would you like to accomplish?').fill(objective)
+    await page.getByLabel('How will you know it worked?').fill('Confirm a workshop facilitator. Internal reference AX-419.')
+    await press(page,'Start objective')
+    await seen(page,'New objective')
+    await press(page,'Simulate asking Noa')
+    await seen(page,'Withdraw Noa')
+    await solo.close()
+    solo=undefined
+    process.env.PLANETARY_RUNTIME=base
+    pair=await resumePair(deps?localChannel('../resonance',deps):run=>run({
+      until:Date.now()+600000,close(){},async send(_,packet){return structuredClone(packet)}
+    }))
+    await page.goto(pair.owner.url)
+    await seen(page,'Withdraw Noa')
+    const peer=await browser.newPage()
+    page.setDefaultTimeout(20000)
+    peer.setDefaultTimeout(20000)
+    await peer.goto(pair.peer.url)
+    await Promise.all([press(page,'Allow this connection'),press(peer,'Allow this connection')])
+    const question='Is the workshop ramp accessible?'
+    const answer='The ramp is closed for repair. Ask the venue about another entrance.'
+    await page.getByLabel('Question to share').fill(question)
+    await press(page,'Send this question')
+    await seen(peer,question)
+    assert(!/AX-419|Noa|independent partner/.test(await peer.locator('body').innerText()))
+    await peer.getByLabel('Your answer',{exact:true}).fill(answer)
+    await press(peer,'Share this answer')
+    await press(page,'Review contribution')
+    await page.getByText(answer,{exact:false}).first().waitFor()
+    await press(peer,'Withdraw from exchange')
+    await seen(page,'Exchange closed. Shared details removed.')
+    await pair.close()
+    pair=undefined
+    process.env.PLANETARY_RUNTIME=root
+    solo=await firstOwner(undefined,true)
+    await page.goto(solo.url)
+    await seen(page,'Withdraw Noa')
+    const current=await page.locator('body').innerText()
+    assert(current.includes(objective))
+    assert(!current.includes(answer)&&!current.includes(question))
+    const {origin,hash}=new URL(solo.url)
+    const saved=await fetch(origin+'/api/objectives',{headers:{authorization:'Bearer '+hash.slice(1)}})
+    assert(saved.ok)
+    const stored=await saved.json()
+    assert.equal(stored.view.current.goal,objective)
+    assert(!stored.paired&&!JSON.stringify(stored).includes(answer)&&!JSON.stringify(stored).includes(question))
+  }finally{
+    await pair?.close()
+    await solo?.close()
+    await browser.close()
+    if(prior===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=prior
+    rmSync(base,{recursive:true,force:true})
+  }
 })

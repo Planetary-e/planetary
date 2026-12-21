@@ -10,6 +10,8 @@ Read [engineering progress](docs/progress.md) before resuming the local network.
 
 ## Default product priority
 
+For [Alpha 6](docs/alpha-6.md), preserve [Decision 109](docs/decisions/109-role-evidence.md). Keep owner, participant and review grants separate. Start with `node --test tests/alpha-six-owner.cases.ts`, build and run the [companion](docs/alpha-6-mobile.md) and [network](docs/alpha-6-network.md) checks on supported hardware. Keep all devices synthetic and local. The paired owner and the isolated shared-goal supervisor have different trust boundaries. Report the checklist control separately.
+
 For [condition checking](docs/decisions/107-conditions.md), run `node scripts/alpha-five-limits-report.ts`, `node --test tests/alpha-five-limits.cases.ts`, the shared task map and mobile checks. Preserve [EXP-127](docs/experiments/EXP-127.md) pair order, both verdict and field scoring, the isolated research path and owner approval for one local check. Recheck withdrawn speakers and changed evidence before relying on a result.
 
 For [preflight advice](docs/decisions/106-preflight.md), run `node scripts/alpha-five-preflight-report.ts`, `node --test tests/alpha-five-preflight.cases.ts`, the task map checks and the mobile owner tests. Preserve the frozen [EXP-126](docs/experiments/EXP-126.md) rule, risk labels outside inference, unknown settings, per-task matched coverage, feedback delay and explicit owner control. Keep research CLI calls separate from offline replay.
