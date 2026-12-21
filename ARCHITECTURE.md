@@ -4,6 +4,8 @@ The [Planetary glossary](docs/glossary.md) names the people, agent roles, proces
 
 ## Personal continuity
 
+[Decision 101](docs/decisions/101-memory-context.md) adds opt-in topic context to the same memory reader. Two later local calls per approved comparison test a frozen candidate against plain evidence. The owner can inspect omitted project matches without another call. Changing the reader profile retires the trial.
+
 [Decision 100](docs/decisions/100-memory-evolution.md) separates the [memory assignment](src/objective/engines.ts) from ordinary drafting. An approved excerpt can be proposed as a memory. A question can retrieve a temporary excerpt with checked citations. A separate local Evolver trial can rerank eligible project records after prospective testing and approval. It has no model or permission authority.
 
 [Decision 099](docs/decisions/099-memory-writer.md) adds an optional [proposal](src/objective/writer.ts) and an independent [owner write](src/objective/claim.ts) to the same objective workspace. Exact speaker, subject, object, support, owner classification, scope, permitted use and deadlines travel with the record. Inspection entries do not join the evidence pool. The local worker has no save command. Reported statements cannot supply arithmetic inputs or create permissions. The synthetic study isolates the writer from a fixed short-answer reader.

@@ -2,6 +2,10 @@
 
 Use these names in design conversations, incident reports and experiments. They describe the local prototype. A name identifies a responsibility and stays useful when the model, device or implementation changes.
 
+## Memory lookup v2 and Memory Evolver v2
+
+[Version 2](decisions/101-memory-context.md) adds optional project topic hints and an alternative trial with two approved calls per comparison. Use [EXP-122](experiments/EXP-122.md) to track strict cited answers, missed evidence, wrong answers, disclosure and cost. Neither process can change source material or authorize another action.
+
 ## Memory lookup v1 and Memory Evolver v1
 
 [Memory lookup](../src/objective/memory-reader.ts) is the private short-answer reader. It checks copied answers against owner-approved records. [Memory Evolver](../src/objective/memory-evolver.ts) is the local ranking process for one project. Its versioned weights can affect which records an owner previews. Neither can change a permission or create a memory. [Decision 100](decisions/100-memory-evolution.md) defines the limits. [EXP-121](experiments/EXP-121.md) measures first position, inclusion, source-backed answers, owner corrections and rollback.

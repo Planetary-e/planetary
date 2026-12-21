@@ -4,6 +4,8 @@ Use only invented information. Inés Vidal runs an engineering business, works o
 
 ## Look up a fact in memory
 
+Source labels and note topics are optional. Both stay out of an ordinary lookup. When **Topics for this call** is available you can include the displayed project topics once. Check them for sensitive information even if the source labels stay private. **Review other project matches** shows records with matching words that were left out. Reading these records takes no model call.
+
 Under **How I get help**, memory follows the writing choice by default. With standard Gemma it uses 256 thinking tokens plus a 192-token reply allowance. You can select a different local memory setting or **No AI for memory jobs**. Separate drafting and review choices still apply to their own previews.
 
 1. Start a fictional project and [save the poster example](#remember-a-statement) with permission to use it as project evidence.
@@ -14,6 +16,16 @@ Under **How I get help**, memory follows the writing choice by default. With sta
 **Improve my memory search** is an optional project trial under the lookup when you have at least two eligible project records. Turn off general notes first. Start a private trial and choose the intended first record for two different searches where the original ranking missed. Test the frozen method with different questions and different intended records. Only two new wins without a miss unlock approval. Inspect the points for each field before choosing **Use this order for this project**. A later example that the approved method misses restores the original order. You can restore and erase the trial yourself at any time.
 
 The [results](experiments/EXP-121.md) include a failure when naming conventions changed. Treat the order as a suggestion. The trial cannot change the approved evidence, the source material or who is allowed to see it. Use a fresh synthetic workspace for previous builds. They cannot read format 19 while an independent memory choice or a trial is present.
+
+## Test topic hints
+
+1. In a fictional project, save several **Fact I confirm** notes under **Tell me what changed**. Attach them to this project. For example, file “The badge colour is ivory.” under “Roan” and “The badge colour is crimson.” under “Vela”. Keep the source separate.
+2. Open **Look up a fact in memory** and choose **Improve my memory search → Start a topic trial**. Use a local memory engine and leave general notes off. Use one trial at a time.
+3. Ask “Which badge colour for Roan?” and choose the matching note under **Which note answers this question?**. Choose **Teach from this note**. Repeat with Vela. This fits a rule locally without a model call.
+4. Use new questions and records to check the rule. Copy the shortest exact answer, inspect both proposed lists and choose **Compare both answers locally**. This approves two local calls. Both use the same question. Neither receives the answer key or the source labels. The original owner-approved passage may contain the answer.
+5. The trial stops after a miss. Two new improvements without a miss unlock **Make this method available**. You still decide whether to use the learned topics on each lookup. **Report a mistake and stop** withdraws the method. **Erase topic trial** removes the trial without deleting your notes.
+
+In [the first real local run](experiments/EXP-122.md) the second check failed. A stopped trial is an expected result. The application cannot tell whether an exact excerpt is the right interpretation. Check it before acting. Trials expire within seven days and can end sooner when evidence or processing choices change. Use a separate test directory for older builds while a format 20 trial exists.
 
 ## Remember a statement
 

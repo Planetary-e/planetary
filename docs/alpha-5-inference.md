@@ -10,8 +10,8 @@ The baseline is Git main 6d242a1. The [Alpha 2 inventory](inference-audit.md), [
 |---|---|---:|
 | [Workspace](../src/objective/workspace.ts), home and report | Source and word overlap, filtering, chronology, correction, dependency cues, contact eligibility and ranking, expiry, tasks, typed costs, exact conflict and outcome checks | 0 |
 | [Memory writer](../src/objective/writer.ts) | Memory assignment, speaker and one excerpt only. Validates verbatim spans. Owner supplies classification, use, replacement and deadlines. | 0 manually or 1 approved suggestion |
-| [Memory lookup](../src/objective/memory-reader.ts) | Memory assignment, question and up to four current texts. Source labels only with per-call approval. Report a copied excerpt and references or hold. | 0 manually or 1 approved read |
-| [Memory Evolver](../src/objective/memory-evolver.ts) | Learn project ranking weights from corrections and compare on later examples. Version-specific owner approval, expiry, withdrawal and erasure. | 0 |
+| [Memory lookup](../src/objective/memory-reader.ts) | Memory assignment, question and up to four current texts. Source labels or eligible topics only with per-call approval. Omitted matches can be inspected without inference. Report a copied excerpt and references or hold. | 0 manually or 1 approved read |
+| [Memory Evolver](../src/objective/memory-evolver.ts) | Learn ranking weights or a threshold for topic context. Compare ordinary and proposed answers on later questions. Approval, expiry, withdrawal and erasure. | 0 for ranking or teaching, 2 sequential local calls per approved topic comparison |
 | [Focus](../src/objective/selection.ts) | Optional question and objective weighting after permission and status filtering. Exact texts only. | 0 |
 | [Work check](../src/objective/review.ts) | Criterion, objective or matching follow-up question, one submitted work and up to eight owner-selected texts. Copied span validated. | 1 after approval |
 | [Offer check](../src/objective/review.ts) | One requirement and one currently available public skill. Both checks use the local dependency assignment. No outreach. | 1 after approval |

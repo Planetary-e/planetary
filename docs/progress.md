@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 5 · Memory context · 21 December 2026
+
+[Decision 101](decisions/101-memory-context.md) lets owners [inspect omitted matches and test topics](alpha-5.md#test-topic-hints). The actual local trial withdrew on its second check. On ten separate questions, [EXP-122](experiments/EXP-122.md) scored 1/10 with passages alone, 7/10 with all displayed topics and 5/10 with the frozen candidate. Every arm contained the intended source on seven of eight answerable questions. The useful change here was how context was presented. Personalized selection has yet to beat the simpler method. Leave both topic sharing and learning optional.
+
 ## Alpha 5 · Memory Evolver · 21 December 2026
 
 [Decision 100](decisions/100-memory-evolution.md) integrates Gemma medium for memory generation and retrieval with manual alternatives. [EXP-121](experiments/EXP-121.md) measures one approved trial. The desired source ranked first on 9/12 scripted questions after learning, up from 5/12. On independent crowded questions first rank fell from 2/5 to 1/5. Both orders scored 3/5 actual Gemma answers without source labels and 5/5 with one-time label approval. Keep the Evolver experimental. Verify broader usefulness under changed conditions before recommending adoption. [Local instructions](alpha-5.md#look-up-a-fact-in-memory).
