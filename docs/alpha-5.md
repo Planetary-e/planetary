@@ -8,6 +8,14 @@ Open **How I get help** and then **What can my settings handle?**. Expand **Simp
 
 The comparisons use fictional examples. A blank comparison means the setting has no matched result. The app never sends a question to Astra. During a search trial, **What to check next** explains what the Memory Evolver recommends inspecting. No comparison starts a new trial or changes your settings. See [the full map and limits](decisions/104-task-requirements.md).
 
+## Check a suggestion before delegating
+
+Run `npm run alpha:5` with the local Gemma installation. Open an objective, then **Remember a statement**. Enter a fictional speaker and “Mira refused the print order.” Read the warning before requesting a suggestion. The check itself costs no model calls. You can enter the record manually.
+
+After a suggestion, try **Flag a mistake**. Change the excerpt to “Teo refused the venue booking.” The same type of wording should bring up your temporary reminder. Change it to “Teo paid the deposit.” This now raises a separate concern about consequences. Use **Clear temporary warnings** under the project title to undo all reminders. Flagging a mistake does not correct a saved note. Check the original words, choose the meaning and review the permission before saving.
+
+Look for the same guidance under **Look up a fact in memory**, **Check the actual work** and **Would this offer help?** The lookup experiment accepts feedback only on a single ordinary reading of three plain records. Warnings are local to the tab and clear after five minutes or a workspace change. The English wording check can miss important risks. Review the evidence even without a warning. See [the decision and limits](decisions/106-preflight.md).
+
 ## Try a lighter reader
 
 Run `npm run alpha:5` with the existing Gemma installation. Use fictional material only. This experiment runs on the computer hosting the node. Choose **Gemma 4 E4B · 256 thinking tokens** for memory or the standard Gemma writing and memory defaults. No account is needed.

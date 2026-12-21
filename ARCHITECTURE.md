@@ -4,6 +4,8 @@ The [Planetary glossary](docs/glossary.md) names the people, agent roles, proces
 
 ## Personal continuity
 
+[Decision 106](docs/decisions/106-preflight.md) adds a local check before proposing a memory, reading records, reviewing work or comparing a contributor’s offer. The same rule powers an offline Evolver replay. Browser reminders use temporary categories and the existing owner-selected profile. The server continues to validate the approved operation independently.
+
 [Decision 105](docs/decisions/105-reader-qualification.md) extends the Memory Evolver with a reversible trial of two local Gemma budgets. It can offer a separately approved quick lookup in one project. The ordinary reader and all authority checks stay in place.
 
 [Task map v1](docs/decisions/104-task-requirements.md) records the capability a job requires and its historical evidence by profile. The owner guide and Memory Evolver share this reference. The local engine registry and permission checks operate independently of the scores.
