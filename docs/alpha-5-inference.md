@@ -1,5 +1,7 @@
 # Alpha 5 inference and capability audit
 
+[EXP-120](experiments/EXP-120.md) compares local readers and a separately authorized Astra reference. The CPU profile and subscription CLI are research controls. Neither is an owner option. No background escalation or provider access was added.
+
 ## What runs
 
 The baseline is Git main 6d242a1. The [Alpha 2 inventory](inference-audit.md), [experiments through 089](inference-experiments.md) and [experiments index](experiments/README.md) remain historical evidence. This supplement covers the owner application and distinguishes the attached research harnesses. The new resource selection applies only to objectives. Earlier experiences continue to use their existing contracts.

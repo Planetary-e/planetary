@@ -4,6 +4,8 @@
 
 **Keep the encrypted owner store for the synthetic preview. Invest first in the accuracy of what gets recorded and in how the assistant uses the evidence.** The current design is adequate for a small collection of owner-reviewed updates. It cannot yet serve as a reliable lifelong memory of conversations, changing commitments and rights. A database migration would leave the main observed errors intact.
 
+**Follow-up.** [EXP-120](experiments/EXP-120.md) directly tests a model limitation. With corrected evidence held fixed, the Astra reference recovered ten of the archived reader failures and all four on a new set relative to Gemma without thinking. The gain comes mainly from complete source attribution. With extra thinking Gemma reached 29/36 across both sets and lost three single-source answers. Account for model and reasoning effort before attributing these losses to storage or retrieval.
+
 ## Where the losses occur
 
 A note can satisfy the database schema while identifying the wrong subject, date or replacement. A correct note can disappear behind unrelated project updates. An answer can misuse the right notes. Checking only the final answer cannot distinguish these failures.

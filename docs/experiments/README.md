@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-120](EXP-120.md) changes the model while holding corrected evidence fixed. It separates answer phrases, complete citations, abstentions and the classification of refusals.
+
 [EXP-119](EXP-119.md) compares verbatim turns, automated extraction, simulated owner-corrected records and exact evidence with the same local model. It retains a refusal classification failure.
 
 [EXP-118](EXP-118.md) separates owner writes, question-specific evidence, masked replies, independent artifact review and collaborator fit. It includes a review transfer failure.
