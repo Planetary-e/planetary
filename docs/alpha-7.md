@@ -2,6 +2,8 @@
 
 Read [the findings and limitations](experiments/EXP-129.md). This is a fictional local study. No real contacts, subscriptions or remote listeners. The [prospective protocol](alpha-7-protocol.md) and [operating choices](alpha-7-run.md) precede execution. Keep [EXP-128](experiments/EXP-128.md) intact. A good answer on a repeated exercise is development evidence only.
 
+[EXP-130](experiments/EXP-130.md) compares checking a finished draft with solving the job afresh. Both quick and higher-effort checks missed a wrong total. See the [matched experiment and reproduction steps](alpha-7-context.md).
+
 ## Try it in your project
 
 On the computer hosting the [Alpha 6 workspace](alpha-6.md), set up the [local model](local-network.md#local-gemma-setup) and run `npm run alpha:7`. This opens the same fictional workspace. Keep its launcher private and run only one copy. No external provider is used. Use `npm run alpha:6` to return to the previous controls.

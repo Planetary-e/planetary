@@ -1,6 +1,6 @@
 # Architecture and privacy
 
-[Decision 111](docs/decisions/111-reasoning.md) separates the [private draft](docs/alpha-7.md) from the study broker. The broker bounds decisions in isolated owner workers, serves stateless local model requests and provisions temporary Resonance pairs. Trial offers, actor approvals and email replies are fictional. The native rehearsal has no physical-device route.
+[Decision 111](docs/decisions/111-reasoning.md) separates the [private draft](docs/alpha-7.md) from the study broker. The broker bounds decisions in isolated owner workers, serves stateless local model requests and provisions temporary Resonance pairs. Trial offers, actor approvals and email replies are fictional. The native rehearsal has no physical-device route. A separate owner approval allows one fresh local check of the exact draft and its original inputs. The check cannot prolong access, change the draft or send messages. Higher-effort review and the revised discovery prompt remain [experimental](docs/experiments/EXP-130.md).
 
 [Alpha 6](docs/alpha-6.md) extends the objective service with [role evidence and bounded conversation](docs/decisions/109-role-evidence.md). Selection and message authority stay separate. [Project sessions](docs/decisions/110-project-sessions.md) attach a scoped companion, one-question contributor or isolated workshop to the selected objective. Each has a fresh grant and independent credentials.
 

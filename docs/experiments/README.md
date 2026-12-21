@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-130](EXP-130.md) tests equal-length histories, discovery and optional local review of finished drafts on six independently authored jobs.
+
 [EXP-129](EXP-129.md) compares local reasoning with shared evidence, scoped experience, generated methods and actual synthetic collaboration. Read the blind review alongside the frozen grades.
 
 [EXP-128](EXP-128.md) measures the limits of deterministic role evidence and learning over a simulated year.
