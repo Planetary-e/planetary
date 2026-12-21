@@ -41,6 +41,8 @@ The identifiers below refer to the executable map. L0–L5 describe responsibili
 
 ## What we have measured
 
+[EXP-132](experiments/EXP-132.md) adds a separate, matched comparison of twelve settings on five responsibilities. The [shared task map](../src/objective/task-map.ts) exposes these screening results through `screeningFor`. A clean result means the setting merits replication. It cannot change a route or qualify the setting on untested tasks. The earlier studies below remain independent.
+
 | Fictional task | Gemma quick | Gemma 256 thinking | Astra high |
 |---|---:|---:|---:|
 | [One supporting record](experiments/EXP-120.md) | 8/8 | 5/8 | 8/8 |

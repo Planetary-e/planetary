@@ -1,3 +1,4 @@
+import { screening } from './scale-results.ts'
 import type { Assignment } from './engines.ts'
 
 // Levels identify work, never model rank or authorization. Scores refer to
@@ -122,4 +123,17 @@ export function assessTask(id:TaskId,assignment:Assignment){
 
 export function taskMap(assignment:Assignment){
   return (Object.keys(tasks) as TaskId[]).map(id=>assessTask(id,assignment))
+}
+
+// Independent evidence for replication only. This deliberately does not
+// enter Assignment, memoryChoice, authorization or automatic selection.
+const comparisonIds=[previewTasks.write,previewTasks.read,previewTasks.review,previewTasks.fit,'plan'] as const
+export function screeningFor(id:TaskId){
+  const column=comparisonIds.findIndex(value=>value===id)
+  if(column<0)return undefined
+  const total=id==='plan'?4:3
+  return screening.map(({model,effort,summary})=>{
+    const [passed,critical,missing]=summary[column]
+    return {model,effort,passed,critical,missing,total,repeat:passed===total&&critical===0&&missing===0}
+  })
 }

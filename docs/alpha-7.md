@@ -8,6 +8,8 @@ Read [the findings and limitations](experiments/EXP-129.md). This is a fictional
 
 ## Try it in your project
 
+To see the [new comparison](experiments/EXP-132.md) offline, open **How I get help → What can my settings handle? → Reasoning → Plan work and answer follow-ups → Compare models on new examples**. The four examples cover writing a finished draft with supplied information. Follow-up conversations remain untested. The same comparison appears under the tasks for recording a claim, reading three records, checking one submission and checking one offer. These results never enable a provider or send a request.
+
 On the computer hosting the [Alpha 6 workspace](alpha-6.md), set up the [local model](local-network.md#local-gemma-setup) and run `npm run alpha:7`. This opens the same fictional workspace. Keep its launcher private and run only one copy. No external provider is used. Use `npm run alpha:6` to return to the previous controls.
 
 1. Enter “Write a workshop agenda to introduce six volunteers to repairing paper books.” Set success to “Three short activities in exactly 45 minutes, using only donated paper and tape.”

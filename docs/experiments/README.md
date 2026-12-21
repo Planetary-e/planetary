@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-132](EXP-132.md) compares twelve reasoning configurations on memory, offer checks, review and four independently graded assignments.
+
 [EXP-131](EXP-131.md) compares Astra high and Gemma quick on the same six tasks, swapping the evidence each network acquired and checking the final work with two blinded reviewers.
 
 [EXP-130](EXP-130.md) tests equal-length histories, discovery and optional local review of finished drafts on six independently authored jobs.
