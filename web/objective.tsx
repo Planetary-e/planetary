@@ -57,7 +57,7 @@ function Notes({notes,forget}:{notes:Note[],forget?:(id:string)=>void}){
   return <ul className="ob-list">{notes.map(n=><li key={n.id}>
     <strong className={'ob-tag ob-'+n.state}>{n.state}</strong>
     <p>{n.text}</p>
-    <small>{n.category&&n.category+' · '}{n.project&&'Project only · '}{n.source}{n.validUntil&&' · Current until '+date(n.validUntil)}{Number.isFinite(n.until)&&n.until>0&&n.until<8640000000000000?' · Delete '+date(n.until):''}</small>
+    <small>{n.claim?(n.claim.use==='inspect'?'Inspection only · ':'Reviewed statement · '):n.category&&n.category+' · '}{n.project&&'Project only · '}{n.source}{n.validUntil&&' · Current until '+date(n.validUntil)}{Number.isFinite(n.until)&&n.until>0&&n.until<8640000000000000?' · Delete '+date(n.until):''}</small>
     {forget&&<button type="button" className={secondary} aria-label={'Forget note · '+short(n.text)} onClick={()=>{if(confirm('Forget this note? Any AI draft using it may be removed.'))forget(n.id)}}>Forget note</button>}
   </li>)}</ul>
 }

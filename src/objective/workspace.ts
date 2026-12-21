@@ -1,3 +1,5 @@
+import { attribution,checkExcerpt,claimTopic,describeClaim,type Claim } from './claim.ts'
+import { proposeClaim } from './writer.ts'
 import { inspect,type Inspection } from './review.ts'
 import { focus } from './selection.ts'
 import { catchUp } from './continuity.ts'
@@ -267,7 +269,7 @@ export function display(state:Workspace,now:number):ObjectiveView{
     procedure:s.procedure&&describeProcedure(s.procedure,now),learning:s.learning&&describe(s.learning,now),current:g&&prepare(s,g,now).view}
 }
 
-export type Services={inspect?:typeof inspect,onReview?:(review:Inspection)=>void,reviewNeed?:typeof reviewDependency,reason?:typeof reason,exchange?:Exchange,clock?:()=>number}
+export type Services={proposeClaim?:typeof proposeClaim,onProposal?:(claim?:Claim)=>void,inspect?:typeof inspect,onReview?:(review:Inspection)=>void,reviewNeed?:typeof reviewDependency,reason?:typeof reason,exchange?:Exchange,clock?:()=>number}
 // This is the only mutation entry point. The browser supplies intent and
 // approval. The server reconstructs evidence, recipient, message and costs.
 export async function change(state:Workspace,cmd:ObjectiveAction,now:number,signal:AbortSignal,services:Services={}){
@@ -284,6 +286,17 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
     const total=s.spent??={calls:0,input:0,output:0,ms:0}
     total.calls++
     for(const key of ['input','output','ms'] as const)total[key]+=result[key]
+  }
+  function refreshRecord(project?:string){
+    reconcile(s)
+    for(const row of s.goals)if(!project||row.id===project){
+      delete row.answer
+      if(!row.ai)row.completed=row.completed.filter(t=>row.extra.includes(t)||!t.startsWith('Check the prerequisite in '))
+    }
+    for(const row of s.goals)if(row.ai&&(!project||row.id===project)){
+      const relevant=recall(s.notes,row.goal+' '+row.criterion,row.id)
+      if(relevant.some(n=>n.id===s.notes[0].id)||row.ai.sources.some(id=>relevant.find(n=>n.id===id)?.state!=='confirmed'))resetPlan(row)
+    }
   }
   switch(cmd.kind){
     case 'resources':
@@ -349,7 +362,7 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       requireThat(cmd.approved===true&&[1,7,30,365].includes(days)&&
         ['fact','preference','observation','opinion'].includes(category)&&typeof replace==='string')
       const prior=s.notes.find(n=>n.id===replace)
-      if(replace)requireThat(prior)
+      if(replace)requireThat(prior&&!prior.claim)
       const project=cmd.attached?s.selected:undefined
       if(cmd.attached)requireThat(project&&s.goals.some(g=>g.id===project&&!g.closed))
       // Editing cannot make a project-private record available across projects.
@@ -360,15 +373,7 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       s.notes.unshift({id:randomUUID(),text,source,topic,category,project,at:now,until:now+days*day,
         ...(cmd.validDays?{validUntil:now+cmd.validDays*day}:{}),
         state:'unverified'})
-      reconcile(s)
-      for(const row of s.goals)if(!project||row.id===project){
-        delete row.answer
-        if(!row.ai)row.completed=row.completed.filter(t=>row.extra.includes(t)||!t.startsWith('Check the prerequisite in '))
-      }
-      for(const row of s.goals)if(row.ai&&(!project||row.id===project)){
-        const relevant=recall(s.notes,row.goal+' '+row.criterion,row.id)
-        if(relevant.some(n=>n.id===s.notes[0].id)||row.ai.sources.some(id=>relevant.find(n=>n.id===id)?.state!=='confirmed'))resetPlan(row)
-      }
+      refreshRecord(project)
       return s
     }
     case 'addNote':
@@ -393,6 +398,34 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
   requireThat(g&&(!g.closed||cmd.kind==='forgetAnswer'||cmd.kind==='withdraw'||cmd.kind==='remember'))
   const {signals,sources,excluded,view:v}=prepare(s,g,now)
   switch(cmd.kind){
+    case 'proposeClaim':{
+      shape(cmd,'approved,input,kind,project')
+      checkExcerpt(cmd.input)
+      const engine=localEngine(s.resources??standard,'draft')
+      requireThat(cmd.approved===true&&cmd.project===g.id&&services.onProposal&&engine.start&&
+        !excluded(cmd.input.speaker+' '+cmd.input.text))
+      const result=await (services.proposeClaim??proposeClaim)(cmd.input,signal,engine.start,engine.config)
+      guard()
+      meter(result)
+      services.onProposal(result.claim)
+      break
+    }
+    case 'saveClaim':{
+      const claim=attribution(cmd)
+      const text=describeClaim(claim)
+      requireThat(cmd.project===g.id&&text.length<=360&&!excluded(text+' '+cmd.source))
+      if(cmd.replace){
+        requireThat(s.notes.some(n=>n.id===cmd.replace&&n.claim&&n.project===g.id))
+        removeNotes(s,[cmd.replace])
+      }
+      requireThat(s.notes.length<60)
+      const usable=claim.use==='evidence'
+      s.notes.unshift({id:randomUUID(),claim,text,project:g.id,topic:claimTopic(claim),source:cmd.source,
+        category:usable?'fact':'observation',state:'unverified',at:now,until:now+cmd.days*day,
+        validUntil:now+cmd.validDays*day})
+      if(usable)refreshRecord(g.id)
+      break
+    }
     case 'forgetAnswer':
       shape(cmd,'kind')
       delete g.answer

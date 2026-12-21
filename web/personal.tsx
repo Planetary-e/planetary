@@ -1,3 +1,4 @@
+import { MemoryWriter } from './memory-writer.tsx'
 import { focus } from '../src/objective/selection.ts'
 import { useState } from 'react'
 import type { Category,MailReview,ObjectiveAction,ObjectiveView,RecordAction } from '../src/objective/contract.ts'
@@ -29,7 +30,7 @@ export function Preferences({view,send}:Props){
       const fields=new FormData(e.currentTarget)
       send({kind:'resources',selection:{draft:fields.get('draft') as Resource,dependency:fields.get('dependency') as Resource}})
     }}>
-      {(['draft','dependency'] as const).map(role=><label key={role}>{role==='draft'?'Writing a plan or example':'Checking needs, work and offers'}
+      {(['draft','dependency'] as const).map(role=><label key={role}>{role==='draft'?'Writing plans, replies and memory suggestions':'Checking needs, work and offers'}
         <select name={role} defaultValue={resources[role]}>
           <option value="rules">No AI</option>
           <option value="gemma">Gemma 4 E4B</option>
@@ -65,7 +66,7 @@ export function CatchUp({view,send}:Props){
       text:field('text').replace(/\s*\r?\n\s*/g,' '),source:field('source')})
   }
   const prior=view.notes.find(n=>n.id===selected)
-  const choices=view.notes.filter(n=>!n.project||n.project===w.id)
+  const choices=view.notes.filter(n=>!n.claim&&(!n.project||n.project===w.id))
   const clashes=preview&&['fact','preference'].includes(preview.type)?choices.filter(n=>
     n.id!==prior?.id&&n.state!=='outdated'&&n.category===preview.type&&n.topic===preview.topic&&n.text!==preview.text):[]
   const other=view.goals.filter(x=>x.id!==w.id&&!x.closed)
@@ -78,6 +79,7 @@ export function CatchUp({view,send}:Props){
       <small>{day(n.at!)} · {n.source} · {n.category} · {n.state}</small>{n.text}
     </li>)}</ol>}
     <FollowUp view={view} send={send}/>
+    {!w.closed&&<MemoryWriter view={view} send={send}/>}
     {!w.closed&&<details className="ob-inset">
       <summary>Tell me what changed</summary>
       <p>Save a short update or correct an earlier record. Facts and preferences are your assertions. Opinions and observations stay outside AI input.</p>

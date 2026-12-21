@@ -24,7 +24,7 @@ export function objectiveJob(request:Request){
   requireThat(!scope||['outside','solo','unclear'].includes(scope))
   const goal=text(request.goal,600),criterion=text(request.criterion,200,true)
   requireThat(Array.isArray(request.context)&&request.context.length<=8)
-  const context=Array.from(request.context,x=>text(x,220))
+  const context=Array.from(request.context,x=>text(x,typeof x==='string'&&x.startsWith('Reported by ')?360:220))
   const instruction=scope==='solo'?' Owner requires independent work. Do not propose contact or external contributions.':
     scope==='outside'?' Owner expects a contribution. Identify what is missing without assuming agreement.':''
   return {objective:true,instructions:contract+' '+method+instruction,data:JSON.stringify({context,goal,criterion,...(request.project!==undefined?{project:text(request.project,600)}:{})})}

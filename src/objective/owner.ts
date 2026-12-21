@@ -52,7 +52,7 @@ function overlap(query:Set<string>,text:string){
   return [...words(text)].filter(x=>query.has(x)).length
 }
 export function scopedNotes(notes:Note[],project?:string):Note[]{
-  notes=notes.filter(n=>n.state!=='outdated'&&(!n.project||n.project===project))
+  notes=notes.filter(n=>n.state!=='outdated'&&(!n.claim||n.claim.use==='evidence')&&(!n.project||n.project===project))
   // A local and a global assertion may disagree on this project only.
   // Never mutate the owner's global record or let another project see the local fact.
   const assertions=notes.filter(n=>n.category==='fact'||n.category==='preference')

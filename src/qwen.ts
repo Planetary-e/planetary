@@ -28,6 +28,12 @@ function sandbox(root:string, weights:string) {
 const string = (description:string) => ({ type:'string', description })
 const bool = (description:string) => ({ type:'boolean', description })
 const schemas = {
+  attribution:{
+    subject:string('Exact subject from text.'),
+    object:string('Exact object from text.'),
+    status:{type:'string',enum:['asserted','denied','uncertain']},
+    quote:string('Exact supporting passage in text.')
+  },
   artifact:{
     issue:{type:'string',enum:['contradiction','missing','unsupported','clear']},
     quote:string('Copy one short exact span from the submitted work, criterion or sources.'),

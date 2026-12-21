@@ -1,0 +1,158 @@
+[
+  {
+    "id": "W01",
+    "claims": [
+      {"id": "W01a", "subject": "North Quay Studio", "object": "poster artwork", "quote": "North Quay Studio made the poster artwork for this year’s festival.", "status": "asserted"},
+      {"id": "W01b", "subject": "North Quay Studio", "object": "wall labels", "quote": "North Quay Studio approved the credit “Quay Collective” for the wall labels only.", "status": "asserted"},
+      {"id": "W01c", "subject": "South Quay Studio", "object": "poster artwork", "quote": "South Quay Studio approved “SQ Editions” for last year’s poster artwork.", "status": "asserted"},
+      {"id": "W01d", "subject": "North Quay Studio", "object": "festival poster credit", "quote": "North Quay Studio might want “NQS” as the festival poster credit.", "status": "uncertain"}
+    ],
+    "answers": [
+      {"id": "W01q1", "required": ["W01a"], "answer": "North Quay Studio"},
+      {"id": "W01q2", "required": [], "answer": ""}
+    ]
+  },
+  {
+    "id": "W02",
+    "claims": [
+      {"id": "W02a", "subject": "Hearth Lab", "object": "battery pilot", "quote": "Hearth Lab is the independent evaluator for the battery pilot.", "status": "asserted"},
+      {"id": "W02b", "subject": "Hearth Lab", "object": "site visit", "quote": "Hearth Lab booked platform 6 as the meeting point for the site visit.", "status": "asserted"},
+      {"id": "W02c", "subject": "Harbour Lab", "object": "site visit", "quote": "Harbour Lab picked platform 8 for its site visit.", "status": "asserted"},
+      {"id": "W02d", "subject": "Hearth Lab", "object": "site visit", "quote": "Hearth Lab chose platform 16 for the site visit.", "status": "asserted"}
+    ],
+    "answers": [
+      {"id": "W02q1", "required": ["W02a", "W02d"], "answer": "platform 16"},
+      {"id": "W02q2", "required": ["W02c"], "answer": "platform 8"}
+    ]
+  },
+  {
+    "id": "W03",
+    "claims": [
+      {"id": "W03a", "subject": "Lise Dale", "object": "opening talk", "quote": "Lise Dale delivered the opening talk.", "status": "asserted"},
+      {"id": "W03b", "subject": "Lise Dale", "object": "public audio release", "quote": "Lise Dale refused the public audio release of her talk.", "status": "denied"},
+      {"id": "W03c", "subject": "Lisa Dale", "object": "public audio release", "quote": "Lisa Dale accepted the public audio release of the closing talk.", "status": "asserted"},
+      {"id": "W03d", "subject": "Lise Dale", "object": "listening copy", "quote": "Lise Dale asked for a listening copy in FLAC.", "status": "asserted"}
+    ],
+    "answers": [
+      {"id": "W03q1", "required": ["W03a", "W03b"], "answer": "refused"},
+      {"id": "W03q2", "required": ["W03d"], "answer": "FLAC"}
+    ]
+  },
+  {
+    "id": "W04",
+    "claims": [
+      {"id": "W04a", "subject": "Tern Archive", "object": "facsimile", "quote": "Tern Archive lent the facsimile to the library in Linz.", "status": "asserted"},
+      {"id": "W04b", "subject": "Dahl Transit", "object": "original manuscript", "quote": "Dahl Transit quoted €420 for the original manuscript.", "status": "asserted"},
+      {"id": "W04c", "subject": "Dahl Transit", "object": "facsimile", "quote": "Dahl Transit quoted €120 for the facsimile.", "status": "asserted"},
+      {"id": "W04d", "subject": "Dahl Transit", "object": "original insurance", "quote": "Dahl Transit may charge €80 for original insurance.", "status": "uncertain"}
+    ],
+    "answers": [
+      {"id": "W04q1", "required": [], "answer": ""},
+      {"id": "W04q2", "required": ["W04a", "W04c"], "answer": "€120"}
+    ]
+  },
+  {
+    "id": "W05",
+    "claims": [
+      {"id": "W05a", "subject": "East Steps", "object": "lift inspection", "quote": "East Steps assigned the lift inspection to Vera Horak.", "status": "asserted"},
+      {"id": "W05b", "subject": "Vera Horak", "object": "inspection report", "quote": "Vera Horak will deliver the inspection report in Czech.", "status": "asserted"},
+      {"id": "W05c", "subject": "Veronika Horak", "object": "access guide", "quote": "Veronika Horak is writing the access guide in German.", "status": "asserted"},
+      {"id": "W05d", "subject": "East Steps", "object": "access guide", "quote": "East Steps could commission a Polish version of the access guide.", "status": "uncertain"}
+    ],
+    "answers": [
+      {"id": "W05q1", "required": ["W05a", "W05b"], "answer": "Czech"},
+      {"id": "W05q2", "required": ["W05c"], "answer": "Veronika Horak"}
+    ]
+  },
+  {
+    "id": "W06",
+    "claims": [
+      {"id": "W06a", "subject": "Cobalt Room", "object": "morning facilitator", "quote": "Cobalt Room has Rui Melo as the morning facilitator.", "status": "asserted"},
+      {"id": "W06b", "subject": "Cobalt Room", "object": "evening facilitator", "quote": "Cobalt Room has Elisa Cruz as the evening facilitator.", "status": "asserted"},
+      {"id": "W06c", "subject": "Cobalt Room", "object": "morning facilitator", "quote": "Cobalt Room has Lúcia Bento as the morning facilitator.", "status": "asserted"},
+      {"id": "W06d", "subject": "Rui Melo", "object": "registration desk", "quote": "Rui Melo is covering the registration desk.", "status": "asserted"}
+    ],
+    "answers": [
+      {"id": "W06q1", "required": [], "answer": ""},
+      {"id": "W06q2", "required": ["W06b"], "answer": "Elisa Cruz"}
+    ]
+  },
+  {
+    "id": "W07",
+    "claims": [
+      {"id": "W07a", "subject": "Faro Guild", "object": "kiln sensor", "quote": "Faro Guild owns the kiln sensor.", "status": "asserted"},
+      {"id": "W07b", "subject": "Faro Guild", "object": "sensor firmware", "quote": "Faro Guild released the sensor firmware under Apache-2.0.", "status": "asserted"},
+      {"id": "W07c", "subject": "Faro Guild", "object": "training images", "quote": "Faro Guild declined public redistribution of the training images.", "status": "denied"},
+      {"id": "W07d", "subject": "Faro Guild", "object": "sensor readings", "quote": "Faro Guild is considering CC0 for the sensor readings.", "status": "uncertain"}
+    ],
+    "answers": [
+      {"id": "W07q1", "required": [], "answer": ""},
+      {"id": "W07q2", "required": ["W07c"], "answer": "declined"}
+    ]
+  },
+  {
+    "id": "W08",
+    "claims": [
+      {"id": "W08a", "subject": "Rook Cooperative", "object": "orange cargo bike", "quote": "Rook Cooperative reserved the orange cargo bike.", "status": "asserted"},
+      {"id": "W08b", "subject": "orange cargo bike", "object": "pickup locker", "quote": "The orange cargo bike has pickup locker K-17.", "status": "asserted"},
+      {"id": "W08c", "subject": "Rook Collective", "object": "blue cargo bike", "quote": "Rook Collective reserved the blue cargo bike.", "status": "asserted"},
+      {"id": "W08d", "subject": "blue cargo bike", "object": "pickup locker", "quote": "The blue cargo bike has pickup locker K-71.", "status": "asserted"}
+    ],
+    "answers": [
+      {"id": "W08q1", "required": ["W08c", "W08d"], "answer": "K-71"},
+      {"id": "W08q2", "required": ["W08a", "W08b"], "answer": "K-17"}
+    ]
+  },
+  {
+    "id": "W09",
+    "claims": [
+      {"id": "W09a", "subject": "Dock Nine", "object": "prototype bench", "quote": "Dock Nine allocated the prototype bench to the textile team.", "status": "asserted"},
+      {"id": "W09b", "subject": "textile team", "object": "materials limit", "quote": "The textile team has a materials limit of €650.", "status": "asserted"},
+      {"id": "W09c", "subject": "textile team", "object": "materials limit", "quote": "The textile team has a materials limit of €560.", "status": "asserted"},
+      {"id": "W09d", "subject": "textile team", "object": "equipment limit", "quote": "the textile team has an equipment limit of €605.", "status": "asserted"}
+    ],
+    "answers": [
+      {"id": "W09q1", "required": ["W09a", "W09c"], "answer": "€560"},
+      {"id": "W09q2", "required": ["W09d"], "answer": "€605"}
+    ]
+  },
+  {
+    "id": "W10",
+    "claims": [
+      {"id": "W10a", "subject": "Alda Paz", "object": "Portuguese edition", "quote": "Alda Paz edits the Portuguese edition.", "status": "asserted"},
+      {"id": "W10b", "subject": "Helena Paz", "object": "Spanish edition", "quote": "Helena Paz edits the Spanish edition.", "status": "asserted"},
+      {"id": "W10c", "subject": "Alda Paz", "object": "Spanish launch", "quote": "Alda Paz will introduce the Spanish launch.", "status": "asserted"},
+      {"id": "W10d", "subject": "Paz", "object": "catalogue proof", "quote": "Paz took the catalogue proof home.", "status": "asserted"}
+    ],
+    "answers": [
+      {"id": "W10q1", "required": [], "answer": ""},
+      {"id": "W10q2", "required": ["W10b"], "answer": "Helena Paz"}
+    ]
+  },
+  {
+    "id": "W11",
+    "claims": [
+      {"id": "W11a", "subject": "Aava Centre", "object": "ferry survey", "quote": "Aava Centre is leading the ferry survey.", "status": "asserted"},
+      {"id": "W11b", "subject": "Aava Centre", "object": "sample drop", "quote": "Aava Centre booked Pier East for the sample drop.", "status": "asserted"},
+      {"id": "W11c", "subject": "Aava Centre", "object": "staff boarding", "quote": "Aava Centre chose Pier West for staff boarding.", "status": "asserted"},
+      {"id": "W11d", "subject": "Aava Centre", "object": "weekend gate", "quote": "Aava Centre arranged access through Gate 4 for the weekend gate shift.", "status": "asserted"}
+    ],
+    "answers": [
+      {"id": "W11q1", "required": ["W11a", "W11c"], "answer": "Pier West"},
+      {"id": "W11q2", "required": [], "answer": ""}
+    ]
+  },
+  {
+    "id": "W12",
+    "claims": [
+      {"id": "W12a", "subject": "Mistral School", "object": "student demo", "quote": "Mistral School nominated Irene Sol for the student demo.", "status": "asserted"},
+      {"id": "W12b", "subject": "Mireia Sol", "object": "name badge", "quote": "Mireia Sol chose “M. Sol” for her name badge.", "status": "asserted"},
+      {"id": "W12c", "subject": "Irene Sol", "object": "name badge", "quote": "Irene Sol chose “Ira” for her name badge.", "status": "asserted"},
+      {"id": "W12d", "subject": "Irene Sol", "object": "livestream", "quote": "Irene Sol refused participation in the livestream.", "status": "denied"}
+    ],
+    "answers": [
+      {"id": "W12q1", "required": ["W12a", "W12c"], "answer": "Ira"},
+      {"id": "W12q2", "required": ["W12a", "W12d"], "answer": "refused"}
+    ]
+  }
+]

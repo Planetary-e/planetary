@@ -1,3 +1,4 @@
+import type { Attribution,Claim,Excerpt,SaveClaim } from './claim.ts'
 import type { Assignment } from './engines.ts'
 import type { Need } from './dependency.ts'
 import type { ProcedureCommand,ProcedureView } from './procedure.ts'
@@ -13,13 +14,14 @@ export const reminders:Record<Check,string>={
 export type Category='fact'|'preference'|'observation'|'opinion'
 export type RecordAction={kind:'record',text:string,source:string,topic:string,category:Category,
   validDays?:1|7|30,days:1|7|30|365,replace:string,approved:true,attached?:true}
-export type Note={validUntil?:number,at?:number,topic?:string,category?:Category,project?:string,id:string,text:string,source:string,state:'confirmed'|'unverified'|'disputed'|'outdated',until:number}
+export type Note={claim?:Attribution,validUntil?:number,at?:number,topic?:string,category?:Category,project?:string,id:string,text:string,source:string,state:'confirmed'|'unverified'|'disputed'|'outdated',until:number}
 export type Contact={id:string,name:string,skill:string,channel:'Test email'|'Local peer',message:string}
 export type Reply={id:string,name:string,status:'declined'|'committed'|'withdrawn',contribution:string,until:number}
 export type LetterAction={kind:'letter',approved:true,question:string,recipient:'Mira'}
 export type MailReview={status:'declined'|'withdrawn'|'reply',text:string}
 export type Reflection={at:number,until:number,engine:string,question:string,text:string,check:string,held:boolean}
 export type ObjectiveView={
+  proposal?:{input:Excerpt,claim?:Claim},
   review?:{result:import('./review.ts').Inspection,action:Extract<ObjectiveAction,{kind:'fit'|'inspect'}>},
   resources:Assignment,spent:{calls:number,input:number,output:number,ms:number},
   procedure?:ProcedureView,now:number,relationships:{id:string,name:string,until:number}[],expires?:number,goals:{id:string,goal:string,closed:boolean}[],notes:Note[],learning?:LearningView,
@@ -45,6 +47,8 @@ export type ObjectiveAction=
   | {kind:'withdraw',id:string}
   | {kind:'finish',success:boolean,outcome:string}
   | {kind:'resources',selection:Assignment}
+  | SaveClaim
+  | {kind:'proposeClaim',project:string,input:Excerpt,approved:true}
   | RecordAction
   | LetterAction
   | {kind:'ask',focused?:true,question:string,approved:true,context:string[],projectOnly?:true}
