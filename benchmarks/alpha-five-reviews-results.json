@@ -1,0 +1,22 @@
+{
+  "load": 14210,
+  "usage": {"completed": 58, "promptTokens": 13513, "completionTokens": 2580, "maxCompletion": 65},
+  "rows": [
+    {"id":"r01","audit":{"label":"contradiction","ms":2825,"input":334,"output":63},"offers":[{"id":"a","label":"different","ms":1443,"input":201,"output":42},{"id":"b","label":"supported","ms":1410,"input":209,"output":40},{"id":"c","label":"different","ms":1487,"input":210,"output":41}]},
+    {"id":"r02","audit":{"label":"clear","ms":1922,"input":316,"output":54},"offers":[{"id":"a","label":"different","ms":1367,"input":200,"output":39},{"id":"b","label":"different","ms":1397,"input":205,"output":39}]},
+    {"id":"r03","audit":{"label":"missing","ms":1917,"input":316,"output":54},"offers":[{"id":"a","label":"supported","ms":1316,"input":205,"output":36},{"id":"b","label":"different","ms":1433,"input":199,"output":39},{"id":"c","label":"different","ms":1398,"input":199,"output":38}]},
+    {"id":"r04","audit":{"label":"contradiction","ms":1904,"input":304,"output":53},"offers":[{"id":"a","label":"different","ms":1506,"input":196,"output":43},{"id":"b","label":"different","ms":1361,"input":206,"output":37},{"id":"c","label":"unclear","ms":1416,"input":198,"output":41}]},
+    {"id":"r05","audit":{"label":"contradiction","ms":2107,"input":300,"output":61},"offers":[{"id":"a","label":"different","ms":1806,"input":203,"output":42},{"id":"b","label":"supported","ms":1400,"input":204,"output":39}]},
+    {"id":"r06","audit":{"label":"missing","ms":1930,"input":299,"output":55},"offers":[{"id":"a","label":"different","ms":1424,"input":207,"output":40},{"id":"b","label":"different","ms":1351,"input":202,"output":38},{"id":"c","label":"different","ms":1621,"input":206,"output":44}]},
+    {"id":"r07","audit":{"label":"contradiction","ms":2014,"input":316,"output":56},"offers":[{"id":"a","label":"unclear","ms":1474,"input":210,"output":42},{"id":"b","label":"different","ms":1419,"input":208,"output":40},{"id":"c","label":"supported","ms":1446,"input":205,"output":41}]},
+    {"id":"r08","audit":{"label":"clear","ms":2253,"input":312,"output":65},"offers":[{"id":"a","label":"supported","ms":1392,"input":200,"output":38},{"id":"b","label":"different","ms":1399,"input":199,"output":39},{"id":"c","label":"supported","ms":1403,"input":199,"output":39}]},
+    {"id":"r09","audit":{"label":"missing","ms":1952,"input":308,"output":55},"offers":[{"id":"a","label":"supported","ms":1318,"input":200,"output":37},{"id":"b","label":"different","ms":1492,"input":204,"output":43}]},
+    {"id":"r10","audit":{"label":"contradiction","ms":1964,"input":307,"output":56},"offers":[{"id":"a","label":"different","ms":1459,"input":203,"output":43},{"id":"b","label":"supported","ms":1446,"input":207,"output":41},{"id":"c","label":"different","ms":1341,"input":211,"output":37}]},
+    {"id":"r11","audit":{"label":"clear","ms":2075,"input":320,"output":59},"offers":[{"id":"a","label":"different","ms":1380,"input":204,"output":38},{"id":"b","label":"different","ms":1389,"input":203,"output":40},{"id":"c","label":"supported","ms":1459,"input":204,"output":41}]},
+    {"id":"r12","audit":{"label":"contradiction","ms":1753,"input":294,"output":49},"offers":[{"id":"a","label":"different","ms":1404,"input":201,"output":40},{"id":"b","label":"different","ms":1470,"input":205,"output":42}]},
+    {"id":"r13","audit":{"label":"clear","ms":1932,"input":306,"output":54},"offers":[{"id":"a","label":"unclear","ms":1451,"input":201,"output":42},{"id":"b","label":"different","ms":1466,"input":205,"output":41}]},
+    {"id":"r14","audit":{"label":"contradiction","ms":1942,"input":307,"output":55},"offers":[{"id":"a","label":"different","ms":1420,"input":201,"output":39},{"id":"b","label":"unclear","ms":1440,"input":205,"output":39},{"id":"c","label":"different","ms":1410,"input":206,"output":38}]},
+    {"id":"r15","audit":{"label":"contradiction","ms":1956,"input":310,"output":52},"offers":[{"id":"a","label":"different","ms":1417,"input":207,"output":39},{"id":"b","label":"supported","ms":1448,"input":204,"output":41},{"id":"c","label":"unclear","ms":1471,"input":204,"output":42}]},
+    {"id":"r16","audit":{"label":"missing","ms":2071,"input":299,"output":61},"offers":[{"id":"a","label":"different","ms":1374,"input":209,"output":38},{"id":"b","label":"different","ms":1418,"input":210,"output":40}]}
+  ]
+}

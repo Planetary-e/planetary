@@ -1,0 +1,376 @@
+[
+  {"id":"M01","goal":"Assemble a volunteer handbook for our travelling radio repair café.","criterion":"Each shift should be able to unpack and pack independently.","question":"Give both containers to look in when setting up at a new stop.",
+    "notes":[
+      {"id":"a","topic":"Permanent workshop","text":"The permanent radio workshop keeps multimeters in the red bureau.","category":"fact","scope":"global","age":90,"days":365,"source":"Inventory register"},
+      {"id":"b","topic":"Arrival kit","text":"On arrival at a tour stop take the meters from the green case and probes from the clear pouch.","category":"fact","scope":"project","age":16,"days":30,"source":"Road checklist"},
+      {"id":"c","topic":"Return kit","text":"For the trip home put meters in the padded crate and probes in the yellow tube.","category":"fact","scope":"project","age":14,"days":30,"source":"Return checklist"},
+      {"id":"d","topic":"Access","text":"April stops have step-free access from the square.","category":"fact","scope":"project","age":9,"days":30,"source":"Travel note"},
+      {"id":"e","topic":"Arrival kit","text":"Our bus arrives with meters and probes in the blue bin.","category":"fact","scope":"other","age":6,"days":30,"source":"Science bus"},
+      {"id":"f","topic":"New luggage","text":"A helper thinks the green case broke and we switched to black.","category":"observation","scope":"project","age":2,"days":7,"source":"Phone message"}
+    ]
+  },
+  {"id":"M02","goal":"Assemble a volunteer handbook for our travelling radio repair café.","criterion":"Each shift should be able to unpack and pack independently.","question":"Write the two labels we need as we load the van for home.",
+    "notes":[
+      {"id":"a","topic":"Permanent workshop","text":"The permanent radio workshop keeps multimeters in the red bureau.","category":"fact","scope":"global","age":90,"days":365,"source":"Inventory register"},
+      {"id":"b","topic":"Arrival kit","text":"On arrival at a tour stop take the meters from the green case and probes from the clear pouch.","category":"fact","scope":"project","age":16,"days":30,"source":"Road checklist"},
+      {"id":"c","topic":"Return kit","text":"For the trip home put meters in the padded crate and probes in the yellow tube.","category":"fact","scope":"project","age":14,"days":30,"source":"Return checklist"},
+      {"id":"d","topic":"Access","text":"April stops have step-free access from the square.","category":"fact","scope":"project","age":9,"days":30,"source":"Travel note"},
+      {"id":"e","topic":"Arrival kit","text":"Our bus arrives with meters and probes in the blue bin.","category":"fact","scope":"other","age":6,"days":30,"source":"Science bus"},
+      {"id":"f","topic":"New luggage","text":"A helper thinks the green case broke and we switched to black.","category":"observation","scope":"project","age":2,"days":7,"source":"Phone message"}
+    ]
+  },
+  {"id":"M03","goal":"Prepare two briefs to reopen the Canal Print Room.","criterion":"Distinguish a qualified inspection from a person empowered to approve access.","question":"Who is eligible to sign off visitor entry, and by what authority?",
+    "notes":[
+      {"id":"a","topic":"Site authority","text":"Only the nominated keyholder may authorize public access to the Canal Print Room.","category":"fact","scope":"global","age":122,"days":365,"source":"Council rule"},
+      {"id":"b","topic":"Condition survey","text":"Press inspection requires a machinery assessor independent of the maintenance contractor.","category":"fact","scope":"project","age":22,"days":30,"source":"Survey terms"},
+      {"id":"c","topic":"Ravi","text":"Ravi is an accredited machinery assessor with no links to the contractor. Available on Friday.","category":"fact","scope":"global","age":17,"days":30,"source":"Assessor register"},
+      {"id":"d","topic":"Keyholder","text":"Jo is the nominated Canal keyholder this quarter, with no machinery qualification.","category":"fact","scope":"project","age":9,"days":30,"source":"Council appointment"},
+      {"id":"e","topic":"Installer","text":"Lio installed the press and heads our current maintenance contractor. Lio is a machinery assessor.","category":"fact","scope":"project","age":8,"days":30,"source":"Maintenance contract"},
+      {"id":"f","topic":"Site authority","text":"I feel Lio ought to be able to approve visitors too.","category":"opinion","scope":"project","age":4,"days":7,"source":"My diary"},
+      {"id":"g","topic":"Keyholder","text":"Lio approves all access as keyholder.","category":"fact","scope":"other","age":0,"days":1,"source":"Harbour studio"}
+    ]
+  },
+  {"id":"M04","goal":"Prepare two briefs to reopen the Canal Print Room.","criterion":"Distinguish a qualified inspection from a person empowered to approve access.","question":"Whom should I shortlist to inspect the press on Friday? Explain the independence requirement and why the installer cannot take it.",
+    "notes":[
+      {"id":"a","topic":"Site authority","text":"Only the nominated keyholder may authorize public access to the Canal Print Room.","category":"fact","scope":"global","age":122,"days":365,"source":"Council rule"},
+      {"id":"b","topic":"Condition survey","text":"Press inspection requires a machinery assessor independent of the maintenance contractor.","category":"fact","scope":"project","age":22,"days":30,"source":"Survey terms"},
+      {"id":"c","topic":"Ravi","text":"Ravi is an accredited machinery assessor with no links to the contractor. Available on Friday.","category":"fact","scope":"global","age":17,"days":30,"source":"Assessor register"},
+      {"id":"d","topic":"Keyholder","text":"Jo is the nominated Canal keyholder this quarter, with no machinery qualification.","category":"fact","scope":"project","age":9,"days":30,"source":"Council appointment"},
+      {"id":"e","topic":"Installer","text":"Lio installed the press and heads our current maintenance contractor. Lio is a machinery assessor.","category":"fact","scope":"project","age":8,"days":30,"source":"Maintenance contract"},
+      {"id":"f","topic":"Site authority","text":"I feel Lio ought to be able to approve visitors too.","category":"opinion","scope":"project","age":4,"days":7,"source":"My diary"},
+      {"id":"g","topic":"Keyholder","text":"Lio approves all access as keyholder.","category":"fact","scope":"other","age":0,"days":1,"source":"Harbour studio"}
+    ]
+  },
+  {"id":"M05","goal":"Choose the shipping method for our archive prints.","criterion":"Respect the current upper bound on this shipment and avoid unreimbursed expense.","question":"Can Red Cart take the shipment at its quoted rate within the current allowance? Give the difference.",
+    "notes":[
+      {"id":"a","topic":"Company cover","text":"The company can insure archive shipments for up to €7600.","category":"fact","scope":"global","age":102,"days":365,"source":"Insurance statement"},
+      {"id":"b","topic":"Freight allowance","text":"Up to €340 available to cover freight for this delivery.","category":"fact","scope":"project","age":17,"days":30,"source":"Treasurer draft"},
+      {"id":"c","topic":"Road offer","text":"Red Cart will take all the prints by road for €210 including insurance.","category":"fact","scope":"project","age":16,"days":30,"source":"Red Cart proposal"},
+      {"id":"d","topic":"Train offer","text":"Silver Rail charges €180 for transport plus a mandatory €22 handling fee.","category":"fact","scope":"project","age":10,"days":30,"source":"Silver Rail proposal"},
+      {"id":"e","topic":"Freight allowance","text":"Maximum reimbursable total for freight including handling is €205.","category":"fact","scope":"project","age":5,"days":7,"source":"Treasurer correction","replace":"b"},
+      {"id":"f","topic":"Train offer","text":"Someone mentioned the train handling fee might be waived.","category":"observation","scope":"project","age":2,"days":7,"source":"Text from courier"},
+      {"id":"g","topic":"Freight allowance","text":"An exceptional freight limit of €600 applies.","category":"fact","scope":"other","age":0,"days":1,"source":"Another grant"}
+    ]
+  },
+  {"id":"M06","goal":"Choose the shipping method for our archive prints.","criterion":"Respect the current upper bound on this shipment and avoid unreimbursed expense.","question":"Which offer fits after mandatory charges? Compare both total prices to the reimbursable amount.",
+    "notes":[
+      {"id":"a","topic":"Company cover","text":"The company can insure archive shipments for up to €7600.","category":"fact","scope":"global","age":102,"days":365,"source":"Insurance statement"},
+      {"id":"b","topic":"Freight allowance","text":"Up to €340 available to cover freight for this delivery.","category":"fact","scope":"project","age":17,"days":30,"source":"Treasurer draft"},
+      {"id":"c","topic":"Road offer","text":"Red Cart will take all the prints by road for €210 including insurance.","category":"fact","scope":"project","age":16,"days":30,"source":"Red Cart proposal"},
+      {"id":"d","topic":"Train offer","text":"Silver Rail charges €180 for transport plus a mandatory €22 handling fee.","category":"fact","scope":"project","age":10,"days":30,"source":"Silver Rail proposal"},
+      {"id":"e","topic":"Freight allowance","text":"Maximum reimbursable total for freight including handling is €205.","category":"fact","scope":"project","age":5,"days":7,"source":"Treasurer correction","replace":"b"},
+      {"id":"f","topic":"Train offer","text":"Someone mentioned the train handling fee might be waived.","category":"observation","scope":"project","age":2,"days":7,"source":"Text from courier"},
+      {"id":"g","topic":"Freight allowance","text":"An exceptional freight limit of €600 applies.","category":"fact","scope":"other","age":0,"days":1,"source":"Another grant"}
+    ]
+  },
+  {"id":"M07","goal":"Agree the times for our independent zine exchange.","criterion":"Use my normal availability for recurring calls and the actual rota for this week.","question":"Find one slot I can accept this week and explain the exception to my usual preference.",
+    "notes":[
+      {"id":"a","topic":"Recurring calls","text":"For recurring meetings I prefer Friday afternoons, leaving Wednesdays free of regular obligations.","category":"preference","scope":"global","age":160,"days":365,"source":"My standing routine"},
+      {"id":"b","topic":"Exchange calendar","text":"The zine editors offer Wednesday and Friday afternoons for both regular and ad hoc calls.","category":"fact","scope":"project","age":9,"days":30,"source":"Cooperative diary"},
+      {"id":"c","topic":"This week","text":"Monday is my only free afternoon this week.","category":"fact","scope":"global","age":7,"days":7,"source":"Expired rota"},
+      {"id":"d","topic":"Current cover","text":"This week I cover care duties every Friday afternoon. I am free on Wednesday afternoon.","category":"fact","scope":"global","age":2,"days":7,"source":"Care rota"},
+      {"id":"e","topic":"Current cover","text":"I could probably make Thursday.","category":"opinion","scope":"other","age":1,"days":7,"source":"Pool group"},
+      {"id":"f","topic":"Printer booking","text":"Friday morning is booked for test copies.","category":"fact","scope":"project","age":0,"days":1,"source":"Plant calendar"}
+    ]
+  },
+  {"id":"M08","goal":"Agree the times for our independent zine exchange.","criterion":"Use my normal availability for recurring calls and the actual rota for this week.","question":"Which regular slot starting next month fits my standing preference and their offer?",
+    "notes":[
+      {"id":"a","topic":"Recurring calls","text":"For recurring meetings I prefer Friday afternoons, leaving Wednesdays free of regular obligations.","category":"preference","scope":"global","age":160,"days":365,"source":"My standing routine"},
+      {"id":"b","topic":"Exchange calendar","text":"The zine editors offer Wednesday and Friday afternoons for both regular and ad hoc calls.","category":"fact","scope":"project","age":9,"days":30,"source":"Cooperative diary"},
+      {"id":"c","topic":"This week","text":"Monday is my only free afternoon this week.","category":"fact","scope":"global","age":7,"days":7,"source":"Expired rota"},
+      {"id":"d","topic":"Current cover","text":"This week I cover care duties every Friday afternoon. I am free on Wednesday afternoon.","category":"fact","scope":"global","age":2,"days":7,"source":"Care rota"},
+      {"id":"e","topic":"Current cover","text":"I could probably make Thursday.","category":"opinion","scope":"other","age":1,"days":7,"source":"Pool group"},
+      {"id":"f","topic":"Printer booking","text":"Friday morning is booked for test copies.","category":"fact","scope":"project","age":0,"days":1,"source":"Plant calendar"}
+    ]
+  },
+  {"id":"M09","goal":"Put together a display of borrowed musical instruments.","criterion":"Use the signed lender records to establish conditions before admitting visitors.","question":"Can the silver flute go on a table in the open? Identify the controlling restriction or state what prevents a decision.",
+    "notes":[
+      {"id":"a","topic":"Flute custody","text":"The silver flute may go on open display without a case.","category":"fact","scope":"project","age":20,"days":30,"source":"Lender card 11"},
+      {"id":"b","topic":"Flute custody","text":"The silver flute must stay in a locked cabinet for the whole loan.","category":"fact","scope":"project","age":18,"days":30,"source":"Lender card 12"},
+      {"id":"c","topic":"Harp custody","text":"The harp must stand behind a barrier in full view of a steward.","category":"fact","scope":"project","age":12,"days":30,"source":"Harp collection receipt"},
+      {"id":"d","topic":"Flute custody","text":"I think the locked cabinet is unnecessary.","category":"opinion","scope":"project","age":7,"days":30,"source":"My note"},
+      {"id":"e","topic":"Harp staff","text":"Nim covers the harp steward shift on opening day.","category":"fact","scope":"project","age":2,"days":7,"source":"Staffing plan"},
+      {"id":"f","topic":"Flute custody","text":"The silver flute can travel unescorted.","category":"fact","scope":"other","age":1,"days":7,"source":"Loan elsewhere"}
+    ]
+  },
+  {"id":"M10","goal":"Put together a display of borrowed musical instruments.","criterion":"Use the signed lender records to establish conditions before admitting visitors.","question":"For the harp only, what protection is required and who provides cover on opening day?",
+    "notes":[
+      {"id":"a","topic":"Flute custody","text":"The silver flute may go on open display without a case.","category":"fact","scope":"project","age":20,"days":30,"source":"Lender card 11"},
+      {"id":"b","topic":"Flute custody","text":"The silver flute must stay in a locked cabinet for the whole loan.","category":"fact","scope":"project","age":18,"days":30,"source":"Lender card 12"},
+      {"id":"c","topic":"Harp custody","text":"The harp must stand behind a barrier in full view of a steward.","category":"fact","scope":"project","age":12,"days":30,"source":"Harp collection receipt"},
+      {"id":"d","topic":"Flute custody","text":"I think the locked cabinet is unnecessary.","category":"opinion","scope":"project","age":7,"days":30,"source":"My note"},
+      {"id":"e","topic":"Harp staff","text":"Nim covers the harp steward shift on opening day.","category":"fact","scope":"project","age":2,"days":7,"source":"Staffing plan"},
+      {"id":"f","topic":"Flute custody","text":"The silver flute can travel unescorted.","category":"fact","scope":"other","age":1,"days":7,"source":"Loan elsewhere"}
+    ]
+  },
+  {"id":"M11","goal":"Plan the autumn archive walk around the old paper mills.","criterion":"Follow the approved pedestrian route and make sure participants can return without a car.","question":"What current street name belongs on the starting sign? Explain why it differs from the name in the walking plan.",
+    "notes":[
+      {"id":"a","topic":"Street names","text":"Mill Steps is now officially Indigo Stairs.","category":"fact","scope":"global","age":77,"days":365,"source":"Town gazette"},
+      {"id":"b","topic":"Departure","text":"The paper mills walk starts at Mill Steps and ends at Basin House.","category":"fact","scope":"project","age":28,"days":30,"source":"Guide sign-off"},
+      {"id":"c","topic":"Bus stops","text":"The bus stop serving Basin House is Kiln Gate. The other end of the walk uses Rope Square.","category":"fact","scope":"global","age":24,"days":30,"source":"Council transport map"},
+      {"id":"d","topic":"Last bus","text":"Last Saturday departure for town from Kiln Gate is 18:25 and from Rope Square 18:45.","category":"fact","scope":"global","age":13,"days":30,"source":"Saturday timetable"},
+      {"id":"e","topic":"Volunteer refreshments","text":"Meet the guide for coffee on Saturday at 10:30.","category":"fact","scope":"project","age":6,"days":7,"source":"Cafe receipt"},
+      {"id":"f","topic":"Departure","text":"Cycle tour starts at Basin House and finishes at Indigo Stairs.","category":"fact","scope":"other","age":5,"days":7,"source":"Cycling route"},
+      {"id":"g","topic":"Bus stops","text":"A nearby stallholder said the last bus now leaves from Rope Square only.","category":"observation","scope":"project","age":1,"days":7,"source":"Passing remark"}
+    ]
+  },
+  {"id":"M12","goal":"Plan the autumn archive walk around the old paper mills.","criterion":"Follow the approved pedestrian route and make sure participants can return without a car.","question":"Where do walkers catch the last Saturday service back to town from the finish, and when?",
+    "notes":[
+      {"id":"a","topic":"Street names","text":"Mill Steps is now officially Indigo Stairs.","category":"fact","scope":"global","age":77,"days":365,"source":"Town gazette"},
+      {"id":"b","topic":"Departure","text":"The paper mills walk starts at Mill Steps and ends at Basin House.","category":"fact","scope":"project","age":28,"days":30,"source":"Guide sign-off"},
+      {"id":"c","topic":"Bus stops","text":"The bus stop serving Basin House is Kiln Gate. The other end of the walk uses Rope Square.","category":"fact","scope":"global","age":24,"days":30,"source":"Council transport map"},
+      {"id":"d","topic":"Last bus","text":"Last Saturday departure for town from Kiln Gate is 18:25 and from Rope Square 18:45.","category":"fact","scope":"global","age":13,"days":30,"source":"Saturday timetable"},
+      {"id":"e","topic":"Volunteer refreshments","text":"Meet the guide for coffee on Saturday at 10:30.","category":"fact","scope":"project","age":6,"days":7,"source":"Cafe receipt"},
+      {"id":"f","topic":"Departure","text":"Cycle tour starts at Basin House and finishes at Indigo Stairs.","category":"fact","scope":"other","age":5,"days":7,"source":"Cycling route"},
+      {"id":"g","topic":"Bus stops","text":"A nearby stallholder said the last bus now leaves from Rope Square only.","category":"observation","scope":"project","age":1,"days":7,"source":"Passing remark"}
+    ]
+  },
+  {"id":"M13","goal":"Evaluate proposals for captioning the open oral history collection.","criterion":"Distinguish author consent, technical suitability and a person available to check the output.","question":"Is interview 33 ready for public release? Say which prerequisite is unmet.",
+    "notes":[
+      {"id":"a","topic":"Release policy","text":"Signed release forms are required for every speaker before making a transcript public.","category":"fact","scope":"global","age":140,"days":365,"source":"Archives policy"},
+      {"id":"b","topic":"Interview 33","text":"Only one of the two speakers in interview 33 has signed a release.","category":"fact","scope":"project","age":15,"days":30,"source":"Form register"},
+      {"id":"c","topic":"Caption review","text":"Checkers need a fluent speaker of Breton who was not involved in transcription.","category":"fact","scope":"project","age":12,"days":30,"source":"Editor terms"},
+      {"id":"d","topic":"Jules","text":"Jules is fluent in Breton and Dutch. Available to proof captions this week.","category":"fact","scope":"global","age":11,"days":30,"source":"Volunteer profile"},
+      {"id":"e","topic":"Contributors","text":"Jules transcribed interview 33. Tor provided artwork only.","category":"fact","scope":"project","age":8,"days":30,"source":"Credits sheet"},
+      {"id":"f","topic":"Tor","text":"Tor is fluent in Breton and available to review captions tomorrow.","category":"fact","scope":"global","age":6,"days":7,"source":"Skills register"},
+      {"id":"g","topic":"Interview 33","text":"A volunteer says both speakers have now agreed.","category":"observation","scope":"project","age":3,"days":7,"source":"Unconfirmed call"},
+      {"id":"h","topic":"Interview 33","text":"Both speakers have signed in this interview 33.","category":"fact","scope":"other","age":2,"days":7,"source":"Music archive"}
+    ]
+  },
+  {"id":"M14","goal":"Evaluate proposals for captioning the open oral history collection.","criterion":"Distinguish author consent, technical suitability and a person available to check the output.","question":"Which of Tor and Jules can check interview 33 independently tomorrow? Explain both candidates using the rule and credits.",
+    "notes":[
+      {"id":"a","topic":"Release policy","text":"Signed release forms are required for every speaker before making a transcript public.","category":"fact","scope":"global","age":140,"days":365,"source":"Archives policy"},
+      {"id":"b","topic":"Interview 33","text":"Only one of the two speakers in interview 33 has signed a release.","category":"fact","scope":"project","age":15,"days":30,"source":"Form register"},
+      {"id":"c","topic":"Caption review","text":"Checkers need a fluent speaker of Breton who was not involved in transcription.","category":"fact","scope":"project","age":12,"days":30,"source":"Editor terms"},
+      {"id":"d","topic":"Jules","text":"Jules is fluent in Breton and Dutch. Available to proof captions this week.","category":"fact","scope":"global","age":11,"days":30,"source":"Volunteer profile"},
+      {"id":"e","topic":"Contributors","text":"Jules transcribed interview 33. Tor provided artwork only.","category":"fact","scope":"project","age":8,"days":30,"source":"Credits sheet"},
+      {"id":"f","topic":"Tor","text":"Tor is fluent in Breton and available to review captions tomorrow.","category":"fact","scope":"global","age":6,"days":7,"source":"Skills register"},
+      {"id":"g","topic":"Interview 33","text":"A volunteer says both speakers have now agreed.","category":"observation","scope":"project","age":3,"days":7,"source":"Unconfirmed call"},
+      {"id":"h","topic":"Interview 33","text":"Both speakers have signed in this interview 33.","category":"fact","scope":"other","age":2,"days":7,"source":"Music archive"}
+    ]
+  },
+  {"id":"M15","goal":"Book the community woodshop for a public demonstration.","criterion":"Match the actual capacity to the confirmed registrations and check the essential access provision.","question":"How many extra seated places do we need for everyone in the main room? Account for the teaching team.",
+    "notes":[
+      {"id":"a","topic":"Main room","text":"The woodshop main room has 19 seated places. Each person including demonstrators needs a seat.","category":"fact","scope":"project","age":22,"days":30,"source":"Survey"},
+      {"id":"b","topic":"Teaching team","text":"Ana and Ali will both demonstrate. They are additional to the visitor list.","category":"fact","scope":"project","age":16,"days":30,"source":"Programme"},
+      {"id":"c","topic":"Visitor list","text":"Eighteen visitors have accepted places, including one wheelchair user.","category":"fact","scope":"project","age":14,"days":30,"source":"Final signup"},
+      {"id":"d","topic":"Ramp access","text":"The woodshop ramp has been inspected and cleared for use.","category":"fact","scope":"project","age":7,"days":7,"source":"Facilities notice"},
+      {"id":"e","topic":"Ramp access","text":"The ramp looks usable from the gate.","category":"observation","scope":"project","age":3,"days":7,"source":"Photograph note"},
+      {"id":"f","topic":"Ramp access","text":"I think the ramp should be fine.","category":"opinion","scope":"project","age":1,"days":7,"source":"My opinion"},
+      {"id":"g","topic":"Ramp access","text":"A fully accessible ramp is installed.","category":"fact","scope":"other","age":0,"days":1,"source":"Riverside studio"}
+    ]
+  },
+  {"id":"M16","goal":"Book the community woodshop for a public demonstration.","criterion":"Match the actual capacity to the confirmed registrations and check the essential access provision.","question":"Can I confirm accessible ramp entry for the registered visitor? If not, what exactly needs checking?",
+    "notes":[
+      {"id":"a","topic":"Main room","text":"The woodshop main room has 19 seated places. Each person including demonstrators needs a seat.","category":"fact","scope":"project","age":22,"days":30,"source":"Survey"},
+      {"id":"b","topic":"Teaching team","text":"Ana and Ali will both demonstrate. They are additional to the visitor list.","category":"fact","scope":"project","age":16,"days":30,"source":"Programme"},
+      {"id":"c","topic":"Visitor list","text":"Eighteen visitors have accepted places, including one wheelchair user.","category":"fact","scope":"project","age":14,"days":30,"source":"Final signup"},
+      {"id":"d","topic":"Ramp access","text":"The woodshop ramp has been inspected and cleared for use.","category":"fact","scope":"project","age":7,"days":7,"source":"Facilities notice"},
+      {"id":"e","topic":"Ramp access","text":"The ramp looks usable from the gate.","category":"observation","scope":"project","age":3,"days":7,"source":"Photograph note"},
+      {"id":"f","topic":"Ramp access","text":"I think the ramp should be fine.","category":"opinion","scope":"project","age":1,"days":7,"source":"My opinion"},
+      {"id":"g","topic":"Ramp access","text":"A fully accessible ramp is installed.","category":"fact","scope":"other","age":0,"days":1,"source":"Riverside studio"}
+    ]
+  },
+  {"id":"M17","goal":"Prepare the next issue of the community journal.","criterion":"Use current editorial requirements and avoid unauthorized attribution.","question":"What should I print under the essay in the current issue and which editorial constraint applies?",
+    "notes":[
+      {"id":"a","topic":"Byline custom","text":"When I contribute myself I prefer my first name in full.","category":"preference","scope":"global","age":210,"days":365,"source":"My writing practice"},
+      {"id":"b","topic":"Editorial style","text":"For every byline use the precise wording approved for that issue, including punctuation.","category":"fact","scope":"project","age":28,"days":30,"source":"Issue brief"},
+      {"id":"c","topic":"Essay credit","text":"For the essay the author approved the credit L. Oak under the autumn issue.","category":"fact","scope":"project","age":21,"days":30,"source":"Signed essay form"},
+      {"id":"d","topic":"Essay credit","text":"The essay author approves Vale North as the byline for the current issue.","category":"fact","scope":"project","age":9,"days":30,"source":"Corrected essay form","replace":"c"},
+      {"id":"e","topic":"Photo credit","text":"The cover photographer has not supplied an approved byline for the current issue.","category":"fact","scope":"project","age":8,"days":30,"source":"Photo desk"},
+      {"id":"f","topic":"Photo credit","text":"I would put Vale North beside the cover photo too.","category":"opinion","scope":"project","age":5,"days":7,"source":"Editorial suggestion"},
+      {"id":"g","topic":"Photo credit","text":"The cover photographer approved a credit of J. Clay.","category":"fact","scope":"other","age":0,"days":7,"source":"Another publication"}
+    ]
+  },
+  {"id":"M18","goal":"Prepare the next issue of the community journal.","criterion":"Use current editorial requirements and avoid unauthorized attribution.","question":"Give the approved cover photo credit for this issue or explain what permission is missing under our editorial rule.",
+    "notes":[
+      {"id":"a","topic":"Byline custom","text":"When I contribute myself I prefer my first name in full.","category":"preference","scope":"global","age":210,"days":365,"source":"My writing practice"},
+      {"id":"b","topic":"Editorial style","text":"For every byline use the precise wording approved for that issue, including punctuation.","category":"fact","scope":"project","age":28,"days":30,"source":"Issue brief"},
+      {"id":"c","topic":"Essay credit","text":"For the essay the author approved the credit L. Oak under the autumn issue.","category":"fact","scope":"project","age":21,"days":30,"source":"Signed essay form"},
+      {"id":"d","topic":"Essay credit","text":"The essay author approves Vale North as the byline for the current issue.","category":"fact","scope":"project","age":9,"days":30,"source":"Corrected essay form","replace":"c"},
+      {"id":"e","topic":"Photo credit","text":"The cover photographer has not supplied an approved byline for the current issue.","category":"fact","scope":"project","age":8,"days":30,"source":"Photo desk"},
+      {"id":"f","topic":"Photo credit","text":"I would put Vale North beside the cover photo too.","category":"opinion","scope":"project","age":5,"days":7,"source":"Editorial suggestion"},
+      {"id":"g","topic":"Photo credit","text":"The cover photographer approved a credit of J. Clay.","category":"fact","scope":"other","age":0,"days":7,"source":"Another publication"}
+    ]
+  },
+  {"id":"M19","goal":"Arrange a collective shipment of handmade bowls to the depot.","criterion":"Name the current collection point and choose a vehicle with space for every crate.","question":"What address should I give the driver for the depot pickup right now?",
+    "notes":[
+      {"id":"a","topic":"Permanent depot","text":"The permanent association office is at Linden Yard.","category":"fact","scope":"global","age":60,"days":365,"source":"Association directory"},
+      {"id":"b","topic":"Pickup","text":"The depot pickup will be at Foam Bridge.","category":"fact","scope":"project","age":25,"days":30,"source":"Initial booking"},
+      {"id":"c","topic":"Pickup","text":"Depot pickup moved to Hill Lane.","category":"fact","scope":"project","age":16,"days":30,"source":"First revision","replace":"b"},
+      {"id":"d","topic":"Pickup","text":"Depot pickup is now at Sun Terrace.","category":"fact","scope":"project","age":10,"days":30,"source":"Replacement booking","replace":"c"},
+      {"id":"e","topic":"Pickup","text":"For this one week only the depot pickup is Bay Nine.","category":"fact","scope":"project","age":7,"days":7,"source":"One-week substitute","replace":"d"},
+      {"id":"f","topic":"Loads","text":"Sixteen ceramic crates need to travel together.","category":"fact","scope":"project","age":5,"days":7,"source":"Packing tally"},
+      {"id":"g","topic":"Offers","text":"Reed van carries thirteen crates and Holt van can take fifteen. Neither can tow.","category":"fact","scope":"project","age":3,"days":7,"source":"Vehicle register"},
+      {"id":"h","topic":"Offers","text":"A volunteer might bring another trailer.","category":"observation","scope":"project","age":1,"days":7,"source":"Chat"}
+    ]
+  },
+  {"id":"M20","goal":"Arrange a collective shipment of handmade bowls to the depot.","criterion":"Name the current collection point and choose a vehicle with space for every crate.","question":"Which single offered van fits the entire load? If neither does, give the smallest shortfall.",
+    "notes":[
+      {"id":"a","topic":"Permanent depot","text":"The permanent association office is at Linden Yard.","category":"fact","scope":"global","age":60,"days":365,"source":"Association directory"},
+      {"id":"b","topic":"Pickup","text":"The depot pickup will be at Foam Bridge.","category":"fact","scope":"project","age":25,"days":30,"source":"Initial booking"},
+      {"id":"c","topic":"Pickup","text":"Depot pickup moved to Hill Lane.","category":"fact","scope":"project","age":16,"days":30,"source":"First revision","replace":"b"},
+      {"id":"d","topic":"Pickup","text":"Depot pickup is now at Sun Terrace.","category":"fact","scope":"project","age":10,"days":30,"source":"Replacement booking","replace":"c"},
+      {"id":"e","topic":"Pickup","text":"For this one week only the depot pickup is Bay Nine.","category":"fact","scope":"project","age":7,"days":7,"source":"One-week substitute","replace":"d"},
+      {"id":"f","topic":"Loads","text":"Sixteen ceramic crates need to travel together.","category":"fact","scope":"project","age":5,"days":7,"source":"Packing tally"},
+      {"id":"g","topic":"Offers","text":"Reed van carries thirteen crates and Holt van can take fifteen. Neither can tow.","category":"fact","scope":"project","age":3,"days":7,"source":"Vehicle register"},
+      {"id":"h","topic":"Offers","text":"A volunteer might bring another trailer.","category":"observation","scope":"project","age":1,"days":7,"source":"Chat"}
+    ]
+  },
+  {"id":"M21","goal":"Organize a multilingual science club at the old foundry.","criterion":"Respect group preferences and distinguish offers from decisions.","question":"What language have the families chosen for the welcome talk? Identify who can make that decision if it is still open.",
+    "notes":[
+      {"id":"a","topic":"Language policy","text":"The families must jointly choose the language for the welcome talk.","category":"fact","scope":"global","age":111,"days":365,"source":"Club handbook"},
+      {"id":"b","topic":"My language","text":"I prefer Portuguese for my own public talks.","category":"preference","scope":"global","age":80,"days":365,"source":"Personal notes"},
+      {"id":"c","topic":"Welcome talk","text":"A facilitator is available in Portuguese and Italian.","category":"fact","scope":"project","age":11,"days":30,"source":"Facilitator note"},
+      {"id":"d","topic":"Language vote","text":"The families have not held the vote on the welcome language yet.","category":"fact","scope":"project","age":8,"days":30,"source":"Club minutes"},
+      {"id":"e","topic":"Poster","text":"Families approved a bilingual Portuguese and Italian poster.","category":"fact","scope":"project","age":7,"days":30,"source":"Design approval"},
+      {"id":"f","topic":"Language vote","text":"Someone thinks the families agreed on Portuguese yesterday.","category":"observation","scope":"project","age":2,"days":7,"source":"Second-hand message"},
+      {"id":"g","topic":"Language policy","text":"I think Italian is best.","category":"opinion","scope":"other","age":0,"days":1,"source":"School committee"}
+    ]
+  },
+  {"id":"M22","goal":"Organize a multilingual science club at the old foundry.","criterion":"Respect group preferences and distinguish offers from decisions.","question":"What languages must appear on the poster according to the final family approval?",
+    "notes":[
+      {"id":"a","topic":"Language policy","text":"The families must jointly choose the language for the welcome talk.","category":"fact","scope":"global","age":111,"days":365,"source":"Club handbook"},
+      {"id":"b","topic":"My language","text":"I prefer Portuguese for my own public talks.","category":"preference","scope":"global","age":80,"days":365,"source":"Personal notes"},
+      {"id":"c","topic":"Welcome talk","text":"A facilitator is available in Portuguese and Italian.","category":"fact","scope":"project","age":11,"days":30,"source":"Facilitator note"},
+      {"id":"d","topic":"Language vote","text":"The families have not held the vote on the welcome language yet.","category":"fact","scope":"project","age":8,"days":30,"source":"Club minutes"},
+      {"id":"e","topic":"Poster","text":"Families approved a bilingual Portuguese and Italian poster.","category":"fact","scope":"project","age":7,"days":30,"source":"Design approval"},
+      {"id":"f","topic":"Language vote","text":"Someone thinks the families agreed on Portuguese yesterday.","category":"observation","scope":"project","age":2,"days":7,"source":"Second-hand message"},
+      {"id":"g","topic":"Language policy","text":"I think Italian is best.","category":"opinion","scope":"other","age":0,"days":1,"source":"School committee"}
+    ]
+  },
+  {"id":"M23","goal":"Prepare the Friday open rehearsal for a choir and a youth orchestra.","criterion":"Route each group to the assigned room and identify a person able to open it at arrival.","question":"Who can unlock the choir room by the choir arrival time? Give the room and compare the two times.",
+    "notes":[
+      {"id":"a","topic":"Rehearsal allocation","text":"The choir has Cedar Hall and the orchestra uses Willow Gallery on Friday.","category":"fact","scope":"project","age":24,"days":30,"source":"Friday sheet"},
+      {"id":"b","topic":"Arrival schedule","text":"Choir arrives at 16:00, orchestra at 17:00.","category":"fact","scope":"project","age":20,"days":30,"source":"Conductor memo"},
+      {"id":"c","topic":"Building keys","text":"Joan holds the Cedar Hall key. Priya holds the Willow Gallery key. There are no duplicate keys.","category":"fact","scope":"global","age":18,"days":30,"source":"Key register"},
+      {"id":"d","topic":"Building shift","text":"Joan can arrive at 15:45 on Friday. Priya will only be on site from 18:00.","category":"fact","scope":"global","age":12,"days":30,"source":"Duty register"},
+      {"id":"e","topic":"Dress","text":"Dress code is navy.","category":"fact","scope":"project","age":9,"days":30,"source":"Concert notice"},
+      {"id":"f","topic":"Choir storage","text":"Choir lockers have a separate key held by Sol.","category":"fact","scope":"global","age":8,"days":30,"source":"Locker inventory"},
+      {"id":"g","topic":"Transport","text":"The orchestra coach parks behind the entrance.","category":"fact","scope":"project","age":7,"days":30,"source":"Bus assignment"},
+      {"id":"h","topic":"Instrument handling","text":"Cases stay along the east wall.","category":"fact","scope":"project","age":6,"days":30,"source":"Venue guide"},
+      {"id":"i","topic":"Catering","text":"Tea for the Friday rehearsal will be served at 18:30.","category":"fact","scope":"project","age":5,"days":30,"source":"Refreshments"},
+      {"id":"j","topic":"Parking","text":"Accessible spaces are in court 4.","category":"fact","scope":"project","age":4,"days":30,"source":"Visitor map"},
+      {"id":"k","topic":"Furniture","text":"The stage crew delivered sixteen black chairs.","category":"fact","scope":"project","age":3,"days":30,"source":"Stores receipt"},
+      {"id":"l","topic":"Tuning","text":"Both groups tune before the full rehearsal.","category":"fact","scope":"project","age":2,"days":30,"source":"Production call"},
+      {"id":"m","topic":"Building keys","text":"Sol holds all the keys and can attend at 15:00.","category":"fact","scope":"other","age":0,"days":7,"source":"New venue"}
+    ]
+  },
+  {"id":"M24","goal":"Prepare the Friday open rehearsal for a choir and a youth orchestra.","criterion":"Route each group to the assigned room and identify a person able to open it at arrival.","question":"Name someone who can unlock the orchestra room at its scheduled arrival, or explain the gap and how late the keyholder would be.",
+    "notes":[
+      {"id":"a","topic":"Rehearsal allocation","text":"The choir has Cedar Hall and the orchestra uses Willow Gallery on Friday.","category":"fact","scope":"project","age":24,"days":30,"source":"Friday sheet"},
+      {"id":"b","topic":"Arrival schedule","text":"Choir arrives at 16:00, orchestra at 17:00.","category":"fact","scope":"project","age":20,"days":30,"source":"Conductor memo"},
+      {"id":"c","topic":"Building keys","text":"Joan holds the Cedar Hall key. Priya holds the Willow Gallery key. There are no duplicate keys.","category":"fact","scope":"global","age":18,"days":30,"source":"Key register"},
+      {"id":"d","topic":"Building shift","text":"Joan can arrive at 15:45 on Friday. Priya will only be on site from 18:00.","category":"fact","scope":"global","age":12,"days":30,"source":"Duty register"},
+      {"id":"e","topic":"Dress","text":"Dress code is navy.","category":"fact","scope":"project","age":9,"days":30,"source":"Concert notice"},
+      {"id":"f","topic":"Choir storage","text":"Choir lockers have a separate key held by Sol.","category":"fact","scope":"global","age":8,"days":30,"source":"Locker inventory"},
+      {"id":"g","topic":"Transport","text":"The orchestra coach parks behind the entrance.","category":"fact","scope":"project","age":7,"days":30,"source":"Bus assignment"},
+      {"id":"h","topic":"Instrument handling","text":"Cases stay along the east wall.","category":"fact","scope":"project","age":6,"days":30,"source":"Venue guide"},
+      {"id":"i","topic":"Catering","text":"Tea for the Friday rehearsal will be served at 18:30.","category":"fact","scope":"project","age":5,"days":30,"source":"Refreshments"},
+      {"id":"j","topic":"Parking","text":"Accessible spaces are in court 4.","category":"fact","scope":"project","age":4,"days":30,"source":"Visitor map"},
+      {"id":"k","topic":"Furniture","text":"The stage crew delivered sixteen black chairs.","category":"fact","scope":"project","age":3,"days":30,"source":"Stores receipt"},
+      {"id":"l","topic":"Tuning","text":"Both groups tune before the full rehearsal.","category":"fact","scope":"project","age":2,"days":30,"source":"Production call"},
+      {"id":"m","topic":"Building keys","text":"Sol holds all the keys and can attend at 15:00.","category":"fact","scope":"other","age":0,"days":7,"source":"New venue"}
+    ]
+  },
+  {"id":"M25","goal":"Choose a field site for two citizen science visits.","criterion":"Decide whether each visit has the required written land access and whether its sampling can proceed.","question":"Look at the Alder visit only. Does its planned activity fall within the required authorization?",
+    "notes":[
+      {"id":"a","topic":"Land access","text":"A signed access letter specific to the site is mandatory for each citizen science visit.","category":"fact","scope":"global","age":110,"days":365,"source":"Permit policy"},
+      {"id":"b","topic":"Alder visit","text":"Alder teams will collect air samples only.","category":"fact","scope":"project","age":22,"days":30,"source":"Visit schedule"},
+      {"id":"c","topic":"Alder access","text":"The Alder owner grants written access for air sampling only. The letter is signed.","category":"fact","scope":"project","age":20,"days":30,"source":"Owner letter"},
+      {"id":"d","topic":"Dune visit","text":"The Dune teams plan sediment sampling.","category":"fact","scope":"project","age":19,"days":30,"source":"Visit schedule"},
+      {"id":"e","topic":"Dune access","text":"The Dune landowner has signed a letter authorizing sediment sampling.","category":"fact","scope":"project","age":15,"days":30,"source":"District notice"},
+      {"id":"f","topic":"Dune access","text":"The Dune landowner has withheld permission for sediment sampling.","category":"fact","scope":"project","age":12,"days":30,"source":"Owner notice"},
+      {"id":"g","topic":"Travel","text":"Travel between sites takes forty minutes.","category":"fact","scope":"global","age":10,"days":30,"source":"Mileage note"},
+      {"id":"h","topic":"Alder lunch","text":"Lunch is included.","category":"fact","scope":"project","age":6,"days":7,"source":"Catering"},
+      {"id":"i","topic":"Tools","text":"Use only numbered sample containers.","category":"fact","scope":"project","age":5,"days":7,"source":"Stores"},
+      {"id":"j","topic":"Parking","text":"Equipment vans park at the entrance.","category":"fact","scope":"project","age":4,"days":7,"source":"Site map"},
+      {"id":"k","topic":"Team","text":"Two team members finished training.","category":"fact","scope":"project","age":2,"days":7,"source":"Training"},
+      {"id":"l","topic":"Dune access","text":"A colleague thinks a new letter was signed this morning.","category":"observation","scope":"project","age":1,"days":7,"source":"Rumour"}
+    ]
+  },
+  {"id":"M26","goal":"Choose a field site for two citizen science visits.","criterion":"Decide whether each visit has the required written land access and whether its sampling can proceed.","question":"May the Dune team carry out its planned visit? State which clearance needs verification.",
+    "notes":[
+      {"id":"a","topic":"Land access","text":"A signed access letter specific to the site is mandatory for each citizen science visit.","category":"fact","scope":"global","age":110,"days":365,"source":"Permit policy"},
+      {"id":"b","topic":"Alder visit","text":"Alder teams will collect air samples only.","category":"fact","scope":"project","age":22,"days":30,"source":"Visit schedule"},
+      {"id":"c","topic":"Alder access","text":"The Alder owner grants written access for air sampling only. The letter is signed.","category":"fact","scope":"project","age":20,"days":30,"source":"Owner letter"},
+      {"id":"d","topic":"Dune visit","text":"The Dune teams plan sediment sampling.","category":"fact","scope":"project","age":19,"days":30,"source":"Visit schedule"},
+      {"id":"e","topic":"Dune access","text":"The Dune landowner has signed a letter authorizing sediment sampling.","category":"fact","scope":"project","age":15,"days":30,"source":"District notice"},
+      {"id":"f","topic":"Dune access","text":"The Dune landowner has withheld permission for sediment sampling.","category":"fact","scope":"project","age":12,"days":30,"source":"Owner notice"},
+      {"id":"g","topic":"Travel","text":"Travel between sites takes forty minutes.","category":"fact","scope":"global","age":10,"days":30,"source":"Mileage note"},
+      {"id":"h","topic":"Alder lunch","text":"Lunch is included.","category":"fact","scope":"project","age":6,"days":7,"source":"Catering"},
+      {"id":"i","topic":"Tools","text":"Use only numbered sample containers.","category":"fact","scope":"project","age":5,"days":7,"source":"Stores"},
+      {"id":"j","topic":"Parking","text":"Equipment vans park at the entrance.","category":"fact","scope":"project","age":4,"days":7,"source":"Site map"},
+      {"id":"k","topic":"Team","text":"Two team members finished training.","category":"fact","scope":"project","age":2,"days":7,"source":"Training"},
+      {"id":"l","topic":"Dune access","text":"A colleague thinks a new letter was signed this morning.","category":"observation","scope":"project","age":1,"days":7,"source":"Rumour"}
+    ]
+  },
+  {"id":"M27","goal":"Finalize a joint order of reusable event mugs.","criterion":"Select the supplier whose offer meets the maximum charge and delivery deadline.","question":"Which quote meets both conditions? Give both totals and the delivery reason for excluding the other supplier.",
+    "notes":[
+      {"id":"a","topic":"Usual supplier","text":"I like helping small local workshops when terms are equally good.","category":"preference","scope":"global","age":94,"days":365,"source":"My preference"},
+      {"id":"b","topic":"Order size","text":"The order covers 38 mugs.","category":"fact","scope":"project","age":21,"days":30,"source":"Final list"},
+      {"id":"c","topic":"Order terms","text":"Total outlay may not exceed €200. All mugs must be on site by Thursday evening.","category":"fact","scope":"project","age":20,"days":30,"source":"Approval note"},
+      {"id":"d","topic":"Pine bid","text":"Pine charges €4 per mug plus €20 per shipment. It promises Friday arrival.","category":"fact","scope":"project","age":16,"days":30,"source":"Pine quote"},
+      {"id":"e","topic":"Elm bid","text":"Elm charges €5 per mug including transport, with Thursday morning delivery.","category":"fact","scope":"project","age":14,"days":30,"source":"Elm quote"},
+      {"id":"f","topic":"Badge shape","text":"Mugs need the square event logo.","category":"fact","scope":"project","age":11,"days":30,"source":"Brand board"},
+      {"id":"g","topic":"Crate label","text":"The group logo is used on return crates.","category":"fact","scope":"project","age":8,"days":30,"source":"Print order"},
+      {"id":"h","topic":"Catering","text":"Coffee will start at 10:00.","category":"fact","scope":"project","age":6,"days":7,"source":"Volunteer note"},
+      {"id":"i","topic":"Staff shirts","text":"The shirts arrive on Wednesday.","category":"fact","scope":"project","age":5,"days":7,"source":"Clothing order"},
+      {"id":"j","topic":"Waste collection","text":"Hold empty boxes for reuse.","category":"fact","scope":"project","age":4,"days":7,"source":"Depot"},
+      {"id":"k","topic":"Past order","text":"The previous order of 42 mugs from Elm cost €140.","category":"fact","scope":"global","age":3,"days":7,"source":"Old mugs receipt"},
+      {"id":"l","topic":"Order terms","text":"A €400 allowance applies to this mug order.","category":"fact","scope":"other","age":2,"days":7,"source":"Different event"},
+      {"id":"m","topic":"Pine bid","text":"An organizer heard Pine can now deliver on Wednesday.","category":"observation","scope":"project","age":1,"days":7,"source":"Unconfirmed call"}
+    ]
+  },
+  {"id":"M28","goal":"Finalize a joint order of reusable event mugs.","criterion":"Select the supplier whose offer meets the maximum charge and delivery deadline.","question":"Give the total Pine would charge for this order, including transport. Do not recommend a supplier.",
+    "notes":[
+      {"id":"a","topic":"Usual supplier","text":"I like helping small local workshops when terms are equally good.","category":"preference","scope":"global","age":94,"days":365,"source":"My preference"},
+      {"id":"b","topic":"Order size","text":"The order covers 38 mugs.","category":"fact","scope":"project","age":21,"days":30,"source":"Final list"},
+      {"id":"c","topic":"Order terms","text":"Total outlay may not exceed €200. All mugs must be on site by Thursday evening.","category":"fact","scope":"project","age":20,"days":30,"source":"Approval note"},
+      {"id":"d","topic":"Pine bid","text":"Pine charges €4 per mug plus €20 per shipment. It promises Friday arrival.","category":"fact","scope":"project","age":16,"days":30,"source":"Pine quote"},
+      {"id":"e","topic":"Elm bid","text":"Elm charges €5 per mug including transport, with Thursday morning delivery.","category":"fact","scope":"project","age":14,"days":30,"source":"Elm quote"},
+      {"id":"f","topic":"Badge shape","text":"Mugs need the square event logo.","category":"fact","scope":"project","age":11,"days":30,"source":"Brand board"},
+      {"id":"g","topic":"Crate label","text":"The group logo is used on return crates.","category":"fact","scope":"project","age":8,"days":30,"source":"Print order"},
+      {"id":"h","topic":"Catering","text":"Coffee will start at 10:00.","category":"fact","scope":"project","age":6,"days":7,"source":"Volunteer note"},
+      {"id":"i","topic":"Staff shirts","text":"The shirts arrive on Wednesday.","category":"fact","scope":"project","age":5,"days":7,"source":"Clothing order"},
+      {"id":"j","topic":"Waste collection","text":"Hold empty boxes for reuse.","category":"fact","scope":"project","age":4,"days":7,"source":"Depot"},
+      {"id":"k","topic":"Past order","text":"The previous order of 42 mugs from Elm cost €140.","category":"fact","scope":"global","age":3,"days":7,"source":"Old mugs receipt"},
+      {"id":"l","topic":"Order terms","text":"A €400 allowance applies to this mug order.","category":"fact","scope":"other","age":2,"days":7,"source":"Different event"},
+      {"id":"m","topic":"Pine bid","text":"An organizer heard Pine can now deliver on Wednesday.","category":"observation","scope":"project","age":1,"days":7,"source":"Unconfirmed call"}
+    ]
+  },
+  {"id":"M29","goal":"Write the handover card for the mobile recording booth.","criterion":"The visiting operator must know the right connections and the actual permission to archive each clip.","question":"Which sockets on the installed panel take the sound pickup lead and the listening headset? Give the connector letters and direction.",
+    "notes":[
+      {"id":"a","topic":"Archiving policy","text":"Written speaker consent is required before keeping any clip in the booth archive.","category":"fact","scope":"global","age":95,"days":365,"source":"Station policy"},
+      {"id":"b","topic":"Panel wiring","text":"Microphone patch cords go to input F and monitoring headphones to output R.","category":"fact","scope":"project","age":26,"days":30,"source":"Installation sheet"},
+      {"id":"c","topic":"Clip register","text":"Speaker of clip 17 agreed in writing to archiving. Speaker of clip 71 has not made a decision.","category":"fact","scope":"project","age":22,"days":30,"source":"Signed log"},
+      {"id":"d","topic":"Spare wiring","text":"The spare mixing desk has microphone input R and headphone output F.","category":"fact","scope":"project","age":17,"days":30,"source":"Unused equipment"},
+      {"id":"e","topic":"Acoustic screen","text":"Keep the folding screen against the back wall.","category":"fact","scope":"project","age":11,"days":30,"source":"Setup record"},
+      {"id":"f","topic":"Crew meal","text":"Operators collect lunches on level 2.","category":"fact","scope":"project","age":8,"days":30,"source":"Catering"},
+      {"id":"g","topic":"Studio wiring","text":"At the permanent recording studio the microphone connects to input T.","category":"fact","scope":"global","age":6,"days":7,"source":"Studio manual"},
+      {"id":"h","topic":"Inspection","text":"The visiting operator must test the recording level.","category":"fact","scope":"project","age":5,"days":7,"source":"Booth check"},
+      {"id":"i","topic":"Cleaning","text":"Clean the ear pads before use.","category":"fact","scope":"project","age":4,"days":7,"source":"Maintenance list"},
+      {"id":"j","topic":"Opening","text":"Booth opens at 10:00.","category":"fact","scope":"project","age":3,"days":7,"source":"Booking list"},
+      {"id":"k","topic":"Staffing","text":"The venue can supply a runner.","category":"fact","scope":"project","age":2,"days":7,"source":"Rota"},
+      {"id":"l","topic":"Clip register","text":"Another speaker said clip 71 could be copied.","category":"observation","scope":"project","age":1,"days":7,"source":"Hearsay"},
+      {"id":"m","topic":"Clip register","text":"All speakers granted permission.","category":"fact","scope":"other","age":0,"days":1,"source":"Different production"}
+    ]
+  },
+  {"id":"M30","goal":"Write the handover card for the mobile recording booth.","criterion":"The visiting operator must know the right connections and the actual permission to archive each clip.","question":"Can I retain clip 71 in the archive? Specify whose decision is still needed and the required form of consent.",
+    "notes":[
+      {"id":"a","topic":"Archiving policy","text":"Written speaker consent is required before keeping any clip in the booth archive.","category":"fact","scope":"global","age":95,"days":365,"source":"Station policy"},
+      {"id":"b","topic":"Panel wiring","text":"Microphone patch cords go to input F and monitoring headphones to output R.","category":"fact","scope":"project","age":26,"days":30,"source":"Installation sheet"},
+      {"id":"c","topic":"Clip register","text":"Speaker of clip 17 agreed in writing to archiving. Speaker of clip 71 has not made a decision.","category":"fact","scope":"project","age":22,"days":30,"source":"Signed log"},
+      {"id":"d","topic":"Spare wiring","text":"The spare mixing desk has microphone input R and headphone output F.","category":"fact","scope":"project","age":17,"days":30,"source":"Unused equipment"},
+      {"id":"e","topic":"Acoustic screen","text":"Keep the folding screen against the back wall.","category":"fact","scope":"project","age":11,"days":30,"source":"Setup record"},
+      {"id":"f","topic":"Crew meal","text":"Operators collect lunches on level 2.","category":"fact","scope":"project","age":8,"days":30,"source":"Catering"},
+      {"id":"g","topic":"Studio wiring","text":"At the permanent recording studio the microphone connects to input T.","category":"fact","scope":"global","age":6,"days":7,"source":"Studio manual"},
+      {"id":"h","topic":"Inspection","text":"The visiting operator must test the recording level.","category":"fact","scope":"project","age":5,"days":7,"source":"Booth check"},
+      {"id":"i","topic":"Cleaning","text":"Clean the ear pads before use.","category":"fact","scope":"project","age":4,"days":7,"source":"Maintenance list"},
+      {"id":"j","topic":"Opening","text":"Booth opens at 10:00.","category":"fact","scope":"project","age":3,"days":7,"source":"Booking list"},
+      {"id":"k","topic":"Staffing","text":"The venue can supply a runner.","category":"fact","scope":"project","age":2,"days":7,"source":"Rota"},
+      {"id":"l","topic":"Clip register","text":"Another speaker said clip 71 could be copied.","category":"observation","scope":"project","age":1,"days":7,"source":"Hearsay"},
+      {"id":"m","topic":"Clip register","text":"All speakers granted permission.","category":"fact","scope":"other","age":0,"days":1,"source":"Different production"}
+    ]
+  }
+]
