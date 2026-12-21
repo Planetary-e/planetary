@@ -79,10 +79,11 @@ async function isolated(root:string,job:ReturnType<typeof formatJob>,signal:Abor
   return {raw:rows[0].item.text,input:u.input_tokens,output:u.output_tokens}
 }
 
-async function verification(set:'verify'|'qualify'|'preflight'){
-  const runBank=set==='preflight'?(await import('./alpha-five-preflight.ts')).runPreflight:set==='verify'?(await import('./alpha-five-verification.ts')).verifyBank:
+async function verification(set:'verify'|'qualify'|'preflight'|'limits'){
+  const runBank=set==='limits'?(await import('./alpha-five-limits.ts')).runLimits:
+    set==='preflight'?(await import('./alpha-five-preflight.ts')).runPreflight:set==='verify'?(await import('./alpha-five-verification.ts')).verifyBank:
     (await import('./alpha-five-qualification.ts')).qualifyBank
-  const limit=set==='preflight'?96:set==='verify'?32:20
+  const limit=set==='limits'||set==='preflight'?96:set==='verify'?32:20
   const root=mkdtempSync(join(tmpdir(),'planetary-astra-'))
   let attempts=0
   try{
@@ -90,7 +91,8 @@ async function verification(set:'verify'|'qualify'|'preflight'){
     requireThat(auth.status===0&&/^Logged in using ChatGPT\s*$/m.test(auth.stdout+'\n'+auth.stderr))
     await runBank(async input=>{
       const job=formatJob(input)
-      const allowed=set==='preflight'?['timelineRead','attribution','artifact','applicability']:['timelineRead']
+      const allowed=set==='limits'?['jointSupport','separateSupport']:
+        set==='preflight'?['timelineRead','attribution','artifact','applicability']:['timelineRead']
       requireThat(allowed.includes(job.response_format.json_schema.name)&&++attempts<=limit)
       await included(root)
       const began=performance.now()
@@ -139,7 +141,7 @@ async function trial(set:'transfer'|'replay',lane:number,lanes:number,resume:boo
 }
 if(import.meta.main){
   const [set,permission,mode]=process.argv.slice(2)
-  if((set==='verify'||set==='qualify'||set==='preflight')&&permission==='--send-synthetic-only'&&process.argv.length===4)await verification(set)
+  if((set==='verify'||set==='qualify'||set==='preflight'||set==='limits')&&permission==='--send-synthetic-only'&&process.argv.length===4)await verification(set)
   else{
     requireThat((set==='transfer'||set==='replay')&&permission==='--send-synthetic-only'&&(process.argv.length===4||mode==='--exp120-recovery'&&process.argv.length===5))
     const lanes=set==='replay'?2:1

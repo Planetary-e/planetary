@@ -467,3 +467,60 @@ test('Mobile reader trial · compare, require a gap check, approve once, stop an
     rmSync(root,{recursive:true,force:true})
   }
 })
+
+test('Mobile condition check · one question, changed speaker, manual correction and no saved result',{timeout:150000},async()=>{
+  const root=mkdtempSync(join(tmpdir(),'planetary-conditions-')),prior=process.env.PLANETARY_RUNTIME
+  process.env.PLANETARY_RUNTIME=root
+  const live=process.env.PLANETARY_CONDITIONS_LIVE==='1'
+  const original='I agreed to deliver the chairs on Friday.'
+  const services:Services=live?{}:{readMemory:async job=>{
+    assert.deepEqual(JSON.parse((job as {data:string}).data),{
+      evidence:[original],conditions:['Friday delivery is agreed.','Delivery includes assembly.']})
+    return {raw:'{"first":"yes","second":"unknown"}',input:28,output:12,ms:35}
+  }}
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  const app=await firstOwner(undefined,true,services)
+  try{
+    const page=await browser.newPage({viewport:{width:375,height:812},isMobile:true,hasTouch:true})
+    page.setDefaultTimeout(9000)
+    await page.goto(app.url)
+    const field=(name:string)=>page.getByLabel(name,{exact:true})
+    const button=(name:string)=>page.getByRole('button',{name,exact:true})
+    const open=(name:string)=>page.locator('summary').getByText(name,{exact:true}).click()
+    await field('What would you like to accomplish?').fill('Organize a book club meeting.')
+    await field('How will you know it worked?').fill('Make a list of seats.')
+    await button('Start objective').click()
+    await open('Remember a statement')
+    await field('Who said this?').fill('Tina')
+    await field('Original words').fill(original)
+    await open('Check two claims separately')
+    await field('First claim').fill('Friday delivery is agreed.')
+    await field('Second claim').fill('Delivery includes assembly.')
+    const response=page.waitForResponse(r=>r.url().endsWith('/api/objectives')&&r.request().method()==='POST',{timeout:125000})
+    await button('Compare both claims locally').click()
+    const {view}=await (await response).json()
+    assert.equal(view.spent.calls,1)
+    assert.equal(view.conditionCheck.result.length,2)
+    assert(!view.notes.some((n:{text:string})=>n.text===original))
+    if(live)console.log('Live local condition check',view.conditionCheck.result,view.spent)
+    else await page.getByText('Can you confirm this from another source? “Delivery includes assembly.”').waitFor()
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth))
+    await field('Who said this?').fill('Sia')
+    assert(!await page.getByText(/Can you confirm this from another source/).count())
+    await field('Who said this?').fill('Tina')
+    await open('Check two claims separately')
+    assert.equal(await field('First claim').inputValue(),'')
+    await button('Enter it myself').click()
+    assert(!await button('Compare both claims locally').count())
+    await page.reload()
+    await open('Remember a statement')
+    assert.equal(await field('Original words').inputValue(),'')
+    assert(!await page.getByText(/Delivery includes assembly/).count())
+  }finally{
+    await app.close()
+    await browser.close()
+    if(prior===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=prior
+    rmSync(root,{recursive:true,force:true})
+  }
+})

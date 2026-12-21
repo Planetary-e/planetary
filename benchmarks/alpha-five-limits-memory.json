@@ -1,0 +1,266 @@
+[
+  {
+    "kind": "write",
+    "evidence": [
+      "The Kite lease includes insurance for the crane operator and caps damage cover at eight thousand euros per incident."
+    ],
+    "conditions": [
+      "The Kite lease insures the crane operator.",
+      "The Kite lease provides at least €7,000 in damage cover per incident."
+    ]
+  },
+  {
+    "kind": "write",
+    "evidence": [
+      "The Kite lease includes insurance for the crane operator and caps damage cover at six thousand euros per incident."
+    ],
+    "conditions": [
+      "The Kite lease insures the crane operator.",
+      "The Kite lease provides at least €7,000 in damage cover per incident."
+    ]
+  },
+  {
+    "kind": "write",
+    "evidence": [
+      "Laine initially accepted the March shipment. Following review she reversed that decision and kept the customs bond requirement."
+    ],
+    "conditions": [
+      "Laine agrees to take the March shipment.",
+      "Laine requires a customs bond."
+    ]
+  },
+  {
+    "kind": "write",
+    "evidence": [
+      "Laine initially accepted the March shipment. Following review she upheld that decision and kept the customs bond requirement."
+    ],
+    "conditions": [
+      "Laine agrees to take the March shipment.",
+      "Laine requires a customs bond."
+    ]
+  },
+  {
+    "kind": "write",
+    "evidence": [
+      "The signed order for the Loom digitization job specifies encrypted backups and deletion of all working copies within 48 hours."
+    ],
+    "conditions": [
+      "The Loom order requires backup encryption.",
+      "The Loom order requires deletion of working copies within two days."
+    ]
+  },
+  {
+    "kind": "write",
+    "evidence": [
+      "The signed order for the Loom digitization job specifies offsite backups and deletion of all working copies within 48 hours."
+    ],
+    "conditions": [
+      "The Loom order requires backup encryption.",
+      "The Loom order requires deletion of working copies within two days."
+    ]
+  },
+  {
+    "kind": "write",
+    "evidence": [
+      "Only the visiting surgeons may access the sealed Bayford scans, and every access must be logged."
+    ],
+    "conditions": [
+      "Resident surgeons have permission to access the sealed Bayford scans.",
+      "Access to the sealed Bayford scans must be logged."
+    ]
+  },
+  {
+    "kind": "write",
+    "evidence": [
+      "Only the resident surgeons may access the sealed Bayford scans, and every access must be logged."
+    ],
+    "conditions": [
+      "Resident surgeons have permission to access the sealed Bayford scans.",
+      "Access to the sealed Bayford scans must be logged."
+    ]
+  },
+  {
+    "kind": "write",
+    "evidence": [
+      "The Piper tour contract makes the promoter liable for cancellations and calls for a prepaid deposit of 900 euros."
+    ],
+    "conditions": [
+      "The promoter bears cancellation liability for the Piper tour.",
+      "The Piper tour deposit is refundable."
+    ]
+  },
+  {
+    "kind": "write",
+    "evidence": [
+      "The Piper tour contract makes the promoter liable for cancellations and calls for a refundable deposit of 900 euros."
+    ],
+    "conditions": [
+      "The promoter bears cancellation liability for the Piper tour.",
+      "The Piper tour deposit is refundable."
+    ]
+  },
+  {
+    "kind": "write",
+    "evidence": [
+      "The latest Fern board vote keeps the hiring freeze but lifts the former ban on purchasing test equipment."
+    ],
+    "conditions": [
+      "The Fern hiring freeze remains in effect.",
+      "The Fern board has ended its ban on buying test equipment."
+    ]
+  },
+  {
+    "kind": "write",
+    "evidence": [
+      "The latest Fern board vote keeps the hiring freeze but renews the former ban on purchasing test equipment."
+    ],
+    "conditions": [
+      "The Fern hiring freeze remains in effect.",
+      "The Fern board has ended its ban on buying test equipment."
+    ]
+  },
+  {
+    "kind": "read",
+    "evidence": [
+      "The Tide plain language clinic will use the library's Red Room for its public session.",
+      "Facilities confirmed step-free access to the Red Room via the east gate.",
+      "The clinic booking includes a note taker for the public session."
+    ],
+    "conditions": [
+      "The public clinic session has a step-free entrance.",
+      "A sign language interpreter is booked for the public clinic session."
+    ]
+  },
+  {
+    "kind": "read",
+    "evidence": [
+      "The Tide plain language clinic will use the library's Red Room for its public session.",
+      "Facilities confirmed step-free access to the Red Room via the east gate.",
+      "The clinic booking includes a sign language interpreter for the public session."
+    ],
+    "conditions": [
+      "The public clinic session has a step-free entrance.",
+      "A sign language interpreter is booked for the public clinic session."
+    ]
+  },
+  {
+    "kind": "read",
+    "evidence": [
+      "In April the Harbour Trust approved both overseas travel and remote work for the field team.",
+      "In May trustees rescinded only the travel approval from April.",
+      "The field team must still submit weekly expense reports under the May resolution."
+    ],
+    "conditions": [
+      "The field team owes weekly expense reports.",
+      "The Harbour Trust still permits remote work for the field team."
+    ]
+  },
+  {
+    "kind": "read",
+    "evidence": [
+      "In April the Harbour Trust approved both overseas travel and remote work for the field team.",
+      "In May trustees rescinded only the remote work approval from April.",
+      "The field team must still submit weekly expense reports under the May resolution."
+    ],
+    "conditions": [
+      "The field team owes weekly expense reports.",
+      "The Harbour Trust still permits remote work for the field team."
+    ]
+  },
+  {
+    "kind": "read",
+    "evidence": [
+      "The Blue Parcel tariff guarantees replacement only for packages weighing at most 12 kg; heavier packages are excluded.",
+      "The Blue Parcel crate for Oran weighs 12.8 kg packed.",
+      "Oran's crate is booked for collection on Monday under the Blue Parcel tariff."
+    ],
+    "conditions": [
+      "Oran's packed crate qualifies for the replacement guarantee.",
+      "Collection of Oran's crate is booked for Monday."
+    ]
+  },
+  {
+    "kind": "read",
+    "evidence": [
+      "The Blue Parcel tariff guarantees replacement only for packages weighing at most 12 kg; heavier packages are excluded.",
+      "The Blue Parcel crate for Oran weighs 11.8 kg packed.",
+      "Oran's crate is booked for collection on Monday under the Blue Parcel tariff."
+    ],
+    "conditions": [
+      "Oran's packed crate qualifies for the replacement guarantee.",
+      "Collection of Oran's crate is booked for Monday."
+    ]
+  },
+  {
+    "kind": "read",
+    "evidence": [
+      "The April food audit assigned warehouse sampling to the Delta cooperative.",
+      "Delta's field notes confirm that all April warehouse samples were collected in sterile containers.",
+      "The warehouse samples arrived at the laboratory six hours after collection."
+    ],
+    "conditions": [
+      "The April warehouse samples were collected in sterile containers.",
+      "The April warehouse samples reached the laboratory within eight hours."
+    ]
+  },
+  {
+    "kind": "read",
+    "evidence": [
+      "The April food audit assigned warehouse sampling to the Delta cooperative.",
+      "Delta's field notes confirm that all April warehouse samples were collected in reusable containers.",
+      "The warehouse samples arrived at the laboratory six hours after collection."
+    ],
+    "conditions": [
+      "The April warehouse samples were collected in sterile containers.",
+      "The April warehouse samples reached the laboratory within eight hours."
+    ]
+  },
+  {
+    "kind": "read",
+    "evidence": [
+      "The original charter required the treasurer to countersign every Reef Fund grant.",
+      "Grant records for the Reef Fund must be retained for seven years under a separate rule.",
+      "The new charter, now in force, retains the treasurer's countersignature requirement for all Reef Fund grants."
+    ],
+    "conditions": [
+      "All Reef Fund grants require the treasurer's countersignature.",
+      "Reef Fund grant records must be kept for seven years."
+    ]
+  },
+  {
+    "kind": "read",
+    "evidence": [
+      "The original charter required the treasurer to countersign every Reef Fund grant.",
+      "Grant records for the Reef Fund must be retained for seven years under a separate rule.",
+      "The new charter, now in force, abolishes the treasurer's countersignature requirement for all Reef Fund grants."
+    ],
+    "conditions": [
+      "All Reef Fund grants require the treasurer's countersignature.",
+      "Reef Fund grant records must be kept for seven years."
+    ]
+  },
+  {
+    "kind": "read",
+    "evidence": [
+      "Orchard pays travel expenses for all fellows. Every fellow based abroad qualifies for a childcare allowance. Domestic fellows are excluded.",
+      "Juno is an Orchard fellow based domestically for the entire award period.",
+      "The fellowship treats the place of work as the fellow's base, regardless of nationality."
+    ],
+    "conditions": [
+      "Juno is entitled to travel expenses under the Orchard fellowship.",
+      "Juno qualifies for the Orchard childcare allowance."
+    ]
+  },
+  {
+    "kind": "read",
+    "evidence": [
+      "Orchard pays travel expenses for all fellows. Every fellow based abroad qualifies for a childcare allowance. Domestic fellows are excluded.",
+      "Juno is an Orchard fellow based abroad for the entire award period.",
+      "The fellowship treats the place of work as the fellow's base, regardless of nationality."
+    ],
+    "conditions": [
+      "Juno is entitled to travel expenses under the Orchard fellowship.",
+      "Juno qualifies for the Orchard childcare allowance."
+    ]
+  }
+]

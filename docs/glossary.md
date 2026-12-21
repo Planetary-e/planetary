@@ -1,5 +1,7 @@
 # Planetary vocabulary
 
+**[Condition check](decisions/107-conditions.md)** compares two claims with the same approved evidence. Local rules decide whether to ask about one missing detail. Only the owner can accept a conclusion or grant permission.
+
 **[Preflight advice](decisions/106-preflight.md)** uses the text about to be checked, the selected setting and optional temporary feedback to point out what the owner should verify. The Evolver can replay alternative assignments offline. The live advice changes no setting or permission.
 
 **[Memory Evolver v3](decisions/105-reader-qualification.md)** compares quick and thinking Gemma under explicit project approval. It can offer a lighter reading for a single lookup. It cannot change a provider, expand scope or act externally. [EXP-125](experiments/EXP-125.md) tracks strict successes, unsupported answers, order sensitivity and total calls including trial work.

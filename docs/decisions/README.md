@@ -108,6 +108,7 @@
 | [104](104-task-requirements.md) | Alpha 5 preview | Share task requirements and matched model evidence with the owner and Memory Evolver |
 | [105](105-reader-qualification.md) | Alpha 5 experiment | Require local evidence and owner approval before offering a lighter reader |
 | [106](106-preflight.md) | Alpha 5 experiment | Warn about task-specific limitations before inference and keep feedback temporary |
+| [107](107-conditions.md) | Alpha 5 experiment | Check two claims separately and ask only about an unresolved condition |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

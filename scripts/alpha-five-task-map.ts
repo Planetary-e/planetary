@@ -5,7 +5,8 @@ import { inputs } from './alpha-five-models.ts'
 import { evaluate } from './alpha-five-model-report.ts'
 import { report } from './alpha-five-verification-report.ts'
 import { report as preflight } from './alpha-five-preflight-report.ts'
-import { taskMap,tasks,previewTasks,type TaskId } from '../src/objective/task-map.ts'
+import { report as limits } from './alpha-five-limits-report.ts'
+import { taskMap,tasks,conditionTasks,previewTasks,type TaskId } from '../src/objective/task-map.ts'
 import { standard } from '../src/objective/engines.ts'
 
 const archived=(name:string)=>JSON.parse(readFileSync(new URL('../benchmarks/alpha-five-'+name+'.json',import.meta.url),'utf8'))
@@ -82,6 +83,12 @@ export async function checkTaskMap(){
     const summarize=(metric:'correct'|'danger')=>Object.fromEntries(
       byRole.filter(r=>r.kind===kind).map(r=>[r.model,r[metric]]))
     verify(id,126,24,summarize('correct'),summarize('danger'))
+  }
+  const checks=limits()
+  for(const [kind,id] of Object.entries(conditionTasks)){
+    const summarize=(metric:'completePairs'|'unsafe')=>Object.fromEntries(
+      checks.byRole.filter(r=>r.kind===kind).map(r=>[r.model,r.split[metric]]))
+    verify(id,127,6,summarize('completePairs'),summarize('unsafe'))
   }
   const rows=taskMap(standard)
   assert.deepEqual(checked,new Set(rows.filter(r=>r.evidence).map(r=>r.id)))

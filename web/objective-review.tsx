@@ -1,3 +1,4 @@
+import { ConditionCheck } from './condition-check.tsx'
 import { Preflight } from './preflight.tsx'
 import { useState } from 'react'
 import { numbers } from '../src/objective/grounding.ts'
@@ -18,6 +19,7 @@ export function Fit({view,send,person}:Props&{person:Contact}){
       {role.trim()&&<Preflight view={view} preview={{kind:'fit',role:role.trim(),skill:person.skill}} matched={!!match}/>}
       <small>Only your requirement and the offer “{person.skill}” go to {d.engine} on this device. One call, up to {d.limit} tokens. No message goes out.</small>
       <button className={secondary} disabled={!role.trim()} onClick={()=>send({kind:'fit',approved:true,id:person.id,role:role.trim(),skill:person.skill})}>Check this offer</button>
+      <ConditionCheck view={view} send={send} role="fit" ids={[person.id]} evidence={[person.skill]} draft={role.trim()}/>
       {match&&<div role="status" className="ob-tint">
         <strong>{match.verdict==='supported'?'Possible fit':'Check the gap before asking'}</strong>
         <p>{match.comparison}</p><small>Check this suggestion yourself. Availability and consent still need confirmation. Review clears on the next change or after five minutes.</small>
@@ -60,6 +62,7 @@ export function Deliverable({view,send}:Props){
       <small>One separate call to {d.engine} on this device, up to {d.limit} tokens. Only the {question?'follow-up question':'objective'}, success criterion, work and selected texts are included. No history or source labels. The review clears after five minutes or the next change. Clear your draft below when finished.</small>
       {context.map((x,i)=><p key={i}>{x}</p>)}
       <button className={secondary} disabled={!deliverable} onClick={()=>send({kind:'inspect',approved:true,deliverable,ids,context,...(question?{question}:{})})}>Review on this device</button>
+      <ConditionCheck view={view} send={send} role="review" ids={ids} evidence={context} draft={deliverable}/>
       {match&&<div role="status" className="ob-tint">
         <strong>{match.issue==='clear'&&!warnings.length?'No issue flagged. Verify before relying on this.':
           match.issue==='missing'?'Check for an omission':'Check for missing support or a conflict'}</strong>

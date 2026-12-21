@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 5 · Condition checks · 21 December 2026
+
+[Decision 107](decisions/107-conditions.md) adds an optional one-call local check in four owner flows. The shared map now covers 28 tasks, 20 measured, 18 with an Astra reference. [EXP-127](experiments/EXP-127.md) tested 24 new contrast pairs in 288 calls. Thinking Gemma and Astra each passed 20 pairs with separate judgments. Four gains and four losses canceled out. Astra alone passed every collaborator pair. After removing four disputed pairs in a separate analysis, Astra passed 19/20 and thinking Gemma 16/20. The fixed role policy lost to random allocation with the same number of reference calls. Six simulated consultations fixed one verdict and missed a confident false match. Retain owner control. A live mobile-width check found the missing condition in one local Gemma call taking 22.54 seconds.
+
 ## Alpha 5 · Task-specific advice · 21 December 2026
 
 [Decision 106](decisions/106-preflight.md) brings temporary, reversible warnings to four owner checks. The task map now has 24 entries, 16 measured and 14 with an Astra reference. [EXP-126](experiments/EXP-126.md) compared 96 new fictional jobs per profile. Astra high passed 96, thinking Gemma 78, quick Gemma 63 and the usual assignment 72. Thinking improved memory but introduced a false collaborator match. A replay with delayed feedback would send 55 jobs back to the owner, including 39 the usual models would handle correctly. Both automatic policies failed. Keep settings owner-controlled. The next question is whether checking each material restriction reduces false positives at a tolerable cost in owner effort.

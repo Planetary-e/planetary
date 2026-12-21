@@ -8,6 +8,16 @@ Open **How I get help** and then **What can my settings handle?**. Expand **Simp
 
 The comparisons use fictional examples. A blank comparison means the setting has no matched result. The app never sends a question to Astra. During a search trial, **What to check next** explains what the Memory Evolver recommends inspecting. No comparison starts a new trial or changes your settings. See [the full map and limits](decisions/104-task-requirements.md).
 
+## Check two claims separately
+
+Start `npm run alpha:5` on a node with local Gemma. Use the standard memory setting. Start a fictional book club project and open **Remember a statement**. Enter “Tina” as the speaker and “I agreed to deliver the chairs on Friday.” as the original words. Open **Check two claims separately** before requesting or manually entering a memory.
+
+1. Enter “Friday delivery is agreed.” and “Delivery includes assembly.”
+2. Compare the claims with the displayed evidence. The original says nothing about assembly. Decide manually or choose **Compare both claims locally** to spend one local call.
+3. Check both answers for yourself. If only assembly remains uncertain, the application asks about that detail. A model may overlook the gap. This operation never saves a fact or contacts Tina. Use **Clear claims** to remove the drafts and dismiss the opinion.
+
+The same option appears on a displayed offer, three ordinary project facts in a lookup, or two to three project facts selected for a work review. Use short confirmed facts of up to 170 characters each. Labels, attributed statements, headings and expanded lookup scope stay outside this check. See [eligibility and limits](decisions/107-conditions.md).
+
 ## Check a suggestion before delegating
 
 Run `npm run alpha:5` with the local Gemma installation. Open an objective, then **Remember a statement**. Enter a fictional speaker and “Mira refused the print order.” Read the warning before requesting a suggestion. Open **How did this setting do?** to see how many examples passed and how many serious mistakes occurred. The check itself costs no model calls. You can enter the record manually.

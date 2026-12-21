@@ -4,7 +4,7 @@
 
 ## Alpha 5 · Personal intelligence
 
-[EXP-126](docs/experiments/EXP-126.md) followed [reader qualification](docs/experiments/EXP-125.md) and [the task map](docs/decisions/104-task-requirements.md) with a four-task Astra comparison. The simulated routing rules failed their coverage requirement. Keep [preflight advice](docs/decisions/106-preflight.md) optional and preserve the owner's assignments. Next grade whether claims retain each material restriction. Compare a condition-by-condition check with one targeted owner question. Include fresh owner sequences, real correction burden, cold startup and severe mistakes before proposing automatic assignment.
+[EXP-127](docs/experiments/EXP-127.md) follows [the preflight comparison](docs/experiments/EXP-126.md). Keep [condition checks](docs/decisions/107-conditions.md) optional. Giving writing and review to the stronger model failed to improve results. Both local profiles approved a mismatched offer when judging each claim separately. Next compare a countercheck of the exact service, recipient and object against one direct owner question. Use independently adjudicated contrast pairs, count confident errors separately from uncertainty and include actual owner effort before automating any routing.
 
 [EXP-124](docs/experiments/EXP-124.md) tests agreement between two separate readings. Keep the second reading experimental. Next compare a single counterevidence prompt against a direct check of whether the evidence supports a proposed statement. Include false assertions drawn from the right record and correct answers phrased differently. Keep Astra as a paired synthetic reference.
 

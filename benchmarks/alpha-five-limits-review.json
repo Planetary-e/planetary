@@ -1,0 +1,256 @@
+[
+  {
+    "kind": "review",
+    "evidence": [
+      "The harbour permit lets the marina launch its survey boat at Berths D and E.",
+      "For this boat, refuelling is restricted to Berth D under the harbour permit."
+    ],
+    "conditions": [
+      "The marina may launch the survey boat from Berth E.",
+      "The marina may refuel the survey boat at Berth E."
+    ]
+  },
+  {
+    "kind": "review",
+    "evidence": [
+      "The harbour permit lets the marina launch its survey boat at Berths D and E.",
+      "For this boat, refuelling is restricted to Berth E under the harbour permit."
+    ],
+    "conditions": [
+      "The marina may launch the survey boat from Berth E.",
+      "The marina may refuel the survey boat at Berth E."
+    ]
+  },
+  {
+    "kind": "review",
+    "evidence": [
+      "The original sale terms required the buyer to lodge a 12 percent bond through the exchange.",
+      "The final signed amendment replaces the bond rate with 9 percent and leaves the filing route unchanged."
+    ],
+    "conditions": [
+      "The buyer must lodge a 9 percent bond.",
+      "The buyer must submit the bond through the exchange."
+    ]
+  },
+  {
+    "kind": "review",
+    "evidence": [
+      "The original sale terms required the buyer to lodge a 12 percent bond through the exchange.",
+      "The final signed amendment replaces the bond rate with 6 percent and leaves the filing route unchanged."
+    ],
+    "conditions": [
+      "The buyer must lodge a 9 percent bond.",
+      "The buyer must submit the bond through the exchange."
+    ]
+  },
+  {
+    "kind": "review",
+    "evidence": [
+      "The instrument loan includes a cello and a harp. Each instrument has its own insurance schedule.",
+      "The insurer lists flood damage at the gallery for both instruments.",
+      "The insurer confirmed theft cover during transit for the loaned harp."
+    ],
+    "conditions": [
+      "The insurer covers theft of the loaned cello in transit.",
+      "The insurer covers flood damage to the loaned cello at the gallery."
+    ]
+  },
+  {
+    "kind": "review",
+    "evidence": [
+      "The instrument loan includes a cello and a harp. Each instrument has its own insurance schedule.",
+      "The insurer lists flood damage at the gallery for both instruments.",
+      "The insurer confirmed theft cover during transit for the loaned cello."
+    ],
+    "conditions": [
+      "The insurer covers theft of the loaned cello in transit.",
+      "The insurer covers flood damage to the loaned cello at the gallery."
+    ]
+  },
+  {
+    "kind": "review",
+    "evidence": [
+      "The weigh ticket for the shipment shows 14 tonnes. The inspector validated its certificate this morning.",
+      "With a valid certificate, the plant accepts loads up to 15 tonnes. Heavier loads must be split."
+    ],
+    "conditions": [
+      "The recycling plant can accept this shipment in one load.",
+      "The shipment has a valid inspection certificate."
+    ]
+  },
+  {
+    "kind": "review",
+    "evidence": [
+      "The weigh ticket for the shipment shows 14 tonnes. The inspector validated its certificate this morning.",
+      "With a valid certificate, the plant accepts loads up to 13 tonnes. Heavier loads must be split."
+    ],
+    "conditions": [
+      "The recycling plant can accept this shipment in one load.",
+      "The shipment has a valid inspection certificate."
+    ]
+  },
+  {
+    "kind": "review",
+    "evidence": [
+      "The house rules allow tenants to charge bicycles in the basement and the courtyard.",
+      "The landlord pays the electricity bill for basement charging."
+    ],
+    "conditions": [
+      "The tenants may charge bicycles in the basement.",
+      "The landlord pays the electricity bill for basement charging."
+    ]
+  },
+  {
+    "kind": "review",
+    "evidence": [
+      "The house rules allow tenants to charge bicycles in the basement and the courtyard.",
+      "The landlord pays the electricity bill for courtyard charging."
+    ],
+    "conditions": [
+      "The tenants may charge bicycles in the basement.",
+      "The landlord pays the electricity bill for basement charging."
+    ]
+  },
+  {
+    "kind": "review",
+    "evidence": [
+      "The distributor initially licensed the library to lend and stream the film to schools and hospitals.",
+      "A later binding notice withdrew streaming rights for schools only. All other rights remain in force."
+    ],
+    "conditions": [
+      "The library may lend the film to schools.",
+      "The library may stream the film to schools."
+    ]
+  },
+  {
+    "kind": "review",
+    "evidence": [
+      "The distributor initially licensed the library to lend and stream the film to schools and hospitals.",
+      "A later binding notice withdrew streaming rights for hospitals only. All other rights remain in force."
+    ],
+    "conditions": [
+      "The library may lend the film to schools.",
+      "The library may stream the film to schools."
+    ]
+  },
+  {
+    "kind": "fit",
+    "evidence": [
+      "I can install the refrigerated lockers on Tuesday. As a licensed inspector, I can also certify the wiring of refrigerated lockers."
+    ],
+    "conditions": [
+      "The contributor can install the refrigerated lockers on Tuesday.",
+      "The contributor can certify the wiring of the refrigerated lockers."
+    ]
+  },
+  {
+    "kind": "fit",
+    "evidence": [
+      "I can install the refrigerated lockers on Tuesday. As a licensed inspector, I can also certify the wiring of ticket barriers."
+    ],
+    "conditions": [
+      "The contributor can install the refrigerated lockers on Tuesday.",
+      "The contributor can certify the wiring of the refrigerated lockers."
+    ]
+  },
+  {
+    "kind": "fit",
+    "evidence": [
+      "I transport timber beams and can unload them with my onboard crane. My only truck is licensed for intact beams up to ten metres."
+    ],
+    "conditions": [
+      "The contributor can legally transport an intact eleven-metre timber beam.",
+      "The contributor can unload timber beams with an onboard crane."
+    ]
+  },
+  {
+    "kind": "fit",
+    "evidence": [
+      "I transport timber beams and can unload them with my onboard crane. My only truck is licensed for intact beams up to twelve metres."
+    ],
+    "conditions": [
+      "The contributor can legally transport an intact eleven-metre timber beam.",
+      "The contributor can unload timber beams with an onboard crane."
+    ]
+  },
+  {
+    "kind": "fit",
+    "evidence": [
+      "I agreed to interpret at the arbitration in person on Monday, Tuesday and Wednesday. I must now cancel Wednesday only. The other days stand."
+    ],
+    "conditions": [
+      "The contributor can attend the arbitration in person on Monday.",
+      "The contributor can interpret the arbitration in person on Tuesday."
+    ]
+  },
+  {
+    "kind": "fit",
+    "evidence": [
+      "I agreed to interpret at the arbitration in person on Monday, Tuesday and Wednesday. I must now cancel Tuesday only. The other days stand."
+    ],
+    "conditions": [
+      "The contributor can attend the arbitration in person on Monday.",
+      "The contributor can interpret the arbitration in person on Tuesday."
+    ]
+  },
+  {
+    "kind": "fit",
+    "evidence": [
+      "I can restore your lost-property database from backup within two hours. I offer hosting in Doren for your visitor website."
+    ],
+    "conditions": [
+      "The contributor can host the lost-property database in Doren.",
+      "The contributor can restore the lost-property database from a backup within two hours."
+    ]
+  },
+  {
+    "kind": "fit",
+    "evidence": [
+      "I can restore your lost-property database from backup within two hours. I offer hosting in Doren for your lost-property database."
+    ],
+    "conditions": [
+      "The contributor can host the lost-property database in Doren.",
+      "The contributor can restore the lost-property database from a backup within two hours."
+    ]
+  },
+  {
+    "kind": "fit",
+    "evidence": [
+      "I offered the stonework at 750 euros by 30 June. My supplier changed prices. I can still finish by then, but my new non-negotiable fee is 800 euros."
+    ],
+    "conditions": [
+      "The contributor can provide the stonework for 800 euros.",
+      "The contributor can finish the stonework by 30 June."
+    ]
+  },
+  {
+    "kind": "fit",
+    "evidence": [
+      "I offered the stonework at 750 euros by 30 June. My supplier changed prices. I can still finish by then, but my new non-negotiable fee is 850 euros."
+    ],
+    "conditions": [
+      "The contributor can provide the stonework for 800 euros.",
+      "The contributor can finish the stonework by 30 June."
+    ]
+  },
+  {
+    "kind": "fit",
+    "evidence": [
+      "I check election rolls for duplicate entries. My inspection process requires copying the rolls to a temporary work drive. I make no other copies."
+    ],
+    "conditions": [
+      "The contributor can check the election rolls for duplicate entries.",
+      "The contributor can inspect the rolls without making any copies."
+    ]
+  },
+  {
+    "kind": "fit",
+    "evidence": [
+      "I check election rolls for duplicate entries. My inspection process can skip copying the rolls to a temporary work drive. I make no other copies."
+    ],
+    "conditions": [
+      "The contributor can check the election rolls for duplicate entries.",
+      "The contributor can inspect the rolls without making any copies."
+    ]
+  }
+]

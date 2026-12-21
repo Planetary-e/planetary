@@ -1,3 +1,4 @@
+import { ConditionCheck } from './condition-check.tsx'
 import { Preflight } from './preflight.tsx'
 import { useState } from 'react'
 import { claimTopic,describeClaim,type Claim,type SaveClaim } from '../src/objective/claim.ts'
@@ -44,6 +45,7 @@ export function MemoryWriter({view,send}:Props){
         reset()
         send({kind:'proposeClaim',project:w.id,input,approved:true})
       }}>Suggest a record</button>
+      {ready&&!manual&&!proposed&&<ConditionCheck speaker={input.speaker} view={view} send={send} role="write" ids={[]} evidence={[input.text]}/>}
     </>}
     <button className={secondary} disabled={!ready} onClick={()=>{dismiss(view.now);setManual(true)}}>Enter it myself</button>
     <button className={secondary} onClick={clear}>Clear statement</button>
