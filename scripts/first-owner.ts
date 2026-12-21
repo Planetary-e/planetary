@@ -77,7 +77,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           clearPending()
           try{
             const next=await change(state,command,now,signal,{...services,clock:Date.now,
-              onFinding:result=>{finding={question:command.question,broader:command.broader,labels:command.labels===true,result}},onProposal:claim=>{proposal={claim,input:command.input}},onReview:result=>{review={result,action:command}}})
+              onFinding:result=>{finding={question:command.question,broader:command.broader,labels:command.labels===true,topics:command.topics,result}},onProposal:claim=>{proposal={claim,input:command.input}},onReview:result=>{review={result,action:command}}})
             requireThat(!signal.aborted&&revision===issued)
             store.saveWorkspace(next)
             if(command.kind==='letter'){

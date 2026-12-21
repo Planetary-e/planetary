@@ -1,5 +1,6 @@
+import { projectContext,type Snapshot } from './memory-context.ts'
 import { attribution,checkExcerpt,claimTopic,describeClaim,type Claim } from './claim.ts'
-import { describeStudy,liveStudy,startStudy,teach,type MemoryStudy } from './memory-evolver.ts'
+import { describeStudy,liveStudy,startStudy,teach,prepareContextCheck,scoreContext,type MemoryStudy } from './memory-evolver.ts'
 import { memoryJob,readFinding,type Finding } from './memory-reader.ts'
 import { memoryCall,proposeClaim } from './writer.ts'
 import { inspect,type Inspection } from './review.ts'
@@ -120,6 +121,7 @@ function prune(s:Workspace,now:number){
   }
   for(const g of s.goals){
     if(g.study&&!liveStudy(g.study,now))delete g.study
+    if(g.study?.context&&g.study.context.engine!==memoryEngine(s.resources??standard).name)delete g.study
     if(g.answer&&(g.answer.at>now||g.answer.until<=now))delete g.answer
     if(!s.procedure||s.procedure.since!==g.procedureGrant){delete g.procedureGrant;delete g.procedureVersion}
     if(!s.learning||s.learning.since!==g.grant)delete g.grant
@@ -323,6 +325,8 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
     case 'resources':
       shape(cmd,'kind,selection')
       validateAssignment(cmd.selection)
+      const nextEngine=memoryEngine(cmd.selection).name
+      for(const row of s.goals)if(row.study?.context&&row.study.context.engine!==nextEngine)delete row.study
       s.resources={...cmd.selection}
       return s
     case 'erase':shape(cmd,'kind');return fresh(now)
@@ -420,18 +424,70 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
   const {signals,sources,excluded,view:v}=prepare(s,g,now)
   switch(cmd.kind){
     case 'lookup':{
-      shape(cmd,'approved,broader,context,ids,kind,'+(cmd.labels===true?'labels,':'')+'project,question')
+      const adaptive=cmd.topics==='adaptive'
+      shape(cmd,'approved,broader,context,ids,kind,'+(cmd.labels===true?'labels,':'')+'project,question'+
+        (adaptive?',topics,version':cmd.topics==='all'?',topics':''))
       const engine=memoryEngine(s.resources??standard)
       requireThat(cmd.project===g.id&&cmd.approved===true&&typeof cmd.broader==='boolean'&&
         engine.start&&services.onFinding&&v.canLookup)
       const question=clean(cmd.question,240)
-      const notes=lookupNotes(v.pool,question,g.id,cmd.broader,g.study?.phase==='active'?g.study.weights:undefined)
-      requireThat(!excluded(question)&&notes.length&&JSON.stringify(cmd.ids)===JSON.stringify(notes.map(n=>n.id))&&
-        JSON.stringify(cmd.context)===JSON.stringify(lookupContext(notes,cmd.labels)),'Check the records again before searching.')
-      const result=await (services.readMemory??memoryCall)(memoryJob(question,notes,cmd.labels),signal,engine.start,engine.config)
+      requireThat(!excluded(question))
+      if(cmd.topics)requireThat(!cmd.labels&&!cmd.broader&&(!g.study||!!g.study.context))
+      if(adaptive)requireThat(g.study?.context&&g.study.phase==='active'&&cmd.version===g.study.version)
+      const projection=cmd.topics?projectContext(v.pool,question,g.id,adaptive?g.study!.context!.minimum:'all'):undefined
+      const notes=projection?.notes??lookupNotes(v.pool,question,g.id,cmd.broader,
+        g.study?.phase==='active'&&!g.study.context?g.study.weights:undefined)
+      const context=projection?.snapshot.context??lookupContext(notes,cmd.labels)
+      requireThat(notes.length&&JSON.stringify(cmd.ids)===JSON.stringify(notes.map(n=>n.id))&&
+        JSON.stringify(cmd.context)===JSON.stringify(context),'Check the records again before searching.')
+      const result=await (services.readMemory??memoryCall)(memoryJob(question,notes,!!cmd.labels,context),signal,engine.start,engine.config)
       guard()
       meter(result)
-      services.onFinding(readFinding(result.raw,notes))
+      const finding=readFinding(result.raw,notes)
+      if(adaptive&&'hold' in finding&&finding.hold==='unsupported')g.study!.phase='withdrawn'
+      services.onFinding(finding)
+      break
+    }
+    case 'startContextStudy':
+      shape(cmd,'approved,kind,project')
+      requireThat(!g.study&&cmd.approved===true&&cmd.project===g.id&&v.canLookup)
+      g.study=startStudy(now)
+      g.study.context={minimum:0,engine:memoryEngine(s.resources??standard).name}
+      break
+    case 'reportContextMiss':
+      shape(cmd,'kind,project,version')
+      requireThat(cmd.project===g.id&&g.study?.context&&g.study.phase==='active'&&cmd.version===g.study.version)
+      g.study.phase='withdrawn'
+      break
+    case 'teachContext':
+    case 'checkContext':{
+      const training=cmd.kind==='teachContext'
+      shape(cmd,training?'approved,kind,project,question,target,version':
+        'answer,approved,candidate,kind,plain,project,question,target,version')
+      const question=clean(cmd.question,240),study=g.study,engine=memoryEngine(s.resources??standard)
+      requireThat(cmd.approved===true&&cmd.project===g.id&&study?.context&&cmd.version===study.version&&
+        !excluded(question)&&engine.start&&v.canLookup&&study.phase===(training?'learning':'testing'))
+      const wanted=prepareContextCheck(study,v.pool,g.id,question,cmd.target,now)
+      if(training)break
+      const answer=clean(cmd.answer,160)
+      requireThat(wanted&&wanted.text.includes(answer),'Copy the exact short answer from your chosen passage.')
+      const preview=(mode:'plain'|number,expected:Snapshot)=>{
+        const {notes,snapshot}=projectContext(v.pool,question,g.id,mode)
+        shape(expected,'context,ids')
+        requireThat(JSON.stringify(expected.ids)===JSON.stringify(snapshot.ids)&&
+          JSON.stringify(expected.context)===JSON.stringify(snapshot.context),'Review both sets of records again.')
+        return {notes,job:memoryJob(question,notes,false,snapshot.context)}
+      }
+      const plain=preview('plain',cmd.plain),candidate=preview(study.context.minimum,cmd.candidate)
+      requireThat(plain.job.data!==candidate.job.data,'Both views are identical. Try a different question.')
+      const read=services.readMemory??memoryCall
+      const first=await read(plain.job,signal,engine.start,engine.config)
+      guard()
+      meter(first)
+      const second=await read(candidate.job,signal,engine.start,engine.config)
+      guard()
+      meter(second)
+      scoreContext(study,readFinding(first.raw,plain.notes),readFinding(second.raw,candidate.notes),wanted.id,answer)
       break
     }
     case 'startMemoryStudy':
