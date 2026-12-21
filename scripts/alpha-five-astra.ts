@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createInterface } from 'node:readline'
 import { setTimeout as wait } from 'node:timers/promises'
-import { formatJob,type Usage } from '../src/qwen.ts'
+import { formatCollaboration,formatJob,type Usage } from '../src/qwen.ts'
 import { requireThat } from '../src/policy.ts'
 import { run } from './alpha-five-writer.ts'
 import { inputs } from './alpha-five-models.ts'
@@ -141,7 +141,22 @@ async function trial(set:'transfer'|'replay',lane:number,lanes:number,resume:boo
 }
 if(import.meta.main){
   const [set,permission,mode]=process.argv.slice(2)
-  if((set==='verify'||set==='qualify'||set==='preflight'||set==='limits')&&permission==='--send-synthetic-only'&&process.argv.length===4)await verification(set)
+  if(set==='seven'&&permission==='--send-synthetic-only'&&mode&&process.argv.length===5){
+    const {paired}=await import('./seven-paired.ts')
+    const root=mkdtempSync(join(tmpdir(),'planetary-astra-'))
+    let attempts=0
+    try{
+      const auth=spawnSync('codex',['login','status'],{env,cwd:root,encoding:'utf8'})
+      requireThat(auth.status===0&&/^Logged in using ChatGPT\s*$/m.test(auth.stdout+'\n'+auth.stderr))
+      await paired(mode,async(job,signal)=>{
+        requireThat(++attempts<=78&&['outreach','choose','offer','inspect','deliver'].includes(job.stage))
+        const formatted=formatCollaboration(job)
+        await included(root)
+        signal.throwIfAborted()
+        return isolated(root,formatted,signal)
+      })
+    }finally{rmSync(root,{recursive:true,force:true})}
+  }else if((set==='verify'||set==='qualify'||set==='preflight'||set==='limits')&&permission==='--send-synthetic-only'&&process.argv.length===4)await verification(set)
   else{
     requireThat((set==='transfer'||set==='replay')&&permission==='--send-synthetic-only'&&(process.argv.length===4||mode==='--exp120-recovery'&&process.argv.length===5))
     const lanes=set==='replay'?2:1

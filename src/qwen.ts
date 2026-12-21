@@ -229,6 +229,10 @@ export function settings(input:unknown):Reasoning {
   return {effort,loop}
 }
 
+export function formatCollaboration(job:Job){
+  return format({[job.stage]:true,...prompt(job)},quick,true)
+}
+
 export function formatJob(input:unknown, config:Reasoning=quick) {
   return format(input,config)
 }
