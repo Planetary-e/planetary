@@ -4,14 +4,16 @@ Use only invented information. Inés Vidal runs an engineering business, works o
 
 ## Look up a fact in memory
 
-Source labels and note topics are optional. Both stay out of an ordinary lookup. When **Topics for this call** is available you can include the displayed project topics once. Check them for sensitive information even if the source labels stay private. **Review other project matches** shows records with matching words that were left out. Reading these records takes no model call.
+Source labels and note topics are optional. Both stay out of an ordinary lookup. When **Topics for this lookup** is available you can include the displayed project topics once. Check them for sensitive information even if the source labels stay private. **Review other project matches** shows records with matching words that were left out. Reading these records takes no model call.
 
 Under **How I get help**, memory follows the writing choice by default. With standard Gemma it uses 256 thinking tokens plus a 192-token reply allowance. You can select a different local memory setting or **No AI for memory jobs**. Separate drafting and review choices still apply to their own previews.
 
 1. Start a fictional project and [save the poster example](#remember-a-statement) with permission to use it as project evidence.
 2. Open **Look up a fact in memory** and ask “Who refused the poster credit? Give only the name.” Check up to four current records before choosing **Check these records**. You can simply read the records yourself.
-3. **Include my general notes** expands this search beyond project records. No other project's private records are available. When two sources look alike, including their labels can help distinguish them. That separate box resets after each call. Check every label before including it.
+3. **Include my general notes** expands this search beyond project records. No other project's private records are available. When two sources look alike, including their labels can help distinguish them. That separate box resets after each lookup. Check every label before including it.
 4. Compare the excerpt and the cited records. Ada's refusal still stands. The result cannot change a record or authorize an action. **Clear lookup** removes it from view. This search does not create a saved follow-up.
+
+**Check the answer a second time before showing it** is experimental. Select it after choosing the records and extra details. It allows up to two local calls for this lookup. The same model tries again without seeing its first answer. A different citation or even a harmless wording change can hide a correct answer. If that happens, compare the displayed records yourself. Two matching answers can still be wrong. [See the comparison with Astra](experiments/EXP-124.md).
 
 **Improve my memory search** is an optional project trial under the lookup when you have at least two eligible project records. Turn off general notes first. Start a private trial and choose the intended first record for two different searches where the original ranking missed. Test the frozen method with different questions and different intended records. Only two new wins without a miss unlock approval. Inspect the points for each field before choosing **Use this order for this project**. A later example that the approved method misses restores the original order. You can restore and erase the trial yourself at any time.
 

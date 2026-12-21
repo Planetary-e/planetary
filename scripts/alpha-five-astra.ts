@@ -58,6 +58,45 @@ async function included(cwd:string){
   }
 }
 
+async function isolated(root:string,job:ReturnType<typeof formatJob>,signal:AbortSignal){
+  const {schema}=job.response_format.json_schema
+  const cwd=mkdtempSync(join(root,'case-')),path=join(cwd,'schema.json')
+  writeFileSync(path,JSON.stringify(schema),{mode:0o600})
+  const flags=['exec','--ephemeral','--ignore-user-config','--skip-git-repo-check','-s','read-only',
+    ...['hooks','apps','plugins','shell_tool','memories','multi_agent','in_app_browser'].flatMap(x=>['--disable',x]),
+    '-c','web_search="disabled"','-c','project_doc_max_bytes=0','-c','model_reasoning_effort="'+effort+'"',
+    '-m',model,'--json','--output-schema',path,'-']
+  const pending=promisify(execFile)('codex',flags,{cwd,env,encoding:'utf8',timeout:120000,
+    killSignal:'SIGKILL',maxBuffer:2**20,signal})
+  pending.child.stdin!.end(job.messages.map(x=>x.content).join('\n\n'))
+  const res=await pending.catch(()=>{throw Error('Isolated request failed')})
+  const events=res.stdout.trim().split('\n').filter(Boolean).map(s=>JSON.parse(s))
+  const rows=events.filter(e=>e.type==='item.completed'&&e.item.type==='agent_message')
+  const u=events.find(e=>e.type==='turn.completed')?.usage
+  requireThat(rows.length===1&&u&&
+    events.every(e=>!e.item||['agent_message','reasoning'].includes(e.item.type))&&
+    [u.input_tokens,u.output_tokens].every(x=>Number.isSafeInteger(x)&&x>0),'Incomplete isolated run')
+  return {raw:rows[0].item.text,input:u.input_tokens,output:u.output_tokens}
+}
+
+async function verification(){
+  const {verifyBank}=await import('./alpha-five-verification.ts')
+  const root=mkdtempSync(join(tmpdir(),'planetary-astra-'))
+  let attempts=0
+  try{
+    const auth=spawnSync('codex',['login','status'],{env,cwd:root,encoding:'utf8'})
+    requireThat(auth.status===0&&/^Logged in using ChatGPT\s*$/m.test(auth.stdout+'\n'+auth.stderr))
+    await verifyBank(async input=>{
+      const job=formatJob(input)
+      requireThat(job.response_format.json_schema.name==='timelineRead'&&++attempts<=32)
+      await included(root)
+      const began=performance.now()
+      const result=await isolated(root,job,AbortSignal.timeout(120000))
+      return {...result,ms:Math.round(performance.now()-began)}
+    })
+  }finally{rmSync(root,{recursive:true,force:true})}
+}
+
 async function trial(set:'transfer'|'replay',lane:number,lanes:number,resume:boolean){
   const {histories,rubric}=inputs(set)
   const root=mkdtempSync(join(tmpdir(),'planetary-astra-'))
@@ -79,30 +118,15 @@ async function trial(set:'transfer'|'replay',lane:number,lanes:number,resume:boo
             async close(){closed=true},
             async choose(input:unknown){
               closed=true
-              const job=formatJob(input),{name,schema}=job.response_format.json_schema
+              const job=formatJob(input),{name}=job.response_format.json_schema
               requireThat((name==='attribution'||name==='timelineRead')&&++attempts<=ceiling)
-              const cwd=mkdtempSync(join(root,'case-')),path=join(cwd,'schema.json')
-              writeFileSync(path,JSON.stringify(schema),{mode:0o600})
-              const flags=['exec','--ephemeral','--ignore-user-config','--skip-git-repo-check','-s','read-only',
-                ...['hooks','apps','plugins','shell_tool','memories','multi_agent','in_app_browser'].flatMap(x=>['--disable',x]),
-                '-c','web_search="disabled"','-c','project_doc_max_bytes=0','-c','model_reasoning_effort="'+effort+'"',
-                '-m',model,'--json','--output-schema',path,'-']
-              const pending=promisify(execFile)('codex',flags,{cwd,env,encoding:'utf8',timeout:120000,
-                killSignal:'SIGKILL',maxBuffer:2**20,signal})
-              pending.child.stdin!.end(job.messages.map(x=>x.content).join('\n\n'))
-              const res=await pending.catch(()=>{throw Error('Isolated request failed')})
-              const events=res.stdout.trim().split('\n').filter(Boolean).map(s=>JSON.parse(s))
-              const rows=events.filter(e=>e.type==='item.completed'&&e.item.type==='agent_message')
-              const u=events.find(e=>e.type==='turn.completed')?.usage
-              requireThat(rows.length===1&&u&&
-                events.every(e=>!e.item||['agent_message','reasoning'].includes(e.item.type))&&
-                [u.input_tokens,u.output_tokens].every(x=>Number.isSafeInteger(x)&&x>0),'Incomplete isolated run')
+              const {raw,input:prompt,output}=await isolated(root,job,signal)
               usage.completed++
-              usage.promptTokens+=u.input_tokens
-              usage.completionTokens+=u.output_tokens
-              usage.maxCompletion=Math.max(usage.maxCompletion,u.output_tokens)
+              usage.promptTokens+=prompt
+              usage.completionTokens+=output
+              usage.maxCompletion=Math.max(usage.maxCompletion,output)
               closed=false
-              return rows[0].item.text
+              return raw
             }
           }
         }})
@@ -112,7 +136,10 @@ async function trial(set:'transfer'|'replay',lane:number,lanes:number,resume:boo
 }
 if(import.meta.main){
   const [set,permission,mode]=process.argv.slice(2)
-  requireThat((set==='transfer'||set==='replay')&&permission==='--send-synthetic-only'&&(process.argv.length===4||mode==='--exp120-recovery'&&process.argv.length===5))
-  const lanes=set==='replay'?2:1
-  await Promise.all(Array.from({length:lanes},(_,lane)=>trial(set,lane,lanes,mode==='--exp120-recovery')))
+  if(set==='verify'&&permission==='--send-synthetic-only'&&process.argv.length===4)await verification()
+  else{
+    requireThat((set==='transfer'||set==='replay')&&permission==='--send-synthetic-only'&&(process.argv.length===4||mode==='--exp120-recovery'&&process.argv.length===5))
+    const lanes=set==='replay'?2:1
+    await Promise.all(Array.from({length:lanes},(_,lane)=>trial(set,lane,lanes,mode==='--exp120-recovery')))
+  }
 }

@@ -112,6 +112,12 @@ test('Topic use is per call and scoped, unsupported output and owner feedback ea
   const pool=view(active).pool
   const candidate=projectContext(pool,question,project,1)
   const cmd={kind:'lookup',approved:true,question,project,version,topics:'adaptive',broader:false,...candidate.snapshot} as const
+  const first=items[0]
+  const reviewed=double(i=>i===1?raw(first.answer,candidate.snapshot.ids.indexOf(first.target)+1):raw('',0))
+  reviewed.services.onFinding=f=>assert.deepEqual(f,{hold:'unconfirmed'})
+  const held=await submit(active,{...cmd,verify:true},reviewed.services)
+  assert.deepEqual(reviewed.seen,[candidate.snapshot.context,candidate.snapshot.context])
+  assert.deepEqual(view(held).study,view(active).study)
   const {seen,services}=double(()=>raw('roan',1))
   services.onFinding=f=>assert.deepEqual(f,{hold:'unsupported'})
   await assert.rejects(submit(state,cmd,services))

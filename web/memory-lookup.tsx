@@ -13,6 +13,8 @@ export function MemoryLookup({view,send}:Props){
   const [text,edit]=useState('')
   const [broader,include]=useState(false)
   const [labelView,identify]=useState<number>()
+  const [checkView,requestCheck]=useState<number>()
+  const verify=checkView===view.now
   const labels=labelView===view.now
   const [choice,choose]=useState<{mode:'adaptive'|'all'|'headings',at:number}>()
   const [target,pick]=useState('')
@@ -44,6 +46,7 @@ export function MemoryLookup({view,send}:Props){
   const repeated=mode==='headings'||result&&found?.topics==='headings'?sharedHeadings(notes,w.availableHeadings):[]
   function reset(){
     dismiss(view.now)
+    requestCheck(undefined)
     pick('')
     choose(undefined)
     identify(undefined)
@@ -67,6 +70,7 @@ export function MemoryLookup({view,send}:Props){
       {result&&<div role="status" className="ob-tint">
         {'answer' in result?<>
           <small>Unverified excerpt · {w.memoryEngine}</small>
+          {result.checked&&<p>Two separate readings by the same model matched. Both can still be wrong.</p>}
           <small>{found?.labels?'Source labels included for this result.':'Source labels were withheld.'}</small>
           <p><strong>{result.answer}</strong></p>
           {found?.topics&&<small>{found.topics==='headings'?'Topics and headings':'Topics'} were enabled for this lookup only.</small>}
@@ -75,9 +79,9 @@ export function MemoryLookup({view,send}:Props){
             return cited&&<p key={id}>Cited · {cited.source} · {found?.topics==='headings'&&w.availableHeadings?.[id]&&<>{w.availableHeadings[id]} · </>}{cited.text}</p>
           })}
           <p>A quote may omit a condition or refusal. No permission is granted.</p>
-        </>:<p>{result.hold==='missing'?'More information is needed. Check who, what and when.':'I could not verify the excerpt against its citations. Check the records below.'}</p>}
+        </>:<p>{result.hold==='unconfirmed'?'The second reading did not confirm the same words and citations. Compare the records below.':result.hold==='missing'?'More information is needed. Check who, what and when.':'I could not verify the excerpt against its citations. Check the records below.'}</p>}
       </div>}
-      {(canShowTopics||addsContext)&&<label>Topics for this call
+      {(canShowTopics||addsContext)&&<label>Topics for this lookup
         <select value={mode??''} onChange={e=>{
           reset()
           const value=e.target.value
@@ -96,12 +100,18 @@ export function MemoryLookup({view,send}:Props){
       <small>Up to four records. Other evidence may be missing. {weights&&!broader?'Using your approved order.':''}</small>
       {w.canLookup&&<>
         {!labels&&!mode&&labelHint&&<p>Some words in your question match a label but are missing from its record. Check the labels yourself or include them if appropriate.</p>}
-        {!mode&&<label className="ob-scope"><input type="checkbox" checked={labels} onChange={e=>{dismiss(view.now);identify(e.target.checked?view.now:undefined)}}/>Include the displayed source labels in this call</label>}
-        <p>One local call to {w.memoryEngine}, up to {w.memoryLimit} generated tokens. The model sees the question and numbered texts above{labels?', including their labels':', without their labels'}. The result is temporary.</p>
+        {!mode&&<label className="ob-scope"><input type="checkbox" checked={labels} onChange={e=>{dismiss(view.now);requestCheck(undefined);identify(e.target.checked?view.now:undefined)}}/>Include the displayed source labels in this lookup</label>}
+        <label className="ob-scope"><input type="checkbox" checked={verify} onChange={e=>{
+          dismiss(view.now)
+          requestCheck(e.target.checked?view.now:undefined)
+        }}/>Check the answer a second time before showing it</label>
+        {verify&&<small>Experimental. The same model sees the same records and selected details twice, without seeing its first answer. A wording difference can hide a correct answer.</small>}
+        <p>{verify?'Up to two local calls to':'One local call to'} {w.memoryEngine}, up to {w.memoryLimit} generated tokens{verify?' per call':''}. The model sees the question and numbered texts above{labels?', including their labels':', without their labels'}. The result is temporary.</p>
         <button className="button button-primary" onClick={()=>{
-          send({kind:'lookup',approved:true,question,project,broader,...(labels?{labels:true as const}:{}),
+          send({kind:'lookup',approved:true,...(verify?{verify:true as const}:{}),question,project,broader,...(labels?{labels:true as const}:{}),
             ...(mode?{topics:mode}:{}),...(mode==='adaptive'?{version:study!.version}:{}),
             ids:notes.map(n=>n.id),context})
+          requestCheck(undefined)
           choose(undefined)
           identify(undefined)
         }}>Check these records</button>

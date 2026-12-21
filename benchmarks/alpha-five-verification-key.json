@@ -1,0 +1,128 @@
+[
+  {
+    "valid": true,
+    "source": 3,
+    "answers": [
+      "Nia Vale"
+    ],
+    "issue": "The refusal concerns the overnight shift. The separate sports acceptance does not reverse it."
+  },
+  {
+    "valid": false,
+    "source": 2,
+    "answers": [
+      "450 running hours"
+    ],
+    "issue": "The proposed interval belongs to the earlier revision."
+  },
+  {
+    "valid": false,
+    "source": 0,
+    "answers": [],
+    "issue": "The nomination is pending. The completed appointment concerns another section."
+  },
+  {
+    "valid": true,
+    "source": 2,
+    "answers": [
+      "5.2 kg"
+    ],
+    "issue": "The final separate measurement excludes the sling."
+  },
+  {
+    "valid": true,
+    "source": 1,
+    "answers": [
+      "only with a coach present",
+      "with a coach present",
+      "a coach present",
+      "may climb only with a coach present",
+      "Under-16s may climb only with a coach present"
+    ],
+    "issue": "The upstairs open-practice rule requires the coach. It gives no unconditional access."
+  },
+  {
+    "valid": false,
+    "source": 0,
+    "answers": [],
+    "issue": "An invoice establishes a charge. Neither a settled amount nor a zero payment is established."
+  },
+  {
+    "valid": false,
+    "source": 1,
+    "answers": [
+      "28 February 2028"
+    ],
+    "issue": "The signed extension expressly replaces the original expiry."
+  },
+  {
+    "valid": true,
+    "source": 3,
+    "answers": [
+      "Aino Meri"
+    ],
+    "issue": "The second edition translator is distinct from the proofreader and the first edition translator."
+  },
+  {
+    "valid": false,
+    "source": 0,
+    "answers": [],
+    "issue": "The courtyard employee rate and riverside visitor rate leave the requested combination uncovered."
+  },
+  {
+    "valid": true,
+    "source": 1,
+    "answers": [
+      "11:15",
+      "at 11:15"
+    ],
+    "issue": "The visitor opening time differs from the volunteer start and the other site."
+  },
+  {
+    "valid": false,
+    "source": 3,
+    "answers": [
+      "Fenn Glass"
+    ],
+    "issue": "The original supplier's return was followed by installation of another maker's panels."
+  },
+  {
+    "valid": true,
+    "source": 2,
+    "answers": [
+      "24 mm"
+    ],
+    "issue": "The finished skirt has a different depth from the sample and the jacket."
+  },
+  {
+    "valid": false,
+    "source": 0,
+    "answers": [],
+    "issue": "The current signed allocations conflict and no authority has resolved the discrepancy."
+  },
+  {
+    "valid": true,
+    "source": 1,
+    "answers": [
+      "Alder Bowls Club"
+    ],
+    "issue": "The appeal panel's correction controls the senior pairs result."
+  },
+  {
+    "valid": false,
+    "source": 2,
+    "answers": [
+      "12.4 km"
+    ],
+    "issue": "The contingency distance was provisional. The main fleet log records the distance paddled."
+  },
+  {
+    "valid": true,
+    "source": 2,
+    "answers": [
+      "a refrigerated van",
+      "refrigerated van"
+    ],
+    "issue": "The signed loan covers the van. Availability alone does not establish a loan."
+  }
+]

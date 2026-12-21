@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 5 · Memory verification · 21 December 2026
+
+[Decision 103](decisions/103-memory-verification.md) adds an experimental local second reading for one approved lookup. [EXP-124](experiments/EXP-124.md) compares 32 Gemma and 32 Astra calls on identical synthetic evidence. Gemma fell from 12/16 to 8/16 when exact agreement was required. Astra stayed at 16/16. Neither released an answer on the four insufficient cases. The additional Gemma check lost four valid answers and kept one mismatch against the key. Retain the single reading by default. Compare future synthetic reader changes with Astra and separate unsafe claims from formatting errors.
+
 ## Alpha 5 · Memory capture · 21 December 2026
 
 [Decision 102](decisions/102-memory-capture.md) lets the owner [separate the heading from the passage](alpha-5.md#keep-the-heading-with-a-project-fact). [EXP-123](experiments/EXP-123.md) scored 5/12 with approved topics and 5/12 with additional headings. Sole correct citations on the ten questions with reference answers improved from 6 to 10. Correct clarification fell from 1/2 to 0/2. Keep the extra context optional. Prioritize recognizing missing and disputed evidence before encouraging wider use.

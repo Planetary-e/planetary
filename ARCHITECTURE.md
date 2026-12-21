@@ -4,6 +4,8 @@ The [Planetary glossary](docs/glossary.md) names the people, agent roles, proces
 
 ## Personal continuity
 
+[Decision 103](docs/decisions/103-memory-verification.md) adds an optional second local reading after a valid first excerpt. A fresh worker reconstructs the answer from identical approved evidence. Only matching text and ordered citations can be shown when selected. The two readings share model weights. Agreement confers no authority.
+
 [Decision 102](docs/decisions/102-memory-capture.md) stores an optional heading alongside an owner-confirmed project fact. A separate projection makes it available for a single approved lookup. Ranking, the Evolver, plans and external contributions remain independent of it.
 
 [Decision 101](docs/decisions/101-memory-context.md) adds opt-in topic context to the same memory reader. Two later local calls per approved comparison test a frozen candidate against plain evidence. The owner can inspect omitted project matches without another call. Changing the reader profile retires the trial.

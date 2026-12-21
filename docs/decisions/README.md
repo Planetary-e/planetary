@@ -102,9 +102,10 @@
 | [098](098-evidence-review.md) | Alpha 5 preview | Separate write validity, evidence selection, submitted work and suitability checks |
 | [099](099-memory-writer.md) | Alpha 5 preview | Propose attributed excerpts for owner classification and project-scoped use |
 | [100](100-memory-evolution.md) | Alpha 5 preview | Use local thinking for memory and learn project-specific retrieval order under review |
+| [101](101-memory-context.md) | Alpha 5 preview | Compare owner-approved topic hints against plain passages and require correctly cited answers |
+| [102](102-memory-capture.md) | Alpha 5 preview | Preserve a project heading separately and compare exact answers on the same passages |
+| [103](103-memory-verification.md) | Alpha 5 experiment | Check an excerpt with a second blind local reading before release on request |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 
 [Decision 004](004-open-source.md) establishes public development under the MIT license. Keep decision records in English.
-| [101](101-memory-context.md) | Alpha 5 preview | Compare owner-approved topic hints against plain passages and require correctly cited answers |
-| [102](102-memory-capture.md) | Alpha 5 preview | Preserve a project heading separately and compare exact answers on the same passages |

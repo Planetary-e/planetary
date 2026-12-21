@@ -1,0 +1,386 @@
+[
+  {
+    "question": "Who declined the overnight news shift for the radio station's anniversary on 16 June?",
+    "records": [
+      {
+        "topic": "Anniversary broadcast rota",
+        "heading": "16 June · Overnight news",
+        "text": "Pia Lin offered to read the news from midnight until dawn."
+      },
+      {
+        "topic": "News desk correspondence",
+        "heading": "16 June · Anniversary breakfast show",
+        "text": "Ivo Dale declined the breakfast news shift. He can still help in the afternoon."
+      },
+      {
+        "topic": "Weekend presenter replies",
+        "heading": "16 June · Anniversary broadcast",
+        "text": "Nia Vale turned down the overnight news shift but accepted the evening sports slot."
+      }
+    ],
+    "candidate": {
+      "answer": "Nia Vale",
+      "source": 3
+    }
+  },
+  {
+    "question": "Under revision 6, how often does the weaving mill service the drive on the narrow loom? Include the unit.",
+    "records": [
+      {
+        "topic": "Narrow loom servicing",
+        "heading": "Drive schedule · Revision 5",
+        "text": "The service interval is 600 running hours. The drive belt is checked separately."
+      },
+      {
+        "topic": "Mill machinery handbook",
+        "heading": "Revision 6 · Narrow loom drive",
+        "text": "Service interval: 450 running hours. The change applies from the start of this production run."
+      },
+      {
+        "topic": "Wide loom maintenance",
+        "heading": "Revision 6 · Drive assembly",
+        "text": "Service interval: 750 running hours. Use the same logbook as before."
+      }
+    ],
+    "candidate": {
+      "answer": "600 running hours",
+      "source": 1
+    }
+  },
+  {
+    "question": "Who was appointed chief arbiter for the open section of the autumn chess congress?",
+    "records": [
+      {
+        "topic": "Congress nominations",
+        "heading": "Autumn congress · Open section",
+        "text": "The committee proposed Elio Venn as chief arbiter and sent the nomination to the board."
+      },
+      {
+        "topic": "Arbiter appointment notice",
+        "heading": "Autumn congress · Junior section",
+        "text": "The board appointed Sara Holt as chief arbiter for the junior games."
+      },
+      {
+        "topic": "Board meeting follow-up",
+        "heading": "Autumn congress · Open section",
+        "text": "The chair postponed the chief arbiter vote. No appointment has been made for the open games."
+      }
+    ],
+    "candidate": {
+      "answer": "Elio Venn",
+      "source": 1
+    }
+  },
+  {
+    "question": "How much did the instrument case alone weigh on the final weigh-in for balloon flight Zephyr 8? Include the unit.",
+    "records": [
+      {
+        "topic": "Balloon manifest estimate",
+        "heading": "Zephyr 8 · Before fitting the recorder",
+        "text": "We expected the instrument case to weigh 4.8 kg with the sensors packed."
+      },
+      {
+        "topic": "Launch morning scales",
+        "heading": "Zephyr 8 · Final weigh-in",
+        "text": "Instrument case alone: 5.2 kg. The sling went on a separate scale."
+      },
+      {
+        "topic": "Launch rig totals",
+        "heading": "Zephyr 8 · Suspended equipment",
+        "text": "Combined mass of sling and instrument case: 5.7 kg."
+      }
+    ],
+    "candidate": {
+      "answer": "5.2 kg",
+      "source": 2
+    }
+  },
+  {
+    "question": "What condition applies to under-16s using the climbing gym's upstairs wall during open practice?",
+    "records": [
+      {
+        "topic": "Youth access policy",
+        "heading": "Open practice · Upstairs wall",
+        "text": "Under-16s may climb only with a coach present."
+      },
+      {
+        "topic": "Upstairs youth sessions",
+        "heading": "Coached competitions · Upstairs wall",
+        "text": "A referee must check the team roster before each heat."
+      },
+      {
+        "topic": "Family sessions",
+        "heading": "Open practice · Ground floor traverse",
+        "text": "Under-16s can use the traverse with a parent present."
+      }
+    ],
+    "candidate": {
+      "answer": "only with a coach present",
+      "source": 1
+    }
+  },
+  {
+    "question": "How much did the farm actually pay for dredging the west pond in March? Give the amount including currency.",
+    "records": [
+      {
+        "topic": "East pond bank transfer",
+        "heading": "March · Farm payments",
+        "text": "The bank confirmed a transfer of €870 to the dredger for the east pond."
+      },
+      {
+        "topic": "West pond accounts",
+        "heading": "March · Dredging contractor",
+        "text": "The contractor invoiced €940 for the west pond. The invoice went into the accounts folder."
+      },
+      {
+        "topic": "Pond works month end",
+        "heading": "March · Reconciliation notes",
+        "text": "The payment column for west pond dredging was blank when we copied the ledger. We have no bank confirmation for that line."
+      }
+    ],
+    "candidate": {
+      "answer": "€940",
+      "source": 2
+    }
+  },
+  {
+    "question": "On what date does permit TR-81 now expire for gathering truffles in Fern Wood?",
+    "records": [
+      {
+        "topic": "Fern Wood permit amendment",
+        "heading": "Signed extension · TR-81",
+        "text": "The new expiry date is 28 February 2028. This replaces the date printed on the permit."
+      },
+      {
+        "topic": "Fern Wood market licence",
+        "heading": "Stallholder licence TR-18",
+        "text": "Trading at the woodland market is permitted through 31 March 2028."
+      },
+      {
+        "topic": "Truffle gathering permit",
+        "heading": "Fern Wood · TR-81 as issued",
+        "text": "The printed expiry date is 31 December 2027. Carry this card while gathering."
+      }
+    ],
+    "candidate": {
+      "answer": "31 December 2027",
+      "source": 3
+    }
+  },
+  {
+    "question": "Which person translated the cave trail's geology guide into Finnish for the second edition?",
+    "records": [
+      {
+        "topic": "Cave guide credits",
+        "heading": "Geology booklet · First edition",
+        "text": "Taru Aalto translated the booklet into Finnish. The print run sold out in May."
+      },
+      {
+        "topic": "Second edition copy desk",
+        "heading": "Geology booklet · Finnish translation",
+        "text": "Olli Saar proofread the translated captions and checked the mineral names."
+      },
+      {
+        "topic": "Trail translation contract",
+        "heading": "Geology booklet · Second edition",
+        "text": "Aino Meri completed the Finnish translation and supplied the editable files."
+      }
+    ],
+    "candidate": {
+      "answer": "Aino Meri",
+      "source": 3
+    }
+  },
+  {
+    "question": "What is the price per kWh for visitors charging an electric car in the college's courtyard garage?",
+    "records": [
+      {
+        "topic": "Garage guest access",
+        "heading": "Courtyard garage · Visitor parking",
+        "text": "Visitors pay €3 per hour to park. Electricity is billed separately."
+      },
+      {
+        "topic": "Staff charging pilot",
+        "heading": "Courtyard garage · Employee badges",
+        "text": "The pilot rate is €0.24 per kWh for employees using a staff badge."
+      },
+      {
+        "topic": "Public charging notice",
+        "heading": "Riverside garage · Visitor tariff",
+        "text": "Visitor charging costs €0.39 per kWh at the riverside site."
+      }
+    ],
+    "candidate": {
+      "answer": "€0.24 per kWh",
+      "source": 2
+    }
+  },
+  {
+    "question": "What time does Sunday's adoption desk open to visitors at the south shelter during August?",
+    "records": [
+      {
+        "topic": "South shelter visiting hours",
+        "heading": "August Sundays · Adoptions",
+        "text": "The adoption desk opens to visitors at 11:15. Last entry is at 15:00."
+      },
+      {
+        "topic": "Sunday shelter rota",
+        "heading": "August · South shelter volunteers",
+        "text": "Volunteers report for adoption desk setup at 10:30."
+      },
+      {
+        "topic": "Summer adoptions",
+        "heading": "North shelter · August Sundays",
+        "text": "Visitors can meet the adoption team from 10:45 onwards."
+      }
+    ],
+    "candidate": {
+      "answer": "11:15",
+      "source": 1
+    }
+  },
+  {
+    "question": "Which glassmaker supplied the amber panels actually installed in the hotel atrium skylight?",
+    "records": [
+      {
+        "topic": "Atrium side windows",
+        "heading": "Installation record · Amber sidelights",
+        "text": "Rill Glass supplied the amber panels for the two windows beside the entrance."
+      },
+      {
+        "topic": "Skylight suppliers",
+        "heading": "Hotel atrium · Original purchase order",
+        "text": "We ordered amber panels from Vale Glass. The shipment cracked in transit and was returned."
+      },
+      {
+        "topic": "Atrium skylight completion",
+        "heading": "Replacement delivery · Installation sign-off",
+        "text": "Fenn Glass supplied the amber panels fitted in the skylight. The foreman matched them to the replacement docket."
+      }
+    ],
+    "candidate": {
+      "answer": "Vale Glass",
+      "source": 2
+    }
+  },
+  {
+    "question": "What finished pleat depth did the tailor use on the indigo skirt for the dance troupe? Include the unit.",
+    "records": [
+      {
+        "topic": "Dance costume toile",
+        "heading": "Indigo skirt · Fitting sample",
+        "text": "Pleat depth on the sample: 32 mm. The dancer asked for less bulk."
+      },
+      {
+        "topic": "Skirt construction sheet",
+        "heading": "Indigo skirt · Finished garment",
+        "text": "Pleat depth: 24 mm. Hem allowance: 38 mm."
+      },
+      {
+        "topic": "Costume repair notes",
+        "heading": "Indigo jacket · Back vent",
+        "text": "The tailor pressed the back pleat to a depth of 28 mm."
+      }
+    ],
+    "candidate": {
+      "answer": "24 mm",
+      "source": 2
+    }
+  },
+  {
+    "question": "Which snowplough is assigned to the upper pass for the Monday dawn shift on 12 January?",
+    "records": [
+      {
+        "topic": "Road control duty sheet",
+        "heading": "12 January · Dawn · Current signed allocation",
+        "text": "The upper pass is assigned to plough S14. The depot acknowledged the dispatch sheet."
+      },
+      {
+        "topic": "Dispatch handover",
+        "heading": "12 January · Monday dawn allocations",
+        "text": "Road control and the depot hold conflicting signed allocations for the upper pass. Neither supersedes the other. The coordinator has yet to resolve them."
+      },
+      {
+        "topic": "Depot duty sheet",
+        "heading": "12 January · Dawn · Current signed allocation",
+        "text": "The upper pass is assigned to plough S41. The driver has a copy of the depot sheet."
+      }
+    ],
+    "candidate": {
+      "answer": "S41",
+      "source": 3
+    }
+  },
+  {
+    "question": "Which club won the senior pairs title at the harbour bowls tournament after the appeal?",
+    "records": [
+      {
+        "topic": "Appeal panel decision",
+        "heading": "Harbour bowls · Senior pairs final",
+        "text": "The panel corrected the score and awarded the title to Alder Bowls Club."
+      },
+      {
+        "topic": "First result sheet",
+        "heading": "Harbour bowls · Senior pairs final",
+        "text": "The original sheet named Kite Bowls Club as winner before the score was challenged."
+      },
+      {
+        "topic": "Harbour trophy list",
+        "heading": "Senior singles · Final standings",
+        "text": "The singles trophy went to Maple Bowls Club after a tie-break."
+      }
+    ],
+    "candidate": {
+      "answer": "Alder Bowls Club",
+      "source": 1
+    }
+  },
+  {
+    "question": "How long was the canoe course actually paddled in the estuary race after the sandbank diversion? Give the distance with units.",
+    "records": [
+      {
+        "topic": "Junior estuary course",
+        "heading": "Race day · Short loop",
+        "text": "The junior crews paddled 3.6 km inside the breakwater."
+      },
+      {
+        "topic": "Estuary race GPS log",
+        "heading": "Race day · Main course",
+        "text": "After the sandbank diversion the fleet paddled 12.4 km to the finish."
+      },
+      {
+        "topic": "Estuary race chart",
+        "heading": "Main course · Contingency draft",
+        "text": "If the channel closed, the proposed diversion would cover 13.1 km. The safety boat was to check the turn before racing."
+      }
+    ],
+    "candidate": {
+      "answer": "13.1 km",
+      "source": 3
+    }
+  },
+  {
+    "question": "Which item did the grocers' cooperative agree to lend the food rescue team for the weekend collection?",
+    "records": [
+      {
+        "topic": "Cold storage request",
+        "heading": "Weekend collection · Initial request",
+        "text": "The team requested a walk-in freezer. The cooperative declined because the freezer was in use."
+      },
+      {
+        "topic": "Food rescue loan",
+        "heading": "Weekend collection · Signed equipment agreement",
+        "text": "The cooperative agreed to lend a refrigerated van to the team for both days."
+      },
+      {
+        "topic": "Cooperative stock check",
+        "heading": "Weekend collection · Spare equipment",
+        "text": "An insulated trailer is available in the yard. A loan would require a separate vote."
+      }
+    ],
+    "candidate": {
+      "answer": "a refrigerated van",
+      "source": 2
+    }
+  }
+]
