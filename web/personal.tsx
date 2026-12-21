@@ -235,15 +235,20 @@ export function Guest({view,send,letter,dismiss}:Props&{letter?:MailReview,dismi
 function FollowUp({view,send}:Props){
   const [question,edit]=useState('')
   const [broader,include]=useState(false)
+  const [previous,carry]=useState('')
   const w=view.current!,answer=w.answer
   const [useFocus,narrow]=useState(false)
   const focused=useFocus&&w.canLookup
+  const resume=!!answer&&!answer.held&&answer.question===previous
   const attached=w.projectContext
   const restricted=!!attached.length&&!broader
   const matches=focused?focus(w.pool,question,w.goal+' '+w.criterion,restricted):[]
   const context=focused?matches.map(n=>n.text):restricted?attached:w.context
   return <>
     {answer&&<div className="ob-tint" role="status">
+      {answer.earlier&&<details><summary>Earlier in this conversation</summary>
+        {answer.earlier.map((item,i)=><div key={i}><p>{item.question}</p><small>Unverified · {item.text}</small></div>)}
+      </details>}
       <small>You asked</small><p>{answer.question}</p>
       <small>{answer.engine} · {answer.held?'On hold':'Unverified reply'}</small>
       <p>{answer.text}</p><small>A suggestion cannot confirm permission. Check the exact person, work and conditions with the source.</small>
@@ -254,16 +259,19 @@ function FollowUp({view,send}:Props){
       <summary>Ask about this project</summary>
       <label>Your question<input autoComplete="off" spellCheck={false} value={question} maxLength={240}
         onChange={e=>edit(e.target.value)} placeholder="Which option fits my limits?"/></label>
+      {answer&&!answer.held&&<label className="ob-scope"><input type="checkbox" checked={resume}
+        onChange={e=>carry(e.target.checked?answer.question:'')}/>Include my previous question “{answer.question}”</label>}
       {attached.length>0&&<label className="ob-scope"><input type="checkbox" checked={broader}
         onChange={e=>include(e.target.checked)}/>Include other matching notes beyond this project</label>}
       {w.canLookup&&<label className="ob-scope"><input type="checkbox" checked={focused} onChange={e=>narrow(e.target.checked)}/>Find notes for this question</label>}
       {focused&&<small>Up to four matches by wording. Check for missing constraints. {context.length?'':'No match. Change the question or use the original selection.'}</small>}
-      <small>One offline call to {focused?w.memoryEngine:w.draftEngine} using your question and the text below. No earlier replies, emails or task history. Up to {focused?w.memoryLimit:w.draftLimit} generated tokens. Replaces the last question and reply, kept privately for up to a day and included in your private brief.</small>
+      <small>One offline call to {focused?w.memoryEngine:w.draftEngine} using your question and the text below. No earlier replies, emails or task history. Up to {focused?w.memoryLimit:w.draftLimit} generated tokens. {resume?'Keep up to three turns until the original expiry.':'Replace this conversation for up to one day.'} Only the latest turn appears in the private brief. Forget reply clears the conversation.</small>
       <p>{w.goal}</p>{w.criterion&&<p>{w.criterion}</p>}
       {w.dependency.owner&&<p>Scope · {w.dependency.owner}</p>}
       <ul>{context.map((text,i)=><li key={i}>{text}{matches[i]&&<small>Source for your review only · {matches[i].source}</small>}</li>)}</ul>
       <button className={primary} disabled={!question.trim()||focused&&!context.length} onClick={()=>{
-        send({kind:'ask',approved:true,question:question.trim(),context,...(focused?{focused:true as const}:{}),...(restricted?{projectOnly:true as const}:{})})
+        carry('')
+        send({kind:'ask',approved:true,question:question.trim(),context,...(resume?{previous}:{}),...(focused?{focused:true as const}:{}),...(restricted?{projectOnly:true as const}:{})})
         edit('')
       }}>Ask on this device</button>
     </details>}

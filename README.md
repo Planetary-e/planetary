@@ -1,5 +1,7 @@
 # Planetary
 
+**[Alpha 6 local preview](docs/alpha-6.md)** · Try a fictional week with `npm run alpha:6`. No public access or personal data.
+
 **The People’s Network**
 
 Planetary is an open-source project to help people find one another, agree on what each will contribute and follow through. People can work directly or choose a personal agent that learns how they like to work. Each owner chooses how their agent runs.

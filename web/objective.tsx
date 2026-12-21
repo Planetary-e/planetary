@@ -1,3 +1,4 @@
+import { reviewRequest } from '../src/objective/relationships.ts'
 import { ResetWarnings } from './preflight.tsx'
 import { Deliverable,Fit } from './objective-review.tsx'
 import { CatchUp,Guest,Intelligence,Preferences } from './personal.tsx'
@@ -80,6 +81,17 @@ function Memory({view,send}:{view:ObjectiveView,send:Send}){
         name="note" pattern=".*\S.*"/></label>
       <button className={secondary}>Save note</button>
     </form>
+    {view.roleNotes.length>0&&<>
+      <h3>Work I observed</h3>
+      <p>These observations only change the order of offers for the same role. Correcting a result keeps its original expiry.</p>
+      {view.roleNotes.map(n=><div className="ob-tint" key={n.project+n.id}>
+        <strong>{n.name} · {n.role} · {n.result==='delivered'?'Delivered':'Fell short'}</strong>
+        <small>{view.goals.find(g=>g.id===n.project)?.goal} · Until {date(n.until)}</small>
+        <button className={secondary} onClick={()=>send({kind:'roleOutcome',approved:true,id:n.id,project:n.project,
+          result:n.result==='delivered'?'failed':'delivered'})}>Correct to {n.result==='delivered'?'fell short':'delivered'}</button>
+        <button className={secondary} onClick={()=>send({kind:'roleOutcome',approved:true,id:n.id,project:n.project,result:'forget'})}>Forget outcome</button>
+      </div>)}
+    </>}
     {view.relationships.length>0&&<>
       <h3>Preferred contacts</h3>
       <ul className="ob-list">{view.relationships.map(r=><li key={r.id}>
@@ -230,14 +242,25 @@ function People({work,view,send}:{work:Work,view:ObjectiveView,send:Send}){
   return <Offers work={work} view={view} send={send}/>
 }
 function Offers({work,view,send}:{work:Work,view:ObjectiveView,send:Send}){
-  const held=work.grounding?.blocked||work.plan.mode==='reconsider'
+  const [permission,choose]=useState('')
+  const held=work.grounding?.blocked||work.plan.mode==='reconsider'||work.catchUp.conflicts.length>0
   return <section className="card">
     <h2>Who could help?</h2>
+    {!work.closed&&!held&&<p>{work.approach}</p>}
     {work.replies.length>0&&<div role="status">{work.replies.map(r=><div key={r.id} className="ob-tint">
       <strong>{r.name} · {r.status}</strong>
       {r.contribution&&<p>{r.contribution}</p>}
+      {r.reviewGranted&&!r.canReview&&<button className={secondary}
+        onClick={()=>send({kind:'withdraw',id:r.id})}>Record withdrawal of {r.name}’s learning permission</button>}
       {r.status==='committed'&&<>
         <small>Until {date(r.until)}</small>
+        {r.canReview&&!r.observed&&<details className="ob-inset">
+          <summary>Record work I observed from {r.name}</summary>
+          <p>Only after checking actual work. The fictional contributor allowed a private role outcome for seven days. A promise alone is insufficient.</p>
+          <button className={secondary} onClick={()=>send({kind:'roleOutcome',approved:true,id:r.id,project:work.id,result:'delivered'})}>I verified delivery</button>
+          <button className={secondary} onClick={()=>send({kind:'roleOutcome',approved:true,id:r.id,project:work.id,result:'failed'})}>The work fell short</button>
+        </details>}
+        {r.observed&&<small>Outcome saved. Correct or forget it in Private memory.</small>}
         {view.relationships.some(item=>item.id===r.id)?<small>Saved in Private memory.</small>:r.until>view.now&&<>
           <small>Prefer this public offer for matching objectives for up to seven days. The preference excludes the reply and grants no permission to contact them.</small>
           <button className={secondary} onClick={()=>send({kind:'remember',id:r.id,approved:true})}>Remember {r.name}</button>
@@ -247,15 +270,18 @@ function Offers({work,view,send}:{work:Work,view:ObjectiveView,send:Send}){
     </div>)}</div>}
     {!work.closed&&(held?<p>Resolve the problem with this objective before involving anyone.</p>:
       !work.contacts.length?<p>No further requests are available for this plan.</p>:<>
-        <p>Review each message before asking a fictional contact. Each permission lasts 30 minutes. Test email stays on this computer. Only the displayed question is shared. Confirmed summaries stay available for up to 30 minutes. Peers and replies are simulated. Your reminders and contact list stay private.</p>
+        <p>Review each message before asking a fictional contact. Contributions expire in 30 minutes. A separate delivery note needs both people’s permission. Test email stays on this computer. Only the displayed question is shared. Confirmed summaries stay available for up to 30 minutes. Peers and replies are simulated. Your reminders and contact list stay private.</p>
         {!work.confirmed&&<p><strong>Confirm the success criterion before asking.</strong></p>}
         <ul className="ob-list">{work.contacts.map(person=><li key={person.id}>
           <div className="ob-line"><strong>{person.name}</strong><small>{person.channel==='Local peer'?'Simulated peer':'Test email'}</small></div>
           <p>{person.skill}</p>
-          <blockquote>{person.message}</blockquote>
+          <small>{work.offers[person.id].role} · {work.offers[person.id].why}</small>
+          <label className="ob-scope"><input type="checkbox" checked={permission===person.id}
+            onChange={e=>choose(e.target.checked?person.id:'')}/>Ask {person.name} for permission to remember delivery</label>
+          <blockquote>{person.message}{permission===person.id&&reviewRequest}</blockquote>
           {work.confirmed&&<Fit view={view} send={send} person={person}/>}
           <button className={secondary} disabled={!work.confirmed}
-            onClick={()=>send({kind:'invite',id:person.id,message:person.message,approved:true})}>Simulate asking {person.name}</button>
+            onClick={()=>send({kind:'invite',id:person.id,message:person.message+(permission===person.id?reviewRequest:''),...(permission===person.id?{review:true as const}:{}),approved:true})}>Simulate asking {person.name}</button>
         </li>)}</ul>
       </>)}
   </section>

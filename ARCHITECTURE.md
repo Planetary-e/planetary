@@ -1,5 +1,7 @@
 # Architecture and privacy
 
+[Alpha 6](docs/alpha-6.md) extends the objective service with [role evidence and bounded conversation](docs/decisions/109-role-evidence.md). Selection and message authority stay separate.
+
 The [Planetary glossary](docs/glossary.md) names the people, agent roles, processes and shared services in the prototype.
 
 ## Personal continuity

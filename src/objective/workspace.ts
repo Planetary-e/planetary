@@ -1,3 +1,4 @@
+import { approach,evidence as roleEvidence,explanation,priority,reviewRequest,type Observation,type RoleNote } from './relationships.ts'
 import { conditionJob,labels,fitsCheck,type Judgments } from './conditions.ts'
 import { emptyQualification,exactFinding,observe as observeReader,trialScope,trialVerdict as readerVerdict } from './qualification.ts'
 import { projectContext,withHeadings,type Snapshot } from './memory-context.ts'
@@ -29,7 +30,7 @@ type Goal={
   procedureGrant?:number,procedureVersion?:number,acceptedStep?:string,
   grant?:number,manual?:Check[],completed:string[],extra:string[],closed?:{success:boolean,outcome:string},
   ai?:Awaited<ReturnType<typeof reason>>&{sources:string[],example?:true},
-  answers:{id:string,at:number,until:number,status:Reply['status'],expired?:boolean}[]
+  answers:{id:string,at:number,until:number,status:Reply['status'],expired?:boolean,reviewUntil?:number,outcome?:{result:Observation,at:number}}[]
 }
 export type Workspace={
   headings?:Record<string,string>,
@@ -101,10 +102,24 @@ function removeNotes(s:Workspace,ids:string[]){
     }
   }
 }
+function roleNotes(s:Workspace):RoleNote[]{
+  return s.goals.flatMap(g=>g.answers.flatMap(a=>{
+    if(!a.reviewUntil||!a.outcome)return []
+    const {role,name}=listingById(a.id)!
+    return [{project:g.id,id:a.id,name,role,until:a.reviewUntil,...a.outcome}]
+  }))
+}
+function forgetRole(s:Workspace,id:string){
+  for(const g of s.goals)for(const a of g.answers)if(a.id===id){
+    delete a.reviewUntil
+    delete a.outcome
+  }
+}
 function retire(s:Workspace,g:Goal,a:Goal['answers'][number],expired=false){
   delete g.answer
   a.status='withdrawn'
   a.expired=expired
+  if(!expired)forgetRole(s,a.id)
   if(!expired)s.known=s.known.filter(x=>x.id!==a.id)
   g.completed=[]
 }
@@ -136,7 +151,13 @@ function prune(s:Workspace,now:number){
     if(g.answer&&(g.answer.at>now||g.answer.until<=now))delete g.answer
     if(!s.procedure||s.procedure.since!==g.procedureGrant){delete g.procedureGrant;delete g.procedureVersion}
     if(!s.learning||s.learning.since!==g.grant)delete g.grant
-    for(const a of g.answers)if(a.status==='committed'&&(now<a.at||now>=a.until))retire(s,g,a,true)
+    for(const a of g.answers){
+      if(a.reviewUntil&&(now>=a.reviewUntil||now<(a.outcome?.at??a.at))){
+        delete a.reviewUntil
+        delete a.outcome
+      }
+      if(a.status==='committed'&&(now<a.at||now>=a.until))retire(s,g,a,true)
+    }
   }
   // Corrections, disputes and withdrawals must also retire derived ranking.
   for(const g of s.goals)if(g.study){
@@ -146,6 +167,7 @@ function prune(s:Workspace,now:number){
 }
 export function expiration(s:Workspace){
   const times=[...s.notes.map(n=>n.state==='outdated'?n.until:Math.min(n.until,n.validUntil??n.until)),...s.known.map(x=>x.until),...s.goals.flatMap(g=>g.answers.filter(a=>a.status==='committed').map(a=>a.until))]
+  for(const g of s.goals)for(const a of g.answers)if(a.reviewUntil)times.push(a.reviewUntil)
   for(const g of s.goals)if(g.answer)times.push(g.answer.until)
   for(const g of s.goals)if(g.study)times.push(g.study.until)
   if(s.procedure)times.push(s.procedure.until)
@@ -189,6 +211,7 @@ function projectStatus(s:Workspace,g:Goal,now:number){
     constrained:/\b(?:limit\w*|time|budget|hours?|cost|deadline)\b|€/i.test(query)}
   const replies:Reply[]=g.answers.map(a=>({
     id:a.id,name:listingById(a.id)!.name,status:a.status,until:a.until,
+    ...(a.reviewUntil?{reviewGranted:true as const,canReview:a.status==='committed'?true as const:undefined,observed:a.outcome?.result}:{}),
     contribution:a.status==='committed'?commitment(a.id):''
   }))
   // Current project requests are one-shot. A decline or explicit withdrawal
@@ -199,10 +222,25 @@ function projectStatus(s:Workspace,g:Goal,now:number){
   const known=(id:string)=>Number(s.known.some(x=>x.id===id))
   const roles=(status:Reply['status'])=>replies.filter(x=>x.status===status).map(x=>listingById(x.id)!.role)
   const missing=[...roles('declined'),...roles('withdrawn')].filter(role=>!roles('committed').includes(role))
+  const history=roleNotes(s)
+  const past=(p:typeof people[number])=>roleEvidence(history,p.id,p.role,now)
+  // Cover a lost role first. Preserve the order of roles themselves, then
+  // use the private outcome only among providers of the same role.
   const rank=(p:typeof people[number])=>2*Number(missing.includes(p.role))+known(p.id)
   const contacts:Contact[]=available.sort((a,b)=>rank(b)-rank(a)).filter(p=>!roles('committed').includes(p.role))
     .map(({id,name,skill,channel,message})=>({id,name,skill,channel,message}))
-  const retry=missing.length?available.find(p=>missing.includes(p.role)):undefined
+  for(const role of new Set(contacts.map(c=>listingById(c.id)!.role))){
+    const positions=contacts.flatMap((c,i)=>listingById(c.id)!.role===role?[i]:[])
+    const weight=(c:Contact)=>priority(past(listingById(c.id)!))
+    const ordered=positions.map(i=>contacts[i]).sort((a,b)=>weight(b)-weight(a))
+    positions.forEach((i,j)=>{contacts[i]=ordered[j]})
+  }
+  const offers=Object.fromEntries(contacts.map(c=>{
+    const listing=listingById(c.id)!
+    return [c.id,{role:listing.role,why:explanation[past(listing)]}]
+  }))
+  const route=approach(need,contacts.map(c=>offers[c.id].role),contacts.some(c=>known(c.id)||past(listingById(c.id)!)!=='untried'),contacts.some(c=>c.channel==='Test email'))
+  const retry=missing.length?contacts.map(c=>listingById(c.id)!).find(p=>missing.includes(p.role)):undefined
   const recovery=missing.length?retry?'Reassign '+retry.role+' to a willing alternative. Review '+retry.name+'’s offer first.':
     'No replacement for '+[...new Set(missing)].join(', ')+'. Leave that work unassigned and seek a new source.':''
   const commitments=replies.filter(x=>x.status==='committed')
@@ -235,7 +273,7 @@ function projectStatus(s:Workspace,g:Goal,now:number){
   const eligible=!summary.conflicts.length&&!grounding?.blocked&&g.confirmed&&!missing.length&&plan.mode!=='reconsider'&&tasks.length>0&&tasks.every(t=>t.done)
   const canFinish=!g.closed&&eligible
   return {query,pool,excluded,disputed,evidence,sources,context,need,why,seek,ai,grounding,draft,signals,
-    replies,contacts,missing,recovery,commitments,plan,tasks,summary,eligible,canFinish}
+    replies,contacts,offers,route,missing,recovery,commitments,plan,tasks,summary,eligible,canFinish}
 }
 
 // Only the reason crosses into the owner's project switcher. Never build
@@ -254,7 +292,7 @@ function resumeReason(status:ReturnType<typeof projectStatus>,g:Goal,now:number)
 function prepare(s:Workspace,g:Goal,now:number){
   const status=projectStatus(s,g,now)
   const {query,pool,excluded,disputed,evidence,sources,context,need,why,seek,ai,grounding,draft,signals,
-    replies,contacts,missing,recovery,plan,tasks,summary,eligible,canFinish}=status
+    replies,contacts,offers,route,missing,recovery,plan,tasks,summary,eligible,canFinish}=status
   const scoped=!s.learning?.delivery||need!=='unclear'
   const suggested=recommend(scoped?s.learning:undefined,signals,now)
   const checks=g.manual??suggested
@@ -316,7 +354,7 @@ function prepare(s:Workspace,g:Goal,now:number){
     const heading=s.headings?.[n.id]
     return heading&&n.project===g.id&&!n.claim&&n.category==='fact'&&!excluded(heading)?[[n.id,heading]]:[]
   }))
-  return {signals,sources,excluded,view:{reason:resumeReason(status,g,now),pool,...(Object.keys(availableHeadings).length?{availableHeadings}:{}),
+  return {signals,sources,excluded,view:{offers,approach:route,reason:resumeReason(status,g,now),pool,...(Object.keys(availableHeadings).length?{availableHeadings}:{}),
     memoryEngine:memory.label,memoryLimit:memory.ceiling,canLookup:open&&!!memory.start,
     ...(g.study?{nextMemoryCheck:nextMemoryCheck(g.study,s.resources??standard)}:{}),
     study:g.study&&describeStudy(g.study),projectContext:sources.filter(n=>n.project===g.id).map(n=>n.text),canAsk,answer:g.answer,canAskGuest,catchUp:summary,draftEngine:engine.label,draftLimit:engine.ceiling,previousEngine:ai?g.draftEngine??'Gemma':undefined,example:ai?.example,dependency,suggestedTask,procedureEligible,grounding,id:g.id,goal:g.goal,criterion:g.criterion,confirmed:g.confirmed,plan,tasks,checks,suggested,next,
@@ -327,7 +365,7 @@ export function display(state:Workspace,now:number):ObjectiveView{
   const otherProjects=s.goals.filter(x=>!x.closed&&x.id!==s.selected)
     .map(x=>({id:x.id,reason:resumeReason(projectStatus(s,x,now),x,now)}))
     .sort((a,b)=>resumeOrder.indexOf(a.reason)-resumeOrder.indexOf(b.reason))
-  return {now,otherProjects,...(s.headings?{headings:s.headings}:{}),memoryStudies:s.goals.flatMap(row=>row.study?[{project:row.id,study:describeStudy(row.study)}]:[]),resources:{...s.resources??standard},spent:s.spent??{calls:0,input:0,output:0,ms:0},expires:expiration(s),goals:s.goals.map(x=>({id:x.id,goal:x.goal,closed:!!x.closed})),
+  return {now,roleNotes:roleNotes(s),otherProjects,...(s.headings?{headings:s.headings}:{}),memoryStudies:s.goals.flatMap(row=>row.study?[{project:row.id,study:describeStudy(row.study)}]:[]),resources:{...s.resources??standard},spent:s.spent??{calls:0,input:0,output:0,ms:0},expires:expiration(s),goals:s.goals.map(x=>({id:x.id,goal:x.goal,closed:!!x.closed})),
     notes:s.notes,relationships:s.known.map(x=>({...x,name:listingById(x.id)!.name})),
     procedure:s.procedure&&describeProcedure(s.procedure,now),learning:s.learning&&describe(s.learning,now),current:g&&prepare(s,g,now).view}
 }
@@ -465,9 +503,25 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       requireThat(s.notes.some(n=>n.id===cmd.id))
       removeNotes(s,[cmd.id])
       return s
+    case 'roleOutcome':{
+      shape(cmd,'approved,id,kind,project,result')
+      const row=s.goals.find(x=>x.id===cmd.project)?.answers.find(x=>x.id===cmd.id)
+      requireThat(cmd.approved===true&&row?.reviewUntil&&now<row.reviewUntil)
+      if(cmd.result==='forget'){
+        requireThat(row.outcome)
+        delete row.reviewUntil
+        delete row.outcome
+      }else{
+        requireThat(cmd.result==='delivered'||cmd.result==='failed')
+        requireThat(row.outcome||(cmd.project===s.selected&&row.status==='committed'))
+        row.outcome={result:cmd.result,at:now}
+      }
+      return s
+    }
     case 'forgetContact':
       shape(cmd,'id,kind')
       requireThat(s.known.some(x=>x.id===cmd.id))
+      forgetRole(s,cmd.id)
       s.known=s.known.filter(x=>x.id!==cmd.id)
       return s
   }
@@ -723,8 +777,10 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       delete g.answer
       break
     case 'ask':{
-      shape(cmd,'approved,context,'+(cmd.focused===true?'focused,':'')+'kind,'+(cmd.projectOnly===true?'projectOnly,':'')+'question')
+      shape(cmd,'approved,context,'+(cmd.focused===true?'focused,':'')+'kind,'+(cmd.previous!==undefined?'previous,':'')+(cmd.projectOnly===true?'projectOnly,':'')+'question')
       const question=clean(cmd.question,240)
+      const prior=cmd.previous===undefined?undefined:g.answer
+      if(cmd.previous!==undefined)requireThat(prior&&!prior.held&&prior.question===cmd.previous&&!excluded(prior.question))
       const projection=cmd.focused?focus(v.pool,question,g.goal+' '+g.criterion,!!cmd.projectOnly):
         cmd.projectOnly?sources.filter(n=>n.project===g.id):sources
       if(cmd.focused)requireThat(projection.length>0)
@@ -733,7 +789,7 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       requireThat(engine.start&&v.canAsk&&cmd.approved===true&&(!cmd.projectOnly||projection.length)&&JSON.stringify(cmd.context)===JSON.stringify(context))
       // No previous answer, correspondence, task or project export is input.
       // Original intent remains visible to the model even for a short follow-up.
-      const result=await (services.reason??reason)({goal:question,criterion:g.criterion,
+      const result=await (services.reason??reason)({goal:prior?'Earlier question: '+prior.question+' Current question: '+question:question,criterion:g.criterion,
         project:g.goal,context,...(g.need?{scope:g.need}:{})},signal,engine.start,'example',engine.config)
       guard()
       meter(result)
@@ -744,7 +800,8 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
         [d.strategy,d.question,d.gap].some(t=>delivery.test(t))
       const trial=d.tasks[0]??''
       const text=held?'Hold this suggestion and check the sources.':d.mode==='proceed'?d.strategy:d.question||d.gap
-      g.answer={at:now,until:now+day,engine:engine.label,question,text,held,check:held?'':delivery.test(trial)?'Review the sources privately before deciding what to do.':trial}
+      g.answer={at:now,until:prior?.until??now+day,engine:engine.label,question,text,held,
+        ...(prior?{earlier:[...prior.earlier??[],{question:prior.question,text:prior.text}].slice(-2)}:{}),check:held?'':delivery.test(trial)?'Review the sources privately before deciding what to do.':trial}
       break
     }
     case 'inspect':
@@ -865,14 +922,17 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       g.manual=cmd.checks.join()===v.suggested.join()?undefined:[...cmd.checks]
       break
     case 'invite':{
-      shape(cmd,'approved,id,kind,message')
+      shape(cmd,'approved,id,kind,message'+(cmd.review===true?',review':''))
       const recipient=v.contacts.find(x=>x.id===cmd.id)
-      requireThat(cmd.approved===true&&g.confirmed&&recipient&&recipient.message===cmd.message)
-      const status=await (services.exchange??exchange)(recipient,signal)
+      requireThat(cmd.approved===true&&g.confirmed&&recipient&&recipient.message+(cmd.review?reviewRequest:'')===cmd.message)
+      const reply=await (services.exchange??exchange)({...recipient,message:cmd.message},signal)
       guard()
+      const reviewable=reply==='reviewable'&&cmd.review===true
+      const status=reply==='reviewable'?'committed':reply
       requireThat(status==='declined'||status==='committed')
+      if(status==='declined')forgetRole(s,recipient.id)
       for(const row of s.goals)delete row.answer
-      g.answers.push({id:recipient.id,status,at:now,until:now+hour/2})
+      g.answers.push({id:recipient.id,status,at:now,until:now+hour/2,...(reviewable?{reviewUntil:now+7*day}:{})})
       break
     }
     case 'remember':{
@@ -883,9 +943,16 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
     }
     case 'withdraw':{
       shape(cmd,'id,kind')
-      const a=g.answers.find(x=>x.id===cmd.id&&x.status==='committed')
+      const a=g.answers.find(x=>x.id===cmd.id&&(x.status==='committed'||x.reviewUntil))
       requireThat(a)
-      retire(s,g,a)
+      // A late withdrawal still removes the longer role grant. Do not
+      // invalidate unrelated task progress after delivery already expired.
+      if(a.status==='committed')retire(s,g,a)
+      else{
+        a.expired=false
+        s.known=s.known.filter(x=>x.id!==a.id)
+        forgetRole(s,a.id)
+      }
       break
     }
     case 'finish':

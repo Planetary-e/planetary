@@ -1,3 +1,4 @@
+import './alpha-six-owner.cases.ts'
 import './alpha-five-limits.cases.ts'
 import './alpha-five-preflight.cases.ts'
 import './alpha-five-qualification.cases.ts'
