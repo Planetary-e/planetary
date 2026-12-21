@@ -4,6 +4,8 @@
 
 ## Alpha 5 synthetic workspace
 
+[Checking two claims](docs/decisions/107-conditions.md) uses exactly the two visible statements and listed evidence in one local call. The node verifies the selected source and checks a typed speaker against withdrawals. Neither identifiers nor a separate speaker field enter the model. The text itself can still identify people. Aggregate usage persists. The result is temporary and grants no permission. Clear drafts or reload after use. The external reference uses only separate pinned fictional cases.
+
 [Preflight reminders](docs/decisions/106-preflight.md) use the text already in the current form or lookup preview. No request or search runs to create a warning. A last-result category and optional flags stay in this tab for at most five minutes of active use. They contain task, inference setting, wording category and expiry. No text, contact or record identifier enters that state. Reload or switch projects to discard it. Clearing a warning leaves the original record and usage unchanged.
 
 [Reader trials](docs/decisions/105-reader-qualification.md) send the same displayed plain facts and question to two local workers. The scoring key stays outside the prompts. The encrypted trial keeps aggregate results, usage, private duplicate checks and evidence links for up to seven days. The question and owner-provided answer are excluded from trial storage. The owner summary includes visible statistics. Erasing a trial preserves source notes, global usage and previous downloads. External research is limited to separate pinned fiction.

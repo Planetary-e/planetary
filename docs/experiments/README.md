@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-127](EXP-127.md) asks which tasks benefit from stronger reasoning when a single change affects a proposed decision. Compares holistic and separate judgments with role-based allocation and targeted clarification.
+
 [EXP-126](EXP-126.md) tests whether the Evolver can anticipate mistakes in memory creation, contextual reading, review and contributor checks. Compares delayed corrections with equal-coverage controls and Astra high.
 
 [EXP-125](EXP-125.md) tests whether the Evolver can choose a lighter local reader before seeing answers. Includes Astra, acquisition cost, order sensitivity and missing feedback.
