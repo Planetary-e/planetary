@@ -1,0 +1,23 @@
+# 100 · Use local thinking for memory and test personal retrieval methods
+
+21 December 2026 · Alpha 5 synthetic preview · [Results](../experiments/EXP-121.md) · [Instructions](../alpha-5.md#look-up-a-fact-in-memory)
+
+## Context
+
+[EXP-120](../experiments/EXP-120.md) found that Gemma 4 E4B improved from 22/36 to 29/36 strict evidence questions with 256 extra thinking tokens. Three single-source answers regressed. Thinking reduced six refusal classification errors to one on the fresh set. The previous application used its planning assignment for statement proposals and had no equivalent of the cited short answer reader.
+
+## Decision
+
+Use the [local memory assignment](../../src/objective/engines.ts) for the Memory writer v1, Memory lookup v1 and focused project follow-ups. Without a separate choice, Gemma uses medium effort for memory and stays quick for ordinary drafting. Explicit Qwen, deliberate and manual writing choices carry over unless the owner configures memory separately. No background requests, remote provider, retries or model fallback. The owner approves every model call. Manual notes and direct inspection still work. The memory assignment controls memory jobs. A separately approved plan can still use the records shown in its preview.
+
+The short-answer reader has one purpose. Retrieve an excerpt with one or two source references from the approved snapshot. It uses the EXP-120 instructions. The server rebuilds the preview from eligible notes for the selected project, checks IDs and exact texts, and caps the input at four records and 3,600 serialized data bytes. The question and numbered texts are the only default inputs. Adding general notes requires a separate scope choice. Including labels is optional for one request because a source can identify a person or distinguish similar files. Label inclusion never makes the label an answer. Missing evidence and failed citation checks return a hold. A supported substring can still be misleading, so the owner sees full records and the excerpt is unverified. The result is temporary and has no path to a plan, permission, external action or memory write.
+
+**Memory Evolver v1** is a bounded local process within the existing Evolver. Its only output is a four-number ranking method. Owner-chosen corrections compare matches on the actor, item or topic, source label and passage. The method sums positive differences between the intended and original first records, with at most three matching terms per field per example. Baseline order breaks ties. The trial freezes after two corrections. Before adoption the original order stays visible. Two later first-place gains and no misses on distinct owner examples are required, followed by project- and version-specific approval. Private duplicate checks reject identical normalized question vocabularies and repeated target text. This cannot prove semantic independence. Later explicit feedback that the method missed the selected record automatically restores the original order. There is no continuous passive surveillance. Owners can restore and erase the trial directly.
+
+Learning is limited to one project and disabled by default. It cannot change the approved evidence pool, generate model calls, reach other projects, use correspondence, relabel facts or grant access. It does not apply when a search includes general notes. The encrypted workspace keeps weights, counters, a version, local duplicate checks and dependency IDs. It stores no feedback question or extra copy of the passage. Evidence examples end within seven days and no later than their earliest contributing record. Expiry, deletion, loss of eligibility, clock reversal or project closure retires affected learning. A summary is inspectable and exportable without the duplicate-check key. Workspace format 19 protects the new controls against older binaries. Workspaces without these additions remain readable.
+
+## Alternatives and review
+
+Always using the strongest model would require disclosure or more resources. Keeping only quick execution preserved speed but missed relevant connections. An unrestricted model-generated memory policy would allow unreviewed changes to information handling. We chose the tested middle budget with manual overrides and a deterministic learning boundary.
+
+Keep the ranking trial experimental. Evaluate first rank, presence within four, complete answers with correct sources, regression on changed conventions, overhead and reversibility separately. Compare against just supplying better evidence. Do not promote automatic use without independent gains and permission tests. Learning to rewrite extraction prompts or deciding which facts to store remains outside this decision.

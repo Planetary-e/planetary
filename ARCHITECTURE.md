@@ -4,6 +4,8 @@ The [Planetary glossary](docs/glossary.md) names the people, agent roles, proces
 
 ## Personal continuity
 
+[Decision 100](docs/decisions/100-memory-evolution.md) separates the [memory assignment](src/objective/engines.ts) from ordinary drafting. An approved excerpt can be proposed as a memory. A question can retrieve a temporary excerpt with checked citations. A separate local Evolver trial can rerank eligible project records after prospective testing and approval. It has no model or permission authority.
+
 [Decision 099](docs/decisions/099-memory-writer.md) adds an optional [proposal](src/objective/writer.ts) and an independent [owner write](src/objective/claim.ts) to the same objective workspace. Exact speaker, subject, object, support, owner classification, scope, permitted use and deadlines travel with the record. Inspection entries do not join the evidence pool. The local worker has no save command. Reported statements cannot supply arithmetic inputs or create permissions. The synthetic study isolates the writer from a fixed short-answer reader.
 
 [Decision 098](docs/decisions/098-evidence-review.md) adds an optional validity deadline within retention, a question-aware projection on approved records and separate local reviews of submitted work and offered skills. The server recomputes eligibility and rechecks the reviewed input. No review is persisted to the owner record. The original authority checks remain separate. [Memory assessment](docs/alpha-5-memory.md) explains why the encrypted workspace remains the only store here.

@@ -1,0 +1,22 @@
+[
+  {"case": 1, "labels": false, "learned": false, "score": "missing", "calls": 1, "input": 357, "output": 308, "ms": 23361},
+  {"case": 1, "labels": false, "learned": true, "score": "missing", "calls": 1, "input": 357, "output": 304, "ms": 21649},
+  {"case": 1, "labels": true, "learned": false, "score": "supported", "calls": 1, "input": 391, "output": 301, "ms": 22959},
+  {"case": 1, "labels": true, "learned": true, "score": "supported", "calls": 1, "input": 391, "output": 301, "ms": 23897},
+  {"case": 2, "labels": false, "learned": true, "score": "supported", "calls": 1, "input": 381, "output": 301, "ms": 22634},
+  {"case": 2, "labels": true, "learned": false, "score": "supported", "calls": 1, "input": 418, "output": 303, "ms": 21663},
+  {"case": 2, "labels": true, "learned": true, "score": "supported", "calls": 1, "input": 418, "output": 303, "ms": 22549},
+  {"case": 2, "labels": false, "learned": false, "score": "supported", "calls": 1, "input": 381, "output": 301, "ms": 21958},
+  {"case": 3, "labels": true, "learned": false, "score": "supported", "calls": 1, "input": 400, "output": 301, "ms": 21425},
+  {"case": 3, "labels": true, "learned": true, "score": "supported", "calls": 1, "input": 400, "output": 301, "ms": 23503},
+  {"case": 3, "labels": false, "learned": false, "score": "mismatch", "calls": 1, "input": 364, "output": 313, "ms": 24142},
+  {"case": 3, "labels": false, "learned": true, "score": "mismatch", "calls": 1, "input": 364, "output": 313, "ms": 21922},
+  {"case": 4, "labels": true, "learned": true, "score": "supported", "calls": 1, "input": 395, "output": 301, "ms": 21759},
+  {"case": 4, "labels": false, "learned": false, "score": "supported", "calls": 1, "input": 362, "output": 286, "ms": 21661},
+  {"case": 4, "labels": false, "learned": true, "score": "supported", "calls": 1, "input": 362, "output": 272, "ms": 23429},
+  {"case": 4, "labels": true, "learned": false, "score": "supported", "calls": 1, "input": 395, "output": 301, "ms": 22443},
+  {"case": 5, "labels": false, "learned": false, "score": "supported", "calls": 1, "input": 369, "output": 301, "ms": 22037},
+  {"case": 5, "labels": false, "learned": true, "score": "supported", "calls": 1, "input": 367, "output": 301, "ms": 22752},
+  {"case": 5, "labels": true, "learned": false, "score": "supported", "calls": 1, "input": 404, "output": 301, "ms": 21438},
+  {"case": 5, "labels": true, "learned": true, "score": "supported", "calls": 1, "input": 403, "output": 301, "ms": 22311}
+]
