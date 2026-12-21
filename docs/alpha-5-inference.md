@@ -1,5 +1,7 @@
 # Alpha 5 inference and capability audit
 
+[EXP-124](experiments/EXP-124.md) adds a synthetic reference using Astra high with a separate session for each reading. In the product the optional second reading uses the same assigned local model and budget in a fresh worker. Both invocations share a 120-second deadline. Any approved optional fields are repeated exactly.
+
 [EXP-120](experiments/EXP-120.md) compares local readers and a separately authorized Astra reference. The CPU profile and subscription CLI are research controls. Neither is an owner option. No background escalation or provider access was added.
 
 ## What runs
@@ -10,7 +12,7 @@ The baseline is Git main 6d242a1. The [Alpha 2 inventory](inference-audit.md), [
 |---|---|---:|
 | [Workspace](../src/objective/workspace.ts), home and report | Source and word overlap, filtering, chronology, correction, dependency cues, contact eligibility and ranking, expiry, tasks, typed costs, exact conflict and outcome checks | 0 |
 | [Memory writer](../src/objective/writer.ts) | Memory assignment, speaker and one excerpt only. Validates verbatim spans. Owner supplies classification, use, replacement and deadlines. | 0 manually or 1 approved suggestion |
-| [Memory lookup](../src/objective/memory-reader.ts) | Memory assignment, question and up to four current texts. Source labels, eligible topics, or topics and saved headings only with per-call approval. Deterministic heading capture makes no inference call. Omitted matches can be inspected without inference. Report a copied excerpt and references or hold. | 0 manually or 1 approved read |
+| [Memory lookup](../src/objective/memory-reader.ts) | Memory assignment, question and up to four current texts. Source labels, eligible topics, or topics and saved headings only with per-lookup approval. Deterministic heading capture makes no inference call. Omitted matches can be inspected without inference. Report a copied excerpt and references or hold. | 0 manually, 1 approved read or up to 2 with an explicit second reading |
 | [Memory Evolver](../src/objective/memory-evolver.ts) | Learn ranking weights or a threshold for topic context. Compare ordinary and proposed answers on later questions. Approval, expiry, withdrawal and erasure. | 0 for ranking or teaching, 2 sequential local calls per approved topic comparison |
 | [Focus](../src/objective/selection.ts) | Optional question and objective weighting after permission and status filtering. Exact texts only. | 0 |
 | [Work check](../src/objective/review.ts) | Criterion, objective or matching follow-up question, one submitted work and up to eight owner-selected texts. Copied span validated. | 1 after approval |

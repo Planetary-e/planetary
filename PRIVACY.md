@@ -4,7 +4,9 @@
 
 ## Alpha 5 synthetic workspace
 
-[Saved headings](docs/decisions/102-memory-capture.md) may contain private names, dates and locations. Keep only the necessary line from a fictional document. The owner can read it and export it with the private summary. The model sees a separately stored heading only when the owner approves **Include displayed topics and saved headings** for that call. Text pasted into the passage itself follows the passage’s permissions. Forgetting a heading preserves the passage. Downloaded copies are outside the deletion mechanism.
+[A second reading](docs/decisions/103-memory-verification.md) requires approval for this lookup. Both local workers receive the same question and selected details. The second sees no generated answer. The temporary result can include the matching excerpt or a hold. The private workspace retains usage totals. No question, generated text or agreement is added to memory by this operation. The separate Astra study uses only pinned fiction. No product operation invokes it.
+
+[Saved headings](docs/decisions/102-memory-capture.md) may contain private names, dates and locations. Keep only the necessary line from a fictional document. The owner can read it and export it with the private summary. The model sees a separately stored heading only when the owner approves **Include displayed topics and saved headings** for that lookup. Text pasted into the passage itself follows the passage’s permissions. Forgetting a heading preserves the passage. Downloaded copies are outside the deletion mechanism.
 
 [Topic hints](docs/decisions/101-memory-context.md) can be sensitive. One lookup may include visible note topics with explicit approval. An approved trial comparison sends two previews separately to the local reader. The second can include topics. Neither includes source labels, target IDs or an answer key. Matching records outside the preview stay local to the inspection view. A trial requires encrypted workspace format 20 until it expires or is erased.
 

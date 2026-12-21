@@ -10,6 +10,10 @@ Read [engineering progress](docs/progress.md) before resuming the local network.
 
 ## Default product priority
 
+Include Astra as a paired reference in future synthetic model-quality comparisons. Use the same frozen fictional cases and score independently. Keep external research separate from the product. Limit each run in advance to authorized included subscription usage, with checks before each request. Never spend extra credits, transmit owner data or silently substitute another model. Document missing comparisons when access or authorization is unavailable.
+
+For [memory verification](docs/decisions/103-memory-verification.md), run `node --test tests/alpha-five-verification.cases.ts` and `node scripts/alpha-five-verification-report.ts`. Preserve the [EXP-124](docs/experiments/EXP-124.md) reference, exact evidence preview, one-lookup approval, cancellation checks and default one-call path.
+
 For [heading capture](docs/decisions/102-memory-capture.md), preserve [EXP-123](docs/experiments/EXP-123.md). Run `node --test tests/alpha-five-capture.cases.ts` and the owner browser checks. Test withdrawal, one-call disclosure, time limits, separate deletion and the original passage boundary. Keep the primary scores separate from follow-up diagnostics.
 
 For [topic context](docs/decisions/101-memory-context.md), preserve [EXP-122](docs/experiments/EXP-122.md). Run `node --test tests/alpha-five-context.cases.ts` and the owner browser checks. Treat adopted methods and frozen research candidates separately. Recheck both previews, reader changes, one-call disclosure, time limits, failed comparisons and withdrawal.

@@ -6,6 +6,8 @@ For product decisions use the [shared goal comparison](../docs/shared-goal.md). 
 
 ## Alpha 5 references
 
+[EXP-124](../docs/experiments/EXP-124.md) registers Memory lookup v4 under Local inference through [verification cases](../tests/alpha-five-verification.cases.ts). Run `node scripts/alpha-five-verification-report.ts` offline to compare incorrect releases, false holds, correct outputs and usage for Gemma and Astra. The separate live CLI requires explicit authority to use a subscription on synthetic data.
+
 [EXP-123](../docs/experiments/EXP-123.md) registers Project update v3 and Memory lookup v3 under Local inference through [capture cases](../tests/alpha-five-capture.cases.ts). Run `node scripts/alpha-five-capture.ts` for context sizes and ranks. Use `node scripts/alpha-five-capture-report.ts` for strict cited answers, abstentions, disclosure and costs. Preserve the separate diagnostic for phrase boundaries.
 
 [EXP-122](../docs/experiments/EXP-122.md) registers Memory lookup v2 and Memory Evolver v2 in Local inference through [context cases](../tests/alpha-five-context.cases.ts). Run `node scripts/alpha-five-context.ts` to reproduce eligibility and topic counts. Measure strict answers with correct citations, missing evidence, incorrect assertions, abstention, disclosure, latency and tokens separately. See the protocol for optional local model runs.

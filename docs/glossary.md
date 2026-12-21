@@ -1,5 +1,7 @@
 # Planetary vocabulary
 
+**[Memory lookup v4](decisions/103-memory-verification.md)** can withhold an excerpt if a second local reading fails to reproduce it. This owner-selected check can neither establish truth nor change memory or permissions. [EXP-124](experiments/EXP-124.md) measures incorrect releases, false holds, strict answers and extra calls.
+
 **Project update v3** stores an optional heading for one owner-confirmed project fact. **Memory lookup v3** can use it in one approved lookup. Neither changes ranking, permissions or source material. [Decision 102](decisions/102-memory-capture.md) defines the limits. [EXP-123](experiments/EXP-123.md) measures exact cited answers, failures to abstain, disclosure, storage and local cost.
 
 Use these names in design conversations, incident reports and experiments. They describe the local prototype. A name identifies a responsibility and stays useful when the model, device or implementation changes.
