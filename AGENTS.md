@@ -10,7 +10,7 @@ Read [engineering progress](docs/progress.md) before resuming the local network.
 
 ## Default product priority
 
-For [Alpha 6](docs/alpha-6.md), preserve [Decision 109](docs/decisions/109-role-evidence.md). Keep owner, participant and review grants separate. Start with `node --test tests/alpha-six-owner.cases.ts`, build and run the [companion](docs/alpha-6-mobile.md) and [network](docs/alpha-6-network.md) checks on supported hardware. Keep all devices synthetic and local. The paired owner and the isolated shared-goal supervisor have different trust boundaries. Report the checklist control separately.
+For [Alpha 6](docs/alpha-6.md), preserve [Decision 109](docs/decisions/109-role-evidence.md). Keep owner, participant and review grants separate. Start with `node --test tests/alpha-six-owner.cases.ts`, build and run the [companion](docs/alpha-6-mobile.md) and [network](docs/alpha-6-network.md) checks on supported hardware. Keep all devices synthetic and local. The paired owner and the isolated shared-goal supervisor have different trust boundaries. Report the checklist control separately. For [project sessions](docs/decisions/110-project-sessions.md) run the [integrated checks](docs/alpha-6.md#verify-the-service). Keep launchers, device keys and temporary participant responses outside the owner record.
 
 For [condition checking](docs/decisions/107-conditions.md), run `node scripts/alpha-five-limits-report.ts`, `node --test tests/alpha-five-limits.cases.ts`, the shared task map and mobile checks. Preserve [EXP-127](docs/experiments/EXP-127.md) pair order, both verdict and field scoring, the isolated research path and owner approval for one local check. Recheck withdrawn speakers and changed evidence before relying on a result.
 

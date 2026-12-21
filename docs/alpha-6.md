@@ -25,35 +25,59 @@ The [role evidence decision](decisions/109-role-evidence.md) distinguishes a lis
 
 No remote access, production email, third-party inference or physical iPhone trial is enabled. First personal use requires a separate security review and explicit authorization.
 
-## Rehearse a private mobile decision
+## One running service
 
-Run `npm run alpha:6:mobile` from an interactive terminal after preparing
-Chromium. [Pair the companion](alpha-6-mobile.md) and try correcting a
-success criterion or reversing a task. This opens a separate disposable
-workshop project with no link to your existing notes or desktop login.
-
-## Resume the same objective with a contributor
-
-Start a fictional workshop in **Alpha 6**. Save the criterion and any
-private notes. Simulate asking Noa for help by test email. Quit the
-single-owner launcher. Use the same runtime root with the approved
-[Resonance checkout and dependencies](alpha-6-network.md#repeat-locally).
+On a prepared Mac, set the two optional paths before launching. Follow
+[local setup](alpha-6-network.md#repeat-locally) for the pinned read-only
+checkout and verified dependencies. Use Playwright Chromium with a visible
+window for the companion. Do not select a headless-only executable for
+interactive use.
 
 ```sh
-npm run alpha:6:pair -- ../resonance "$RESONANCE_DEPENDENCIES"
+export RESONANCE_CHECKOUT=../resonance
+export RESONANCE_DEPENDENCIES=/path/to/prepared/resonance
+npm run alpha:6
 ```
 
-Open the two private launchers on this Mac in separate browser profiles.
-These files contain bearer links. Keep both local. Review the saved
-objective as the owner. Both people must allow the connection before
-the question is sent. Ask about an outstanding step in your own words.
-Only the question crosses the channel. The contributor can answer,
-describe an obstacle, decline or withdraw. Inspect the temporary
-assessment before acting. Reopening the standalone workspace preserves
-your own work. The consultation is disposable and requires fresh consent
-each time. The owner app does not import it into private memory.
+Open the printed **first-owner.html** privately. Try “Plan a community
+energy resilience workshop and collective purchasing of battery lamps
+for households” with “A report with an independent count and a host”.
+Open **Connect to this project**. You can try these in sequence without
+restarting. Saving a desktop change, including selecting another project,
+ends the current session. Finish any pending review first. A failed
+change may also end the session. No attempt is repeated automatically.
 
-This optional path has a trusted shared supervisor. For separate sandboxed
-node processes, a host proposing a new venue over email, a result receipt
-and a late withdrawal, use the [two-round shared-goal rehearsal](alpha-6-network.md).
-The two workspaces do not exchange credentials, shared goals or consent.
+1. **Review tasks on a companion.** Use a new project before adding generated plans or replies. Select **Open companion**, read the code in the local preview and enter it in the owner window within 90 seconds. Allow access and select **Open project** in the preview. Add a personal task. Check the owner window for the change. **Revoke companion** closes the preview. See [scope and limits](alpha-6-mobile.md).
+2. **Ask a guest by test email.** Ask Mira about a public pilot. Only your exact question goes to her scripted local mailbox. Review her response before moving on. The workspace allows one attempt. Her private text never enters the next session.
+3. **Ask a contributor on Resonance.** Prepare the contributor view. Open **contributor.html** beside the owner launcher in a separate profile on this computer. Keep both bearer links private. Both roles opt in before connection. Send only the approved question. Try the household question with nine interested households. Review the shortfall, then withdraw and end the session. Details disappear. The previously saved personal task remains.
+4. **Plan a workshop with a team and an email guest.** On macOS, review the exact fictional goal before copying it to the organizer’s temporary private notebook. Open **workshop/organizer/open.html** and **workshop/contributor/open.html** beside your launcher in separate profiles. The guest uses the ordinary test mail client. With the default runtime, run the following command from the repository.
+
+```sh
+python3 scripts/trial-mail.py ../runtime/alpha-six/workshop/venue
+```
+
+Follow [the workshop steps](alpha-6-network.md#what-to-try) through the
+receipt. Decide separately what to share. **End session** stops both
+nodes and removes temporary mailboxes. The desktop receives no copy of
+the result. Record your own next action if needed. A fresh workshop opens
+with new identities. The two-round history and withdrawal exercise uses
+the separate regression launcher.
+
+Keep these roles on this Mac with invented details. Physical iPhone
+access remains disabled. The standalone `alpha:6:mobile` and
+`alpha:6:pair` commands remain available for focused tests.
+[Decision 110](decisions/110-project-sessions.md) records the boundaries.
+
+## Verify the service
+
+Build once with `npm run build`. With the two paths above set, run the
+following checks. Without `PLANETARY_PAIR_DEPS` the browser suite uses a
+channel double and omits the macOS workshop. The separate network check
+requires the actual prepared runtime. Allow several minutes for normal
+relay quotas.
+
+```sh
+PLANETARY_PAIR_DEPS="$RESONANCE_DEPENDENCIES" node --experimental-transform-types --test tests/alpha-six-service.e2e.ts
+node --test tests/live-companion.local.ts tests/live-workshop.local.ts
+node --experimental-transform-types --test --test-name-pattern=Unified tests/alpha-six-network.local.ts
+```

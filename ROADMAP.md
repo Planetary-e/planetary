@@ -4,7 +4,7 @@
 
 ## Alpha 6 · The People’s Network
 
-Prioritize [recurring personal use and collaboration](docs/alpha-6.md). Preserve earlier trials and compare private role evidence with a simple checklist. Measure the guest's benefit, consent and withdrawal alongside the owner’s result. Keep mobile access local during review.
+Prioritize [recurring personal use and collaboration](docs/alpha-6.md). Preserve earlier trials and compare private role evidence with a simple checklist. Measure the guest's benefit, consent and withdrawal alongside the owner’s result. Keep mobile access local during review. The [single-service walkthrough](docs/alpha-6.md#one-running-service) now covers all three session types. Next test how to carry a useful result back with explicit participant permission. Keep the failed [transfer policies](docs/experiments/EXP-128.md) disabled.
 
 ## Alpha 5 · Personal intelligence
 

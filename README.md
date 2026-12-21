@@ -1,6 +1,6 @@
 # Planetary
 
-**[Alpha 6 local preview](docs/alpha-6.md)** · Try a fictional week with `npm run alpha:6`. No public access or personal data.
+**[Alpha 6 local preview](docs/alpha-6.md)** · Run `npm run alpha:6` to [continue a project, pair a local companion and ask for help](docs/alpha-6.md#one-running-service). No public access or personal data.
 
 **The People’s Network**
 

@@ -111,6 +111,7 @@
 | [107](107-conditions.md) | Alpha 5 experiment | Check two claims separately and ask only about an unresolved condition |
 | [108](108-resume.md) | Alpha 5 preview | Show the reason to revisit other open projects without changing the selected objective |
 | [109](109-role-evidence.md) | Alpha 6 preview | Record private evidence for one role with separate permission |
+| [110](110-project-sessions.md) | Alpha 6 preview | Attach one temporary role to a saved project without sharing the owner login |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

@@ -4,7 +4,7 @@
 
 ## Alpha 6 synthetic workspace
 
-[Role evidence](docs/decisions/109-role-evidence.md) requires separate approval from the owner and a scripted participant. It affects private ordering for one role for up to seven days. The invitation includes that request only if checked. A follow-up can include the preceding owner question once. Generated answers never become source evidence. Disclose only invented material in this preview.
+[Role evidence](docs/decisions/109-role-evidence.md) requires separate approval from the owner and a scripted participant. It affects private ordering for one role for up to seven days. The invitation includes that request only if checked. A follow-up can include the preceding owner question once. Generated answers never become source evidence. Disclose only invented material in this preview. [One temporary session](docs/decisions/110-project-sessions.md) can access a limited project view or the explicitly approved handoff. A companion edit is durable. Peer answers and workshop mail stay out of the personal vault. Closing the workshop deletes its local runtime. A simultaneous supervisor and host crash or power loss can leave temporary files, including test credentials. Keep launchers private, inspect leftovers before restarting and never reuse a stale session.
 
 ## Alpha 5 synthetic workspace
 

@@ -1,5 +1,11 @@
 # Engineering progress
 
+## Alpha 6 · One running service
+
+[Decision 110](decisions/110-project-sessions.md) connects a [saved objective](alpha-6.md#one-running-service) to one temporary session at a time. An authenticated companion wrote a task into the persistent owner store. A guest used loopback SMTP and a contributor answered over local Resonance. After withdrawal and restart only the owner's work remained. The [full workshop](alpha-6-network.md#from-a-saved-objective) also changed course on a guest proposal and delivered a receipt. Each participant uses independent controls. No result or permission travels back into the owner vault automatically.
+
+Review found three problems with the initial integration. A private goal could enter the temporary organizer notebook, a stale withdrawal could end a replacement exchange and an expired contributor listener remained open. Checks now cover private and solo projects, stale workspace actions and portal retirement. The workshop supervisor also cleans up on desktop process failure. The first parallel regression ran into a test port collision at 15880. The personal-agent test now uses a separate range. One browser preview cannot establish iPhone readiness or human benefit. [EXP-128](experiments/EXP-128.md) remains research evidence. Keep relationship advice inspectable and automatic routing off.
+
 ## Alpha 6 · Network and companion
 
 [Two local nodes and a guest](alpha-6-network.md) revised a workshop recommendation and stopped a second release after withdrawal. The email checklist matched the first result. The shared checklist method saved no recipient examples. The [owner launcher](alpha-6.md) can resume saved work with a temporary peer session. The [private companion](alpha-6-mobile.md) supports a limited decision on loopback. Independent review caught stale approvals on hide and a rejected edit that persisted. Regression tests cover both corrections. Physical iPhone enrollment remains disabled.
