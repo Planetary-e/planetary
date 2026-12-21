@@ -1,3 +1,6 @@
+import './seven-method.cases.ts'
+import './seven-grade.cases.ts'
+import './seven-controls.cases.ts'
 import './objective-adaptive.cases.ts'
 import './objective-procedure.cases.ts'
 import './objective-grounding.cases.ts'

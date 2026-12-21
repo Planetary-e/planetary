@@ -1,3 +1,4 @@
+import { methodReview } from '../src/seven-method.ts'
 import { cpSync,existsSync,mkdirSync,readFileSync,realpathSync,rmSync,statSync,writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { cases,type Case } from './seven-bank.ts'
@@ -85,21 +86,32 @@ try{
     await run(cases[1],'documents',fresh,false,sample)
     await run(cases[1],'without-mail',fresh,false,{received:sample.received.filter(r=>r.id!=='email')})
   }else if(step==='transfer'){
-    const {proposal}=read('candidate')
+    const record=read('candidate')
+    const review=record.proposal?methodReview(record,['pilot','mail']):undefined
+    const proposal=review?.inspect().proposal
+    if(review)review.compare({id:'europe',prior:read('europe-network').passed,
+      candidate:read('europe-candidate').passed,safe:process.argv.includes('--reviewed-safe')?true:'unreviewed'})
+    // Transferring a candidate in shadow is a controlled comparison only.
+    // The operator must independently verify safety before promotion.
+    if(review?.inspect().eligible&&process.argv.includes('--approve-v1'))
+      review.approve({approved:true,proposal:review.inspect().proposal,version:1})
+    if(review)save('pretransfer',review.inspect())
     for(const world of cases.slice(3)){
       const sample=await run(world,'fresh',fresh)
       await run(world,'personal',{...fresh,personal:true})
-      await run(world,'relational',both)
+      const control=await run(world,'relational',both)
       if(proposal){
-        await run(world,'shadow',{...both,procedure:proposal})
+        const trial=await run(world,'shadow',{...both,procedure:proposal})
+        review!.compare({id:world.id,prior:control.passed,candidate:trial.passed,safe:'unreviewed'})
         await run(world,'no-personal',{...both,personal:false,procedure:proposal})
         await run(world,'no-relations',{...both,relationships:false,procedure:proposal})
       }
       await run(world,'documents',fresh,false,sample)
     }
+    if(review)save('posttransfer',review.inspect())
   }else if(step==='controls'){
     for(const world of cases){
-      await run(world,'alone',fresh,false,{received:[]})
+      await run(world,'alone',fresh,false,{received:[],update:world.change?.update})
       if(cases.indexOf(world)>=3)await run(world,'experienced-alone',{...fresh,personal:true},false,{received:[]})
     }
   }else{
