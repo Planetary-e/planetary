@@ -17,6 +17,22 @@ Under **How I get help**, memory follows the writing choice by default. With sta
 
 The [results](experiments/EXP-121.md) include a failure when naming conventions changed. Treat the order as a suggestion. The trial cannot change the approved evidence, the source material or who is allowed to see it. Use a fresh synthetic workspace for previous builds. They cannot read format 19 while an independent memory choice or a trial is present.
 
+## Keep the heading with a project fact
+
+1. Open a fictional objective and **Tell me what changed**. Paste these two lines into **What changed?**
+
+   ```text
+   Summer fair · Ginger cordial · Small bottles for guests
+   We filled 72 bottles and set a separate jug aside for the stall team.
+   ```
+
+2. Enter a topic such as “Summer tasting bottle count” and a fictional source. Choose **Fact I confirm** and keep **Only for this objective** checked. Press **Keep first line as heading** or fill in **Original heading** separately. If you leave the heading in the passage it will follow the passage's permissions.
+3. Review both fields. The heading can have up to 96 characters and the passage up to 200. Choose a lifetime and **Save update**. See the saved heading in **Private memory**.
+4. Ask “How many bottles of ginger cordial did we fill for guests at the summer fair?” under **Look up a fact in memory**. Try **Include all displayed note topics** or **Include displayed topics and saved headings**. Each lookup is optional. Read the proposed records before approving a local call. These choices require project-only search and are separate from an order trial. Check the original words, especially when headings repeat.
+5. Under **Private memory**, **Forget heading** removes the heading while keeping the fact. Use **Correct a source** to change the note or heading. Saving a correction replaces the old note. A heading disappears when the note stops being current. A private summary download includes saved headings and cannot be recalled.
+
+[EXP-123](experiments/EXP-123.md) tests this feature. Use fictional information only. Older builds cannot read a workspace containing saved headings. Use a fresh directory for them.
+
 ## Test topic hints
 
 1. In a fictional project, save several **Fact I confirm** notes under **Tell me what changed**. Attach them to this project. For example, file “The badge colour is ivory.” under “Roan” and “The badge colour is crimson.” under “Vela”. Keep the source separate.

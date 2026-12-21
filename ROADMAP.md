@@ -4,6 +4,8 @@
 
 ## Alpha 5 · Personal intelligence
 
+[EXP-123](docs/experiments/EXP-123.md) separates capturing source context from selecting records. Test whether a reader can detect a missing or disputed answer even when a nearby passage looks relevant. Keep heading use optional.
+
 [EXP-122](docs/experiments/EXP-122.md) tests when a project topic helps identify the right record. Keep disclosure optional. Prioritize a fresh test of missing evidence, ambiguity and abstention against simply including the approved topics.
 
 [EXP-121](docs/experiments/EXP-121.md) integrates local thinking into memory and tests owner-taught retrieval order. Keep learning opt-in. Measure when a changed rank improves the actual cited answer and when a clearer source label is sufficient.

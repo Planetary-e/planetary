@@ -1,4 +1,4 @@
-import { projectContext,type Snapshot } from './memory-context.ts'
+import { projectContext,withHeadings,type Snapshot } from './memory-context.ts'
 import { attribution,checkExcerpt,claimTopic,describeClaim,type Claim } from './claim.ts'
 import { describeStudy,liveStudy,startStudy,teach,prepareContextCheck,scoreContext,type MemoryStudy } from './memory-evolver.ts'
 import { memoryJob,readFinding,type Finding } from './memory-reader.ts'
@@ -30,6 +30,7 @@ type Goal={
   answers:{id:string,at:number,until:number,status:Reply['status'],expired?:boolean}[]
 }
 export type Workspace={
+  headings?:Record<string,string>,
   guestAsked?:true,resources?:Assignment,spent?:ObjectiveView['spent'],
   created:number,notes:Note[],goals:Goal[],selected?:string,learning?:Learning,procedure?:Procedure,
   known:{id:string,until:number}[]
@@ -74,7 +75,13 @@ function reconcile(s:Workspace){
     n.state=conflict?'disputed':'confirmed'
   }
 }
+function dropHeadings(s:Workspace,ids:string[]){
+  if(!s.headings)return
+  for(const id of ids)delete s.headings[id]
+  if(!Object.keys(s.headings).length)delete s.headings
+}
 function removeNotes(s:Workspace,ids:string[]){
+  dropHeadings(s,ids)
   const affected=s.notes.filter(n=>ids.includes(n.id)&&n.claim?.use!=='inspect')
   s.notes=s.notes.filter(n=>!ids.includes(n.id))
   if(!affected.length)return
@@ -102,6 +109,7 @@ function retire(s:Workspace,g:Goal,a:Goal['answers'][number],expired=false){
 function prune(s:Workspace,now:number){
   if(now<s.created){
     s.notes=[]
+    delete s.headings
     s.known=[]
     delete s.learning
     delete s.procedure
@@ -279,14 +287,19 @@ function prepare(s:Workspace,g:Goal,now:number){
   const memory=memoryEngine(s.resources??standard)
   const open=!g.closed&&!disputed&&plan.mode!=='reconsider'&&!grounding?.blocked
   const canAsk=!!engine.start&&open
-  return {signals,sources,excluded,view:{pool,
+  // The generic evidence pool must never carry a heading into another job.
+  const availableHeadings=Object.fromEntries(pool.flatMap(n=>{
+    const heading=s.headings?.[n.id]
+    return heading&&n.project===g.id&&!n.claim&&n.category==='fact'&&!excluded(heading)?[[n.id,heading]]:[]
+  }))
+  return {signals,sources,excluded,view:{pool,...(Object.keys(availableHeadings).length?{availableHeadings}:{}),
     memoryEngine:memory.label,memoryLimit:memory.ceiling,canLookup:open&&!!memory.start,
     study:g.study&&describeStudy(g.study),projectContext:sources.filter(n=>n.project===g.id).map(n=>n.text),canAsk,answer:g.answer,canAskGuest,catchUp:summary,draftEngine:engine.label,draftLimit:engine.ceiling,previousEngine:ai?g.draftEngine??'Gemma':undefined,example:ai?.example,dependency,suggestedTask,procedureEligible,grounding,id:g.id,goal:g.goal,criterion:g.criterion,confirmed:g.confirmed,plan,tasks,checks,suggested,next,
     calculations:facts,evidence,context,contacts:disputed||grounding?.blocked||g.closed||draft.mode==='reconsider'?[]:contacts,replies,report,verdict,closed:g.closed,usage,canReason,canFinish,canChange,learningEligible}}
 }
 export function display(state:Workspace,now:number):ObjectiveView{
   const s=pruned(state,now),g=s.goals.find(x=>x.id===s.selected)
-  return {now,memoryStudies:s.goals.flatMap(row=>row.study?[{project:row.id,study:describeStudy(row.study)}]:[]),resources:{...s.resources??standard},spent:s.spent??{calls:0,input:0,output:0,ms:0},expires:expiration(s),goals:s.goals.map(x=>({id:x.id,goal:x.goal,closed:!!x.closed})),
+  return {now,...(s.headings?{headings:s.headings}:{}),memoryStudies:s.goals.flatMap(row=>row.study?[{project:row.id,study:describeStudy(row.study)}]:[]),resources:{...s.resources??standard},spent:s.spent??{calls:0,input:0,output:0,ms:0},expires:expiration(s),goals:s.goals.map(x=>({id:x.id,goal:x.goal,closed:!!x.closed})),
     notes:s.notes,relationships:s.known.map(x=>({...x,name:listingById(x.id)!.name})),
     procedure:s.procedure&&describeProcedure(s.procedure,now),learning:s.learning&&describe(s.learning,now),current:g&&prepare(s,g,now).view}
 }
@@ -381,7 +394,7 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       s.selected=cmd.id
       return s
     case 'record':{
-      shape(cmd,'approved,'+(cmd.attached===true?'attached,':'')+'category,days,kind,replace,source,text,topic'+(cmd.validDays!==undefined?',validDays':''))
+      shape(cmd,'approved,'+(cmd.attached===true?'attached,':'')+'category,days,'+(cmd.heading!==undefined?'heading,':'')+'kind,replace,source,text,topic'+(cmd.validDays!==undefined?',validDays':''))
       if(cmd.validDays!==undefined)requireThat([1,7,30].includes(cmd.validDays)&&cmd.validDays<cmd.days)
       const {category,days,replace}=cmd
       requireThat(cmd.approved===true&&[1,7,30,365].includes(days)&&
@@ -393,11 +406,16 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       // Editing cannot make a project-private record available across projects.
       if(prior?.project)requireThat(project===prior.project)
       const text=clean(cmd.text,200),source=clean(cmd.source,80),topic=clean(cmd.topic,60).normalize('NFKC').toLowerCase()
+      if(cmd.heading!==undefined){
+        requireThat(project&&category==='fact','Keep a heading only with a confirmed fact for this project.')
+        requireThat(clean(cmd.heading,96)===cmd.heading&&!/<\/?think>/iu.test(cmd.heading))
+      }
       if(replace)removeNotes(s,[replace])
       requireThat(s.notes.length<60)
       s.notes.unshift({id:randomUUID(),text,source,topic,category,project,at:now,until:now+days*day,
         ...(cmd.validDays?{validUntil:now+cmd.validDays*day}:{}),
         state:'unverified'})
+      if(cmd.heading)(s.headings??={})[s.notes[0].id]=cmd.heading
       refreshRecord(project)
       return s
     }
@@ -407,6 +425,11 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       s.notes.unshift({id:randomUUID(),text:clean(cmd.text,200),source:'Owner note',state:'confirmed',until:now+30*day})
       for(const g of s.goals)delete g.answer
       for(const g of s.goals)if(g.ai&&!g.closed&&recall(s.notes,g.goal+' '+g.criterion,g.id).includes(s.notes[0]))resetPlan(g)
+      return s
+    case 'forgetHeading':
+      shape(cmd,'id,kind')
+      requireThat(typeof cmd.id==='string'&&s.headings&&Object.hasOwn(s.headings,cmd.id))
+      dropHeadings(s,[cmd.id])
       return s
     case 'forgetNote':
       shape(cmd,'id,kind')
@@ -426,7 +449,7 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
     case 'lookup':{
       const adaptive=cmd.topics==='adaptive'
       shape(cmd,'approved,broader,context,ids,kind,'+(cmd.labels===true?'labels,':'')+'project,question'+
-        (adaptive?',topics,version':cmd.topics==='all'?',topics':''))
+        (adaptive?',topics,version':cmd.topics==='all'||cmd.topics==='headings'?',topics':''))
       const engine=memoryEngine(s.resources??standard)
       requireThat(cmd.project===g.id&&cmd.approved===true&&typeof cmd.broader==='boolean'&&
         engine.start&&services.onFinding&&v.canLookup)
@@ -434,7 +457,12 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       requireThat(!excluded(question))
       if(cmd.topics)requireThat(!cmd.labels&&!cmd.broader&&(!g.study||!!g.study.context))
       if(adaptive)requireThat(g.study?.context&&g.study.phase==='active'&&cmd.version===g.study.version)
-      const projection=cmd.topics?projectContext(v.pool,question,g.id,adaptive?g.study!.context!.minimum:'all'):undefined
+      let projection=cmd.topics?projectContext(v.pool,question,g.id,adaptive?g.study!.context!.minimum:'all'):undefined
+      if(cmd.topics==='headings'){
+        requireThat(projection&&projection.notes.some(n=>v.availableHeadings?.[n.id]),
+          'No heading is available for this lookup.')
+        projection=withHeadings(projection,v.availableHeadings)
+      }
       if(adaptive){
         const original=projectContext(v.pool,question,g.id,'plain')
         requireThat(projection!.snapshot.context.some((text,i)=>text!==original.snapshot.context[i]),

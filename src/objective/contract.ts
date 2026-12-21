@@ -15,7 +15,7 @@ export const reminders:Record<Check,string>={
   consent:'Review what may be shared',review:'Compare with the success criterion'
 }
 export type Category='fact'|'preference'|'observation'|'opinion'
-export type RecordAction={kind:'record',text:string,source:string,topic:string,category:Category,
+export type RecordAction={kind:'record',heading?:string,text:string,source:string,topic:string,category:Category,
   validDays?:1|7|30,days:1|7|30|365,replace:string,approved:true,attached?:true}
 export type Note={claim?:Attribution,validUntil?:number,at?:number,topic?:string,category?:Category,project?:string,id:string,text:string,source:string,state:'confirmed'|'unverified'|'disputed'|'outdated',until:number}
 export type Contact={id:string,name:string,skill:string,channel:'Test email'|'Local peer',message:string}
@@ -24,14 +24,15 @@ export type LetterAction={kind:'letter',approved:true,question:string,recipient:
 export type MailReview={status:'declined'|'withdrawn'|'reply',text:string}
 export type Reflection={at:number,until:number,engine:string,question:string,text:string,check:string,held:boolean}
 export type ObjectiveView={
+  headings?:Record<string,string>,
   memoryStudies?:{project:string,study:MemoryStudyView}[],
-  finding?:{question:string,broader:boolean,labels:boolean,topics?:'all'|'adaptive',result:Finding},
+  finding?:{question:string,broader:boolean,labels:boolean,topics?:'all'|'adaptive'|'headings',result:Finding},
   proposal?:{input:Excerpt,claim?:Omit<Claim,'status'>},
   review?:{result:import('./review.ts').Inspection,action:Extract<ObjectiveAction,{kind:'fit'|'inspect'}>},
   resources:Assignment,spent:{calls:number,input:number,output:number,ms:number},
   procedure?:ProcedureView,now:number,relationships:{id:string,name:string,until:number}[],expires?:number,goals:{id:string,goal:string,closed:boolean}[],notes:Note[],learning?:LearningView,
   current?:{
-    pool:Note[],projectContext:string[],answer?:Reflection,canAsk:boolean,catchUp:ReturnType<typeof import('./continuity.ts').catchUp>,canAskGuest:boolean,
+    availableHeadings?:Record<string,string>,pool:Note[],projectContext:string[],answer?:Reflection,canAsk:boolean,catchUp:ReturnType<typeof import('./continuity.ts').catchUp>,canAskGuest:boolean,
     memoryEngine:string,memoryLimit:number,canLookup:boolean,study?:MemoryStudyView,
     draftEngine:string,draftLimit:number,previousEngine?:string,
     dependency:{engine:string,previousEngine?:string,enabled:boolean,limit:number,need:Need,why:string,owner?:Need,assessment?:Awaited<ReturnType<typeof reviewDependency>>,canReview:boolean},
@@ -53,7 +54,7 @@ export type ObjectiveAction=
   | {kind:'withdraw',id:string}
   | {kind:'finish',success:boolean,outcome:string}
   | {kind:'resources',selection:Assignment}
-  | {kind:'lookup',topics?:'all'|'adaptive',version?:string,labels?:true,project:string,question:string,broader:boolean,ids:string[],context:string[],approved:true}
+  | {kind:'lookup',topics?:'all'|'adaptive'|'headings',version?:string,labels?:true,project:string,question:string,broader:boolean,ids:string[],context:string[],approved:true}
   | {kind:'startContextStudy',project:string,approved:true}
   | {kind:'teachContext',project:string,version:string,question:string,target:string,approved:true}
   | {kind:'checkContext',project:string,version:string,question:string,target:string,answer:string,plain:Snapshot,candidate:Snapshot,approved:true}
@@ -72,6 +73,7 @@ export type ObjectiveAction=
   | {kind:'forgetAnswer'}
   | {kind:'addNote',text:string}
   | {kind:'forgetNote',id:string}
+  | {kind:'forgetHeading',id:string}
   | {kind:'start',approved:true,delivery?:true}
   | {kind:'need',need:Need|'reset'}
   | {kind:'reviewNeed',goal:string,criterion:string,approved:true}

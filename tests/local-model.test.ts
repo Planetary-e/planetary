@@ -1,3 +1,4 @@
+import './alpha-five-capture.cases.ts'
 import './alpha-five-context.cases.ts'
 import './alpha-five-memory.cases.ts'
 import './alpha-five-writer.cases.ts'

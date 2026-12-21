@@ -1,4 +1,4 @@
-import { otherMatches,projectContext } from '../src/objective/memory-context.ts'
+import { otherMatches,projectContext,sharedHeadings,withHeadings } from '../src/objective/memory-context.ts'
 import { ContextTrial } from './context-trial.tsx'
 import { useState } from 'react'
 import type { ObjectiveAction,ObjectiveView } from '../src/objective/contract.ts'
@@ -14,7 +14,7 @@ export function MemoryLookup({view,send}:Props){
   const [broader,include]=useState(false)
   const [labelView,identify]=useState<number>()
   const labels=labelView===view.now
-  const [choice,choose]=useState<{mode:'adaptive'|'all',at:number}>()
+  const [choice,choose]=useState<{mode:'adaptive'|'all'|'headings',at:number}>()
   const [target,pick]=useState('')
   const [dismissed,dismiss]=useState<number>()
   const project=w.id,question=text.trim()
@@ -26,8 +26,11 @@ export function MemoryLookup({view,send}:Props){
   const canShowTopics=allowed&&plain.some(n=>n.topic&&!n.claim)
   const learned=allowed&&active&&question?projectContext(w.pool,question,project,active.minimum):undefined
   const addsContext=learned?.snapshot.context.some((text,i)=>text!==plain[i]?.text)
-  const mode=choice?.at===view.now&&(choice.mode==='all'?canShowTopics:addsContext)?choice.mode:undefined
-  const projection=mode==='adaptive'?learned:mode==='all'?projectContext(w.pool,question,project,'all'):undefined
+  const canShowHeadings=canShowTopics&&plain.some(n=>w.availableHeadings?.[n.id])
+  const mode=choice?.at===view.now&&(choice.mode==='all'?canShowTopics:
+    choice.mode==='headings'?canShowHeadings:addsContext)?choice.mode:undefined
+  const topics=mode==='all'||mode==='headings'?projectContext(w.pool,question,project,'all'):undefined
+  const projection=mode==='adaptive'?learned:topics&&mode==='headings'?withHeadings(topics,w.availableHeadings):topics
   const notes=projection?.notes??plain
   const context=projection?.snapshot.context??lookupContext(notes,labels)
   const omitted=question&&!broader?otherMatches(w.pool,question,project,notes):[]
@@ -38,6 +41,7 @@ export function MemoryLookup({view,send}:Props){
   })
   const found=view.finding
   const result=found&&dismissed!==view.now&&found.question===question&&found.broader===broader?found.result:undefined
+  const repeated=mode==='headings'||result&&found?.topics==='headings'?sharedHeadings(notes,w.availableHeadings):[]
   function reset(){
     dismiss(view.now)
     pick('')
@@ -53,15 +57,22 @@ export function MemoryLookup({view,send}:Props){
       onChange={e=>{reset();include(e.target.checked)}}/>Include my general notes in this search</label>
     {question&&!notes.length&&<p>No current matches in this scope. Try words from a record or change the scope.</p>}
     {notes.length>0&&<>
+      {!!repeated.length&&<div className="ob-tint" role="status">
+        <strong>Different passages share a heading</strong>
+        <p>Compare these records before relying on one answer. A heading alone cannot resolve a disagreement.</p>
+        <ul className="ob-trail">{repeated.map(n=><li key={n.id}>
+          <small>{w.availableHeadings?.[n.id]}</small>{n.text}
+        </li>)}</ul>
+      </div>}
       {result&&<div role="status" className="ob-tint">
         {'answer' in result?<>
           <small>Unverified excerpt · {w.memoryEngine}</small>
           <small>{found?.labels?'Source labels included for this result.':'Source labels were withheld.'}</small>
           <p><strong>{result.answer}</strong></p>
-          {found?.topics&&<small>Topics were enabled for this lookup only.</small>}
+          {found?.topics&&<small>{found.topics==='headings'?'Topics and headings':'Topics'} were enabled for this lookup only.</small>}
           {result.ids.map(id=>{
             const cited=w.pool.find(n=>n.id===id)
-            return cited&&<p key={id}>Cited · {cited.source} · {cited.text}</p>
+            return cited&&<p key={id}>Cited · {cited.source} · {found?.topics==='headings'&&w.availableHeadings?.[id]&&<>{w.availableHeadings[id]} · </>}{cited.text}</p>
           })}
           <p>A quote may omit a condition or refusal. No permission is granted.</p>
         </>:<p>{result.hold==='missing'?'More information is needed. Check who, what and when.':'I could not verify the excerpt against its citations. Check the records below.'}</p>}
@@ -70,13 +81,15 @@ export function MemoryLookup({view,send}:Props){
         <select value={mode??''} onChange={e=>{
           reset()
           const value=e.target.value
-          if(value==='all'||value==='adaptive')choose({mode:value,at:view.now})
+          if(value==='all'||value==='adaptive'||value==='headings')choose({mode:value,at:view.now})
         }}>
           <option value="">Keep topics private</option>
           {canShowTopics&&<option value="all">Include all displayed note topics</option>}
+          {canShowHeadings&&<option value="headings">Include displayed topics and saved headings</option>}
           {addsContext&&<option value="adaptive">Use learned topics for this question</option>}
         </select>
       </label>}
+      {mode==='headings'&&<small>Check each heading below. It can contain private details or refer to the wrong version. Only a passage can be quoted as the answer.</small>}
       <ol className="ob-trail">{notes.map((n,i)=><li key={n.id}>
         <small>{n.source}{result&&'ids' in result&&result.ids.includes(n.id)?' · Cited':''}</small>{mode?context[i]:n.text}
       </li>)}</ol>

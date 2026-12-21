@@ -1,0 +1,350 @@
+[
+  {
+    "question": "How many bottles of ginger cordial did we fill for guests to taste at the summer fair?",
+    "records": [
+      {
+        "topic": "Returnable bottles for the ginger batch",
+        "source": "Mara's cellar ledger",
+        "heading": "Spring tasting · Ginger cordial · Small bottles for guests",
+        "text": "We filled 84 bottles before the caps ran out."
+      },
+      {
+        "topic": "Ginger cordial for the farm shop",
+        "source": "Orri pressing sheet",
+        "heading": "Summer fair · Ginger cordial · Farm shop consignment",
+        "text": "The shop took 96 bottles from the first crate run."
+      },
+      {
+        "topic": "Summer tasting bottle count",
+        "source": "Kitchen diary",
+        "heading": "Summer fair · Ginger cordial · Small bottles for guests",
+        "text": "We filled 72 bottles and set a separate jug aside for the stall team."
+      },
+      {
+        "topic": "Blackcurrant bottling day",
+        "source": "Jules' tally",
+        "heading": "Summer fair · Blackcurrant cordial · Small bottles for guests",
+        "text": "After a bottle cracked we were left with 59 bottles for the tasting."
+      }
+    ]
+  },
+  {
+    "question": "Where do the Elm Lane children from the bakery stop meet on Tuesday mornings during the roadworks after 8 April?",
+    "records": [
+      {
+        "topic": "Walking bus route changes",
+        "source": "School liaison slip",
+        "heading": "Elm Lane · Tuesday mornings · From 8 April",
+        "text": "The children joining at the bakery now meet at the clock tower while the pavement is being dug up."
+      },
+      {
+        "topic": "Elm Lane afternoon pickup",
+        "source": "Parent group circular",
+        "heading": "Tuesday afternoons · Temporary meeting places",
+        "text": "On the way back from school the group splits at the bookshop."
+      },
+      {
+        "topic": "Bakery stop during the roadworks",
+        "source": "Street steward's notebook",
+        "heading": "Ash Lane · Tuesday mornings · From 8 April",
+        "text": "The bakery stop has moved to the bandstand for the rest of the month."
+      },
+      {
+        "topic": "Walking bus before the Easter break",
+        "source": "Winter timetable",
+        "heading": "Elm Lane · Tuesday mornings · Until 7 April",
+        "text": "The group meets at the bakery and passes the bus stop on its way to school."
+      }
+    ]
+  },
+  {
+    "question": "How much per hour did we actually pay for laser cutting the stainless sheet on the shared bench?",
+    "records": [
+      {
+        "topic": "Steel laser cutting estimate",
+        "source": "Workshop estimate",
+        "heading": "Cutting time · Stainless sheet · Provisional rate",
+        "text": "The figure of €78 per hour assumed the operator would stay at the machine."
+      },
+      {
+        "topic": "Laser cutting consumables",
+        "source": "Cutting desk itemisation",
+        "heading": "Stainless sheet · Invoice for the shared bench",
+        "text": "The shop billed €21 for gas alongside the charge for machine time."
+      },
+      {
+        "topic": "Aluminium laser cutting run",
+        "source": "Tern Works receipt",
+        "heading": "Shared bench · Aluminium strip · Machine time",
+        "text": "The hourly rate was €45 for this run."
+      },
+      {
+        "topic": "Final laser cutting rate",
+        "source": "Metalwork cooperative bill",
+        "heading": "Shared bench · Stainless sheet · Machine time",
+        "text": "The revised invoice charges €62 per hour after the operator's fee was removed."
+      }
+    ]
+  },
+  {
+    "question": "Which amount is the agreed gallery insurance cover for the enamel dial carriage clock at the autumn exhibition?",
+    "records": [
+      {
+        "topic": "Ivory dial carriage clock cover",
+        "source": "Quay Museum accession sheet",
+        "heading": "Autumn clock exhibition · Incoming loans · Transit cover",
+        "text": "The carriage clock with the ivory dial is covered for €900 during collection."
+      },
+      {
+        "topic": "Enamel dial clock on loan",
+        "source": "Loans desk copy",
+        "heading": "Autumn clock exhibition · Enamel dial carriage clock · Agreed display cover",
+        "text": "The signed schedule records €1,600 for the full gallery period."
+      },
+      {
+        "topic": "Clock exhibition insurance",
+        "source": "Broker's signed copy",
+        "heading": "Autumn clock exhibition · Enamel dial carriage clock · Agreed display cover",
+        "text": "The signed schedule records €1,900 for the full gallery period."
+      },
+      {
+        "topic": "Clock loan discrepancy",
+        "source": "Exhibition secretary's notebook",
+        "heading": "Autumn exhibition · Gallery insurance reconciliation",
+        "text": "The two signed display schedules for the enamel dial clock disagree. The broker and the loans desk have yet to resolve the amount."
+      }
+    ]
+  },
+  {
+    "question": "Which stable version of the map viewer was the first to fix SVG export?",
+    "records": [
+      {
+        "topic": "Map viewer export regression",
+        "source": "Build diary",
+        "heading": "Vector output checks following release 1.8",
+        "text": "The SVG export bug in the map viewer first appeared in 1.8.2. The PNG files were unaffected."
+      },
+      {
+        "topic": "Map viewer export patch",
+        "source": "Community packaging log",
+        "heading": "First candidate for the spring maintenance release",
+        "text": "The SVG fix passed on candidate RC1, a test build we kept out of the stable channel."
+      },
+      {
+        "topic": "Stable map viewer releases",
+        "source": "Mirror announcement",
+        "heading": "Mirror delay on the evening of 14 May",
+        "text": "The first stable map viewer with working SVG export was 1.8.4. The mirror was a day behind the package registry."
+      },
+      {
+        "topic": "Map viewer PDF patch",
+        "source": "Desktop maintainers' digest",
+        "heading": "Follow-up to the SVG export repair",
+        "text": "The next stable build, 1.8.5, corrected the PDF margins. It included the earlier SVG repair."
+      }
+    ]
+  },
+  {
+    "question": "Which bay is on the revised return ticket for our tandem on the coast sleeper?",
+    "records": [
+      {
+        "topic": "Night train tandem booking",
+        "source": "Cycle booking email",
+        "heading": "Coast sleeper · Outward journey · Tandem reservation",
+        "text": "The cycle ticket shows bay 12 near the loading ramp."
+      },
+      {
+        "topic": "Sleeper booking after the timetable change",
+        "source": "Reissued ticket",
+        "heading": "Coast sleeper · Return journey · Tandem reservation",
+        "text": "The replacement ticket gives us bay 7 in the luggage carriage."
+      },
+      {
+        "topic": "Original sleeper bike allocation",
+        "source": "Initial booking receipt",
+        "heading": "Coast sleeper · Return journey · Tandem reservation",
+        "text": "The old ticket for bay 5 was cancelled when the timetable changed."
+      },
+      {
+        "topic": "Ben's cycle space",
+        "source": "Group leader's copy",
+        "heading": "Coast sleeper · Return journey · Solo bicycle",
+        "text": "Ben has bay 9 for the ride home. We booked the tandem separately."
+      }
+    ]
+  },
+  {
+    "question": "How many pear grafts on quince stock survived on the north wall at the September inspection?",
+    "records": [
+      {
+        "topic": "Pear graft trial in the walled garden",
+        "source": "Nursery notebook",
+        "heading": "North wall · Quince stock · Count at the end of May",
+        "text": "Of the 30 pear grafts, 24 had opened leaves by the first inspection."
+      },
+      {
+        "topic": "Pear trees after the dry spell",
+        "source": "Garden committee census",
+        "heading": "South wall · Quince stock · September inspection",
+        "text": "The late count came to 19 surviving pear grafts."
+      },
+      {
+        "topic": "Seedling rootstock comparison",
+        "source": "Orchard volunteers' ledger",
+        "heading": "North wall · Pear stock · September inspection",
+        "text": "The team counted 23 surviving pear grafts along the shaded wall."
+      },
+      {
+        "topic": "Late count of pear grafts",
+        "source": "West plot check sheet",
+        "heading": "North wall · Quince stock · September inspection",
+        "text": "After the dry spell there were 17 surviving pear grafts, including two with very little growth."
+      }
+    ]
+  },
+  {
+    "question": "What replaced the brass hooks on the blue heralds' cuffs for the opening performance of the procession?",
+    "records": [
+      {
+        "topic": "Sleeves for the procession coats",
+        "source": "Costume design book",
+        "heading": "Blue heralds · Pattern alterations for the torch scene",
+        "text": "The original sketch called for brass hooks to close the cuffs."
+      },
+      {
+        "topic": "Procession cuff repairs",
+        "source": "Costume crew handover",
+        "heading": "Blue heralds · Opening performance · Backstage alterations",
+        "text": "We replaced the brass hooks with cotton ties just before the cast went on."
+      },
+      {
+        "topic": "Green heralds in the torch scene",
+        "source": "Dresser's report",
+        "heading": "Opening performance · Procession costumes",
+        "text": "The brass hooks kept slipping, so the green heralds went on with wooden toggles at their wrists."
+      },
+      {
+        "topic": "Blue coat alterations after opening",
+        "source": "Wardrobe receipt",
+        "heading": "Second performance · Procession coats",
+        "text": "The blue heralds wore snap fasteners at the cuffs from the second night onwards."
+      }
+    ]
+  },
+  {
+    "question": "What time does observing start on the hill if the meteor watch moves to the reserve night on Saturday?",
+    "records": [
+      {
+        "topic": "Hilltop meteor watch",
+        "source": "Sky club poster",
+        "heading": "Perseid weekend · Main event on Friday",
+        "text": "The hilltop group starts observing at 22:30 on Friday if the sky is clear."
+      },
+      {
+        "topic": "Weather backup for the meteor watch",
+        "source": "Rain plan minutes",
+        "heading": "Perseid weekend · Reserve session on Saturday",
+        "text": "Saturday is the reserve night. The start time for observing on the hill remains undecided."
+      },
+      {
+        "topic": "Saturday telescope transport",
+        "source": "Rides sheet",
+        "heading": "Perseid weekend · Reserve arrangements",
+        "text": "The driver can leave the depot at 20:15 on Saturday with the telescopes."
+      },
+      {
+        "topic": "Saturday indoor sky workshop",
+        "source": "Venue booking record",
+        "heading": "Perseid weekend · Alternative event in the town hall",
+        "text": "The indoor talk starts at 21:00 on Saturday, even if the hilltop meteor watch goes ahead."
+      }
+    ]
+  },
+  {
+    "question": "What scale did we use for the timber footbridge model in the glass case at the public exhibition?",
+    "records": [
+      {
+        "topic": "Footbridge model for the council display",
+        "source": "Model shop order",
+        "heading": "Public exhibition · Timber footbridge · Display plinth",
+        "text": "The completed model is at 1:50 and fits in the glass case."
+      },
+      {
+        "topic": "Footbridge load demonstration",
+        "source": "Engineering lab file",
+        "heading": "Timber footbridge · Working test rig",
+        "text": "The model was built at 1:10 for strain measurements. It is too long for the exhibition case."
+      },
+      {
+        "topic": "Second model for the public display",
+        "source": "Urban design studio invoice",
+        "heading": "Public exhibition · Stone viaduct · Display plinth",
+        "text": "The completed model is at 1:75, with removable arches."
+      },
+      {
+        "topic": "Timber footbridge planning drawings",
+        "source": "Planning office register",
+        "heading": "Public exhibition · Plans mounted above the model",
+        "text": "The printed elevation of the footbridge is at 1:100. The model sits below it."
+      }
+    ]
+  },
+  {
+    "question": "Who received the timing chip from Jana Tor at the third changeover of the adult canal relay?",
+    "records": [
+      {
+        "topic": "Timing chip handover for the canal relay",
+        "source": "Volunteer radio log",
+        "heading": "Canal relay · Juniors · Third changeover",
+        "text": "Milo Sen took the timing chip from Jana Tor after the marshal cleared the lane."
+      },
+      {
+        "topic": "Canal relay baton exchange",
+        "source": "Club photographer's notes",
+        "heading": "Canal relay · Adults · Third changeover",
+        "text": "Jana Tor handed the baton to Ada Linn. The runners exchanged their timing chip separately."
+      },
+      {
+        "topic": "Timing chip collection at the finish",
+        "source": "Finish desk return sheet",
+        "heading": "Canal relay · Adults · End of the fourth leg",
+        "text": "The last runner returned the timing chip to Tess Nel at the finish desk."
+      },
+      {
+        "topic": "Adult relay timing check",
+        "source": "Checkpoint register",
+        "heading": "Canal relay · Adults · Third changeover",
+        "text": "Jana Tor passed the timing chip to Sol Mora at the start of the final leg."
+      }
+    ]
+  },
+  {
+    "question": "What percentage did the processor actually deduct from in-person card donations at the benefit concert?",
+    "records": [
+      {
+        "topic": "Donations through the public website",
+        "source": "Giving platform terms",
+        "heading": "Card donations · Standard percentage charge",
+        "text": "The platform deducts 2.4% on the website, in addition to the fixed processing fee."
+      },
+      {
+        "topic": "Card reader at the benefit concert",
+        "source": "Payments desk comparison",
+        "heading": "In-person donations · Card reader · Ordinary tariff",
+        "text": "The usual charge of 1.7% was waived for the concert in favour of a charity rate."
+      },
+      {
+        "topic": "Concert donation settlement",
+        "source": "Treasurer's reconciliation",
+        "heading": "Benefit concert · In-person card donations · Charity tariff",
+        "text": "The final statement shows a deduction of 0.8% from these donations. There was no fixed fee."
+      },
+      {
+        "topic": "Concert merchandise settlement",
+        "source": "Stall takings book",
+        "heading": "Benefit concert · Card reader · Record sales",
+        "text": "The card reader charged 1.2% on record sales. We kept donations in a separate account."
+      }
+    ]
+  }
+]

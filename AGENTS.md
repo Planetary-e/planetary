@@ -10,6 +10,8 @@ Read [engineering progress](docs/progress.md) before resuming the local network.
 
 ## Default product priority
 
+For [heading capture](docs/decisions/102-memory-capture.md), preserve [EXP-123](docs/experiments/EXP-123.md). Run `node --test tests/alpha-five-capture.cases.ts` and the owner browser checks. Test withdrawal, one-call disclosure, time limits, separate deletion and the original passage boundary. Keep the primary scores separate from follow-up diagnostics.
+
 For [topic context](docs/decisions/101-memory-context.md), preserve [EXP-122](docs/experiments/EXP-122.md). Run `node --test tests/alpha-five-context.cases.ts` and the owner browser checks. Treat adopted methods and frozen research candidates separately. Recheck both previews, reader changes, one-call disclosure, time limits, failed comparisons and withdrawal.
 
 For [local memory and the Evolver](docs/decisions/100-memory-evolution.md), preserve [EXP-121](docs/experiments/EXP-121.md). Run `node scripts/alpha-five-memory-order.ts` and the Alpha 5 memory cases. Keep answer quality separate from ranking. Check label approval per call, manual use, inspection isolation, time limits, explicit learning, expiry and reversal before proposing a change. No external inference.

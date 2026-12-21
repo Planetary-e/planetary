@@ -53,9 +53,14 @@ function Start({send}:{send:Send}){
   </section>
 }
 
-function Notes({notes,forget}:{notes:Note[],forget?:(id:string)=>void}){
+function Notes({notes,forget,headings,removeHeading}:{notes:Note[],forget?:(id:string)=>void,
+  headings?:Record<string,string>,removeHeading?:(id:string)=>void}){
   return <ul className="ob-list">{notes.map(n=><li key={n.id}>
     <strong className={'ob-tag ob-'+n.state}>{n.claim&&n.state==='confirmed'?'owner reviewed':n.state}</strong>
+    {headings?.[n.id]&&<><small>Private heading · {headings[n.id]}</small>
+      {removeHeading&&<button type="button" className={secondary} onClick={()=>{
+        if(confirm('Forget this heading and keep the original note?'))removeHeading(n.id)
+      }}>Forget heading</button>}</>}
     <p>{n.text}</p>
     <small>{n.claim?(n.claim.use==='inspect'?'Inspection only · ':'Reviewed statement · '):n.category&&n.category+' · '}{n.project&&'Project only · '}{n.source}{n.validUntil&&' · Current until '+date(n.validUntil)}{Number.isFinite(n.until)&&n.until>0&&n.until<8640000000000000?' · Delete '+date(n.until):''}</small>
     {forget&&<button type="button" className={secondary} aria-label={'Forget note · '+short(n.text)} onClick={()=>{if(confirm('Forget this note? Any AI draft using it may be removed.'))forget(n.id)}}>Forget note</button>}
@@ -82,7 +87,7 @@ function Memory({view,send}:{view:ObjectiveView,send:Send}){
         <button className={secondary} onClick={()=>send({kind:'forgetContact',id:r.id})}>Forget {r.name}</button>
       </li>)}</ul>
     </>}
-    <Notes notes={view.notes} forget={id=>send({kind:'forgetNote',id})}/>
+    <Notes notes={view.notes} headings={view.headings} removeHeading={id=>send({kind:'forgetHeading',id})} forget={id=>send({kind:'forgetNote',id})}/>
   </details>
 }
 
@@ -323,7 +328,7 @@ export function Objectives({letter,dismiss,consultation,view,send,busy,cancel,er
         <div className="ob-grid">
           <div className="ob-column" key={work?.id}>
             {work?<><ProjectTitle goal={work.goal}/>
-              <CatchUp key={view.notes.map(n=>n.id).join()} view={view} send={send}/>
+              <CatchUp key={JSON.stringify([work.id,view.notes.map(n=>n.id),Object.keys(view.headings??{})])} view={view} send={send}/>
               <Dependency work={work} send={send}/>
               <Strategy work={work} send={send}/>
               {work.confirmed&&!work.closed&&work.plan.mode!=='reconsider'&&!work.catchUp.conflicts.length&&

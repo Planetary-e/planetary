@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-123](EXP-123.md) tests whether preserving an original heading improves answers beyond approved topics alone, holding the retrieved notes fixed.
+
 [EXP-122](EXP-122.md) tests whether optional topic context improves cited answers when source labels remain private.
 
 [EXP-121](EXP-121.md) integrates local thinking for writing and lookup, then separates personal ranking from source labels on a crowded evidence bank.
