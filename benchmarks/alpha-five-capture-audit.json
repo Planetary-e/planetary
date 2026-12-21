@@ -1,0 +1,9 @@
+[
+  {"case":1,"arm":"topics","repeat":"span","contains":true,"calls":1,"input":400,"output":300,"ms":21909},
+  {"case":1,"arm":"capture","repeat":"span","contains":true,"calls":1,"input":453,"output":300,"ms":22181},
+  {"case":2,"arm":"capture","repeat":"span","contains":true,"calls":1,"input":460,"output":300,"ms":23092},
+  {"case":3,"arm":"capture","repeat":"span","contains":true,"calls":1,"input":441,"output":302,"ms":24531},
+  {"case":6,"arm":"capture","repeat":"span","contains":true,"calls":1,"input":441,"output":304,"ms":22319},
+  {"case":6,"arm":"topics","repeat":"span","contains":true,"calls":1,"input":393,"output":304,"ms":22519},
+  {"case":7,"arm":"capture","repeat":"span","contains":true,"calls":1,"input":457,"output":302,"ms":21679}
+]

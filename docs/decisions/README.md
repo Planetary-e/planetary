@@ -107,3 +107,4 @@ For cross-cutting changes, add a numbered file with date, context, alternatives,
 
 [Decision 004](004-open-source.md) establishes public development under the MIT license. Keep decision records in English.
 | [101](101-memory-context.md) | Alpha 5 preview | Compare owner-approved topic hints against plain passages and require correctly cited answers |
+| [102](102-memory-capture.md) | Alpha 5 preview | Preserve a project heading separately and compare exact answers on the same passages |

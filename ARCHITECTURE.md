@@ -4,6 +4,8 @@ The [Planetary glossary](docs/glossary.md) names the people, agent roles, proces
 
 ## Personal continuity
 
+[Decision 102](docs/decisions/102-memory-capture.md) stores an optional heading alongside an owner-confirmed project fact. A separate projection makes it available for a single approved lookup. Ranking, the Evolver, plans and external contributions remain independent of it.
+
 [Decision 101](docs/decisions/101-memory-context.md) adds opt-in topic context to the same memory reader. Two later local calls per approved comparison test a frozen candidate against plain evidence. The owner can inspect omitted project matches without another call. Changing the reader profile retires the trial.
 
 [Decision 100](docs/decisions/100-memory-evolution.md) separates the [memory assignment](src/objective/engines.ts) from ordinary drafting. An approved excerpt can be proposed as a memory. A question can retrieve a temporary excerpt with checked citations. A separate local Evolver trial can rerank eligible project records after prospective testing and approval. It has no model or permission authority.

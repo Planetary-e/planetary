@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 5 · Memory capture · 21 December 2026
+
+[Decision 102](decisions/102-memory-capture.md) lets the owner [separate the heading from the passage](alpha-5.md#keep-the-heading-with-a-project-fact). [EXP-123](experiments/EXP-123.md) scored 5/12 with approved topics and 5/12 with additional headings. Sole correct citations on the ten questions with reference answers improved from 6 to 10. Correct clarification fell from 1/2 to 0/2. Keep the extra context optional. Prioritize recognizing missing and disputed evidence before encouraging wider use.
+
 ## Alpha 5 · Memory context · 21 December 2026
 
 [Decision 101](decisions/101-memory-context.md) lets owners [inspect omitted matches and test topics](alpha-5.md#test-topic-hints). The actual local trial withdrew on its second check. On ten separate questions, [EXP-122](experiments/EXP-122.md) scored 1/10 with passages alone, 7/10 with all displayed topics and 5/10 with the frozen candidate. Every arm contained the intended source on seven of eight answerable questions. The useful change here was how context was presented. Personalized selection has yet to beat the simpler method. Leave both topic sharing and learning optional.
