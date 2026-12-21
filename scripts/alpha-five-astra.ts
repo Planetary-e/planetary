@@ -156,14 +156,23 @@ if(import.meta.main){
         return isolated(root,job,signal,profile)
       },set==='scale-remaining')
     }finally{rmSync(root,{recursive:true,force:true})}
-  }else if(set==='seven'&&permission==='--send-synthetic-only'&&mode&&process.argv.length===5){
+  }else if((set==='seven'||set==='routed')&&permission==='--send-synthetic-only'&&mode&&process.argv.length===5){
     const {paired}=await import('./seven-paired.ts')
     const root=mkdtempSync(join(tmpdir(),'planetary-astra-'))
     let attempts=0
     try{
       const auth=spawnSync('codex',['login','status'],{env,cwd:root,encoding:'utf8'})
       requireThat(auth.status===0&&/^Logged in using ChatGPT\s*$/m.test(auth.stdout+'\n'+auth.stderr))
-      await paired(mode,async(job,signal)=>{
+      if(set==='routed'){
+        const {routed,limit}=await import('./seven-routed.ts')
+        await routed(mode,async(job,profile,signal)=>{
+          requireThat(++attempts<=limit)
+          const formatted=formatCollaboration(job)
+          await included(root)
+          signal.throwIfAborted()
+          return isolated(root,formatted,signal,profile)
+        })
+      }else await paired(mode,async(job,signal)=>{
         requireThat(++attempts<=78&&['outreach','choose','offer','inspect','deliver'].includes(job.stage))
         const formatted=formatCollaboration(job)
         await included(root)

@@ -36,13 +36,7 @@ export function writing(i:number,packet:Packet,arm:string):Job{
 
 // Research only. The caller supplies the CLI, never case text or model settings.
 export async function paired(path:string,request:Request){
-  process.umask(0o077)
-  const bank=readFileSync(new URL('./seven-context-bank.ts',import.meta.url))
-  requireThat(createHash('sha256').update(bank).digest('hex')==='8434fd3d37f45f796a03dd271c4935322dc82f2727df746ff8e8cf901db6cb48')
-  const parent=realpathSync(path)
-  requireThat(/^\/private\/tmp\/planetary-seven-[a-zA-Z0-9.-]+$/.test(parent)&&!(statSync(parent).mode&0o077))
-  const home=join(parent,'context')
-  mkdirSync(home,{mode:0o700})
+  const home=prepareStudy(path)
   const signal=AbortSignal.timeout(45*60000)
   let ledger:(AgentUsage&{stage:string})[]=[],stage:string
   let disabled=false
@@ -101,4 +95,15 @@ export async function paired(path:string,request:Request){
       }
     }
   }finally{await engine.close()}
+}
+
+export function prepareStudy(path:string){
+  process.umask(0o077)
+  const bank=readFileSync(new URL('./seven-context-bank.ts',import.meta.url))
+  requireThat(createHash('sha256').update(bank).digest('hex')==='8434fd3d37f45f796a03dd271c4935322dc82f2727df746ff8e8cf901db6cb48')
+  const parent=realpathSync(path)
+  requireThat(/^\/private\/tmp\/planetary-seven-[a-zA-Z0-9.-]+$/.test(parent)&&!(statSync(parent).mode&0o077))
+  const home=join(parent,'context')
+  mkdirSync(home,{mode:0o700})
+  return home
 }
