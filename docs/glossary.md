@@ -2,6 +2,15 @@
 
 Use these names in design conversations, incident reports and experiments. They describe the local prototype. A name identifies a responsibility and stays useful when the model, device or implementation changes.
 
+## Evidence review
+
+[Decision 098](decisions/098-evidence-review.md) and [EXP-118](experiments/EXP-118.md) define scope, budgets and versions.
+
+- **Project update v2** records a shorter useful lifetime within retention. It cannot grant permissions. Measure current-record errors after correction, expiry and restart.
+- **Private follow-up v2** optionally selects confirmed records using the question. It cannot widen the authorized scope. Measure complete evidence, unsupported statements and complete masked answers per call.
+- **Reviewer · work check v1** inspects one submitted text against the chosen evidence. Measure false clears, false holds and tokens. No certification, tool or action rights.
+- **Reviewer · offer check v1** compares one offered skill with one needed contribution. Measure missed and unsuitable offers. No contact or eligibility rights.
+
 ## Personal continuity
 
 - **Project update**. A dated owner assertion, preference, opinion or observation with explicit source, scope and expiration. No execution rights.

@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 5 · 21 December 2026
+
+[Memory assessment](alpha-5-memory.md) and [117-experiment ledger](alpha-5-history.md). [EXP-118](experiments/EXP-118.md) found 10/30 complete masked replies with focused broader evidence against 7/30 before. Both produced five wrong replies, including an erroneous attribution of approval in the new arm. Keep scope explicit and selection optional. The reviewer missed seven flawed or incomplete replies. Separate suitability review avoided all unsuitable offers in this small bank and missed four suitable ones. No automatic decision or outreach. Next isolate recognition of the subject and object of a claim at write time and reading time.
+
 ## Alpha 5 · 20 December 2026
 
 [Personal continuity](alpha-5.md) carries the same fictional goal across seven days and three vault reopenings. The [year](alpha-5-year.md) matched equal-document replay on required facts and improved first contacts from 2/8 to 5/8. Three requests still missed. [Follow-up scoring](alpha-5-focus.md) reversed the relative ranking of narrow and broad context under masked review. [EXP-117](experiments/EXP-117.md) keeps the first failures, corrected replays, compute costs and the ten release questions. Stay synthetic. Prioritize an independently graded role, prerequisite and cost check with a manual baseline.

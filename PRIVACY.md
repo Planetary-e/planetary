@@ -8,6 +8,8 @@ Use invented records only. New entries have a topic, source, type and explicit l
 
 Each model job has one approval, no network fallback and no tool access. A project question can replace the last question and reply, stored for up to one day and included in that private report. A selection change alone does not erase it. No provider credentials are collected. A fictional free-text guest sees only an approved question. The reserved attempt survives failure. Raw replies stay outside the vault, inference, learning and downloads. Dismiss, reload or change state to clear the browser view. An active tab clears it after five minutes. Browser suspension or copying can outlast this interval. Do not rely on this as recall or secure erasure. Only a separate, supervised synthetic rehearsal uses a new guest vault.
 
+[Evidence review](docs/decisions/098-evidence-review.md) can retire a note before deletion. It remains in private memory and the owner's summary. The optional selector ranks current notes inside the chosen scope. A work check uses only the displayed objective or question, success criterion, selected texts and submitted work. An offer check uses only the entered requirement and the displayed skill. No automatic import of replies from other people. Never paste correspondence or private data. Results return temporarily to the browser. The ongoing workspace retains usage totals. Browser fields, retained sources and independent copies can outlive a review. A model's opinion cannot authorize disclosure or outreach.
+
 The [mobile deployment proposal](docs/alpha-5.md#safety-and-devices) is disabled. Local testing cannot authorize a real-device connection or a personal deployment.
 
 ## Alpha 4 rehearsal
