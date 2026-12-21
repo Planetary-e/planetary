@@ -4,6 +4,8 @@ Read [the findings and limitations](experiments/EXP-129.md). This is a fictional
 
 [EXP-130](experiments/EXP-130.md) compares checking a finished draft with solving the job afresh. Both quick and higher-effort checks missed a wrong total. See the [matched experiment and reproduction steps](alpha-7-context.md).
 
+[EXP-131](experiments/EXP-131.md) compares the same tasks with Astra high in isolated research sessions. The workspace below remains local.
+
 ## Try it in your project
 
 On the computer hosting the [Alpha 6 workspace](alpha-6.md), set up the [local model](local-network.md#local-gemma-setup) and run `npm run alpha:7`. This opens the same fictional workspace. Keep its launcher private and run only one copy. No external provider is used. Use `npm run alpha:6` to return to the previous controls.
