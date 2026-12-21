@@ -10,6 +10,9 @@ test('Drafting offers confirmed owner notes and current project facts in the app
     {...base,id:'d',text:'Other'},{...scoped,id:'e',project:'elsewhere'},
     {...base,id:'f',state:'outdated'},{...scoped,id:'g',state:'disputed'},
     {...base,id:'h',source:'Guest'},{...scoped,id:'i',category:'opinion'}]
-  assert.deepEqual(draftSources({id:'here',evidence,context:['Tables']}),[
+  assert.deepEqual(draftSources({id:'here',evidence,pool:evidence,context:['Tables']}),[
     {id:'a',text:'Tables',source:'Owner note'},{id:'b',text:'Tables',source:'Project record'}])
+  // A withdrawn person's name in the topic can exclude a record even when
+  // its body is identical to another allowed record.
+  assert.deepEqual(draftSources({id:'here',evidence:[{...scoped,topic:'withdrawn'}],pool:[base],context:['Tables']}),[])
 })
