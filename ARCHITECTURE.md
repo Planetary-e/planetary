@@ -4,6 +4,8 @@ The [Planetary glossary](docs/glossary.md) names the people, agent roles, proces
 
 ## Personal continuity
 
+[Task map v1](docs/decisions/104-task-requirements.md) records the capability a job requires and its historical evidence by profile. The owner guide and Memory Evolver share this reference. The local engine registry and permission checks operate independently of the scores.
+
 [Decision 103](docs/decisions/103-memory-verification.md) adds an optional second local reading after a valid first excerpt. A fresh worker reconstructs the answer from identical approved evidence. Only matching text and ordered citations can be shown when selected. The two readings share model weights. Agreement confers no authority.
 
 [Decision 102](docs/decisions/102-memory-capture.md) stores an optional heading alongside an owner-confirmed project fact. A separate projection makes it available for a single approved lookup. Ranking, the Evolver, plans and external contributions remain independent of it.

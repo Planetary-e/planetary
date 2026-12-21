@@ -2,6 +2,12 @@
 
 Use only invented information. Inés Vidal runs an engineering business, works on an open network and still has a life outside work. Try recovering her plan after an interrupted week. A model and another Planetary account are optional.
 
+## Compare task requirements
+
+Open **How I get help** and then **What can my settings handle?**. Expand **Simple tasks** to see how the saved reader performed with one supporting record. Open **Reasoning** to compare the same reader on questions requiring two citations. The results change only when you save a different selection. Check the warning before changing an engine during a topic trial.
+
+The comparisons use fictional examples. A blank comparison means the setting has no matched result. The app never sends a question to Astra. During a search trial, **What to check next** explains what the Memory Evolver recommends inspecting. No comparison starts a new trial or changes your settings. See [the full map and limits](decisions/104-task-requirements.md).
+
 ## Look up a fact in memory
 
 Source labels and note topics are optional. Both stay out of an ordinary lookup. When **Topics for this lookup** is available you can include the displayed project topics once. Check them for sensitive information even if the source labels stay private. **Review other project matches** shows records with matching words that were left out. Reading these records takes no model call.

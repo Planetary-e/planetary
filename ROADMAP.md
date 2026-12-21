@@ -4,6 +4,8 @@
 
 ## Alpha 5 · Personal intelligence
 
+[Decision 104](docs/decisions/104-task-requirements.md) distinguishes task requirements from model performance. Next test pre-inference task identification without grader labels, compare matched Gemma and Astra profiles, and measure harmful errors separately from abstention. Preserve owner control over each disclosure.
+
 [EXP-124](docs/experiments/EXP-124.md) tests agreement between two separate readings. Keep the second reading experimental. Next compare a single counterevidence prompt against a direct check of whether the evidence supports a proposed statement. Include false assertions drawn from the right record and correct answers phrased differently. Keep Astra as a paired synthetic reference.
 
 [EXP-123](docs/experiments/EXP-123.md) separates capturing source context from selecting records. Test whether a reader can detect a missing or disputed answer even when a nearby passage looks relevant. Keep heading use optional.

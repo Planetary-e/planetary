@@ -50,6 +50,15 @@ test('Mobile statement · check a proposed attribution, correct it, review scope
       return (await response.json()).view
     }
     await page.goto(app.url)
+    await open('How I get help')
+    await open('What can my settings handle?')
+    await open('Simple tasks')
+    await page.locator('summary:visible').getByText('Compare results · EXP-120',{exact:true}).click()
+    await page.getByText('Astra high · 8/8',{exact:true}).waitFor()
+    await page.getByText('Gemma 256 · 5/8',{exact:true}).first().waitFor()
+    assert.equal(await page.locator('option[value=astra]').count(),0)
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth))
+    await open('How I get help')
     await field('What would you like to accomplish?').fill('Review the festival poster credit.')
     await field('How will you know it worked?').fill('Check who agreed.')
     await submit('Start objective')
@@ -238,6 +247,8 @@ test('Mobile memory context · two owner checks, one-call disclosure and reporte
     await open('Look up a fact in memory')
     await open('Improve my memory search')
     await submit('Start a topic trial')
+    await page.getByText('What to check next',{exact:true}).waitFor()
+    assert.equal(calls.length,0)
     const question=page.getByLabel('What do you want to find?')
     const topics=page.getByLabel('Topics for this lookup')
     for(const [i,item] of items.entries()){

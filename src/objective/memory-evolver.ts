@@ -1,3 +1,5 @@
+import { assessTask } from './task-map.ts'
+import type { Assignment } from './engines.ts'
 import { topicGap } from './memory-context.ts'
 import type { Finding } from './memory-reader.ts'
 import { createHmac,randomBytes,randomUUID } from 'node:crypto'
@@ -12,6 +14,23 @@ export type MemoryStudyView={
   trained:number,checks:number,wins:number,monitored:number
 }
 export type MemoryStudy=MemoryStudyView&{since:number,last:number,key:string,tags:string[],dependencies:string[]}
+
+// Recommend a diagnostic only. The two training examples, approval gates
+// and private project scores are never evidence of general model ability.
+export function nextMemoryCheck(s:MemoryStudy,a:Assignment){
+  if(!s.context)return 'Check the first result on a new question. Ranking alone cannot validate an answer.'
+  if(s.phase==='withdrawn'){
+    if(s.context.lastCheck?.before&&!s.context.lastCheck.after)
+      return 'The original answer passed. Check whether a topic changed which evidence was shown.'
+    return 'Inspect the original records and the answer separately before starting another trial.'
+  }
+  const single=assessTask('single',a)
+  if(single.status==='manual')return 'Review the records yourself.'
+  if(single.status==='unknown')return 'Test a one-record question first. This setting lacks a matched reference.'
+  if(single.status==='misses')
+    return 'Check the copied words and the citation separately. This setting missed some one-record questions.'
+  return 'Check whether a topic helps on a new record. A single correct citation cannot establish a link between two records.'
+}
 
 export function describeStudy(s:MemoryStudy):MemoryStudyView{
   const {version,until,weights,phase,trained,checks,wins,monitored}=s

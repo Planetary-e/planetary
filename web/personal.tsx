@@ -1,3 +1,4 @@
+import { TaskMap } from './task-map.tsx'
 import { MemoryLookup } from './memory-lookup.tsx'
 import { MemoryWriter } from './memory-writer.tsx'
 import { focus } from '../src/objective/selection.ts'
@@ -54,6 +55,7 @@ export function Preferences({view,send}:Props){
       {view.memoryStudies?.some(row=>row.study.context)&&<p>Changing the memory engine erases topic trials across your projects.</p>}
       <button className={secondary}>Save processing choices</button>
     </form>
+    <TaskMap selection={resources}/>
     <small>Completed here since tracking began · {spent.calls} calls · {spent.input} input and {spent.output} output tokens · {(spent.ms/1000).toFixed(1)} seconds. Failed calls excluded.</small>
   </details>
 }

@@ -10,6 +10,8 @@ Read [engineering progress](docs/progress.md) before resuming the local network.
 
 ## Default product priority
 
+For [task requirements](docs/decisions/104-task-requirements.md), run `node scripts/alpha-five-task-map.ts` and `node --test tests/alpha-five-task-map.cases.ts`. Preserve the exact profile, tested method and matched cases. Keep an untested result unknown and separate a clean small sample from permission to act. Update the shared map when reviewing new evidence.
+
 Include Astra as a paired reference in future synthetic model-quality comparisons. Use the same frozen fictional cases and score independently. Keep external research separate from the product. Limit each run in advance to authorized included subscription usage, with checks before each request. Never spend extra credits, transmit owner data or silently substitute another model. Document missing comparisons when access or authorization is unavailable.
 
 For [memory verification](docs/decisions/103-memory-verification.md), run `node --test tests/alpha-five-verification.cases.ts` and `node scripts/alpha-five-verification-report.ts`. Preserve the [EXP-124](docs/experiments/EXP-124.md) reference, exact evidence preview, one-lookup approval, cancellation checks and default one-call path.
