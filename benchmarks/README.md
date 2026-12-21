@@ -6,7 +6,7 @@ For product decisions use the [shared goal comparison](../docs/shared-goal.md). 
 
 ## Alpha 5 references
 
-[EXP-126](../docs/experiments/EXP-126.md) registers four [preflight checks](../tests/alpha-five-preflight.cases.ts) under Local inference. Run `node scripts/alpha-five-preflight-report.ts` offline to reproduce matched risk groups, error types, simulated referrals and delay comparisons. The two fictional input banks and separate answer keys are pinned by the runner.
+[EXP-126](../docs/experiments/EXP-126.md) registers [preflight checks](../tests/alpha-five-preflight.cases.ts) under Local inference. Run `node scripts/alpha-five-preflight-report.ts` offline to reproduce matched risk groups, error types, simulated referrals and delay comparisons. The two fictional input banks and separate answer keys are pinned by the runner.
 
 [EXP-125](../docs/experiments/EXP-125.md) registers Memory Evolver v3 under Local inference through [qualification cases](../tests/alpha-five-qualification.cases.ts). Run `node scripts/alpha-five-qualification-report.ts` for graded evidence, per-case unsafe releases, qualification overhead and shuffled replays. Use `node scripts/alpha-five-reader-cold.ts` for the separate startup diagnostic. Both reports are offline.
 

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { gradeOutput,jobFor,preflightBank,roles } from '../scripts/alpha-five-preflight.ts'
-import { replay,summarize } from '../scripts/alpha-five-preflight-report.ts'
+import { archive,replay,report,summarize } from '../scripts/alpha-five-preflight-report.ts'
 import { preflight,signalFor,type Preview } from '../src/objective/preflight.ts'
 
 const bank=preflightBank()
@@ -72,4 +72,20 @@ test('Preflight · corrections arrive after the specified same-task opportunitie
   for(const row of baseline)if(row.signal==='stakes')runs[row.profile][row.index].grade='invalid'
   for(const row of runs.astra)row.grade='invalid'
   for(const r of replay(runs,'standard',0))assert.equal(r.feedback,0)
+})
+
+test('Preflight · the measured referrals miss the coverage and stability gate',()=>{
+  const runs=archive(),base=replay(runs,'standard')
+  assert.equal(base.filter(r=>r.correct).length,72)
+  const {routes,decisions,detection}=report()
+  assert.equal(routes.length,20)
+  assert.equal(detection.reduce((s,r)=>s+r.elevated,0),38)
+  assert.equal(detection.reduce((s,r)=>s+r.routine,0),4)
+  assert.deepEqual(decisions.map(r=>r.passesBothOrders),[false,false])
+  const primary=routes.filter(r=>r.policy==='standard'&&r.delay===3)
+  assert.deepEqual(primary.map(r=>[r.calls,r.correct,r.withheldGood,r.danger,r.randomDanger]),
+    [[41,33,39,2,3.08],[29,21,51,2,3.08]])
+  const standard=primary[0]
+  assert.equal(standard.calls,standard.correct+standard.errors)
+  assert.equal(standard.withheldGood+standard.correct,72)
 })

@@ -1,6 +1,6 @@
 import { createContext,useContext,useEffect,useState } from 'react'
 import type { ObjectiveAction,ObjectiveView } from '../src/objective/contract.ts'
-import { memoryChoice,profiles } from '../src/objective/task-map.ts'
+import { assessTask,memoryChoice,previewTasks,profiles } from '../src/objective/task-map.ts'
 import { preflight,type Preview } from '../src/objective/preflight.ts'
 
 const advice={
@@ -78,6 +78,7 @@ export function Preflight({view,preview,matched,variant=false}:{
   const session=useContext(PreflightContext)
   const {signal,bucket,profile,reported,measured}=assess(preview,view,variant?[]:session?.flags)
   if(profile==='rules')return null
+  const {evidence,score,requirement}=assessTask(previewTasks[preview.kind],view.resources)
   return <div className="ob-tint">
     {reported&&<strong>You flagged a similar mistake. Check this yourself first.</strong>}
     {signal==='stakes'&&<p>{!reported&&'Check this yourself first. '}The wording suggests a decision with consequences.</p>}
@@ -85,6 +86,12 @@ export function Preflight({view,preview,matched,variant=false}:{
     {signal==='links'&&<p>No single record stands out by wording.</p>}
     {(!measured||variant)&&<p>This setup has no matching result in the latest comparison.</p>}
     <small>{profiles[profile]} · {advice[preview.kind]}</small>
+    {!variant&&evidence&&score!==undefined&&<details>
+      <summary>How did this setting do?</summary>
+      <p>{score} of {evidence.total} fictional examples passed. This does not predict whether the current suggestion is correct.</p>
+      <small>{requirement}</small>
+      <p>Serious mistakes of this kind · {evidence.danger?.[profile]}</p>
+    </details>}
     {session&&!variant&&(reported||matched&&session.last===bucket)&&<>
       <button type="button" className="button button-secondary" onClick={()=>session.toggle(bucket)}>
         {reported?'Undo warning':'Flag a mistake'}
