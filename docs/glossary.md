@@ -2,6 +2,10 @@
 
 Use these names in design conversations, incident reports and experiments. They describe the local prototype. A name identifies a responsibility and stays useful when the model, device or implementation changes.
 
+## Memory lookup v1 and Memory Evolver v1
+
+[Memory lookup](../src/objective/memory-reader.ts) is the private short-answer reader. It checks copied answers against owner-approved records. [Memory Evolver](../src/objective/memory-evolver.ts) is the local ranking process for one project. Its versioned weights can affect which records an owner previews. Neither can change a permission or create a memory. [Decision 100](decisions/100-memory-evolution.md) defines the limits. [EXP-121](experiments/EXP-121.md) measures first position, inclusion, source-backed answers, owner corrections and rollback.
+
 ## Memory writer v1
 
 The [Memory writer](decisions/099-memory-writer.md) proposes evidence from a single supplied excerpt inside an objective. It can neither save, classify for the owner, replace, authorize nor contact. The workspace validates the owner command and applies expiry. Measure per-field accuracy, incorrect positive classifications in research, strict answers with citations, correction burden and tokens in [EXP-119](experiments/EXP-119.md).

@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-121](EXP-121.md) integrates local thinking for writing and lookup, then separates personal ranking from source labels on a crowded evidence bank.
+
 [EXP-120](EXP-120.md) changes the model while holding corrected evidence fixed. It separates answer phrases, complete citations, abstentions and the classification of refusals.
 
 [EXP-119](EXP-119.md) compares verbatim turns, automated extraction, simulated owner-corrected records and exact evidence with the same local model. It retains a refusal classification failure.

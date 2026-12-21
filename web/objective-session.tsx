@@ -52,8 +52,8 @@ export function ObjectiveSession({token}:{token:string|null}){
     return ()=>clearTimeout(timer)
   },[state?.revision,state?.view.expires,state?.view.now])
   useEffect(()=>{
-    if(!state?.letter&&!state?.view.review&&!state?.view.proposal)return
-    const timer=setTimeout(()=>show(current=>current===state?{...state,letter:undefined,view:{...state.view,review:undefined,proposal:undefined}}:current),5*60*1000)
+    if(!state?.letter&&!state?.view.review&&!state?.view.proposal&&!state?.view.finding)return
+    const timer=setTimeout(()=>show(current=>current===state?{...state,letter:undefined,view:{...state.view,review:undefined,proposal:undefined,finding:undefined}}:current),5*60*1000)
     return ()=>clearTimeout(timer)
   },[state])
   if(!state)return <main className="loading-screen">{error?<div role="alert">{error} <button type="button" onClick={()=>location.reload()}>Reload</button></div>:'Opening your objectives…'}</main>

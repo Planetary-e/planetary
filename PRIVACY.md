@@ -4,6 +4,8 @@
 
 ## Alpha 5 synthetic workspace
 
+[Memory lookup](docs/decisions/100-memory-evolution.md) shows up to four current records. Only their numbered texts and the question go to the approved offline worker unless the owner includes visible source labels for that call. Results are transient. The separate project trial retains private duplicate checks, evidence links and ranking statistics for no longer than seven days or the earliest contributing evidence deadline. The private export includes visible learning summaries. Downloaded copies cannot be recalled.
+
 [Attributed memory](docs/decisions/099-memory-writer.md) accepts one deliberately supplied fictional passage. No automatic import, guest correspondence, transcript or background learning. Only the displayed speaker and words go to the local proposal job. Manual entry skips inference. The node sees the original excerpt to check exact spans on save. It keeps the selected quote, attribution, source label, status, project, use and deadlines in the encrypted record. A selected quote can be the entire passage. The owner chooses classification separately. Private inspection is the default. Local reuse requires explicit selection and a current record. No inference choice grants transmission rights.
 
 Temporary suggestions expire from the active view after five minutes, a workspace change or reload. Form fields can remain until cleared. Browser suspension or independent copies can outlive these limits. Use **Clear statement** when leaving an unfinished draft. Private exports include saved claims. Forgetting removes the record from the current store, without guaranteeing that other retained material cannot imply it.

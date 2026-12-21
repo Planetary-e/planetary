@@ -6,6 +6,8 @@ For product decisions use the [shared goal comparison](../docs/shared-goal.md). 
 
 ## Alpha 5 references
 
+[EXP-121](../docs/experiments/EXP-121.md) registers Memory lookup v1 and Memory Evolver v1 under Local inference through [memory cases](../tests/alpha-five-memory.cases.ts). Run `node scripts/alpha-five-memory-order.ts` for first position, top-four presence, changed conventions and rollback. Use the linked report for answer support, latency, usage and disclosure controls.
+
 [EXP-120](../docs/experiments/EXP-120.md) holds corrected records fixed and compares model and reasoning choices. Run `node scripts/alpha-five-model-report.ts` offline and `node --test scripts/alpha-five-model-report.test.ts` to check pairing, fixture scope and included-usage gating. The historical Gemma reader and writer measurements remain in EXP-119. New research-only launch controls change the source digest of the local engine. Preserve earlier fingerprints and compare their results only through declared study contrasts.
 
 [EXP-119](../docs/experiments/EXP-119.md) registers Memory writer v1 under Local inference through [writer cases](../tests/alpha-five-writer.cases.ts). Run `node scripts/alpha-five-writer.ts --first` and `node scripts/alpha-five-writer.ts` for archived comparisons. Measure strict source-backed answers, stance mistakes, lost evidence, incorrect abstentions, write costs and affected rights. The model schema changed. Repeat the existing platform comparison with offline Qwen and `--live` for the older tasks.

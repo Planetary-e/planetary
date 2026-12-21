@@ -29,3 +29,31 @@ export function focus(pool:Note[],question:string,objective:string,projectOnly:b
   if(!chosen.some(x=>x.direct))chosen.splice(3,1,scored.find(x=>x.direct)!)
   return chosen.map(x=>x.note)
 }
+// Memory lookup v1. The model never sees ranking features, source labels
+// or other projects. This list is a proposal until the owner approves it.
+export const fields=['subject','item','source label','passage'] as const
+export type Weights=[number,number,number,number]
+export function signals(note:Note,question:string):Weights{
+  const query=words(question)
+  const match=(s:string)=>Math.min(3,[...words(s)].filter(t=>query.has(t)).length)
+  return [match(note.claim?.subject??''),match(note.claim?.object??note.topic??''),
+    match(note.source),match(note.claim?.quote??note.text)]
+}
+export function lookupNotes(pool:Note[],question:string,project:string,broader:boolean,weights?:Weights){
+  const eligible=pool.filter(n=>n.state==='confirmed'&&(!n.claim||n.claim.use==='evidence'&&n.claim.status!=='uncertain')&&
+    (n.project===project||broader&&!n.project))
+  const matches=focus(eligible,question,'',false)
+  const order=[...matches,...eligible.filter(n=>!matches.includes(n)&&
+    (eligible.length<=4||signals(n,question).some(Boolean)))]
+  // On small projects keep all the evidence, including related records
+  // with no shared terms. A larger pool needs at least one match.
+  if(!matches.length&&order.length>4)return []
+  if(weights&&!broader){
+    const score=(n:Note)=>signals(n,question).reduce((sum,x,i)=>sum+x*weights[i],0)
+    order.sort((a,b)=>score(b)-score(a))
+  }
+  return order.slice(0,4)
+}
+export function lookupContext(notes:Note[],labels=false){
+  return notes.map(n=>labels?'Source: '+n.source+' · '+n.text:n.text)
+}

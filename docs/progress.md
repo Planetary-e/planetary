@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 5 · Memory Evolver · 21 December 2026
+
+[Decision 100](decisions/100-memory-evolution.md) integrates Gemma medium for memory generation and retrieval with manual alternatives. [EXP-121](experiments/EXP-121.md) measures one approved trial. The desired source ranked first on 9/12 scripted questions after learning, up from 5/12. On independent crowded questions first rank fell from 2/5 to 1/5. Both orders scored 3/5 actual Gemma answers without source labels and 5/5 with one-time label approval. Keep the Evolver experimental. Verify broader usefulness under changed conditions before recommending adoption. [Local instructions](alpha-5.md#look-up-a-fact-in-memory).
+
 ## Alpha 5 · Model comparison · 21 December 2026
 
 [EXP-120](experiments/EXP-120.md) separates writing from reasoning over identical owner-corrected records. Astra at high effort scored 24/24 original and 12/12 fresh strict answers against Gemma without thinking at 14/24 and 8/12. Nine of fourteen gains recovered complete citations for an already correct phrase. On the same CPU, 256 extra thinking tokens raised Gemma to 17/24 and 12/12 but regressed three previously correct single-source answers. Extra thinking reduced missed refusals from six to one on the six fresh refusals. Keep the owner in control of status and processing location. No new product provider or automatic route.

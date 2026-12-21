@@ -1,3 +1,4 @@
+import './alpha-five-memory.cases.ts'
 import './alpha-five-writer.cases.ts'
 import './alpha-five-review.cases.ts'
 import './alpha-five-owner.cases.ts'

@@ -4,6 +4,8 @@
 
 ## Alpha 5 · Personal intelligence
 
+[EXP-121](docs/experiments/EXP-121.md) integrates local thinking into memory and tests owner-taught retrieval order. Keep learning opt-in. Measure when a changed rank improves the actual cited answer and when a clearer source label is sufficient.
+
 [EXP-119](docs/experiments/EXP-119.md) keeps memory writing owner-reviewed. Next test source attribution across two linked claims and explicit abstention on missing authority. Compare direct source inspection with generated answers before automating further.
 
 [EXP-118](docs/experiments/EXP-118.md) prioritizes who asserted what about which object, under which permission and for how long. Test this on new conversations before introducing unattended memory writes, automatic verification or contact recommendations. Keep the current question selector optional.

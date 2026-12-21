@@ -1,9 +1,11 @@
 import { attribution,checkExcerpt,claimTopic,describeClaim,type Claim } from './claim.ts'
-import { proposeClaim } from './writer.ts'
+import { describeStudy,liveStudy,startStudy,teach,type MemoryStudy } from './memory-evolver.ts'
+import { memoryJob,readFinding,type Finding } from './memory-reader.ts'
+import { memoryCall,proposeClaim } from './writer.ts'
 import { inspect,type Inspection } from './review.ts'
-import { focus } from './selection.ts'
+import { focus,lookupContext,lookupNotes } from './selection.ts'
 import { catchUp } from './continuity.ts'
-import { localEngine,standard,validateAssignment,type Assignment } from './engines.ts'
+import { memoryEngine,localEngine,standard,validateAssignment,type Assignment } from './engines.ts'
 import { assess,type Need } from './dependency.ts'
 import { reviewDependency } from './dependency-model.ts'
 import { beginProcedure,describeProcedure,liveProcedure,manageProcedure,observeProcedure,suggestProcedure,type Procedure } from './procedure.ts'
@@ -20,7 +22,7 @@ import { reason } from './reasoning.ts'
 
 type Goal={
   id:string,goal:string,criterion:string,confirmed:boolean,created:number,
-  answer?:Reflection,draftEngine?:string,reviewEngine?:string,need?:Need,assessment?:Awaited<ReturnType<typeof reviewDependency>>,
+  study?:MemoryStudy,answer?:Reflection,draftEngine?:string,reviewEngine?:string,need?:Need,assessment?:Awaited<ReturnType<typeof reviewDependency>>,
   procedureGrant?:number,procedureVersion?:number,acceptedStep?:string,
   grant?:number,manual?:Check[],completed:string[],extra:string[],closed?:{success:boolean,outcome:string},
   ai?:Awaited<ReturnType<typeof reason>>&{sources:string[],example?:true},
@@ -80,6 +82,7 @@ function removeNotes(s:Workspace,ids:string[]){
     // Completed tasks can contain source-derived wording too.
     const visible=affected.filter(n=>!n.project||n.project===g.id)
     if(visible.length)delete g.answer
+    if(g.study?.dependencies.some(id=>ids.includes(id)))delete g.study
     if(g.ai&&(g.ai.sources.some(x=>ids.includes(x))||
       recall(s.notes,g.goal+' '+g.criterion,g.id).some(n=>n.topic&&visible.some(v=>v.topic===n.topic))))resetPlan(g)
     else if(!g.ai){
@@ -116,15 +119,22 @@ function prune(s:Workspace,now:number){
     for(const n of inactive){n.state='outdated';s.notes.push(n)}
   }
   for(const g of s.goals){
+    if(g.study&&!liveStudy(g.study,now))delete g.study
     if(g.answer&&(g.answer.at>now||g.answer.until<=now))delete g.answer
     if(!s.procedure||s.procedure.since!==g.procedureGrant){delete g.procedureGrant;delete g.procedureVersion}
     if(!s.learning||s.learning.since!==g.grant)delete g.grant
     for(const a of g.answers)if(a.status==='committed'&&(now<a.at||now>=a.until))retire(s,g,a,true)
   }
+  // Corrections, disputes and withdrawals must also retire derived ranking.
+  for(const g of s.goals)if(g.study){
+    const {pool}=eligibleRecords(s,g)
+    if(g.study.dependencies.some(id=>!pool.some(n=>n.id===id&&n.project===g.id)))delete g.study
+  }
 }
 export function expiration(s:Workspace){
   const times=[...s.notes.map(n=>n.state==='outdated'?n.until:Math.min(n.until,n.validUntil??n.until)),...s.known.map(x=>x.until),...s.goals.flatMap(g=>g.answers.filter(a=>a.status==='committed').map(a=>a.until))]
   for(const g of s.goals)if(g.answer)times.push(g.answer.until)
+  for(const g of s.goals)if(g.study)times.push(g.study.until)
   if(s.procedure)times.push(s.procedure.until)
   if(s.learning)times.push(s.learning.until)
   return times.length?Math.min(...times):undefined
@@ -135,12 +145,17 @@ export function pruned(s:Workspace,now:number){
   return updated
 }
 
-function prepare(s:Workspace,g:Goal,now:number){
-  const query=g.goal+' '+g.criterion
+function eligibleRecords(s:Workspace,g:Goal){
   const unavailable=s.goals.flatMap(row=>row.answers.filter(a=>a.status!=='committed'&&!a.expired)
     .map(a=>listingById(a.id)!.name.toLowerCase()))
   const excluded=(text:string)=>unavailable.some(x=>words(text).has(x))
   const pool=scopedNotes(s.notes,g.id).filter(n=>n.state==='confirmed'&&!excluded(n.text+' '+n.source+' '+(n.topic??'')))
+  return {pool,excluded,unavailable}
+}
+
+function prepare(s:Workspace,g:Goal,now:number){
+  const query=g.goal+' '+g.criterion
+  const {pool,excluded,unavailable}=eligibleRecords(s,g)
   const relevant=recall(s.notes,query,g.id)
   const disputed=relevant.some(n=>n.category&&n.state==='disputed')
   const evidence=relevant.filter(n=>!excluded(n.text+' '+n.source))
@@ -259,18 +274,23 @@ function prepare(s:Workspace,g:Goal,now:number){
   const usage=ai&&{calls:ai.calls,input:ai.input,output:ai.output,ms:ai.ms}
   const canAskGuest=!s.guestAsked&&!!g.confirmed&&!g.closed&&g.need!=='solo'&&canConsult(query)&&
     !grounding?.blocked&&plan.mode!=='reconsider'&&!summary.conflicts.length
-  const canAsk=!!engine.start&&!g.closed&&!disputed&&plan.mode!=='reconsider'&&!grounding?.blocked
-  return {signals,sources,excluded,view:{pool,projectContext:sources.filter(n=>n.project===g.id).map(n=>n.text),canAsk,answer:g.answer,canAskGuest,catchUp:summary,draftEngine:engine.label,draftLimit:engine.ceiling,previousEngine:ai?g.draftEngine??'Gemma':undefined,example:ai?.example,dependency,suggestedTask,procedureEligible,grounding,id:g.id,goal:g.goal,criterion:g.criterion,confirmed:g.confirmed,plan,tasks,checks,suggested,next,
+  const memory=memoryEngine(s.resources??standard)
+  const open=!g.closed&&!disputed&&plan.mode!=='reconsider'&&!grounding?.blocked
+  const canAsk=!!engine.start&&open
+  return {signals,sources,excluded,view:{pool,
+    memoryEngine:memory.label,memoryLimit:memory.ceiling,canLookup:open&&!!memory.start,
+    study:g.study&&describeStudy(g.study),projectContext:sources.filter(n=>n.project===g.id).map(n=>n.text),canAsk,answer:g.answer,canAskGuest,catchUp:summary,draftEngine:engine.label,draftLimit:engine.ceiling,previousEngine:ai?g.draftEngine??'Gemma':undefined,example:ai?.example,dependency,suggestedTask,procedureEligible,grounding,id:g.id,goal:g.goal,criterion:g.criterion,confirmed:g.confirmed,plan,tasks,checks,suggested,next,
     calculations:facts,evidence,context,contacts:disputed||grounding?.blocked||g.closed||draft.mode==='reconsider'?[]:contacts,replies,report,verdict,closed:g.closed,usage,canReason,canFinish,canChange,learningEligible}}
 }
 export function display(state:Workspace,now:number):ObjectiveView{
   const s=pruned(state,now),g=s.goals.find(x=>x.id===s.selected)
-  return {now,resources:{...s.resources??standard},spent:s.spent??{calls:0,input:0,output:0,ms:0},expires:expiration(s),goals:s.goals.map(x=>({id:x.id,goal:x.goal,closed:!!x.closed})),
+  return {now,memoryStudies:s.goals.flatMap(row=>row.study?[{project:row.id,study:describeStudy(row.study)}]:[]),resources:{...s.resources??standard},spent:s.spent??{calls:0,input:0,output:0,ms:0},expires:expiration(s),goals:s.goals.map(x=>({id:x.id,goal:x.goal,closed:!!x.closed})),
     notes:s.notes,relationships:s.known.map(x=>({...x,name:listingById(x.id)!.name})),
     procedure:s.procedure&&describeProcedure(s.procedure,now),learning:s.learning&&describe(s.learning,now),current:g&&prepare(s,g,now).view}
 }
 
-export type Services={proposeClaim?:typeof proposeClaim,onProposal?:(claim?:Omit<Claim,'status'>)=>void,inspect?:typeof inspect,onReview?:(review:Inspection)=>void,reviewNeed?:typeof reviewDependency,reason?:typeof reason,exchange?:Exchange,clock?:()=>number}
+export type Services={readMemory?:typeof memoryCall,onFinding?:(finding:Finding)=>void,
+  proposeClaim?:typeof proposeClaim,onProposal?:(claim?:Omit<Claim,'status'>)=>void,inspect?:typeof inspect,onReview?:(review:Inspection)=>void,reviewNeed?:typeof reviewDependency,reason?:typeof reason,exchange?:Exchange,clock?:()=>number}
 // This is the only mutation entry point. The browser supplies intent and
 // approval. The server reconstructs evidence, recipient, message and costs.
 export async function change(state:Workspace,cmd:ObjectiveAction,now:number,signal:AbortSignal,services:Services={}){
@@ -399,10 +419,49 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
   requireThat(g&&(!g.closed||cmd.kind==='forgetAnswer'||cmd.kind==='withdraw'||cmd.kind==='remember'))
   const {signals,sources,excluded,view:v}=prepare(s,g,now)
   switch(cmd.kind){
+    case 'lookup':{
+      shape(cmd,'approved,broader,context,ids,kind,'+(cmd.labels===true?'labels,':'')+'project,question')
+      const engine=memoryEngine(s.resources??standard)
+      requireThat(cmd.project===g.id&&cmd.approved===true&&typeof cmd.broader==='boolean'&&
+        engine.start&&services.onFinding&&v.canLookup)
+      const question=clean(cmd.question,240)
+      const notes=lookupNotes(v.pool,question,g.id,cmd.broader,g.study?.phase==='active'?g.study.weights:undefined)
+      requireThat(!excluded(question)&&notes.length&&JSON.stringify(cmd.ids)===JSON.stringify(notes.map(n=>n.id))&&
+        JSON.stringify(cmd.context)===JSON.stringify(lookupContext(notes,cmd.labels)),'Check the records again before searching.')
+      const result=await (services.readMemory??memoryCall)(memoryJob(question,notes,cmd.labels),signal,engine.start,engine.config)
+      guard()
+      meter(result)
+      services.onFinding(readFinding(result.raw,notes))
+      break
+    }
+    case 'startMemoryStudy':
+      shape(cmd,'approved,kind,project')
+      requireThat(!g.study&&cmd.approved===true&&cmd.project===g.id)
+      g.study=startStudy(now)
+      break
+    case 'teachMemory':{
+      shape(cmd,'approved,kind,project,question,target,version')
+      const question=clean(cmd.question,240)
+      requireThat(!excluded(question)&&cmd.approved===true&&cmd.project===g.id&&g.study&&cmd.version===g.study.version)
+      teach(g.study,v.pool,g.id,question,cmd.target,now)
+      break
+    }
+    case 'approveMemory':
+      shape(cmd,'approved,kind,project,version')
+      requireThat(cmd.approved===true&&cmd.project===g.id&&g.study?.phase==='ready'&&
+        cmd.version===g.study.version&&g.study.wins>=2)
+      g.study.phase='active'
+      g.study.last=now
+      break
+    case 'forgetMemoryStudy':
+      shape(cmd,'kind,project,version')
+      requireThat(cmd.project===g.id&&g.study&&cmd.version===g.study.version)
+      delete g.study
+      break
     case 'proposeClaim':{
       shape(cmd,'approved,input,kind,project')
       checkExcerpt(cmd.input)
-      const engine=localEngine(s.resources??standard,'draft')
+      const engine=memoryEngine(s.resources??standard)
       requireThat(cmd.approved===true&&cmd.project===g.id&&services.onProposal&&engine.start&&
         !excluded(cmd.input.speaker+' '+cmd.input.text))
       const result=await (services.proposeClaim??proposeClaim)(cmd.input,signal,engine.start,engine.config)
@@ -441,7 +500,7 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
         cmd.projectOnly?sources.filter(n=>n.project===g.id):sources
       if(cmd.focused)requireThat(projection.length>0)
       const context=projection.map(n=>n.text)
-      const engine=localEngine(s.resources??standard,'draft')
+      const engine=cmd.focused?memoryEngine(s.resources??standard):localEngine(s.resources??standard,'draft')
       requireThat(engine.start&&v.canAsk&&cmd.approved===true&&(!cmd.projectOnly||projection.length)&&JSON.stringify(cmd.context)===JSON.stringify(context))
       // No previous answer, correspondence, task or project export is input.
       // Original intent remains visible to the model even for a short follow-up.
@@ -603,6 +662,7 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
     case 'finish':
       shape(cmd,'kind,outcome,success')
       requireThat(typeof cmd.success==='boolean'&&(!cmd.success||v.canFinish))
+      delete g.study
       g.closed={success:cmd.success,outcome:clean(cmd.outcome,200)}
       if(s.procedure&&v.procedureEligible)s.procedure=observeProcedure(s.procedure,{
         id:g.id,criterion:g.criterion,outside:v.dependency.need==='outside',tasks:g.extra,success:cmd.success

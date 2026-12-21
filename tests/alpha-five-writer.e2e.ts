@@ -1,3 +1,5 @@
+import { firstStore } from '../src/first-store.ts'
+import { portfolio } from '../scripts/alpha-five-memory-order.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync,rmSync } from 'node:fs'
@@ -7,13 +9,19 @@ import { chromium } from 'playwright'
 import { firstOwner } from '../scripts/first-owner.ts'
 import type { Services } from '../src/objective/workspace.ts'
 
-test('Mobile statement · check a proposed attribution, correct it, review scope and save without a provider',{timeout:150000},async()=>{
+test('Mobile statement · check a proposed attribution, correct it, review scope and save without a provider',{timeout:280000},async()=>{
   const root=mkdtempSync(join(tmpdir(),'planetary-attribution-')),prior=process.env.PLANETARY_RUNTIME
   process.env.PLANETARY_RUNTIME=root
   const live=process.env.PLANETARY_WRITER_LIVE==='1'
   const quote='Ada refused the poster credit.'
   const input={speaker:'Dani',text:quote+' Another file concerned the flyer.'}
-  const services:Services=live?{}:{proposeClaim:async excerpt=>{
+  let withLabels=false
+  const services:Services=live?{}:{readMemory:async(job,_,__,config)=>{
+    assert.deepEqual(config,{effort:'medium',loop:false})
+    assert.equal(JSON.stringify(job).includes('Studio log'),withLabels)
+    return {raw:JSON.stringify({answer:'Ada',source:1,other:0,question:''}),input:72,output:20,ms:23}
+  },proposeClaim:async (excerpt,_,__,config)=>{
+    assert.deepEqual(config,{effort:'medium',loop:false})
     assert.deepEqual(excerpt,input)
     return {claim:{subject:'Ada',object:'credit',status:'asserted',quote},input:92,output:22,ms:32}
   }}
@@ -69,6 +77,29 @@ test('Mobile statement · check a proposed attribution, correct it, review scope
     assert.equal(saved.notes[0].claim.status,'denied')
     assert(!JSON.stringify(saved).includes('Another file concerned'))
     assert(saved.current.context.some((x:string)=>x.includes('Ada refused')))
+    assert.equal(saved.current.memoryLimit,448)
+    await open('Look up a fact in memory')
+    await field('What do you want to find?').fill('Who refused the poster credit? Give only the name.')
+    const lookup=await submit('Check these records')
+    assert.equal(lookup.spent.calls,2)
+    if(live)console.log('Offline lookup',lookup.finding?.result?.answer==='Ada',lookup.spent)
+    assert.equal(lookup.finding.result.answer,'Ada')
+    assert.deepEqual(lookup.finding.result.ids,[saved.notes[0].id])
+    await page.getByText('Unverified excerpt · Gemma with thinking',{exact:true}).waitFor()
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth))
+    if(!live){
+      await field('What do you want to find?').fill('Who declined credit in the Studio log?')
+      await page.getByText('Some words in your question match a label',{exact:false}).waitFor()
+      const labels=field('Include the displayed source labels in this call')
+      assert(!await labels.isChecked())
+      await labels.check()
+      withLabels=true
+      await submit('Check these records')
+      assert(!await labels.isChecked())
+      await page.getByText('Source labels included for this result.',{exact:true}).waitFor()
+    }
+    await button('Clear lookup').click()
+    assert.equal(await field('What do you want to find?').inputValue(),'')
     await app.close()
     app=await firstOwner(undefined,true,services)
     await page.goto(app.url)
@@ -77,6 +108,7 @@ test('Mobile statement · check a proposed attribution, correct it, review scope
     await submit('Save processing choices')
     await open('Remember a statement')
     assert(!await button('Suggest a record').count())
+    assert(!await button('Check these records').count())
     await page.getByLabel('Record to replace').selectOption(saved.notes[0].id)
     await field('Who said this?').fill('Dani')
     await field('Original words').fill('Ada might reconsider the poster.')
@@ -89,13 +121,64 @@ test('Mobile statement · check a proposed attribution, correct it, review scope
     assert(!JSON.stringify(revised).includes('Ada refused'))
     assert.equal(revised.notes[0].claim.use,'inspect')
     assert(!JSON.stringify(revised.current).includes('might reconsider'))
-    assert.equal(revised.spent.calls,1)
+    assert.equal(revised.spent.calls,live?2:3)
     assert.equal(external.length,0)
   }finally{
     await app.close()
     await browser.close()
     if(prior===undefined)delete process.env.PLANETARY_RUNTIME
     else process.env.PLANETARY_RUNTIME=prior
+    rmSync(root,{recursive:true,force:true})
+  }
+})
+test('Mobile memory search · teach, test, approve and reverse a private order without inference',async()=>{
+  const root=mkdtempSync(join(tmpdir(),'planetary-order-')),previous=process.env.PLANETARY_RUNTIME
+  process.env.PLANETARY_RUNTIME=root
+  const {s,questions}=await portfolio(Date.now()-1000)
+  const store=firstStore('first-owner')
+  store.saveWorkspace({...s,resources:{draft:'rules',dependency:'rules'}})
+  store.close()
+  const app=await firstOwner(undefined,true)
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  try{
+    const page=await browser.newPage({viewport:{width:375,height:812},isMobile:true,hasTouch:true})
+    page.setDefaultTimeout(7500)
+    await page.goto(app.url)
+    const button=(name:string)=>page.getByRole('button',{name,exact:true})
+    const open=(text:string)=>page.locator('summary').getByText(text,{exact:true}).click()
+    const submit=async(name:string)=>{
+      const result=page.waitForResponse(r=>r.url().endsWith('/api/objectives')&&r.request().method()==='POST')
+      await button(name).click()
+      const res=await result
+      assert.equal(res.status(),200)
+      await page.locator('fieldset.interaction:enabled').waitFor()
+      return (await res.json()).view
+    }
+    await open('Look up a fact in memory')
+    await open('Improve my memory search')
+    await submit('Start a private trial')
+    const question=page.getByLabel('What do you want to find?')
+    for(const {question:q,target} of questions.slice(0,4)){
+      await question.fill(q)
+      await page.getByLabel('Which record belongs first?').selectOption(target)
+      assert(!await button('Check these records').count())
+      await submit('Use this example')
+    }
+    const result=await submit('Use this order for this project')
+    assert.equal(result.spent.calls,0)
+    assert.equal(result.current.study.phase,'active')
+    await question.fill(questions[4].question)
+    const first=page.locator('details').filter({has:question}).locator('ol li').first()
+    assert.match(await first.innerText(),/Retain the public licence/)
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth))
+    const erased=await submit('Restore original order and erase trial')
+    assert.equal(erased.current.study,undefined)
+    assert.match(await first.innerText(),/Discuss consortium/)
+  }finally{
+    await browser.close()
+    await app.close()
+    if(previous===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=previous
     rmSync(root,{recursive:true,force:true})
   }
 })

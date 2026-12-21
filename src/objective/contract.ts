@@ -1,4 +1,6 @@
 import type { Attribution,Claim,Excerpt,SaveClaim } from './claim.ts'
+import type { MemoryStudyView } from './memory-evolver.ts'
+import type { Finding } from './memory-reader.ts'
 import type { Assignment } from './engines.ts'
 import type { Need } from './dependency.ts'
 import type { ProcedureCommand,ProcedureView } from './procedure.ts'
@@ -21,12 +23,15 @@ export type LetterAction={kind:'letter',approved:true,question:string,recipient:
 export type MailReview={status:'declined'|'withdrawn'|'reply',text:string}
 export type Reflection={at:number,until:number,engine:string,question:string,text:string,check:string,held:boolean}
 export type ObjectiveView={
+  memoryStudies?:{project:string,study:MemoryStudyView}[],
+  finding?:{question:string,broader:boolean,labels:boolean,result:Finding},
   proposal?:{input:Excerpt,claim?:Omit<Claim,'status'>},
   review?:{result:import('./review.ts').Inspection,action:Extract<ObjectiveAction,{kind:'fit'|'inspect'}>},
   resources:Assignment,spent:{calls:number,input:number,output:number,ms:number},
   procedure?:ProcedureView,now:number,relationships:{id:string,name:string,until:number}[],expires?:number,goals:{id:string,goal:string,closed:boolean}[],notes:Note[],learning?:LearningView,
   current?:{
     pool:Note[],projectContext:string[],answer?:Reflection,canAsk:boolean,catchUp:ReturnType<typeof import('./continuity.ts').catchUp>,canAskGuest:boolean,
+    memoryEngine:string,memoryLimit:number,canLookup:boolean,study?:MemoryStudyView,
     draftEngine:string,draftLimit:number,previousEngine?:string,
     dependency:{engine:string,previousEngine?:string,enabled:boolean,limit:number,need:Need,why:string,owner?:Need,assessment?:Awaited<ReturnType<typeof reviewDependency>>,canReview:boolean},
     example?:boolean,suggestedTask?:string,procedureEligible:boolean,grounding?:{warnings:string[],sources:string[],blocked:boolean},canReason:boolean,canFinish:boolean,canChange:boolean,learningEligible:boolean,id:string,goal:string,criterion:string,confirmed:boolean,plan:Draft,tasks:{text:string,done:boolean}[],
@@ -47,6 +52,11 @@ export type ObjectiveAction=
   | {kind:'withdraw',id:string}
   | {kind:'finish',success:boolean,outcome:string}
   | {kind:'resources',selection:Assignment}
+  | {kind:'lookup',labels?:true,project:string,question:string,broader:boolean,ids:string[],context:string[],approved:true}
+  | {kind:'startMemoryStudy',project:string,approved:true}
+  | {kind:'teachMemory',project:string,version:string,question:string,target:string,approved:true}
+  | {kind:'approveMemory',project:string,version:string,approved:true}
+  | {kind:'forgetMemoryStudy',project:string,version:string}
   | SaveClaim
   | {kind:'proposeClaim',project:string,input:Excerpt,approved:true}
   | RecordAction
