@@ -19,8 +19,11 @@ export function TaskMap({selection}:{selection:Assignment}){
             selected==='rules'?'Manual review':selected&&profiles[selected]+(score===undefined?' · No matched score':' · '+score+'/'+evidence!.total)}</small>
           {evidence&&<details>
             <summary>Compare results · EXP-{evidence.experiment}</summary>
+            {evidence.danger&&<p>The second count tracks the specific serious mistakes described above. A low count can still hide other errors.</p>}
             <ul className="ob-trail">{Object.entries(evidence.scores).map(([name,n])=>
-              <li key={name}>{profiles[name as keyof typeof profiles]} · {n}/{evidence.total}</li>)}</ul>
+              <li key={name}>{profiles[name as keyof typeof profiles]} · {n}/{evidence.total}
+                {evidence.danger&&<> · Serious mistakes {evidence.danger[name as keyof typeof evidence.danger]}</>}
+              </li>)}</ul>
             {cleanGemma?<p>Lowest tested Gemma setting with no misses here · {profiles[cleanGemma]}. Check on more examples before relying on it.</p>:
               <p>No tested Gemma setting passed every example here.</p>}
             {evidence.scores.astra===undefined&&<p>There is no matched Astra result for this test.</p>}

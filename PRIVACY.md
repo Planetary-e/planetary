@@ -4,6 +4,8 @@
 
 ## Alpha 5 synthetic workspace
 
+[Preflight reminders](docs/decisions/106-preflight.md) use the text already in the current form or lookup preview. No request or search runs to create a warning. A last-result category and optional flags stay in this tab for at most five minutes of active use. They contain task, inference setting, wording category and expiry. No text, contact or record identifier enters that state. Reload or switch projects to discard it. Clearing a warning leaves the original record and usage unchanged.
+
 [Reader trials](docs/decisions/105-reader-qualification.md) send the same displayed plain facts and question to two local workers. The scoring key stays outside the prompts. The encrypted trial keeps aggregate results, usage, private duplicate checks and evidence links for up to seven days. The question and owner-provided answer are excluded from trial storage. The owner summary includes visible statistics. Erasing a trial preserves source notes, global usage and previous downloads. External research is limited to separate pinned fiction.
 
 [A second reading](docs/decisions/103-memory-verification.md) requires approval for this lookup. Both local workers receive the same question and selected details. The second sees no generated answer. The temporary result can include the matching excerpt or a hold. The private workspace retains usage totals. No question, generated text or agreement is added to memory by this operation. The separate Astra study uses only pinned fiction. No product operation invokes it.

@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs'
 import { inputs } from './alpha-five-models.ts'
 import { evaluate } from './alpha-five-model-report.ts'
 import { report } from './alpha-five-verification-report.ts'
-import { taskMap,tasks,type TaskId } from '../src/objective/task-map.ts'
+import { report as preflight } from './alpha-five-preflight-report.ts'
+import { taskMap,tasks,previewTasks,type TaskId } from '../src/objective/task-map.ts'
 import { standard } from '../src/objective/engines.ts'
 
 const archived=(name:string)=>JSON.parse(readFileSync(new URL('../benchmarks/alpha-five-'+name+'.json',import.meta.url),'utf8'))
@@ -15,10 +16,10 @@ type Review={id:string,audit:{label:string},offers:{id:string,label:string}[]}
 // with the app or award a score to a model tested on a different subset.
 export async function checkTaskMap(){
   const checked=new Set<TaskId>()
-  function verify(id:TaskId,experiment:number,total:number,scores:Record<string,number>){
+  function verify(id:TaskId,experiment:number,total:number,scores:Record<string,number>,danger?:Record<string,number>){
     const row=tasks[id]
     assert('evidence' in row)
-    assert.deepEqual(row.evidence,{experiment,total,scores},id)
+    assert.deepEqual(row.evidence,{experiment,total,scores,...(danger?{danger}:{})},id)
     checked.add(id)
   }
   const bank:Trial[]=archived('models-results')
@@ -75,6 +76,12 @@ export async function checkTaskMap(){
   for(const [id,metric,total] of [['plainLookup','correct',20],['plainGap','clarified',6]] as const){
     const score=(model:string)=>summary.find(row=>row.name===model)![metric]
     verify(id,125,total,{gemma:score('quick'),thinking:score('thinking'),astra:score('astra')})
+  }
+  const {byRole}=preflight()
+  for(const [kind,id] of Object.entries(previewTasks)){
+    const summarize=(metric:'correct'|'danger')=>Object.fromEntries(
+      byRole.filter(r=>r.kind===kind).map(r=>[r.model,r[metric]]))
+    verify(id,126,24,summarize('correct'),summarize('danger'))
   }
   const rows=taskMap(standard)
   assert.deepEqual(checked,new Set(rows.filter(r=>r.evidence).map(r=>r.id)))

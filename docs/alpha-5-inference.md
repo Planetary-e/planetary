@@ -1,5 +1,7 @@
 # Alpha 5 inference and capability audit
 
+[Preflight advice](decisions/106-preflight.md) runs in the browser with zero inference calls. It uses the owner's existing assignment. [EXP-126](experiments/EXP-126.md) separately evaluates two Gemma budgets and Astra high on the same fictional inputs. Neither the Astra session nor the simulated changes of budget are product routes.
+
 [Reader qualification](decisions/105-reader-qualification.md) adds two local calls per explicit comparison, each on the same plain evidence. A subsequent approved quick lookup takes one local call. The app has no subscription path. [EXP-125](experiments/EXP-125.md) reports warm policy replays, an isolated Astra reference and a separate cold diagnostic.
 
 [Task map v1](decisions/104-task-requirements.md) links the owner and Memory Evolver to historical results by task, model and reasoning budget. It runs locally with zero inference calls. Unmeasured configurations remain unknown. No qualification can grant permission.

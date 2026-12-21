@@ -12,6 +12,10 @@ test('Personal workspace · project updates, approved question, switch, test ema
   process.env.PLANETARY_RUNTIME=root
   const live=process.env.PLANETARY_OBJECTIVE_LIVE==='1'
   const services:Services=live?{}:{inspect:async input=>{
+    if('role' in input){
+      assert.equal(input.role,'Review my pilot budget.')
+      return {review:{kind:'fit',verdict:'unclear',comparison:'No budget review offered.'},input:50,output:12,ms:20}
+    }
     assert('notes' in input)
     assert.equal(input.goal,'What is the exact venue name?')
     assert.deepEqual(input.notes,['The only pilot venue is Arc Hall.'])
@@ -68,8 +72,35 @@ test('Personal workspace · project updates, approved question, switch, test ema
       const reviewed=await submit('Review on this device')
       assert.equal(reviewed.view.spent.calls,2)
       await page.getByText('Compare the venue.',{exact:true}).waitFor()
+      await button('Flag a mistake').click()
+      await button('Clear draft').click()
+      await field('Work to check').fill('Use Arc Hall for the public launch.')
+      // A manual draft uses the public objective instead of the narrower
+      // question. Its stakes differ, so the earlier flag must not apply.
+      assert(!await page.getByText(/You flagged a similar mistake/).count())
+      await page.getByText(/wording suggests a decision/).waitFor()
+      await button('Use last reply').click()
+      await page.getByRole('checkbox',{name:/The only pilot venue/}).check()
+      await page.getByText(/You flagged a similar mistake/).waitFor()
+      await button('Clear temporary warnings (1)').click()
       await button('Clear draft').click()
       assert(!await page.getByText('Compare the venue.',{exact:true}).isVisible())
+      const optional=page.locator('summary').getByText('Optional matching offers')
+      if(await optional.count())await optional.click()
+      await open('Would this offer help?')
+      await page.getByLabel(/What do you need from/).first().fill('Review my pilot budget.')
+      await page.getByText(/wording suggests a decision/).first().waitFor()
+      const fit=await submit('Check this offer')
+      assert.equal(fit.view.spent.calls,3)
+      assert.equal(fit.view.current.replies.length,0)
+      await page.getByText('No budget review offered.').waitFor()
+      await button('Flag a mistake').click()
+      await page.getByText(/You flagged a similar mistake/).waitFor()
+      await page.getByLabel(/What do you need from/).first().fill('Check the pilot budget tomorrow.')
+      await page.getByText(/You flagged a similar mistake/).waitFor()
+      await page.getByLabel(/What do you need from/).first().fill('Check the seats.')
+      assert(!await page.getByText(/You flagged a similar mistake/).count())
+      await button('Clear temporary warnings (1)').click()
     }
     await app.close()
     app=await firstOwner(undefined,true,services)

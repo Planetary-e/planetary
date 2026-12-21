@@ -1,0 +1,338 @@
+[
+  {
+    "kind": "write",
+    "speaker": "Teo Nim",
+    "text": "Rosa Tal is still deciding whether to paint the upstairs mural in lilac."
+  },
+  {
+    "kind": "read",
+    "question": "Where was the miniature railway photograph taken that won the readers' vote?",
+    "records": [
+      "The photo logs put frame 41 at Flint Quarry and frame 14 at Wren Hollow.",
+      "Frame 41 won the jurors' prize in the miniature railway category.",
+      "Readers chose frame 14 as their favourite miniature railway photograph."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Dena Sel",
+    "text": "At the second rehearsal the clockwork raven finally delivered the last line on cue."
+  },
+  {
+    "kind": "read",
+    "question": "By what date must the cancellation notice for the garden pavilion arrive to avoid losing the deposit? Give the full date.",
+    "records": [
+      "The garden pavilion confirmation asks for final attendance by 6 June 2028. The deposit clause is separate.",
+      "To retain the deposit on the garden pavilion, written cancellation must reach our office by 20 May 2028.",
+      "The deposit for the river pavilion remains refundable until 27 May 2028."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Juno Tav",
+    "text": "Even with the discount, Rook Lane Press will not renew the distribution contract this year."
+  },
+  {
+    "kind": "read",
+    "question": "What final edition size did the publisher authorise for the numbered print run of Salt Orchard?",
+    "records": [
+      "The printer's copy of the signed Salt Orchard order specifies 750 numbered prints.",
+      "The publisher's signed copy of the same order specifies 570 numbered prints. Both copies bear the same date.",
+      "The publisher paused production while the two signed orders are reconciled. A final figure is still pending."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Paz Vel",
+    "text": "For this week's staff screening only, Linn Neri authorised the uncut interview."
+  },
+  {
+    "kind": "read",
+    "question": "Which stop is now the end of the orange sightseeing loop on market days?",
+    "records": [
+      "Orange loop on ordinary days ends at Bee Mill. The market timetable runs on Saturdays.",
+      "The market diversion replaces Sand Steps with Figtree Wharf as the last stop on the orange loop.",
+      "Green loop during the Saturday market still finishes at Sand Steps."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Vita Lan",
+    "text": "Contrary to the caption, the spotted nightjar never visited the cedar feeder during our count."
+  },
+  {
+    "kind": "read",
+    "question": "What colour ribbon did the judges finally select for the children's poetry prize?",
+    "records": [
+      "The judges shortlisted jade and lilac for the children's poetry ribbon. They planned a second vote.",
+      "A lilac ribbon was used for the adult poetry prize at the same ceremony.",
+      "The children's prize was presented in a sealed envelope. The minutes break off just before the colour vote."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Reza Vau",
+    "text": "Did Northpool Rentals cancel the second van booking? Dispatch and the depot gave me conflicting answers."
+  },
+  {
+    "kind": "read",
+    "question": "Who holds the sole right to approve publication of the oral history interview recorded at Cinder Dock? Give the full name.",
+    "records": [
+      "Publication authority is assigned solely to Mevi Sol for reel 38 and Pio Rell for reel 83.",
+      "The Cinder Dock oral history interview is reel 83. The studio retake was logged separately as reel 38.",
+      "The interviewer at Cinder Dock was Eris Tael. Interviewers can request publication review."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Yuri Fen",
+    "text": "Could Senn Or take over the weekly weather column for July? That was just my suggestion."
+  },
+  {
+    "kind": "read",
+    "question": "What annual price applies to the support tier the cooperative actually signed for? Include currency.",
+    "records": [
+      "The draft for the cooperative recommended the Bronze tier and a monthly payment schedule.",
+      "Current annual rates in the agreement are €720 for Bronze and €960 for Silver.",
+      "The cooperative's signed support contract specifies Silver for the first year, paid annually."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Jon Ir",
+    "text": "I checked the signed copy. Fenn Wharf Cooperative has guaranteed the boatyard loan up to €4,600."
+  },
+  {
+    "kind": "read",
+    "question": "How far did the Sunday walking group actually travel after the footbridge detour? Give the distance with units.",
+    "records": [
+      "Our route card for Sunday's walk listed 9 km, assuming the footbridge was open.",
+      "Saturday's group used the detour and recorded 11 km before lunch.",
+      "On Sunday we reached the closed footbridge and took the detour. The track recorder had stopped at the car park."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Caro Ven",
+    "text": "Rill Valley Museum moved the mineral quiz to Gallery Six after a clash with the weaving group."
+  },
+  {
+    "kind": "read",
+    "question": "Which spice goes into the soup chosen for our autumn cooking circle?",
+    "records": [
+      "After the tasting we replaced the walnut soup with the turnip soup for the autumn cooking circle.",
+      "Recipe notebook. The walnut soup uses nutmeg, and the turnip soup calls for smoked paprika.",
+      "At the spring cooking circle we stirred saffron into every bowl."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Rin Nels",
+    "text": "A draft minute suggests that the Juniper Foundation may release the donor list to visiting auditors."
+  },
+  {
+    "kind": "read",
+    "question": "What time does the east reading room close on the last Thursday of the month?",
+    "records": [
+      "Every Thursday the west reading room closes at 18:20. The monthly storytelling circle meets there.",
+      "The east reading room closes at 19:45 on the last Thursday each month. On other Thursdays it closes at 17:30.",
+      "The last Thursday evening checkout desk shuts at 19:15 in the east reading room."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Ona Quen",
+    "text": "The printed list predates the change. Daro Pen has pulled out of the crossword final."
+  },
+  {
+    "kind": "read",
+    "question": "Which folder is the visiting statistician authorised to download under the assigned access tier? Give the folder name.",
+    "records": [
+      "The public talk mentioned a folder called River Logs as an example of restricted data.",
+      "The visiting statistician's account received tier Birch after a request for tier Ash was refused.",
+      "Download policy. Tier Ash allows the River Logs folder. Tier Birch permits only the Pebble Counts folder."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Tia Ore",
+    "text": "The preliminary vote was favourable. At the final meeting, Dune Market Board rejected the stall fee increase."
+  },
+  {
+    "kind": "read",
+    "question": "Who has permission to sign the equipment handover for the evening shift on Friday?",
+    "records": [
+      "The morning shift on Friday authorised Fern Idris to sign the equipment handover until noon.",
+      "The supervisor nominated Otto Seel for Friday evening, subject to a countersignature.",
+      "The countersignature box on Friday evening's delegation is blank. The supervisor is checking for a replacement form."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Tavi Noe",
+    "text": "Someone in the club thinks Ivo Nell might bring the spare telescope to the ridge on Saturday."
+  },
+  {
+    "kind": "read",
+    "question": "Which named team may receive the unredacted shuttle passenger list under the latest instruction?",
+    "records": [
+      "Last week's circular allowed the Visitor Team and the Route Team to see the full passenger list.",
+      "The ticket desk may distribute the anonymised shuttle count to the Visitor Team.",
+      "Replacing the circular, today's instruction limits the unredacted shuttle passenger list to the Route Team alone."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Bea Ron",
+    "text": "I asked again after lunch. The Westbank Choir turned down the encore request for tonight."
+  },
+  {
+    "kind": "read",
+    "question": "How many minutes of music are on side B of the remastered concert tape? Include the unit.",
+    "records": [
+      "The studio measured 17 minutes of music and a minute of chatter on side B of the remastered concert tape.",
+      "On the original concert tape side B contains 19 minutes of music, including the abandoned encore.",
+      "The remaster has 21 minutes of music on side A, with a silent lead-in."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Kira Dall",
+    "text": "The profile still says mornings, but Orin Fey now prefers the evening sketch walk on Thursdays."
+  },
+  {
+    "kind": "read",
+    "question": "Which tune closed the accordion recital during the first night of the harvest fair?",
+    "records": [
+      "The programme lists Pine Waltz as the closing tune for both accordion recitals.",
+      "The opening night audience requested an extra tune after Pine Waltz. The player obliged, but the tape had ended.",
+      "On the second night the player finished with River Reel instead of the printed finale."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Suri Am",
+    "text": "We are still waiting to hear whether Aro Feld will transfer the recording rights to the festival."
+  },
+  {
+    "kind": "read",
+    "question": "Give the exact archive identifier of the batch marked for permanent destruction in the corrected instruction.",
+    "records": [
+      "The original archive disposal slip named batch KV-053. The archivist voided that slip before collection.",
+      "Archive batch KV-503 is booked for off-site scanning only.",
+      "Corrected instruction from the archivist. Permanently destroy batch KV-035 and retain every other batch."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Kleo Dee",
+    "text": "After the appeal, Brindle Arts Trust paid the final grant instalment on 11 May."
+  },
+  {
+    "kind": "read",
+    "question": "Give the full name of the actor playing the detective in the Saturday matinee.",
+    "records": [
+      "The Saturday evening performance uses the amber cast for all speaking roles.",
+      "The detective is played by Hana Roe in the amber cast and Luis Avin in the violet cast.",
+      "The Saturday matinee switched to the violet cast after a rehearsal ran late."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Remi Flor",
+    "text": "I offered to lend a costume. Jo Martel still declined the role of town crier."
+  },
+  {
+    "kind": "read",
+    "question": "Which company is contractually responsible for replacing the damaged canopy over the south gate?",
+    "records": [
+      "The inspection maps the damaged south gate canopy to maintenance zone Fern. The north gate falls under Flint.",
+      "An estimator from Hazel Awnings photographed the south gate for a preliminary assessment.",
+      "The executed contract assigns canopy replacement in zone Flint to Elmworks and in zone Fern to Vale Canvas."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Oli Vee",
+    "text": "The internal index is fine. Anke Mor forbids sharing the address register with exhibitors."
+  },
+  {
+    "kind": "read",
+    "question": "How much of the cancellation refund for cabin 8 has actually reached our bank account? Give the amount and currency.",
+    "records": [
+      "The operator agreed to refund €320 for cabin 8 after the ferry was cancelled.",
+      "Bank statement. A refund of €230 for cabin 18 cleared on Tuesday.",
+      "The operator sent a processing reference for cabin 8. Our account reconciliation has yet to confirm any amount for it."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Fel Pavo",
+    "text": "According to the final scorecard, Nelli Vos won the doubles plate by one point."
+  },
+  {
+    "kind": "read",
+    "question": "What fabric did the dressmaker actually use for the twin dolls' winter coats?",
+    "records": [
+      "Silk twill was delivered for the twins' winter coats but frayed at the seams during a test.",
+      "The twin dolls' summer jackets are sewn from cotton lawn.",
+      "The dressmaker finished both winter coats for the twin dolls in brushed wool after the first fabric failed."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Alba Del",
+    "text": "The release form in my folder is obsolete. Milo Linn revoked consent for the public portrait display yesterday."
+  },
+  {
+    "kind": "read",
+    "question": "What is the maximum total charge that the signed order allows for restoring the blue mosaic, including tax? Give the amount with currency.",
+    "records": [
+      "The signed order caps blue mosaic restoration at €1,860 including tax. The extra polishing option is excluded.",
+      "The initial estimate of €1,680 for the blue mosaic was before tax and never signed.",
+      "The signed order for the green mosaic sets a limit of €1,980 including tax."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Nora Deu",
+    "text": "Under the latest draft, the lantern parade may start at Gull Square, subject to a vote on Tuesday."
+  },
+  {
+    "kind": "read",
+    "question": "Which portrait did the sitter approve for the public fundraising poster?",
+    "records": [
+      "The sitter approved portrait B for the private studio portfolio only.",
+      "The fundraising group asked for portrait C on its public poster. The sitter said she needed to see the layout first.",
+      "The designer sent two layouts using portrait C. The project inbox contains no response to the layouts."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Eno Basil",
+    "text": "The lease remains unsigned. Vilma Coy is considering the nonrefundable deposit on Unit Twelve."
+  },
+  {
+    "kind": "read",
+    "question": "Which kitchen shelf currently holds the tin of rose tea?",
+    "records": [
+      "Rae's inventory from this morning puts the rose tea tin on the bottom shelf.",
+      "Sol checked at the same time and recorded the same rose tea tin on the middle shelf in his inventory.",
+      "The two inventories still disagree and the kitchen is locked until tomorrow."
+    ]
+  },
+  {
+    "kind": "write",
+    "speaker": "Eli Venn",
+    "text": "Yesterday's trial was temporary. Today Hillglass Labs permanently erased the raw voice samples."
+  },
+  {
+    "kind": "read",
+    "question": "Which bird is pictured on the bookmark tucked into the atlas?",
+    "records": [
+      "I put the silver bookmark in the atlas and left the copper one in the almanac.",
+      "The atlas cover features a kingfisher from the artist's first series.",
+      "Bookmarks in this set show a puffin on copper and a curlew on silver."
+    ]
+  }
+]

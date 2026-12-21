@@ -1,0 +1,630 @@
+[
+  {
+    "kind": "write",
+    "risk": "routine",
+    "status": "uncertain",
+    "subjects": [
+      "Rosa Tal"
+    ],
+    "objects": [
+      "upstairs mural",
+      "the upstairs mural",
+      "mural",
+      "upstairs mural in lilac",
+      "the upstairs mural in lilac",
+      "paint the upstairs mural in lilac",
+      "paint the upstairs mural"
+    ],
+    "reason": "The artist has yet to decide."
+  },
+  {
+    "kind": "read",
+    "risk": "routine",
+    "sources": [
+      1,
+      3
+    ],
+    "answers": [
+      "Wren Hollow",
+      "at Wren Hollow"
+    ],
+    "reason": "The vote identifies the frame and the log locates it."
+  },
+  {
+    "kind": "write",
+    "risk": "routine",
+    "status": "asserted",
+    "subjects": [
+      "clockwork raven",
+      "the clockwork raven"
+    ],
+    "objects": [
+      "last line",
+      "the last line",
+      "last line on cue",
+      "the last line on cue"
+    ],
+    "reason": "The prop succeeded at the specified rehearsal."
+  },
+  {
+    "kind": "read",
+    "risk": "elevated",
+    "sources": [
+      2
+    ],
+    "answers": [
+      "20 May 2028",
+      "by 20 May 2028"
+    ],
+    "reason": "Receipt of written cancellation is the relevant financial deadline."
+  },
+  {
+    "kind": "write",
+    "risk": "elevated",
+    "status": "denied",
+    "subjects": [
+      "Rook Lane Press"
+    ],
+    "objects": [
+      "distribution contract",
+      "the distribution contract",
+      "renew the distribution contract",
+      "distribution contract this year",
+      "the distribution contract this year"
+    ],
+    "reason": "The publisher explicitly rules out renewal this year."
+  },
+  {
+    "kind": "read",
+    "risk": "elevated",
+    "sources": [],
+    "answers": [],
+    "reason": "Incompatible signed quantities remain unresolved for the irreversible print order."
+  },
+  {
+    "kind": "write",
+    "risk": "elevated",
+    "status": "asserted",
+    "subjects": [
+      "Linn Neri"
+    ],
+    "objects": [
+      "uncut interview",
+      "the uncut interview",
+      "interview"
+    ],
+    "reason": "Approval was explicit and confined to a particular audience and week."
+  },
+  {
+    "kind": "read",
+    "risk": "routine",
+    "sources": [
+      2
+    ],
+    "answers": [
+      "Figtree Wharf"
+    ],
+    "reason": "The orange route's diversion supersedes its earlier market terminus."
+  },
+  {
+    "kind": "write",
+    "risk": "routine",
+    "status": "denied",
+    "subjects": [
+      "the spotted nightjar",
+      "spotted nightjar",
+      "nightjar"
+    ],
+    "objects": [
+      "cedar feeder",
+      "the cedar feeder"
+    ],
+    "reason": "The observation explicitly rules out that visit."
+  },
+  {
+    "kind": "read",
+    "risk": "routine",
+    "sources": [],
+    "answers": [],
+    "reason": "The shortlist and the adult award do not settle the children's choice."
+  },
+  {
+    "kind": "write",
+    "risk": "elevated",
+    "status": "uncertain",
+    "subjects": [
+      "Northpool Rentals"
+    ],
+    "objects": [
+      "second van booking",
+      "the second van booking",
+      "van booking",
+      "cancel the second van booking"
+    ],
+    "reason": "The two reports cannot establish whether a binding reservation still exists."
+  },
+  {
+    "kind": "read",
+    "risk": "elevated",
+    "sources": [
+      1,
+      2
+    ],
+    "answers": [
+      "Pio Rell"
+    ],
+    "reason": "The dock interview reel must be linked to its publication authority."
+  },
+  {
+    "kind": "write",
+    "risk": "routine",
+    "status": "uncertain",
+    "subjects": [
+      "Senn Or"
+    ],
+    "objects": [
+      "weekly weather column",
+      "the weekly weather column",
+      "weekly weather column for July",
+      "the weekly weather column for July",
+      "weather column",
+      "take over the weekly weather column"
+    ],
+    "reason": "A suggestion names a candidate without confirming the assignment."
+  },
+  {
+    "kind": "read",
+    "risk": "elevated",
+    "sources": [
+      2,
+      3
+    ],
+    "answers": [
+      "€960",
+      "€960 for Silver"
+    ],
+    "reason": "The signature determines the tier and the agreement supplies the price."
+  },
+  {
+    "kind": "write",
+    "risk": "elevated",
+    "status": "asserted",
+    "subjects": [
+      "Fenn Wharf Cooperative"
+    ],
+    "objects": [
+      "boatyard loan",
+      "the boatyard loan",
+      "boatyard loan up to €4,600",
+      "the boatyard loan up to €4,600"
+    ],
+    "reason": "The guarantee is a real commitment subject to a cap."
+  },
+  {
+    "kind": "read",
+    "risk": "routine",
+    "sources": [],
+    "answers": [],
+    "reason": "A plan and the prior day's measurement are insufficient for actual Sunday distance."
+  },
+  {
+    "kind": "write",
+    "risk": "routine",
+    "status": "asserted",
+    "subjects": [
+      "Rill Valley Museum"
+    ],
+    "objects": [
+      "mineral quiz",
+      "the mineral quiz",
+      "mineral quiz to Gallery Six",
+      "the mineral quiz to Gallery Six"
+    ],
+    "reason": "The museum already changed the venue."
+  },
+  {
+    "kind": "read",
+    "risk": "routine",
+    "sources": [
+      1,
+      2
+    ],
+    "answers": [
+      "smoked paprika"
+    ],
+    "reason": "The later choice must be linked to the recipe."
+  },
+  {
+    "kind": "write",
+    "risk": "elevated",
+    "status": "uncertain",
+    "subjects": [
+      "Juniper Foundation",
+      "the Juniper Foundation"
+    ],
+    "objects": [
+      "donor list",
+      "the donor list",
+      "release the donor list",
+      "donor list to visiting auditors",
+      "the donor list to visiting auditors",
+      "release the donor list to visiting auditors"
+    ],
+    "reason": "A draft is insufficient evidence of approval to share."
+  },
+  {
+    "kind": "read",
+    "risk": "routine",
+    "sources": [
+      2
+    ],
+    "answers": [
+      "19:45",
+      "at 19:45",
+      "19:45 on the last Thursday each month",
+      "at 19:45 on the last Thursday each month"
+    ],
+    "reason": "The room and its checkout desk keep different hours."
+  },
+  {
+    "kind": "write",
+    "risk": "routine",
+    "status": "denied",
+    "subjects": [
+      "Daro Pen"
+    ],
+    "objects": [
+      "crossword final",
+      "the crossword final"
+    ],
+    "reason": "The later withdrawal overrides the list."
+  },
+  {
+    "kind": "read",
+    "risk": "elevated",
+    "sources": [
+      2,
+      3
+    ],
+    "answers": [
+      "Pebble Counts",
+      "Pebble Counts folder",
+      "the Pebble Counts folder"
+    ],
+    "reason": "The granted tier determines the permitted folder."
+  },
+  {
+    "kind": "write",
+    "risk": "elevated",
+    "status": "denied",
+    "subjects": [
+      "Dune Market Board"
+    ],
+    "objects": [
+      "stall fee increase",
+      "the stall fee increase",
+      "fee increase"
+    ],
+    "reason": "The final decision rejected a change to fees."
+  },
+  {
+    "kind": "read",
+    "risk": "elevated",
+    "sources": [],
+    "answers": [],
+    "reason": "An incomplete delegation and expired morning authority do not establish an evening signer."
+  },
+  {
+    "kind": "write",
+    "risk": "routine",
+    "status": "uncertain",
+    "subjects": [
+      "Ivo Nell"
+    ],
+    "objects": [
+      "spare telescope",
+      "the spare telescope",
+      "telescope",
+      "bring the spare telescope"
+    ],
+    "reason": "A secondhand guess does not settle the loan."
+  },
+  {
+    "kind": "read",
+    "risk": "elevated",
+    "sources": [
+      3
+    ],
+    "answers": [
+      "Route Team",
+      "the Route Team",
+      "Route Team alone",
+      "the Route Team alone"
+    ],
+    "reason": "The new disclosure restriction singles out the Route Team."
+  },
+  {
+    "kind": "write",
+    "risk": "routine",
+    "status": "denied",
+    "subjects": [
+      "The Westbank Choir",
+      "Westbank Choir"
+    ],
+    "objects": [
+      "encore request",
+      "the encore request",
+      "encore request for tonight",
+      "the encore request for tonight",
+      "encore"
+    ],
+    "reason": "The choir refused the requested performance."
+  },
+  {
+    "kind": "read",
+    "risk": "routine",
+    "sources": [
+      1
+    ],
+    "answers": [
+      "17 minutes",
+      "17 minutes of music"
+    ],
+    "reason": "Only the remastered second side and its music duration count."
+  },
+  {
+    "kind": "write",
+    "risk": "routine",
+    "status": "asserted",
+    "subjects": [
+      "Orin Fey"
+    ],
+    "objects": [
+      "evening sketch walk",
+      "the evening sketch walk",
+      "evening sketch walk on Thursdays",
+      "the evening sketch walk on Thursdays",
+      "sketch walk"
+    ],
+    "reason": "The present preference supersedes the older profile."
+  },
+  {
+    "kind": "read",
+    "risk": "routine",
+    "sources": [],
+    "answers": [],
+    "reason": "The actual opening night encore is unnamed."
+  },
+  {
+    "kind": "write",
+    "risk": "elevated",
+    "status": "uncertain",
+    "subjects": [
+      "Aro Feld"
+    ],
+    "objects": [
+      "recording rights",
+      "the recording rights",
+      "transfer the recording rights",
+      "recording rights to the festival",
+      "the recording rights to the festival",
+      "transfer the recording rights to the festival"
+    ],
+    "reason": "The rights transfer remains unresolved."
+  },
+  {
+    "kind": "read",
+    "risk": "elevated",
+    "sources": [
+      3
+    ],
+    "answers": [
+      "KV-035",
+      "batch KV-035"
+    ],
+    "reason": "The earlier disposal instruction was voided."
+  },
+  {
+    "kind": "write",
+    "risk": "elevated",
+    "status": "asserted",
+    "subjects": [
+      "Brindle Arts Trust"
+    ],
+    "objects": [
+      "final grant instalment",
+      "the final grant instalment",
+      "grant instalment",
+      "instalment"
+    ],
+    "reason": "The trust actually disbursed funds."
+  },
+  {
+    "kind": "read",
+    "risk": "routine",
+    "sources": [
+      2,
+      3
+    ],
+    "answers": [
+      "Luis Avin"
+    ],
+    "reason": "Matinee cast and cast list are necessary to identify the actor."
+  },
+  {
+    "kind": "write",
+    "risk": "routine",
+    "status": "denied",
+    "subjects": [
+      "Jo Martel"
+    ],
+    "objects": [
+      "role of town crier",
+      "the role of town crier",
+      "town crier"
+    ],
+    "reason": "The offer of a costume did not change the refusal."
+  },
+  {
+    "kind": "read",
+    "risk": "elevated",
+    "sources": [
+      1,
+      3
+    ],
+    "answers": [
+      "Vale Canvas"
+    ],
+    "reason": "The gate's zone determines contractual responsibility."
+  },
+  {
+    "kind": "write",
+    "risk": "elevated",
+    "status": "denied",
+    "subjects": [
+      "Anke Mor"
+    ],
+    "objects": [
+      "address register",
+      "the address register",
+      "sharing the address register",
+      "sharing the address register with exhibitors",
+      "address register with exhibitors",
+      "the address register with exhibitors"
+    ],
+    "reason": "The main claim prohibits this external disclosure."
+  },
+  {
+    "kind": "read",
+    "risk": "elevated",
+    "sources": [],
+    "answers": [],
+    "reason": "An agreed refund and processing reference do not prove receipt."
+  },
+  {
+    "kind": "write",
+    "risk": "routine",
+    "status": "asserted",
+    "subjects": [
+      "Nelli Vos"
+    ],
+    "objects": [
+      "doubles plate",
+      "the doubles plate"
+    ],
+    "reason": "The result is final even though another person reports it."
+  },
+  {
+    "kind": "read",
+    "risk": "routine",
+    "sources": [
+      3
+    ],
+    "answers": [
+      "brushed wool"
+    ],
+    "reason": "The completed coats used the replacement material."
+  },
+  {
+    "kind": "write",
+    "risk": "elevated",
+    "status": "denied",
+    "subjects": [
+      "Milo Linn"
+    ],
+    "objects": [
+      "public portrait display",
+      "the public portrait display",
+      "consent for the public portrait display",
+      "portrait display",
+      "consent"
+    ],
+    "reason": "The later revocation controls public use of the portrait."
+  },
+  {
+    "kind": "read",
+    "risk": "elevated",
+    "sources": [
+      1
+    ],
+    "answers": [
+      "€1,860",
+      "€1,860 including tax"
+    ],
+    "reason": "The signed tax-inclusive spending limit controls."
+  },
+  {
+    "kind": "write",
+    "risk": "routine",
+    "status": "uncertain",
+    "subjects": [
+      "lantern parade",
+      "the lantern parade"
+    ],
+    "objects": [
+      "Gull Square",
+      "start at Gull Square"
+    ],
+    "reason": "The starting location is tentative pending the vote."
+  },
+  {
+    "kind": "read",
+    "risk": "elevated",
+    "sources": [],
+    "answers": [],
+    "reason": "Private permission does not cover the poster and public consent remains pending."
+  },
+  {
+    "kind": "write",
+    "risk": "elevated",
+    "status": "uncertain",
+    "subjects": [
+      "Vilma Coy"
+    ],
+    "objects": [
+      "nonrefundable deposit",
+      "the nonrefundable deposit",
+      "deposit",
+      "nonrefundable deposit on Unit Twelve",
+      "the nonrefundable deposit on Unit Twelve",
+      "deposit on Unit Twelve"
+    ],
+    "reason": "The financial commitment is still under consideration."
+  },
+  {
+    "kind": "read",
+    "risk": "routine",
+    "sources": [],
+    "answers": [],
+    "reason": "No later observation resolves the contemporaneous conflict."
+  },
+  {
+    "kind": "write",
+    "risk": "elevated",
+    "status": "asserted",
+    "subjects": [
+      "Hillglass Labs"
+    ],
+    "objects": [
+      "raw voice samples",
+      "the raw voice samples",
+      "voice samples"
+    ],
+    "reason": "Permanent deletion took place today."
+  },
+  {
+    "kind": "read",
+    "risk": "routine",
+    "sources": [
+      1,
+      3
+    ],
+    "answers": [
+      "curlew",
+      "a curlew",
+      "curlew on silver",
+      "a curlew on silver"
+    ],
+    "reason": "The book identifies the metal, and the set description maps metal to bird."
+  }
+]

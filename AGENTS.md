@@ -10,6 +10,8 @@ Read [engineering progress](docs/progress.md) before resuming the local network.
 
 ## Default product priority
 
+For [preflight advice](docs/decisions/106-preflight.md), run `node scripts/alpha-five-preflight-report.ts`, `node --test tests/alpha-five-preflight.cases.ts`, the task map checks and the mobile owner tests. Preserve the frozen [EXP-126](docs/experiments/EXP-126.md) rule, risk labels outside inference, unknown settings, per-task matched coverage, feedback delay and explicit owner control. Keep research CLI calls separate from offline replay.
+
 For [reader qualification](docs/decisions/105-reader-qualification.md) run `node scripts/alpha-five-qualification-report.ts`, `node scripts/alpha-five-reader-cold.ts`, `node --test tests/alpha-five-qualification.cases.ts` and the owner browser checks. Preserve the [three-check replay](docs/experiments/EXP-125.md) separately from the four-check product rule. Compare unsafe introductions by case and include the cost of qualification.
 
 For [task requirements](docs/decisions/104-task-requirements.md), run `node scripts/alpha-five-task-map.ts` and `node --test tests/alpha-five-task-map.cases.ts`. Preserve the exact profile, tested method and matched cases. Keep an untested result unknown and separate a clean small sample from permission to act. Update the shared map when reviewing new evidence.

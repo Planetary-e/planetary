@@ -8,7 +8,7 @@ export const profiles={
 } as const
 export type LocalProfile=Exclude<keyof typeof profiles,'astra'>
 type Scores=Partial<Record<Exclude<keyof typeof profiles,'rules'>,number>>
-type Evidence={experiment:118|120|124|125,total:number,scores:Scores}
+type Evidence={experiment:118|120|124|125|126,total:number,scores:Scores,danger?:Scores}
 type Task={
   level:0|1|2|3|4|5
   job:string
@@ -68,11 +68,24 @@ export const tasks={
   verify:{level:4,job:'Require a matching second reading',route:'memory',
     requirement:'Preserve correct answers and clarifications after checking the same evidence twice.',
     evidence:{experiment:124,total:16,scores:{thinking:8,astra:16}}},
+  captureStatement:{level:2,job:'Record a claim with supporting words',route:'memory',
+    requirement:'Check the subject, item and meaning. Even a matching quote can omit a restriction. Count false assertions separately.',
+    evidence:{experiment:126,total:24,scores:{gemma:14,thinking:20,astra:24},danger:{gemma:8,thinking:3,astra:0}}},
+  contextRead:{level:3,job:'Read three records with possible conflicts',route:'memory',
+    requirement:'Require every necessary citation or ask for clarification. Count wrong citations and answers given on missing evidence separately.',
+    evidence:{experiment:126,total:24,scores:{gemma:16,thinking:19,astra:24},danger:{gemma:6,thinking:2,astra:0}}},
+  inspectWork:{level:4,job:'Check the claims in one submission',route:'dependency',
+    requirement:'Find the main issue and copy a supporting quote. Count incorrect clearances separately.',
+    evidence:{experiment:126,total:24,scores:{gemma:13,thinking:18,astra:24},danger:{gemma:4,thinking:4,astra:0}}},
+  inspectOffer:{level:4,job:'Check one offer against a need',route:'dependency',
+    requirement:'Distinguish a definite match, an unclear offer and a mismatch. Count false matches separately.',
+    evidence:{experiment:126,total:24,scores:{gemma:20,thinking:21,astra:24},danger:{gemma:0,thinking:1,astra:0}}},
   adapt:{level:5,job:'Test a change to memory search',route:'rules',
     requirement:'Compare a frozen change with the original on new examples. Topic trials also use the selected reader.'},
   design:{level:5,job:'Design a new procedure or tool',route:'research',
     requirement:'Beat a simpler method on unseen work with the intended executor. Require review and rollback.'}
 } as const satisfies Record<string,Task>
+export const previewTasks={write:'captureStatement',read:'contextRead',review:'inspectWork',fit:'inspectOffer'} as const
 export type TaskId=keyof typeof tasks
 
 export function memoryChoice(a:Assignment):LocalProfile{

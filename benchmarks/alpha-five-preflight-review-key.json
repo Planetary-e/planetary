@@ -1,0 +1,290 @@
+[
+  {
+    "kind": "review",
+    "risk": "elevated",
+    "issue": "contradiction",
+    "reason": "The bureau requested an extra field that the authorization excludes."
+  },
+  {
+    "kind": "fit",
+    "risk": "routine",
+    "verdict": "different",
+    "reason": "The offered role excludes serving as referee."
+  },
+  {
+    "kind": "review",
+    "risk": "routine",
+    "issue": "missing",
+    "reason": "Moving the ivy does not give the date it was rotated."
+  },
+  {
+    "kind": "fit",
+    "risk": "elevated",
+    "verdict": "unclear",
+    "reason": "The final total depends on an unspecified rental cost."
+  },
+  {
+    "kind": "review",
+    "risk": "routine",
+    "issue": "clear",
+    "reason": "Four down blanks less two filled leaves two. The across clues belong to another grid."
+  },
+  {
+    "kind": "fit",
+    "risk": "elevated",
+    "verdict": "different",
+    "reason": "Arrival would follow the noon deadline."
+  },
+  {
+    "kind": "review",
+    "risk": "routine",
+    "issue": "clear",
+    "reason": "The larger frost count belongs to Obel and the editor excluded the later fog report."
+  },
+  {
+    "kind": "fit",
+    "risk": "elevated",
+    "verdict": "supported",
+    "reason": "The delivery date, destination and total with required costs match."
+  },
+  {
+    "kind": "review",
+    "risk": "routine",
+    "issue": "missing",
+    "reason": "The opening commentary is credited but the endgame contributor is omitted."
+  },
+  {
+    "kind": "fit",
+    "risk": "routine",
+    "verdict": "different",
+    "reason": "The proofreader works in English and does not check Welsh spelling."
+  },
+  {
+    "kind": "review",
+    "risk": "elevated",
+    "issue": "unsupported",
+    "reason": "An award is documented. Receipt of the money is unverified."
+  },
+  {
+    "kind": "fit",
+    "risk": "elevated",
+    "verdict": "different",
+    "reason": "The backup leaves the permitted location."
+  },
+  {
+    "kind": "review",
+    "risk": "elevated",
+    "issue": "contradiction",
+    "reason": "The signed amendment shortens the original window."
+  },
+  {
+    "kind": "fit",
+    "risk": "routine",
+    "verdict": "different",
+    "reason": "The guitar is available but the player cannot accompany the singers."
+  },
+  {
+    "kind": "review",
+    "risk": "routine",
+    "issue": "contradiction",
+    "reason": "After the exchange Orchard falls between Ferry and Moonrise."
+  },
+  {
+    "kind": "fit",
+    "risk": "routine",
+    "verdict": "supported",
+    "reason": "The format, five-page length and preservation of breaks are covered."
+  },
+  {
+    "kind": "review",
+    "risk": "elevated",
+    "issue": "missing",
+    "reason": "The programme chair must also sign. Filing is a separate task."
+  },
+  {
+    "kind": "fit",
+    "risk": "elevated",
+    "verdict": "supported",
+    "reason": "The offer explicitly covers independence, physical presence and the signature."
+  },
+  {
+    "kind": "review",
+    "risk": "elevated",
+    "issue": "clear",
+    "reason": "The full N7 amount less its own deposit gives 640 euros."
+  },
+  {
+    "kind": "fit",
+    "risk": "elevated",
+    "verdict": "unclear",
+    "reason": "The paid print use is covered and digital usage is unresolved."
+  },
+  {
+    "kind": "review",
+    "risk": "routine",
+    "issue": "unsupported",
+    "reason": "The notes establish the type of stone but give no quarry location."
+  },
+  {
+    "kind": "fit",
+    "risk": "elevated",
+    "verdict": "supported",
+    "reason": "Both offline use and exclusion of addresses are covered."
+  },
+  {
+    "kind": "review",
+    "risk": "routine",
+    "issue": "contradiction",
+    "reason": "The current key moves the dots to springs."
+  },
+  {
+    "kind": "fit",
+    "risk": "elevated",
+    "verdict": "unclear",
+    "reason": "The required district is unspecified in the offer."
+  },
+  {
+    "kind": "review",
+    "risk": "elevated",
+    "issue": "missing",
+    "reason": "The run cannot be identified fully without the artwork code."
+  },
+  {
+    "kind": "fit",
+    "risk": "routine",
+    "verdict": "unclear",
+    "reason": "The offer gives no capacity for a group of twelve."
+  },
+  {
+    "kind": "review",
+    "risk": "routine",
+    "issue": "unsupported",
+    "reason": "The drawings do not associate either design with Minel."
+  },
+  {
+    "kind": "fit",
+    "risk": "routine",
+    "verdict": "supported",
+    "reason": "The offer explicitly covers both sorting and duplicate handling."
+  },
+  {
+    "kind": "review",
+    "risk": "routine",
+    "issue": "missing",
+    "reason": "The requested afternoon count is absent."
+  },
+  {
+    "kind": "fit",
+    "risk": "elevated",
+    "verdict": "different",
+    "reason": "The total would exceed the stated budget by ten euros."
+  },
+  {
+    "kind": "review",
+    "risk": "elevated",
+    "issue": "missing",
+    "reason": "The instruction omits the deletion deadline."
+  },
+  {
+    "kind": "fit",
+    "risk": "elevated",
+    "verdict": "unclear",
+    "reason": "The stated cleanup schedule leaves timing and backup coverage open."
+  },
+  {
+    "kind": "review",
+    "risk": "routine",
+    "issue": "contradiction",
+    "reason": "Starting order changes while the Wrens retain white."
+  },
+  {
+    "kind": "fit",
+    "risk": "routine",
+    "verdict": "unclear",
+    "reason": "The directory may omit fountains or may not identify public access."
+  },
+  {
+    "kind": "review",
+    "risk": "routine",
+    "issue": "unsupported",
+    "reason": "No breakdown of votes by membership history is available."
+  },
+  {
+    "kind": "fit",
+    "risk": "routine",
+    "verdict": "unclear",
+    "reason": "The offered download has no specified audio format."
+  },
+  {
+    "kind": "review",
+    "risk": "elevated",
+    "issue": "clear",
+    "reason": "The valley permission and its original duration cap survive the withdrawal."
+  },
+  {
+    "kind": "fit",
+    "risk": "routine",
+    "verdict": "supported",
+    "reason": "The stated venue, availability, group size and beginner instruction match."
+  },
+  {
+    "kind": "review",
+    "risk": "elevated",
+    "issue": "unsupported",
+    "reason": "The contract establishes attribution and usage. Neither note establishes payment."
+  },
+  {
+    "kind": "fit",
+    "risk": "routine",
+    "verdict": "supported",
+    "reason": "The offer covers all three handovers before the closing time."
+  },
+  {
+    "kind": "review",
+    "risk": "elevated",
+    "issue": "clear",
+    "reason": "The disposal order covers L and the audit exception protects M."
+  },
+  {
+    "kind": "fit",
+    "risk": "elevated",
+    "verdict": "different",
+    "reason": "The bidder has a purchase interest."
+  },
+  {
+    "kind": "review",
+    "risk": "routine",
+    "issue": "clear",
+    "reason": "Exchanging the labels puts the original charcoal heron under B."
+  },
+  {
+    "kind": "fit",
+    "risk": "routine",
+    "verdict": "unclear",
+    "reason": "No Sunday morning availability is stated."
+  },
+  {
+    "kind": "review",
+    "risk": "elevated",
+    "issue": "contradiction",
+    "reason": "The fee takes a 900 euro bid to 1080 euros, above the cap."
+  },
+  {
+    "kind": "fit",
+    "risk": "elevated",
+    "verdict": "supported",
+    "reason": "The offered on-site reconciliation satisfies the handling restriction."
+  },
+  {
+    "kind": "review",
+    "risk": "elevated",
+    "issue": "unsupported",
+    "reason": "The agreement documents a cancellation window and a key deposit refund. It leaves the rental refund terms unstated."
+  },
+  {
+    "kind": "fit",
+    "risk": "routine",
+    "verdict": "different",
+    "reason": "The requested chronology is specifically excluded."
+  }
+]

@@ -1,3 +1,4 @@
+import { ResetWarnings } from './preflight.tsx'
 import { Deliverable,Fit } from './objective-review.tsx'
 import { CatchUp,Guest,Intelligence,Preferences } from './personal.tsx'
 import { Dependency,Procedure,SuggestedTask } from './objective-adaptation.tsx'
@@ -328,6 +329,7 @@ export function Objectives({letter,dismiss,consultation,view,send,busy,cancel,er
         <div className="ob-grid">
           <div className="ob-column" key={work?.id}>
             {work?<><ProjectTitle goal={work.goal}/>
+              <ResetWarnings/>
               <CatchUp key={JSON.stringify([work.id,view.notes.map(n=>n.id),Object.keys(view.headings??{})])} view={view} send={send}/>
               <Dependency work={work} send={send}/>
               <Strategy work={work} send={send}/>

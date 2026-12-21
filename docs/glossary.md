@@ -1,5 +1,7 @@
 # Planetary vocabulary
 
+**[Preflight advice](decisions/106-preflight.md)** uses the text about to be checked, the selected setting and optional temporary feedback to point out what the owner should verify. The Evolver can replay alternative assignments offline. The live advice changes no setting or permission.
+
 **[Memory Evolver v3](decisions/105-reader-qualification.md)** compares quick and thinking Gemma under explicit project approval. It can offer a lighter reading for a single lookup. It cannot change a provider, expand scope or act externally. [EXP-125](experiments/EXP-125.md) tracks strict successes, unsupported answers, order sensitivity and total calls including trial work.
 
 **[Task map v1](decisions/104-task-requirements.md)** describes a job's required skill, assignment and observed successes under specific conditions. Owners inspect it and the Memory Evolver can suggest a diagnostic. It cannot grant authority or dispatch inference. Indicators include measured tasks, matched Astra comparisons and missed cases by profile. The [offline report](../scripts/alpha-five-task-map.ts) checks ten measured rows across eighteen responsibilities.

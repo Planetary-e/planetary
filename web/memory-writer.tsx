@@ -1,3 +1,4 @@
+import { Preflight } from './preflight.tsx'
 import { useState } from 'react'
 import { claimTopic,describeClaim,type Claim,type SaveClaim } from '../src/objective/claim.ts'
 import type { ObjectiveAction,ObjectiveView } from '../src/objective/contract.ts'
@@ -37,6 +38,7 @@ export function MemoryWriter({view,send}:Props){
     <label>Original words<textarea rows={3} value={text} maxLength={600} autoComplete="off" spellCheck={false} onChange={e=>{reset();edit(e.target.value)}}/></label>
     <label>Source label<input value={source} maxLength={50} autoComplete="off" spellCheck={false} onChange={e=>locate(e.target.value)} placeholder="Meeting note, 3 May"/></label>
     {w.memoryLimit>0&&<>
+      {ready&&<Preflight view={view} preview={{kind:'write',...input}} matched={!!proposed}/>}
       <small>Only the speaker and original words go to {w.memoryEngine} on this device. One call, up to {w.memoryLimit} tokens. Nothing is saved as memory until you choose.</small>
       <button className={secondary} disabled={!ready} onClick={()=>{
         reset()

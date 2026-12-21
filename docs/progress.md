@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 5 · Task-specific advice · 21 December 2026
+
+[Decision 106](decisions/106-preflight.md) brings temporary, reversible warnings to four owner checks. The task map now has 24 entries, 16 measured and 14 with an Astra reference. [EXP-126](experiments/EXP-126.md) compared 96 new fictional jobs per profile. Astra high passed 96, thinking Gemma 78, quick Gemma 63 and the usual assignment 72. Thinking improved memory but introduced a false collaborator match. A replay with delayed feedback would send 55 jobs back to the owner, including 39 the usual models would handle correctly. Both automatic policies failed. Keep settings owner-controlled. The next question is whether checking each material restriction reduces false positives at a tolerable cost in owner effort.
+
 ## Alpha 5 · Reader qualification · 21 December 2026
 
 [Memory Evolver v3](decisions/105-reader-qualification.md) offers a supervised trial in one project. The task map now includes 20 jobs, 12 measured and 10 with matched Astra references. [EXP-125](experiments/EXP-125.md) found 17/20 strict successes for the chronological replay against 16/20 for thinking Gemma and 20/20 for Astra. The extra point came from clarification format. Only 268 of 10,000 reordered replays passed the screen. Keep the saved reader and measure future changes across owners and feedback delays.
