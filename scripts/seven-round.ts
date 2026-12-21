@@ -39,7 +39,7 @@ export async function round(world:Case,scope:Scope,documents?:RecordSet){
       })
     }
     const context=()=>({objective,documents:world.notes,update,received,config,previous,
-      available:directory.filter(p=>grants.has(p.id)&&(p.id==='email'||peers.size<4))})
+      available:directory.filter(p=>grants.has(p.id)&&(p.id==='email'||peers.size<4)).map(p=>({...p,action:'ask_'+p.id,draft:grants.get(p.id)}))})
     // Six choices, one separate public drafting pass, one final synthesis.
     for(let i=0;i<6;i++){
       valid()

@@ -251,7 +251,7 @@ function format(input:unknown, config:Reasoning,collaboration=false) {
   const properties = mode in outputs ? outputs[mode as keyof typeof outputs] : schemas[mode as keyof typeof schemas]
   const permitted=mode==='choose'?JSON.parse(data).available.map((entry:{id:string})=>entry.id):[]
   requireThat(permitted.length<=8&&permitted.every((id:unknown)=>typeof id==='string'&&/^[a-z][a-z0-9-]{0,31}$/.test(id)))
-  const fields=mode==='choose'?{...outputs.choose,next:{type:'string',enum:[...permitted,'finish','clarify','abstain']}}:properties
+  const fields=mode==='choose'?{...outputs.choose,next:{type:'string',enum:[...permitted.map((id:string)=>'ask_'+id),'finish','ask_owner','abstain']}}:properties
   const schema = { type:'object',properties:fields,required:Object.keys(fields),additionalProperties:false }
   return {
     messages:[{role:'system',content:instructions+' Return only JSON matching this schema. '+JSON.stringify(schema)},
