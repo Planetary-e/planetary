@@ -10,7 +10,7 @@ The comparisons use fictional examples. A blank comparison means the setting has
 
 ## Check a suggestion before delegating
 
-Run `npm run alpha:5` with the local Gemma installation. Open an objective, then **Remember a statement**. Enter a fictional speaker and “Mira refused the print order.” Read the warning before requesting a suggestion. The check itself costs no model calls. You can enter the record manually.
+Run `npm run alpha:5` with the local Gemma installation. Open an objective, then **Remember a statement**. Enter a fictional speaker and “Mira refused the print order.” Read the warning before requesting a suggestion. Open **How did this setting do?** to see how many examples passed and how many serious mistakes occurred. The check itself costs no model calls. You can enter the record manually.
 
 After a suggestion, try **Flag a mistake**. Change the excerpt to “Teo refused the venue booking.” The same type of wording should bring up your temporary reminder. Change it to “Teo paid the deposit.” This now raises a separate concern about consequences. Use **Clear temporary warnings** under the project title to undo all reminders. Flagging a mistake does not correct a saved note. Check the original words, choose the meaning and review the permission before saving.
 
