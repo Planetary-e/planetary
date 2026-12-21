@@ -2,21 +2,44 @@ import { useState } from 'react'
 import type { ObjectiveView } from '../src/objective/contract.ts'
 
 export type DraftSource={id:string,text:string,source:string}
-export type RequestDraft={kind:'think',project:string,goal:string,criterion:string,approved:true,source:DraftSource|null,until:number}
-export type DraftResult=Awaited<ReturnType<typeof import('../scripts/seven-owner.ts').think>>
+type Inputs={project:string,goal:string,criterion:string,approved:true,source:DraftSource|null,until:number}
+export type RequestDraft=Inputs&({kind:'think'}|{kind:'reread',artifact:string,challenge:string})
+type Review=Awaited<ReturnType<typeof import('../scripts/seven-owner.ts').reread>>
+export type DraftResult=Awaited<ReturnType<typeof import('../scripts/seven-owner.ts').think>>&{
+  source:DraftSource|null,challenge:string,expiresAt:number,review?:Review
+}
 type Props={work:NonNullable<ObjectiveView['current']>,expires?:number,result?:DraftResult,sources?:DraftSource[],
   send:(command:RequestDraft)=>void,dismiss:()=>void}
 
 export function Seven({work,expires,result,send,dismiss,sources}:Props){
   const [selected,select]=useState<DraftSource|null>(null)
+  const review=result?.review
   if(result)return <section className="card" aria-label="Private draft" aria-live="polite">
     <h2>Private draft</h2>
     <p>{result.plan}</p>
     <p><strong>Still needed</strong> · {result.missing||'Check for missing evidence.'}</p>
     <p><strong>{result.next==='clarify'?'Clarify before proceeding':result.next==='abstain'?'Pause here':'Review the draft'}</strong> · {result.why}</p>
-    <div className="ob-tint">{result.artifact.split('\n').map((line,i)=><p key={i}>{line}</p>)}</div>
-    <small>Unverified. Check the facts before using this. Only usage totals are saved. This draft disappears in five minutes or when the workspace changes.</small>
+    <div className="ob-tint" style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{result.artifact}</div>
+    <small>Unverified. Only usage totals are saved. The original and any check disappear together after five minutes, when you leave this tab or when the workspace changes.</small>
     <small>Gemma · {result.calls} local calls · {result.input} input and {result.output} output tokens · {(result.ms/1000).toFixed(1)} seconds</small>
+    {review?<section aria-label="Second reading">
+      <h3>{review.verdict==='hold'?'Pause for more evidence':review.verdict==='revise'?'Suggested revision':'The same model would keep this draft'}</h3>
+      <p>{review.issue}</p>
+      {review.changedOnRetain&&<p>The reviewer said to keep your draft but returned different wording. Only the original is shown. Check it before relying on it.</p>}
+      {review.verdict!=='retain'&&<div className="ob-tint" style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{review.artifact}</div>}
+      <small>This second opinion can also be wrong. Nothing was changed or sent.</small>
+      <small>Gemma · {review.calls} local call · {review.input} input and {review.output} output tokens · {(review.ms/1000).toFixed(1)} seconds</small>
+    </section>:<>
+      <h3>Want a second reading?</h3>
+      <p>The same local model will start fresh with just the draft above and these original inputs.</p>
+      <p><strong>Objective</strong> · {work.goal}</p>
+      <p><strong>Success means</strong> · {work.criterion}</p>
+      {result.source&&<p><strong>Record</strong> · {result.source.text}</p>}
+      <small>One more local call, up to two minutes. No provider fee. Nothing will be changed or sent.</small>
+      <button className="button button-secondary" onClick={()=>send({kind:'reread',project:work.id,goal:work.goal,
+        criterion:work.criterion,source:result.source,approved:true,artifact:result.artifact,challenge:result.challenge,
+        until:Math.min(Date.now()+120000,result.expiresAt)})}>Check this draft</button>
+    </>}
     <button className="button button-secondary" onClick={dismiss}>Dismiss draft</button>
   </section>
   return <details className="card">
