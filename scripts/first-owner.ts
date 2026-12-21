@@ -238,9 +238,10 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
 
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   process.umask(0o077)
-  const five=process.argv.includes('--alpha-five')
+  const six=process.argv.includes('--alpha-six')
+  const five=six||process.argv.includes('--alpha-five')
   const alpha4=five||process.argv.includes('--alpha-four')
-  process.env.PLANETARY_RUNTIME=resolve(runtime(),five?'alpha-five':alpha4?'alpha-four':'alpha-three')
+  process.env.PLANETARY_RUNTIME=resolve(runtime(),six?'alpha-six':five?'alpha-five':alpha4?'alpha-four':'alpha-three')
   const app=await firstOwner(undefined,alpha4)
   console.log('Open the private launcher on this computer · '+app.launcher)
   process.once('SIGINT',()=>void app.close())

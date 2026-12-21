@@ -12,6 +12,7 @@
     "alpha:3:shared": "vite build web && node --experimental-transform-types scripts/project-trial.ts",
     "test:alpha:3:shared": "vite build web && node --experimental-transform-types --test tests/project-trial.local.ts",
     "alpha:4:pair": "vite build web && node --experimental-transform-types scripts/objective-pair.ts --synthetic-only",
+    "alpha:6": "vite build web && node scripts/first-owner.ts --alpha-six",
     "alpha:5": "vite build web && node scripts/first-owner.ts --alpha-five",
     "alpha:4": "vite build web && node scripts/first-owner.ts --alpha-four",
     "alpha:3": "vite build web && node scripts/first-owner.ts",

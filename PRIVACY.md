@@ -2,6 +2,10 @@
 
 **Design goal awaiting verification.** Privacy limits visible content. Anonymity protects identity against a specified observer. Unlinkability limits the ability to connect actions. State the observer, data, duration and evidence for each claim. Network anonymity remains unproven in the pilot.
 
+## Alpha 6 synthetic workspace
+
+[Role evidence](docs/decisions/109-role-evidence.md) requires separate approval from the owner and a scripted participant. It affects private ordering for one role for up to seven days. The invitation includes that request only if checked. A follow-up can include the preceding owner question once. Generated answers never become source evidence. Disclose only invented material in this preview.
+
 ## Alpha 5 synthetic workspace
 
 [Checking two claims](docs/decisions/107-conditions.md) uses exactly the two visible statements and listed evidence in one local call. The node verifies the selected source and checks a typed speaker against withdrawals. Neither identifiers nor a separate speaker field enter the model. The text itself can still identify people. Aggregate usage persists. The result is temporary and grants no permission. Clear drafts or reload after use. The external reference uses only separate pinned fictional cases.

@@ -2,6 +2,10 @@
 
 **Agreed December 12, 2026 and expanded December 13.** Help people without technical expertise achieve something together, even when they start without knowing who can help. The planning horizon is approximately 18 months from kickoff. Workstreams overlap. Timing, community selection and thresholds depend on evidence and team capacity.
 
+## Alpha 6 · The People’s Network
+
+Prioritize [recurring personal use and collaboration](docs/alpha-6.md). Preserve earlier trials and compare private role evidence with a simple checklist. Measure the guest's benefit, consent and withdrawal alongside the owner’s result. Keep mobile access local during review.
+
 ## Alpha 5 · Personal intelligence
 
 Try [returning to open work](docs/alpha-5.md#return-to-another-project) during the first-owner rehearsal. Compare the suggested order with the existing saved menu, especially when an older hold competes with an expiring contribution.

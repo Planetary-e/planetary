@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 6 · Owner experience
+
+[The first week](alpha-6.md) uses the existing workspace with a separate runtime. A browser rehearsal continued a conversation, requested permission for a role observation, restarted, reordered a second project and reversed the change. The two replies were test doubles. A late withdrawal after contribution expiry now clears longer-lived evidence. Human usefulness remains open.
+
 ## Alpha 5 · Returning to open work
 
 [Project switcher v1](decisions/108-resume.md) adds a short reason beside each other open objective. A 375 × 812 Chromium rehearsal resumed the project with a time-limited note after an application restart in one selection, with no increase in recorded calls. Local cases covered corrections, closure, a replacement after a refusal, withdrawal and expiry. The fictional week retained all eleven checks with zero calls. The ranking is a design choice. Real owner priorities and effort remain unmeasured.

@@ -1,3 +1,4 @@
+import { reviewRequest } from './relationships.ts'
 import { randomBytes,randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { alexAddress,samAddress,mailboxWindow,sendLoopbackEmail } from '../mail.ts'
@@ -20,18 +21,20 @@ const offers:Record<string,string>={
 }
 function respond(id:string,text:string){
   const listing=listingById(id)
-  requireThat(listing&&listing.message===text)
+  requireThat(listing&&(listing.message===text||listing.message+reviewRequest===text))
   if(id==='fjord')return 'Declined. No time for a review this month. Please do not follow up.'
   requireThat(Object.hasOwn(offers,id))
-  return offers[id]
+  // Only these synthetic participants explicitly allow this extra use.
+  return offers[id]+(text.endsWith(reviewRequest)&&['vale','field'].includes(id)?grant:'')
 }
-export type Exchange=(contact:Contact,signal:AbortSignal)=>Promise<'declined'|'committed'>
+const grant=' You may record a private delivery outcome for this role for seven days.'
+export type Exchange=(contact:Contact,signal:AbortSignal)=>Promise<'declined'|'committed'|'reviewable'>
 export const exchange:Exchange=async({id,message,channel},signal)=>{
   const listing=listingById(id)
-  requireThat(listing&&listing.channel===channel&&listing.message===message)
+  requireThat(listing&&listing.channel===channel&&(listing.message===message||listing.message+reviewRequest===message))
   signal.throwIfAborted()
   if(channel==='Local peer'){
-    respond(id,message)
+    if(respond(id,message).endsWith(grant))return 'reviewable'
     return id==='fjord'?'declined':'committed'
   }
   const db=new DatabaseSync(':memory:')
@@ -54,7 +57,7 @@ export const exchange:Exchange=async({id,message,channel},signal)=>{
       signal.throwIfAborted()
       const replies=box.replies(thread,'email')
       requireThat(replies.length===1&&replies[0].body.trim()===answer)
-      return 'committed'
+      return answer.endsWith(grant)?'reviewable':'committed'
     }finally{
       try{box.connection('close',ref)}finally{await box.close()}
     }

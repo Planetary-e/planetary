@@ -1,3 +1,4 @@
+import type { OutcomeDecision,RoleNote,Observation } from './relationships.ts'
 import type { CheckConditions,Judgments } from './conditions.ts'
 import type { Snapshot } from './memory-context.ts'
 import type { Attribution,Claim,Excerpt,SaveClaim } from './claim.ts'
@@ -20,13 +21,14 @@ export type RecordAction={kind:'record',heading?:string,text:string,source:strin
   validDays?:1|7|30,days:1|7|30|365,replace:string,approved:true,attached?:true}
 export type Note={claim?:Attribution,validUntil?:number,at?:number,topic?:string,category?:Category,project?:string,id:string,text:string,source:string,state:'confirmed'|'unverified'|'disputed'|'outdated',until:number}
 export type Contact={id:string,name:string,skill:string,channel:'Test email'|'Local peer',message:string}
-export type Reply={id:string,name:string,status:'declined'|'committed'|'withdrawn',contribution:string,until:number}
+export type Reply={reviewGranted?:true,canReview?:true,observed?:Observation,id:string,name:string,status:'declined'|'committed'|'withdrawn',contribution:string,until:number}
 export type LetterAction={kind:'letter',approved:true,question:string,recipient:'Mira'}
 export type MailReview={status:'declined'|'withdrawn'|'reply',text:string}
-export type Reflection={at:number,until:number,engine:string,question:string,text:string,check:string,held:boolean}
+export type Reflection={earlier?:{question:string,text:string}[],at:number,until:number,engine:string,question:string,text:string,check:string,held:boolean}
 export const resumeOrder=['conflict','hold','missing','commitment','source','criterion','assess','tasks'] as const
 export type ResumeReason=typeof resumeOrder[number]
 export type ObjectiveView={
+  roleNotes:RoleNote[]
   otherProjects:{id:string,reason:ResumeReason}[],
   conditionCheck?:{action:CheckConditions,result?:Judgments},
   headings?:Record<string,string>,
@@ -38,6 +40,7 @@ export type ObjectiveView={
   procedure?:ProcedureView,now:number,relationships:{id:string,name:string,until:number}[],expires?:number,goals:{id:string,goal:string,closed:boolean}[],notes:Note[],learning?:LearningView,
   current?:{
     reason:ResumeReason,
+    approach:string,offers:Record<string,{role:string,why:string}>,
     availableHeadings?:Record<string,string>,pool:Note[],projectContext:string[],answer?:Reflection,canAsk:boolean,catchUp:ReturnType<typeof import('./continuity.ts').catchUp>,canAskGuest:boolean,
     memoryEngine:string,memoryLimit:number,canLookup:boolean,nextMemoryCheck?:string,study?:MemoryStudyView,
     draftEngine:string,draftLimit:number,previousEngine?:string,
@@ -47,6 +50,7 @@ export type ObjectiveView={
     report:string,verdict:string,closed?:{success:boolean,outcome:string},usage?:{calls:number,input:number,output:number,ms:number}}
 }
 export type ObjectiveAction=
+  | OutcomeDecision
   | CheckConditions
   | {kind:'new',goal:string,criterion:string}
   | {kind:'open',id:string}
@@ -55,7 +59,7 @@ export type ObjectiveAction=
   | {kind:'task',at:number,done:boolean}
   | {kind:'addTask',text:string}
   | {kind:'order',checks:Check[]}
-  | {kind:'invite',id:string,message:string,approved:true}
+  | {kind:'invite',review?:true,id:string,message:string,approved:true}
   | {kind:'remember',id:string,approved:true}
   | {kind:'forgetContact',id:string}
   | {kind:'withdraw',id:string}
@@ -78,7 +82,7 @@ export type ObjectiveAction=
   | {kind:'proposeClaim',project:string,input:Excerpt,approved:true}
   | RecordAction
   | LetterAction
-  | {kind:'ask',focused?:true,question:string,approved:true,context:string[],projectOnly?:true}
+  | {kind:'ask',previous?:string,focused?:true,question:string,approved:true,context:string[],projectOnly?:true}
   | {kind:'inspect',approved:true,question?:string,deliverable:string,ids:string[],context:string[]}
   | {kind:'fit',approved:true,id:string,role:string,skill:string}
   | {kind:'forgetAnswer'}

@@ -1,5 +1,7 @@
 # Planetary vocabulary
 
+**[Role evidence v1](decisions/109-role-evidence.md)** orders otherwise eligible offers within one role using permissioned owner observations. **Project conversation v1** carries one approved owner question into a follow-up. Neither grants authority. Check forgotten evidence use and successful resumptions.
+
 **[Condition check](decisions/107-conditions.md)** compares two claims with the same approved evidence. Local rules decide whether to ask about one missing detail. Only the owner can accept a conclusion or grant permission.
 
 **[Preflight advice](decisions/106-preflight.md)** uses the text about to be checked, the selected setting and optional temporary feedback to point out what the owner should verify. The Evolver can replay alternative assignments offline. The live advice changes no setting or permission.
