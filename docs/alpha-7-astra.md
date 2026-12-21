@@ -15,3 +15,22 @@ Primary outcomes are paired usable gains and losses with identical evidence and 
 New fictional participants authorize the same one-job public requests and current evidence, separately for both networks, local and Astra processing and same-task private evaluation in this disposable run. Only synthetic case inputs are permitted. No historical run data, owner accounts as task content, product integration, real mail or saved raw work. Keep role contexts separate, one local Resonance exchange per selected peer, scripted test mail, existing grant expiry and no feedback to agents. The external service processes fictional text. Independent acquisition runs are never given the other network's results.
 
 Maximum 78 Astra calls, sequential. Four collaborative rounds of at most 12 calls each, two solo rounds of three and 24 reader calls. Included ChatGPT subscription only with the existing pre-call allowance check, named model at high effort, no tools or fallback. Stop external requests on access or quota failure. No paid API. Timings for readers exclude acquisition. Report local startup separately. No cost equivalence from token counts.
+
+## Reproduction and supplemental check
+
+The comparison calls an external provider. Use the [local prerequisites](alpha-7.md#run-the-study), Node 24, a supported Codex CLI with Astra high, and separate permission for the included quota. The CLI must report a ChatGPT login and the existing allowance check must pass before every request. Do not repeat the run automatically. The local-only EXP-130 command never invokes this entry point.
+
+```sh
+node --test tests/seven-*.cases.ts
+study=$(mktemp -d /private/tmp/planetary-seven-XXXXXXXX)
+node --experimental-transform-types scripts/alpha-five-astra.ts seven --send-synthetic-only "$study"
+node --experimental-transform-types scripts/seven-context-report.ts blind "$study" --paired
+```
+
+As a sensitivity check added after launch and before grading, have two independent reviewers use the same shuffled `blind.json`. Each sees only the synthetic blind packet. The primary produces `ratings.json`, the second produces `second.json` in the [same format](alpha-7-context.md#reproduce). Keep both. Never select a preferred reviewer by result. Run the following to produce the numerical report and verify that the source packets match. Remove the disposable study files after verification.
+
+```sh
+node --experimental-transform-types scripts/seven-context-report.ts score "$study" --paired
+```
+
+The first half of each arm name identifies the inference profile. The suffix `network` means the full agent loop, including the two tasks without any collaborators. The suffix `reader` uses Gemma's acquired evidence, `alternate` uses Astra's, and `personal` and `unrelated` use Gemma's plus the assigned examples. The `usable` column is the primary judgment. The `second` column holds the supplemental classification. Blank memory usage for Astra means unmeasured. The shared ledger reserves review and matching fields for EXP-130.
