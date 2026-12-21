@@ -2,6 +2,16 @@
 
 Use only invented information. Inés Vidal runs an engineering business, works on an open network and still has a life outside work. Try recovering her plan after an interrupted week. A model and another Planetary account are optional.
 
+## Return to another project
+
+Run `npm run alpha:5` with a disposable fictional workspace. No model is required.
+
+1. Start “Prepare a community workshop” with “Reserve an accessible room” as the success criterion. In **Tell me what changed**, add “Arc Hall is available” as a confirmed fact for this objective, with topic “Venue” and source “Host note”. Keep it for a week and mark it current for one day.
+2. Start a new objective about a weekend walk. Under **Other open work**, the workshop should show a reminder to recheck a project note. Reload the workspace. The walk remains selected.
+3. Open the workshop from the reminder. Check the source and local review time. Correct or forget the note and reopen the walk. The reminder should reflect the current records.
+
+[How projects are ordered](decisions/108-resume.md) explains the fixed priorities. Run `npm run build` and `node --experimental-transform-types --test tests/alpha-five.e2e.ts` with local Chromium installed to replay the mobile restart, selection and export checks.
+
 ## Compare task requirements
 
 Open **How I get help** and then **What can my settings handle?**. Expand **Simple tasks** to see how the saved reader performed with one supporting record. Open **Reasoning** to compare the same reader on questions requiring two citations. The results change only when you save a different selection. Check the warning before changing an engine during a topic trial.

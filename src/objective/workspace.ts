@@ -17,7 +17,7 @@ import { randomUUID } from 'node:crypto'
 import { hour,line,requireThat } from '../policy.ts'
 import { shape } from '../tools/contract.ts'
 import { begin,live,manage,describe,recommend,observe,isOrder,type Learning,type Check } from './learning.ts'
-import { reminders,type Reflection,type ObjectiveAction,type ObjectiveView,type Note,type Reply,type Contact } from './contract.ts'
+import { resumeOrder,type ResumeReason,reminders,type Reflection,type ObjectiveAction,type ObjectiveView,type Note,type Reply,type Contact } from './contract.ts'
 import { originalNotes,recall,scopedNotes,listingById,words } from './owner.ts'
 import { exchange,commitment,type Exchange } from './contributor.ts'
 import { canConsult,calculations,matchPeople,outline } from './planning.ts'
@@ -166,7 +166,7 @@ function eligibleRecords(s:Workspace,g:Goal){
   return {pool,excluded,unavailable}
 }
 
-function prepare(s:Workspace,g:Goal,now:number){
+function projectStatus(s:Workspace,g:Goal,now:number){
   const query=g.goal+' '+g.criterion
   const {pool,excluded,unavailable}=eligibleRecords(s,g)
   const relevant=recall(s.notes,query,g.id)
@@ -227,13 +227,6 @@ function prepare(s:Workspace,g:Goal,now:number){
   }
   const tasks=[...new Set([...plan.tasks,...g.extra,...commitments.map(r=>'Check delivery from '+r.name+' against the agreed scope.')])]
     .map(text=>({text,done:g.completed.includes(text)}))
-  const scoped=!s.learning?.delivery||need!=='unclear'
-  const suggested=recommend(scoped?s.learning:undefined,signals,now)
-  const checks=g.manual??suggested
-  const canChange=!g.closed&&!g.answers.length
-  const engine=localEngine(s.resources??standard,'draft')
-  const reviewEngine=localEngine(s.resources??standard,'dependency')
-  const canReason=!!engine.start&&canChange&&!g.completed.length&&!g.extra.length&&draft.mode!=='reconsider'
   const summary=catchUp(evidence,tasks,replies,now)
   if(disputed&&!summary.conflicts.length){
     summary.conflicts.push('unavailable record')
@@ -241,6 +234,34 @@ function prepare(s:Workspace,g:Goal,now:number){
   }
   const eligible=!summary.conflicts.length&&!grounding?.blocked&&g.confirmed&&!missing.length&&plan.mode!=='reconsider'&&tasks.length>0&&tasks.every(t=>t.done)
   const canFinish=!g.closed&&eligible
+  return {query,pool,excluded,disputed,evidence,sources,context,need,why,seek,ai,grounding,draft,signals,
+    replies,contacts,missing,recovery,commitments,plan,tasks,summary,eligible,canFinish}
+}
+
+// Only the reason crosses into the owner's project switcher. Never build
+// another project's report, prompt or learning suggestions to show it.
+function resumeReason(status:ReturnType<typeof projectStatus>,g:Goal,now:number):ResumeReason{
+  const {summary,grounding,plan,missing,commitments,pool,canFinish}=status
+  if(summary.conflicts.length)return 'conflict'
+  if(grounding?.blocked||plan.mode==='reconsider')return 'hold'
+  if(missing.length)return 'missing'
+  if(commitments.some(c=>c.until<=now+day))return 'commitment'
+  if(pool.some(n=>n.project===g.id&&(n.validUntil??n.until)<=now+day))return 'source'
+  if(!g.confirmed)return 'criterion'
+  return canFinish?'assess':'tasks'
+}
+
+function prepare(s:Workspace,g:Goal,now:number){
+  const status=projectStatus(s,g,now)
+  const {query,pool,excluded,disputed,evidence,sources,context,need,why,seek,ai,grounding,draft,signals,
+    replies,contacts,missing,recovery,plan,tasks,summary,eligible,canFinish}=status
+  const scoped=!s.learning?.delivery||need!=='unclear'
+  const suggested=recommend(scoped?s.learning:undefined,signals,now)
+  const checks=g.manual??suggested
+  const canChange=!g.closed&&!g.answers.length
+  const engine=localEngine(s.resources??standard,'draft')
+  const reviewEngine=localEngine(s.resources??standard,'dependency')
+  const canReason=!!engine.start&&canChange&&!g.completed.length&&!g.extra.length&&draft.mode!=='reconsider'
   const verdict=summary.conflicts.length?'Resolve conflicting project records before reporting success.':grounding?.blocked?'On hold. Restore the local outline or request another draft.':g.closed&&!g.closed.success?'Owner reported a setback.':missing.length?recovery:plan.mode==='reconsider'?'On hold. Reconsider the objective.':
     !g.confirmed?'Confirm what counts as success.':!eligible?'Pending · '+tasks.filter(x=>!x.done).length+' tasks still open.':
       g.closed?g.closed.success?'Owner reported success. Independent completion unverified.':'Owner reported a setback.':'Ready for owner assessment.'
@@ -295,7 +316,7 @@ function prepare(s:Workspace,g:Goal,now:number){
     const heading=s.headings?.[n.id]
     return heading&&n.project===g.id&&!n.claim&&n.category==='fact'&&!excluded(heading)?[[n.id,heading]]:[]
   }))
-  return {signals,sources,excluded,view:{pool,...(Object.keys(availableHeadings).length?{availableHeadings}:{}),
+  return {signals,sources,excluded,view:{reason:resumeReason(status,g,now),pool,...(Object.keys(availableHeadings).length?{availableHeadings}:{}),
     memoryEngine:memory.label,memoryLimit:memory.ceiling,canLookup:open&&!!memory.start,
     ...(g.study?{nextMemoryCheck:nextMemoryCheck(g.study,s.resources??standard)}:{}),
     study:g.study&&describeStudy(g.study),projectContext:sources.filter(n=>n.project===g.id).map(n=>n.text),canAsk,answer:g.answer,canAskGuest,catchUp:summary,draftEngine:engine.label,draftLimit:engine.ceiling,previousEngine:ai?g.draftEngine??'Gemma':undefined,example:ai?.example,dependency,suggestedTask,procedureEligible,grounding,id:g.id,goal:g.goal,criterion:g.criterion,confirmed:g.confirmed,plan,tasks,checks,suggested,next,
@@ -303,7 +324,10 @@ function prepare(s:Workspace,g:Goal,now:number){
 }
 export function display(state:Workspace,now:number):ObjectiveView{
   const s=pruned(state,now),g=s.goals.find(x=>x.id===s.selected)
-  return {now,...(s.headings?{headings:s.headings}:{}),memoryStudies:s.goals.flatMap(row=>row.study?[{project:row.id,study:describeStudy(row.study)}]:[]),resources:{...s.resources??standard},spent:s.spent??{calls:0,input:0,output:0,ms:0},expires:expiration(s),goals:s.goals.map(x=>({id:x.id,goal:x.goal,closed:!!x.closed})),
+  const otherProjects=s.goals.filter(x=>!x.closed&&x.id!==s.selected)
+    .map(x=>({id:x.id,reason:resumeReason(projectStatus(s,x,now),x,now)}))
+    .sort((a,b)=>resumeOrder.indexOf(a.reason)-resumeOrder.indexOf(b.reason))
+  return {now,otherProjects,...(s.headings?{headings:s.headings}:{}),memoryStudies:s.goals.flatMap(row=>row.study?[{project:row.id,study:describeStudy(row.study)}]:[]),resources:{...s.resources??standard},spent:s.spent??{calls:0,input:0,output:0,ms:0},expires:expiration(s),goals:s.goals.map(x=>({id:x.id,goal:x.goal,closed:!!x.closed})),
     notes:s.notes,relationships:s.known.map(x=>({...x,name:listingById(x.id)!.name})),
     procedure:s.procedure&&describeProcedure(s.procedure,now),learning:s.learning&&describe(s.learning,now),current:g&&prepare(s,g,now).view}
 }

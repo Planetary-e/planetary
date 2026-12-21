@@ -3,7 +3,7 @@ import { MemoryLookup } from './memory-lookup.tsx'
 import { MemoryWriter } from './memory-writer.tsx'
 import { focus } from '../src/objective/selection.ts'
 import { useState } from 'react'
-import type { Category,MailReview,ObjectiveAction,ObjectiveView,RecordAction } from '../src/objective/contract.ts'
+import type { Category,MailReview,ResumeReason,ObjectiveAction,ObjectiveView,RecordAction } from '../src/objective/contract.ts'
 import type { Resource } from '../src/objective/engines.ts'
 type Props={view:ObjectiveView,send:(action:ObjectiveAction)=>void}
 const secondary='button button-secondary'
@@ -69,9 +69,54 @@ export function Intelligence({view}:{view:ObjectiveView}){
   </details>
 }
 
+const prompts:Record<ResumeReason,string>={
+  conflict:'Resolve conflicting records',
+  hold:'Revisit a plan on hold',
+  missing:'Review an unfilled role',
+  commitment:'Check a commitment that expires within a day',
+  source:'Recheck a project note within a day',
+  criterion:'Decide what would count as success',
+  assess:'Review the outcome',
+  tasks:'Continue open tasks'
+}
+
+function OtherProjects({view,send}:Props){
+  const [first,...rest]=view.otherProjects
+  if(!first)return null
+  const titles=new Map(view.goals.map(g=>[g.id,g.goal]))
+  function link({id,reason}:typeof first){
+    return <button type="button" className="ob-resume" key={id} onClick={()=>send({kind:'open',id})}>
+      <span>{titles.get(id)}</span><strong>{prompts[reason]} →</strong>
+    </button>
+  }
+  return <nav className="ob-inset" aria-label="Other open work">
+    <p className="eyebrow">Other open work</p>
+    {link(first)}
+    {rest.length>0&&<details><summary>More projects · {rest.length}</summary>{rest.map(link)}</details>}
+  </nav>
+}
+
+function focusToday(w:NonNullable<ObjectiveView['current']>){
+  if(w.closed)return w.closed.outcome
+  switch(w.reason){
+    case 'hold': case 'missing': case 'assess':return w.verdict
+    case 'criterion':return prompts.criterion+'.'
+    case 'commitment':{
+      const first=w.replies.filter(r=>r.status==='committed').sort((a,b)=>a.until-b.until)[0]
+      return 'Review the commitment from '+first.name+' before it expires on '+new Date(first.until).toLocaleString()+'.'
+    }
+    case 'source':{
+      const end=(n:typeof w.pool[number])=>n.validUntil??n.until
+      const first=w.pool.filter(n=>n.project===w.id).sort((a,b)=>end(a)-end(b))[0]
+      return 'Recheck '+first.source+' by '+new Date(end(first)).toLocaleString()+' if you still need it.'
+    }
+    default:return w.catchUp.attention[0]??w.verdict
+  }
+}
+
 export function CatchUp({view,send}:Props){
   const w=view.current!
-  const {updates,attention,open}=w.catchUp
+  const {updates,open}=w.catchUp
   const [selected,select]=useState('')
   const [life,keep]=useState(7)
   const [preview,review]=useState<{topic:string,type:string,text:string,source:string,heading:string,
@@ -90,15 +135,14 @@ export function CatchUp({view,send}:Props){
   const choices=view.notes.filter(n=>!n.claim&&(!n.project||n.project===w.id))
   const clashes=preview&&['fact','preference'].includes(preview.type)?choices.filter(n=>
     n.id!==prior?.id&&n.state!=='outdated'&&n.category===preview.type&&n.topic===preview.topic&&n.text!==preview.text):[]
-  const other=view.goals.filter(x=>x.id!==w.id&&!x.closed)
   return <section className="card ob-today">
     <p className="eyebrow">Where we left off · {open} open tasks</p>
     <h2>{w.closed?'Recorded outcome':w.catchUp.conflicts.length?'Let’s check the sources':w.plan.mode==='reconsider'?'On hold':'What needs attention'}</h2>
-    <p>{w.closed?w.closed.outcome:w.plan.mode==='reconsider'||w.grounding?.blocked?w.verdict:
-      !w.confirmed?'Decide what would count as success.':attention[0]??w.verdict}</p>
+    <p>{focusToday(w)}</p>
     {updates.length>0&&<ol className="ob-trail">{updates.slice(0,4).map(n=><li key={n.id}>
       <small>{day(n.at!)} · {n.source} · {n.category} · {n.state}</small>{n.text}
     </li>)}</ol>}
+    <OtherProjects view={view} send={send}/>
     {!w.closed&&<MemoryLookup key={w.id} view={view} send={send}/>}
     <FollowUp view={view} send={send}/>
     {!w.closed&&<MemoryWriter view={view} send={send}/>}
@@ -167,9 +211,6 @@ export function CatchUp({view,send}:Props){
         {preview&&preview.heading.length>96&&<p role="alert">Keep the heading within 96 characters.</p>}
         <button className={primary} disabled={!!preview&&(preview.text.length>200||preview.heading.length>96||!!preview.heading&&!headingAllowed)}>{prior?'Replace record':'Save update'}</button>
       </form>
-    </details>}
-    {other.length>0&&<details className="ob-inset"><summary>Other open work · {other.length}</summary>
-      {other.map(o=><button key={o.id} className={secondary} onClick={()=>send({kind:'open',id:o.id})}>{clip(o.goal)}</button>)}
     </details>}
   </section>
 }

@@ -24,7 +24,10 @@ export type Reply={id:string,name:string,status:'declined'|'committed'|'withdraw
 export type LetterAction={kind:'letter',approved:true,question:string,recipient:'Mira'}
 export type MailReview={status:'declined'|'withdrawn'|'reply',text:string}
 export type Reflection={at:number,until:number,engine:string,question:string,text:string,check:string,held:boolean}
+export const resumeOrder=['conflict','hold','missing','commitment','source','criterion','assess','tasks'] as const
+export type ResumeReason=typeof resumeOrder[number]
 export type ObjectiveView={
+  otherProjects:{id:string,reason:ResumeReason}[],
   conditionCheck?:{action:CheckConditions,result?:Judgments},
   headings?:Record<string,string>,
   memoryStudies?:{project:string,study:MemoryStudyView}[],
@@ -34,6 +37,7 @@ export type ObjectiveView={
   resources:Assignment,spent:{calls:number,input:number,output:number,ms:number},
   procedure?:ProcedureView,now:number,relationships:{id:string,name:string,until:number}[],expires?:number,goals:{id:string,goal:string,closed:boolean}[],notes:Note[],learning?:LearningView,
   current?:{
+    reason:ResumeReason,
     availableHeadings?:Record<string,string>,pool:Note[],projectContext:string[],answer?:Reflection,canAsk:boolean,catchUp:ReturnType<typeof import('./continuity.ts').catchUp>,canAskGuest:boolean,
     memoryEngine:string,memoryLimit:number,canLookup:boolean,nextMemoryCheck?:string,study?:MemoryStudyView,
     draftEngine:string,draftLimit:number,previousEngine?:string,

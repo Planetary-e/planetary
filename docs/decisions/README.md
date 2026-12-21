@@ -109,6 +109,7 @@
 | [105](105-reader-qualification.md) | Alpha 5 experiment | Require local evidence and owner approval before offering a lighter reader |
 | [106](106-preflight.md) | Alpha 5 experiment | Warn about task-specific limitations before inference and keep feedback temporary |
 | [107](107-conditions.md) | Alpha 5 experiment | Check two claims separately and ask only about an unresolved condition |
+| [108](108-resume.md) | Alpha 5 preview | Show the reason to revisit other open projects without changing the selected objective |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 
