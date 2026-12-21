@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 6 · Network and companion
+
+[Two local nodes and a guest](alpha-6-network.md) revised a workshop recommendation and stopped a second release after withdrawal. The email checklist matched the first result. The shared checklist method saved no recipient examples. The [owner launcher](alpha-6.md) can resume saved work with a temporary peer session. The [private companion](alpha-6-mobile.md) supports a limited decision on loopback. Independent review caught stale approvals on hide and a rejected edit that persisted. Regression tests cover both corrections. Physical iPhone enrollment remains disabled.
+
 ## Alpha 6 · Owner experience
 
 [The first week](alpha-6.md) uses the existing workspace with a separate runtime. A browser rehearsal continued a conversation, requested permission for a role observation, restarted, reordered a second project and reversed the change. The two replies were test doubles. A late withdrawal after contribution expiry now clears longer-lived evidence. Human usefulness remains open.

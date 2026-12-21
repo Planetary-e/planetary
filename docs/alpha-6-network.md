@@ -74,3 +74,30 @@ PLANETARY_PAIR_DEPS="$RESONANCE_DEPENDENCIES" node --experimental-transform-type
 With real loopback Resonance the three checks passed. The new restart
 case took 5.70 seconds on this Mac. Without the environment variable
 these browser cases use a transport double.
+
+## Voluntary method transfer
+
+Run `node --experimental-transform-types --test tests/alpha-six-method.local.ts`
+with the same checkout and dependency variables. The [method rehearsal](../tests/alpha-six-method.local.ts)
+sends one allowlisted identifier, version and scope for a public
+fallback-first reminder order over the existing authenticated Resonance
+pair. The consenting sender reveals a preference for this method.
+Provenance is the enrolled sender within this session. No identity,
+objective text, prior examples, grants, results or executable code are
+fields in the method packet. The trusted local supervisor knows both roles.
+
+The receiving learner rejected unknown versions, extra authority, missing
+local confirmation evidence and missing adoption approval. It required
+two independent supporting examples and a later check. Only after a
+scripted owner decision could its own local candidate change the order
+of reminders for joint work. Solo work stayed unchanged. Undo and a
+later failure each restored the earlier order. The sender remained
+unchanged. The real relay trial took 1.36 seconds. The procedure and
+observations are scripted, and access to the channel is separate from
+permission to consider the procedure.
+
+The same three observations already let the receiving owner learn the
+order locally. Adoption saved zero examples or inference calls. Keep
+transfer in the rehearsal until it solves a real cost or coverage gap.
+No production import surface, arbitrary programs or transferable
+permissions were introduced.
