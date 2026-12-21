@@ -257,7 +257,7 @@ function format(input:unknown, config:Reasoning,collaboration=false) {
     messages:[{role:'system',content:instructions+' Return only JSON matching this schema. '+JSON.stringify(schema)},
       {role:'user',content:data}],
     response_format:{type:'json_schema',json_schema:{name:mode,strict:true,schema}},
-    temperature:0, seed:0, max_tokens:collaboration?limits[mode as keyof typeof limits]:192+budget, cache_prompt:config.loop && !independent, stream:false,
+    temperature:0, seed:0, max_tokens:collaboration?limits[mode as keyof typeof limits]+budget:192+budget, cache_prompt:config.loop && !independent, stream:false,
     chat_template_kwargs:{enable_thinking:budget>0}
   }
 }
@@ -455,7 +455,7 @@ async function launch(signal:AbortSignal, usage:Usage|undefined, config:Reasonin
     execFileSync('/usr/bin/tar',['-xzf',archive,'-C',root],{env,stdio:'ignore',timeout:5000})
   } catch (e) { rmSync(root,{recursive:true,force:true}); throw e }
   const budget = study?.thinking??thinkingTokens[config.effort]
-  const maximum = monitor?limits.deliver:(study?.margin??192)+budget
+  const maximum = monitor?limits.deliver+budget:(study?.margin??192)+budget
   const child = spawn('/usr/bin/sandbox-exec',['-p',sandbox(root,weights),join(root,'llama-b13331','llama-server'),
     ...(key?['--api-key-file',join(root,'auth')]:[]),
     ...(cpu?['--device','none','--n-gpu-layers','0','--threads','5','--no-repack','--batch-size','256','--ubatch-size','128']:[]),
@@ -506,6 +506,12 @@ async function launch(signal:AbortSignal, usage:Usage|undefined, config:Reasonin
   return {
     get closed(){return closed},
     async close(){ stop(); await exit },
+    async countData(content:string,deadline:AbortSignal){
+      requireThat(monitor&&!busy&&!closed&&Buffer.byteLength(content)<=24000)
+      const result=await call(socket,deadline,{content,add_special:false,parse_special:false},true)
+      requireThat(Array.isArray(result.tokens))
+      return result.tokens.length
+    },
     async choose(input:unknown, deadline:AbortSignal) {
       deadline.throwIfAborted()
       signal.throwIfAborted()
@@ -577,14 +583,17 @@ export async function startQwen(signal:AbortSignal, usage?:Usage, config:Reasoni
 // A separate explicit entry point. Existing participant APIs retain the
 // validated schemas and generation limits of their own model profiles.
 export type AgentUsage={input:number,output:number,ms:number,rssKiB:number,finish:string}
-export async function startCollaboration(model:'gemma'|'qwen',signal:AbortSignal,monitor:(u:AgentUsage)=>void,scheduling?:1|2){
+export async function startCollaboration(model:'gemma'|'qwen',signal:AbortSignal,monitor:(u:AgentUsage)=>void,scheduling?:1|2,reviewEffort?:'high'){
   requireThat(model==='gemma'||model==='qwen')
   if(scheduling!==undefined)requireThat(process.argv.includes('--synthetic-only')&&
     (scheduling===1||scheduling===2&&process.argv.includes('--two-slots')))
   const [id,sha]=candidates.e4b
-  const engine=await launch(signal,undefined,quick,model==='gemma'?{file:'../exp041/'+id+'.gguf',sha}:undefined,
+  if(reviewEffort)requireThat(reviewEffort==='high'&&model==='gemma'&&!scheduling&&process.argv.includes('--synthetic-only'))
+  const engine=await launch(signal,undefined,reviewEffort?{effort:'high',loop:false}:quick,model==='gemma'?{file:'../exp041/'+id+'.gguf',sha}:undefined,
     contextTokens,undefined,undefined,false,monitor,scheduling)
-  return {close:engine.close,async infer(job:Job,deadline:AbortSignal){
+  return {close:engine.close,count:(job:Job,deadline:AbortSignal)=>engine.countData(prompt(job).data,deadline),
+    async infer(job:Job,deadline:AbortSignal){
+    if(reviewEffort)requireThat(job.stage==='review')
     if(scheduling)requireThat(job.stage==='offer')
     return JSON.parse(await engine.choose({[job.stage]:true,...prompt(job)},deadline)) as Record<string,string>
   }}
