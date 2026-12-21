@@ -1,3 +1,4 @@
+import './seven-source.cases.ts'
 import './seven-method.cases.ts'
 import './seven-grade.cases.ts'
 import './seven-controls.cases.ts'

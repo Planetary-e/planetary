@@ -15,6 +15,7 @@
     "alpha:6:pair": "vite build web && node --experimental-transform-types scripts/objective-pair.ts --alpha-six",
     "test:alpha:6:network": "vite build web && node --experimental-transform-types --test tests/alpha-six-network.local.ts",
     "alpha:6:mobile": "node scripts/alpha-six-mobile.ts --synthetic-only",
+    "alpha:7": "PLANETARY_SEVEN=1 npm run alpha:6",
     "alpha:6": "vite build web && node --experimental-transform-types scripts/first-owner.ts --alpha-six",
     "alpha:5": "vite build web && node scripts/first-owner.ts --alpha-five",
     "alpha:4": "vite build web && node scripts/first-owner.ts --alpha-four",
