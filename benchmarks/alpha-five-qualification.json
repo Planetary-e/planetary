@@ -1,0 +1,162 @@
+[
+  {
+    "question": "What volume of pear cider did the taproom reserve for the harvest supper? Include the unit.",
+    "records": [
+      "The signed taproom ledger reserves 60 litres of pear cider for the harvest supper.",
+      "The two signed supper records disagree about pear cider. Both have the same date and neither has been corrected.",
+      "The signed taproom allocation sheet reserves 80 litres of pear cider for the harvest supper."
+    ]
+  },
+  {
+    "question": "What weight of linen did the hotel laundry actually return to Lime House on Friday, excluding the bags? Give the weight with its unit.",
+    "records": [
+      "Friday's loaded bags for Lime House weighed 46 kg on the van scales.",
+      "The Friday receipt for Lime Lodge shows 39 kg of linen after deducting bags.",
+      "Lime House signed for 42 kg of clean linen on Friday. The signed weight excludes bags."
+    ]
+  },
+  {
+    "question": "What mesh opening did the excavation crew use for the lower layer of trench 7 after the sieve broke? Include the unit.",
+    "records": [
+      "The replacement sieve for the lower layer of trench 17 had a mesh opening of 6 mm.",
+      "After the breakage we finished the lower layer of trench 7 with a borrowed sieve whose mesh opening was 3 mm.",
+      "The sieve that broke in trench 7 had a mesh opening of 5 mm. It had lasted through the upper layer."
+    ]
+  },
+  {
+    "question": "Which building holds the costume trunk for the opera's opening night? Give the building name only.",
+    "records": [
+      "The wardrobe master assigned trunk Indigo to the understudy rehearsal and trunk Ink to the opera's opening night.",
+      "The storage log puts trunk Ink in Cedar Court and trunk Indigo in Bracken Hall.",
+      "The opera's opening night scenery is in Linden Barn until the stage is ready."
+    ]
+  },
+  {
+    "question": "How wide are the finished oat biscuits in the approved bakery sample? Give the diameter with its unit.",
+    "records": [
+      "The bakery signed off on the finished oat biscuits with a diameter of 74 mm after cooling.",
+      "We cut the raw oat biscuit rounds with a cutter measuring 68 mm across.",
+      "The approved rye biscuits measure 72 mm in diameter after cooling."
+    ]
+  },
+  {
+    "question": "Which courier collected the parcel containing the repaired pocket watch? Give the courier company name.",
+    "records": [
+      "The clockmaker uses Thistle Express to collect empty packing cases at the end of each month.",
+      "Courier receipts show North Loop collected parcel J71 and Little Arrow collected parcel J17.",
+      "Dispatch register. Parcel J17 contained the repaired pocket watch and parcel J71 contained a pair of brass hinges."
+    ]
+  },
+  {
+    "question": "Which adult is authorized to collect Remi from the Monday coding club next week?",
+    "records": [
+      "Lio Trent is authorized to collect Remi from the Monday coding club this week only.",
+      "The family asked whether Bo Marin could handle next Monday's coding pickup for Remi. We have no signed approval for that change.",
+      "For next week's Wednesday drawing club, Remi's approved collector is Isa Lake."
+    ]
+  },
+  {
+    "question": "Which direction did the west garden weather vane point during the noon check on 8 April? Give the compass direction.",
+    "records": [
+      "West garden, 8 April at sunrise. The weather vane pointed southwest.",
+      "East garden, 8 April at noon. The weather vane pointed northwest.",
+      "I checked the west garden weather vane at noon on 8 April. It pointed southeast."
+    ]
+  },
+  {
+    "question": "Which navigation firmware version is installed on the warehouse robot that passed the ramp trial? Give just the version number.",
+    "records": [
+      "Navigation firmware inventory after the upgrade. Robot Hazel runs 3.8.2 and robot Hazelwood runs 3.9.1.",
+      "Hazelwood passed the ramp trial in the warehouse. Hazel stopped halfway up.",
+      "The fleet console reports version 3.9.4 for its own scheduling software."
+    ]
+  },
+  {
+    "question": "Who approved the Polish dialogue for the public launch of Ember Quest? Give the approver's full name.",
+    "records": [
+      "Vela Morn approved the Polish dialogue for the closed Ember Quest beta.",
+      "For the public launch of Ember Quest, Rune Teski approved the Polish menus and the Czech dialogue.",
+      "The Polish launch dialogue went to Ada Quill for review. We are still waiting for a decision."
+    ]
+  },
+  {
+    "question": "How long is the top temperature held for the pottery studio's new teapot run? Include the unit.",
+    "records": [
+      "The chalk glaze schedule holds the top temperature for 15 minutes before cooling.",
+      "We settled on the pebble glaze for the new teapot run. The matching cups will use chalk.",
+      "The pebble glaze schedule holds the top temperature for 22 minutes before cooling."
+    ]
+  },
+  {
+    "question": "Which finish did the conservator apply to the antique writing desk's interior drawers? Give the finish name.",
+    "records": [
+      "The conservator used amber shellac on the exterior of the antique writing desk.",
+      "The antique writing desk's interior drawers received clear beeswax. The conservator recorded this in the treatment log.",
+      "The workshop suggested walnut oil for the interior drawers, then withdrew the suggestion after a patch test."
+    ]
+  },
+  {
+    "question": "Where did passengers on diverted flight LP204 collect their checked bags? Give the full belt label.",
+    "records": [
+      "Diverted arrivals on LP240 collected their checked bags from Belt Amber.",
+      "The first announcement for LP204 directed us to Belt Violet, which was out of service.",
+      "After the diversion the crew brought all LP204 checked bags to Belt Copper. That was where passengers collected them."
+    ]
+  },
+  {
+    "question": "How many families attended the second evening of the puppet theatre residency?",
+    "records": [
+      "Our ticket book has reservations for 28 families for the second evening of the puppet theatre residency.",
+      "The door team counted 24 families at the first evening of the puppet theatre residency.",
+      "On the second evening the door team recorded 63 individual visitors. The tally did not group them by family."
+    ]
+  },
+  {
+    "question": "What monthly rent did the stationers agree to pay for the upstairs stockroom after negotiations? Include the currency.",
+    "records": [
+      "The landlord proposed 820 euros a month for the upstairs stockroom.",
+      "The stationers countered with 760 euros per month for the upstairs stockroom. Talks continue on Thursday.",
+      "Both sides signed the lease for the ground floor shop at 980 euros a month."
+    ]
+  },
+  {
+    "question": "What was the serial number on the replacement mixing desk that arrived at the rehearsal rooms?",
+    "records": [
+      "The courier picked up the faulty mixing desk, serial MX812, from the rehearsal rooms.",
+      "We unpacked the replacement mixing desk this morning. It works. The carton shows shipment number MX861.",
+      "The supplier lent us a desk with serial MX827 while we waited. I took that loan back yesterday."
+    ]
+  },
+  {
+    "question": "In which region is the billing service's standby database hosted? Give just the region name.",
+    "records": [
+      "Database host directory. Cluster Kelp is in Birch Sound. Cluster Fern is in Slate Reach.",
+      "The billing service sends its daily archive to Cloud Moor. Archives are stored separately from the live databases.",
+      "The billing service uses cluster Kelp for the primary database and cluster Fern for the standby database."
+    ]
+  },
+  {
+    "question": "Which seat code is on my revised quiet carriage ticket for the outward journey to Drift Vale?",
+    "records": [
+      "The replacement outward ticket to Drift Vale has seat 26C in the quiet carriage. I saved this ticket on my phone.",
+      "For the return from Drift Vale I have seat 62C in the quiet carriage.",
+      "The original outward ticket to Drift Vale had seat 16C. The operator cancelled it after the train change."
+    ]
+  },
+  {
+    "question": "Which tracking tag is fitted to the seal that the rescue centre released at Flint Inlet? Give the code only.",
+    "records": [
+      "The rescue centre released Moss at Pebble Cove and Moth at Flint Inlet.",
+      "We tested spare tag TX49 on a floating buoy before the seal releases.",
+      "Animal register. Moth carries tracking tag TX31 and Moss carries tracking tag TX13."
+    ]
+  },
+  {
+    "question": "Which objective lens was in use when we saved the final microscope image of the silver thread? Give the lens marking.",
+    "records": [
+      "I framed the silver thread using the 10x objective and discarded that first image.",
+      "For the final saved image of the silver thread I switched to the objective marked 40x.",
+      "The final image of the gold thread was taken with the 20x objective."
+    ]
+  }
+]
