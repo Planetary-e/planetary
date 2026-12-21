@@ -34,6 +34,7 @@ export function ObjectiveSession({token}:{token:string|null}){
       const data=await response.json()
       if(!response.ok)throw Error(data.error)
       if(action)control.signal.throwIfAborted()
+      if(reasoning&&document.hidden)delete data.result
       advice.complete(managing||reasoning?undefined:action,data.view)
       show(data)
     }
@@ -54,10 +55,14 @@ export function ObjectiveSession({token}:{token:string|null}){
   useEffect(()=>{
     const channel=tabs.current=typeof BroadcastChannel==='undefined'?null:new BroadcastChannel('planetary-objectives')
     const hide=()=>{advice.complete(undefined);running.current?.abort();show(undefined);warn('This view has changed. Reload your workspace.')}
+    const background=()=>{
+      if(document.hidden)show(current=>current?.result?{...current,result:undefined}:current)
+    }
+    document.addEventListener('visibilitychange',background)
     channel?.addEventListener('message',hide)
     window.addEventListener('pagehide',hide)
     void send()
-    return ()=>{window.removeEventListener('pagehide',hide);channel?.close();running.current?.abort()}
+    return ()=>{document.removeEventListener('visibilitychange',background);window.removeEventListener('pagehide',hide);channel?.close();running.current?.abort()}
   },[])
   useEffect(()=>{
     if(!state?.view.expires)return
@@ -81,11 +86,13 @@ export function ObjectiveSession({token}:{token:string|null}){
         const response=await fetch('/api/connections',{headers:{authorization:'Bearer '+token},
           redirect:'error',cache:'no-store',credentials:'omit',
           signal:AbortSignal.any([control.signal,AbortSignal.timeout(3000)])})
-        if(!response.ok)return
+        if(!response.ok)throw Error()
         const update=await response.json()
         if(!control.signal.aborted&&!update.busy&&!running.current&&
           (update.revision!==state?.revision||update.connections.mode!==state?.connections?.mode))await send()
-      }catch{/* A disconnected view cannot approve a stale revision. */}
+      }catch{
+        if(!control.signal.aborted&&state?.result)show(current=>current===state?{...state,result:undefined}:current)
+      }
       finally{polling=false}
     }
     const timer=setInterval(check,1500)

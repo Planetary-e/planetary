@@ -70,7 +70,11 @@ test('A private draft requires one current approval and leaves only usage counte
     assert((await draft.textContent())?.includes(result.artifact.split('\n')[0]))
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth))
     assert.equal((await post(actual)).status,403)
-    await button('Dismiss draft').click()
+    await button('Dismiss draft').waitFor()
+    await page.evaluate(()=>{
+      Object.defineProperty(document,'hidden',{value:true,configurable:true})
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
     await draft.waitFor({state:'detached'})
     const after=await read()
     assert(!after.result&&after.view.spent.calls===2)
