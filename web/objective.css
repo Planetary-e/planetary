@@ -81,6 +81,14 @@
 .ob-pair textarea,.ob-pair input,.ob-pair select { display:block; width:100%; min-width:0 }
 
 .ob-today { background: #f0f5e9; border: 1px solid #d5e0ce }
+.ob-resume {
+  width:100%; min-height:44px; margin-bottom:10px; padding:12px 14px; cursor:pointer;
+  background:#fff; border:1px solid #d5e0ce; border-radius:12px; text-align:left;
+  font:inherit; color:inherit; overflow-wrap:anywhere
+}
+.ob-resume:hover,.ob-resume:focus-visible { border-color:var(--accent) }
+.ob-resume span { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
+.ob-resume strong { display:block; margin-top:4px; color:var(--accent-strong); font-size:14px }
 .ob-trail { list-style:none; padding:0; margin:18px 0 0 }
 .ob-trail li { border-left:3px solid #8da288; padding-left:14px; margin-top:12px }
 .ob-trail small { margin-bottom:3px }

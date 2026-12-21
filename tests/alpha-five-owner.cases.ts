@@ -132,3 +132,80 @@ test('An attached prerequisite is a private review task and its completion expir
   assert(!JSON.stringify(removed).includes(cmd.text))
   assert(!display(s,now+24*hour).current!.report.includes(cmd.text))
 })
+
+test('Resume · project conflicts outrank routine work without leaking into the active brief',async()=>{
+  let s=await begin()
+  const routine=s.selected!
+  const record={kind:'record',days:7,validDays:1,category:'fact',topic:'venue',text:'Book Juniper Hall',
+    source:'Private roster',attached:true,approved:true,replace:''} as const
+  s=await step(s,{kind:'new',goal:'Arrange a training session',criterion:'A venue reserved'})
+  const training=s.selected!
+  s=await step(s,record)
+  s=await step(s,{...record,text:'Book Oak Hall'})
+  const correction=s.notes[0].id
+  s=await step(s,{kind:'new',goal:'Plan a walking tour',criterion:''})
+  const untouched=structuredClone(s)
+  const {otherProjects,current,spent}=display(s,now)
+  assert.deepEqual(otherProjects,[{id:training,reason:'conflict'},{id:routine,reason:'tasks'}])
+  assert.equal(current?.reason,'criterion')
+  assert(!/Juniper|Oak Hall|Private roster|training session/.test(JSON.stringify(current)))
+  assert.deepEqual(s,untouched)
+  assert.equal(spent.calls,0)
+  s=await step(s,{kind:'open',id:training})
+  assert.equal(view(s).reason,'conflict')
+  s=await step(s,{kind:'forgetNote',id:correction})
+  s=await step(s,{kind:'open',id:routine})
+  assert.deepEqual(display(s,now).otherProjects.map(p=>p.reason),['source','criterion'])
+  assert.deepEqual(display(s,now+24*hour).otherProjects.map(p=>p.reason),['criterion','tasks'])
+  s=await step(s,{kind:'open',id:training})
+  s=await step(s,{...record,replace:s.notes[0].id,category:'opinion'})
+  assert.equal(view(s).reason,'tasks')
+  s=await step(s,{kind:'finish',success:false,outcome:'Session cancelled'})
+  s=await step(s,{kind:'open',id:routine})
+  assert.deepEqual(display(s,now).otherProjects,[{id:untouched.selected,reason:'criterion'}])
+  assert.deepEqual(display(await step(s,{kind:'erase'}),now).otherProjects,[])
+})
+
+test('Resume · distinguish an outstanding refusal, a covered role and a lost commitment',async()=>{
+  let s=await step(fresh(now),{kind:'new',goal:'Replicate a distributed network pilot with European research partners.',
+    criterion:'Identify one independent replication team.'})
+  const pilot=s.selected!
+  const sent:string[]=[]
+  async function invite(name:string){
+    const c=view(s).contacts.find(c=>c.name===name)!
+    s=await step(s,{kind:'invite',id:c.id,message:c.message,approved:true},{exchange:async recipient=>{
+      sent.push(recipient.name)
+      return recipient.name==='Alva'?'declined':'committed'
+    }})
+    return c.id
+  }
+  await invite('Alva')
+  s=await step(s,{kind:'new',goal:'Read a book',criterion:'Write a review'})
+  const book=s.selected!
+  assert.deepEqual(display(s,now).otherProjects,[{id:pilot,reason:'missing'}])
+  s=await step(s,{kind:'open',id:pilot})
+  const replacement=await invite('Ivo')
+  s=await step(s,{kind:'open',id:book})
+  assert.deepEqual(display(s,now).otherProjects,[{id:pilot,reason:'commitment'}])
+  assert.deepEqual(display(s,now+hour/2).otherProjects,[{id:pilot,reason:'missing'}])
+  s=await step(s,{kind:'open',id:pilot})
+  s=await step(s,{kind:'withdraw',id:replacement})
+  s=await step(s,{kind:'open',id:book})
+  assert.deepEqual(display(s,now).otherProjects,[{id:pilot,reason:'missing'}])
+  assert.deepEqual(sent,['Alva','Ivo'])
+})
+
+test('Resume · stable order for equal priorities, a hold outranks assessment, no automatic closure',async()=>{
+  let s=await begin()
+  const first=s.selected!
+  for(const [at] of view(s).tasks.entries())s=await step(s,{kind:'task',at,done:true})
+  s=await step(s,{kind:'new',goal:'Cancel the repair workshop. Do not proceed.',criterion:''})
+  const hold=s.selected!
+  const earlier=await step(s,{kind:'new',goal:'A trip',criterion:''})
+  const later=await step(earlier,{kind:'new',goal:'A community event',criterion:''})
+  s=await step(later,{kind:'new',goal:'Read a book',criterion:'Write a review'})
+  assert.deepEqual(display(s,now).otherProjects,[
+    {id:hold,reason:'hold'},{id:earlier.selected,reason:'criterion'},{id:later.selected,reason:'criterion'},
+    {id:first,reason:'assess'}])
+  assert(display(s,now).goals.every(g=>!g.closed))
+})

@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 5 · Returning to open work
+
+[Project switcher v1](decisions/108-resume.md) adds a short reason beside each other open objective. A 375 × 812 Chromium rehearsal resumed the project with a time-limited note after an application restart in one selection, with no increase in recorded calls. Local cases covered corrections, closure, a replacement after a refusal, withdrawal and expiry. The fictional week retained all eleven checks with zero calls. The ranking is a design choice. Real owner priorities and effort remain unmeasured.
+
 ## Alpha 5 · Condition checks · 21 December 2026
 
 [Decision 107](decisions/107-conditions.md) adds an optional one-call local check in four owner flows. The shared map now covers 28 tasks, 20 measured, 18 with an Astra reference. [EXP-127](experiments/EXP-127.md) tested 24 new contrast pairs in 288 calls. Thinking Gemma and Astra each passed 20 pairs with separate judgments. Four gains and four losses canceled out. Astra alone passed every collaborator pair. After removing four disputed pairs in a separate analysis, Astra passed 19/20 and thinking Gemma 16/20. The fixed role policy lost to random allocation with the same number of reference calls. Six simulated consultations fixed one verdict and missed a confident false match. Retain owner control. A live mobile-width check found the missing condition in one local Gemma call taking 22.54 seconds.

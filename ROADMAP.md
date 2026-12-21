@@ -4,6 +4,8 @@
 
 ## Alpha 5 · Personal intelligence
 
+Try [returning to open work](docs/alpha-5.md#return-to-another-project) during the first-owner rehearsal. Compare the suggested order with the existing saved menu, especially when an older hold competes with an expiring contribution.
+
 [EXP-127](docs/experiments/EXP-127.md) follows [the preflight comparison](docs/experiments/EXP-126.md). Keep [condition checks](docs/decisions/107-conditions.md) optional. Giving writing and review to the stronger model failed to improve results. Both local profiles approved a mismatched offer when judging each claim separately. Next compare a countercheck of the exact service, recipient and object against one direct owner question. Use independently adjudicated contrast pairs, count confident errors separately from uncertainty and include actual owner effort before automating any routing.
 
 [EXP-124](docs/experiments/EXP-124.md) tests agreement between two separate readings. Keep the second reading experimental. Next compare a single counterevidence prompt against a direct check of whether the evidence supports a proposed statement. Include false assertions drawn from the right record and correct answers phrased differently. Keep Astra as a paired synthetic reference.
