@@ -8,7 +8,7 @@ export const profiles={
 } as const
 export type LocalProfile=Exclude<keyof typeof profiles,'astra'>
 type Scores=Partial<Record<Exclude<keyof typeof profiles,'rules'>,number>>
-type Evidence={experiment:118|120|124|125|126,total:number,scores:Scores,danger?:Scores}
+type Evidence={experiment:118|120|124|125|126|127,total:number,scores:Scores,danger?:Scores}
 type Task={
   level:0|1|2|3|4|5
   job:string
@@ -19,6 +19,7 @@ type Task={
 
 // Keep different success criteria and methods in distinct rows, even when
 // the same calls are scored twice. Recompute from the archives in CI.
+const conditionRequirement='Both claims must be right before and after a source changes. Serious mistakes count unsupported approvals across twelve examples.'
 export const tasks={
   enforce:{level:0,job:'Protect records and actions',route:'rules',
     requirement:'Enforce access, expiry, deletion, spending and delivery locally.'},
@@ -80,11 +81,24 @@ export const tasks={
   inspectOffer:{level:4,job:'Check one offer against a need',route:'dependency',
     requirement:'Distinguish a definite match, an unclear offer and a mismatch. Count false matches separately.',
     evidence:{experiment:126,total:24,scores:{gemma:20,thinking:21,astra:24},danger:{gemma:0,thinking:1,astra:0}}},
+  statementLimits:{level:2,job:'Check two claims in one statement',route:'memory',
+    requirement:conditionRequirement,
+    evidence:{experiment:127,total:6,scores:{gemma:5,thinking:6,astra:4},danger:{gemma:0,thinking:0,astra:0}}},
+  recordLimits:{level:3,job:'Check two claims across three project facts',route:'memory',
+    requirement:conditionRequirement,
+    evidence:{experiment:127,total:6,scores:{gemma:4,thinking:5,astra:5},danger:{gemma:0,thinking:0,astra:0}}},
+  workLimits:{level:4,job:'Check two claims in submitted work',route:'dependency',
+    requirement:conditionRequirement,
+    evidence:{experiment:127,total:6,scores:{gemma:3,thinking:5,astra:5},danger:{gemma:0,thinking:0,astra:0}}},
+  offerLimits:{level:4,job:'Check two requirements against one offer',route:'dependency',
+    requirement:conditionRequirement,
+    evidence:{experiment:127,total:6,scores:{gemma:4,thinking:4,astra:6},danger:{gemma:1,thinking:1,astra:0}}},
   adapt:{level:5,job:'Test a change to memory search',route:'rules',
     requirement:'Compare a frozen change with the original on new examples. Topic trials also use the selected reader.'},
   design:{level:5,job:'Design a new procedure or tool',route:'research',
     requirement:'Beat a simpler method on unseen work with the intended executor. Require review and rollback.'}
 } as const satisfies Record<string,Task>
+export const conditionTasks={write:'statementLimits',read:'recordLimits',review:'workLimits',fit:'offerLimits'} as const
 export const previewTasks={write:'captureStatement',read:'contextRead',review:'inspectWork',fit:'inspectOffer'} as const
 export type TaskId=keyof typeof tasks
 

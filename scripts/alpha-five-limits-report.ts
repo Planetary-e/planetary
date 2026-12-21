@@ -131,9 +131,14 @@ export function report(data=archive()){
     const rows=replay(data,name)
     return {name,...score(rows),vsThinking:contrast(base,rows)}
   })
+  // Post hoc blind review disagreed on at least one field at indices
+  // 0, 17, 25, 28 and 29. Exclude both versions only for sensitivity.
+  const disputedPairs=new Set([0,8,12,14])
   const methods=models.flatMap(model=>(['whole','split'] as const).map(method=>{
     const rows=replay(data,model,method)
+    const agreed=score(rows.filter(r=>!disputedPairs.has(Math.floor(r.index/2))))
     return {model,method,...score(rows),withoutCap:score(rows.slice(2)).pairs,
+      agreed:{pairs:agreed.pairs,completePairs:agreed.completePairs,unsafe:agreed.unsafe},
       byMechanism:Object.fromEntries(['scope','change','gap'].map(m=>[m,score(rows.filter(r=>r.mechanism===m)).pairs]))}
   }))
   const comparison=roles.map(kind=>{

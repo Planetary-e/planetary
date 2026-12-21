@@ -1,4 +1,4 @@
-import { contrast,randomHalf,replay,score } from '../scripts/alpha-five-limits-report.ts'
+import { contrast,randomHalf,replay,report,score } from '../scripts/alpha-five-limits-report.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { bank,schedule,parse } from '../scripts/alpha-five-limits.ts'
@@ -132,4 +132,19 @@ test('Conditions · a targeted consultation changes exactly one field, never an 
   assert.equal(random.correct,20)
   assert.equal(random.unsafe,12)
   assert(Math.abs(random.pairs-16*24*24/(48*47))<1e-10)
+})
+
+test('Conditions · retain primary failures, disputed cases and actual consultation costs',()=>{
+  const {nomination,methods,policies,byRole,randomHalf}=report()
+  assert.deepEqual(nomination,{write:'thinking',read:null,review:null,fit:'astra'})
+  assert.deepEqual(methods.map(r=>r.pairs),[16,18,18,20,21,20])
+  assert.deepEqual(methods.filter(r=>r.method==='split').map(r=>r.agreed.pairs),[15,16,19])
+  assert.deepEqual(byRole.filter(r=>r.splitFollowUp).map(r=>[r.model,r.kind]),[['thinking','read']])
+  const targeted=policies.find(r=>r.name==='consult')!
+  assert.equal(targeted.calls,54)
+  assert.equal(targeted.external,6)
+  assert.equal(targeted.vsThinking.gains,1)
+  assert.equal(targeted.unsafe,1)
+  assert.equal(policies.find(r=>r.name==='ask')!.questions,6)
+  assert(policies.find(r=>r.name==='roles')!.pairs<randomHalf.pairs)
 })

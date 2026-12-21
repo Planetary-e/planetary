@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { combine,fitsCheck,questionIndex,type CheckConditions,type Responsibility } from '../src/objective/conditions.ts'
 import type { ObjectiveAction,ObjectiveView } from '../src/objective/contract.ts'
-import { memoryChoice,profiles } from '../src/objective/task-map.ts'
+import { assessTask,conditionTasks,memoryChoice,profiles } from '../src/objective/task-map.ts'
 
 type Props={role:Responsibility,view:ObjectiveView,send:(a:ObjectiveAction)=>void,
   evidence:string[],ids:string[],draft?:string,speaker?:string}
@@ -20,6 +20,7 @@ export function ConditionCheck(props:Props){
 
 const meaning={yes:'Appears supported',unknown:'Evidence missing or uncertain',no:'Appears contradicted'}
 function Check({role,view,send,evidence,ids,draft,speaker,profile}:Props&Pick<CheckConditions,'profile'>){
+  const test=assessTask(conditionTasks[role],view.resources)
   const parts=draft?.trim().split(/(?<=[.!?])\s+/)
   const initial=parts?.length===2&&parts.every(t=>t.length<=170)?parts:['','']
   const [first,editFirst]=useState(initial[0]),[second,editSecond]=useState(initial[1])
@@ -33,6 +34,12 @@ function Check({role,view,send,evidence,ids,draft,speaker,profile}:Props&Pick<Ch
   return <details className="ob-inset">
     <summary>Check two claims separately</summary>
     <p>Experimental. State two things that must both be true. Compare each with the evidence yourself.</p>
+    <details>
+      <summary>Why review this yourself?</summary>
+      <p>{profiles[profile]} got both claims right before and after a change in {test.score} of 6 fictional pairs.
+        It incorrectly accepted both claims in {test.evidence!.danger![profile]} of 12 cases.</p>
+      <small>{test.status==='repeat'?'A clean small test needs replication.':'This setting missed at least one test.'} Only you can approve a decision.</small>
+    </details>
     <ol className="ob-trail">{evidence.map((text,i)=><li key={i}>{text}</li>)}</ol>
     <label>First claim<input value={first} autoComplete="off" spellCheck={false} maxLength={170}
       onChange={e=>{submit(undefined);editFirst(e.target.value)}}/></label>
