@@ -1,3 +1,4 @@
+import { Preflight } from './preflight.tsx'
 import { ReaderTrial } from './reader-trial.tsx'
 import { memoryChoice } from '../src/objective/task-map.ts'
 import { otherMatches,projectContext,sharedHeadings,withHeadings } from '../src/objective/memory-context.ts'
@@ -108,6 +109,8 @@ export function MemoryLookup({view,send}:Props){
           requestCheck(e.target.checked?view.now:undefined)
         }}/>Check the answer a second time before showing it</label>
         {verify&&<small>Experimental. The same model sees the same records and selected details twice, without seeing its first answer. A wording difference can hide a correct answer.</small>}
+        <Preflight view={view} preview={{kind:'read',question,records:context}}
+          variant={verify||labels||!!mode||notes.length!==3||notes.some(n=>!!n.claim)} matched={!!result}/>
         <p>{verify?'Up to two local calls to':'One local call to'} {w.memoryEngine}, up to {w.memoryLimit} generated tokens{verify?' per call':''}. The model sees the question and numbered texts above{labels?', including their labels':', without their labels'}. The result is temporary.</p>
         <button className="button button-primary" onClick={()=>{
           send({kind:'lookup',approved:true,...(verify?{verify:true as const}:{}),question,project,broader,...(labels?{labels:true as const}:{}),

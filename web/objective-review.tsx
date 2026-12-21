@@ -1,3 +1,4 @@
+import { Preflight } from './preflight.tsx'
 import { useState } from 'react'
 import { numbers } from '../src/objective/grounding.ts'
 import type { Contact,ObjectiveView,ObjectiveAction } from '../src/objective/contract.ts'
@@ -14,6 +15,7 @@ export function Fit({view,send,person}:Props&{person:Contact}){
     <p>Check the specific work, conditions and availability. A topic match or past success may be misleading.</p>
     {d.enabled&&<>
       <label>What do you need from {person.name}?<input maxLength={240} value={role} autoComplete="off" spellCheck={false} onChange={e=>set(e.target.value)}/></label>
+      {role.trim()&&<Preflight view={view} preview={{kind:'fit',role:role.trim(),skill:person.skill}} matched={!!match}/>}
       <small>Only your requirement and the offer “{person.skill}” go to {d.engine} on this device. One call, up to {d.limit} tokens. No message goes out.</small>
       <button className={secondary} disabled={!role.trim()} onClick={()=>send({kind:'fit',approved:true,id:person.id,role:role.trim(),skill:person.skill})}>Check this offer</button>
       {match&&<div role="status" className="ob-tint">
@@ -54,6 +56,7 @@ export function Deliverable({view,send}:Props){
       <p>Number check · {warnings.length?warnings.join(' '):'Check the claims yourself. Attributed statements cannot verify quantities.'}</p>
     </div>}
     {d.enabled&&<>
+      {deliverable&&<Preflight view={view} preview={{kind:'review',goal:question??w.goal,criterion:w.criterion,deliverable,notes:context}} matched={!!match}/>}
       <small>One separate call to {d.engine} on this device, up to {d.limit} tokens. Only the {question?'follow-up question':'objective'}, success criterion, work and selected texts are included. No history or source labels. The review clears after five minutes or the next change. Clear your draft below when finished.</small>
       {context.map((x,i)=><p key={i}>{x}</p>)}
       <button className={secondary} disabled={!deliverable} onClick={()=>send({kind:'inspect',approved:true,deliverable,ids,context,...(question?{question}:{})})}>Review on this device</button>
