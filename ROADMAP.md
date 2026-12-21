@@ -2,6 +2,10 @@
 
 **Agreed December 12, 2026 and expanded December 13.** Help people without technical expertise achieve something together, even when they start without knowing who can help. The planning horizon is approximately 18 months from kickoff. Workstreams overlap. Timing, community selection and thresholds depend on evidence and team capacity.
 
+## Alpha 7 · Reasoning together
+
+[Try one private draft](docs/alpha-7.md). Test whether experience helps agents obtain missing evidence and turn it into usable work. Compare the final document with a single reader given the same sources. Require independent checks of conditions, quantities and unsupported instructions before expanding the population or delegating actions. Keep the [physical phone locked](docs/alpha-7-mobile.md) pending security review and authorization.
+
 ## Alpha 6 · The People’s Network
 
 Prioritize [recurring personal use and collaboration](docs/alpha-6.md). Preserve earlier trials and compare private role evidence with a simple checklist. Measure the guest's benefit, consent and withdrawal alongside the owner’s result. Keep mobile access local during review. The [single-service walkthrough](docs/alpha-6.md#one-running-service) now covers all three session types. Next test how to carry a useful result back with explicit participant permission. Keep the failed [transfer policies](docs/experiments/EXP-128.md) disabled.

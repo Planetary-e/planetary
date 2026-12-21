@@ -1,5 +1,10 @@
 # Engineering progress
 
+## Alpha 7 · Reasoning together · 21 December 2026
+
+[The workspace](alpha-7.md) can generate a private local draft with a selected record. The [native rehearsal](alpha-7-mobile.md) remains disconnected from physical phones. A separate [bounded collaboration study](experiments/EXP-129.md) used local inference for asking, replying and drafting. Three nodes produced a workable lamp plan. A guest supplied material entry and privacy conditions. The European brief was unsuitable for use despite successful replacement of a withdrawing party. Private history helped on a four-job sample, relationship context showed negative transfer and the proposed method was retired. Keep automated outreach disabled. The next comparison needs time- and length-matched irrelevant history, independent grading of commitments and an evidence-equivalent reader.
+
+
 ## Alpha 6 · One running service
 
 [Decision 110](decisions/110-project-sessions.md) connects a [saved objective](alpha-6.md#one-running-service) to one temporary session at a time. An authenticated companion wrote a task into the persistent owner store. A guest used loopback SMTP and a contributor answered over local Resonance. After withdrawal and restart only the owner's work remained. The [full workshop](alpha-6-network.md#from-a-saved-objective) also changed course on a guest proposal and delivered a receipt. Each participant uses independent controls. No result or permission travels back into the owner vault automatically.

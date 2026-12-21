@@ -1,5 +1,9 @@
 # Experiments
 
+[EXP-129](EXP-129.md) compares local reasoning with shared evidence, scoped experience, generated methods and actual synthetic collaboration. Read the blind review alongside the frozen grades.
+
+[EXP-128](EXP-128.md) measures the limits of deterministic role evidence and learning over a simulated year.
+
 [EXP-127](EXP-127.md) asks which tasks benefit from stronger reasoning when a single change affects a proposed decision. Compares holistic and separate judgments with role-based allocation and targeted clarification.
 
 [EXP-126](EXP-126.md) tests whether the Evolver can anticipate mistakes in memory creation, contextual reading, review and contributor checks. Compares delayed corrections with equal-coverage controls and Astra high.
