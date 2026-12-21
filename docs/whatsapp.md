@@ -21,3 +21,16 @@ Reviewed the WhatsApp Reference Offer (non-binding agreement v3.0, March 2026), 
 - **Cost and gates.** Estimate native development, verification, key operations, integrity support, testing, legal review and ongoing compliance before applying. Pricing and activation effort for Planetary are unknown. The guidelines describe organizational screening, restricted documentation, signing, implementation checks and joint rollout. These require founder authorization at the appropriate steps.
 
 **Current contract.** The explicit `whatsapp` channel on [Message](../src/mail.ts) carries a per-thread ID, message ID, two synthetic aliases and bounded plain text. The organizer and caretaker must [agree to a connection](decisions/014-mutual-connection.md) for this simulated channel and thread before either can exchange task messages. An email connection grants no WhatsApp access. The user previews each send. A [separate simulated handler](../src/mailbox.ts) accepts only the local test route, correlates replies and rejects stale confirmations. There is no WhatsApp traffic, end-to-end encryption claim, group support, phone enrollment or agent access. Keep email independent. Revisit after eligibility, client licensing, privacy and two-sided activation effort can be demonstrated.
+
+## Alpha 6 checkpoint
+
+The [EU text, Article 7](https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?from=en&qid=1673870123858&uri=CELEX%3A32022R1925#page=37)
+and [Meta’s group rollout](https://about.fb.com/news/2026/12/messaging-interoperability-whatsapp-brings-group-messaging-to-third-party-chats-in-europe/)
+remain consistent with investigating opt-in service interoperability.
+The onboarding portal was unavailable on this recheck. Confirm the
+current offer, eligibility, redistribution terms and any proposed agent
+participation with the official program before applying. No application
+was filed. No WhatsApp processing or messaging has been enabled.
+Participation through ordinary email remains independent. A guest may
+later choose a fresh personal node. Import no contact relationship,
+conversation, consent or role observation by default.

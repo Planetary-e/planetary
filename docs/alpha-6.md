@@ -31,3 +31,29 @@ Run `npm run alpha:6:mobile` from an interactive terminal after preparing
 Chromium. [Pair the companion](alpha-6-mobile.md) and try correcting a
 success criterion or reversing a task. This opens a separate disposable
 workshop project with no link to your existing notes or desktop login.
+
+## Resume the same objective with a contributor
+
+Start a fictional workshop in **Alpha 6**. Save the criterion and any
+private notes. Simulate asking Noa for help by test email. Quit the
+single-owner launcher. Use the same runtime root with the approved
+[Resonance checkout and dependencies](alpha-6-network.md#repeat-locally).
+
+```sh
+npm run alpha:6:pair -- ../resonance "$RESONANCE_DEPENDENCIES"
+```
+
+Open the two private launchers on this Mac in separate browser profiles.
+These files contain bearer links. Keep both local. Review the saved
+objective as the owner. Both people must allow the connection before
+the question is sent. Ask about an outstanding step in your own words.
+Only the question crosses the channel. The contributor can answer,
+describe an obstacle, decline or withdraw. Inspect the temporary
+assessment before acting. Reopening the standalone workspace preserves
+your own work. The consultation is disposable and requires fresh consent
+each time. The owner app does not import it into private memory.
+
+This optional path has a trusted shared supervisor. For separate sandboxed
+node processes, a host proposing a new venue over email, a result receipt
+and a late withdrawal, use the [two-round shared-goal rehearsal](alpha-6-network.md).
+The two workspaces do not exchange credentials, shared goals or consent.

@@ -107,3 +107,11 @@ test('Continue a project only with the approved owner question and preserve the 
   assert.equal(calls,2)
   assert(!JSON.stringify(await step(s,{kind:'forgetAnswer'},t+hour)).includes(ask.question))
 })
+
+test('A request for help does not override an explicit no-sharing clause',async()=>{
+  const s=await step(fresh(t),{kind:'new',goal:'Find an independent partner to review a repair workshop.',
+    criterion:'Review access without sharing AX-419.'})
+  assert.deepEqual(work(s).contacts,[])
+  assert(!work(s).canAskGuest)
+  await assert.rejects(step(s,{kind:'invite',id:'street',message:'Workshop?',approved:true}))
+})
