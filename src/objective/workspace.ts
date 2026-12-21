@@ -1,3 +1,4 @@
+import { conditionJob,labels,fitsCheck,type Judgments } from './conditions.ts'
 import { emptyQualification,exactFinding,observe as observeReader,trialScope,trialVerdict as readerVerdict } from './qualification.ts'
 import { projectContext,withHeadings,type Snapshot } from './memory-context.ts'
 import { attribution,checkExcerpt,claimTopic,describeClaim,type Claim } from './claim.ts'
@@ -307,7 +308,7 @@ export function display(state:Workspace,now:number):ObjectiveView{
     procedure:s.procedure&&describeProcedure(s.procedure,now),learning:s.learning&&describe(s.learning,now),current:g&&prepare(s,g,now).view}
 }
 
-export type Services={readMemory?:typeof memoryCall,onFinding?:(finding:Finding)=>void,
+export type Services={onConditions?:(result?:Judgments)=>void,readMemory?:typeof memoryCall,onFinding?:(finding:Finding)=>void,
   proposeClaim?:typeof proposeClaim,onProposal?:(claim?:Omit<Claim,'status'>)=>void,inspect?:typeof inspect,onReview?:(review:Inspection)=>void,reviewNeed?:typeof reviewDependency,reason?:typeof reason,exchange?:Exchange,clock?:()=>number}
 // This is the only mutation entry point. The browser supplies intent and
 // approval. The server reconstructs evidence, recipient, message and costs.
@@ -620,6 +621,48 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       requireThat(cmd.project===g.id&&g.study&&cmd.version===g.study.version)
       delete g.study
       break
+    case 'checkConditions':{
+      shape(cmd,'approved,conditions,evidence,ids,kind,profile,project,role'+(cmd.role==='write'?',speaker':''))
+      const {role,ids,evidence,conditions}=cmd
+      requireThat(cmd.approved===true&&cmd.project===g.id&&services.onConditions&&
+        Array.isArray(conditions)&&conditions.length===2&&conditions[0]!==conditions[1]&&
+        Array.isArray(evidence)&&fitsCheck(role,evidence)&&Array.isArray(ids)&&new Set(ids).size===ids.length)
+      for(const field of [...conditions,...evidence])
+        requireThat(clean(field,170)===field&&!excluded(field)&&!/<\/?think>/iu.test(field))
+      const memory=role==='write'||role==='read'
+      const settings=s.resources??standard
+      const engine=memory?memoryEngine(settings):localEngine(settings,'dependency')
+      requireThat(engine.start&&(engine.name==='gemma'||engine.name==='thinking')&&cmd.profile===engine.name)
+      requireThat(memory?v.canLookup:g.confirmed&&!v.catchUp.conflicts.length&&
+        v.plan.mode!=='reconsider'&&!v.grounding?.blocked)
+      if(role==='write'){
+        requireThat(!ids.length&&cmd.speaker!==undefined)
+        checkExcerpt({speaker:cmd.speaker,text:evidence[0]})
+        requireThat(!excluded(cmd.speaker+' '+evidence[0]))
+      }
+      else if(role==='fit'){
+        requireThat(ids.length===1&&v.contacts.some(c=>c.id===ids[0]&&c.skill===evidence[0]))
+      }else{
+        requireThat(ids.length===evidence.length)
+        for(const [i,id] of ids.entries()){
+          const n=v.pool.find(r=>r.id===id)
+          requireThat(n&&!n.claim&&n.category==='fact'&&n.project===g.id&&n.text===evidence[i],
+            'Choose current facts from this project and check their wording again.')
+        }
+      }
+      const job=conditionJob({conditions,evidence},'split')
+      const call=await (services.readMemory??memoryCall)(job,signal,engine.start,engine.config)
+      guard()
+      meter(call)
+      let result:Judgments|undefined
+      try{
+        const answer=JSON.parse(call.raw)
+        shape(answer,'first,second')
+        if(labels.includes(answer.first)&&labels.includes(answer.second))result=[answer.first,answer.second]
+      }catch{ /* An unusable response cannot imply support. */ }
+      services.onConditions(result)
+      break
+    }
     case 'proposeClaim':{
       shape(cmd,'approved,input,kind,project')
       checkExcerpt(cmd.input)

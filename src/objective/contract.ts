@@ -1,3 +1,4 @@
+import type { CheckConditions,Judgments } from './conditions.ts'
 import type { Snapshot } from './memory-context.ts'
 import type { Attribution,Claim,Excerpt,SaveClaim } from './claim.ts'
 import type { MemoryStudyView } from './memory-evolver.ts'
@@ -24,6 +25,7 @@ export type LetterAction={kind:'letter',approved:true,question:string,recipient:
 export type MailReview={status:'declined'|'withdrawn'|'reply',text:string}
 export type Reflection={at:number,until:number,engine:string,question:string,text:string,check:string,held:boolean}
 export type ObjectiveView={
+  conditionCheck?:{action:CheckConditions,result?:Judgments},
   headings?:Record<string,string>,
   memoryStudies?:{project:string,study:MemoryStudyView}[],
   finding?:{quick?:true,question:string,broader:boolean,labels:boolean,topics?:'all'|'adaptive'|'headings',result:Finding},
@@ -41,6 +43,7 @@ export type ObjectiveView={
     report:string,verdict:string,closed?:{success:boolean,outcome:string},usage?:{calls:number,input:number,output:number,ms:number}}
 }
 export type ObjectiveAction=
+  | CheckConditions
   | {kind:'new',goal:string,criterion:string}
   | {kind:'open',id:string}
   | {kind:'confirm',criterion:string}

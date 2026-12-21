@@ -69,6 +69,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           const signal=AbortSignal.any([control.signal,AbortSignal.timeout(120000)])
           if(command.kind==='erase')pair?.end()
           else pair?.edited()
+          let conditionCheck:import('../src/objective/contract.ts').ObjectiveView['conditionCheck']
           let finding:import('../src/objective/contract.ts').ObjectiveView['finding']
           let proposal:import('../src/objective/contract.ts').ObjectiveView['proposal']
           let review:import('../src/objective/contract.ts').ObjectiveView['review']
@@ -77,6 +78,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           clearPending()
           try{
             const next=await change(state,command,now,signal,{...services,clock:Date.now,
+              onConditions:result=>{conditionCheck={result,action:command}},
               onFinding:result=>{finding={...(command.kind==='useReader'?{quick:true as const}:{}),question:command.question,broader:command.broader===true,labels:command.labels===true,topics:command.topics,result}},onProposal:claim=>{proposal={claim,input:command.input}},onReview:result=>{review={result,action:command}}})
             requireThat(!signal.aborted&&revision===issued)
             store.saveWorkspace(next)
@@ -88,6 +90,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           }finally{active=undefined}
           res.setHeader('Content-Type','application/json')
           const view=display(store.workspace()!,Date.now())
+          if(conditionCheck&&(!data.expires||view.now<data.expires))view.conditionCheck=conditionCheck
           if(finding&&(!data.expires||view.now<data.expires))view.finding=finding
           if(proposal&&(!data.expires||view.now<data.expires))view.proposal=proposal
           if(review&&(!data.expires||view.now<data.expires))view.review=review

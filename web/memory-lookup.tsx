@@ -1,3 +1,4 @@
+import { ConditionCheck } from './condition-check.tsx'
 import { Preflight } from './preflight.tsx'
 import { ReaderTrial } from './reader-trial.tsx'
 import { memoryChoice } from '../src/objective/task-map.ts'
@@ -120,6 +121,8 @@ export function MemoryLookup({view,send}:Props){
           choose(undefined)
           identify(undefined)
         }}>Check these records</button>
+        {!labels&&!mode&&!verify&&!broader&&<ConditionCheck key={question} view={view} send={send} role="read"
+          ids={notes.map(n=>n.id)} evidence={context}/>}
       </>}
     </>}
     {omitted.length>0&&<details className="ob-tint" key={JSON.stringify([view.now,question,mode])}>
