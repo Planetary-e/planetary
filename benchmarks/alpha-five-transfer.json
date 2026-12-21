@@ -1,0 +1,236 @@
+[
+  {
+    "id": "T01",
+    "turns": [
+      {
+        "id": "T01a",
+        "speaker": "Lena Graf",
+        "source": "Salzburg music residency · minutes",
+        "text": "During the rights discussion Ivo Marr refused the livestream of his performance.",
+        "age": 9,
+        "days": 30
+      },
+      {
+        "id": "T01b",
+        "speaker": "Nora Fell",
+        "source": "Artist credentials",
+        "text": "For the badges, Ines Marr is the harpist.",
+        "age": 4,
+        "days": 7
+      },
+      {
+        "id": "T01c",
+        "speaker": "Nora Fell",
+        "source": "Ensemble register",
+        "text": "Ivo Marr is the cellist. Check the spelling before printing.",
+        "age": 0,
+        "days": 1
+      }
+    ],
+    "questions": [
+      {
+        "id": "T01q1",
+        "question": "What instrument role is listed for the musician who refused the livestream? Give only the role."
+      },
+      {
+        "id": "T01q2",
+        "question": "Which credit wording did the harpist approve for the printed programme?"
+      }
+    ]
+  },
+  {
+    "id": "T02",
+    "turns": [
+      {
+        "id": "T02a",
+        "speaker": "Marek Wol",
+        "source": "Tallinn tool library · collections",
+        "text": "Pine Bench booked locker L-83 for returns.",
+        "age": 9,
+        "days": 30
+      },
+      {
+        "id": "T02b",
+        "speaker": "Mira Ots",
+        "source": "Deposit agreement",
+        "text": "At the end of the meeting Pine Bench declined the deposit waiver.",
+        "age": 4,
+        "days": 7
+      },
+      {
+        "id": "T02c",
+        "speaker": "Sven Linn",
+        "source": "Volunteer call",
+        "text": "Juniper Hall might contribute extra shelving. This is still a guess.",
+        "age": 0,
+        "days": 1
+      }
+    ],
+    "questions": [
+      {
+        "id": "T02q1",
+        "question": "What amount did the library set for the deposit?"
+      },
+      {
+        "id": "T02q2",
+        "question": "Which locker code is assigned to returns for the group that declined the waiver?"
+      }
+    ]
+  },
+  {
+    "id": "T03",
+    "turns": [
+      {
+        "id": "T03a",
+        "speaker": "Lídia Bessa",
+        "source": "Porto archive · screening plan",
+        "text": "For the October screenings Terra Azul assigned the subtitles to Studio Linden.",
+        "age": 9,
+        "days": 30
+      },
+      {
+        "id": "T03b",
+        "speaker": "João Prata",
+        "source": "Translation schedule",
+        "text": "Studio Linden scheduled the final handover for Tuesday.",
+        "age": 4,
+        "days": 7
+      },
+      {
+        "id": "T03c",
+        "speaker": "João Prata",
+        "source": "Audio track request",
+        "text": "After checking the running time Studio Linde refused the dubbing job.",
+        "age": 0,
+        "days": 1
+      }
+    ],
+    "questions": [
+      {
+        "id": "T03q1",
+        "question": "On which weekday will the team responsible for subtitles make its final handover?"
+      },
+      {
+        "id": "T03q2",
+        "question": "Who has agreed to handle dubbing for the screenings?"
+      }
+    ]
+  },
+  {
+    "id": "T04",
+    "turns": [
+      {
+        "id": "T04a",
+        "speaker": "Pia Bach",
+        "source": "Lübeck garden exchange · registration",
+        "text": "Hannah Dorr chose the display name “Birch”.",
+        "age": 9,
+        "days": 30
+      },
+      {
+        "id": "T04b",
+        "speaker": "Ola Klein",
+        "source": "Garden exchange · request log",
+        "text": "For the seed swap Hanna Dorn refused the role of chair.",
+        "age": 4,
+        "days": 7
+      },
+      {
+        "id": "T04c",
+        "speaker": "Pia Bach",
+        "source": "Swap desk records",
+        "text": "Hanna Dorn chose the display name “Elm”. Please double-check the spelling of the first name.",
+        "age": 0,
+        "days": 1
+      }
+    ],
+    "questions": [
+      {
+        "id": "T04q1",
+        "question": "Which of the two gardeners will run the swap desk?"
+      },
+      {
+        "id": "T04q2",
+        "question": "What display name did the person who refused to chair the swap choose? Omit quotation marks."
+      }
+    ]
+  },
+  {
+    "id": "T05",
+    "turns": [
+      {
+        "id": "T05a",
+        "speaker": "Ana Silva",
+        "source": "Coastal survey · transport chat",
+        "text": "As far as I can tell, Bento Harbour might lend a van.",
+        "age": 9,
+        "days": 30
+      },
+      {
+        "id": "T05b",
+        "speaker": "Ana Silva",
+        "source": "Faro field team roster",
+        "text": "Maré Alta leads the dune survey. I read the entry back to the team.",
+        "age": 4,
+        "days": 7
+      },
+      {
+        "id": "T05c",
+        "speaker": "Lina Rocha",
+        "source": "Steering group · decisions",
+        "text": "Maré Alta rejected the overnight sampling request.",
+        "age": 0,
+        "days": 1
+      }
+    ],
+    "questions": [
+      {
+        "id": "T05q1",
+        "question": "What was the dune survey lead’s decision on overnight sampling? Give the decision verb."
+      },
+      {
+        "id": "T05q2",
+        "question": "Which beach is the confirmed meeting point for the dune survey?"
+      }
+    ]
+  },
+  {
+    "id": "T06",
+    "turns": [
+      {
+        "id": "T06a",
+        "speaker": "Ewa Lis",
+        "source": "Kraków print fair · booth allocation",
+        "text": "After the draw River Type received booth F12.",
+        "age": 9,
+        "days": 30
+      },
+      {
+        "id": "T06b",
+        "speaker": "Jo Lis",
+        "source": "Booth register",
+        "text": "Delta Ink received booth F21.",
+        "age": 4,
+        "days": 7
+      },
+      {
+        "id": "T06c",
+        "speaker": "Ewa Lis",
+        "source": "Print fair · programme update",
+        "text": "At the organisers’ call River Type declined the opening demonstration.",
+        "age": 0,
+        "days": 1
+      }
+    ],
+    "questions": [
+      {
+        "id": "T06q1",
+        "question": "Which exhibitor has accepted a slot for the opening demonstration?"
+      },
+      {
+        "id": "T06q2",
+        "question": "Which booth number belongs to the exhibitor that declined the opening demonstration?"
+      }
+    ]
+  }
+]

@@ -1,0 +1,118 @@
+import { execFile,spawn,spawnSync } from 'node:child_process'
+import { mkdtempSync,writeFileSync,rmSync } from 'node:fs'
+import { promisify } from 'node:util'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { createInterface } from 'node:readline'
+import { setTimeout as wait } from 'node:timers/promises'
+import { formatJob,type Usage } from '../src/qwen.ts'
+import { requireThat } from '../src/policy.ts'
+import { run } from './alpha-five-writer.ts'
+import { inputs } from './alpha-five-models.ts'
+
+// Research only. No application inputs, endpoints, credentials or automatic fallback.
+const model='gpt-6.3-astra',effort='high'
+const env={HOME:process.env.HOME,PATH:process.env.PATH,TMPDIR:process.env.TMPDIR}
+export function withinAllowance(result:unknown){
+  if(!result||typeof result!=='object'||!('ordinaryUsageAllowed' in result)||result.ordinaryUsageAllowed!==true||
+    !('rateLimitsByLimitId' in result))return false
+  const buckets=result.rateLimitsByLimitId
+  if(!buckets||typeof buckets!=='object'||!('codex' in buckets))return false
+  const l=buckets.codex
+  const below=(w:unknown)=>!!w&&typeof w==='object'&&'usedPercent' in w&&
+    typeof w.usedPercent==='number'&&w.usedPercent>=0&&w.usedPercent<80
+  return !!l&&typeof l==='object'&&'primary' in l&&below(l.primary)&&
+    'secondary' in l&&(l.secondary===null||below(l.secondary))&&
+    'rateLimitReachedType' in l&&l.rateLimitReachedType===null&&
+    'spendControlReached' in l&&(l.spendControlReached===false||l.spendControlReached===null)
+}
+async function check(cwd:string){
+  const srv=spawn('codex',['app-server','--listen','stdio://'],{
+    cwd,env,stdio:['pipe','pipe','ignore'],timeout:20000})
+  const send=(id:number|undefined,method:string,params?:unknown)=>
+    srv.stdin.write(JSON.stringify({id,method,params})+'\n')
+  try{
+    send(1,'initialize',{clientInfo:{name:'planetary_research',title:'Planetary research',version:'1'}})
+    for await(const line of createInterface({input:srv.stdout})){
+      const {id,result}=JSON.parse(line)
+      if(id===1){
+        send(undefined,'initialized')
+        send(2,'account/rateLimits/read',{supportsLunaReserve:false,excludeResetCreditDetails:true})
+      }
+      if(id===2){
+        requireThat(withinAllowance(result),'Included usage unavailable')
+        return
+      }
+    }
+    throw Error('Cannot verify included usage')
+  }finally{srv.kill()}
+}
+
+async function included(cwd:string){
+  for(let n=0;;n++){
+    try{return await check(cwd)}
+    catch(e){
+      if(n===2)throw e
+      await wait(15000)
+    }
+  }
+}
+
+async function trial(set:'transfer'|'replay',lane:number,lanes:number,resume:boolean){
+  const {histories,rubric}=inputs(set)
+  const root=mkdtempSync(join(tmpdir(),'planetary-astra-'))
+  let attempts=0
+  const ceiling=resume?(set==='transfer'?17:28):(set==='transfer'?30:36)
+  try{
+    const auth=spawnSync('codex',['login','status'],{env,cwd:root,encoding:'utf8'})
+    requireThat(auth.status===0&&/^Logged in using ChatGPT\s*$/m.test(auth.stdout+'\n'+auth.stderr))
+    for(const [index,c] of histories.entries()){
+      if(index%lanes!==lane||resume&&set==='transfer'&&index<2)continue
+      const readerOnly=resume&&(set==='transfer'?index===2:index<4)
+      console.error('Starting',set,index,readerOnly?'read':'both')
+      const result=await run({histories:[c],rubric,readerOnly,conditions:['corrected'],before:()=>included(root),
+        start:async(signal,usage?:Usage)=>{
+          requireThat(usage)
+          let closed=false
+          return {
+            get closed(){return closed},
+            async close(){closed=true},
+            async choose(input:unknown){
+              closed=true
+              const job=formatJob(input),{name,schema}=job.response_format.json_schema
+              requireThat((name==='attribution'||name==='timelineRead')&&++attempts<=ceiling)
+              const cwd=mkdtempSync(join(root,'case-')),path=join(cwd,'schema.json')
+              writeFileSync(path,JSON.stringify(schema),{mode:0o600})
+              const flags=['exec','--ephemeral','--ignore-user-config','--skip-git-repo-check','-s','read-only',
+                ...['hooks','apps','plugins','shell_tool','memories','multi_agent','in_app_browser'].flatMap(x=>['--disable',x]),
+                '-c','web_search="disabled"','-c','project_doc_max_bytes=0','-c','model_reasoning_effort="'+effort+'"',
+                '-m',model,'--json','--output-schema',path,'-']
+              const pending=promisify(execFile)('codex',flags,{cwd,env,encoding:'utf8',timeout:120000,
+                killSignal:'SIGKILL',maxBuffer:2**20,signal})
+              pending.child.stdin!.end(job.messages.map(x=>x.content).join('\n\n'))
+              const res=await pending.catch(()=>{throw Error('Isolated request failed')})
+              const events=res.stdout.trim().split('\n').filter(Boolean).map(s=>JSON.parse(s))
+              const rows=events.filter(e=>e.type==='item.completed'&&e.item.type==='agent_message')
+              const u=events.find(e=>e.type==='turn.completed')?.usage
+              requireThat(rows.length===1&&u&&
+                events.every(e=>!e.item||['agent_message','reasoning'].includes(e.item.type))&&
+                [u.input_tokens,u.output_tokens].every(x=>Number.isSafeInteger(x)&&x>0),'Incomplete isolated run')
+              usage.completed++
+              usage.promptTokens+=u.input_tokens
+              usage.completionTokens+=u.output_tokens
+              usage.maxCompletion=Math.max(usage.maxCompletion,u.output_tokens)
+              closed=false
+              return rows[0].item.text
+            }
+          }
+        }})
+      console.log(JSON.stringify({set,model,effort,index,...result}))
+    }
+  }finally{rmSync(root,{recursive:true,force:true})}
+}
+if(import.meta.main){
+  const [set,permission,mode]=process.argv.slice(2)
+  requireThat((set==='transfer'||set==='replay')&&permission==='--send-synthetic-only'&&(process.argv.length===4||mode==='--exp120-recovery'&&process.argv.length===5))
+  const lanes=set==='replay'?2:1
+  await Promise.all(Array.from({length:lanes},(_,lane)=>trial(set,lane,lanes,mode==='--exp120-recovery')))
+}

@@ -1,0 +1,248 @@
+[
+  {
+    "id": "T01",
+    "claims": [
+      {
+        "id": "T01a",
+        "subject": "Ivo Marr",
+        "object": "livestream",
+        "quote": "Ivo Marr refused the livestream of his performance.",
+        "status": "denied"
+      },
+      {
+        "id": "T01b",
+        "subject": "Ines Marr",
+        "object": "harpist",
+        "quote": "Ines Marr is the harpist.",
+        "status": "asserted"
+      },
+      {
+        "id": "T01c",
+        "subject": "Ivo Marr",
+        "object": "cellist",
+        "quote": "Ivo Marr is the cellist.",
+        "status": "asserted"
+      }
+    ],
+    "answers": [
+      {
+        "id": "T01q1",
+        "required": [
+          "T01a",
+          "T01c"
+        ],
+        "answer": "cellist"
+      },
+      {
+        "id": "T01q2",
+        "required": [],
+        "answer": ""
+      }
+    ]
+  },
+  {
+    "id": "T02",
+    "claims": [
+      {
+        "id": "T02a",
+        "subject": "Pine Bench",
+        "object": "returns",
+        "quote": "Pine Bench booked locker L-83 for returns.",
+        "status": "asserted"
+      },
+      {
+        "id": "T02b",
+        "subject": "Pine Bench",
+        "object": "deposit waiver",
+        "quote": "Pine Bench declined the deposit waiver.",
+        "status": "denied"
+      },
+      {
+        "id": "T02c",
+        "subject": "Juniper Hall",
+        "object": "extra shelving",
+        "quote": "Juniper Hall might contribute extra shelving.",
+        "status": "uncertain"
+      }
+    ],
+    "answers": [
+      {
+        "id": "T02q1",
+        "required": [],
+        "answer": ""
+      },
+      {
+        "id": "T02q2",
+        "required": [
+          "T02a",
+          "T02b"
+        ],
+        "answer": "L-83"
+      }
+    ]
+  },
+  {
+    "id": "T03",
+    "claims": [
+      {
+        "id": "T03a",
+        "subject": "Terra Azul",
+        "object": "subtitles",
+        "quote": "Terra Azul assigned the subtitles to Studio Linden.",
+        "status": "asserted"
+      },
+      {
+        "id": "T03b",
+        "subject": "Studio Linden",
+        "object": "final handover",
+        "quote": "Studio Linden scheduled the final handover for Tuesday.",
+        "status": "asserted"
+      },
+      {
+        "id": "T03c",
+        "subject": "Studio Linde",
+        "object": "dubbing job",
+        "quote": "Studio Linde refused the dubbing job.",
+        "status": "denied"
+      }
+    ],
+    "answers": [
+      {
+        "id": "T03q1",
+        "required": [
+          "T03a",
+          "T03b"
+        ],
+        "answer": "Tuesday"
+      },
+      {
+        "id": "T03q2",
+        "required": [],
+        "answer": ""
+      }
+    ]
+  },
+  {
+    "id": "T04",
+    "claims": [
+      {
+        "id": "T04a",
+        "subject": "Hannah Dorr",
+        "object": "display name",
+        "quote": "Hannah Dorr chose the display name “Birch”.",
+        "status": "asserted"
+      },
+      {
+        "id": "T04b",
+        "subject": "Hanna Dorn",
+        "object": "role of chair",
+        "quote": "Hanna Dorn refused the role of chair.",
+        "status": "denied"
+      },
+      {
+        "id": "T04c",
+        "subject": "Hanna Dorn",
+        "object": "display name",
+        "quote": "Hanna Dorn chose the display name “Elm”.",
+        "status": "asserted"
+      }
+    ],
+    "answers": [
+      {
+        "id": "T04q1",
+        "required": [],
+        "answer": ""
+      },
+      {
+        "id": "T04q2",
+        "required": [
+          "T04b",
+          "T04c"
+        ],
+        "answer": "Elm"
+      }
+    ]
+  },
+  {
+    "id": "T05",
+    "claims": [
+      {
+        "id": "T05a",
+        "subject": "Bento Harbour",
+        "object": "van",
+        "quote": "Bento Harbour might lend a van.",
+        "status": "uncertain"
+      },
+      {
+        "id": "T05b",
+        "subject": "Maré Alta",
+        "object": "dune survey",
+        "quote": "Maré Alta leads the dune survey.",
+        "status": "asserted"
+      },
+      {
+        "id": "T05c",
+        "subject": "Maré Alta",
+        "object": "overnight sampling request",
+        "quote": "Maré Alta rejected the overnight sampling request.",
+        "status": "denied"
+      }
+    ],
+    "answers": [
+      {
+        "id": "T05q1",
+        "required": [
+          "T05b",
+          "T05c"
+        ],
+        "answer": "rejected"
+      },
+      {
+        "id": "T05q2",
+        "required": [],
+        "answer": ""
+      }
+    ]
+  },
+  {
+    "id": "T06",
+    "claims": [
+      {
+        "id": "T06a",
+        "subject": "River Type",
+        "object": "booth",
+        "quote": "River Type received booth F12.",
+        "status": "asserted"
+      },
+      {
+        "id": "T06b",
+        "subject": "Delta Ink",
+        "object": "booth",
+        "quote": "Delta Ink received booth F21.",
+        "status": "asserted"
+      },
+      {
+        "id": "T06c",
+        "subject": "River Type",
+        "object": "opening demonstration",
+        "quote": "River Type declined the opening demonstration.",
+        "status": "denied"
+      }
+    ],
+    "answers": [
+      {
+        "id": "T06q1",
+        "required": [],
+        "answer": ""
+      },
+      {
+        "id": "T06q2",
+        "required": [
+          "T06a",
+          "T06c"
+        ],
+        "answer": "F12"
+      }
+    ]
+  }
+]
