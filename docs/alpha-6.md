@@ -24,3 +24,10 @@ model is needed to organize a project or ask a simulated participant.
 The [role evidence decision](decisions/109-role-evidence.md) distinguishes a listing, a personal preference, an attributed report and a first-hand observation. A keyword match can still be inappropriate. This surface uses fixed synthetic listings, a scripted local peer and local test mail. A reply is never proof of delivery. The guidance on whom to ask is advisory. Owners decide whether a message is appropriate. A participant needs no account and receives no recruitment request.
 
 No remote access, production email, third-party inference or physical iPhone trial is enabled. First personal use requires a separate security review and explicit authorization.
+
+## Rehearse a private mobile decision
+
+Run `npm run alpha:6:mobile` from an interactive terminal after preparing
+Chromium. [Pair the companion](alpha-6-mobile.md) and try correcting a
+success criterion or reversing a task. This opens a separate disposable
+workshop project with no link to your existing notes or desktop login.
