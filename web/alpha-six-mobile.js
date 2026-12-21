@@ -44,7 +44,12 @@ async function request(action){
   get('#project').hidden=false
   timer=setTimeout(()=>hide('Review time ended. Open the project again.'),view.expires-Date.now())
 }
-window.companion('pair').then(code=>{if(!generation)get('output').textContent=code})
+async function showCode(){
+  const sequence=generation
+  const code=await window.companion('pair')
+  if(!document.hidden&&sequence===generation&&!get('#pairing').hidden)get('output').textContent=code
+}
+void showCode()
 get('#open').onclick=()=>request({kind:'refresh'})
 get('#confirm').onclick=()=>{
   const criterion=get('#criterion').value.trim()
@@ -62,4 +67,4 @@ function lock(){
 get('#lock').onclick=lock
 window.addEventListener('pagehide',lock)
 window.addEventListener('offline',lock)
-document.addEventListener('visibilitychange',()=>{if(document.hidden)lock()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lock();else void showCode()})

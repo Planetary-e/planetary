@@ -1,0 +1,10 @@
+export type ConnectionState={
+  peer:boolean, workshop:boolean,
+  mode:'off'|'pairing'|'companion'|'contributor'|'workshop',
+  until?:number,grant?:string
+}
+export type ConnectionAction=
+  | {kind:'connect',project:string,via:'companion'|'contributor',approved:true}
+  | {kind:'connect',project:string,via:'workshop',goal:string,approved:true}
+  | {kind:'pair',project:string,code:string,approved:true}
+  | {kind:'disconnect',project:string,grant:string}

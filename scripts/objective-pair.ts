@@ -1,4 +1,4 @@
-import { mkdtempSync,realpathSync,rmSync } from 'node:fs'
+import { mkdtempSync,rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -9,14 +9,8 @@ import type { Services } from '../src/objective/workspace.ts'
 import { firstOwner } from './first-owner.ts'
 import { contributorPortal } from './contribution.ts'
 
-export function localChannel(checkout:string,dependencies:string):Connect{
-  const paths=[realpathSync(checkout),realpathSync(dependencies)]
-  return async (run,signal)=>{
-    const adapter='../src/objective/resonance-pair.mjs'
-    const {withPair}=await import(adapter)
-    return withPair(...paths,run,signal)
-  }
-}
+import { localChannel } from './local-channel.ts'
+export { localChannel }
 
 // Only run in a dedicated process. This synthetic rehearsal never opens an
 // existing owner's runtime, even when PLANETARY_RUNTIME is set.

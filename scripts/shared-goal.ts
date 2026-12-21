@@ -39,7 +39,9 @@ export async function testMail(root:string,deadline:number,port=0,replies=join(r
   return {thread,secret,account,box,async close(){await box.close();db.close()}}
 }
 
-export async function launch(root:string,base:number,deadline:number,routed=false,round?:Round,portable=false,continueOwners=false,alpha=false,projectRoot?:string) {
+export async function launch(root:string,base:number,deadline:number,routed=false,round?:Round,portable=false,continueOwners=false,alpha=false,projectRoot?:string,
+    workshop?:{exclude:string,stopped:()=>void}) {
+  requireThat(!workshop||alpha&&process.platform==='darwin'&&!projectRoot&&!continueOwners)
   requireThat(!projectRoot||alpha&&!continueOwners&&process.platform==='darwin'&&realpathSync(projectRoot)===projectRoot)
   requireThat(!alpha||portable)
   requireThat(Number(!!round)+Number(routed)+Number(portable)<=1)
@@ -114,6 +116,7 @@ export async function launch(root:string,base:number,deadline:number,routed=fals
       const token=key(), port=role==='a'?base:i===0?base+1:base+3+i
       const blocked=[a,...homes,join(root,'venue'),routed?join(root,'links'):join(root,'relay')].filter(path=>path!==dir)
       if(projectRoot&&role==='b')blocked.push(projectRoot)
+      if(workshop)blocked.push(workshop.exclude)
       if(scratch)blocked.push(join(scratch,role==='a'?'b':'a'))
       // Deny the other owner's entire runtime, including its launcher.
       // The supervisor remains privileged and handles enrollment only here.
@@ -135,8 +138,12 @@ export async function launch(root:string,base:number,deadline:number,routed=fals
           ...(role==='a'?{MAIL:mail.secret,TRIAL_THREAD:mail.thread}:{})}
       })
       children.push(child)
+      if(workshop)child.once('exit',workshop.stopped)
       if(scratch)engines.push(superviseEngine(child,join(scratch,role),deadline))
-      for(const pipe of [child.stdout!,child.stderr!])pipe.on('data',d=>logs.push(String(d)))
+      for(const pipe of [child.stdout!,child.stderr!]){
+        if(workshop)pipe.resume()
+        else pipe.on('data',d=>logs.push(String(d)))
+      }
       await new Promise<void>((ready,fail)=>{
         child.once('message',()=>ready())
         child.once('exit',()=>fail(Error('Owner failed to start. Check the prepared checkout and local ports.')))

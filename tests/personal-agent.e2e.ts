@@ -251,7 +251,8 @@ test('delegated tasks on a phone keep only the current result and require an exp
 })
 
 test('private order needs four distinct reviews and approval, rolls back and clears on withdrawal', {timeout:45000}, async t=>{
-  const {oak}=await localPeers(t,15870)
+  // The second owner uses base + 10. Keep it clear of the 15880 workshop.
+  const {oak}=await localPeers(t,15960)
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
   t.after(()=>browser.close())
   const page=await browser.newPage({viewport:{width:390,height:844}})

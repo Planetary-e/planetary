@@ -1,6 +1,8 @@
+import { firstOwner } from '../scripts/first-owner.ts'
+import { localOptions } from '../scripts/owner-connections.ts'
 import assert from 'node:assert/strict'
-import { execFile } from 'node:child_process'
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { execFile,execFileSync } from 'node:child_process'
+import { realpathSync,mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { randomUUID } from 'node:crypto'
 import { alexAddress,samAddress,sendLoopbackEmail } from '../src/mail.ts'
@@ -80,6 +82,79 @@ async function privateDraft(page:Page){
   return {elapsedMs:Math.round(performance.now()-start),promptTokens:data.promptTokens}
 }
 
+type Participants={alex:string,lee:string,thread?:string}
+
+async function startRoom(a:Page,b:Page,goal:string,choices:string[],network:Participants,first:boolean,count:()=>number){
+  await a.getByLabel('Shared goal',{exact:true}).fill(goal)
+  for(const [i,v] of choices.entries())await a.getByLabel('Alternative '+'AB'[i],{exact:true}).fill(v)
+  await confirmBoth(a)
+  await submit(a,'Save privately')
+  await b.getByLabel('Offer for Alex').fill('I can check crew coverage for workshops and briefings.')
+  await submit(b,'Publish availability')
+  assert.equal(count(),0)
+  for(const [page,name] of [[a,'Find a contributor'],[a,'Request private channel'],[b,'Allow private channel'],
+    [a,'Verify and read offer'],[a,'Invite and ask about role history'],[b,'Accept and allow role history']] as const)await submit(page,name)
+  if(!first){
+    await submit(a,'Check earlier reviewer note')
+    await a.getByText(/Lee previously reviewed/).waitFor()
+  }
+  await submit(a,'Send question')
+  await b.getByText(goal,{exact:true}).waitFor()
+  await confirmBoth(b)
+  await submit(b,first?'Send choices and allow one revision':'Send my choices')
+  await submit(a,'Send one email')
+  assert.equal(count(),1)
+  await submit(a,'Check test email')
+  assert(!(await access(network.alex)).trial.review)
+  assert.equal(await a.getByRole('button',{name:/Confirm and share/}).count(),0)
+}
+
+async function reviseRoom(a:Page,b:Page,network:Participants,root:string,count:()=>number,readGuest:()=>string){
+  // Neither of the originally viable rooms remains available.
+  const suggestion='I suggest "'+guestOption+'". Share this name with Lee and ask me once about the revision.'
+  await guest(root,suggestion)
+  await submit(a,'Check test email')
+  const pending=await access(network.alex)
+  assert(!pending.trial.review.option&&pending.trial.review.suggestion===guestOption)
+  assert(!JSON.stringify(await access(network.lee)).includes(guestOption))
+  assert(await button(a,'Support and ask Lee').isDisabled())
+  await a.getByLabel('How will you check?').selectOption('max')
+  await a.getByLabel('Private requirement').fill('Room cost')
+  await a.getByLabel('My limit').fill(String(budget))
+  await a.getByLabel('Verified for '+guestOption).fill(String(quote))
+  await approve(a)
+  await submit(a,'Support and ask Lee')
+  await b.getByText(guestOption,{exact:true}).waitFor()
+  assert.equal(count(),2)
+  await b.getByLabel('How will you check?').selectOption('min')
+  await b.getByLabel('Private requirement').fill('Crew needed')
+  await b.getByLabel('My limit').fill(String(required))
+  await b.getByLabel('Verified for '+guestOption).fill(String(crew))
+  await b.getByLabel(/Let Alex email Sam the revision/).check()
+  await approve(b)
+  await submit(b,'Support this revision')
+  await submit(a,'Send one email')
+  const updated=readGuest()
+  assert(updated.includes(guestOption)&&updated.includes(resultRequest))
+  assert(!updated.includes(suggestion))
+  const pattern=/I checked and support revision ([0-9a-f]{8})\. You may share the decision\./
+  const consent=updated.match(pattern)
+  assert(consent)
+  await guest(root,consent[0]+resultRequest)
+  await submit(a,'Check test email')
+  assert(!(await access(network.lee)).view.work.selection)
+  await submit(a,'Confirm and share '+guestOption)
+  await b.getByText('Supported proposal '+guestOption,{exact:true}).waitFor()
+  const other=await access(network.lee)
+  assert.equal(other.view.work.selection,'revision')
+  for(const marker of [...(network.thread?[network.thread]:[]),suggestion,consent[0]])assert(!JSON.stringify(other).includes(marker))
+  await submit(a,'Email result to Sam')
+  assert.equal(count(),5)
+  assert(readGuest().includes('revision '+consent[1]))
+  await submit(a,'Remember Lee reviewed alternatives')
+  await a.getByText(/Lee previously reviewed/).waitFor()
+}
+
 test('Two private nodes, one guest revision, re-consent and withdrawal after restart',{timeout:440000},async()=>{
   assert.equal(process.platform,'darwin','This rehearsal requires macOS owner isolation.')
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
@@ -141,72 +216,10 @@ test('Two private nodes, one guest revision, re-consent and withdrawal after res
           }
           await button(page,'Shared goal').click()
         }
-        await a.getByLabel('Shared goal',{exact:true}).fill(goal)
-        for(const [i,v] of choices.entries())await a.getByLabel('Alternative '+'AB'[i],{exact:true}).fill(v)
-        await confirmBoth(a)
-        await submit(a,'Save privately')
-        await b.getByLabel('Offer for Alex').fill('I can check crew coverage for workshops and briefings.')
-        await submit(b,'Publish availability')
-        assert.equal(mail.inbox().length,0)
-        for(const [page,name] of [[a,'Find a contributor'],[a,'Request private channel'],[b,'Allow private channel'],
-          [a,'Verify and read offer'],[a,'Invite and ask about role history'],[b,'Accept and allow role history']] as const)await submit(page,name)
-        if(!first){
-          await submit(a,'Check earlier reviewer note')
-          await a.getByText(/Lee previously reviewed/).waitFor()
-        }
-        await submit(a,'Send question')
-        await b.getByText(goal,{exact:true}).waitFor()
-        await confirmBoth(b)
-        await submit(b,first?'Send choices and allow one revision':'Send my choices')
-        await submit(a,'Send one email')
-        assert.equal(mail.inbox().length,1)
-        await submit(a,'Check test email')
-        assert(!(await access(network.alex)).trial.review)
-        assert.equal(await a.getByRole('button',{name:/Confirm and share/}).count(),0)
+        const count=()=>mail.inbox().length
+        await startRoom(a,b,goal,choices,network,first,count)
         if(first){
-          // Neither of the originally viable rooms remains available.
-          const suggestion='I suggest "'+guestOption+'". Share this name with Lee and ask me once about the revision.'
-          await guest(root,suggestion)
-          await submit(a,'Check test email')
-          const pending=await access(network.alex)
-          assert(!pending.trial.review.option&&pending.trial.review.suggestion===guestOption)
-          assert(!JSON.stringify(await access(network.lee)).includes(guestOption))
-          assert(await button(a,'Support and ask Lee').isDisabled())
-          await a.getByLabel('How will you check?').selectOption('max')
-          await a.getByLabel('Private requirement').fill('Room cost')
-          await a.getByLabel('My limit').fill(String(budget))
-          await a.getByLabel('Verified for '+guestOption).fill(String(quote))
-          await approve(a)
-          await submit(a,'Support and ask Lee')
-          await b.getByText(guestOption,{exact:true}).waitFor()
-          assert.equal(mail.inbox().length,2)
-          await b.getByLabel('How will you check?').selectOption('min')
-          await b.getByLabel('Private requirement').fill('Crew needed')
-          await b.getByLabel('My limit').fill(String(required))
-          await b.getByLabel('Verified for '+guestOption).fill(String(crew))
-          await b.getByLabel(/Let Alex email Sam the revision/).check()
-          await approve(b)
-          await submit(b,'Support this revision')
-          await submit(a,'Send one email')
-          const updated=mail.inbox().at(-1)!.body
-          assert(updated.includes(guestOption)&&updated.includes(resultRequest))
-          assert(!updated.includes(suggestion))
-          const pattern=/I checked and support revision ([0-9a-f]{8})\. You may share the decision\./
-          const consent=updated.match(pattern)
-          assert(consent)
-          await guest(root,consent[0]+resultRequest)
-          await submit(a,'Check test email')
-          assert(!(await access(network.lee)).view.work.selection)
-          await submit(a,'Confirm and share '+guestOption)
-          await b.getByText('Supported proposal '+guestOption,{exact:true}).waitFor()
-          const other=await access(network.lee)
-          assert.equal(other.view.work.selection,'revision')
-          for(const marker of [network.mail.thread,suggestion,consent[0]])assert(!JSON.stringify(other).includes(marker))
-          await submit(a,'Email result to Sam')
-          assert.equal(mail.inbox().length,5)
-          assert(mail.inbox().at(-1)!.body.includes('revision '+consent[1]))
-          await submit(a,'Remember Lee reviewed alternatives')
-          await a.getByText(/Lee previously reviewed/).waitFor()
+          await reviseRoom(a,b,{alex:network.alex,lee:network.lee,thread:network.mail.thread},root,count,()=>mail.inbox().at(-1)!.body)
         }else{
           await guest(root,'I checked and support B. You may share the choice.')
           await submit(a,'Check test email')
@@ -293,4 +306,52 @@ test('Checklist control · two independent mail threads and the same revised rec
         messages:staff.box.inbox().length+venue.box.inbox().length,outcome:'replanned and delivered'}))
     }finally{await staff.close();await venue.close()}
   }finally{rmSync(root,{recursive:true,force:true})}
+})
+
+// Exercise the same plan and guest decisions from a saved Alpha 6 goal.
+// Inspect only ordinary role launchers and the guest's own test mailbox.
+test('Unified service · guest changes the team decision without donating the thread to the personal vault',{timeout:260000},async()=>{
+  const prior=process.env.PLANETARY_RUNTIME
+  const home=realpathSync(mkdtempSync(join(tmpdir(),'planetary-workshop-service-')))
+  process.env.PLANETARY_RUNTIME=home
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  const owner=await firstOwner(undefined,true,{},undefined,localOptions())
+  try{
+    const desktop=await browser.newPage({viewport:{width:375,height:812}})
+    await desktop.goto(owner.url)
+    await desktop.getByLabel('What would you like to accomplish?').fill(workshop)
+    await desktop.getByLabel('How will you know it worked?').fill('A revised venue with a confirmed crew')
+    await button(desktop,'Start objective').click()
+    await desktop.getByText('Connect to this project',{exact:true}).click()
+    await desktop.getByText('Plan a workshop with a team and an email guest',{exact:true}).click()
+    await button(desktop,'Copy goal and open workshop').click()
+    await desktop.getByText('Workshop in progress',{exact:true}).waitFor()
+    const root=join(home,'workshop'),venue=join(root,'venue')
+    const launcher=(name:string)=>readFileSync(join(root,name,'open.html'),'utf8').match(/href="([^"]+)"/)![1]
+    const network={alex:launcher('organizer'),lee:launcher('contributor')}
+    const [a,b]=await Promise.all([network.alex,network.lee].map(async url=>{
+      const page=await browser.newPage({viewport:{width:390,height:844}})
+      page.setDefaultTimeout(95000)
+      await page.goto(url)
+      await button(page,'Shared goal').click()
+      return page
+    }))
+    const count=()=>['inbox','sent'].reduce((sum,dir)=>sum+readdirSync(join(venue,dir,'new')).length,0)
+    const readGuest=()=>execFileSync('python3',['scripts/trial-mail.py',venue],{input:'read\nquit\n',encoding:'utf8',timeout:8000})
+    await startRoom(a,b,workshop,rooms,network,true,count)
+    await reviseRoom(a,b,network,root,count,readGuest)
+    await button(desktop,'End session').click()
+    await desktop.getByText('Connect to this project',{exact:true}).waitFor()
+    const {origin,hash}=new URL(owner.url)
+    const state=await (await fetch(origin+'/api/objectives',{headers:{authorization:'Bearer '+hash.slice(1)}})).json()
+    assert.equal(state.view.current.goal,workshop)
+    assert.equal(state.connections.mode,'off')
+    absent(JSON.stringify(state),[guestOption,'You may share the decision.',samAddress])
+  }finally{
+    await browser.close()
+    await owner.close()
+    if(prior===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=prior
+    rmSync(home,{force:true,recursive:true})
+  }
 })

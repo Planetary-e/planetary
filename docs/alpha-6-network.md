@@ -4,12 +4,12 @@ The owner, a volunteer coordinator and the venue host need to find one staffed r
 
 ## What to try
 
-Use the [existing shared-goal interface](alpha-2.md#start-a-session) on a local Mac. The synthetic [two-round rehearsal](../tests/alpha-six-network.local.ts) drives that same interface and the ordinary test mail client. This is separate from the Alpha 6 single-owner launcher. The private objective vault is never implicitly made available on this route.
+Open [one running service](alpha-6.md#one-running-service) on a prepared Mac. The organizer receives only the explicitly approved goal as a private note. Open **Shared goal** in each participant window and have the organizer write the public proposal separately. The supervisor starts no question, offer or mail on the owner's behalf. The [two-round rehearsal](../tests/alpha-six-network.local.ts) uses the [same interface](alpha-2.md#start-a-session) with independent test runtimes to exercise the restart in step 4.
 
 1. Alex can spend up to €65. Lee alone checks whether two people can staff each room. Save a separate private note on each node. A short local draft is optional for Alex. No assistant needs the other person's record.
 2. Alex proposes Port hall on Monday and Depot lab on Tuesday. Both people accept the private connection and decide separately about the task and a limited role note. Lee checks the alternatives and allows one revision. Alex reviews the invitation before sending. With both people in agreement and no email reply, there is still no authorized result.
 3. The host, Sam, has lost access to both venues. Sam can reply “I suggest "Library studio Thursday". Share this name with Lee and ask me once about the revision.” Sam's suggestion alone confers no approval. Alex checks the €60 quote and chooses whether to ask Lee. Lee rechecks a two-person crew and can allow Sam to receive one result. Sam reviews the replacement, returns the exact confirmation line from the second email and requests one result. Alex approves the final choice and the separate reply. Sam receives a result referring to the revision code in the original thread.
-4. Restart with the same pair for a volunteer briefing. The nodes retain their separate notes. The new objective requires a new offer, connection and consent before using the reviewer note. Sam supports one option. Lee withdraws before Alex confirms it. The previously reviewed selection must be rejected, with no result email or active recommendation.
+4. In the separate two-round rehearsal, restart with the same pair for a volunteer briefing. The nodes retain their separate notes. The new objective requires a new offer, connection and consent before using the reviewer note. Sam supports one option. Lee withdraws before Alex confirms it. The previously reviewed selection must be rejected, with no result email or active recommendation.
 
 Email accepts ordinary text for private review. The invitation explains the exact wording needed for a machine-actionable revision or approval. Paraphrases do not grant rights. A withdrawal cannot recall a result already delivered. An open-ended reply still needs a person's interpretation.
 
@@ -24,7 +24,7 @@ npm run build
 node --experimental-transform-types --test tests/alpha-six-network.local.ts
 ```
 
-For one approved, fictional [Gemma draft](local-network.md#local-gemma-setup) prepend `PLANETARY_SIX_LIVE=1` to the last command. No fallback or external model is used. Expect several minutes with normal relay quotas. The test uses loopback ports 15880–15883 and an ephemeral relay. Shut down other tests using these ports first.
+For one approved, fictional [Gemma draft](local-network.md#local-gemma-setup) prepend `PLANETARY_SIX_LIVE=1` to the last command. No fallback or external model is used. Expect several minutes with normal relay quotas. The two-round test uses loopback ports 15880–15883 and an ephemeral relay. The service test runs one additional workshop on temporary loopback ports. Shut down other tests using these ports first.
 
 ## Evidence and limits
 
@@ -33,6 +33,12 @@ The shared-goal launcher forks two node servers with distinct browser sessions, 
 The matched control uses two local SMTP threads and a careful scripted checklist. It checks the same revised cost and staffing, waits for renewed support and delivers both results. It omits the private planner, discovery, relationship history, restart and second-round withdrawal. It tests whether a simpler workflow can reach the same first outcome. Comparing its machine time directly to browser and relay time would misstate human effort.
 
 The nodes and transport are real. Playwright supplies every human decision. Standard Maildir and SMTP carry scripted guest replies. No physical phone, human participant, external delivery, real booking, internet relay or untrusted-host isolation was tested. The enrolled pair is fixed. The model draft is a private suggestion. It never authorizes or selects the joint result. This exercise cannot establish better reasoning, relationship selection, adoption or human productivity.
+
+## From a saved objective
+
+The [integrated service test](../tests/alpha-six-network.local.ts) opened a workshop from the owner browser, used the existing participant controls, read and replied through the test mail client, then ended the session. Sam's proposal for Library studio Thursday replaced both originals. Alex checked the €60 quote against €65 and Lee confirmed a crew of two. Both received the approved choice and Sam received the requested revision receipt. The original owner goal survived without the guest's proposal or reply. The full browser test took 135.2 seconds on this Mac with zero inference calls. This includes local provisioning, quota waits and cleanup. The separate scripted checklist reached the same first outcome with ten messages. No actual person was timed.
+
+Only a private copy of the exact approved goal enters the organizer's temporary notebook. The notebook uses the shortest existing one-hour record period. The session itself ends after at most twenty minutes and discards both temporary runtimes and mailboxes. The worker also cleans up on an unexpected desktop disconnect. A machine crash can leave private files behind.
 
 ## Observations
 

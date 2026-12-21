@@ -1,6 +1,6 @@
 # Architecture and privacy
 
-[Alpha 6](docs/alpha-6.md) extends the objective service with [role evidence and bounded conversation](docs/decisions/109-role-evidence.md). Selection and message authority stay separate.
+[Alpha 6](docs/alpha-6.md) extends the objective service with [role evidence and bounded conversation](docs/decisions/109-role-evidence.md). Selection and message authority stay separate. [Project sessions](docs/decisions/110-project-sessions.md) attach a scoped companion, one-question contributor or isolated workshop to the selected objective. Each has a fresh grant and independent credentials.
 
 The [Planetary glossary](docs/glossary.md) names the people, agent roles, processes and shared services in the prototype.
 
