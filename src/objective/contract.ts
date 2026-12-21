@@ -54,7 +54,7 @@ export type ObjectiveAction=
   | {kind:'withdraw',id:string}
   | {kind:'finish',success:boolean,outcome:string}
   | {kind:'resources',selection:Assignment}
-  | {kind:'lookup',topics?:'all'|'adaptive'|'headings',version?:string,labels?:true,project:string,question:string,broader:boolean,ids:string[],context:string[],approved:true}
+  | {kind:'lookup',verify?:true,topics?:'all'|'adaptive'|'headings',version?:string,labels?:true,project:string,question:string,broader:boolean,ids:string[],context:string[],approved:true}
   | {kind:'startContextStudy',project:string,approved:true}
   | {kind:'teachContext',project:string,version:string,question:string,target:string,approved:true}
   | {kind:'checkContext',project:string,version:string,question:string,target:string,answer:string,plain:Snapshot,candidate:Snapshot,approved:true}

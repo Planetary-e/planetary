@@ -15,11 +15,13 @@ test('Mobile statement · check a proposed attribution, correct it, review scope
   const live=process.env.PLANETARY_WRITER_LIVE==='1'
   const quote='Ada refused the poster credit.'
   const input={speaker:'Dani',text:quote+' Another file concerned the flyer.'}
-  let withLabels=false
+  let withLabels=false,disagree=false
   const services:Services=live?{}:{readMemory:async(job,_,__,config)=>{
     assert.deepEqual(config,{effort:'medium',loop:false})
-    assert.equal(JSON.stringify(job).includes('Studio log'),withLabels)
-    return {raw:JSON.stringify({answer:'Ada',source:1,other:0,question:''}),input:72,output:20,ms:23}
+    const {sources}=JSON.parse((job as {data:string}).data)
+    assert.equal(JSON.stringify(sources).includes('Studio log'),withLabels)
+    const answer=disagree&&(job as {instructions:string}).instructions.startsWith('Audit')?'poster':'Ada'
+    return {raw:JSON.stringify({answer,source:1,other:0,question:''}),input:72,output:20,ms:23}
   },proposeClaim:async (excerpt,_,__,config)=>{
     assert.deepEqual(config,{effort:'medium',loop:false})
     assert.deepEqual(excerpt,input)
@@ -90,13 +92,29 @@ test('Mobile statement · check a proposed attribution, correct it, review scope
     if(!live){
       await field('What do you want to find?').fill('Who declined credit in the Studio log?')
       await page.getByText('Some words in your question match a label',{exact:false}).waitFor()
-      const labels=field('Include the displayed source labels in this call')
+      const labels=field('Include the displayed source labels in this lookup')
       assert(!await labels.isChecked())
       await labels.check()
       withLabels=true
-      await submit('Check these records')
+      const check=field('Check the answer a second time before showing it')
+      assert(!await check.isChecked())
+      await check.check()
+      await page.getByText('Up to two local calls to Gemma',{exact:false}).waitFor()
+      const paired=await submit('Check these records')
+      assert.equal(paired.spent.calls,4)
+      assert.equal(paired.finding.result.checked,true)
+      await page.getByText('Two separate readings by the same model matched.',{exact:false}).waitFor()
+      assert(!await check.isChecked())
       assert(!await labels.isChecked())
       await page.getByText('Source labels included for this result.',{exact:true}).waitFor()
+      withLabels=false
+      disagree=true
+      await check.check()
+      const held=await submit('Check these records')
+      assert.deepEqual(held.finding.result,{hold:'unconfirmed'})
+      await page.getByText('The second reading did not confirm',{exact:false}).waitFor()
+      assert.equal(await page.getByText('Ada',{exact:true}).filter({visible:true}).count(),0)
+      assert(!await check.isChecked())
     }
     await button('Clear lookup').click()
     assert.equal(await field('What do you want to find?').inputValue(),'')
@@ -121,7 +139,7 @@ test('Mobile statement · check a proposed attribution, correct it, review scope
     assert(!JSON.stringify(revised).includes('Ada refused'))
     assert.equal(revised.notes[0].claim.use,'inspect')
     assert(!JSON.stringify(revised.current).includes('might reconsider'))
-    assert.equal(revised.spent.calls,live?2:3)
+    assert.equal(revised.spent.calls,live?2:6)
     assert.equal(external.length,0)
   }finally{
     await app.close()
@@ -221,7 +239,7 @@ test('Mobile memory context · two owner checks, one-call disclosure and reporte
     await open('Improve my memory search')
     await submit('Start a topic trial')
     const question=page.getByLabel('What do you want to find?')
-    const topics=page.getByLabel('Topics for this call')
+    const topics=page.getByLabel('Topics for this lookup')
     for(const [i,item] of items.entries()){
       await question.fill(item.question)
       await page.getByLabel('Which note answers this question?').selectOption(item.target)
@@ -229,7 +247,7 @@ test('Mobile memory context · two owner checks, one-call disclosure and reporte
       else{
         await page.getByLabel('Exact short answer from this note').fill(item.answer)
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth))
-        const includeLabels=page.getByLabel('Include the displayed source labels in this call')
+        const includeLabels=page.getByLabel('Include the displayed source labels in this lookup')
         await includeLabels.check()
         await submit('Compare both answers locally')
         assert(!await includeLabels.isChecked())
@@ -241,7 +259,7 @@ test('Mobile memory context · two owner checks, one-call disclosure and reporte
     await question.fill(items[0].question)
     assert.equal(await topics.inputValue(),'')
     await topics.selectOption('adaptive')
-    assert(!await page.getByLabel('Include the displayed source labels in this call').count())
+    assert(!await page.getByLabel('Include the displayed source labels in this lookup').count())
     const lookup=await submit('Check these records')
     assert.equal(lookup.finding.result.answer,items[0].answer)
     assert.equal(await topics.inputValue(),'')
@@ -322,7 +340,7 @@ test('Mobile memory · split a heading on request, keep drafts across unrelated 
     await field('What changed?').fill('A draft to finish later.')
     await open('Look up a fact in memory')
     await field('What do you want to find?').fill('What is the exhibition amount?')
-    const mode=page.getByLabel('Topics for this call')
+    const mode=page.getByLabel('Topics for this lookup')
     assert.equal(await mode.inputValue(),'')
     await mode.selectOption('headings')
     const first=await submit('Check these records')

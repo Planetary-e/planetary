@@ -1,7 +1,7 @@
 import { projectContext,withHeadings,type Snapshot } from './memory-context.ts'
 import { attribution,checkExcerpt,claimTopic,describeClaim,type Claim } from './claim.ts'
 import { describeStudy,liveStudy,startStudy,teach,prepareContextCheck,scoreContext,type MemoryStudy } from './memory-evolver.ts'
-import { memoryJob,readFinding,type Finding } from './memory-reader.ts'
+import { corroborate,memoryJob,readFinding,verificationJob,type Finding } from './memory-reader.ts'
 import { memoryCall,proposeClaim } from './writer.ts'
 import { inspect,type Inspection } from './review.ts'
 import { focus,lookupContext,lookupNotes } from './selection.ts'
@@ -449,7 +449,8 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
     case 'lookup':{
       const adaptive=cmd.topics==='adaptive'
       shape(cmd,'approved,broader,context,ids,kind,'+(cmd.labels===true?'labels,':'')+'project,question'+
-        (adaptive?',topics,version':cmd.topics==='all'||cmd.topics==='headings'?',topics':''))
+        (adaptive||cmd.topics==='all'||cmd.topics==='headings'?',topics':'')+
+        (cmd.verify===true?',verify':'')+(adaptive?',version':''))
       const engine=memoryEngine(s.resources??standard)
       requireThat(cmd.project===g.id&&cmd.approved===true&&typeof cmd.broader==='boolean'&&
         engine.start&&services.onFinding&&v.canLookup)
@@ -473,11 +474,20 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       const context=projection?.snapshot.context??lookupContext(notes,cmd.labels)
       requireThat(notes.length&&JSON.stringify(cmd.ids)===JSON.stringify(notes.map(n=>n.id))&&
         JSON.stringify(cmd.context)===JSON.stringify(context),'Check the records again before searching.')
-      const result=await (services.readMemory??memoryCall)(memoryJob(question,notes,!!cmd.labels,context),signal,engine.start,engine.config)
-      guard()
-      meter(result)
-      const finding=readFinding(result.raw,notes)
+      const job=memoryJob(question,notes,!!cmd.labels,context)
+      const start=engine.start
+      async function read(input:typeof job){
+        guard()
+        const result=await (services.readMemory??memoryCall)(input,signal,start,engine.config)
+        guard()
+        meter(result)
+        return readFinding(result.raw,notes)
+      }
+      let finding=await read(job)
       if(adaptive&&'hold' in finding&&finding.hold==='unsupported')g.study!.phase='withdrawn'
+      if(cmd.verify===true&&'answer' in finding){
+        finding=corroborate(finding,await read(verificationJob(job)))
+      }
       services.onFinding(finding)
       break
     }
