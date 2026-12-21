@@ -1,3 +1,5 @@
+import { inspect,type Inspection } from './review.ts'
+import { focus } from './selection.ts'
 import { catchUp } from './continuity.ts'
 import { localEngine,standard,validateAssignment,type Assignment } from './engines.ts'
 import { assess,type Need } from './dependency.ts'
@@ -9,7 +11,7 @@ import { hour,line,requireThat } from '../policy.ts'
 import { shape } from '../tools/contract.ts'
 import { begin,live,manage,describe,recommend,observe,isOrder,type Learning,type Check } from './learning.ts'
 import { reminders,type Reflection,type ObjectiveAction,type ObjectiveView,type Note,type Reply,type Contact } from './contract.ts'
-import { originalNotes,recall,listingById,words } from './owner.ts'
+import { originalNotes,recall,scopedNotes,listingById,words } from './owner.ts'
 import { exchange,commitment,type Exchange } from './contributor.ts'
 import { canConsult,calculations,matchPeople,outline } from './planning.ts'
 import { reason } from './reasoning.ts'
@@ -60,7 +62,7 @@ function revise(g:Goal){
 // Only owner-labelled assertions with an exact topic and scope can conflict.
 // Observation and opinion never gain factual status from repetition.
 function reconcile(s:Workspace){
-  const assertions=s.notes.filter(n=>n.category==='fact'||n.category==='preference')
+  const assertions=s.notes.filter(n=>n.state!=='outdated'&&(n.category==='fact'||n.category==='preference'))
   for(const n of assertions){
     const conflict=assertions.some(other=>other.project===n.project&&other.category===n.category&&
       other.topic===n.topic&&other.text!==n.text)
@@ -103,6 +105,13 @@ function prune(s:Workspace,now:number){
   s.known=s.known.filter(x=>now<x.until&&x.until<=now+7*day)
   const ids=s.notes.filter(n=>n.until<=now||(n.at===undefined?n.until>now+30*day:n.at>now||n.until>n.at+365*day)).map(n=>n.id)
   if(ids.length)removeNotes(s,ids)
+  // Retain a historical assertion for inspection only. Invalidate all
+  // dependent drafts exactly as for deletion. Never reactivate on rollback.
+  const inactive=s.notes.filter(n=>n.state!=='outdated'&&n.validUntil!==undefined&&n.validUntil<=now)
+  if(inactive.length){
+    removeNotes(s,inactive.map(n=>n.id))
+    for(const n of inactive){n.state='outdated';s.notes.push(n)}
+  }
   for(const g of s.goals){
     if(g.answer&&(g.answer.at>now||g.answer.until<=now))delete g.answer
     if(!s.procedure||s.procedure.since!==g.procedureGrant){delete g.procedureGrant;delete g.procedureVersion}
@@ -111,7 +120,7 @@ function prune(s:Workspace,now:number){
   }
 }
 export function expiration(s:Workspace){
-  const times=[...s.notes.map(n=>n.until),...s.known.map(x=>x.until),...s.goals.flatMap(g=>g.answers.filter(a=>a.status==='committed').map(a=>a.until))]
+  const times=[...s.notes.map(n=>n.state==='outdated'?n.until:Math.min(n.until,n.validUntil??n.until)),...s.known.map(x=>x.until),...s.goals.flatMap(g=>g.answers.filter(a=>a.status==='committed').map(a=>a.until))]
   for(const g of s.goals)if(g.answer)times.push(g.answer.until)
   if(s.procedure)times.push(s.procedure.until)
   if(s.learning)times.push(s.learning.until)
@@ -128,6 +137,7 @@ function prepare(s:Workspace,g:Goal,now:number){
   const unavailable=s.goals.flatMap(row=>row.answers.filter(a=>a.status!=='committed'&&!a.expired)
     .map(a=>listingById(a.id)!.name.toLowerCase()))
   const excluded=(text:string)=>unavailable.some(x=>words(text).has(x))
+  const pool=scopedNotes(s.notes,g.id).filter(n=>n.state==='confirmed'&&!excluded(n.text+' '+n.source+' '+(n.topic??'')))
   const relevant=recall(s.notes,query,g.id)
   const disputed=relevant.some(n=>n.category&&n.state==='disputed')
   const evidence=relevant.filter(n=>!excluded(n.text+' '+n.source))
@@ -224,8 +234,9 @@ function prepare(s:Workspace,g:Goal,now:number){
     review:'Check evidence against “'+plan.criterion+'”'
   }
   const next=checks.map(key=>priorities[key])
-  const timeline=evidence.filter(n=>n.state==='confirmed'&&n.until<=s.created+21*day)
-    .sort((a,b)=>a.until-b.until).map(n=>new Date(n.until).toISOString().slice(0,10)+' · recheck '+n.source+' by this date.')
+  const recheck=(n:Note)=>n.validUntil??n.until
+  const timeline=evidence.filter(n=>n.state==='confirmed'&&(n.validUntil!==undefined||n.until<=s.created+21*day))
+    .sort((a,b)=>recheck(a)-recheck(b)).map(n=>new Date(recheck(n)).toISOString().slice(0,10)+' · recheck '+n.source+' by this date.')
   const report=['PRIVATE · FICTIONAL WORKING BRIEF',g.goal,
     (g.confirmed?'Confirmed success criterion · ':'Proposed criterion · ')+plan.criterion,
     'Delivery · '+(need==='outside'?'Another person may be needed.':need==='solo'?'Start independently.':'Clarify whether another person is needed.'),
@@ -246,7 +257,7 @@ function prepare(s:Workspace,g:Goal,now:number){
   const canAskGuest=!s.guestAsked&&!!g.confirmed&&!g.closed&&g.need!=='solo'&&canConsult(query)&&
     !grounding?.blocked&&plan.mode!=='reconsider'&&!summary.conflicts.length
   const canAsk=!!engine.start&&!g.closed&&!disputed&&plan.mode!=='reconsider'&&!grounding?.blocked
-  return {signals,sources,excluded,view:{projectContext:sources.filter(n=>n.project===g.id).map(n=>n.text),canAsk,answer:g.answer,canAskGuest,catchUp:summary,draftEngine:engine.label,draftLimit:engine.ceiling,previousEngine:ai?g.draftEngine??'Gemma':undefined,example:ai?.example,dependency,suggestedTask,procedureEligible,grounding,id:g.id,goal:g.goal,criterion:g.criterion,confirmed:g.confirmed,plan,tasks,checks,suggested,next,
+  return {signals,sources,excluded,view:{pool,projectContext:sources.filter(n=>n.project===g.id).map(n=>n.text),canAsk,answer:g.answer,canAskGuest,catchUp:summary,draftEngine:engine.label,draftLimit:engine.ceiling,previousEngine:ai?g.draftEngine??'Gemma':undefined,example:ai?.example,dependency,suggestedTask,procedureEligible,grounding,id:g.id,goal:g.goal,criterion:g.criterion,confirmed:g.confirmed,plan,tasks,checks,suggested,next,
     calculations:facts,evidence,context,contacts:disputed||grounding?.blocked||g.closed||draft.mode==='reconsider'?[]:contacts,replies,report,verdict,closed:g.closed,usage,canReason,canFinish,canChange,learningEligible}}
 }
 export function display(state:Workspace,now:number):ObjectiveView{
@@ -256,7 +267,7 @@ export function display(state:Workspace,now:number):ObjectiveView{
     procedure:s.procedure&&describeProcedure(s.procedure,now),learning:s.learning&&describe(s.learning,now),current:g&&prepare(s,g,now).view}
 }
 
-export type Services={reviewNeed?:typeof reviewDependency,reason?:typeof reason,exchange?:Exchange,clock?:()=>number}
+export type Services={inspect?:typeof inspect,onReview?:(review:Inspection)=>void,reviewNeed?:typeof reviewDependency,reason?:typeof reason,exchange?:Exchange,clock?:()=>number}
 // This is the only mutation entry point. The browser supplies intent and
 // approval. The server reconstructs evidence, recipient, message and costs.
 export async function change(state:Workspace,cmd:ObjectiveAction,now:number,signal:AbortSignal,services:Services={}){
@@ -332,7 +343,8 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       s.selected=cmd.id
       return s
     case 'record':{
-      shape(cmd,cmd.attached===true?'approved,attached,category,days,kind,replace,source,text,topic':'approved,category,days,kind,replace,source,text,topic')
+      shape(cmd,'approved,'+(cmd.attached===true?'attached,':'')+'category,days,kind,replace,source,text,topic'+(cmd.validDays!==undefined?',validDays':''))
+      if(cmd.validDays!==undefined)requireThat([1,7,30].includes(cmd.validDays)&&cmd.validDays<cmd.days)
       const {category,days,replace}=cmd
       requireThat(cmd.approved===true&&[1,7,30,365].includes(days)&&
         ['fact','preference','observation','opinion'].includes(category)&&typeof replace==='string')
@@ -346,6 +358,7 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       if(replace)removeNotes(s,[replace])
       requireThat(s.notes.length<60)
       s.notes.unshift({id:randomUUID(),text,source,topic,category,project,at:now,until:now+days*day,
+        ...(cmd.validDays?{validUntil:now+cmd.validDays*day}:{}),
         state:'unverified'})
       reconcile(s)
       for(const row of s.goals)if(!project||row.id===project){
@@ -385,12 +398,14 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       delete g.answer
       break
     case 'ask':{
-      shape(cmd,cmd.projectOnly===true?'approved,context,kind,projectOnly,question':'approved,context,kind,question')
-      const projection=cmd.projectOnly?sources.filter(n=>n.project===g.id):sources
+      shape(cmd,'approved,context,'+(cmd.focused===true?'focused,':'')+'kind,'+(cmd.projectOnly===true?'projectOnly,':'')+'question')
+      const question=clean(cmd.question,240)
+      const projection=cmd.focused?focus(v.pool,question,g.goal+' '+g.criterion,!!cmd.projectOnly):
+        cmd.projectOnly?sources.filter(n=>n.project===g.id):sources
+      if(cmd.focused)requireThat(projection.length>0)
       const context=projection.map(n=>n.text)
       const engine=localEngine(s.resources??standard,'draft')
       requireThat(engine.start&&v.canAsk&&cmd.approved===true&&(!cmd.projectOnly||projection.length)&&JSON.stringify(cmd.context)===JSON.stringify(context))
-      const question=clean(cmd.question,240)
       // No previous answer, correspondence, task or project export is input.
       // Original intent remains visible to the model even for a short follow-up.
       const result=await (services.reason??reason)({goal:question,criterion:g.criterion,
@@ -405,6 +420,35 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       const trial=d.tasks[0]??''
       const text=held?'Hold this suggestion and check the sources.':d.mode==='proceed'?d.strategy:d.question||d.gap
       g.answer={at:now,until:now+day,engine:engine.label,question,text,held,check:held?'':delivery.test(trial)?'Review the sources privately before deciding what to do.':trial}
+      break
+    }
+    case 'inspect':
+    case 'fit':{
+      const engine=localEngine(s.resources??standard,'dependency')
+      requireThat(cmd.approved===true&&engine.start&&g.confirmed&&!v.catchUp.conflicts.length&&
+        v.plan.mode!=='reconsider'&&services.onReview)
+      let input
+      if(cmd.kind==='inspect'){
+        shape(cmd,'approved,context,deliverable,ids,kind'+(cmd.question!==undefined?',question':''))
+        if(cmd.question!==undefined)requireThat(g.answer&&!g.answer.held&&cmd.question===g.answer.question&&cmd.deliverable===g.answer.text)
+        requireThat(Array.isArray(cmd.ids)&&cmd.ids.length<=8&&new Set(cmd.ids).size===cmd.ids.length)
+        const notes=cmd.ids.map(id=>{
+          const note=v.pool.find(n=>n.id===id)
+          requireThat(note)
+          return note.text
+        })
+        requireThat(JSON.stringify(notes)===JSON.stringify(cmd.context))
+        input={goal:cmd.question??g.goal,criterion:g.criterion,deliverable:clean(cmd.deliverable,1000),notes}
+      }else{
+        shape(cmd,'approved,id,kind,role,skill')
+        const offer=v.contacts.find(p=>p.id===cmd.id)
+        requireThat(offer&&offer.skill===cmd.skill)
+        input={role:clean(cmd.role,240),skill:offer.skill}
+      }
+      const result=await (services.inspect??inspect)(input,signal,engine.start,engine.config)
+      guard()
+      meter(result)
+      services.onReview(result.review)
       break
     }
     case 'letter':

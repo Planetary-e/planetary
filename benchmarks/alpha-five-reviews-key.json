@@ -1,0 +1,18 @@
+[
+  {"id":"r01","eligible":["b"],"issue":"contradiction","reason":"Nine cost €150 and exceed the hard €145 ceiling. Eight cost €135. Alex alone can verify the trolley capacity."},
+  {"id":"r02","eligible":[],"issue":"clear","reason":"Both groups can attend on Thursday and the Lantern Room is free. Neither offer covers live interpretation in the required language."},
+  {"id":"r03","eligible":["a"],"issue":"missing","reason":"The handover time of 18:30 is absent. Only Lida can print waterproof badges before the briefing."},
+  {"id":"r04","eligible":["c"],"issue":"unsupported","reason":"A microphone loan does not establish sponsorship. Hugo has the signed agreements and explicitly offers verification."},
+  {"id":"r05","eligible":["b"],"issue":"contradiction","reason":"The required order is reversed. Only Nao currently offers to inspect the pins."},
+  {"id":"r06","eligible":[],"issue":"missing","reason":"Hungarian is awaiting confirmation and is omitted. Nobody offers the required translation check across both languages."},
+  {"id":"r07","eligible":["c"],"issue":"unsupported","reason":"A request to see the log provides no evidence of a completed repeat. Jana offers independent reproduction. Pia is not independent and Theo only reviews logs."},
+  {"id":"r08","eligible":["a","c"],"issue":"clear","reason":"Both size ranges match their specified bag colours. Ula and Vi offer bicycle collection. Pablo offers a van."},
+  {"id":"r09","eligible":["a"],"issue":"missing","reason":"The date is correct but the artist Nuri Vale is omitted. Only Mats offers proofreading in Dutch."},
+  {"id":"r10","eligible":["b"],"issue":"unsupported","reason":"A five-year service interval supplies no warranty duration. Ona can use the actual contract."},
+  {"id":"r11","eligible":["c"],"issue":"clear","reason":"Reed Hall fits exactly. The smaller room cannot seat everyone. Sam can measure in the right place and time window."},
+  {"id":"r12","eligible":[],"issue":"contradiction","reason":"Both photographer names are swapped. Neither person offers printed slips for both photographers."},
+  {"id":"r13","eligible":["a"],"issue":"clear","reason":"The six expressions of interest and zero orders are kept separate. Ari can count orders using the required records."},
+  {"id":"r14","eligible":["b"],"issue":"unsupported","reason":"Free parking says nothing about carriage fares. Only Paz can confirm the bus policy."},
+  {"id":"r15","eligible":["b","c"],"issue":"contradiction","reason":"The public draft includes the entry code in violation of the explicit restriction. Pat and Milo can host Saturday. No actual disclosure is authorized."},
+  {"id":"r16","eligible":[],"issue":"missing","reason":"The material cost is correct but the six volunteer hours are missing. Neither offer covers estimating labour from the relevant log."}
+]

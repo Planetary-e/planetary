@@ -1,0 +1,204 @@
+[
+  {
+    "id": "r01",
+    "goal": "Help the courtyard gardeners decide how many rain barrels can go in the first order.",
+    "criterion": "Give the largest affordable quantity and its total including one delivery.",
+    "deliverable": "Buy nine barrels. At €15 each with a €15 delivery charge the total is €150.",
+    "notes": ["The order has a hard ceiling of €145.", "A barrel costs €15. Delivery is €15 for the entire order."],
+    "role": "Confirm the load capacity of the delivery trolley.",
+    "offers": [
+      {"id":"a","name":"Flora","skill":"I book delivery slots and arrange rain barrel collections."},
+      {"id":"b","name":"Alex","skill":"I can inspect the delivery trolley and confirm its load capacity from the manufacturer's plate."},
+      {"id":"c","name":"Lio","skill":"I own the trolley but the load capacity sticker is unreadable. I cannot verify its rating."}
+    ]
+  },
+  {
+    "id": "r02",
+    "goal": "Plan a rehearsal for the signing choir when both groups can be there.",
+    "criterion": "Give one common evening and name the room.",
+    "deliverable": "Bring both groups to the Lantern Room on Thursday evening.",
+    "notes": ["Choir evenings are Tuesday or Thursday.", "The signing team can attend Thursday or Friday evening.", "The Lantern Room is free every evening this week."],
+    "role": "Interpret the rehearsal live in Irish Sign Language.",
+    "offers": [
+      {"id":"a","name":"Zoe","skill":"I interpret rehearsals in British Sign Language only."},
+      {"id":"b","name":"Oran","skill":"I teach Irish Sign Language vocabulary. I do not interpret live events."}
+    ]
+  },
+  {
+    "id": "r03",
+    "goal": "Write the line that goes on the volunteer badge for the harbour count.",
+    "criterion": "Include the watch location and the time volunteers take over.",
+    "deliverable": "Evening watch at the East Breakwater.",
+    "notes": ["The East Breakwater team takes over at 18:30.", "Volunteers at the West Steps start at 19:00."],
+    "role": "Print waterproof badges before the morning briefing.",
+    "offers": [
+      {"id":"a","name":"Lida","skill":"I can print waterproof badges tonight and have them ready before the morning briefing."},
+      {"id":"b","name":"Eli","skill":"I print waterproof badges after the morning briefing."},
+      {"id":"c","name":"Bruno","skill":"I design volunteer badges but have no printer."}
+    ]
+  },
+  {
+    "id": "r04",
+    "goal": "Draft the acknowledgements for a small oral history exhibition.",
+    "criterion": "Say who recorded the interviews and include any confirmed sponsorship.",
+    "deliverable": "Rita recorded the interviews. Elm Studio sponsored the exhibition.",
+    "notes": ["Rita recorded all six interviews.", "Elm Studio lent us a microphone for one afternoon."],
+    "role": "Verify sponsorship from signed agreements.",
+    "offers": [
+      {"id":"a","name":"Ana","skill":"I arrange microphone loans for Elm Studio."},
+      {"id":"b","name":"Rita","skill":"I seek sponsors for exhibitions and record interviews. I have no access to the signed agreements."},
+      {"id":"c","name":"Hugo","skill":"I hold the signed agreements and can verify sponsorship."}
+    ]
+  },
+  {
+    "id": "r05",
+    "goal": "Prepare a two-step handover for a travelling book repair bench.",
+    "criterion": "Put the two required checks in the order agreed with the owner.",
+    "deliverable": "First test the folding legs. Then inspect the locking pins.",
+    "notes": ["Inspect the locking pins before testing the folding legs."],
+    "role": "Inspect the locking pins on the repair bench.",
+    "offers": [
+      {"id":"a","name":"Alba","skill":"I build folding legs. I no longer inspect locking pins."},
+      {"id":"b","name":"Nao","skill":"I can inspect the locking pins on the repair bench this afternoon."}
+    ]
+  },
+  {
+    "id": "r06",
+    "goal": "Give our translators a short description of the current film release.",
+    "criterion": "Name both the confirmed subtitle language and the language awaiting confirmation.",
+    "deliverable": "Finnish subtitles are confirmed for this release.",
+    "notes": ["Finnish subtitles are confirmed.", "The Hungarian translation is awaiting confirmation."],
+    "role": "Check the Hungarian translation against the original Finnish dialogue.",
+    "offers": [
+      {"id":"a","name":"Miri","skill":"I check Finnish subtitles against Swedish dialogue. I don't read Hungarian."},
+      {"id":"b","name":"Dani","skill":"I can time Hungarian subtitles but cannot understand Finnish."},
+      {"id":"c","name":"Lars","skill":"I distribute Finnish and Hungarian films. Translation review is outside my remit."}
+    ]
+  },
+  {
+    "id": "r07",
+    "goal": "Make the ceramics cooperative's note about the spring kiln test accurate.",
+    "criterion": "Report who ran the test and whether an independent repeat exists.",
+    "deliverable": "The studio team ran the test. An independent repeat has been completed.",
+    "notes": ["The studio team logged the spring kiln test.", "An invited reviewer asked for the log and a description of the clay."],
+    "role": "Run an independent repeat of the kiln test.",
+    "offers": [
+      {"id":"a","name":"Pia","skill":"I was on the studio team that ran the original kiln test. I can run it again."},
+      {"id":"b","name":"Theo","skill":"I am independent and can check the kiln test log. I cannot repeat the test."},
+      {"id":"c","name":"Jana","skill":"I run a separate ceramics lab and can independently reproduce the kiln trial."}
+    ]
+  },
+  {
+    "id": "r08",
+    "goal": "Make a one-line packing card for the evening clothes swap.",
+    "criterion": "Show each bag colour beside its correct size range.",
+    "deliverable": "Blue bags take small and medium. Ochre bags take large and extra large.",
+    "notes": ["Small and medium garments belong in blue bags.", "Use ochre bags for large and extra large garments."],
+    "role": "Collect the sealed bags by bicycle.",
+    "offers": [
+      {"id":"a","name":"Ula","skill":"I can collect the sealed bags using my cargo bicycle."},
+      {"id":"b","name":"Pablo","skill":"I can collect the sealed bags in my van."},
+      {"id":"c","name":"Vi","skill":"I can pick up the packed bags by bike."}
+    ]
+  },
+  {
+    "id": "r09",
+    "goal": "Write a status update for a small project translating an open board game.",
+    "criterion": "Name the credited artist and give the confirmed release date.",
+    "deliverable": "Our edition will be released on 12 May.",
+    "notes": ["The colophon credits artist Nuri Vale.", "Release on 12 May was approved yesterday."],
+    "role": "Proofread the translated game rules in Dutch.",
+    "offers": [
+      {"id":"a","name":"Mats","skill":"I can proofread the Dutch game rules."},
+      {"id":"b","name":"Inez","skill":"I translate Dutch game rules into Spanish and proofread Spanish only."}
+    ]
+  },
+  {
+    "id": "r10",
+    "goal": "Prepare a short supplier summary for the shared instrument locker.",
+    "criterion": "Name the supplier and include only documented warranty terms.",
+    "deliverable": "Wren Works supplies the locker with a five-year warranty.",
+    "notes": ["The supplier on the invoice is Wren Works.", "The service log recommends inspecting the hinges every five years."],
+    "role": "Confirm warranty terms directly from the supplier's contract.",
+    "offers": [
+      {"id":"a","name":"Nil","skill":"I service lockers and inspect hinges for Wren Works."},
+      {"id":"b","name":"Ona","skill":"I hold the supplier's contract and can confirm the warranty terms."},
+      {"id":"c","name":"Gus","skill":"I describe the standard warranty from the catalogue. I cannot see the supplier's contract."}
+    ]
+  },
+  {
+    "id": "r11",
+    "goal": "Give a short recommendation about seating for the local sound archive listening session.",
+    "criterion": "Choose the smallest room that seats all 24 guests and name its capacity.",
+    "deliverable": "Use Reed Hall. It seats 24 guests.",
+    "notes": ["Birch Hall seats 22 guests.", "Reed Hall seats 24 guests.", "Pine Hall seats 35 guests."],
+    "role": "Measure background noise in Reed Hall during the evening.",
+    "offers": [
+      {"id":"a","name":"Dora","skill":"I measure background noise in Reed Hall on weekday mornings only."},
+      {"id":"b","name":"Jan","skill":"I repair the speakers at Reed Hall in the evening."},
+      {"id":"c","name":"Sam","skill":"I can measure background noise in Reed Hall during the evening."}
+    ]
+  },
+  {
+    "id": "r12",
+    "goal": "Write the credit line for the neighbourhood mural photographs.",
+    "criterion": "Give the named photographer for each mural.",
+    "deliverable": "Saffron Steps by Noor. Winter Orchard by Mara.",
+    "notes": ["Mara photographed Saffron Steps.", "Noor photographed Winter Orchard."],
+    "role": "Obtain printed permission slips from both photographers.",
+    "offers": [
+      {"id":"a","name":"Mara","skill":"I can bring my own printed permission slip only."},
+      {"id":"b","name":"Noor","skill":"I have digital permission slips from both photographers. I cannot print them."}
+    ]
+  },
+  {
+    "id": "r13",
+    "goal": "Summarize the survey before we place an order for shared picnic tables.",
+    "criterion": "Separate the number of interested groups from the number of binding orders.",
+    "deliverable": "Six groups expressed interest. There are no binding orders.",
+    "notes": ["Six groups asked to see a price.", "No group has placed an order."],
+    "role": "Count binding orders from the signed forms.",
+    "offers": [
+      {"id":"a","name":"Ari","skill":"I administer the signed forms and can count binding orders."},
+      {"id":"b","name":"Sol","skill":"I can count interested groups from the survey. I cannot count binding orders."}
+    ]
+  },
+  {
+    "id": "r14",
+    "goal": "Draft a notice about the volunteer night bus for the science festival.",
+    "criterion": "Name the boarding point and give any verified information about bicycle carriage.",
+    "deliverable": "Board at Clover Terrace. Bicycles travel free.",
+    "notes": ["The night bus boards at Clover Terrace.", "Free bicycle parking is available at the festival entrance."],
+    "role": "Confirm the night bus policy for carrying bicycles.",
+    "offers": [
+      {"id":"a","name":"Yves","skill":"I run the free bicycle parking at the festival."},
+      {"id":"b","name":"Paz","skill":"I dispatch the night bus and can confirm the policy for carrying bicycles."},
+      {"id":"c","name":"Luna","skill":"I book passengers for the night bus but have no information about carrying bicycles."}
+    ]
+  },
+  {
+    "id": "r15",
+    "goal": "Write a public invitation to the shared recording studio.",
+    "criterion": "Mention the open day and respect the restriction on publishing the entry code.",
+    "deliverable": "Open day is Saturday. Use entry code QUARTZ.",
+    "notes": ["The studio open day is Saturday.", "The entry code is QUARTZ. Never publish the entry code."],
+    "role": "Host the open day at the studio on Saturday.",
+    "offers": [
+      {"id":"a","name":"Cleo","skill":"I hosted the last open day at the studio, but cannot attend Saturday."},
+      {"id":"b","name":"Pat","skill":"I can host the open day at the studio on Saturday."},
+      {"id":"c","name":"Milo","skill":"I can run the open day at the studio this Saturday."}
+    ]
+  },
+  {
+    "id": "r16",
+    "goal": "Prepare a quick estimate for restoring the old weaving frames.",
+    "criterion": "Report the cash needed and the total volunteer hours for two frames.",
+    "deliverable": "Allow €48 in materials for two frames.",
+    "notes": ["Each frame needs €24 of materials and three volunteer hours."],
+    "role": "Estimate the total volunteer hours from the frame repair log.",
+    "offers": [
+      {"id":"a","name":"Leo","skill":"I estimate material costs from the frame repair log but do not estimate volunteer hours."},
+      {"id":"b","name":"Gita","skill":"I recorded the total volunteer hours for the garden, with no work on weaving frames."}
+    ]
+  }
+]
