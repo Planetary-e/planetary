@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 5 · Model comparison · 21 December 2026
+
+[EXP-120](experiments/EXP-120.md) separates writing from reasoning over identical owner-corrected records. Astra at high effort scored 24/24 original and 12/12 fresh strict answers against Gemma without thinking at 14/24 and 8/12. Nine of fourteen gains recovered complete citations for an already correct phrase. On the same CPU, 256 extra thinking tokens raised Gemma to 17/24 and 12/12 but regressed three previously correct single-source answers. Extra thinking reduced missed refusals from six to one on the six fresh refusals. Keep the owner in control of status and processing location. No new product provider or automatic route.
+
 ## Alpha 5 · Memory writer · 21 December 2026
 
 [EXP-119](experiments/EXP-119.md) compares 48 statements and 24 questions with Gemma held fixed. Full automatic extraction tied verbatim replay at 12/24 strict answers, perfect synthetic correction reached 14. The writer labelled all three refusals as positive reports. [Remember a statement](alpha-5.md#remember-a-statement) now withholds the model classification and requires owner choice before allowing project use. Next isolate two-source citation failures and absent evidence. Keep the application synthetic.

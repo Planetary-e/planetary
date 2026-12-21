@@ -339,6 +339,14 @@ export function startStudyCandidate(name:string,signal:AbortSignal,usage:Usage,m
   return launch(signal,usage,config,{file:'../exp041/'+id+'.gguf',sha},compact?4096:contextTokens)
 }
 
+// Matched memory-constrained study. This profile is never selected by a product request.
+export function startCPUStudy(name:'gemma'|'qwen'|'9b',signal:AbortSignal,usage:Usage,effort:Reasoning['effort']){
+  requireThat(['gemma','qwen','9b'].includes(name)&&Object.hasOwn(thinkingTokens,effort))
+  const [id,sha]=candidates[name==='9b'?'9b':'e4b']
+  const pinned=name==='qwen'?undefined:{file:'../exp041/'+id+'.gguf',sha}
+  return launch(signal,usage,{effort,loop:false},pinned,4096,undefined,undefined,true)
+}
+
 // Offline synthetic research only. No participant API accepts these controls.
 export type StudyMeter={
   thinking:number,margin:number,cache:boolean,
@@ -421,7 +429,7 @@ async function isolatedGemma(signal:AbortSignal,config:Reasoning,usage?:Usage){
 }
 
 async function launch(signal:AbortSignal, usage:Usage|undefined, config:Reasoning,
-  pinned={file:model,sha:'00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4'},windowSize:number=contextTokens,study?:StudyMeter,isolated?:{dir:string,ready:(e:Endpoint)=>void}) {
+  pinned={file:model,sha:'00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4'},windowSize:number=contextTokens,study?:StudyMeter,isolated?:{dir:string,ready:(e:Endpoint)=>void},cpu=false) {
   requireThat(process.platform==='darwin' && process.arch==='arm64')
   const weights = await verified(pinned.file,pinned.sha,signal)
   const archive = await verified('runtime.tgz','70f1232461e26b002b1fe414e355fb4e5da89aac935632df3f035c683294881b',signal)
@@ -438,6 +446,7 @@ async function launch(signal:AbortSignal, usage:Usage|undefined, config:Reasonin
   const maximum = (study?.margin??192)+budget
   const child = spawn('/usr/bin/sandbox-exec',['-p',sandbox(root,weights),join(root,'llama-b13331','llama-server'),
     ...(key?['--api-key-file',join(root,'auth')]:[]),
+    ...(cpu?['--device','none','--n-gpu-layers','0','--threads','5','--no-repack','--batch-size','256','--ubatch-size','128']:[]),
     '--host',socket,'--offline','--no-webui','--model',weights,'--ctx-size',String(windowSize),'--parallel','1',
     '--cache-ram',(study?.cache??config.loop)?'256':'0','--no-context-shift','--no-warmup','--n-predict',String(maximum),
     '--reasoning',budget?'auto':'off','--reasoning-format','deepseek','--reasoning-budget',String(budget),
