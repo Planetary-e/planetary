@@ -1,3 +1,4 @@
+import { limits,outputs,prompt,type Job } from './seven.ts'
 // A private, short-lived inference process. No caller-supplied path, URL or model.
 import { createHash, randomUUID, randomBytes } from 'node:crypto'
 import { spawn, execFileSync } from 'node:child_process'
@@ -229,9 +230,13 @@ export function settings(input:unknown):Reasoning {
 }
 
 export function formatJob(input:unknown, config:Reasoning=quick) {
+  return format(input,config)
+}
+function format(input:unknown, config:Reasoning,collaboration=false) {
   requireThat(input && typeof input === 'object')
   const job = input as Record<string,unknown>
-  const mode = (Object.keys(schemas) as (keyof typeof schemas)[]).find(k=>job[k]===true)
+  const modes=collaboration?outputs:schemas
+  const mode = (Object.keys(modes) as (keyof typeof schemas|keyof typeof outputs)[]).find(k=>job[k]===true)
   requireThat(mode)
   // Keep the blind constraint gate on its validated decoding profile.
   const independent = mode==='intake' || mode==='constraints' || mode==='unresolved' || mode==='judgment' || mode==='support'
@@ -239,17 +244,20 @@ export function formatJob(input:unknown, config:Reasoning=quick) {
   exact(job,['data','instructions',mode].sort().join())
   const { instructions,data } = job
   const planning = independent || mode==='artifact' || mode==='objective' || mode==='example' || mode==='triage' || mode==='advice' || mode==='detailed' || mode==='prioritized' || mode==='reflection'
-  const limit = planning ? briefBytes + (config.loop ? 7200 : 3600) : 3600
+  const limit = collaboration?24000:planning ? briefBytes + (config.loop ? 7200 : 3600) : 3600
   requireThat(typeof instructions==='string' && Buffer.byteLength(instructions)<=1800 &&
     typeof data==='string' && Buffer.byteLength(data)<=limit &&
     !instructions.includes('<|') && !data.includes('<|'))
-  const properties = schemas[mode]
-  const schema = { type:'object',properties,required:Object.keys(properties),additionalProperties:false }
+  const properties = mode in outputs ? outputs[mode as keyof typeof outputs] : schemas[mode as keyof typeof schemas]
+  const permitted=mode==='choose'?JSON.parse(data).available.map((entry:{id:string})=>entry.id):[]
+  requireThat(permitted.length<=8&&permitted.every((id:unknown)=>typeof id==='string'&&/^[a-z][a-z0-9-]{0,31}$/.test(id)))
+  const fields=mode==='choose'?{...outputs.choose,next:{type:'string',enum:[...permitted,'finish','clarify','abstain']}}:properties
+  const schema = { type:'object',properties:fields,required:Object.keys(fields),additionalProperties:false }
   return {
     messages:[{role:'system',content:instructions+' Return only JSON matching this schema. '+JSON.stringify(schema)},
       {role:'user',content:data}],
     response_format:{type:'json_schema',json_schema:{name:mode,strict:true,schema}},
-    temperature:0, seed:0, max_tokens:192+budget, cache_prompt:config.loop && !independent, stream:false,
+    temperature:0, seed:0, max_tokens:collaboration?limits[mode as keyof typeof limits]:192+budget, cache_prompt:config.loop && !independent, stream:false,
     chat_template_kwargs:{enable_thinking:budget>0}
   }
 }
@@ -432,7 +440,7 @@ async function isolatedGemma(signal:AbortSignal,config:Reasoning,usage?:Usage){
 }
 
 async function launch(signal:AbortSignal, usage:Usage|undefined, config:Reasoning,
-  pinned={file:model,sha:'00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4'},windowSize:number=contextTokens,study?:StudyMeter,isolated?:{dir:string,ready:(e:Endpoint)=>void},cpu=false) {
+  pinned={file:model,sha:'00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4'},windowSize:number=contextTokens,study?:StudyMeter,isolated?:{dir:string,ready:(e:Endpoint)=>void},cpu=false,monitor?:(v:AgentUsage)=>void) {
   requireThat(process.platform==='darwin' && process.arch==='arm64')
   const weights = await verified(pinned.file,pinned.sha,signal)
   const archive = await verified('runtime.tgz','70f1232461e26b002b1fe414e355fb4e5da89aac935632df3f035c683294881b',signal)
@@ -446,7 +454,7 @@ async function launch(signal:AbortSignal, usage:Usage|undefined, config:Reasonin
     execFileSync('/usr/bin/tar',['-xzf',archive,'-C',root],{env,stdio:'ignore',timeout:5000})
   } catch (e) { rmSync(root,{recursive:true,force:true}); throw e }
   const budget = study?.thinking??thinkingTokens[config.effort]
-  const maximum = (study?.margin??192)+budget
+  const maximum = monitor?limits.deliver:(study?.margin??192)+budget
   const child = spawn('/usr/bin/sandbox-exec',['-p',sandbox(root,weights),join(root,'llama-b13331','llama-server'),
     ...(key?['--api-key-file',join(root,'auth')]:[]),
     ...(cpu?['--device','none','--n-gpu-layers','0','--threads','5','--no-repack','--batch-size','256','--ubatch-size','128']:[]),
@@ -495,7 +503,7 @@ async function launch(signal:AbortSignal, usage:Usage|undefined, config:Reasonin
       deadline.throwIfAborted()
       signal.throwIfAborted()
       requireThat(!closed && !busy)
-      const job = formatJob(input,config)
+      const job = format(input,config,!!monitor)
       if(study){
         requireThat(job.response_format.json_schema.name==='measure')
         job.max_tokens=maximum
@@ -506,6 +514,12 @@ async function launch(signal:AbortSignal, usage:Usage|undefined, config:Reasonin
       try {
         const start=performance.now()
         const reply=await call(socket,deadline,job)
+        if(monitor){
+          const ms=Math.round(performance.now()-start)
+          const rssKiB=Number(execFileSync('/bin/ps',['-o','rss=','-p',String(child.pid)],{encoding:'utf8'}).trim())
+          monitor({ms,rssKiB,input:reply.usage?.prompt_tokens??0,output:reply.usage?.completion_tokens??0,
+            finish:reply.choices?.[0]?.finish_reason==='stop'?'stop':'other'})
+        }
         if(study){
           const ms=Math.round(performance.now()-start)
           const choice=reply.choices?.[0]
@@ -551,4 +565,17 @@ export async function startQwen(signal:AbortSignal, usage?:Usage, config:Reasoni
     signal.throwIfAborted()
     requireThat(false,'Offline Qwen is unavailable. Check the verified local model and runtime on an Apple silicon Mac or continue manually.')
   }
+}
+
+// A separate explicit entry point. Existing participant APIs retain the
+// validated schemas and generation limits of their own model profiles.
+export type AgentUsage={input:number,output:number,ms:number,rssKiB:number,finish:string}
+export async function startCollaboration(model:'gemma'|'qwen',signal:AbortSignal,monitor:(u:AgentUsage)=>void){
+  requireThat(model==='gemma'||model==='qwen')
+  const [id,sha]=candidates.e4b
+  const engine=await launch(signal,undefined,quick,model==='gemma'?{file:'../exp041/'+id+'.gguf',sha}:undefined,
+    contextTokens,undefined,undefined,false,monitor)
+  return {close:engine.close,async infer(job:Job,deadline:AbortSignal){
+    return JSON.parse(await engine.choose({[job.stage]:true,...prompt(job)},deadline)) as Record<string,string>
+  }}
 }
