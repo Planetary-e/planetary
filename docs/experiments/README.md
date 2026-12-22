@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-141](EXP-141.md) compares Pi, DeepSeek Harness and their composition using the same model decisions. It tests a stopping rule on fresh work.
+
 [EXP-140](EXP-140.md) gives a technician one optional clarification and checks whether a guest's test email changes the feasible outcome.
 
 [EXP-139](EXP-139.md) separates local planning failures, provider contract tests and the owner onboarding rehearsal.

@@ -628,10 +628,15 @@ export async function startCollaboration(model:'gemma'|'qwen',signal:AbortSignal
   }}
 }
 
-export async function localAssistance(name:string,text:string,signal:AbortSignal){
+export async function startLocalAssistance(name:string,signal:AbortSignal){
   requireThat(name==='gemma'||name==='qwen')
   const [id,sha]=candidates.e4b
   const engine=await launch(signal,undefined,quick,name==='gemma'?{file:'../exp041/'+id+'.gguf',sha}:undefined,
     8192,undefined,undefined,false,()=>{})
+  return {assisted:engine.assisted,close:engine.close}
+}
+
+export async function localAssistance(name:string,text:string,signal:AbortSignal){
+  const engine=await startLocalAssistance(name,signal)
   try{return await engine.assisted(text,signal)}finally{await engine.close()}
 }

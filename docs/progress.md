@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Pi and DeepSeek Harness
+
+[EXP-141](experiments/EXP-141.md) ran the shared dispatcher, direct responses and tool loops with local Gemma and the authorized ChatGPT subscription. A stopping rule saved calls on new cases without improving the pass count. Pi ran with DeepSeek goals and tools. Neither framework was added to the app.
+
 ## Shared agent harness review
 
 The [comparative review](agent-harness-review.md) examines DeepSeek Harness, Pi, Deep Agents and other public implementations. On the unchanged Mac node at `60aec76`, Gemma suggested writing a post but supplied no copy until the prompt specified the deliverable in a separate fresh trial. Both trials used four calls. The report includes the exact fictional responses, reproduction steps and a proposed comparison. No runtime was added or changed.
