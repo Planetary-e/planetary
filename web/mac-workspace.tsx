@@ -48,10 +48,11 @@ export function MacWorkspace(props:Props){
   // No cross-role fallback. Only suggest planning for an open objective.
   const local=useNodeAgent(node)
   const available=!!node&&!!info?.device.local.includes('gemma')&&!connected&&!info.unavailable
-  const [cloud,setCloud]=useState(false)
-  const [plans,listPlans]=useState(false)
-  const plan=info?.roles.find(r=>r.role==='planning')?.current
-  const usingPlan=!!node&&cloud&&plan?.source==='chatgpt'&&plan.usable&&!connected
+  const [linking,link]=useState(false)
+  const cloud=!!node&&!!info?.config.macChat
+  const planning=info?.roles.find(r=>r.role==='planning')
+  const usingPlan=cloud&&!connected&&info?.auth.state==='authorized'&&!!planning?.selected&&
+    (!info.auth.models.length||planning.current?.source==='chatgpt'&&planning.current.usable)
   const useLocal=!cloud&&available&&node.enabled&&(!work||!onHold(work)&&!work.answer?.held)
   const [submitted,setSubmitted]=useState<{goal:string,cloud:boolean}>()
   const job=work&&work.id===local.job?.project?local.job:undefined
@@ -62,8 +63,7 @@ export function MacWorkspace(props:Props){
     if(submitted.cloud&&usingPlan)void request(submitted.goal)
     else if(!submitted.cloud&&useLocal)void local.ask(work.id,submitted.goal)
   },[submitted,busy,work?.id])
-  const ask=cloud?usingPlan?roles.find(r=>r.role==='planning'):undefined:useLocal?undefined:
-    roles.find(r=>r.role===(choice||'planning')&&(!node||choice||r.current?.source!=='chatgpt'))
+  const ask=node?usingPlan?planning:undefined:roles.find(r=>r.role===(choice||'planning'))
   const key=work?.id??'home'
   const text=drafts[key]??''
   const edit=(value:string)=>setDrafts(d=>({...d,[key]:value}))
@@ -72,22 +72,31 @@ export function MacWorkspace(props:Props){
   const placeholder=chatting?'Ask about progress or a term…':!work?'What would you like to accomplish?':useLocal?'Message Planetary…':ask?'What would you like help with?':'Ask about your records or add a next step…'
 
   async function chatGPT(){
-    if(cloud){setCloud(false);listPlans(false);choose('');return}
-    if(info?.auth.state!=='authorized'){open('access');return}
-    if(plans){listPlans(false);return}
-    if(!info.auth.models.length){
-      if(!await send({kind:'assist',request:{op:'models'}})){open('access');return}
+    if(!info||local.running||busy||connected)return
+    if(info.auth.state!=='authorized'&&!(info.auth.state==='unavailable'&&info.auth.profile)){
+      link(true)
+      open('access')
+      return
     }
-    listPlans(true)
+    await send({kind:'assist',request:{op:'macChatGPT',approved:true}})
   }
+  useEffect(()=>{
+    if(!linking||busy||info?.auth.state!=='authorized')return
+    link(false)
+    setPanel(undefined)
+    void chatGPT()
+  },[linking,busy,info?.auth.state])
+  useEffect(()=>{
+    if(props.reply?.preview?.enableChat)setPanel('access')
+  },[props.reply?.preview?.ticket])
   function open(p:Panel){
-    listPlans(false)
     if(props.reply?.result&&p!=='review')clearTemporary()
     toggle(false)
     more(false)
     setPanel(p)
   }
   function close(){
+    link(false)
     if(props.reply?.preview)void send({kind:'assist',request:{op:'status'}})
     else clearTemporary()
     setPanel(undefined)
@@ -99,7 +108,7 @@ export function MacWorkspace(props:Props){
     setPanel(undefined)
     choose('')
     search('')
-    listPlans(false)
+    link(false)
     go(to)
   }
   async function select(id:string){
@@ -143,8 +152,8 @@ export function MacWorkspace(props:Props){
     }
   },[busy,panel,props.reply])
   async function request(brief:string){
-    if(!ask?.current||busy)return
-    if(await send({kind:'assist',request:{op:'preview',role:ask.role,id:ask.current.id,phase:'project',brief}})){
+    if(!ask?.selected||busy)return
+    if(await send({kind:'assist',request:{op:'preview',role:ask.role,id:ask.selected.id,phase:'project',brief}})){
       search('')
       open('review')
       if(text.trim()===brief)edit('')
@@ -170,7 +179,7 @@ export function MacWorkspace(props:Props){
     }
     if(local.running)return
     more(false)
-    if(cloud&&!usingPlan){open('access');return}
+    if(cloud&&!usingPlan&&!connected){await chatGPT();return}
     if(useLocal||usingPlan&&!work){
       search('')
       clearTemporary()
@@ -197,37 +206,29 @@ export function MacWorkspace(props:Props){
       }}/>
     <div className="row">
       <button className="icon" aria-label="Add context" title="Add context" onClick={()=>open(work?'context':'memory')}><Icon name="plus"/></button>
-      {node&&!connected&&<button className="node-mode" aria-pressed={cloud} disabled={local.running}
-        title={cloud?'Return to my previous mode':'ChatGPT · Check models or review a request'} onClick={chatGPT}>ChatGPT{cloud?' ✓':''}</button>}
-      {available&&!cloud&&<button className="node-mode" disabled={local.running} aria-pressed={useLocal} title={useLocal?'Turn off local replies':'Enable local replies'}
-        onClick={()=>send({kind:'assist',request:{op:'nodeAgent',enabled:!useLocal}})}>{useLocal?'Gemma · This Mac':'Use Gemma'}</button>}
-      {!cloud&&!useLocal&&roles.length>0&&<button className="quiet" aria-expanded={extras} onClick={()=>more(!extras)}>{ask?.label??'My records'}</button>}
+      {node&&!connected&&<div role="group" aria-label="Use for replies" className="provider-choice">
+        <button aria-pressed={useLocal} disabled={local.running||!available}
+          title={available?'Keep messages on this Mac':'Gemma is unavailable on this Mac'}
+          onClick={()=>!useLocal&&send({kind:'assist',request:{op:'nodeAgent',enabled:true}})}>Local Gemma</button>
+        <button aria-pressed={cloud} disabled={local.running||info?.unavailable}
+          title="Check available models with OpenAI. Review each message before sharing."
+          onClick={()=>!usingPlan&&chatGPT()}>ChatGPT subscription</button>
+      </div>}
+      {!node&&roles.length>0&&<button className="quiet" aria-expanded={extras} onClick={()=>more(!extras)}>{ask?.label??'My records'}</button>}
       <button className="privacy" title="Assistance & privacy" aria-label="Assistance & privacy" onClick={()=>open('access')}>
-        <Icon name="lock"/><span>{cloud||ask?'Review before sharing':'Private on this Mac'}</span>
+        <Icon name="lock"/>{!node&&<span>{ask?'Review before sharing':'Private on this Mac'}</span>}
       </button>
       <button className="send end"  aria-label={action} title={action} disabled={!text.trim()||local.running&&!chatting} onClick={submit}><Icon name="up"/></button>
     </div>
-    {!useLocal&&extras&&roles.length>0&&<div className="btns">
+    {!node&&extras&&roles.length>0&&<div className="btns">
       <button className="quiet" onClick={()=>{choose('records');more(false)}}>My records</button>
       {roles.map(r=><button key={r.role} className="quiet" onClick={()=>{choose(r.role);more(false)}}>{r.label}</button>)}
     </div>}
-    {plans&&<div className="plan-picker">
-      <strong>Use ChatGPT for planning</strong>
-      {info?.checkedPlans.length?<><small>Choose a tested model. Only the message you review and approve will leave this Mac.
-        {info.config.prefs.share==='nothing'?' This enables reviewed sharing for planning only.':''}</small>
-        {info.resources.filter(r=>info.checkedPlans.includes(r.id)).map(r=><button key={r.id} className="suggest" onClick={async()=>{
-          if((plan?.id===r.id&&plan.usable)||await send({kind:'assist',request:{op:'reviewPlanning',id:r.id,approved:true}})){
-            setCloud(true);listPlans(false)
-          }
-        }}>Use {r.name}</button>)}</>:<small>Check your connection and test a model in Assistance & privacy first.</small>}
-      <button className="quiet" onClick={()=>open('access')}>Assistance & privacy</button>
-      <button className="quiet" onClick={()=>listPlans(false)}>Cancel</button>
-    </div>}
     {local.error&&<small role="alert">{local.error}</small>}
     {chatting?<small>Quick replies leave the current task unchanged. Stop to change the request.</small>:useLocal&&work&&<small>Uses this goal, {work.localDraft?'your saved draft, ':''}the last exchange and up to three confirmed project notes.</small>}
-    {cloud&&!usingPlan&&<small>ChatGPT unavailable. Check your connection or switch off ChatGPT.</small>}
-    {usingPlan&&!work&&<small>Review your message before sending it to {plan.name}.</small>}
-    {ask&&<small>Only this message goes to {ask.current?.name} after approval.</small>}
+    {node&&!connected&&!chatting&&!(useLocal&&work)&&<small>{cloud?usingPlan?'You review each message before it goes to ChatGPT.':'ChatGPT paused. Select it again to check access.':
+      useLocal?'Your messages stay on this Mac.':'AI is off. You can still work on your projects.'}</small>}
+    {!node&&ask&&<small>Only this message goes to {ask.current?.name} after approval.</small>}
   </div>
   const brand=<button className="brand" onClick={()=>navigate('today')}><Mark/>Planetary</button>
   const now=new Date()
@@ -271,7 +272,7 @@ export function MacWorkspace(props:Props){
               <button className="light" onClick={()=>open('plan')}><Icon name="plan"/>Plan</button>
             </header>
               <Conversation local={useLocal} agent={job&&<AgentThread key={job.id} job={job} hasDraft={!!work.localDraft} goal={work.goal} edit={resume} dismiss={local.dismiss} people={()=>open('people')} act={act}/>} activity={[job?.id,job?.talker,job?.aside?.message,job?.aside?.ms,job?.ms].join('/')} key={work.id} work={work} view={view} query={query} open={open} result={props.reply?.result} act={act}
-                edit={resume} dismiss={()=>{search('');clearTemporary()}} request={ask?request:undefined} provider={ask?.current?.name}/>
+                edit={resume} dismiss={()=>{search('');clearTemporary()}} request={ask?request:undefined} provider={usingPlan?'ChatGPT':ask?.current?.name}/>
               <div className="writer">{work.closed?<button className="light" onClick={()=>open('outcome')}>Review outcome</button>:
                 onHold(work)?<p className="small">This project is on hold. Review it before continuing.</p>:composer}</div>
             </>:<div className="scroll" key={page}>
@@ -283,7 +284,7 @@ export function MacWorkspace(props:Props){
                 </div></div>
                 {composer}
                 {!today?<>
-                  <p className="small">{node?(usingPlan?'Your project stays here. You choose what goes to ChatGPT.':useLocal?'Send to start a project and get a local reply. Click Gemma to work without AI.':'Your projects stay on this Mac. No local agent is running.'):'Start privately, without an account or AI. Use fictional details in this preview.'}</p></>:<>
+                  <p className="small">{node?'Press Return to start a project.':'Start privately, without an account or AI. Use fictional details in this preview.'}</p></>:<>
                   <section className="group"><h2>Needs your attention</h2>
                     {pending.map(({id,reason},i)=><button key={id} className="list" onClick={()=>select(id)}>
                       <span className={'tile tone'+(i%2)}><Icon name={reason==='commitment'?'people':reason==='source'?'cal':'plan'}/></span>

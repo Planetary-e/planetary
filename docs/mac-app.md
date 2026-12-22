@@ -4,7 +4,13 @@ Open **Planetary** in your home Applications folder. Use fictional information o
 
 ## Personal node
 
-Launch Planetary from Applications. A new personal workspace starts empty. With the verified model files available, type “Create a 30 minute agenda for an exhibition review with three volunteers” and press Return. The label **Gemma · This Mac** identifies local replies. Click it to turn them off. Without a local model, work manually or configure a provider. Nothing runs on a provider just because the app opened.
+Type an objective, choose **Local Gemma** or **ChatGPT subscription** beside the message and press Return. Try “Create a 30 minute agenda for an exhibition review with three volunteers”. Planetary remembers your choice across projects and restarts. The green dot marks the active choice. Changing it keeps the text you are typing. Switching can clear earlier temporary answers, so keep any draft you need first.
+
+- **Local Gemma** keeps the request on this Mac. It starts selected on a fresh node with compatible model files. If it is unavailable you can still manage projects here.
+- **ChatGPT subscription** lets Planetary choose a checked model for planning. You review the exact text before it leaves this Mac. Keep the window visible until the reply arrives.
+- To turn off AI, click the lock and choose **Continue without AI**. You can return to either provider beside your next message.
+
+### Local work
 
 Close the window with the red button or ⌘W. The node keeps working while the Mac is awake. Click the Dock icon or use the menu bar globe to return. **Stop** cancels a running turn. ⌘Q ends the node and discards temporary messages. Planetary does not start at login or wake a sleeping Mac.
 
@@ -28,11 +34,11 @@ Use **Planetary → Open Fictional Workspace** to return to the separate Inés w
 
 Open **Settings** with ⌘, or click the lock in the composer for **Assistance & privacy**. Try a local model if its files are present. ChatGPT opens the system browser for sign-in. Return to the app after authorization and check for the connection status. If you signed in through the earlier Mac app, quit the fictional workspace and choose **Use my existing Planetary sign-in**. This links the same Mac installation and account without copying its credentials or loading any of the earlier projects. Only one workspace can use that connection at a time. **Unlink this workspace** releases the connection. **Disconnect ChatGPT** signs both workspaces out of the linked account. A sign-in from a browser-only trial or a developer account is separate. [Review the limits](alpha-8.md#optional-connection-after-review) before any request. Use the personal-plan confirmation only on an eligible personal plan.
 
-For a checked account, click **ChatGPT** beside the message, choose **Use ChatGPT** for the listed model, type a request and press Return. Opening the picker can contact OpenAI for the model list. If sharing is off, choosing the model enables review for planning only. Read the full outgoing text and confirm your rights and usage settings before **Approve once**. Keep the window visible for this request. A hidden or cancelled answer can still consume allowance. Click **ChatGPT ✓** to leave that mode. Cloud inference never starts automatically from local work.
+In the personal workspace, **ChatGPT subscription** checks available models with OpenAI and uses a recent passing planning check for this account when available. If a check is needed, review the fictional test and approve it only if your plan permits. A passing result is scoped to the current account and model for at most seven days. Selecting a provider never runs a test or submits a project message by itself.
 
-If no model is listed as tested, open **Assistance & privacy → I use ChatGPT**, check available options, select a sharing preference you accept and save it. Choose **Plan around constraints**, select the model, preview the fictional test and approve it only if your plan permits. A passing result is scoped to the current account and model for at most seven days.
+Review the full outgoing text and confirm your rights and usage settings before **Approve once**. A hidden or cancelled answer can still consume allowance. Project notes, participant messages and prior exchanges are never attached automatically. You can keep a short final line from a temporary suggestion as a task or edit it first. Switching projects clears the suggestion.
 
-With a tested planning resource selected, choose **Review request** in the project to use the original objective without rewriting it. For subsequent messages, the composer shows the selected job. Click that label to choose **My records** or another configured job. Check the exact request and provider before approving it once. Prior conversation, notes and participant messages are never attached automatically. You can keep a short final line from a temporary suggestion as a task or edit it first. Switching projects clears the suggestion.
+The lock opens **Assistance & privacy**. Model checks, per-task controls and usage records are under **Advanced settings**. The earlier fictional workspace retains its separate per-task composer.
 
 **Settings → Export & recovery** contains the private summary, encrypted backup, restore, revocation and workspace erasure controls. The unencrypted summary and downloaded project reports do not follow later deletions.
 

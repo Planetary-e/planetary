@@ -229,31 +229,86 @@ test('Mac sign-in stays pinned across restart, selectors require a checked plan 
   const run=(cmd:Command)=>app.run(cmd,view,signal)
   await run({op:'attachMac',approved:true})
   const id=app.status().resources.find(x=>x.source==='chatgpt')!.id
-  const pick={op:'reviewPlanning',id,approved:true} as const
-  await assert.rejects(run(pick))
-  await run({op:'configure',prefs})
-  const {preview}=await run({op:'preview',role:'planning',phase:'onboarding',id})
-  await run({op:'approve',ticket:preview!.ticket,approved:true,allowance:true})
-  await run({op:'configure',prefs:{...prefs,share:'nothing'}})
+  const pick={op:'macChatGPT',approved:true} as const
+  const {preview}=await run(pick)
+  assert(preview?.enableChat)
+  assert.equal(preview.resource.id,id)
+  assert.equal(app.status().config.prefs.share,'nothing')
+  assert.equal(calls,0)
+  await run({op:'approve',ticket:preview.ticket,approved:true,allowance:true})
   app.close()
   app=create()
   assert(app.status().macAttached)
-  assert.deepEqual(app.status().checkedPlans,[id])
-  assert.equal(app.status().config.prefs.share,'nothing')
-  await run(pick)
-  assert.deepEqual(app.status().config.prefs.categories,['planning'])
+  assert(app.status().config.macChat)
+  assert.equal(app.status().config.routes.planning?.id,id)
+  assert(!app.status().config.localAgent)
+  await run({op:'nodeAgent',enabled:true})
+  assert(!app.status().config.macChat)
   assert(app.status().config.localAgent)
+  await run({op:'configure',prefs:{...prefs,share:'nothing'}})
+  assert(!(await run(pick)).preview)
+  assert.equal(app.status().config.prefs.share,'nothing')
+  assert(app.status().roles.find(x=>x.role==='planning')?.current?.usable)
+  await assert.rejects(run({op:'preview',role:'verification',id,phase:'onboarding'}))
+  assert(!app.status().config.localAgent)
   await assert.rejects(run({op:'approve',ticket:preview!.ticket,approved:true,allowance:true}))
   app.close()
   account='different'
   app=create()
   assert(!app.status().macAttached)
   await assert.rejects(run({op:'attachMac',approved:true}))
-  assert(!app.status().checkedPlans.length)
+  await assert.rejects(run(pick))
   await run({op:'detachMac',approved:true})
   await run({op:'attachMac',approved:true})
-  assert(!app.status().checkedPlans.length)
-  await assert.rejects(run(pick))
+  assert((await run(pick)).preview?.enableChat)
+  assert(!app.status().config.macChat)
   app.close()
   assert.equal(calls,1)
+})
+
+test('Mac chooses the checked subscription model across cold catalogs without silently switching on failure',async()=>{
+  let preferences:ReturnType<ReturnType<typeof assistant>['status']>['config']|undefined
+  const store={readChoices:()=>preferences,saveChoices(value:NonNullable<typeof preferences>){preferences=value}}
+  let catalog=['unchecked','checked'],discoveries=0
+  const requests:string[]=[]
+  const create=()=>{
+    const auth:ChatGPTStatus={state:'authorized',profile:'a',models:[],displayNames:{unchecked:'Other',checked:'Example'}}
+    return assistant('fixture',store,{device:studio,chat:{status:()=>auth,start:async()=>'',disconnect:async()=>true,
+      close(){},async discover(){discoveries++;auth.models=[...catalog];return auth.models},
+      async generate(input){requests.push(input.model);return {text:'{"answer":"10:20","evidence":["A","B","C"]}',input:20,output:12}}}})
+  }
+  const now=Date.now()
+  const view=display(await change(fresh(now,true),{kind:'new',goal:'Plan an autumn bike ride',criterion:'One route'},now,signal),now)
+  let app=create()
+  const run=(cmd:Command)=>app.run(cmd,view,signal)
+  await run({op:'models'})
+  const id=app.status().resources.find(x=>x.model==='checked')!.id
+  await run({op:'configure',prefs})
+  const test=await run({op:'preview',role:'planning',phase:'onboarding',id})
+  await run({op:'approve',ticket:test.preview!.ticket,approved:true,allowance:true})
+  const select={op:'macChatGPT',approved:true} as const
+  await run({op:'configure',prefs:{...prefs,share:'categories',categories:['verification']}})
+  await assert.rejects(run(select))
+  await run({op:'configure',prefs:{...prefs,share:'nothing'}})
+  await run(select)
+  assert.equal(app.status().config.routes.planning?.id,id)
+  app.close()
+  app=create()
+  assert.equal(discoveries,1)
+  const brief={op:'preview',phase:'project',id,role:'planning',brief:'Please plan the stops.'} as const
+  const {preview}=await run(brief)
+  assert.equal(discoveries,2)
+  assert.equal(preview?.resource.model,'checked')
+  await run({op:'nodeAgent',enabled:true})
+  await assert.rejects(run({op:'approve',ticket:preview!.ticket,approved:true,allowance:true,own:true}))
+  await assert.rejects(run(brief))
+  await run(select)
+  app.close()
+  catalog=['unchecked']
+  app=create()
+  await assert.rejects(run(brief))
+  assert.equal(discoveries,3)
+  assert(!app.status().config.localAgent)
+  assert.deepEqual(requests,['checked'])
+  app.close()
 })

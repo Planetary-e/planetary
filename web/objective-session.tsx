@@ -240,7 +240,7 @@ export function ObjectiveSession({token}:{token:string|null}){
     clearTemporary={()=>show(current=>current&&(current.reply?.result||current.delivery||current.letter||current.reply?.message)
       ?{...current,reply:current.reply?.link?current.reply:undefined,delivery:undefined,letter:undefined}:current)}
     notice={state.notice} letter={state.letter} dismiss={()=>show({...state,letter:undefined})} view={state.view} send={send} busy={busy} cancel={()=>running.current?.abort()} error={error}
-    welcome={state.eight&&<Welcome compact={!!mac} key={state.view.current?.id} info={state.eight} reply={state.reply} work={state.view.current} send={send} connected={state.connections?.mode!=='off'}/>}
+    welcome={state.eight&&<Welcome personal={!!mac&&!!state.node} compact={!!mac} key={state.view.current?.id} info={state.eight} reply={state.reply} work={state.view.current} send={send} connected={state.connections?.mode!=='off'}/>}
     onboarding={!!state.eight&&!state.eight.config.ready}
     connections={state.connections&&state.view.current&&<>
       {state.canThink&&<Seven key={state.revision} sources={state.draftSources} work={state.view.current} expires={state.view.expires} result={state.result} send={send}

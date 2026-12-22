@@ -1,5 +1,11 @@
 # Engineering progress
 
+## Two choices for Mac replies · 22 December 2026
+
+The [personal composer](mac-app.md) now offers **Local Gemma** and **ChatGPT subscription**. The node remembers the provider across projects and restarts. A checked model is selected within the chosen subscription. Cloud requests retain individual review. The lock leads to manual operation, account management and advanced controls. See [Decision 117](decisions/117-mac-node.md).
+
+The 45 Alpha 8 tests passed. Browser checks used fictional data at desktop and narrow widths, preserved an unsent draft across switches, and verified the outgoing text. Service tests covered an empty catalog after restart, a missing model, account changes, a revoked review ticket and no automatic fallback. All five offline sovereignty checks passed. Native WebKit exercised actual local Gemma with the window closed. The new selector used a provider double. No additional subscription inference was requested.
+
 ## Earlier local replies and reviewed ChatGPT planning on Mac · 22 December 2026
 
 The [Mac composer](mac-app.md) now distinguishes node acceptance, the actual Talker reply and reviewed completion. The native synthetic smoke check required a receipt in under one second. On a cold agenda turn Gemma needed 15.861 seconds of startup, returned its first reply at 17.774 seconds and completed the four calls at 46.128 seconds. A separate cold restart recovered the saved room in a new welcome at 43.990 seconds. Both completed with the window closed. Increasing model verification read sizes did not clearly reduce startup. In a separate same-thread measurement, an already loaded worker replied to a changed duration in 1.399 seconds and completed at 27.287 seconds. A quick question during the initial job returned in 2.623 seconds. These are individual observations on one Mac with different prompts.

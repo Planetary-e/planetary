@@ -6,13 +6,14 @@ import './eight.css'
 
 const primary='button button-primary',secondary='button button-secondary'
 type Send=(action:AssistAction|{kind:'addTask',text:string})=>void
-type Props={compact?:boolean,info:Assistance,reply?:Reply,send:Send,work?:ObjectiveView['current'],connected:boolean}
+type Props={personal?:boolean,compact?:boolean,info:Assistance,reply?:Reply,send:Send,work?:ObjectiveView['current'],connected:boolean}
 const place={device:'This computer',server:'Personal server',chatgpt:'Using ChatGPT plan'}
 function Review({preview:p,ask,publicOnly}:{preview:NonNullable<Reply['preview']>,ask:(c:Command)=>void,publicOnly:boolean}){
   const [rights,setRights]=useState(false),[limit,setLimit]=useState(false)
   const {source,name}=p.resource
   return <section className="eight-review">
     <h3>{p.phase==='project'?'Your request':'Fictional test'} · {name}</h3>
+    {p.enableChat&&<p>Planetary needs one fictional check before using this subscription. This uses allowance. Your project stays here. If it passes, each project message will still need your approval.</p>}
     {source==='chatgpt'&&<small>Keep this window open until the reply arrives. Closing it can discard the answer and still use your allowance.</small>}
     <p>{place[source]} · One response. {source!=='device'?'The service receives the text below and connection metadata. Removing names may still leave clues.':'No text leaves this computer.'}</p>
     <pre>{p.text}</pre>
@@ -40,9 +41,11 @@ function Proposal({result,send}:{result:NonNullable<Reply['result']>,send:Send})
   </section>
 }
 
-export function Welcome({compact,info,reply,work,send,connected}:Props){
+export function Welcome({personal,compact,info,reply,work,send,connected}:Props){
   const {auth,roles,config,device,resources}=info
   const [settings,open]=useState(false)
+  const [advanced,expand]=useState(false)
+  const simple=personal&&!advanced
   const [service,choose]=useState((info.canAttach||auth.state!=='disconnected')?'chatgpt':'')
   const [prefs,set]=useState(config.prefs)
   const [role,pick]=useState<Responsibility>(roles.find(r=>r.selected)?.role??'planning')
@@ -61,7 +64,7 @@ export function Welcome({compact,info,reply,work,send,connected}:Props){
   const selector=<label>What would you like help with?<select value={role} onChange={e=>pick(e.target.value as Responsibility)}>
     {roles.map(r=><option key={r.role} value={r.role}>{r.label}{r.selected?' · chosen':''}</option>)}</select></label>
   return <section className={'card eight'+(!compact&&!config.ready?' eight-start':'')}>
-    {compact?<strong>{current?.usable?label+' · '+current.name:'Assistance & privacy'}</strong>:!config.ready?<><span className="eyebrow">Welcome to Planetary</span>
+    {simple?null:compact?<strong>{current?.usable?label+' · '+current.name:'Assistance & privacy'}</strong>:!config.ready?<><span className="eyebrow">Welcome to Planetary</span>
       <h1>What could we accomplish together?</h1>
       <p>Make a plan, keep track of decisions and ask others for help. You keep the records here and decide what to share. Try fictional information only.</p>
       <p><strong>{device.local.length?'This computer has a local option to test.':'No compatible local model detected. You can start right away.'}</strong> No downloads or purchases needed.</p>
@@ -71,22 +74,26 @@ export function Welcome({compact,info,reply,work,send,connected}:Props){
     {reply?.message&&<p role="status">{reply.message}</p>}
     {reply?.preview?<Review key={reply.preview.ticket} preview={reply.preview} ask={ask} publicOnly={config.prefs.share==='public'&&reply.preview.resource.source!=='device'}/>:
     reply?.result?<Proposal key={reply.result.at} result={reply.result} send={send}/>:setup?<>
-      <div className="eight-actions">
+      {simple?<section>
+        <h3>{config.macChat?'ChatGPT subscription':(config.localAgent??!config.ready)&&device.local.includes('gemma')?'Local Gemma':'AI is off'}</h3>
+        <p>Choose how to get replies beside your message. Local Gemma works on this Mac. ChatGPT receives only requests you review and approve.</p>
+        <button className={secondary} onClick={manual}>Continue without AI</button>
+      </section>:<div className="eight-actions">
         <button className={primary} onClick={manual}>Continue without AI</button>
         <button className={secondary} aria-pressed={service==='chatgpt'} onClick={()=>choose('chatgpt')}>I use ChatGPT</button>
         {!!device.local.length&&<button className={secondary} aria-pressed={service==='device'} onClick={()=>choose('device')}>On this computer</button>}
         {info.server&&<button className={secondary} aria-pressed={service==='server'} onClick={()=>choose('server')}>My personal server</button>}
         <button className={secondary} aria-pressed={service==='other'} onClick={()=>choose('other')}>Other services</button>
-      </div>
-      {service==='other'&&<p>Claude, Gemini, Antigravity, Grok and API keys are not connected in this preview. Keep using them separately or continue without AI.</p>}
-      {(service==='chatgpt'||auth.state!=='disconnected')&&<section>
-        <h3>ChatGPT · Experimental</h3>
+      </div>}
+      {!simple&&service==='other'&&<p>Claude, Gemini, Antigravity, Grok and API keys are not connected in this preview. Keep using them separately or continue without AI.</p>}
+      {(simple||service==='chatgpt'||auth.state!=='disconnected')&&<section>
+        <h3>ChatGPT account</h3>
         <p>Eligible personal plans only. Sign-in and model discovery contact OpenAI. Your account identifier and encrypted credentials stay on this node. OpenAI receives connection details and any text you approve under its own data policies. Each use consumes allowance. <Usage/></p>
         <p role="status">{({
           disconnected:'No account connected.',
           pending:compact?'Complete sign-in in your browser and come back to Planetary. Your connection will update here.':'Finish signing in with OpenAI and return to this tab. It will update automatically. '+(reply?.link?'If no tab opened, use Continue with ChatGPT.':'If no tab opened, cancel and start again.'),
           identity:'Signed in. Model access still needs consent.',
-          authorized:'ChatGPT connected. '+(auth.models.length
+          authorized:simple?'ChatGPT connected.':'ChatGPT connected. '+(auth.models.length
             ?auth.models.length+(auth.models.length===1?' model available.':' models available.')
             :'Choose Check available options to list models without sending a prompt.'),
           unavailable:'ChatGPT unavailable. Check the connection or continue locally.',
@@ -118,14 +125,18 @@ export function Welcome({compact,info,reply,work,send,connected}:Props){
           {auth.state==='identity'&&<button className={secondary} onClick={()=>ask({op:'connect',profile:auth.profile})}>Request model access</button>}
           {reply?.link&&<a className={primary} target="_blank" rel="noopener noreferrer" href={reply.link}>Continue with ChatGPT</a>}
           {auth.state==='pending'&&<button className={secondary} onClick={()=>ask({op:'status'})}>Check sign-in</button>}
-          {auth.profile&&auth.state!=='identity'&&auth.state!=='exhausted'&&<button className={secondary} onClick={()=>ask({op:'models'})}>Check available options</button>}
+          {!simple&&auth.profile&&auth.state!=='identity'&&auth.state!=='exhausted'&&<button className={secondary} onClick={()=>ask({op:'models'})}>Check available options</button>}
           {auth.state!=='disconnected'&&<button className={secondary} onClick={()=>ask({op:'disconnect'})}>{auth.state==='pending'&&!auth.profile?'Cancel sign-in':'Disconnect ChatGPT'}</button>}
         </div></section>}
+      {personal&&<button className={secondary} aria-expanded={advanced} onClick={()=>expand(!advanced)}>
+        {advanced?'Hide advanced settings':'Advanced settings'}
+      </button>}
+      {!simple&&<>
       {service==='server'&&<button className={secondary} onClick={()=>ask({op:'server'})}>Check models at {info.server}</button>}
       {(service&&service!=='other'||settings||reply?.message)&&<>
         <div className="eight-pair"><label>What matters most?<select value={prefs.priority} onChange={e=>set({...prefs,priority:e.target.value as Preferences['priority']})}>
           <option value="balance">A balance</option><option value="quality">Best results</option><option value="private">Maximum privacy</option><option value="cost">Lowest extra cost</option></select></label>
-        <label>What may leave this computer?<select value={prefs.share} onChange={e=>set({...prefs,share:e.target.value as Preferences['share']})}>
+        <label>{personal&&config.macChat?'Sharing outside reviewed ChatGPT planning':'What may leave this computer?'}<select value={prefs.share} onChange={e=>set({...prefs,share:e.target.value as Preferences['share']})}>
           <option value="nothing">Nothing</option><option value="each">Only what I approve each time</option><option value="public">Only my public information</option>
           <option value="categories">Only selected tasks</option></select></label></div>
         {prefs.share==='categories'&&roles.map(r=><label key={r.role}><input type="checkbox" checked={prefs.categories.includes(r.role)}
@@ -160,6 +171,7 @@ export function Welcome({compact,info,reply,work,send,connected}:Props){
         <p>{config.version} · Last 100 requests. Evidence expires after seven days. A failed check pauses the task.</p>
         {config.log.map(x=><p key={x.at}>{new Date(x.at).toLocaleString()} · {x.model} · {x.role} · {x.phase} · {x.failed?'failed':x.grade?x.grade.pass?'passed':'missed':x.feedback??'answered'} · {x.ms} ms · {x.input??'?'} in / {x.output??'?'} out</p>)}
       </details>
+      </>}
     </>:work&&!work.closed&&Object.keys(config.routes).length>0?<>{selector}
       {current?.usable?<>{current.source==='chatgpt'&&<p>Using ChatGPT plan · <Usage/></p>}<label>Brief for this request<textarea value={brief} onChange={e=>edit(e.target.value)} maxLength={1200} spellCheck={false}/></label>
         <button className={secondary} onClick={()=>edit(work.goal)}>Copy my objective into the brief</button>
