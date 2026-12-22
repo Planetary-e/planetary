@@ -43,15 +43,16 @@ export function Procedure({view,send}:{view:ObjectiveView,send:Send}){
     <p>Planetary can spot a check you add to different projects. It can suggest that step with the next project’s success criterion.</p>
     <small>Only new projects count. For seven days, keep up to 24 local examples of the wording around your criterion, a private comparison code and whether help is needed. No messages or model tasks. A suggestion can never run or send anything.</small>
     {!study?<button className={secondary} onClick={()=>send({kind:'startProcedure',approved:true})}>Learn from checks I add</button>:<>
-      <p>{study.stopped?'Stopped':'Observing'} · {study.count} of 24 outcomes · Clears {new Date(study.until).toLocaleString()}</p>
+      <p>{study.stopped?'Stopped':c?.paused?'Paused':'Observing'} · {study.count} of 24 outcomes · Clears {new Date(study.until).toLocaleString()}</p>
       {study.lastFailure&&<p role="status">Version {study.lastFailure.version} {study.lastFailure.active?'withdrawn':'discarded'} after {study.lastFailure.reason==='outcome'?'a setback.':'a check was omitted or changed.'}</p>}
       {!study.stopped&&<>
         {c?<div className="ob-tint">
-          <strong>Verification step {c.version} · {c.active?'In use':c.ready?'Ready for approval':'Testing privately'}</strong>
+          <strong>Verification step {c.version} · {c.active?'In use':c.paused?'Paused':c.ready?'Ready for approval':'Testing privately'}</strong>
           <p>For projects {c.outside?'that need another person':'you can finish independently'}.</p>
           <p>{c.trained} examples · {c.checks} later matches · {c.accepted} subsequent uses</p>
           {c.ready?<><blockquote>{c.prefix}<strong>[new success criterion]</strong>{c.suffix}</blockquote>
-            {!c.active&&<button className={primary} onClick={()=>send({kind:'procedure',action:{kind:'approve',version:c.version,approved:true}})}>Approve verification step</button>}</>:
+            {c.active&&<button className={secondary} onClick={()=>send({kind:'procedure',action:{kind:'pause',version:c.version}})}>Pause suggestions and learning</button>}
+            {!c.active&&<button className={primary} onClick={()=>send({kind:'procedure',action:{kind:c.paused?'resume':'approve',version:c.version,approved:true}})}>{c.paused?'Resume verification step':'Approve verification step'}</button>}</>:
             <p>Continue working as usual. A different project must independently confirm the wording before review.</p>}
         </div>:<p>Add a check containing the exact confirmed criterion to two successful projects. Keep the words around it the same. Only simple verification language is eligible.</p>}
         {study.count>0&&<button className={secondary} onClick={()=>send({kind:'procedure',action:{kind:'undo'}})}>Undo last check example</button>}

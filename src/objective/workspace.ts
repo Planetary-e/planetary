@@ -309,7 +309,7 @@ function prepare(s:Workspace,g:Goal,now:number){
   const learningEligible=scoped&&!!s.learning&&!s.learning.stopped&&g.grant===s.learning.since&&!g.closed
   const proc=s.procedure
   const version=procedureVersion(proc)
-  const studyOpen=!!proc&&!proc.stopped&&proc.since===g.procedureGrant&&g.procedureVersion===version&&
+  const studyOpen=!!proc&&!proc.stopped&&proc.candidate?.pausedAt===undefined&&proc.since===g.procedureGrant&&g.procedureVersion===version&&
     need!=='unclear'&&g.confirmed&&!g.closed&&plan.mode!=='reconsider'&&!grounding?.blocked
   const template=studyOpen?suggestProcedure(proc,g.criterion,need==='outside',now):undefined
   const suggestedTask=template&&g.extra.length<12&&!tasks.some(t=>t.text===template)?template:undefined

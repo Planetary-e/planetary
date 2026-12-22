@@ -14,13 +14,13 @@ const duration=7*24*hour,limit=24
 type Form={verb:number,lead:number[],tail:number[],period:boolean}
 type Observation={id:string,criterion:string,outside:boolean,tasks:string[],success:boolean}
 type Row={id:string,tag:string,outside:boolean,form?:Form,assisted:boolean}
-type Candidate={version:number,outside:boolean,form:Form,frozen:number,approvedAt?:number}
+type Candidate={version:number,outside:boolean,form:Form,frozen:number,approvedAt?:number,pausedAt?:number}
 type Failure={version:number,active:boolean,reason:'outcome'|'omission'}
 export type Procedure={
   format:1,since:number,until:number,stopped:boolean,key:string,generation:number,
   rows:Row[],candidate?:Candidate,lastFailure?:Failure
 }
-export type ProcedureCommand={kind:'approve',version:number,approved:true}|{kind:'stop'|'undo'}
+export type ProcedureCommand={kind:'approve'|'resume',version:number,approved:true}|{kind:'pause',version:number}|{kind:'stop'|'undo'}
 
 export function beginProcedure(now:number):Procedure{
   requireThat(Number.isSafeInteger(now)&&Number.isSafeInteger(now+duration))
@@ -89,11 +89,12 @@ function evidence(s:Procedure,c:Candidate){
     if(fit.size===2)break
   }
   let checks=0
-  for(const row of s.rows.slice(c.frozen,c.approvedAt)){
+  for(const row of s.rows.slice(c.frozen,c.approvedAt??c.pausedAt)){
     if(!seen.has(row.tag)&&matches(row))checks++
     seen.add(row.tag)
   }
-  const accepted=c.approvedAt===undefined?0:s.rows.slice(c.approvedAt).filter(r=>r.assisted).length
+  const from=c.approvedAt??c.pausedAt
+  const accepted=from===undefined?0:s.rows.slice(from).filter(r=>r.assisted).length
   return {trained:fit.size,checks,accepted,ready:fit.size===2&&checks>=1}
 }
 
@@ -105,7 +106,7 @@ export function suggestProcedure(state:Procedure|undefined,criterion:string,outs
 export function observeProcedure(state:Procedure,input:Observation,now:number):Procedure{
   const s=structuredClone(liveProcedure(state,now))
   requireThat(s)
-  if(s.stopped)return s
+  if(s.stopped||s.candidate?.pausedAt!==undefined)return s
   shape(input,'criterion,id,outside,success,tasks')
   const {id,criterion,outside,tasks,success}=input
   requireThat(typeof id==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id))
@@ -134,11 +135,21 @@ export function observeProcedure(state:Procedure,input:Observation,now:number):P
 export function manageProcedure(state:Procedure,action:ProcedureCommand,now:number):Procedure{
   const s=structuredClone(liveProcedure(state,now))
   requireThat(s&&!s.stopped)
-  if(action.kind==='approve'){
+  if(action.kind==='approve'||action.kind==='resume'){
     shape(action,'approved,kind,version')
     const c=s.candidate
     requireThat(c&&action.approved===true&&action.version===c.version&&c.approvedAt===undefined&&evidence(s,c).ready)
-    c.approvedAt=s.rows.length
+    requireThat((action.kind==='resume')===(c.pausedAt!==undefined))
+    c.approvedAt=c.pausedAt??s.rows.length
+    delete c.pausedAt
+  }else if(action.kind==='pause'){
+    shape(action,'kind,version')
+    const c=s.candidate
+    requireThat(c&&action.version===c.version&&c.approvedAt!==undefined)
+    // Older readers also see an unapproved method. Keep the validation
+    // boundary and the original expiry when the owner approves it again.
+    c.pausedAt=c.approvedAt
+    delete c.approvedAt
   }else{
     shape(action,'kind')
     delete s.candidate
@@ -156,6 +167,6 @@ export function describeProcedure(s:Procedure,now:number){
   requireThat(liveProcedure(s,now))
   const c=s.candidate
   return {since:s.since,until:s.until,count:s.rows.length,stopped:s.stopped,lastFailure:structuredClone(s.lastFailure),
-    candidate:c&&{version:c.version,outside:c.outside,...render(c.form),...evidence(s,c),active:c.approvedAt!==undefined}}
+    candidate:c&&{version:c.version,outside:c.outside,...render(c.form),...evidence(s,c),...(c.pausedAt!==undefined?{paused:true}:{}),active:c.approvedAt!==undefined}}
 }
 export type ProcedureView=ReturnType<typeof describeProcedure>

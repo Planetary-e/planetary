@@ -141,3 +141,20 @@ test('Objective dependency · a paused model draft cannot smuggle contradictory 
   assert.deepEqual(work(s).tasks,[])
   assert.deepEqual(work(s).contacts,[])
 })
+
+test('A reversible pause freezes observations, never renews authority and requires explicit resumption',async()=>{
+  const ready=await start(await train(),'Audit my stationery','the paper inventory')
+  const pause={kind:'procedure',action:{kind:'pause',version:1}} as const
+  const resume={kind:'procedure',action:{kind:'resume',version:1,approved:true}} as const
+  await assert.rejects(run(ready,resume))
+  const paused=await run(ready,pause)
+  assert(work(ready).suggestedTask)
+  assert(!work(paused).suggestedTask&&!work(paused).procedureEligible)
+  await assert.rejects(run(paused,approve))
+  await assert.rejects(run(paused,pause))
+  await assert.rejects(run(paused,{kind:'procedure',action:{...resume.action,version:2}}))
+  assert.deepEqual((await finish(paused,false)).procedure,paused.procedure)
+  assert.deepEqual((await run(paused,resume)).procedure,ready.procedure)
+  await assert.rejects(change(paused,resume,t+168*hour,new AbortController().signal))
+  await assert.rejects(run(await run(paused,{kind:'forgetProcedure'}),resume))
+})
