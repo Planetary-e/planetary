@@ -15,11 +15,12 @@ type Trial=Resource&{role:Responsibility,at:number,phase:Phase|'project',ms:numb
   grade?:Grade,failed?:boolean,feedback?:'helped'|'wrong'}
 export type Preferences={priority:'quality'|'private'|'cost'|'balance',share:'nothing'|'public'|'each'|'categories',categories:Responsibility[],euros:number}
 type Choice={id:string,previous?:string,version:number}
-type Choices={conversationModel?:string,custom?:true,assignments?:Assignments,macChat?:true,macProfile?:string,localAgent?:boolean,version:string,ready:boolean,prefs:Preferences,routes:Partial<Record<Responsibility,Choice>>,log:Trial[]}
+type Choices={agentModel?:string,custom?:true,assignments?:Assignments,macChat?:true,macProfile?:string,localAgent?:boolean,version:string,ready:boolean,prefs:Preferences,routes:Partial<Record<Responsibility,Choice>>,log:Trial[]}
 const initial=():Choices=>({version:qualificationVersion,ready:false,prefs:{priority:'balance',share:'nothing',categories:[],euros:0},routes:{},log:[]})
 type Store={readChoices():Choices|undefined,saveChoices(value:Choices):void}
 type Plan=ReturnType<typeof chatgpt>
 export type Setup={macConnection?:()=>Plan,device?:Device,chat?:Omit<Plan,'forget'>&{forget?:()=>void},server?:ReturnType<typeof personalServer>,local?:typeof localAssistance}
+export type ChatSend={id:string,project:string,mode:'enable'|'once'|'continue',brief:string,text:string,approved:true,own:true,allowance?:true,publicOnly?:true}
 export type Command=
   | {op:'manual'|'disconnect'|'models'|'server'|'status'}
   | {op:'connect',profile?:string}
@@ -33,7 +34,6 @@ export type Command=
   | {op:'undo'|'remove',role:Responsibility}
   | {op:'preview',role:Responsibility,id:string,phase:Phase|'project',brief?:string}
   | {op:'approve',ticket:string,approved:true,own?:true,publicOnly?:true,allowance?:true}
-  | {op:'sendChat',id:string,project:string,mode:'enable'|'once'|'continue',brief:string,text:string,approved:true,own:true,allowance?:true,publicOnly?:true}
   | {op:'pauseChat'}
   | {op:'feedback',at:number,outcome:'helped'|'wrong'}
 export type AssistAction={kind:'assist',request:Command}
@@ -70,6 +70,8 @@ export function assistant(root:string,store:Store,setup:Setup={}){
   let unavailable=false
   try{config=store.readChoices()??initial()}catch{unavailable=true}
   if(config.version!==qualificationVersion)config=initial()
+  // The retired single-reply choice cannot authorize a multi-call turn.
+  Reflect.deleteProperty(config,'conversationModel')
   function attach(profile?:string){
     requireThat(setup.macConnection&&chat===own&&own.status().state==='disconnected'&&
       !own.status().accounts?.length&&!unavailable)
@@ -96,8 +98,8 @@ export function assistant(root:string,store:Store,setup:Setup={}){
     return {...config,macProfile:undefined,macChat:undefined,...(pause&&{custom:undefined,localAgent:false})}
   }
   function save(next:Choices){
-    if(!next.macChat||next.prefs.share==='public'||next.routes.planning?.id!==next.conversationModel)
-      delete next.conversationModel
+    if(!next.macChat||next.prefs.share==='public'||next.routes.planning?.id!==next.agentModel)
+      delete next.agentModel
     store.saveChoices(next)
     config=next
     unavailable=false
@@ -174,7 +176,7 @@ export function assistant(root:string,store:Store,setup:Setup={}){
     save({...config,localAgent:false,custom:undefined,macChat:true,ready:true,routes:{...config.routes,planning}})
   }
   function preview(resource:Resource,role:Responsibility,phase:Trial['phase'],text:string,view:ObjectiveView,enableChat?:true){
-    requireThat(Buffer.byteLength(text)<=(config.macChat&&role==='planning'&&phase==='project'&&resource.source==='chatgpt'?24576:4096))
+    requireThat(Buffer.byteLength(text)<=(config.macChat&&phase==='project'&&resource.source==='chatgpt'?24576:4096))
     issued=Date.now()
     deadline=performance.now()+duration
     pending={resource,role,phase,text,project:phase==='project'?view.current?.id:undefined,ticket:randomUUID(),until:Math.min(Date.now()+duration,view.expires??Infinity),enableChat}
@@ -200,17 +202,43 @@ export function assistant(root:string,store:Store,setup:Setup={}){
       }
     }
   }
+  function authorizeChat(cmd:ChatSend,view:ObjectiveView){
+    const {id,project,brief,mode}=cmd
+    const work=view.current
+    requireThat(!unavailable&&cmd.own===true&&cmd.approved===true&&config.macChat&&
+      config.routes.planning?.id===id&&work?.thread&&work.id===project&&!work.closed&&
+      !work.grounding?.blocked&&!work.answer?.held&&work.plan.mode!=='reconsider'&&!work.catchUp.conflicts.length)
+    requireThat(mode==='continue'?config.agentModel===id:
+      (mode==='enable'||mode==='once')&&cmd.allowance===true)
+    requireThat(config.prefs.share!=='public'||mode==='once'&&cmd.publicOnly===true)
+    const auth=chat.status()
+    requireThat(auth.state==='authorized'&&auth.profile&&
+      (!auth.models.length||resources().some(r=>r.source==='chatgpt'&&r.id===id)))
+    const context=conversationText(brief,id,mode==='once'?[]:work.thread)
+    requireThat(cmd.text===context.text&&Buffer.byteLength(context.text)<=16000&&brief.length<=1200&&
+      !mentionsParticipant(brief)&&!work.replies.some(x=>x.contribution&&
+        context.text.normalize('NFKC').toLowerCase().includes(x.contribution.normalize('NFKC').toLowerCase())),
+      'Check the project, conversation and sharing settings before sending.')
+    requireThat(Object.values(roleTasks).every(role=>config.prefs.share!=='categories'||config.prefs.categories.includes(role)),
+      'Some roles are restricted. Choose Custom or change sharing settings.')
+    if(mode==='enable')save({...config,agentModel:id})
+  }
   // Only the dispatcher can prepare a structured agent request. The
   // browser can approve the exact ticket or cancel, never supply the job.
   async function agentRequest(key:keyof typeof roleTasks,id:string,input:unknown,message:string,view:ObjectiveView,
-    signal:AbortSignal,review:(p:Preview,publicOnly:boolean)=>Promise<Approval>){
+    signal:AbortSignal,review:(p:Preview,publicOnly:boolean)=>Promise<Approval>,chatSend?:ChatSend){
     const role=roleTasks[key]
     const configAtStart=config
-    requireThat(config.custom&&config.assignments?.[key]===id&&view.current&&!view.current.closed)
+    requireThat(view.current&&!view.current.closed)
+    if(chatSend){
+      requireThat(config.macChat&&config.routes.planning?.id===id&&chatSend.id===id&&
+        chatSend.project===view.current.id&&message===chatSend.brief&&
+        (chatSend.mode==='once'||config.agentModel===id))
+    }else requireThat(config.custom&&config.assignments?.[key]===id)
     const {data,instructions}=input as {data:string,instructions:string}
     const fields=JSON.parse(data)
-    // Never forward the Talker's output to the Judge. Both see only the
-    // current owner message, even when the remaining engines run locally.
+    // Validate the dispatcher projection before attaching any eligible history.
+    // The Talker’s output never becomes evidence.
     if(key==='talker'){
       shape(fields,'message')
       requireThat(fields.message===message)
@@ -225,29 +253,48 @@ export function assistant(root:string,store:Store,setup:Setup={}){
       doer:'Return only JSON with string fields proposal, evidence and question (none if absent). Each field must be under 600 UTF-8 bytes.',
       reviewer:'Return only JSON with decision (accept, revise or ask) and feedback (a short string under 280 UTF-8 bytes, or none).'
     }
-    const text=[instructions,schema[key],data].join('\n')
-    requireThat(Buffer.byteLength(text)<=4096&&!mentionsParticipant(text)&&!view.current.replies.some(x=>x.contribution&&
+    // Projected history is data for the existing agents. The Talker
+    // always sees only the latest message, just as on the local route.
+    if(chatSend&&key!=='talker'&&chatSend.mode!=='once'){
+      const {history}=JSON.parse(chatSend.text)
+      if(history.length)fields.history=history
+    }
+    const text=[instructions,schema[key],JSON.stringify(fields)].join('\n')
+    requireThat(Buffer.byteLength(text)<=(chatSend?24576:4096)&&!mentionsParticipant(text)&&!view.current.replies.some(x=>x.contribution&&
       text.normalize('NFKC').toLowerCase().includes(x.contribution.normalize('NFKC').toLowerCase())),
       'This request contains participant information or is too long.')
     if(!resources().some(r=>r.id===id)){
-      const source=config.log.find(x=>x.id===id&&x.role===role)?.source
+      const source=chatSend?'chatgpt':config.log.find(x=>x.id===id&&x.role===role)?.source
       if(source==='chatgpt'&&chat.status().state==='authorized'&&!chat.status().models.length)await chat.discover()
       if(source==='server'&&server&&!models.length)models=await server.discover(signal)
       signal.throwIfAborted()
     }
     const r=resources().find(r=>r.id===id)
-    requireThat(config===configAtStart&&r&&r.source!=='device'&&evidence(r,role,rolePolicy(role)).usable,
+    requireThat(config===configAtStart&&r&&r.source!=='device'&&(!chatSend||r.source==='chatgpt'))
+    const approve=(p:Preview):Approval=>({op:'approve',ticket:p.ticket,approved:true,allowance:true,own:true,publicOnly:chatSend?.publicOnly})
+    // Reuse Custom's fictional role check before sharing any data with
+    // an untested role. Never retry a failed screen in a project.
+    const needsCheck=!!chatSend&&!evidence(r,role,rolePolicy(role)).screen
+    if(needsCheck){
+      const check=await run({op:'checkRole',role,id},view,signal)
+      signal.throwIfAborted()
+      requireThat(check.preview&&pending===check.preview&&config===configAtStart)
+      await run(approve(check.preview),view,signal)
+      signal.throwIfAborted()
+    }
+    requireThat(evidence(r,role,rolePolicy(role)).usable,
       'The selected model is unavailable or needs a new check. Open Custom.')
     signal.throwIfAborted()
+    const validated=config
     const {preview:p}=preview(r,role,'project',text,view)
     p.agent=key
     try{
-      const approval=await review(p,config.prefs.share==='public')
+      const approval=chatSend?approve(p):await review(p,config.prefs.share==='public')
       signal.throwIfAborted()
-      requireThat(pending===p&&config===configAtStart)
+      requireThat(pending===p&&config===validated)
       const answer=await run(approval,view,signal,p)
       requireThat(answer.result,'No verified reply. Check your connection and allowance.')
-      return {text:answer.result.text,usage:config.log[0]}
+      return {text:answer.result.text,usage:config.log[0],needsCheck}
     }finally{if(pending===p)discard()}
   }
   async function run(cmd:Command,view:ObjectiveView,signal:AbortSignal,agent?:Preview):Promise<Reply>{
@@ -264,7 +311,7 @@ export function assistant(root:string,store:Store,setup:Setup={}){
         const customPaused=config.custom&&config.assignments&&hybrid(config.assignments)&&
           Object.entries(roleTasks).some(([key,role])=>!localModel(config.assignments![key as keyof typeof roleTasks])&&
             (next.share==='nothing'||next.share==='categories'&&!next.categories.includes(role)))
-        save({...config,prefs:next,macChat:paused?undefined:config.macChat,
+        save({...config,prefs:next,agentModel:undefined,macChat:paused?undefined:config.macChat,
           ...(customPaused&&{custom:undefined,localAgent:false})})
         return {}
       }
@@ -361,31 +408,8 @@ export function assistant(root:string,store:Store,setup:Setup={}){
         return {}
       }
       case 'pauseChat':
-        save({...config,conversationModel:undefined})
+        save({...config,agentModel:undefined})
         return {}
-      case 'sendChat':{
-        const {id,project,brief,mode}=cmd
-        const work=view.current
-        requireThat(cmd.own===true&&cmd.approved===true&&config.macChat&&routes.planning?.id===id&&
-          work?.thread&&work.id===project&&!work.closed&&!work.grounding?.blocked&&
-          !work.answer?.held&&work.plan.mode!=='reconsider'&&!work.catchUp.conflicts.length)
-        requireThat(mode==='continue'?config.conversationModel===id:
-          (mode==='enable'||mode==='once')&&cmd.allowance===true)
-        requireThat(prefs.share!=='public'||mode==='once'&&cmd.publicOnly===true)
-        // Re-run the ordinary project checks, including known participant data.
-        const {preview:p}=await run({op:'preview',role:'planning',phase:'project',id,brief},view,signal)
-        try{
-          requireThat(p&&p.resource.source==='chatgpt'&&p.project===project)
-          const outgoing=conversationText(brief,id,mode==='once'?[]:work.thread).text
-          requireThat(outgoing===cmd.text&&Buffer.byteLength(outgoing)<=24576,
-            'The conversation has changed. Check the message again.')
-          p.text=outgoing
-          const reply=await run({op:'approve',ticket:p.ticket,approved:true,own:true,allowance:true,publicOnly:cmd.publicOnly},view,signal)
-          signal.throwIfAborted()
-          if(reply.result&&mode==='enable')save({...config,conversationModel:id})
-          return reply
-        }finally{if(pending===p)discard()}
-      }
       case 'preview':{
         const {id,role,phase}=cmd
         // On restart the catalog is empty. Refresh only for an owner-
@@ -430,7 +454,7 @@ export function assistant(root:string,store:Store,setup:Setup={}){
           if(phase!=='project')item.grade=grade(role,answer.text,phase)
           else result={text:answer.text,at,source:r.source}
         }catch{item.failed=true}
-        if(prior.agent)signal.throwIfAborted()
+        if(prior.agent||prior.roleCheck)signal.throwIfAborted()
         item.ms=Date.now()-at
         save({...config,log:[item,...log].slice(0,100)})
         if(prior.enableChat&&item.grade?.pass&&evidence(r,role,planningPreferences()).usable){
@@ -444,7 +468,7 @@ export function assistant(root:string,store:Store,setup:Setup={}){
       default:requireThat(false)
     }
   }
-  return {status,run,agentRequest,reset,discard,close(){discard();detach();own.close()}}
+  return {status,run,agentRequest,authorizeChat,reset,discard,close(){discard();detach();own.close()}}
 }
 export type Assistance=ReturnType<ReturnType<typeof assistant>['status']>
 export type AgentRequest=ReturnType<typeof assistant>['agentRequest']

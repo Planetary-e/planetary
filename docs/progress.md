@@ -1,5 +1,13 @@
 # Engineering progress
 
+## Mac provider parity
+
+The ChatGPT button previously returned a single provider reply outside the personal node's dispatcher. The [Mac workspace](mac-app.md) now sends the same agent job for Local AI, ChatGPT and Custom. The provider selection sets the engines. [Decision 117](decisions/117-mac-node.md) records the updated authorization boundary.
+
+The 71 Alpha 8 and recovery checks passed, plus five offline sovereignty checks. Scripted model outputs drove both providers through the same eight role inputs and two revisions. The initial comparison exposed an extra private target in the local fixture. Matching authorized inputs removed that difference without sharing the target. Chromium exercised a promotion request, correction, persistent context, arithmetic with no extra model calls and project isolation. Native WebKit exercised the local workspace. The packaged node completed local Resonance question, answer and withdrawal.
+
+No live subscription inference was used for this change. The tests establish agent execution and disclosure boundaries. They do not measure real model quality, latency, willingness to delegate or value to a person. The shared agent remains bounded to short proposals and existing actions. It cannot independently search the web or send outreach.
+
 ## Persistent Mac project conversations
 
 The [personal workspace](mac-app.md) now reopens the last project. Completed direct ChatGPT exchanges and all-local final exchanges are encrypted with the project. Choosing conversational ChatGPT use once replaces the 15-minute plan confirmation. Same-project history is bounded and scoped to the same model and registration. People can prepare a request for help. Plan can pin a reply and turn list items into tasks. The plus button imports private Markdown and plain text. [Decision 117](decisions/117-mac-node.md) records the current boundaries.

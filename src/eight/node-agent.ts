@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto'
-import {allLocal,hybrid,localModel,localNames,type Assignments,type LocalModel,type ProjectTurn} from './mac-roles.ts'
-import type {AgentRequest,Approval,Preview} from './assistant.ts'
+import {allLocal,maxAgentCalls,hybrid,localModel,localNames,type Assignments,type LocalModel,type ProjectTurn} from './mac-roles.ts'
+import type {AgentRequest,Approval,Preview,ChatSend} from './assistant.ts'
 import {dispatch,type Role,type Engine,type Stage,type Outcome} from '../dispatch.ts'
 import {analysisMs} from '../effort.ts'
 import {Blocked,requireThat,line} from '../policy.ts'
@@ -15,8 +15,8 @@ export type AgentJob={
   id:string,project:string,message:string,stage:Stage,until:number,started:number,
   talker?:string,talkerMs?:number,loadMs?:number,steps?:Partial<Record<Stage,number>>,
   aside?:Question,earlier?:Question[],
-  waiting?:{preview:Preview,publicOnly:boolean},canTalk?:boolean,hybrid?:boolean,
-  models:Partial<Record<Role,string>>,externalCalls:number,usage:Usage,history:Turn[],sources:string[],outcome?:Outcome,error?:string,ms?:number
+  waiting?:{preview:Preview,publicOnly:boolean},canTalk?:boolean,hybrid?:boolean,subscription?:boolean,
+  models:Partial<Record<Role,string>>,externalCalls:number,checks?:number,usage:Usage,history:Turn[],sources:string[],outcome?:Outcome,error?:string,ms?:number
 }
 const settings={effort:'high',loop:true} as const
 
@@ -24,7 +24,7 @@ const settings={effort:'high',loop:true} as const
 // Only the current revision can read the thread. No model gets a release,
 // provider credentials, an address book, guest mail or a write capability.
 type Start=(...args:Parameters<typeof startGemma>)=>Promise<Pick<Awaited<ReturnType<typeof startGemma>>,'choose'|'close'>>
-export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,external?:AgentRequest){
+export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,external?:AgentRequest,authorizeChat?:(cmd:ChatSend,view:ObjectiveView)=>void){
   let grant:((approval:Approval)=>void)|undefined
   let job:AgentJob|undefined,controller:AbortController|undefined
   let side:Promise<void>|undefined
@@ -68,7 +68,7 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
     if(job&&(!valid?.()||Date.now()<job.started||Date.now()>=job.until))discard()
     return job
   }
-  function submit(command:{kind:string,id?:string,approval?:Approval,project:string,message:string,approved:true,previous:string|null},
+  function submit(command:{kind:string,chat?:ChatSend,id?:string,approval?:Approval,project:string,message:string,approved:true,previous:string|null},
     view:ObjectiveView,current:()=>boolean,assignments:Assignments=allLocal('gemma'),record?:(project:string,turn:ProjectTurn)=>void){
     const previous=status()
     if(command.kind==='cancel'){
@@ -109,7 +109,8 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
       side=pending
       return
     }
-    shape(command,'approved,kind,message,previous,project')
+    const {chat}=command
+    shape(command,chat?'approved,chat,kind,message,previous,project':'approved,kind,message,previous,project')
     const work=view.current
     requireThat(!cleanup&&command.kind==='ask'&&command.approved===true&&current()&&
       work&&work.id===command.project&&!work.closed&&!work.grounding?.blocked&&!work.answer?.held&&
@@ -132,9 +133,13 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
     const knowledge=notes.map(n=>n.text)
     const started=Date.now(),until=Math.min(previous?.until??started+15*60000,view.expires??Infinity)
     requireThat(until>started)
+    if(chat){
+      requireThat(authorizeChat&&chat.brief===message&&Object.values(assignments).every(id=>id===chat.id))
+      authorizeChat(chat,view)
+    }
     const usage=counter()
     const item:AgentJob={id:randomUUID(),project:work.id,message,stage:'accepted',started,until,history,
-      usage,hybrid:mixed,models:{},externalCalls:0,sources:notes.map(n=>n.id)}
+      usage,hybrid:mixed,subscription:!!chat,models:{},externalCalls:0,sources:notes.map(n=>n.id)}
     clearTimeout(timer)
     clearTimeout(idle)
     job=item
@@ -189,11 +194,13 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
         answer=await worker.choose(input,active)
         Object.assign(usage,instance.meter)
       }else{
-        requireThat(external)
+        requireThat(external&&item.externalCalls<maxAgentCalls)
         const reply=await external(key,model,input,message,view,active,(p,publicOnly)=>{
           item.models[key]=p.resource.name
           return review(p,publicOnly)
-        })
+        },chat)
+        if(reply.needsCheck)item.checks=(item.checks??0)+1
+        item.models[key]=reply.usage.name
         read()
         item.externalCalls++
         answer=reply.text
@@ -212,10 +219,11 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
         // claiming nothing left the device after a reviewed model request.
         if(item.externalCalls&&result.route==='compute')result.text='I stopped here. No further model was contacted.'
         if(item.externalCalls&&result.route==='stop')result.text='I paused this request. No further action was taken.'
-        if(!mixed&&record){
+        if((!mixed||chat)&&record){
           record(item.project,{message,answer:[result.text,result.question].filter(Boolean).join(' '),
-            source:'local',at:started,draftAt:work!.localDraft?.at,
-            sources:[...new Set([...(saved?.sources??[]),...item.sources])]})
+            at:started,...(chat&&item.externalCalls?{source:'chatgpt' as const,...(chat.mode!=='once'?{route:chat.id}:{})}:
+            {source:'local' as const,draftAt:work!.localDraft?.at,
+              sources:[...new Set([...(saved?.sources??[]),...item.sources])]})})
         }
         item.outcome=result
       }catch(error){

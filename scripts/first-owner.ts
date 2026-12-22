@@ -1,4 +1,4 @@
-import {allLocal,localModel,macRoles,type ProjectTurn} from '../src/eight/mac-roles.ts'
+import {allRoles,allLocal,localModel,macRoles,type ProjectTurn} from '../src/eight/mac-roles.ts'
 import {nodeAgent} from '../src/eight/node-agent.ts'
 import {assistant,type Setup} from '../src/eight/assistant.ts'
 import { draftSources } from '../src/objective/draft-source.ts'
@@ -34,11 +34,13 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
   requireThat(!setup||!!options)
   const eight=setup&&assistant(nodeDirectory('a',name),store,setup)
   requireThat(!personal||eight&&store.workspace()?.personal===true)
-  const agent=personal?nodeAgent(undefined,undefined,eight?.agentRequest):undefined
+  const agent=personal?nodeAgent(undefined,undefined,eight?.agentRequest,eight?.authorizeChat):undefined
   function assignments(){
     if(!agent||!eight)return
     const {device,config,unavailable}=eight.status()
-    if(unavailable||!(config.localAgent??!config.ready))return
+    if(unavailable)return
+    if(config.macChat&&config.routes.planning)return allRoles(config.routes.planning.id)
+    if(!(config.localAgent??!config.ready))return
     const roles=config.custom?config.assignments:allLocal('gemma')
     if(!roles||macRoles.some(key=>{
       const id=roles[key]
@@ -107,7 +109,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
     const job=agent?.status()
     const state=workspace()
     const row=state?.goals.find(g=>g.id===state.selected)
-    return {job,thread:row?.thread??[]}
+    return {job,agentModel:eight?.status().config.agentModel,thread:row?.thread??[]}
   }
   function snapshot(view:ObjectiveView){
     desktop(view)
@@ -150,7 +152,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         let size=0
         for await(const chunk of req){
           size+=chunk.length
-          requireThat(size<=(recovery?4*1024*1024+1024:reasoning?32768:personal&&(assisting||objectives)?98304:objectives||local?16384:4096))
+          requireThat(size<=(recovery?4*1024*1024+1024:reasoning?32768:personal&&(assisting||objectives||local)?98304:objectives||local?16384:4096))
           chunks.push(chunk)
         }
         const data=JSON.parse(Buffer.concat(chunks).toString())
@@ -170,7 +172,10 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           if(command.kind==='prepare'){
             shape(command,'kind')
             prepare()
-          }else agent.submit(command,desktop(display(state,now)),current,roles,record)
+          }else{
+            if(command.kind==='ask')requireThat(!!command.chat===!!eight?.status().config.macChat)
+            agent.submit(command,desktop(display(state,now)),current,roles,record)
+          }
           res.setHeader('Content-Type','application/json')
           res.end(JSON.stringify(localStatus()))
           return
@@ -192,11 +197,6 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
             const reply=await eight.run(command.request,desktop(display(state,now)),signal)
             requireThat(!closed&&!signal.aborted&&revision===issued&&(!data.expires||Date.now()<data.expires))
             res.setHeader('Content-Type','application/json')
-            const request=command.request
-            if(personal&&request.op==='sendChat'&&reply.result){
-              record(request.project,{source:'chatgpt',at:reply.result.at,message:request.brief.trim(),
-                answer:reply.result.text,...(request.mode!=='once'&&{route:request.id})})
-            }
             res.end(JSON.stringify({...snapshot(display(workspace()!,Date.now())),reply}))
           }finally{active=undefined}
           return

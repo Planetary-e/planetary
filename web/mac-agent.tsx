@@ -1,5 +1,5 @@
 import {Review} from './eight.tsx'
-import type {Approval} from '../src/eight/assistant.ts'
+import type {Approval,ChatSend} from '../src/eight/assistant.ts'
 import {useEffect,useRef,useState} from 'react'
 import type {AgentJob} from '../src/eight/node-agent.ts'
 import type {ObjectiveAction} from '../src/objective/contract.ts'
@@ -10,7 +10,7 @@ const stages={accepted:'Starting…',intake:'Reading your message…',judgment:'
   draft:'Preparing a draft…',review:'Checking the draft…',revision:'Revising the draft…',tool:'Calculating…'}
 
 export function useNodeAgent(node?:NodeSession){
-  const [snapshot,show]=useState<{revision:string,job?:AgentJob,thread?:import('../src/eight/mac-roles.ts').ProjectTurn[],error?:string}>()
+  const [snapshot,show]=useState<{revision:string,agentModel?:string,job?:AgentJob,thread?:import('../src/eight/mac-roles.ts').ProjectTurn[],error?:string}>()
   const generation=useRef(0)
   const [posting,post]=useState(false)
   const latest=snapshot&&snapshot.revision===node?.revision?snapshot:node
@@ -41,7 +41,7 @@ export function useNodeAgent(node?:NodeSession){
       if(!response.ok)throw Error()
       const data=await response.json()
       if(id!==generation.current)return false
-      show({revision,job:data.job,thread:data.thread})
+      show({revision,agentModel:data.agentModel,job:data.job,thread:data.thread})
       return true
     }catch{
       if(id===generation.current)show({revision,job:command?job:undefined,error:'Couldn’t confirm the node’s state. Refresh before trying again.'})
@@ -52,15 +52,15 @@ export function useNodeAgent(node?:NodeSession){
     if(!job)return
     const refresh=()=>{if(!document.hidden)void update()}
     const poll=running&&!posting?setInterval(refresh,job.talkerMs===undefined||sideBusy?170:650):undefined
-    const expire=()=>{if(Date.now()>=job.until){generation.current++;show(current=>({revision:node!.revision,thread:current?.thread}))}}
+    const expire=()=>{if(Date.now()>=job.until){generation.current++;show(current=>({revision:node!.revision,agentModel:current?.agentModel,thread:current?.thread}))}}
     const timer=setTimeout(expire,Math.max(0,job.until-Date.now()))
     const visibility=()=>{expire();if(Date.now()<job.until)refresh()}
     document.addEventListener('visibilitychange',visibility)
     return ()=>{clearInterval(poll);clearTimeout(timer);document.removeEventListener('visibilitychange',visibility)}
   },[node?.revision,job?.id,job?.talkerMs,sideBusy,running,posting])
-  return {job,prepare,thread:latest&&'thread' in latest?latest.thread:undefined,running:running||posting,canTalk:canTalk&&!posting,
+  return {job,prepare,agentModel:latest&&'agentModel' in latest?latest.agentModel:undefined,thread:latest&&'thread' in latest?latest.thread:undefined,running:running||posting,canTalk:canTalk&&!posting,
     talk:(message:string)=>update({kind:'aside',approved:true,id:job?.id,message}),error:latest&&'error' in latest?latest.error:undefined,
-    ask:(project:string,message:string)=>update({kind:'ask',approved:true,project,message,previous:job?.id??null}),
+    ask:(project:string,message:string,chat?:ChatSend)=>update({kind:'ask',chat,approved:true,project,message,previous:job?.id??null}),
     approve:(approval:Approval)=>update({kind:'release',id:job?.id,approval}),
     dismiss:()=>update({kind:'cancel',id:job?.id})}
 }
@@ -73,7 +73,7 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
   const [draft,setDraft]=useState('')
   const tool=outcome?.route==='tool'
   return <section className="node-thread" data-agent={ms===undefined?job.stage:job.error?'failed':'complete'}>
-    {job.hybrid&&job.history.map(({message,outcome},i)=><div key={i}>
+    {job.hybrid&&!job.subscription&&job.history.map(({message,outcome},i)=><div key={i}>
       {(i>0||message!==goal)&&<div className="bubble">{message}</div>}
       <div className="answer"><Mark/><div><p>{outcome.text}</p>{outcome.question&&<p>{outcome.question}</p>}</div></div>
     </div>)}
@@ -83,20 +83,21 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
       {job.earlier?.map((q,i)=><div key={i}><div className="bubble">{q.message}</div><p>{q.reply}</p></div>)}
       {job.aside&&<><div className="bubble">{job.aside.message}</div><p>{job.aside.reply??'Reading your question…'}</p></>}
       {job.waiting?<Review key={job.waiting.preview.ticket} preview={job.waiting.preview} publicOnly={job.waiting.publicOnly}
-        ask={cmd=>cmd.op==='approve'?approve(cmd):dismiss()}/>:ms===undefined?<>{!job.talker&&<p data-receipt="local">{job.hybrid?'Message received on this Mac. I’ll ask before each external step.':'I’ve got your message. You can close the window while I work.'}</p>}
+        ask={cmd=>cmd.op==='approve'?approve(cmd):dismiss()}/>:ms===undefined?<>{!job.talker&&<p data-receipt="local">{job.subscription?'I’ve got your message.':job.hybrid?'Message received on this Mac. I’ll ask before each external step.':'I’ve got your message. You can close the window while I work.'}</p>}
         <p className="small" role="status">{job.stage==='intake'&&job.loadMs===undefined&&!job.hybrid?'Getting your local model ready…':stages[job.stage]}</p><button className="suggest" onClick={dismiss}>Stop</button></>:
         <>{job.error?<p role="alert">{job.error} No fallback was tried.</p>:outcome&&<>
           <p className="temporary">{outcome.text}</p>
           {outcome.question&&<p><strong>{outcome.question}</strong></p>}
-          <details className="brief"><summary>{tool?'Calculator':job.hybrid?'Custom':'On this Mac'} · {Math.round(ms/1000)}s</summary>
+          <details className="brief"><summary>{tool?'Calculator':job.subscription?'ChatGPT':job.hybrid?'Custom':'On this Mac'} · {Math.round(ms/1000)}s</summary>
             {outcome.evidence&&<p>{outcome.evidence}</p>}
             {job.talkerMs!==undefined&&<p className="small">Talker · {(job.talkerMs/1000).toFixed(1)}s{job.loadMs!==undefined&&' · Total model loading across roles · '+(job.loadMs/1000).toFixed(1)+'s'}</p>}
-            {job.externalCalls>0&&<small>Elapsed times include waiting for your approval.</small>}
+            {job.externalCalls>0&&!job.subscription&&<small>Elapsed times include waiting for your approval.</small>}
             {job.steps&&<p className="small">{Object.entries(job.steps).map(([name,value])=>name+' '+(value/1000).toFixed(1)+'s').join(' · ')}</p>}
             {Object.entries(job.models).map(([role,model])=><p className="small" key={role}>{role} · {model}</p>)}
-            <small>{job.externalCalls} external calls · {usage.completed} local calls · Local usage · {usage.promptTokens} input and {usage.completionTokens} output tokens · {job.sources.length} project notes</small>
+            <small>{job.externalCalls} external calls{job.checks?' + '+job.checks+' model checks':''} · {usage.completed} local calls · Local usage · {usage.promptTokens} input and {usage.completionTokens} output tokens · {job.sources.length} project notes</small>
           </details>
           {['peer','permission'].includes(outcome.route)&&<button className="suggest" onClick={people}>Review collaboration</button>}
+          {(!job.hybrid||job.subscription)&&<button className="suggest" onClick={()=>act({kind:'pinPlan',project:job.project,at:job.started})}>Use as plan</button>}
           {!saving?<button className="suggest" onClick={()=>{setDraft(outcome.text);setSaving(true)}}>Keep in project…</button>:<>
             <textarea rows={4} aria-label="Review draft" value={draft} onChange={e=>setDraft(e.target.value)}/>
             <button className="suggest" disabled={!draft.trim()||draft.trim().length>650} onClick={()=>act({kind:'keepLocalDraft',project:job.project,
@@ -106,8 +107,8 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
           </>}
         </>}
         <button className="quiet" onClick={()=>edit(job.message)}>Edit request</button>
-        <button className="quiet" onClick={dismiss}>{job.hybrid?'Clear chat':'Hide details'}</button>
-        <p className="small">{job.hybrid?'Temporary · Approved requests may have reached their provider.':'Saved in this project on your Mac.'}</p></>}
+        <button className="quiet" onClick={dismiss}>{job.hybrid&&!job.subscription?'Clear chat':'Hide details'}</button>
+        <p className="small">{job.error?'No result saved.':job.hybrid&&!job.subscription?'Temporary · Approved requests may have reached their provider.':'Saved in this project on your Mac.'}</p></>}
     </div></div>
   </section>
 }

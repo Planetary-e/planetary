@@ -62,3 +62,11 @@ The composer represents a single owner and a separate conversation for each proj
 Let the owner opt in once to conversational ChatGPT use for the selected registration and model. Each Send still requires an active owner session, current revision, eligible model, current permissions and an exact server reconstruction of the outgoing request. The input includes up to twelve recent eligible turns within 24 KiB. No cross-project transfer, silent local-to-cloud transfer, background calls or access to participant messages. Store the choice separately from backups. Restoring a conversation strips provider associations. Public-only messages, model checks and mixed Custom releases retain their explicit boundaries.
 
 Expose planning and collaboration controls when the owner needs them. Keep experimental assessments and manual overrides under project settings. Pinning selects a reply as the plan. It does not mark any work complete. Provider answers remain unverified.
+
+## Follow-up · One agent across inference choices
+
+The personal ChatGPT composer previously bypassed the dispatcher. Retire that path. All three presets submit to the same node worker and use the same Talker, Judge, Doer, Reviewer, calculator and stop conditions. ChatGPT assigns the selected registration and model to every role via the existing external adapter. Custom retains separate per-step approvals. No provider receives authority to contact another person.
+
+An old direct-reply preference cannot authorize multiple calls. The owner can approve one bounded turn or save the new choice on this Mac. A send permits up to eight role calls and up to four missing fictional checks. Reuse valid check results. Apply existing checks for each role and stop on failure without fallback. The owner may cancel, and closing the window alone does not cancel. A one-off turn excludes history in both directions. The conversation preview displays the eligible data, since future drafts and corrections are unknown at send time.
+
+Private local context and provider-authorized history remain distinct. Test matching role inputs using equal authorized data. Identical routing code does not imply identical model decisions, output quality or latency.

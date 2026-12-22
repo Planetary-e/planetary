@@ -78,7 +78,7 @@ export function Welcome({personal,compact,info,reply,work,send,connected}:Props)
     reply?.result?<Proposal key={reply.result.at} result={reply.result} send={send}/>:setup?<>
       {simple?<section>
         <h3>{config.custom?'Custom':config.macChat?'ChatGPT':(config.localAgent??!config.ready)&&device.local.includes('gemma')?'Local AI':'AI is off'}</h3>
-        <p>Choose how to get replies beside your message. Local AI uses Gemma on this Mac. ChatGPT answers directly. Custom lets you choose a model for each role. You review each external request.</p>
+        <p>Choose how to get replies beside your message. Local AI uses Gemma on this Mac. ChatGPT powers the same four roles with your subscription. Custom lets you choose a model for each role and review each external request.</p>
         <button className={secondary} onClick={manual}>Continue without AI</button>
       </section>:<div className="eight-actions">
         <button className={primary} onClick={manual}>Continue without AI</button>

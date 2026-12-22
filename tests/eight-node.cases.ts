@@ -1,3 +1,4 @@
+import {allRoles,conversationText} from '../src/eight/mac-roles.ts'
 import {assistant,type Command} from '../src/eight/assistant.ts'
 import {macPlan} from '../src/eight/mac-plan.ts'
 import test from 'node:test'
@@ -270,4 +271,66 @@ test('Custom binds every release to a role, approved payload, project and live p
   assert(!JSON.stringify(router.status().config).includes('draft schedule'))
   await run({op:'configure',prefs:{...router.status().config.prefs,share:'nothing'}})
   assert(!router.status().config.custom&&!router.status().config.localAgent)
+})
+
+test('Local AI and ChatGPT hand the same goal, drafts and revisions to the same dispatcher',async t=>{
+  // Equal authorized context. A private target would be local-only.
+  const state=await change(fresh(now,true),{kind:'new',goal,criterion:''},now,signal)
+  const view=display(state,now)
+  view.current!.thread=[]
+  const responses=[
+    {mode:'delegate',reply:'Checking the options.'},
+    {route:'local',question:''},
+    {proposal:'Try an introduction.',evidence:'A possible start.',question:'none'},
+    {decision:'revise',feedback:'Write the actual introduction.'},
+    {proposal:'Join our open collaboration.',evidence:'Proposed wording.',question:'none'},
+    {decision:'revise',feedback:'Ask one specific question.'},
+    {proposal:'Which research problem could we solve together?',evidence:'Proposed wording.',question:'none'},
+    {decision:'accept',feedback:'none'}
+  ]
+  const localInputs:{instructions:string,data:string}[]=[],remoteInputs:string[]=[]
+  const local=nodeAgent(async()=>({async close(){},async choose(input){
+    localInputs.push(input as typeof localInputs[number])
+    return JSON.stringify(responses[localInputs.length-1])
+  }}))
+  const checks=[
+    '{"answer":"10:20","evidence":["A","B","C"]}','{"answer":"wording","evidence":["B"]}',
+    '{"answer":"compare","evidence":["B"]}','{"answer":"contradicted","evidence":["A","C"]}'
+  ]
+  const router=assistant('fixture',{readChoices:()=>undefined,saveChoices(){}},{
+    device:{os:'fixture',arch:'test',cpu:'fixture',ram:8,free:2,local:[],accelerator:'test'},
+    chat:{status:()=>({state:'authorized',profile:'a',models:['mock'],displayNames:{mock:'Test'}}),
+      async start(){throw Error()},async discover(){return ['mock']},async disconnect(){return true},close(){},
+      async generate(input){
+        assert(input.includedOnly)
+        if(checks.length)return {text:checks.shift()!,input:20,output:12}
+        remoteInputs.push(input.text)
+        return {text:JSON.stringify(responses[remoteInputs.length-1]),input:20,output:12}
+      }}
+  })
+  const remote=nodeAgent(async()=>{throw Error('Local fallback')},undefined,router.agentRequest,router.authorizeChat)
+  t.after(async()=>{await local.close();await remote.close();router.close()})
+  const run=(cmd:Command)=>router.run(cmd,view,signal)
+  const screen=(await run({op:'macChatGPT',approved:true})).preview!
+  await run({op:'approve',ticket:screen.ticket,approved:true,allowance:true})
+  const id=screen.resource.id
+  for(const role of ['understanding','classification','verification'] as const){
+    const test=(await run({op:'checkRole',role,id})).preview!
+    await run({op:'approve',ticket:test.ticket,approved:true,allowance:true})
+  }
+  const cmd=ask(state.selected!,goal)
+  const chat={id,project:cmd.project,brief:goal,text:conversationText(goal,id,[]).text,
+    mode:'enable',approved:true,own:true,allowance:true} as const
+  local.submit(cmd,view,()=>true)
+  remote.submit({...cmd,chat},view,()=>true,allRoles(id))
+  await setImmediate()
+  assert.equal(remoteInputs.length,8)
+  assert.equal(localInputs.length,8)
+  for(const [index,input] of localInputs.entries()){
+    assert(remoteInputs[index].startsWith(input.instructions+'\n'))
+    assert.equal(remoteInputs[index].split('\n').at(-1),input.data)
+  }
+  assert.equal(remote.status()?.outcome?.text,responses[6].proposal)
+  assert.deepEqual(remote.status()?.outcome,local.status()?.outcome)
+  assert.deepEqual(Object.keys(remote.status()!.steps!),Object.keys(local.status()!.steps!))
 })

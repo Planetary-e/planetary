@@ -37,7 +37,7 @@ async function harness(t:{after:(f:()=>void)=>void},device=laptop,connected=fals
     (await run({op:'preview',id,role:'drafting',phase,brief})).preview!.ticket
   const approve=(ticket:string)=>run({op:'approve',ticket,approved:true,allowance:true,own:true})
   const screen=async(id:string)=>{await approve(await preview(id));await run({op:'select',id,role:'drafting'})}
-  return {auth,calls,run,preview,approve,screen,view,request:state.agentRequest,respond:(s:string)=>{next=s},status:state.status,
+  return {auth,calls,run,preview,approve,screen,view,request:state.agentRequest,authorize:state.authorizeChat,respond:(s:string)=>{next=s},status:state.status,
     draft:()=>state.status().roles.find(r=>r.role==='drafting')!}
 }
 
@@ -372,7 +372,7 @@ test('Custom · personal server Talker and Judge respect role exclusions, pinned
   assert.equal(h.calls.length,0)
 })
 
-test('Direct ChatGPT uses an explicit saved choice and exact context for each send',async t=>{
+test('ChatGPT agent uses an explicit saved choice and exact context for each send',async t=>{
   const h=await harness(t,studio,true)
   h.respond('{"answer":"10:20","evidence":["A","B","C"]}')
   const probe=(await h.run({op:'macChatGPT',approved:true})).preview!
@@ -387,31 +387,32 @@ test('Direct ChatGPT uses an explicit saved choice and exact context for each se
   assert.equal(payload.count,1)
   assert(payload.text.includes('Museum')&&payload.text.includes('Ten'))
   for(const word of ['Red','Blue','Green'])assert(!payload.text.includes(word))
-  const cmd={op:'sendChat',approved:true,own:true,mode:'continue',id,project,brief,text:payload.text} as const
+  const cmd={approved:true,own:true,mode:'continue',id,project,brief,text:payload.text} as const
+  const check=async(input:Parameters<typeof h.authorize>[0])=>h.authorize(input,h.view)
   const enable={...cmd,mode:'enable',allowance:true} as const
-  await assert.rejects(h.run(enable))
+  await assert.rejects(check(enable))
   h.view.current!.thread=thread
-  await assert.rejects(h.run(cmd))
-  assert((await h.run(enable)).result)
-  assert.equal(h.status().config.conversationModel,id)
+  await assert.rejects(check(cmd))
+  await check(enable)
+  assert.equal(h.status().config.agentModel,id)
   const now=Date.now
   try{
     Date.now=()=>now()+3600000
-    assert((await h.run(cmd)).result)
+    await check(cmd)
   }finally{Date.now=now}
   for(const override of [{id:'different'},{project:'different'},{text:'changed'},{brief:'Other message'}])
-    await assert.rejects(h.run({...cmd,...override}))
-  await assert.rejects(h.run({...cmd,brief:'Ask Mira',text:conversationText('Ask Mira',id,thread).text}))
-  assert.equal(h.calls.length,3)
+    await assert.rejects(check({...cmd,...override}))
+  await assert.rejects(check({...cmd,brief:'Ask Mira',text:conversationText('Ask Mira',id,thread).text}))
+  assert.equal(h.calls.length,1)
   await h.run({op:'pauseChat'})
-  await assert.rejects(h.run(cmd))
+  await assert.rejects(check(cmd))
   await h.run({op:'configure',prefs:{...prefs,share:'public'}})
-  await assert.rejects(h.run({...enable,publicOnly:true}))
+  await assert.rejects(check({...enable,publicOnly:true}))
   const once={...enable,mode:'once',publicOnly:true} as const
-  await assert.rejects(h.run(once))
-  assert((await h.run({...once,text:conversationText(brief,id,[]).text})).result)
-  assert(!h.status().config.conversationModel)
+  await assert.rejects(check(once))
+  await check({...once,text:conversationText(brief,id,[]).text})
+  assert(!h.status().config.agentModel)
   h.auth.profile='new'
-  await assert.rejects(h.run({...once,text:conversationText(brief,id,[]).text}))
-  assert.equal(h.calls.length,4)
+  await assert.rejects(check({...once,text:conversationText(brief,id,[]).text}))
+  assert.equal(h.calls.length,1)
 })
