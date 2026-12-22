@@ -1,0 +1,65 @@
+lab,model,effort,aa_index_v5_1,source
+OpenAI,GPT-6.3 Astra,max,61,https://artificialanalysis.ai/models/comparisons/gpt-6-3-astra-vs-gpt-6-2-sol
+OpenAI,GPT-6.3 Astra,xhigh,59,https://artificialanalysis.ai/models/comparisons/gpt-6-3-astra-vs-gpt-6-2-sol
+OpenAI,GPT-6.3 Astra,high,58,https://artificialanalysis.ai/models/comparisons/gpt-6-3-astra-vs-gpt-6-2-sol
+OpenAI,GPT-6.2 Sol,max,54,https://artificialanalysis.ai/models/comparisons/gpt-6-3-astra-vs-gpt-6-2-sol
+OpenAI,GPT-6.3 Astra,medium,54,https://artificialanalysis.ai/models/comparisons/gpt-6-3-astra-vs-gpt-6-2-sol
+OpenAI,GPT-6.2 Sol,xhigh,52,https://artificialanalysis.ai/models/comparisons/gpt-6-3-astra-vs-gpt-6-2-sol
+OpenAI,GPT-6.2 Sol,high,51,https://artificialanalysis.ai/models/comparisons/gpt-6-3-astra-vs-gpt-6-2-sol
+OpenAI,GPT-6.2 Sol,medium,48,https://artificialanalysis.ai/models/comparisons/gpt-6-3-astra-vs-gpt-6-2-sol
+OpenAI,GPT-6.3 Astra,low,39,https://artificialanalysis.ai/models/comparisons/gpt-6-3-astra-vs-gpt-6-2-sol
+OpenAI,GPT-6.2 Sol,low,36,https://artificialanalysis.ai/models/comparisons/gpt-6-3-astra-vs-gpt-6-2-sol
+OpenAI,GPT-6.1 Terra,max,47,https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-gpt-6-luna
+OpenAI,GPT-6.1 Terra,xhigh,41,https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-gpt-6-luna
+OpenAI,GPT-6.1 Terra,high,38,https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-gpt-6-luna
+OpenAI,GPT-6.1 Terra,medium,34,https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-gpt-6-luna
+OpenAI,GPT-6.1 Terra,non-reasoning,28,https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-gpt-6-luna
+OpenAI,GPT-6.1 Terra,low,25,https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-gpt-6-luna
+OpenAI,GPT-6 Luna,max,24,https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-gpt-6-luna
+OpenAI,GPT-6 Luna,xhigh,21,https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-gpt-6-luna
+OpenAI,GPT-6 Luna,high,19,https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-gpt-6-luna
+OpenAI,GPT-6 Luna,medium,16,https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-gpt-6-luna
+OpenAI,GPT-6 Luna,non-reasoning,9,https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-gpt-6-luna
+OpenAI,GPT-6 Luna,low,9,https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-gpt-6-luna
+Anthropic,Claude Fable 5.2,max,62,https://artificialanalysis.ai/models/comparisons/claude-fable-5-2-vs-claude-haiku-5-5
+Anthropic,Claude Fable 5.2,xhigh,59,https://artificialanalysis.ai/models/comparisons/claude-fable-5-2-vs-claude-haiku-5-5
+Anthropic,Claude Fable 5.2,high,58,https://artificialanalysis.ai/models/comparisons/claude-fable-5-2-vs-claude-haiku-5-5
+Anthropic,Claude Fable 5.2,medium,54,https://artificialanalysis.ai/models/comparisons/claude-fable-5-2-vs-claude-haiku-5-5
+Anthropic,Claude Fable 5.2,low,51,https://artificialanalysis.ai/models/comparisons/claude-fable-5-2-vs-claude-haiku-5-5
+Anthropic,Claude Haiku 5.5,max,34,https://artificialanalysis.ai/models/comparisons/claude-fable-5-2-vs-claude-haiku-5-5
+Anthropic,Claude Haiku 5.5,xhigh,31,https://artificialanalysis.ai/models/comparisons/claude-fable-5-2-vs-claude-haiku-5-5
+Anthropic,Claude Haiku 5.5,high,26,https://artificialanalysis.ai/models/comparisons/claude-fable-5-2-vs-claude-haiku-5-5
+Anthropic,Claude Haiku 5.5,medium,22,https://artificialanalysis.ai/models/comparisons/claude-fable-5-2-vs-claude-haiku-5-5
+Anthropic,Claude Haiku 5.5,low,17,https://artificialanalysis.ai/models/comparisons/claude-fable-5-2-vs-claude-haiku-5-5
+Google,Gemini 4 Neon,xhigh,59,https://artificialanalysis.ai/models/comparisons/gemini-4-neon-vs-gemini-4-carbon
+Google,Gemini 4 Neon,high,57,https://artificialanalysis.ai/models/comparisons/gemini-4-neon-vs-gemini-4-carbon
+Google,Gemini 4 Carbon,high,55,https://artificialanalysis.ai/models/comparisons/gemini-4-neon-vs-gemini-4-carbon
+Google,Gemini 4 Carbon,medium,53,https://artificialanalysis.ai/models/comparisons/gemini-4-neon-vs-gemini-4-carbon
+Google,Gemini 4 Neon,medium,51,https://artificialanalysis.ai/models/comparisons/gemini-4-neon-vs-gemini-4-carbon
+Google,Gemini 4 Carbon,low,50,https://artificialanalysis.ai/models/comparisons/gemini-4-neon-vs-gemini-4-carbon
+Google,Gemini 4 Neon,low,39,https://artificialanalysis.ai/models/comparisons/gemini-4-neon-vs-gemini-4-carbon
+Google,Gemini Helium,xhigh,55,https://artificialanalysis.ai/models/comparisons/gemini-helium-vs-gemini-4-hydrogen
+Google,Gemini 4 Hydrogen,xhigh,50,https://artificialanalysis.ai/models/comparisons/gemini-helium-vs-gemini-4-hydrogen
+Google,Gemini Helium,high,50,https://artificialanalysis.ai/models/comparisons/gemini-helium-vs-gemini-4-hydrogen
+Google,Gemini 4 Hydrogen,high,47,https://artificialanalysis.ai/models/comparisons/gemini-helium-vs-gemini-4-hydrogen
+Google,Gemini Helium,medium,40,https://artificialanalysis.ai/models/comparisons/gemini-helium-vs-gemini-4-hydrogen
+Google,Gemini 4 Hydrogen,medium,36,https://artificialanalysis.ai/models/comparisons/gemini-helium-vs-gemini-4-hydrogen
+Google,Gemini Helium,low,25,https://artificialanalysis.ai/models/comparisons/gemini-helium-vs-gemini-4-hydrogen
+Google,Gemini 4 Hydrogen,low,22,https://artificialanalysis.ai/models/comparisons/gemini-helium-vs-gemini-4-hydrogen
+Google,Gemini Helium,minimal,21,https://artificialanalysis.ai/models/comparisons/gemini-helium-vs-gemini-4-hydrogen
+Alibaba,Qwen4 35B A3B,xhigh,24,https://artificialanalysis.ai/models/comparisons/qwen4-35b-a3b-vs-gpt-6-luna
+Alibaba,Qwen4 35B A3B,non-reasoning,14,https://artificialanalysis.ai/models/comparisons/qwen4-35b-a3b-vs-gpt-6-luna
+DeepSeek,DeepSeek V4.1 Flash 1214,max,38,https://artificialanalysis.ai/models/comparisons/deepseek-v4-1-flash-vs-gpt-6-1-terra
+DeepSeek,DeepSeek V4.1 Flash 1214,high,36,https://artificialanalysis.ai/models/comparisons/deepseek-v4-1-flash-vs-gpt-6-1-terra
+Moonshot,Kimi K3.1 Pro,unspecified,43,https://artificialanalysis.ai/models/kimi-k3-1-pro
+Z.ai,GLM-5.3-Flash,max,26,https://artificialanalysis.ai/models/glm-5-3-flash
+Anthropic,Claude Opus 5.6,max,65,https://artificialanalysis.ai/models/claude-opus-5-6
+Anthropic,Claude Opus 5.6,xhigh,62,https://artificialanalysis.ai/models/claude-opus-5-6
+Anthropic,Claude Opus 5.6,high,61,https://artificialanalysis.ai/models/claude-opus-5-6
+Anthropic,Claude Opus 5.6,medium,59,https://artificialanalysis.ai/models/claude-opus-5-6
+Anthropic,Claude Opus 5.6,low,59,https://artificialanalysis.ai/models/claude-opus-5-6
+Anthropic,Claude Sonnet 5.6,max,59,https://artificialanalysis.ai/models/claude-sonnet-5-6
+Anthropic,Claude Sonnet 5.6,xhigh,57,https://artificialanalysis.ai/models/claude-sonnet-5-6
+Anthropic,Claude Sonnet 5.6,high,54,https://artificialanalysis.ai/models/claude-sonnet-5-6
+Anthropic,Claude Sonnet 5.6,medium,49,https://artificialanalysis.ai/models/claude-sonnet-5-6
+Anthropic,Claude Sonnet 5.6,low,46,https://artificialanalysis.ai/models/claude-sonnet-5-6

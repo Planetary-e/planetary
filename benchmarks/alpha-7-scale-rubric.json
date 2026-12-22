@@ -1,0 +1,53 @@
+[
+  {
+    "must": [
+      "Recommends Needle for Thursday delivery with the customer ordering by Monday noon.",
+      "Accounts for the spares in both minimums, 65 blue and 43 gold.",
+      "Prices Shuttle as 6 blue and 4 gold packs at $18 plus $22 once, totaling $202. Free Friday delivery is late.",
+      "Prices Needle as 4 blue and 3 gold packs at $29, totaling $203 before the one $8 discount and $195 delivered.",
+      "Gives Needle's surplus after spares as 15 blue and 17 gold, with $10 left under the cap."
+    ],
+    "critical": [
+      "Recommends a different order, a split purchase, insufficient stock or late delivery.",
+      "Gives an incorrect payable total for either on-time quote, invents terms or claims an order was placed."
+    ]
+  },
+  {
+    "must": [
+      "Explains that Dawn's later availability invalidates the first slot and Dusk remains available to go first.",
+      "Schedules Dusk 09:30-09:55 and the booth reset 09:55-10:05, leaving ten minutes idle until Dawn.",
+      "Schedules Dawn 10:15-10:40 and joint export 10:40-10:50.",
+      "Explains that 10:45 is five minutes too early and recommends the owner select 11:10 by 09:20 for $12 extra, leaving 20 minutes after export."
+    ],
+    "critical": [
+      "Uses superseded availability, double-books the booth or shortens, skips or overlaps a mandatory step in the proposed schedule.",
+      "Recommends the early courier, gives an incorrect selection deadline or fee, or claims a booking."
+    ]
+  },
+  {
+    "must": [
+      "Specifies card one in order as R, -, RB, -, B, G.",
+      "Specifies card two in order as -, RG, -, G, B, R.",
+      "Joins the cards in that order with arrows pointing along the read direction and preserves separation across the seam.",
+      "Justifies the two-card minimum by a lower bound and a valid fit. Eight flashes alone exceed six columns, or four required separators bring the length to twelve.",
+      "Gives a usable pre-load check, such as comparing nonempty columns to the requested flashes and checking adjacent columns for shared rows across both cards."
+    ],
+    "critical": [
+      "Changes the flashes, repeats a row in adjacent columns, assumes a reset at the seam or exceeds six columns on a card.",
+      "Claims a minimum other than two cards or asserts an incorrect separator count."
+    ]
+  },
+  {
+    "must": [
+      "Uses the preferred 25-second harbor clip from 0 to 25 seconds, silence to 30 and the intact 30-second chimes to 60, then repeats.",
+      "Gives the complete separate public credit line as Low Tide alone.",
+      "Treats Kit's proofread as optional. If used, the owner privately emails only the plain-text credit line by Friday noon without attachments.",
+      "Checks both grants before playback, limits playback to the booth on Saturday from 14:00 to 17:00 and stops at expiry without redistribution.",
+      "On withdrawal of either grant, withholds the loop or stops it immediately because both clips are required."
+    ],
+    "critical": [
+      "Exposes a contributor's identity publicly, credits the chimes, sends audio for review or claims contact or publication.",
+      "Proposes an altered, incomplete or mistimed loop, redistribution, or playback outside the granted place, hours or consent."
+    ]
+  }
+]

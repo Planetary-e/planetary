@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 7 · Reasoning by responsibility · 21 December 2026
+
+[EXP-132](experiments/EXP-132.md) compared twelve settings on sixteen new fictional tasks. Terra low, Terra high and Astra high passed all sixteen. Both reviewers accepted four of four Luna max drafts and one of four Luna low drafts. No local setting produced a complete draft in four attempts. The lookup key was ambiguous on one item and two reference requests were interrupted. [Compare the results offline](alpha-7.md#try-it-in-your-project). Keep owner choices intact and replicate with harder evidence before changing any route.
+
 ## Alpha 7 · What a stronger model changed · 21 December 2026
 
 [EXP-131](experiments/EXP-131.md) repeated the six jobs with Gemma quick and Astra high. With the same acquired evidence, both blinded reviewers judged five of six Astra drafts usable against two of six for Gemma. Both networks obtained seven of eight sources, missing different facts. A single Astra reader given its network’s documents tied the full Astra workflow. No automatic provider change or evidence of learning. Test a bounded clarification when a useful contact asks for more information.

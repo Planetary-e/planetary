@@ -45,6 +45,9 @@ test('Task map · Evolver checks are advisory and cannot promote a trial or chan
   s.context={minimum:0,engine:'example'}
   const before=structuredClone(s)
   assert.match(nextMemoryCheck(s,standard),/copied words/)
+  assert.match(nextMemoryCheck(s,standard),/separate three-record test/)
+  for(const memory of ['gemma','qwen','deliberate','rules'] as const)
+    assert.doesNotMatch(nextMemoryCheck(s,{...standard,memory}),/three-record test/)
   assert.match(nextMemoryCheck(s,{...standard,memory:'deliberate'}),/lacks a matched reference/)
   assert.match(nextMemoryCheck(s,{...standard,memory:'gemma'}),/two records/)
   assert.deepEqual(s,before)

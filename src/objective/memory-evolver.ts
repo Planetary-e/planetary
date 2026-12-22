@@ -1,5 +1,5 @@
 import { leadingRecord,type Qualification } from './qualification.ts'
-import { assessTask } from './task-map.ts'
+import { assessTask,screeningFor } from './task-map.ts'
 import type { Assignment } from './engines.ts'
 import { topicGap } from './memory-context.ts'
 import type { Finding } from './memory-reader.ts'
@@ -34,8 +34,12 @@ export function nextMemoryCheck(s:MemoryStudy,a:Assignment){
   const single=assessTask('single',a)
   if(single.status==='manual')return 'Review the records yourself.'
   if(single.status==='unknown')return 'Test a one-record question first. This setting lacks a matched reference.'
-  if(single.status==='misses')
-    return 'Check the copied words and the citation separately. This setting missed some one-record questions.'
+  if(single.status==='misses'){
+    const screen=single.selected==='thinking'&&screeningFor('contextRead')?.find(
+      row=>row.model==='gemma'&&row.effort==='medium')
+    return 'Check the copied words and the citation separately. This setting missed some one-record questions.'+
+      (screen&&screen.critical>0?' In a separate three-record test, the citations differed from the expected sources. Check which sources are needed to identify the right person or group.':'')
+  }
   return 'Check whether a topic helps on a new record. A single correct citation cannot establish a link between two records.'
 }
 

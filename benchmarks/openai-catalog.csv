@@ -1,0 +1,113 @@
+openai_catalog_name,catalog_status,comparison_group,visible_here_in_codex,treatment
+GPT-6.3 Astra,listed,Astra,yes,compare scored profiles
+GPT-6.2 Sol,listed,Sol,yes,compare scored profiles
+GPT-6.1 Terra,listed,Terra,yes,compare scored profiles
+GPT-6 Luna,listed,Luna,yes,compare scored profiles
+GPT-Image-2.6 Sunburst,listed,image,no,separate evaluation
+GPT-Image-2.6 Flare,listed,image,no,separate evaluation
+GPT-Image-2.5 Sunburst,listed,image,no,separate evaluation
+GPT-Image-2.5 Flare,listed,image,no,separate evaluation
+GPT-Live-1.2,listed,speech or live,no,separate evaluation
+GPT-Live-1.1,listed,speech or live,no,separate evaluation
+GPT-Realtime-2.1,listed,speech or live,no,separate evaluation
+GPT-Realtime-2.1 mini,listed,speech or live,no,separate evaluation
+GPT-Realtime-Translate,listed,speech or live,no,separate evaluation
+GPT-Live-Transcribe,listed,speech or live,no,separate evaluation
+GPT-Realtime-Whisper,listed,speech or live,no,separate evaluation
+GPT-Realtime-1.5,listed,speech or live,no,separate evaluation
+GPT-Audio-1.5,listed,speech or live,no,separate evaluation
+GPT-Transcribe,listed,speech or live,no,separate evaluation
+GPT-6.2 Cyber,listed,specialist,no,separate evaluation
+GPT-6 Cyber,listed,specialist,no,separate evaluation
+GPT-5.6 Cyber,listed,specialist,no,separate evaluation
+GPT-Rosalind,listed,specialist,no,separate evaluation
+gpt-oss-120b,listed,open weights,no,local control only
+gpt-oss-20b,listed,open weights,no,local control only
+text-embedding-3-large,listed,embeddings,no,separate evaluation
+text-embedding-3-small,listed,embeddings,no,separate evaluation
+text-embedding-ada-002,listed,embeddings,no,separate evaluation
+GPT-6.2 Astra,listed,Astra,yes,task analogy only
+GPT-6 Astra,listed,Astra,yes,task analogy only
+GPT-6.1 Sol,listed,Sol,yes,task analogy only
+GPT-6 Sol,listed,Sol,yes,task analogy only
+GPT-5.6 Sol,listed,Sol,no,task analogy only
+GPT-5.6 Terra,listed,Terra,no,task analogy only
+GPT-5.6 Luna,listed,Luna,yes,task analogy only
+GPT-5.5,listed,Sol,no,task analogy only
+GPT-5.5 Pro,listed,Astra,no,task analogy only
+GPT-5.4,listed,Sol,no,task analogy only
+GPT-5.4 Pro,listed,Astra,no,task analogy only
+GPT-5.4 mini,listed,Luna,no,task analogy only
+GPT-5.2,listed,Sol,no,task analogy only
+GPT-5.2 Pro,listed,Astra,no,task analogy only
+omni-moderation,listed,moderation,no,separate evaluation
+Chat Latest,listed,moving alias,no,separate evaluation
+GPT-Image-2,deprecated,archive,no,exclude
+GPT Image 1.5,shut down,archive,no,exclude
+chatgpt-image-latest,shut down,archive,no,exclude
+GPT Image 1,shut down,archive,no,exclude
+GPT Image 1 mini,shut down,archive,no,exclude
+GPT-Live-1,deprecated,archive,no,exclude
+GPT-Realtime-2,deprecated,archive,no,exclude
+GPT-Realtime,deprecated,archive,no,exclude
+GPT-Audio,deprecated,archive,no,exclude
+GPT-4o Transcribe,deprecated,archive,no,exclude
+GPT-4o Mini Transcribe,deprecated,archive,no,exclude
+GPT-4o Transcribe Diarize,deprecated,archive,no,exclude
+TTS-1,deprecated,archive,no,exclude
+TTS-1 HD,deprecated,archive,no,exclude
+Whisper,deprecated,archive,no,exclude
+GPT-Realtime mini,deprecated,archive,no,exclude
+GPT-Audio mini,deprecated,archive,no,exclude
+GPT-4o Audio,shut down,archive,no,exclude
+GPT-4o Mini Audio,shut down,archive,no,exclude
+GPT-4o Realtime,shut down,archive,no,exclude
+GPT-4o Mini Realtime,shut down,archive,no,exclude
+GPT-4o mini TTS,deprecated,archive,no,exclude
+Daybreak Red,deprecated,archive,no,exclude
+Daybreak Blue,deprecated,archive,no,exclude
+GPT-5.4 nano,deprecated,archive,no,exclude
+GPT-5.3-Codex,deprecated,archive,no,exclude
+GPT-5.1,deprecated,archive,no,exclude
+GPT-5,shut down,archive,no,exclude
+GPT-5 mini,shut down,archive,no,exclude
+GPT-5 nano,shut down,archive,no,exclude
+GPT-5 pro,shut down,archive,no,exclude
+o3-pro,shut down,archive,no,exclude
+o3,shut down,archive,no,exclude
+GPT-4.1,deprecated,archive,no,exclude
+GPT-4.1 mini,deprecated,archive,no,exclude
+GPT-4o mini,deprecated,archive,no,exclude
+GPT-5.3 Chat,shut down,archive,no,exclude
+GPT-5.2 Chat,shut down,archive,no,exclude
+GPT-5.2-Codex,shut down,archive,no,exclude
+o3-deep-research,shut down,archive,no,exclude
+o4-mini-deep-research,shut down,archive,no,exclude
+GPT-4.1 nano,shut down,archive,no,exclude
+o4-mini,shut down,archive,no,exclude
+o1-pro,shut down,archive,no,exclude
+computer-use-preview,shut down,archive,no,exclude
+GPT-4o mini search preview,shut down,archive,no,exclude
+GPT-4o search preview,shut down,archive,no,exclude
+GPT-4.5 Preview,shut down,archive,no,exclude
+o3-mini,shut down,archive,no,exclude
+o1,shut down,archive,no,exclude
+o1-mini,shut down,archive,no,exclude
+o1-preview,shut down,archive,no,exclude
+GPT-4o,deprecated,archive,no,exclude
+GPT-4 Turbo,shut down,archive,no,exclude
+babbage-002,shut down,archive,no,exclude
+ChatGPT-4o,shut down,archive,no,exclude
+GPT-5.1-Codex,shut down,archive,no,exclude
+GPT-5.1-Codex-Max,shut down,archive,no,exclude
+GPT-5.1-Codex-Mini,shut down,archive,no,exclude
+GPT-5-Codex,shut down,archive,no,exclude
+codex-mini-latest,shut down,archive,no,exclude
+davinci-002,shut down,archive,no,exclude
+GPT-3.5 Turbo,shut down,archive,no,exclude
+GPT-4,shut down,archive,no,exclude
+GPT-4 Turbo preview,shut down,archive,no,exclude
+GPT-5.1 Chat,shut down,archive,no,exclude
+GPT-5 Chat,shut down,archive,no,exclude
+text-moderation,shut down,archive,no,exclude
+text-moderation-stable,shut down,archive,no,exclude
