@@ -8,6 +8,8 @@
 
 Planetary is an open-source project to help people find one another, agree on what each will contribute and follow through. People can work directly or choose a personal agent that learns how they like to work. Each owner chooses how their agent runs.
 
+[Personal intelligence belongs to people](MISSION.md#personal-intelligence-belongs-to-people). Changing or losing an AI provider must leave people free to keep their work and continue cooperating. The [full independence test](docs/decisions/112-sovereign-core.md#acceptance-test-for-independence) is still pending.
+
 **[Try Alpha 5 · Pick up where you left off](docs/alpha-5.md)** with `npm run alpha:5`. For a populated week run `npm run build` then `node scripts/alpha-five-week.ts --preview`. Use fictional information only. Change a project fact, inspect what needs attention, try a guest conversation and review your personal methods. [Results and limits](docs/experiments/EXP-117.md). See the [memory assessment](docs/alpha-5-memory.md) and [checks on real model outputs and fictional offers](docs/experiments/EXP-118.md).
 
 Use [Remember a statement](docs/alpha-5.md#remember-a-statement) to review a fictional excerpt, correct its attribution and decide whether this project may use it.

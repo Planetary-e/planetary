@@ -113,6 +113,7 @@
 | [109](109-role-evidence.md) | Alpha 6 preview | Record private evidence for one role with separate permission |
 | [110](110-project-sessions.md) | Alpha 6 preview | Attach one temporary role to a saved project without sharing the owner login |
 | [111](111-reasoning.md) | Alpha 7 | Separate local reasoning from permission to collaborate |
+| [112](112-sovereign-core.md) | Design requirement | Keep ownership and cooperation independent of inference providers |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 
