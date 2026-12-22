@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Recovery continuity · 22 December 2026
+
+[EXP-137](experiments/EXP-137.md) kept each backup usable across seven ordinary saves. The owner can choose a fixed snapshot or include task updates for existing open projects. The [restore review](alpha-7.md#back-up-or-restore) warns about work left behind. A replay of the recovery folder and protected workspace failed after revocation. A current original repaired missing and older folder records. [Decision 114](decisions/114-recovery-continuity.md) requires a second local record that must remain current. Simultaneous rollback of both records is outside the evidence.
+
 ## Owner recovery · 22 December 2026
 
 [EXP-136](experiments/EXP-136.md) tested the new [backup and recovery controls](alpha-7.md#back-up-or-restore). A scripted owner downloaded, revoked and replaced a backup, moved to a clean node and resumed after restart. Older files failed after correction, withdrawal, forgetting and erasure. The three-node test now uses the same store. No model ran. [Decision 113](decisions/113-owner-recovery.md) records the current-folder dependency, the one-way move and the cost of invalidating a backup after every saved workspace change.

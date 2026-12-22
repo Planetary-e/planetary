@@ -6,7 +6,7 @@ For product decisions use the [shared goal comparison](../docs/shared-goal.md). 
 
 ## Owner recovery
 
-[Owner recovery v1](../docs/decisions/113-owner-recovery.md) extends Authorization and identity. Run `npm run test:recovery` for current versus revoked files, authorized state retained, omitted records, rollback after failed writes and interrupted or stale recovery. Count replacement backups required per saved change. See [EXP-136](../docs/experiments/EXP-136.md).
+[Owner recovery v2](../docs/decisions/114-recovery-continuity.md) belongs to Authorization and identity. Run `npm run test:recovery` for current versus revoked files, selective export, edits per replacement, optional task updates, folder rollback and repair, review freshness and failed writes. See [EXP-137](../docs/experiments/EXP-137.md) and the [original baseline](../docs/experiments/EXP-136.md).
 
 ## Alpha 5 references
 

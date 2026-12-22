@@ -10,7 +10,7 @@ In the [network study](docs/alpha-7-run.md), the coordinator and the shared mode
 
 ### Encrypted owner recovery
 
-[Owner recovery](docs/decisions/113-owner-recovery.md) needs the current independent recovery folder, a downloaded file and a separately saved code. The local browser and host are trusted. A successful move retires the original workspace. It preserves original deadlines, contact preferences and private learning, drops sessions and communication grants and resets inference to off. Saved changes cancel an outstanding file. This cannot recall any plaintext summary or protect against rollback of the entire host including the recovery folder. Use fictional information only.
+[Owner recovery](docs/decisions/114-recovery-continuity.md) needs a file, a separate code, a private recovery folder and an independent local safety record. A fixed snapshot excludes later edits. Optional updates keep manual tasks and completion changes for projects open at issuance. New notes and projects stay out. Corrections, withdrawals and changes in authority can retire a backup. A move retires access through the original launcher. Deadlines, contact preferences and private learning keep their limits. Sessions and communication grants stay behind and inference starts off. Trust the browser, host and clock. Rolling back both records together can defeat revocation. Plaintext exports cannot be recalled. Use fictional information only.
 
 ## Alpha 6 synthetic workspace
 

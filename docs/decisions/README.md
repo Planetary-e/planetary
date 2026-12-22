@@ -115,6 +115,7 @@
 | [111](111-reasoning.md) | Alpha 7 | Separate local reasoning from permission to collaborate |
 | [112](112-sovereign-core.md) | [Local rehearsal](../experiments/EXP-135.md) | Keep ownership and cooperation independent of inference providers |
 | [113](113-owner-recovery.md) | [Local preview](../experiments/EXP-136.md) | Move the owner workspace once and reject stale backups after revocation |
+| [114](114-recovery-continuity.md) | [Local preview](../experiments/EXP-137.md) | Detect recovery folder rollback and keep backups usable across ordinary edits |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

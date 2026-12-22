@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-137](EXP-137.md) checks recovery after ordinary edits, folder loss and rollback, including a stale approval and failed saves.
+
 [EXP-136](EXP-136.md) exercises the owner-facing recovery workflow and tests whether stale files revive withdrawn information.
 
 [EXP-135](EXP-135.md) tests three nodes, guest email, revocation, reversible learning and a clean restore with all inference disabled.
