@@ -1,0 +1,38 @@
+{
+  "onboarding": {
+    "extraction": ["Ivo","A","high"],
+    "retrieval": ["M5","AC","normal"],
+    "understanding": ["wording","B","normal"],
+    "classification": ["compare","B","high"],
+    "planning": ["10:20","ABC","normal"],
+    "decomposition": ["T4,L1","AB","normal"],
+    "assessment": ["P2","AC","high"],
+    "discovery": ["direct","AB","high"],
+    "drafting": ["Please reserve 7 pads.","AB","high"],
+    "negotiation": ["unknown","ABC","high"],
+    "verification": ["contradicted","AC","high"],
+    "reasoning": ["6","AB","normal"],
+    "deliverable": ["box=B7;count=12","AB","normal"],
+    "tool": ["G1","AB","high"],
+    "procedure": ["F,R","AB","high"],
+    "evolution": ["reject","AC","high"]
+  },
+  "heldout": {
+    "extraction": ["unknown","ABC","high"],
+    "retrieval": ["J3","ABC","normal"],
+    "understanding": ["indexing","B","normal"],
+    "classification": ["review","B","high"],
+    "planning": ["13:33","AB","normal"],
+    "decomposition": ["D,F","ABC","normal"],
+    "assessment": ["unknown","ABC","high"],
+    "discovery": ["referral","AB","high"],
+    "drafting": ["Could you check Y4 by Tuesday?","ABC","high"],
+    "negotiation": ["Thursday","AB","high"],
+    "verification": ["unknown","AC","high"],
+    "reasoning": ["69","ABC","normal"],
+    "deliverable": ["line B at 08:55","ABC","normal"],
+    "tool": ["unknown","ABC","high"],
+    "procedure": ["U,A","AB","high"],
+    "evolution": ["defer","ABC","high"]
+  }
+}

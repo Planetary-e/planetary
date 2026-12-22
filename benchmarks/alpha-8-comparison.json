@@ -1,0 +1,18 @@
+{
+  "version": "alpha8-v1",
+  "instruction": "Fictional practice exercise. Answer only from the labeled evidence below. Return exactly one JSON object with two keys. Use answer (a string in the requested format) and evidence (an array of the minimum necessary capital letter labels, each once). If no option is feasible or the evidence cannot establish an answer, use the answer string unknown and cite the records that establish the gap. No explanation or code fences.",
+  "profiles": {
+    "luna": ["gpt-6-luna","low"],
+    "terra": ["gpt-6.1-terra","low"],
+    "astra": ["gpt-6.3-astra","high"],
+    "quick": ["gemma","off"],
+    "thinking": ["gemma","medium"]
+  },
+  "arms": {
+    "A": {"default":"terra"},
+    "B": {"default":"terra","classification":"luna","understanding":"luna","drafting":"luna","verification":"astra","reasoning":"astra"},
+    "C": {"default":"unmeasured","retrieval":"quick","extraction":"thinking","assessment":"quick"},
+    "D": {"default":"terra","classification":"luna","understanding":"luna","drafting":"luna","verification":"astra","reasoning":"astra","retrieval":"quick","extraction":"thinking","assessment":"quick"},
+    "E": {"default":"astra"}
+  }
+}
