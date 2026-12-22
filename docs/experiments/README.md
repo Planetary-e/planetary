@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-131](EXP-131.md) compares Astra high and Gemma quick on the same six tasks, swapping the evidence each network acquired and checking the final work with two blinded reviewers.
+
 [EXP-130](EXP-130.md) tests equal-length histories, discovery and optional local review of finished drafts on six independently authored jobs.
 
 [EXP-129](EXP-129.md) compares local reasoning with shared evidence, scoped experience, generated methods and actual synthetic collaboration. Read the blind review alongside the frozen grades.

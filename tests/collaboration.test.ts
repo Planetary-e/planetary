@@ -1,3 +1,4 @@
+import './seven-paired.cases.ts'
 import './seven-review.cases.ts'
 import './seven-match.cases.ts'
 import './seven-context.cases.ts'

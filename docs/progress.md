@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 7 · What a stronger model changed · 21 December 2026
+
+[EXP-131](experiments/EXP-131.md) repeated the six jobs with Gemma quick and Astra high. With the same acquired evidence, both blinded reviewers judged five of six Astra drafts usable against two of six for Gemma. Both networks obtained seven of eight sources, missing different facts. A single Astra reader given its network’s documents tied the full Astra workflow. No automatic provider change or evidence of learning. Test a bounded clarification when a useful contact asks for more information.
+
 ## Alpha 7 · Check the finished work · 21 December 2026
 
 Owners can [request a separate check](alpha-7.md#try-it-in-your-project) of a private draft and compare the advice with the original. In [EXP-130](experiments/EXP-130.md), a blinded development agent judged four of six drafts usable after quick review, up from two. Both review modes retained a wrong quantity. The same three jobs passed with relevant and unrelated personal histories at matched input lengths. A discovery change avoided three requests but still missed a cost. Keep review optional and test independent recomputation before trusting advice about quantities or commitments.
