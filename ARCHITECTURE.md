@@ -149,7 +149,7 @@ See [Decision 007](docs/decisions/007-local-network.md) for the implemented loca
 
 For example, when an owner asks a model to compare possible contributors, the node must first limit the evidence to what each participant permits. It must check the proposed recipient and message against current grants before sending through the chosen channel. If inference fails, the owner must still be able to inspect the offer and reply manually. Peer communication must never require an inference provider.
 
-This is a design requirement. The [existing local controls](#switching-models) cover parts of it. Demonstrating the whole boundary requires a restart without provider access and a successful transfer of authorized state.
+[EXP-135](docs/experiments/EXP-135.md) exercised the [local controls](#switching-models) across process restarts with inference disabled. It used real loopback Resonance and SMTP. The test operator supplied local authentication, a durable request journal and a restricted encrypted transfer. These are rehearsal components. Owner-facing migration still needs separate validation.
 
 ## Proposed node boundaries
 

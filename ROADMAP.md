@@ -8,7 +8,7 @@
 
 ### Two independent acceptance tests
 
-- **Continuity without AI.** Run the [provider outage and recovery test](docs/decisions/112-sovereign-core.md#acceptance-test-for-independence) from a saved project through peer and guest collaboration, revocation, export and restore. Full verification is pending.
+- **Continuity without AI.** [EXP-135](docs/experiments/EXP-135.md) passed the [five-step outage test](docs/decisions/112-sovereign-core.md#acceptance-test-for-independence) locally. Repeat through owner-facing recovery controls and test stale backups after a withdrawal.
 - **Quality when changing models.** [EXP-134](docs/experiments/EXP-134.md) lost two usable outcomes on the edge. Test whether a contributor can give a permitted partial answer without requiring another message. Apply the [quality criteria](RESEARCH.md#quality-when-switching-inference) before recommending a replacement.
 
 ## Alpha 6 · The People’s Network

@@ -1,6 +1,6 @@
 # 112 · What must work without an inference provider
 
-22 December 2026 · Design requirement · End-to-end verification pending
+22 December 2026 · Design requirement · [Local synthetic acceptance](../experiments/EXP-135.md) passed · Product recovery remains open
 
 ## Context
 

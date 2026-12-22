@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Sovereignty acceptance · 22 December 2026
+
+[EXP-135](experiments/EXP-135.md) passed all five [Decision 112](decisions/112-sovereign-core.md) steps locally with inference disabled. Three isolated nodes restarted. A guest’s test email raised confirmed workshop coverage from 14 to 18 places. A revoked result had no effect. Owners can now pause and resume a verification step without extending the original seven days. The synthetic handover restored only permitted state and required a fresh grant for the replacement fixture. Owner-facing recovery and stale backup handling remain open.
+
 ## Owner control without inference · 22 December 2026
 
 [Decision 112](decisions/112-sovereign-core.md) makes the [mission commitment](../MISSION.md#personal-intelligence-belongs-to-people) testable. The combined outage, manual collaboration and recovery test remains pending. Model quality is a separate question. This documentation change enables no new provider or permission.
