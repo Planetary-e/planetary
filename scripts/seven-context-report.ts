@@ -11,9 +11,10 @@ import { probes,checkWork } from './seven-context-bank.ts'
 type Row={i:number,arm:string,artifact:string,received:Evidence[],attempted?:string[],first?:string,stop?:string,
   verdict?:string,inconsistent?:boolean,ms:number,ledger:(AgentUsage&{stage:string})[],failed?:boolean}
 const [mode,path,study]=process.argv.slice(2)
-requireThat(study===undefined||study==='--paired'||study==='--routed')
+const edge=study==='--edge'
+requireThat(edge||study===undefined||study==='--paired'||study==='--routed')
 const routed=study==='--routed'?(await import('./seven-routed.ts')):undefined
-const paired=routed?routed.arms:study?(await import('./seven-paired.ts')).pairs:undefined
+const paired=edge?['edge-network','edge-reader']:routed?routed.arms:study?(await import('./seven-paired.ts')).pairs:undefined
 const root=realpathSync(path)
 requireThat(/^\/private\/tmp\/planetary-seven-[a-zA-Z0-9.-]+$/.test(root)&&!(statSync(root).mode&0o077))
 const file=(name:string)=>join(root,name+'.json')
@@ -41,7 +42,7 @@ if(paired){
       }
     }
     if(row.arm.endsWith('-network'))continue
-    const source=results.get(label(row.i,routed?'routed-network':row.arm.endsWith('-alternate')?'astra-network':'gemma-network'))
+    const source=results.get(label(row.i,edge?'edge-network':routed?'routed-network':row.arm.endsWith('-alternate')?'astra-network':'gemma-network'))
     requireThat(source&&!source.failed&&isDeepStrictEqual(row.received,source.received)&&
       row.ledger.length===1&&row.ledger[0].stage==='deliver')
   }
