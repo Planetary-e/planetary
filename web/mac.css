@@ -1,0 +1,223 @@
+
+.mac-ui *{box-sizing:border-box}
+.mac-ui{--ink:#1d2825;--quiet:#64716d;--hair:#e6e9e5;--green:#11573f;--wash:#e5eee7;--mist:#f5f7f4;--paper:#fff;--rail:248px;--width:758px;--serif:'Iowan Old Style',Georgia,serif}
+.mac-ui{margin:0;color:var(--ink);font:15px/1.48 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.012em;-webkit-font-smoothing:antialiased;background:white}
+.mac-ui button,.mac-ui input,.mac-ui textarea{color:inherit;font:inherit;letter-spacing:inherit}
+.mac-ui button{border:0;background:transparent;cursor:pointer;text-align:inherit;padding:0;display:inline-flex;align-items:center;gap:9px;justify-content:center;transition:background .15s,box-shadow .15s}
+.mac-ui button:disabled{cursor:default;opacity:.5}
+.mac-ui button:focus-visible,.mac-ui summary:focus-visible{outline:3px solid #68a98b;outline-offset:3px}
+.mac-ui svg{display:block;flex-shrink:0}
+.mac-ui .i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.mac-ui h1,.mac-ui h2,.mac-ui h3,.mac-ui p{margin:0}
+.mac-ui h1{font:500 clamp(36px,4vw,48px)/1.08 var(--serif);letter-spacing:-.049em;color:#18362d}
+.mac-ui h2{font-size:19px;letter-spacing:-.032em;font-weight:630}
+.mac-ui h3{font-size:15px;font-weight:610}
+.mac-ui strong,.mac-ui b{font-weight:600}
+.mac-ui small,.mac-ui .small{font-size:13px;color:var(--quiet);font-weight:400;line-height:1.5}
+.mac-ui .row{display:flex;align-items:center;gap:12px}
+.mac-ui .grow{flex:1;min-width:0}
+.mac-ui .end{margin-left:auto}
+.mac-ui .ell{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mac-ui #shell{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);height:100vh;height:100dvh}
+.mac-ui #shell.closed{grid-template-columns:0 1fr}
+.mac-ui #rail{background:#f5f7f4;border-right:1px solid var(--hair);display:flex;flex-direction:column;position:relative;overflow:hidden}
+.mac-ui .closed #rail{visibility:hidden}
+.mac-ui .top{display:flex;align-items:center;min-height:78px;padding:0 16px 0 21px;color:#143f31}
+.mac-ui .brand{font-size:22px;font-weight:690;letter-spacing:-.052em;gap:8px}
+.mac-ui .logo{width:32px;height:32px;flex-shrink:0;color:var(--green)}
+.mac-ui .icon{width:34px;height:34px;color:#55645e;border-radius:9px;flex-shrink:0}
+.mac-ui .icon:hover,.mac-ui nav button:hover,.mac-ui .user:hover,.mac-ui .list:hover,.mac-ui .quiet:hover,.mac-ui .suggest:hover{background:#152a210c}
+.mac-ui nav{flex:1;overflow:auto;padding:5px 13px 10px;display:flex;flex-direction:column;gap:3px}
+.mac-ui nav button,.mac-ui .user{border-radius:10px;min-height:42px;width:100%;justify-content:flex-start;padding:0 13px;gap:13px;font-weight:480;color:#34433c}
+.mac-ui nav .active,.mac-ui nav .active:hover{background:#dfebe2;color:#0f523d;font-weight:610}
+.mac-ui nav button .ell{flex:1}
+.mac-ui kbd{font:500 12px -apple-system,BlinkMacSystemFont,sans-serif;color:#67766e;letter-spacing:.015em}
+.mac-ui .cta,.mac-ui .light{display:inline-flex;align-items:center;justify-content:center;min-height:38px;flex-shrink:0;padding:0 16px;border-radius:11px;font-size:14px;font-weight:560}
+.mac-ui .cta,.mac-ui nav .create{background:#14553f;color:white;box-shadow:0 1px 2px #09271b12}
+.mac-ui .cta:hover,.mac-ui nav .create:hover,.mac-ui .send:hover{background:#0b422f}
+.mac-ui nav .create{margin-bottom:11px;border-radius:11px;min-height:43px}
+.mac-ui .light{background:white;border:1px solid #dfe4df;box-shadow:0 1px 2px #102e1f06}
+.mac-ui .light:hover{background:#f6f8f6;border-color:#cdd7cf}
+.mac-ui .count{display:inline-grid;place-items:center;min-width:21px;height:21px;font-weight:600;font-size:12px;background:var(--green);color:white;border-radius:20px}
+.mac-ui .navhead{padding:27px 12px 9px;font-size:12px;font-weight:590;letter-spacing:.002em;color:#707d75}
+.mac-ui .project{font-size:14.5px;min-height:39px}
+.mac-ui .dot{width:6px;height:6px;border-radius:50%;background:#238260}
+.mac-ui .user{border-top:1px solid var(--hair);padding:17px 19px;border-radius:0;gap:11px;line-height:1.3}
+.mac-ui .user strong{display:block;font-size:14px}
+.mac-ui .user small{font-size:12px}
+.mac-ui .avatar,.mac-ui .tile{height:42px;width:42px;display:inline-grid;place-items:center;border-radius:50%;flex:none;overflow:hidden}
+.mac-ui .user .avatar{width:36px;height:36px}
+.mac-ui .tile{border-radius:14px}
+.mac-ui .tile .i{height:22px;width:22px}
+.mac-ui #main{position:relative;min-width:0;overflow:hidden;display:flex;flex-direction:column}
+.mac-ui #railOpen{position:absolute;top:15px;left:15px;z-index:3;background:white;display:none}
+.mac-ui .closed #railOpen{display:flex}
+.mac-ui #mobile{display:none}
+.mac-ui .scroll{overflow:auto;min-height:0;flex:1;overscroll-behavior:contain}
+.mac-ui .wrap{max-width:calc(var(--width) + 88px);padding:0 44px;margin:auto}
+.mac-ui .home{padding-bottom:38px}
+.mac-ui .hero{height:clamp(170px,25vh,240px);display:flex;align-items:center;position:relative;padding-top:22px}
+.mac-ui .intro{position:relative;pointer-events:none}
+.mac-ui .date{font-size:14px;color:#546a5e;font-weight:500;letter-spacing:-.01em;margin-bottom:10px}
+.mac-ui .scene{position:absolute;right:4px;bottom:-1px;width:54%;max-height:98%;pointer-events:none}
+.mac-ui .compose{background:white;position:relative;border:1px solid #d8dfd8;border-radius:21px;box-shadow:0 4px 14px #14372a08,0 1px 3px #18362508;padding:17px 16px 13px;transition:border-color .15s}
+.mac-ui .compose:focus-within{border-color:#90b3a0;box-shadow:0 0 0 3px #1c63400b}
+.mac-ui textarea,.mac-ui input{border:0;outline:0;background:none;width:100%;padding:0;resize:none;display:block}
+.mac-ui textarea::placeholder,.mac-ui input::placeholder{color:#818983}
+.mac-ui .compose textarea{font-size:17px;line-height:1.45;min-height:46px;max-height:140px;padding:0 5px}
+.mac-ui .compose .row{gap:7px}
+.mac-ui .send{width:36px;height:36px;background:var(--green);border-radius:50%;color:white;flex:none}
+.mac-ui .send .i{width:21px;height:21px}
+.mac-ui .privacy{display:flex;align-items:center;gap:6px;color:#52655b;font-size:13px;padding:5px 8px;border-radius:8px}
+.mac-ui .privacy .i{width:15px;height:15px}
+.mac-ui .privacy:hover{background:#f1f5f1}
+.mac-ui section.group{margin-top:clamp(26px,4.6vh,42px)}
+.mac-ui .group>h2,.mac-ui .group>.row:first-child{margin-bottom:9px}
+.mac-ui .group h2 .number{font-size:14px;color:#829087;font-weight:480;margin-left:5px}
+.mac-ui .list{display:flex;align-items:center;text-align:left;width:100%;gap:15px;padding:16px 0;min-height:78px;position:relative}
+.mac-ui .list+.list{border-top:1px solid var(--hair)}
+.mac-ui .list:hover{border-radius:12px;box-shadow:10px 0 #152a210c,-10px 0 #152a210c}
+.mac-ui .list .headline{font-weight:560;font-size:16px;letter-spacing:-.019em;line-height:1.37}
+.mac-ui .list .sub{display:block;color:var(--quiet);font-size:14px;margin-top:3px;letter-spacing:-.009em}
+.mac-ui .list .end{color:#78847c;font-size:13px}
+.mac-ui .list .cta,.mac-ui .list .light{min-width:110px}
+.mac-ui .feed .list{min-height:70px;padding:13px 0}
+.mac-ui .feed .headline{font-weight:400;font-size:15px}
+.mac-ui .feed .sub{font-size:13px}
+.mac-ui .quiet{color:var(--green);padding:6px 9px;font-size:13px;font-weight:570;border-radius:8px}
+.mac-ui .bar{height:70px;border-bottom:1px solid #edf0ed;display:flex;align-items:center;padding:0 30px;gap:12px;flex-shrink:0}
+.mac-ui .bar h2{font-size:17px}
+.mac-ui .closed .bar{padding-left:62px}
+.mac-ui .bar .tile{height:34px;width:34px;border-radius:10px}
+.mac-ui .bar .tile .i{width:20px;height:20px}
+.mac-ui .thread,.mac-ui .writer{max-width:756px;width:100%;margin:0 auto;padding:0 38px}
+.mac-ui .thread{padding-top:20px;padding-bottom:12px;font-size:16px;line-height:1.55}
+.mac-ui .when{display:flex;align-items:center;justify-content:center;gap:10px;font-size:12.5px;color:#738078;margin:0 auto 14px}
+.mac-ui .bubble{margin-left:auto;background:#edf3ee;max-width:79%;width:fit-content;padding:12px 18px;border-radius:20px 20px 5px 20px;color:#193e30;white-space:pre-wrap;overflow-wrap:anywhere}
+.mac-ui .answer{display:flex;margin-top:20px;align-items:flex-start;gap:12px}
+.mac-ui .answer .logo{width:28px;height:28px}
+.mac-ui .answer p{padding:2px 0 0;white-space:pre-line}
+.mac-ui .doc{border:1px solid #dfe5df;border-radius:17px;margin:18px 0 2px;background:white;overflow:hidden;box-shadow:0 2px 4px #11352004}
+.mac-ui .docHead{background:#f7f9f6;padding:13px 19px;font-size:14px;color:#42544b}
+.mac-ui .docHead .i{width:18px}
+.mac-ui .docBody{padding:16px 21px}
+.mac-ui .docBody p{margin:10px 0;font-size:15px;line-height:1.53}
+.mac-ui .docBody h3{font-size:17px;letter-spacing:-.025em}
+.mac-ui .doc .btns{margin-top:16px}
+.mac-ui .btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mac-ui .writer{padding-top:12px;padding-bottom:24px}
+.mac-ui .writer .compose textarea{min-height:40px;font-size:16px}
+.mac-ui .writer .compose{padding:15px;border-radius:20px}
+.mac-ui .suggest{border:1px solid #dfe4e0;padding:8px 13px;font-size:14px;border-radius:12px;margin:12px 8px 0 0;color:var(--green)}
+.mac-ui .hint{background:var(--mist);padding:12px 14px;border-radius:12px;font-size:13px;color:#4c5d53;line-height:1.55;margin-top:14px}
+.mac-ui .hint .i{width:17px}
+.mac-ui .empty{padding-top:10vh}
+.mac-ui .empty .hero{height:230px}
+.mac-ui .empty .scene{width:50%}
+.mac-ui .empty .intro h1{max-width:11em}
+.mac-ui #shield{display:none}
+@media(min-width:1450px){.mac-ui{--rail:276px;--width:800px}.mac-ui .hero{height:255px}}
+@media(max-width:1070px){.mac-ui{--rail:220px}.mac-ui .wrap{padding-inline:32px}.mac-ui .hero h1{font-size:36px}.mac-ui .list .sub{font-size:13px}.mac-ui .list .headline{font-size:15px}.mac-ui .scene{width:51%}}
+@media(max-width:850px){
+.mac-ui #shell,.mac-ui #shell.closed{display:block}.mac-ui #rail{position:fixed;inset:0 auto 0 0;width:254px;z-index:8;transform:translateX(-100%);visibility:hidden;transition:transform .2s}
+.mac-ui #shell.menu #rail{transform:none;visibility:visible}.mac-ui #shell.menu #shield{display:block;position:fixed;inset:0;z-index:7;background:#14302342}
+.mac-ui #railOpen,.mac-ui .closed #railOpen{display:none}.mac-ui #mobile{display:flex;height:52px;padding:0 14px;flex:none;justify-content:space-between;align-items:center}
+.mac-ui #mobile .brand{font-size:18px}.mac-ui #mobile .logo{width:25px;height:25px}
+.mac-ui #main{height:100dvh}.mac-ui .bar,.mac-ui .closed .bar{height:54px;padding:0 16px;gap:8px}.mac-ui .hero{height:165px}.mac-ui .home{padding-bottom:26px}
+}
+@media(max-width:600px){
+.mac-ui .wrap{padding-inline:20px}.mac-ui .hero{height:163px;padding:0;align-items:flex-start;isolation:isolate}
+.mac-ui .hero h1{font-size:34px;max-width:7.1em}.mac-ui .date{font-size:13px;margin-bottom:10px}
+.mac-ui .intro{padding-top:17px}.mac-ui .scene{width:59%;right:3px;z-index:-1;bottom:-1px}
+.mac-ui .compose{border-radius:18px;padding:14px 12px 11px}.mac-ui .compose textarea{font-size:16px;padding:0 3px;min-height:53px}
+.mac-ui section.group{margin-top:26px}.mac-ui .group>h2,.mac-ui .group>.row:first-child{margin-bottom:5px}
+.mac-ui .list,.mac-ui .feed .list{padding:14px 0;align-items:flex-start;gap:12px}.mac-ui .list .tile,.mac-ui .list .avatar{width:36px;height:36px}
+.mac-ui .list .headline{font-size:15px}.mac-ui .list .sub,.mac-ui .feed .sub{font-size:13px}
+.mac-ui .list .cta,.mac-ui .list .light{min-width:0;padding:0;border:0;background:transparent;color:var(--green);font-size:13px;box-shadow:none;min-height:24px}
+.mac-ui .feed .list .end{font-size:12px}
+.mac-ui .thread,.mac-ui .writer{padding-inline:16px}.mac-ui .thread{font-size:15px;padding-top:16px}.mac-ui .when{margin-bottom:14px}
+.mac-ui .bubble{max-width:91%}.mac-ui .answer{gap:8px;margin-top:18px}.mac-ui .answer>.logo{width:23px;height:23px}
+.mac-ui .doc{margin-left:-30px}.mac-ui .docBody{padding:15px}.mac-ui .docHead{padding:12px 14px}.mac-ui .writer{padding-bottom:14px}
+.mac-ui .bar .light,.mac-ui .bar .cta{font-size:13px;padding:0 12px;min-height:34px}.mac-ui .bar h2{font-size:16px}
+.mac-ui .empty{padding-top:5vh}.mac-ui .empty .hero{height:205px}.mac-ui .empty .scene{width:62%}.mac-ui .empty .intro h1{max-width:8em}
+}
+.mac-ui .list .grow,.mac-ui .hint,.mac-ui .docBody,.mac-ui .answer,.mac-ui .sheet{overflow-wrap:anywhere}
+.mac-ui .compose .icon{border:1px solid var(--hair);border-radius:50%;width:32px;height:32px}
+.mac-ui .first .intro h1{max-width:9.75em;font-size:clamp(34px,3.8vw,46px)}
+.mac-ui .first .scene{width:48%}
+.mac-ui .start #mobile,.mac-ui .start #railOpen,.mac-ui .start #rail{display:none}
+.mac-ui #shell.start{display:block}
+.mac-ui .start #main{height:100dvh}
+.mac-ui .welcomeTop{display:flex;align-items:center;justify-content:space-between;padding:18px 26px}
+.mac-ui .welcomeTop .i{width:16px}
+.mac-ui .empty.first{padding-top:clamp(0px,12vh,148px)}
+.mac-ui .empty.first .hero{height:205px}
+.mac-ui .first .intro h1{font-size:clamp(36px,4.2vw,48px);max-width:8.7em}
+@media(max-width:850px){.mac-ui .empty.first{padding-top:3vh}.mac-ui .welcomeTop{padding:14px 18px}.mac-ui .first .intro h1{font-size:34px}}
+@media(min-width:601px) and (max-width:720px){.mac-ui .hero .intro h1{font-size:31px}.mac-ui .hero .scene{width:46%}}
+@media(min-width:851px) and (max-width:980px){.mac-ui .hero .scene{width:46%}.mac-ui .hero .intro h1{font-size:32px}.mac-ui .first .intro h1{max-width:8.2em}}
+@media(max-width:600px){.mac-ui .first .intro h1{max-width:8em;font-size:32px}.mac-ui .first .scene{width:54%}.mac-ui .empty.first .hero{height:216px}.mac-ui .first .suggest{font-size:13px;margin:0;padding:8px 10px}.mac-ui .first .intro h1{max-width:11em}.mac-ui .welcomeTop .brand{font-size:19px}.mac-ui .list .cta,.mac-ui .list .light{margin-top:-2px}}
+@media(max-width:370px){.mac-ui .hero .intro h1{font-size:30px}.mac-ui .list{gap:9px}.mac-ui .list .headline{font-size:14px}.mac-ui .list .cta,.mac-ui .list .light{font-size:12px}.mac-ui .doc .btns{gap:5px}.mac-ui .doc .btns button{padding:0 10px}}
+@media(prefers-reduced-motion: reduce){.mac-ui *{transition:none!important}}
+
+.mac-ui .hero{margin:0}
+.mac-ui .hero .intro h1{font-family:var(--serif);font-weight:500;line-height:1.08;letter-spacing:-.049em}
+.mac-ui .home .intro h1{font-size:clamp(32px,3.8vw,46px)}
+.mac-ui .empty .intro h1{font-size:clamp(32px,4.2vw,48px)}
+.mac-ui .ideas{margin:6px 0 25px}
+.mac-ui .compose textarea{field-sizing:content;border-radius:0;box-shadow:none}
+.mac-ui .compose textarea:focus{outline:none}
+.mac-ui .compose select{border:0;background:#f2f6f2;color:#234d3e;max-width:45%;font-size:13px;border-radius:9px;padding:7px;min-width:0}
+.mac-ui .compose small{display:block;margin:10px 5px}
+.mac-ui .project-icon{display:inline-flex}
+.mac-ui .bar .project-icon,.mac-ui .feed .project-icon{padding:7px;border-radius:10px;background:var(--tint)}
+.mac-ui .tone0{--tint:#fcf0df;color:#a5651a}
+.mac-ui .tone1{--tint:#e3f2e9;color:#196548}
+.mac-ui .tone2{--tint:#e5edf5;color:#456c92}
+.mac-ui .tone3{--tint:#f3e7f2;color:#965784}
+.mac-ui .tone4{--tint:#e9e9fe;color:#695c9a}
+.mac-ui .tile{background:var(--tint)}
+.mac-ui .thread .bubble:not(:first-of-type){margin-top:16px}
+.mac-ui .note-line{display:flex;align-items:center;justify-content:end;flex-wrap:wrap}
+.mac-ui .thread{overflow-wrap:anywhere}
+.mac-ui .mac-status,.mac-panel .mac-status{background:#e5eee7;color:#173b30;padding:12px 20px;box-shadow:0 2px 6px #102e1f12;border-radius:14px;overflow-wrap:anywhere}
+.mac-ui .mac-status{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:10}
+.mac-panel .mac-status{position:sticky;top:56px;z-index:1}
+.mac-ui .mac-status button,.mac-panel .mac-status button{background:none;color:inherit;border:0;text-decoration:underline}
+.mac-status[role=alert]{color:#862c1a;background:#fff2eb}
+.mac-panel{width:min(600px,95vw);max-height:90dvh;padding:0;border:none;color:#20392f;border-radius:22px;box-shadow:0 20px 80px #10241422}
+.mac-panel::backdrop{background:#0d211d40;backdrop-filter:blur(3px)}
+.mac-content{padding:0 26px 26px}
+.mac-heading{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:white;z-index:2;padding:14px 0;border-bottom:1px solid #e6e9e5}
+.mac-heading h2{margin:0;font-size:21px;letter-spacing:-.035em}
+.mac-heading button,.mac-panel .mac-link{display:flex;align-items:center;border:none;color:#16543f;background:#f4f7f4;padding:9px;border-radius:12px}
+.mac-panel .i{height:18px;width:18px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.mac-panel .mac-link{justify-content:space-between;text-align:left;gap:8px;min-height:44px;font-size:15px;padding:10px 15px;overflow-wrap:anywhere}
+.mac-heading button:hover,.mac-panel .mac-link:hover{background:#e2eee6}
+.mac-panel .mac-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.mac-panel .mac-caption{font-size:15px;font-weight:500;color:#4a6257}
+.mac-panel .ob-column{display:flex;flex-direction:column;gap:14px;padding-top:16px}
+.mac-panel .card{padding:18px;background:white;border-radius:16px;box-shadow:none;min-width:0}
+.mac-panel .ob .eight{margin-bottom:0}
+.mac-panel .ob .button{border-radius:11px}
+.mac-panel .ob .button-primary{background:#14553f}
+.mac-panel .ob input[type=search]{width:100%;padding:12px;border:1px solid #b3c9bc;border-radius:11px}
+.mac-panel .eight-review{background:#f3f7f3}
+@media(max-width:700px){
+  .mac-ui .writer .privacy span{display:none}
+  .mac-ui .compose select{max-width:58%}
+  .mac-content{padding:0 16px 16px}
+  .mac-panel .mac-link{padding:9px}
+}
+.mac-panel .ob-column{align-items:stretch}
+.mac-ui .status-line{font-size:13px;color:#527161;margin-top:8px}
+.mac-ui .temporary{white-space:pre-wrap;max-height:30vh;overflow:auto}
+.mac-ui .answer .docBody p{white-space:pre-wrap}
+.mac-ui .feed time{font-size:13px;color:#607266}
+.mac-ui .compose .send:focus-visible{outline-offset:3px}
+.mac-ui .mac-status[role=alert],.mac-panel .mac-status[role=alert]{color:#862c1a;background:#fff2eb}
+@media(min-width:851px) and (max-width:980px){
+  .mac-ui .home .intro h1,.mac-ui .empty .intro h1{font-size:32px}
+}
+.mac-ui .session{color:#14553f;background:#e5eee7;font-size:14px;padding:12px}
+.mac-ui .closed .session{padding-left:56px;min-height:60px}

@@ -69,7 +69,7 @@ export function Intelligence({view}:{view:ObjectiveView}){
   </details>
 }
 
-const prompts:Record<ResumeReason,string>={
+export const prompts:Record<ResumeReason,string>={
   conflict:'Resolve conflicting records',
   hold:'Revisit a plan on hold',
   missing:'Review an unfilled role',
@@ -96,7 +96,7 @@ function OtherProjects({view,send}:Props){
   </nav>
 }
 
-function focusToday(w:NonNullable<ObjectiveView['current']>){
+export function focusToday(w:NonNullable<ObjectiveView['current']>){
   if(w.closed)return w.closed.outcome
   switch(w.reason){
     case 'hold': case 'missing': case 'assess':return w.verdict
@@ -215,20 +215,23 @@ export function CatchUp({view,send}:Props){
   </section>
 }
 
-export function Guest({view,send,letter,dismiss}:Props&{letter?:MailReview,dismiss:()=>void}){
+export function Guest({view,send,letter,dismiss,expanded}:Props&{expanded?:boolean,letter?:MailReview,dismiss:()=>void}){
   const [question,edit]=useState('')
+  const [review,preview]=useState(false)
   if(letter)return <section className="card" role="status"><h2>Mira’s reply</h2>
     <blockquote>{letter.text||'No contribution · '+letter.status}</blockquote>
     <p>For your review only. No agreement or permission inferred. This reply clears on the next change, reload or dismissal, or after five minutes in an active tab.</p>
     <button className={secondary} onClick={dismiss}>Dismiss reply</button>
   </section>
   if(!view.current?.canAskGuest)return null
-  return <details className="card">
+  return <details className="card" open={expanded}>
     <summary>Ask a guest by test email</summary>
     <p>Mira is a fictional commercial partner who can discuss a public pilot. Only your exact question goes to a scripted mailbox on this computer. One attempt per workspace, even if delivery is uncertain.</p>
-    <label>Question for Mira<input autoComplete="off" spellCheck={false} value={question} maxLength={500} onChange={e=>edit(e.target.value)}/></label>
+    {review?<><p><strong>To Mira · Local test mailbox</strong></p><blockquote>{question.trim()}</blockquote>
+      <button className={secondary} onClick={()=>preview(false)}>Edit question</button></>:<label>Question for Mira<input autoComplete="off" spellCheck={false} value={question} maxLength={500} onChange={e=>edit(e.target.value)}/></label>}
     <small>Fictional details only. Her reply stays out of AI, notes, exports and learning.</small>
-    <button className={primary} disabled={!question.trim()} onClick={()=>send({kind:'letter',approved:true,question:question.trim(),recipient:'Mira'})}>Send this test email</button>
+    {expanded&&!review?<button className={primary} disabled={!question.trim()} onClick={()=>preview(true)}>Review email</button>:
+    <button className={primary} disabled={!question.trim()} onClick={()=>send({kind:'letter',approved:true,question:question.trim(),recipient:'Mira'})}>Send this test email</button>}
   </details>
 }
 

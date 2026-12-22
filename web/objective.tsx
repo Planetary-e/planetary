@@ -10,7 +10,7 @@ import './objective.css'
 
 type Send = (action:ObjectiveAction)=>void
 type Work = NonNullable<ObjectiveView['current']>
-type Props = {welcome?:React.ReactNode,onboarding?:boolean,notice?:string,recovery?:React.ReactNode,letter?:import('../src/objective/contract.ts').MailReview,dismiss:()=>void,connections?:React.ReactNode,consultation?:React.ReactNode,view:ObjectiveView,send:Send,busy:boolean,cancel:()=>void,error:string,classic:()=>void}
+export type ObjectiveProps = {welcome?:React.ReactNode,onboarding?:boolean,notice?:string,recovery?:React.ReactNode,letter?:import('../src/objective/contract.ts').MailReview,dismiss:()=>void,connections?:React.ReactNode,consultation?:React.ReactNode,view:ObjectiveView,send:Send,busy:boolean,cancel:()=>void,error:string,classic:()=>void}
 const primary='button button-primary'
 const secondary='button button-secondary'
 const danger='button button-danger'
@@ -55,7 +55,7 @@ function Start({send}:{send:Send}){
   </section>
 }
 
-function Notes({notes,forget,headings,removeHeading}:{notes:Note[],forget?:(id:string)=>void,
+export function Notes({notes,forget,headings,removeHeading}:{notes:Note[],forget?:(id:string)=>void,
   headings?:Record<string,string>,removeHeading?:(id:string)=>void}){
   return <ul className="ob-list">{notes.map(n=><li key={n.id}>
     <strong className={'ob-tag ob-'+n.state}>{n.claim&&n.state==='confirmed'?'owner reviewed':n.state}</strong>
@@ -69,7 +69,7 @@ function Notes({notes,forget,headings,removeHeading}:{notes:Note[],forget?:(id:s
   </li>)}</ul>
 }
 
-function Memory({view,send}:{view:ObjectiveView,send:Send}){
+export function Memory({view,send}:{view:ObjectiveView,send:Send}){
   return <details className="card">
     <summary>Private memory</summary>
     <p>A quick note counts as a confirmed fact across all projects for 30 days. Use “Tell me what changed” for temporary, uncertain or project-only information. You can also correct records under “Tell me what changed”.</p>
@@ -104,7 +104,7 @@ function Memory({view,send}:{view:ObjectiveView,send:Send}){
   </details>
 }
 
-function Learning({view,send}:{view:ObjectiveView,send:Send}){
+export function Learning({view,send}:{view:ObjectiveView,send:Send}){
   const s=view.learning
   const c=s?.candidate
   return <details className="card">
@@ -151,7 +151,7 @@ function Criterion({work,send}:{work:Work,send:Send}){
   </form>
 }
 
-function Strategy({work,send}:{work:Work,send:Send}){
+export function Strategy({work,send}:{work:Work,send:Send}){
   const {usage,plan}=work
   return <section className="card">
     <p className="eyebrow">{work.example?'Private example · Check before use':usage?work.previousEngine+' draft':'Local draft · No AI'}</p>
@@ -191,7 +191,7 @@ function Strategy({work,send}:{work:Work,send:Send}){
   </section>
 }
 
-function Tasks({work,send}:{work:Work,send:Send}){
+export function Tasks({work,send}:{work:Work,send:Send}){
   const done=work.tasks.filter(item=>item.done).length
   return <section className="card">
     <div className="ob-line"><h2>Tasks</h2><strong>{done} / {work.tasks.length} done</strong></div>
@@ -210,7 +210,7 @@ function Tasks({work,send}:{work:Work,send:Send}){
   </section>
 }
 
-function Checks({work,send}:{work:Work,send:Send}){
+export function Checks({work,send}:{work:Work,send:Send}){
   const {checks,suggested}=work
   function move(at:number,to:number){
     const order=[...checks]
@@ -232,7 +232,7 @@ function Checks({work,send}:{work:Work,send:Send}){
   </section>
 }
 
-function People({work,view,send}:{work:Work,view:ObjectiveView,send:Send}){
+export function People({work,view,send}:{work:Work,view:ObjectiveView,send:Send}){
   if(work.dependency.need!=='outside'&&!work.replies.length&&work.contacts.length&&!work.closed)
     return <details className="card">
       <summary>Optional matching offers</summary>
@@ -295,7 +295,7 @@ function download(report:string){
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 
-function Outcome({work,send}:{work:Work,send:Send}){
+export function Outcome({work,send}:{work:Work,send:Send}){
   const [outcome,write]=useState('')
   return <section className="card">
     <h2>{work.closed?'Recorded outcome':'Review the outcome'}</h2>
@@ -321,7 +321,7 @@ function Outcome({work,send}:{work:Work,send:Send}){
   </section>
 }
 
-export function Objectives({welcome,onboarding,notice,recovery,letter,dismiss,connections,consultation,view,send,busy,cancel,error,classic}:Props){
+export function Objectives({welcome,onboarding,notice,recovery,letter,dismiss,connections,consultation,view,send,busy,cancel,error,classic}:ObjectiveProps){
   const [creating,create]=useState(false)
   const {current}=view
   useEffect(()=>{

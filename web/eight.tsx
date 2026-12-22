@@ -6,7 +6,7 @@ import './eight.css'
 
 const primary='button button-primary',secondary='button button-secondary'
 type Send=(action:AssistAction|{kind:'addTask',text:string})=>void
-type Props={info:Assistance,reply?:Reply,send:Send,work?:ObjectiveView['current'],connected:boolean}
+type Props={compact?:boolean,info:Assistance,reply?:Reply,send:Send,work?:ObjectiveView['current'],connected:boolean}
 const place={device:'This computer',server:'Personal server',chatgpt:'Using ChatGPT plan'}
 function Review({preview:p,ask,publicOnly}:{preview:NonNullable<Reply['preview']>,ask:(c:Command)=>void,publicOnly:boolean}){
   const [rights,setRights]=useState(false),[limit,setLimit]=useState(false)
@@ -39,7 +39,7 @@ function Proposal({result,send}:{result:NonNullable<Reply['result']>,send:Send})
   </section>
 }
 
-export function Welcome({info,reply,work,send,connected}:Props){
+export function Welcome({compact,info,reply,work,send,connected}:Props){
   const {auth,roles,config,device,resources}=info
   const [settings,open]=useState(false)
   const [service,choose]=useState(!config.ready&&auth.state!=='disconnected'?'chatgpt':'')
@@ -54,13 +54,13 @@ export function Welcome({info,reply,work,send,connected}:Props){
   const target=choices.find(r=>r.id===id)??choices[0]
   const screened=options.find(x=>x.id===target?.id)
   const sharing=prefs.share!=='nothing'&&(prefs.share!=='categories'||prefs.categories.includes(role))
-  const setup=!config.ready||settings
+  const setup=compact||!config.ready||settings
   const manual=()=>{open(false);choose('');set({...config.prefs,share:'nothing',categories:[]});ask({op:'manual'})}
   if(connected)return <p>End the active connection before asking AI for help.</p>
   const selector=<label>What would you like help with?<select value={role} onChange={e=>pick(e.target.value as Responsibility)}>
     {roles.map(r=><option key={r.role} value={r.role}>{r.label}{r.selected?' · chosen':''}</option>)}</select></label>
-  return <section className={'card eight'+(!config.ready?' eight-start':'')}>
-    {!config.ready?<><span className="eyebrow">Welcome to Planetary</span>
+  return <section className={'card eight'+(!compact&&!config.ready?' eight-start':'')}>
+    {compact?<strong>{current?.usable?label+' · '+current.name:'Assistance & privacy'}</strong>:!config.ready?<><span className="eyebrow">Welcome to Planetary</span>
       <h1>What could we accomplish together?</h1>
       <p>Make a plan, keep track of decisions and ask others for help. You keep the records here and decide what to share. Try fictional information only.</p>
       <p><strong>{device.local.length?'This computer has a local option to test.':'No compatible local model detected. You can start right away.'}</strong> No downloads or purchases needed.</p>
@@ -83,7 +83,7 @@ export function Welcome({info,reply,work,send,connected}:Props){
         <p>Eligible personal plans only. Sign-in and model discovery contact OpenAI. Your account identifier and encrypted credentials stay on this node. OpenAI receives connection details and any text you approve under its own data policies. Each use consumes allowance. <Usage/></p>
         <p role="status">{({
           disconnected:'No account connected.',
-          pending:'Finish signing in with OpenAI and return to this tab. It will update automatically. '+(reply?.link?'If no tab opened, use Continue with ChatGPT.':'If no tab opened, cancel and start again.'),
+          pending:compact?'Complete sign-in in your browser and come back to Planetary. Your connection will update here.':'Finish signing in with OpenAI and return to this tab. It will update automatically. '+(reply?.link?'If no tab opened, use Continue with ChatGPT.':'If no tab opened, cancel and start again.'),
           identity:'Signed in. Model access still needs consent.',
           authorized:'ChatGPT connected. '+(auth.models.length
             ?auth.models.length+(auth.models.length===1?' model available.':' models available.')

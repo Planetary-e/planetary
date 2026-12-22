@@ -21,6 +21,12 @@ final class Planetary: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
         withExtendedLifetime(controller) { app.run() }
     }
 
+    @objc private func workspaceAction(_ sender: NSMenuItem) {
+        guard let command = sender.representedObject as? String, let web, local(web.url) else { return }
+        web.callAsyncJavaScript("window.dispatchEvent(new CustomEvent('planetary-menu',{detail:command}))",
+                                arguments: ["command":command], in: nil, in: .page, completionHandler: nil)
+    }
+
     private func menus() {
         let bar = NSMenu()
         func menu(_ title: String) -> NSMenu {
@@ -31,9 +37,19 @@ final class Planetary: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
         }
         let app = menu("Planetary")
         app.addItem(withTitle: "About Planetary", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        func shortcut(_ menu: NSMenu, _ name: String, _ key: String, _ command: String) {
+            let item = menu.addItem(withTitle: name, action: #selector(workspaceAction(_:)), keyEquivalent: key)
+            item.target = self
+            item.representedObject = command
+        }
+        shortcut(app, "Settings…", ",", "settings")
         app.addItem(.separator())
         app.addItem(withTitle: "Hide Planetary", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         app.addItem(withTitle: "Quit Planetary", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let project = menu("Project")
+        shortcut(project, "New Project", "n", "new")
+        shortcut(project, "Search Projects…", "k", "search")
+        shortcut(project, "Today", "1", "today")
         let edit = menu("Edit")
         for (name,key) in [("Undo","z"),("Redo","Z"),("Cut","x"),("Copy","c"),("Paste","v"),("Select All","a")] {
             edit.addItem(withTitle: name, action: NSSelectorFromString(name.prefix(1).lowercased()+name.dropFirst().replacingOccurrences(of: " ", with: "")+":"), keyEquivalent: key)

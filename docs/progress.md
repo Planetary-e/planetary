@@ -1,5 +1,9 @@
 # Engineering progress
 
+## One workspace with project conversations · 22 December 2026
+
+The [Mac preview](mac-app.md) opens directly into a first objective or Today. Project conversations reuse the owner service, scoped records and existing authorization checks. Native WebKit tests cover sign-in handoff up to the browser boundary, cancellation, project creation, test mail and restart. The browser regression checks project isolation, forgetting and disclosure with a provider double. No new personal deployment or live inference is implied.
+
 ## A bounded clarification · 22 December 2026
 
 [EXP-140](experiments/EXP-140.md) compares a single exchange with one authorized clarification. Two fictional owners used separate workspaces. A scripted technician offered two slots and a guest replying by test email left one feasible. No booking or automatic forwarding.

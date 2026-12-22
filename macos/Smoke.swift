@@ -20,28 +20,35 @@ extension Planetary {
           }
           throw Error('UI timeout')
         }
-        const click = async name => (await wait(()=>[...document.querySelectorAll('button:enabled')].find(x=>x.textContent.trim()===name))).click()
+        const click = async name => (await wait(()=>[...document.querySelectorAll('button:enabled')].find(x=>(x.textContent.trim()===name||x.getAttribute('aria-label')===name)&&x.getClientRects().length))).click()
         const goal='Organize a marine acoustics pilot with a technician and a commercial partner'
         const fill = (field,value) => {
           Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field),'value').set.call(field,value)
           field.dispatchEvent(new Event('input',{bubbles:true}))
         }
         if(start){
+          await click('Assistance & privacy')
           await click('I use ChatGPT')
           await click('Sign in with ChatGPT')
           await click('Cancel sign-in')
           await wait(()=>document.body.innerText.includes('No account connected.'))
           await click('Continue without AI')
-          const field=await wait(()=>document.getElementById('ob-goal'))
-          fill(field,goal)
-          fill(document.getElementById('ob-criterion'),'Identify a feasible joint rehearsal for the tidal archive demonstration')
-          await click('Start objective')
+          await click('Close')
+          fill(await wait(()=>document.querySelector('.compose textarea')),goal)
+          await click('Start project')
+          fill(await wait(()=>document.querySelector('.writer textarea')),'Identify a feasible joint rehearsal for the tidal archive demonstration')
+          await click('Confirm success criterion')
+        } else {
+          await click(goal)
         }
-        await wait(()=>[...document.querySelectorAll('h1,h2')].some(x=>x.textContent.includes(goal)))
+        await wait(()=>document.querySelector('.bar h2')?.textContent===goal)
+        await wait(()=>document.body.innerText.includes('Identify a feasible joint rehearsal'))
         if(start){
-          const invite=await wait(()=>[...document.querySelectorAll('summary')].find(x=>x.textContent.includes('Ask a guest by test email')))
-          invite.click()
-          fill(invite.parentElement.querySelector('input'),'Can you discuss a public pilot this week?')
+          await click('Ask a guest')
+          fill(await wait(()=>document.querySelector('dialog input')),'Can you discuss a public pilot this week?')
+          await click('Review email')
+          await click('Edit question')
+          await click('Review email')
           await click('Send this test email')
           await wait(()=>document.body.textContent.includes('20 minutes on Friday'))
         } else if(document.body.textContent.includes('20 minutes on Friday')) return false

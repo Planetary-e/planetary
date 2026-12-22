@@ -1,3 +1,4 @@
+import { MacWorkspace } from './mac-workspace.tsx'
 import {Welcome} from './eight.tsx'
 import type {Assistance,AssistAction,Reply} from '../src/eight/assistant.ts'
 import { Connections } from './connections.tsx'
@@ -32,6 +33,7 @@ export function ObjectiveSession({token}:{token:string|null}){
       headers:{authorization:'Bearer '+token,'content-type':'application/json'},
       body:JSON.stringify({revision:prior.revision,command:{kind:'discardDraft',challenge:prior.challenge}})}).catch(()=>{})
   }
+  const mac=(window as Window & {webkit?:{messageHandlers?:{planetarySignIn?:{postMessage:(url:string)=>void}}}}).webkit?.messageHandlers?.planetarySignIn
   async function send(command?:Action){
     if(running.current)return
     if(command&&command.kind!=='disconnect'&&state?.connections?.mode==='workshop'&&
@@ -41,7 +43,6 @@ export function ObjectiveSession({token}:{token:string|null}){
     const connecting=command?.kind==='assist'&&command.request.op==='connect'
     let tab:Window|null=null
     // The Mac app opens only the provider handoff in the system browser.
-    const mac=(window as Window & {webkit?:{messageHandlers?:{planetarySignIn?:{postMessage:(url:string)=>void}}}}).webkit?.messageHandlers?.planetarySignIn
     if(connecting&&!mac){
       try{
         tab=window.open('about:blank','_blank')
@@ -115,6 +116,7 @@ export function ObjectiveSession({token}:{token:string|null}){
     try{
       await read(command)
       if(command)tabs.current?.postMessage('changed')
+      return true
     }catch(e){
       advice.complete(undefined)
       if(command){
@@ -232,8 +234,13 @@ export function ObjectiveSession({token}:{token:string|null}){
     return ()=>{clearInterval(timer);control.abort();document.removeEventListener('visibilitychange',check)}
   },[state])
   if(!state)return <main className="loading-screen">{error?<div role="alert">{error} <button type="button" onClick={()=>location.reload()}>Reload</button></div>:'Opening your objectives…'}</main>
-  return <PreflightContext.Provider value={advice}><Objectives notice={state.notice} letter={state.letter} dismiss={()=>show({...state,letter:undefined})} view={state.view} send={send} busy={busy} cancel={()=>running.current?.abort()} error={error}
-    welcome={state.eight&&<Welcome key={state.view.current?.id} info={state.eight} reply={state.reply} work={state.view.current} send={send} connected={state.connections?.mode!=='off'}/>}
+  const Screen=mac&&state.eight?MacWorkspace:Objectives
+  return <PreflightContext.Provider value={advice}><Screen info={state.eight} reply={state.reply}
+    connected={!!state.connections&&state.connections.mode!=='off'}
+    clearTemporary={()=>show(current=>current&&(current.reply?.result||current.delivery||current.letter||current.reply?.message)
+      ?{...current,reply:current.reply?.link?current.reply:undefined,delivery:undefined,letter:undefined}:current)}
+    notice={state.notice} letter={state.letter} dismiss={()=>show({...state,letter:undefined})} view={state.view} send={send} busy={busy} cancel={()=>running.current?.abort()} error={error}
+    welcome={state.eight&&<Welcome compact={!!mac} key={state.view.current?.id} info={state.eight} reply={state.reply} work={state.view.current} send={send} connected={state.connections?.mode!=='off'}/>}
     onboarding={!!state.eight&&!state.eight.config.ready}
     connections={state.connections&&state.view.current&&<>
       {state.canThink&&<Seven key={state.revision} sources={state.draftSources} work={state.view.current} expires={state.view.expires} result={state.result} send={send}
