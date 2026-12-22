@@ -1,6 +1,6 @@
 import { draftSources } from '../src/objective/draft-source.ts'
 import { ownerConnections,localOptions,type Options } from './owner-connections.ts'
-import { think } from './seven-owner.ts'
+import { think,reread,type DraftEngine } from './seven-owner.ts'
 import type { ObjectiveView } from '../src/objective/contract.ts'
 import { correspond } from '../src/objective/letters.ts'
 import { advise,privateComparison,validateAdvice,type Advice,type StartAdvice } from '../src/tools/advice.ts'
@@ -8,7 +8,7 @@ import { changeLibrary,type Response as ToolResponse } from '../src/tools/librar
 import { selectTool } from '../src/tools/judge.ts'
 import { shape } from '../src/tools/contract.ts'
 import { createServer } from 'node:http'
-import { randomBytes, randomUUID } from 'node:crypto'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import type { Consultation } from '../src/objective/consultation.ts'
 import { contributionRequest,servePage } from './contribution.ts'
 import { resolve } from 'node:path'
@@ -22,7 +22,7 @@ import { runtime,writeLauncher } from '../src/runtime.ts'
 import { changeStudy,preview,studyView,type Pending,type PersonalResult } from '../src/tools/personal-advice.ts'
 import { change,display,expiration,fresh,type Services } from '../src/objective/workspace.ts'
 
-export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:Services={},pair?:Consultation,options?:Options) {
+export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:Services={},pair?:Consultation,options?:Options,draftEngine?:DraftEngine) {
   requireThat(!options||alpha4&&!pair)
   const comparison=privateComparison()
   const name='first-owner'
@@ -34,7 +34,9 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
   let card:(RequestCard & ReturnType<typeof contribution>)|undefined
   let pending:(Pending & {revision:string})|undefined
   let expiry:NodeJS.Timeout|undefined
+  let proof:{revision:string,challenge:string,digest:string,issued:number,expires:number,deadline:number}|undefined
   function clearPending(){
+    proof=undefined
     pending=undefined
     clearTimeout(expiry)
   }
@@ -81,7 +83,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         let size=0
         for await(const chunk of req){
           size+=chunk.length
-          requireThat(size<=(objectives?16384:4096))
+          requireThat(size<=(reasoning?32768:objectives?16384:4096))
           chunks.push(chunk)
         }
         const data=JSON.parse(Buffer.concat(chunks).toString())
@@ -92,14 +94,24 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         const revoke=managing&&command.kind==='disconnect'&&typeof command.grant==='string'&&command.grant===connections.state().grant
         requireThat(!closed&&(expected===revision||revoke),'This view has changed. Reload before continuing.')
         if(reasoning){
+          if(command.kind==='discardDraft'){
+            shape(data,'command,revision')
+            shape(command,'challenge,kind')
+            requireThat(proof&&proof.revision===revision&&proof.challenge===command.challenge)
+            clearPending()
+            res.writeHead(204).end()
+            return
+          }
           shape(data,'command,expires,revision')
-          shape(command,'approved,criterion,goal,kind,project,source,until')
+          const checking=command.kind==='reread'
+          shape(command,checking?'approved,artifact,challenge,criterion,goal,kind,project,source,until':
+            'approved,criterion,goal,kind,project,source,until')
           const state=store.workspace()
           requireThat(!active&&!res.destroyed&&state&&state.created<=now&&data.expires===(expiration(state)??null))
           const {view,canThink,draftSources:choices}=snapshot(display(state,now))
           const work=view.current
           const {until}=command
-          requireThat(canThink&&work&&command.kind==='think'&&command.approved===true&&
+          requireThat(canThink&&work&&(checking||command.kind==='think')&&command.approved===true&&
             command.project===work.id&&command.goal===work.goal&&command.criterion===work.criterion&&
             Number.isSafeInteger(until)&&now<until&&until<=Math.min(now+120000,data.expires??Infinity))
           const selected=choices?.find(n=>n.id===command.source?.id)
@@ -107,22 +119,43 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
             shape(command.source,'id,source,text')
             requireThat(selected&&selected.text===command.source.text&&selected.source===command.source.source)
           }
+          // Hold a commitment only. Reconstruct the approved inputs from
+          // the live workspace and require an exact copy of the issued text.
+          const digest=(artifact:string)=>createHash('sha256').update(JSON.stringify([
+            work.id,work.goal,work.criterion,selected??null,artifact
+          ])).digest('hex')
+          const prior=proof
+          if(checking)requireThat(prior&&prior.revision===revision&&prior.challenge===command.challenge&&
+            prior.issued<=now&&until<=prior.expires&&performance.now()<prior.deadline&&
+            typeof command.artifact==='string'&&command.artifact.length<=6000&&digest(command.artifact)===prior.digest)
           const control=active=new AbortController()
           res.once('close',()=>control.abort())
-          const signal=AbortSignal.any([control.signal,AbortSignal.timeout(until-now)])
+          const remaining=checking&&prior?Math.min(until-now,prior.deadline-performance.now()):until-now
+          const signal=AbortSignal.any([control.signal,AbortSignal.timeout(Math.max(0,Math.floor(remaining)))])
           const issued=revision=randomUUID()
           clearPending()
           try{
-            const result=await think(work.goal,work.criterion,signal,selected?.text)
+            const result=checking?
+              await reread(work.goal,work.criterion,command.artifact,signal,selected?.text,draftEngine):
+              await think(work.goal,work.criterion,signal,selected?.text,draftEngine)
             const done=Date.now()
-            requireThat(!signal.aborted&&revision===issued&&now<=done&&done<until&&connections?.state().mode==='off')
+            requireThat(!signal.aborted&&revision===issued&&now<=done&&done<until&&connections?.state().mode==='off'&&
+              (!checking||prior&&performance.now()<prior.deadline))
             // Only completed usage goes into the persistent workspace.
             const spent=state.spent??={calls:0,input:0,output:0,ms:0}
             for(const key of ['calls','input','output','ms'] as const)spent[key]+=result[key]
             store.saveWorkspace(state)
             revision=randomUUID()
             res.setHeader('Content-Type','application/json')
-            res.end(JSON.stringify({...snapshot(display(state,done)),result}))
+            const latest=snapshot(display(state,done))
+            if(checking){
+              res.end(JSON.stringify({...latest,rereading:result}))
+            }else{
+              const challenge=randomUUID(),expiresAt=Math.min(done+300000,data.expires??Infinity)
+              proof={revision,challenge,digest:digest(result.artifact),issued:done,expires:expiresAt,deadline:performance.now()+expiresAt-done}
+              expiry=setTimeout(clearPending,expiresAt-done).unref()
+              res.end(JSON.stringify({...latest,result:{...result,source:selected??null,challenge,expiresAt}}))
+            }
           }finally{active=undefined}
           return
         }

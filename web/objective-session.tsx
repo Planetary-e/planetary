@@ -16,7 +16,19 @@ export function ObjectiveSession({token}:{token:string|null}){
   const [error,warn]=useState('')
   const [busy,setBusy]=useState(false)
   const running=useRef<AbortController|null>(null)
+  const hidden=useRef(0)
   const tabs=useRef<BroadcastChannel|null>(null)
+  const proof=useRef<{revision:string,challenge:string}|null>(null)
+  function discard(){
+    hidden.current++
+    const prior=proof.current
+    proof.current=null
+    if(!prior)return
+    // A disconnected tab cannot guarantee delivery. Server expiry still applies.
+    void fetch('/api/reasoning',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',keepalive:true,
+      headers:{authorization:'Bearer '+token,'content-type':'application/json'},
+      body:JSON.stringify({revision:prior.revision,command:{kind:'discardDraft',challenge:prior.challenge}})}).catch(()=>{})
+  }
   async function send(command?:Action){
     if(running.current)return
     if(command&&command.kind!=='disconnect'&&state?.connections?.mode==='workshop'&&
@@ -27,14 +39,23 @@ export function ObjectiveSession({token}:{token:string|null}){
     const headers={authorization:'Bearer '+token,'content-type':'application/json'}
     async function read(action?:Action){
       const managing=action?.kind==='connect'||action?.kind==='pair'||action?.kind==='disconnect'
-      const reasoning=action?.kind==='think'
+      const reasoning=action?.kind==='think'||action?.kind==='reread'
+      const generation=hidden.current
       const response=await fetch(reasoning?'/api/reasoning':managing?'/api/connections':'/api/objectives',{method:action?'POST':'GET',headers,credentials:'omit',
         redirect:'error',cache:'no-store',signal:action?control.signal:AbortSignal.timeout(6000),
         body:action?JSON.stringify({revision:state?.revision,expires:state?.view.expires??null,command:action}):undefined})
       const data=await response.json()
       if(!response.ok)throw Error(data.error)
       if(action)control.signal.throwIfAborted()
-      if(reasoning&&document.hidden)delete data.result
+      if(action?.kind==='reread'&&state?.result){
+        data.result={...state.result,review:data.rereading}
+        delete data.rereading
+      }
+      proof.current=action?.kind==='think'?{revision:data.revision,challenge:data.result.challenge}:null
+      if(reasoning&&(document.hidden||generation!==hidden.current||Date.now()>=data.result.expiresAt)){
+        discard()
+        delete data.result
+      }
       advice.complete(managing||reasoning?undefined:action,data.view)
       show(data)
     }
@@ -54,15 +75,18 @@ export function ObjectiveSession({token}:{token:string|null}){
   }
   useEffect(()=>{
     const channel=tabs.current=typeof BroadcastChannel==='undefined'?null:new BroadcastChannel('planetary-objectives')
-    const hide=()=>{advice.complete(undefined);running.current?.abort();show(undefined);warn('This view has changed. Reload your workspace.')}
+    const hide=()=>{discard();advice.complete(undefined);running.current?.abort();show(undefined);warn('This view has changed. Reload your workspace.')}
     const background=()=>{
-      if(document.hidden)show(current=>current?.result?{...current,result:undefined}:current)
+      if(document.hidden){
+        discard()
+        show(current=>current?.result?{...current,result:undefined}:current)
+      }
     }
     document.addEventListener('visibilitychange',background)
     channel?.addEventListener('message',hide)
     window.addEventListener('pagehide',hide)
     void send()
-    return ()=>{document.removeEventListener('visibilitychange',background);window.removeEventListener('pagehide',hide);channel?.close();running.current?.abort()}
+    return ()=>{discard();document.removeEventListener('visibilitychange',background);window.removeEventListener('pagehide',hide);channel?.close();running.current?.abort()}
   },[])
   useEffect(()=>{
     if(!state?.view.expires)return
@@ -71,8 +95,18 @@ export function ObjectiveSession({token}:{token:string|null}){
     return ()=>clearTimeout(timer)
   },[state?.revision,state?.view.expires,state?.view.now])
   useEffect(()=>{
-    if(!state?.result&&!state?.letter&&!state?.view.conditionCheck&&!state?.view.review&&!state?.view.proposal&&!state?.view.finding)return
-    const timer=setTimeout(()=>show(current=>current===state?{...state,result:undefined,letter:undefined,view:{...state.view,conditionCheck:undefined,review:undefined,proposal:undefined,finding:undefined}}:current),5*60*1000)
+    const until=state?.result?.expiresAt
+    if(!until)return
+    // Checking a draft never restarts its original lifetime.
+    const timer=setTimeout(()=>{
+      discard()
+      show(current=>current?.result?.expiresAt===until?{...current,result:undefined}:current)
+    },Math.max(0,until-Date.now()))
+    return ()=>clearTimeout(timer)
+  },[state?.result?.expiresAt])
+  useEffect(()=>{
+    if(!state?.letter&&!state?.view.conditionCheck&&!state?.view.review&&!state?.view.proposal&&!state?.view.finding)return
+    const timer=setTimeout(()=>show(current=>current===state?{...state,letter:undefined,view:{...state.view,conditionCheck:undefined,review:undefined,proposal:undefined,finding:undefined}}:current),5*60*1000)
     return ()=>clearTimeout(timer)
   },[state])
   useEffect(()=>{
@@ -91,7 +125,10 @@ export function ObjectiveSession({token}:{token:string|null}){
         if(!control.signal.aborted&&!update.busy&&!running.current&&
           (update.revision!==state?.revision||update.connections.mode!==state?.connections?.mode))await send()
       }catch{
-        if(!control.signal.aborted&&state?.result)show(current=>current===state?{...state,result:undefined}:current)
+        if(!control.signal.aborted&&state?.result){
+          discard()
+          show(current=>current===state?{...state,result:undefined}:current)
+        }
       }
       finally{polling=false}
     }
@@ -103,7 +140,7 @@ export function ObjectiveSession({token}:{token:string|null}){
   return <PreflightContext.Provider value={advice}><Objectives letter={state.letter} dismiss={()=>show({...state,letter:undefined})} view={state.view} send={send} busy={busy} cancel={()=>running.current?.abort()} error={error}
     connections={state.connections&&state.view.current&&<>
       {state.canThink&&<Seven key={state.revision} sources={state.draftSources} work={state.view.current} expires={state.view.expires} result={state.result} send={send}
-        dismiss={()=>show({...state,result:undefined})}/>}
+        dismiss={()=>{discard();show({...state,result:undefined})}}/>}
       <Connections key={state.connections.mode} state={state.connections} work={state.view.current} send={send}/>
     </>}
     consultation={state.paired&&<Contribution key={state.revision} token={token} workspace={state.revision} tasks={state.view.current?.tasks}/>}

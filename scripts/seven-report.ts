@@ -9,7 +9,8 @@ type Row={key:string,model:string,ledger:Ledger[],checks?:Record<string,boolean>
   passed:boolean,priorSupport:boolean,withdrawn?:string,attempted?:string[],participants?:string[],stop?:string,failed?:boolean}
 const roots=process.argv.slice(2)
 requireThat(roots.length>=1&&roots.length<=4)
-const stages=Object.keys(outputs)
+// Preserve EXP-129 columns as additional stages become available.
+const stages=Object.keys(outputs).filter(stage=>stage!=='review')
 const integer=(n:number)=>{requireThat(Number.isSafeInteger(n)&&n>=0);return n}
 console.log(['series','job','model','stop','passed','met','checks','evidence','requests','emails','sources',
   'withdrawals','priorSupport','calls','input','output','inferenceMs','wallMs','maxSampledRssKiB','nonstop',...stages].join(','))

@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 7 · Check the finished work · 21 December 2026
+
+Owners can [request a separate check](alpha-7.md#try-it-in-your-project) of a private draft and compare the advice with the original. In [EXP-130](experiments/EXP-130.md), a blinded development agent judged four of six drafts usable after quick review, up from two. Both review modes retained a wrong quantity. The same three jobs passed with relevant and unrelated personal histories at matched input lengths. A discovery change avoided three requests but still missed a cost. Keep review optional and test independent recomputation before trusting advice about quantities or commitments.
+
 ## Alpha 7 · Reasoning together · 21 December 2026
 
 [The workspace](alpha-7.md) can generate a private local draft with a selected record. The [native rehearsal](alpha-7-mobile.md) remains disconnected from physical phones. A separate [bounded collaboration study](experiments/EXP-129.md) used local inference for asking, replying and drafting. Three nodes produced a workable lamp plan. A guest supplied material entry and privacy conditions. The European brief was unsuitable for use despite successful replacement of a withdrawing party. Private history helped on a four-job sample, relationship context showed negative transfer and the proposed method was retired. Keep automated outreach disabled. The next comparison needs time- and length-matched irrelevant history, independent grading of commitments and an evidence-equivalent reader.

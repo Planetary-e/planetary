@@ -1,6 +1,6 @@
 # Planetary
 
-**[Alpha 7 private draft](docs/alpha-7.md#try-it-in-your-project)** · With local Gemma, run `npm run alpha:7` and prepare a private draft from a fictional objective and one optional record. [Multi-agent trials](docs/alpha-7.md#run-the-study) and the [native simulator](docs/alpha-7-mobile.md) run separately. Physical access is off.
+**[Alpha 7 private draft](docs/alpha-7.md#try-it-in-your-project)** · With local Gemma, run `npm run alpha:7` and prepare a private draft from a fictional objective and one optional record. Select **Check this draft** for a separate local review. [Multi-agent trials](docs/alpha-7.md#run-the-study) and the [native simulator](docs/alpha-7-mobile.md) run separately. Physical access is off.
 
 **[Alpha 6 local preview](docs/alpha-6.md)** · Run `npm run alpha:6` to [continue a project, pair a local companion and ask for help](docs/alpha-6.md#one-running-service). No public access or personal data.
 

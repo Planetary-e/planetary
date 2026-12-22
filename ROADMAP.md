@@ -4,7 +4,7 @@
 
 ## Alpha 7 · Reasoning together
 
-[Try one private draft](docs/alpha-7.md). Test whether experience helps agents obtain missing evidence and turn it into usable work. Compare the final document with a single reader given the same sources. Require independent checks of conditions, quantities and unsupported instructions before expanding the population or delegating actions. Keep the [physical phone locked](docs/alpha-7-mobile.md) pending security review and authorization.
+[Draft and check one proposal locally](docs/alpha-7.md). After [EXP-130](docs/experiments/EXP-130.md), prioritize independent recomputation and evidence for each proposed commitment. Test whether experience helps agents obtain missing evidence and turn it into usable work. Compare the final document with a single reader given the same sources. Require independent checks of conditions, quantities and unsupported instructions before expanding the population or delegating actions. Keep the [physical phone locked](docs/alpha-7-mobile.md) pending security review and authorization.
 
 ## Alpha 6 · The People’s Network
 
