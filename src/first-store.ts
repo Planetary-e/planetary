@@ -200,7 +200,30 @@ export function firstStore(name:string,clock=Date.now) {
     // A changed ticket or a newly expired record needs a fresh review.
     const approval=(state:Workspace,head:string)=>head+'/'+(expiration(state)??'')
     prune()
+    // Device-specific choices stay out of portable project backups.
+    const purpose=Buffer.from('planetary/inference-choices/v1/'+name)
+    function choices(){
+      db.exec('CREATE TABLE IF NOT EXISTS inference_choices(id INTEGER PRIMARY KEY CHECK(id=1), body BLOB NOT NULL) STRICT')
+    }
     return {initial,save,keep,forget,
+      readChoices(){
+        choices()
+        const row=db.prepare('SELECT body FROM inference_choices WHERE id=1').get()
+        if(!row)return
+        const body=Buffer.from(row.body as Uint8Array)
+        const cipher=createDecipheriv('aes-256-gcm',key,body.subarray(0,12))
+        cipher.setAAD(purpose)
+        cipher.setAuthTag(body.subarray(-16))
+        return JSON.parse(Buffer.concat([cipher.update(body.subarray(12,-16)),cipher.final()]).toString())
+      },
+      saveChoices(value:object){
+        choices()
+        const nonce=randomBytes(12)
+        const cipher=createCipheriv('aes-256-gcm',key,nonce)
+        cipher.setAAD(purpose)
+        const body=Buffer.concat([nonce,cipher.update(JSON.stringify(value)),cipher.final(),cipher.getAuthTag()])
+        db.prepare('INSERT OR REPLACE INTO inference_choices VALUES(1,?)').run(body)
+      },
       workspace(){
         prune()
         if(link?.writer)registry.resume(link)

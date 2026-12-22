@@ -2,6 +2,12 @@
 
 **Design goal awaiting verification.** Privacy limits visible content. Anonymity protects identity against a specified observer. Unlinkability limits the ability to connect actions. State the observer, data, duration and evidence for each claim. Network anonymity remains unproven in the pilot.
 
+## Alpha 8 · Optional assistance
+
+[Setup](docs/alpha-8.md) starts with no disclosure or extra spending. Opening a sign-in link shares registration and connection details with OpenAI. Discovery uses a separate account request. A model receives the exact approved brief or synthetic test and provider metadata. Names and copied replies can be sensitive even in a short summary. Use only your own fictional text. Pseudonyms do not establish anonymity. Sharing and spending declarations require the owner to check the facts. Planetary cannot see the provider’s credit controls.
+
+The owner service keeps the preview briefly in memory and stores up to 100 encrypted audit entries including model, task category, grade, timing, tokens when reported and optional feedback. Prompts and model prose do not enter this log. Explicitly saved tasks enter the project. Local credentials and keys share the disk. See [provider security and limitations](docs/alpha-8-providers.md). Erasing the workspace cannot recall external disclosures. No telemetry is collected.
+
 ## Alpha 7 local study
 
 Use fictional material only. In the [owner preview](docs/alpha-7.md), start each local draft with explicit approval of the objective, success criterion and at most one optional eligible note. The optional second reading requires another approval of the same draft and original inputs. The server checks a one-use challenge, a digest of those inputs, the current project revision and the original deadline. Hiding or dismissing an unchecked draft attempts to discard the challenge immediately. If offline, an unused challenge remains bounded by its original deadline. A new review never replaces the draft or contacts anyone. Completed usage totals persist. Browser output is temporary. Keep the local launcher private. The companion cannot receive drafts. Model text is unverified and grants no authorization.

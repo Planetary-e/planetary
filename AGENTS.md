@@ -10,6 +10,8 @@ Read [engineering progress](docs/progress.md) before resuming the local network.
 
 ## Default product priority
 
+For [Alpha 8](docs/alpha-8.md), run `npm run test:alpha:8` with local Chromium, `node scripts/eight-qualification.ts` and the [sovereignty checks](docs/experiments/EXP-135.md#reproduce). Keep provider contract fixtures offline. Never use an existing account to replace missing evidence. Distinguish the three [local diagnostics](docs/experiments/EXP-139.md) from matched comparisons.
+
 For [Alpha 7](docs/alpha-7.md), preserve [Decision 111](docs/decisions/111-reasoning.md) and the frozen evaluator. Run `node --test tests/seven-*.cases.ts` before local model, transport or native checks. Use disposable fictional data. Keep weights, working directories, activation links and individual outputs outside Git. Verify final prose separately from checklist scores.
 
 For [Alpha 6](docs/alpha-6.md), preserve [Decision 109](docs/decisions/109-role-evidence.md). Keep owner, participant and review grants separate. Start with `node --test tests/alpha-six-owner.cases.ts`, build and run the [companion](docs/alpha-6-mobile.md) and [network](docs/alpha-6-network.md) checks on supported hardware. Keep all devices synthetic and local. The paired owner and the isolated shared-goal supervisor have different trust boundaries. Report the checklist control separately. For [project sessions](docs/decisions/110-project-sessions.md) run the [integrated checks](docs/alpha-6.md#verify-the-service). Keep launchers, device keys and temporary participant responses outside the owner record.

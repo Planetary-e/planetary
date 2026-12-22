@@ -10,7 +10,7 @@ import './objective.css'
 
 type Send = (action:ObjectiveAction)=>void
 type Work = NonNullable<ObjectiveView['current']>
-type Props = {notice?:string,recovery?:React.ReactNode,letter?:import('../src/objective/contract.ts').MailReview,dismiss:()=>void,connections?:React.ReactNode,consultation?:React.ReactNode,view:ObjectiveView,send:Send,busy:boolean,cancel:()=>void,error:string,classic:()=>void}
+type Props = {welcome?:React.ReactNode,onboarding?:boolean,notice?:string,recovery?:React.ReactNode,letter?:import('../src/objective/contract.ts').MailReview,dismiss:()=>void,connections?:React.ReactNode,consultation?:React.ReactNode,view:ObjectiveView,send:Send,busy:boolean,cancel:()=>void,error:string,classic:()=>void}
 const primary='button button-primary'
 const secondary='button button-secondary'
 const danger='button button-danger'
@@ -321,7 +321,7 @@ function Outcome({work,send}:{work:Work,send:Send}){
   </section>
 }
 
-export function Objectives({notice,recovery,letter,dismiss,connections,consultation,view,send,busy,cancel,error,classic}:Props){
+export function Objectives({welcome,onboarding,notice,recovery,letter,dismiss,connections,consultation,view,send,busy,cancel,error,classic}:Props){
   const [creating,create]=useState(false)
   const {current}=view
   useEffect(()=>{
@@ -335,11 +335,12 @@ export function Objectives({notice,recovery,letter,dismiss,connections,consultat
       <span className="ob-owner"><Icon name="lock" size={16}/> Inés Vidal · Fictional owner</span>
     </div></header>
     <main className="planetary-main">
-      {busy&&<div className="ob-notice" role="status">Working locally… <button className={secondary} onClick={cancel}>Cancel</button></div>}
+      {busy&&<div className="ob-notice" role="status">{welcome?'Working…':'Working locally…'} <button className={secondary} onClick={cancel}>Cancel</button></div>}
       {notice&&!error&&!busy&&<div className="ob-notice" role="status">{notice}</div>}
       {error&&<div className="ob-notice" role="alert">{error}</div>}
       <fieldset className="interaction" disabled={busy}>
-        <div className="ob-bar">
+        {!creating&&welcome}
+        {!onboarding&&<><div className="ob-bar">
           <div className="eyebrow">Personal workspace · Private</div>
           {view.goals.length>0&&<div className="ob-switch">
             <label htmlFor="ob-saved">Saved objectives</label>
@@ -382,18 +383,19 @@ export function Objectives({notice,recovery,letter,dismiss,connections,consultat
               <p>Start with a plan, check the evidence and decide who could help. No account, payment or AI model needed.</p>
               <p>Keep this device and launcher private. The encrypted workspace and its key share this computer.</p>
             </section>}
-            <Preferences view={view} send={send}/>
+            {!welcome&&<Preferences view={view} send={send}/>}
             <Memory view={view} send={send}/>
             <Procedure view={view} send={send}/>
             <Learning view={view} send={send}/>
             <Intelligence view={view}/>
             {recovery}
-            <button className={secondary} onClick={classic}>Open Alpha 3</button>
+            {!welcome&&<button className={secondary} onClick={classic}>Open Alpha 3</button>}
             <button className={danger} onClick={()=>{
-              if(confirm('Erase your objectives, notes, contact preferences, results and learning from this workspace?'))send({kind:'erase'})
+              if(confirm('Erase your objectives, notes, contact preferences, results and learning from this workspace?'+
+                (welcome?' This removes the local ChatGPT login. To revoke access at OpenAI, disconnect before erasing.':'')))send({kind:'erase'})
             }}>Erase workspace</button>
           </aside>
-        </div>
+        </div></>}
       </fieldset>
     </main>
   </div>

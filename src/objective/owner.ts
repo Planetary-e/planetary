@@ -48,6 +48,11 @@ export function words(input:string){
   return new Set((input.normalize('NFKC').toLowerCase().match(/[\p{L}\d]+/gu)??[])
     .filter(x=>x.length>1&&!common.has(x)).map(x=>x.length>4?x.replace(/s$/,''):x))
 }
+// A typed brief cannot authorize a contact's inclusion, even after withdrawal.
+export function mentionsParticipant(brief:string){
+  const tokens=words(brief)
+  return tokens.has('mira')||listings.some(x=>tokens.has(x.name.toLowerCase()))
+}
 function overlap(query:Set<string>,text:string){
   return [...words(text)].filter(x=>query.has(x)).length
 }

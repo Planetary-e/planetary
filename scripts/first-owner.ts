@@ -1,3 +1,4 @@
+import {assistant,type Setup} from '../src/eight/assistant.ts'
 import { draftSources } from '../src/objective/draft-source.ts'
 import { ownerConnections,localOptions,type Options } from './owner-connections.ts'
 import { think,reread,type DraftEngine } from './seven-owner.ts'
@@ -18,16 +19,24 @@ import { allowance, contribution, current, edit, invitation, type RequestCard } 
 import { firstStore } from '../src/first-store.ts'
 import { localPolicy, reviewer, reviewScope, type Review } from '../src/owner-router.ts'
 import { Blocked, requireThat } from '../src/policy.ts'
-import { runtime,writeLauncher } from '../src/runtime.ts'
+import { runtime,nodeDirectory,writeLauncher } from '../src/runtime.ts'
 import { changeStudy,preview,studyView,type Pending,type PersonalResult } from '../src/tools/personal-advice.ts'
 import { change,display,expiration,fresh,type Services } from '../src/objective/workspace.ts'
 
-export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:Services={},pair?:Consultation,options?:Options,draftEngine?:DraftEngine) {
+export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:Services={},pair?:Consultation,options?:Options,draftEngine?:DraftEngine,setup?:Setup) {
   requireThat(!options||alpha4&&!pair)
   const comparison=privateComparison()
   const name='first-owner'
   const store=firstStore(name)
   if(alpha4&&!store.workspace())store.saveWorkspace(fresh(Date.now()))
+  requireThat(!setup||!!options)
+  const eight=setup&&assistant(nodeDirectory('a',name),store,setup)
+  function workspace(){
+    const state=store.workspace()
+    // The legacy model switches are independent of this node's new policy.
+    if(eight&&state)state.resources={draft:'rules',dependency:'rules',memory:'rules'}
+    return state
+  }
   const token=randomBytes(32).toString('hex')
   const review=reviewer()
   let origin='',revision=randomUUID(),p=store.initial
@@ -43,7 +52,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
   let active:AbortController|undefined
   let closed=false
   const connections=options&&ownerConnections(options,{
-    workspace:store.workspace,
+    workspace,
     saveWorkspace(next){
       requireThat(!closed&&!active&&connections?.state().mode==='companion')
       store.saveWorkspace(next)
@@ -52,14 +61,14 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
     }
   })
   const attached=()=>({connections:connections?.state(),paired:(pair||connections?.session())?true:undefined})
-  const seven=!!connections&&process.env.PLANETARY_SEVEN==='1'
+  const seven=!eight&&!!connections&&process.env.PLANETARY_SEVEN==='1'
   function snapshot(view:ObjectiveView){
     const work=view.current
     const canThink=seven&&connections?.state().mode==='off'&&view.resources.draft==='gemma'&&
       view.resources.dependency==='gemma'&&work?.confirmed&&!work.closed&&!work.grounding?.blocked&&
       !work.answer?.held&&!work.catchUp.conflicts.length&&work.plan.mode!=='reconsider'
     const sources=canThink&&work&&(!view.resources.memory||view.resources.memory==='gemma')?draftSources(work):[]
-    return {revision,...attached(),view,recovery:pair?undefined:store.recoveryState(),canThink:canThink||undefined,draftSources:sources.length?sources:undefined}
+    return {revision,...attached(),view,eight:eight?.status(),recovery:pair?undefined:store.recoveryState(),canThink:canThink||undefined,draftSources:sources.length?sources:undefined}
   }
   const server=createServer(async (req,res)=>{
     try{
@@ -68,14 +77,15 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
       requireThat(!closed)
       const exchange=pair??connections?.session()
       if(alpha4&&exchange&&path==='/api/contribution'){
-        await contributionRequest(exchange,req,res,origin,token,()=>({revision,busy:!!active,view:display(store.workspace()!,Date.now())}),!!connections)
+        await contributionRequest(exchange,req,res,origin,token,()=>({revision,busy:!!active,view:display(workspace()!,Date.now())}),!!connections)
         return
       }
       const objectives=alpha4&&path==='/api/objectives'
       const managing=connections&&path==='/api/connections'
       const recovery=alpha4&&!pair&&path==='/api/recovery'&&req.method==='POST'
+      const assisting=eight&&path==='/api/assist'&&req.method==='POST'
       const reasoning=seven&&path==='/api/reasoning'&&req.method==='POST'
-      requireThat((objectives||managing||recovery||reasoning||path==='/api/first')&&req.headers.authorization==='Bearer '+token)
+      requireThat((objectives||managing||recovery||reasoning||assisting||!eight&&path==='/api/first')&&req.headers.authorization==='Bearer '+token)
       let personalResult:PersonalResult|undefined
       let answer:Review|undefined,tools:ToolResponse|undefined,advice:Advice|undefined,comparisonFailed=false
       if(req.method==='POST'){
@@ -94,13 +104,33 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         // exact session the owner saw, never for a replacement device.
         const revoke=managing&&command.kind==='disconnect'&&typeof command.grant==='string'&&command.grant===connections.state().grant
         requireThat(!closed&&(expected===revision||revoke),'This view has changed. Reload before continuing.')
+        if(assisting){
+          shape(data,'command,expires,revision')
+          shape(command,'kind,request')
+          const state=workspace()
+          requireThat(!active&&!res.destroyed&&command.kind==='assist'&&connections?.state().mode==='off'&&state&&
+            data.expires===(expiration(state)??null)&&(!data.expires||now<data.expires),'End active sessions and refresh before using assistance.')
+          const control=active=new AbortController()
+          res.once('close',()=>control.abort())
+          const issued=revision=randomUUID()
+          clearPending()
+          try{
+            const signal=AbortSignal.any([control.signal,AbortSignal.timeout(Math.min(120000,data.expires?data.expires-now:120000))])
+            const reply=await eight.run(command.request,display(state,now),signal)
+            requireThat(!closed&&!signal.aborted&&revision===issued&&(!data.expires||Date.now()<data.expires))
+            res.setHeader('Content-Type','application/json')
+            res.end(JSON.stringify({...snapshot(display(workspace()!,Date.now())),reply}))
+          }finally{active=undefined}
+          return
+        }
+        eight?.discard()
         if(recovery){
           const hardware=store.recoveryState().hardware
           shape(data,hardware?'command,expires,revision,station':'command,expires,revision')
           requireThat(!hardware||data.station===true,'Review the hardware recovery station before continuing.')
           requireThat(!active&&!res.destroyed&&(!connections||connections.state().mode==='off'),
             'End active sessions before managing a backup.')
-          const state=store.workspace()
+          const state=workspace()
           requireThat(state&&data.expires===(expiration(state)??null)&&command.approved===true,
             'Refresh the workspace and confirm your choice.')
           if(command.kind==='reviewBackup'){
@@ -119,13 +149,13 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           switch(command.kind){
             case 'createBackup':delivery=store.backup(command.excluded,command.follow===true);break
             case 'revokeBackup':store.revokeBackup();break
-            case 'restoreBackup':store.restore(command.archive,command.code,command.review);break
+            case 'restoreBackup':store.restore(command.archive,command.code,command.review);eight?.reset();break
             default:throw new Blocked('Unknown recovery operation.')
           }
           clearPending()
           revision=randomUUID()
           res.setHeader('Content-Type','application/json')
-          res.end(JSON.stringify({...snapshot(display(store.workspace()!,Date.now())),delivery}))
+          res.end(JSON.stringify({...snapshot(display(workspace()!,Date.now())),delivery}))
           return
         }
         if(reasoning){
@@ -141,7 +171,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           const checking=command.kind==='reread'
           shape(command,checking?'approved,artifact,challenge,criterion,goal,kind,project,source,until':
             'approved,criterion,goal,kind,project,source,until')
-          const state=store.workspace()
+          const state=workspace()
           requireThat(!active&&!res.destroyed&&state&&state.created<=now&&data.expires===(expiration(state)??null))
           const {view,canThink,draftSources:choices}=snapshot(display(state,now))
           const work=view.current
@@ -197,7 +227,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         if(managing){
           shape(data,'command,expires,revision')
           requireThat(!active)
-          const state=store.workspace()
+          const state=workspace()
           requireThat(state&&(revoke||data.expires===(expiration(state)??null)),'This view has expired. Reload before continuing.')
           const control=active=new AbortController()
           res.once('close',()=>control.abort())
@@ -210,13 +240,14 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           }catch(error){if(control.signal.aborted)await connections.close();throw error}
           finally{active=undefined}
           res.setHeader('Content-Type','application/json')
-          res.end(JSON.stringify(snapshot(display(store.workspace()!,Date.now()))))
+          res.end(JSON.stringify(snapshot(display(workspace()!,Date.now()))))
           return
         }
         if(objectives){
+          requireThat(!eight||command.kind!=='resources')
           shape(data,'command,expires,revision')
           requireThat(!active)
-          const state=store.workspace()
+          const state=workspace()
           requireThat(state&&data.expires===(expiration(state)??null),'This view has expired. Reload before continuing.')
           const control=active=new AbortController()
           res.once('close',()=>control.abort())
@@ -237,6 +268,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
               onConditions:result=>{conditionCheck={result,action:command}},
               onFinding:result=>{finding={...(command.kind==='useReader'?{quick:true as const}:{}),question:command.question,broader:command.broader===true,labels:command.labels===true,topics:command.topics,result}},onProposal:claim=>{proposal={claim,input:command.input}},onReview:result=>{review={result,action:command}}})
             requireThat(!signal.aborted&&revision===issued)
+            if(command.kind==='erase')eight?.reset(true)
             store.saveWorkspace(next)
             if(command.kind==='letter'){
               letter=await correspond(command.question,signal)
@@ -245,7 +277,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
             revision=randomUUID()
           }finally{active=undefined}
           res.setHeader('Content-Type','application/json')
-          const view=display(store.workspace()!,Date.now())
+          const view=display(workspace()!,Date.now())
           if(conditionCheck&&(!data.expires||view.now<data.expires))view.conditionCheck=conditionCheck
           if(finding&&(!data.expires||view.now<data.expires))view.finding=finding
           if(proposal&&(!data.expires||view.now<data.expires))view.proposal=proposal
@@ -359,7 +391,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         return
       }
       if(objectives){
-        const state=store.workspace()
+        const state=workspace()
         requireThat(state)
         res.setHeader('Content-Type','application/json')
         res.end(JSON.stringify(snapshot(display(state,Date.now()))))
@@ -389,6 +421,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
     closed=true
     clearPending()
     comparison.erase()
+    eight?.close()
     active?.abort()
     server.close()
     server.closeAllConnections()
@@ -402,11 +435,12 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const six=process.argv.includes('--alpha-six')
   const five=six||process.argv.includes('--alpha-five')
   const alpha4=five||process.argv.includes('--alpha-four')
+  const eight=six&&process.argv.includes('--alpha-eight')
   const recovered=process.argv.includes('--recovered')
   requireThat(!recovered||six)
   if(six)process.env.PLANETARY_RECOVERY_DIR??=resolve(runtime(),'owner-recovery')
-  process.env.PLANETARY_RUNTIME=resolve(runtime(),recovered?'recovered-owner':six?'alpha-six':five?'alpha-five':alpha4?'alpha-four':'alpha-three')
-  const app=await firstOwner(undefined,alpha4,{},undefined,six?localOptions():undefined)
+  process.env.PLANETARY_RUNTIME=resolve(runtime(),eight?(recovered?'recovered-eight':'alpha-eight'):recovered?'recovered-owner':six?'alpha-six':five?'alpha-five':alpha4?'alpha-four':'alpha-three')
+  const app=await firstOwner(undefined,alpha4,{},undefined,six?localOptions():undefined,undefined,eight?{}:undefined)
   console.log('Open the private launcher on this computer · '+app.launcher)
   process.once('SIGINT',()=>void app.close())
   process.once('SIGTERM',()=>void app.close())
