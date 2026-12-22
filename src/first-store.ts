@@ -1,4 +1,5 @@
-import { expiration,pruned,type Workspace } from './objective/workspace.ts'
+import { recoveryRegister,type BackupLink } from './owner-recovery.ts'
+import { expiration,forBackup,fresh as seed,pruned,type Workspace } from './objective/workspace.ts'
 import { liveStudy,type PersonalStudy } from './tools/personal-advice.ts'
 import { blank,pruneLibrary,type Library } from './tools/library.ts'
 import { livePreparation } from './preparation.ts'
@@ -30,36 +31,38 @@ export function firstStore(name:string,clock=Date.now) {
     requireThat(row||fresh,'Project data missing. Restore your original workspace.')
     const key=memoryKey('a',name,'software',!!row)
     // A previous build would export unknown fields in the owner record.
-    // Builds without minimum reach (v3), evidence holds (v4) or learning controls (v5–16) or separate validity (v17) or attributed claims (v18) or memory processing and trials (v19) or context trials (v20) or separate headings (v21) or reader qualification (v22) or role outcomes and conversation (v23) must fail closed.
-    const aad=(version:1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23)=>Buffer.from('planetary/first-owner/v'+version+'/'+name)
+    // Builds without minimum reach (v3), evidence holds (v4) or learning controls (v5–16) or separate validity (v17) or attributed claims (v18) or memory processing and trials (v19) or context trials (v20) or separate headings (v21) or reader qualification (v22), role outcomes and conversation (v23) or an outstanding backup (v24) must fail closed.
+    const aad=(version:1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24)=>Buffer.from('planetary/first-owner/v'+version+'/'+name)
+    const registry=recoveryRegister(db)
+    let link:BackupLink|undefined
     let workspace:Workspace|undefined
     let study:PersonalStudy|undefined
     let tools:Library|undefined
-    function write(p:Portfolio,notes:Outcome[],saved=tools,personal:PersonalStudy|null|undefined=study,objectives=workspace) {
+    function write(p:Portfolio,notes:Outcome[],saved=tools,personal:PersonalStudy|null|undefined=study,objectives=workspace,backup:BackupLink|null|undefined=link) {
       if(saved&&!saved.pending&&!saved.learning&&!Object.keys(saved.slots).length)saved=undefined
       const nonce=randomBytes(12)
       const cipher=createCipheriv('aes-256-gcm',key,nonce)
       const hasChecks=p.projects.some(project=>project.offers.some(o=>o.checks!==undefined))
-      cipher.setAAD(aad(objectives?.goals.some(g=>g.answer?.earlier||g.answers.some(a=>a.reviewUntil))?23:objectives?.goals.some(g=>g.study?.pilot)?22:objectives?.headings?21:objectives?.goals.some(g=>g.study?.context)?20:objectives?.resources?.memory||objectives?.goals.some(g=>g.study)?19:
+      cipher.setAAD(aad(backup?24:objectives?.goals.some(g=>g.answer?.earlier||g.answers.some(a=>a.reviewUntil))?23:objectives?.goals.some(g=>g.study?.pilot)?22:objectives?.headings?21:objectives?.goals.some(g=>g.study?.context)?20:objectives?.resources?.memory||objectives?.goals.some(g=>g.study)?19:
         objectives?.notes.some(n=>n.claim)?18:objectives?.notes.some(n=>n.validUntil!==undefined)?17:objectives?16:personal?13:saved?12:p.preparation?11:p.evolution?.trial?10:p.evolution?9:p.comparison?.version===2?8:p.comparison?7:p.guidance?6:p.learning?5:hasChecks?4:p.projects.some(project=>project.minimum)?3:notes.length?2:1))
-      const state={...p,outcomes:notes.length?notes:undefined,personalStudy:personal??undefined,objectives}
+      const state={...p,backup:backup??undefined,outcomes:notes.length?notes:undefined,personalStudy:personal??undefined,objectives}
       const body=Buffer.concat([nonce,cipher.update(JSON.stringify(saved?{...state,toolLibrary:saved}:state)),cipher.final(),cipher.getAuthTag()])
       db.prepare('INSERT OR REPLACE INTO projects VALUES(1,?)').run(body)
     }
-    function load():Portfolio&{outcomes?:Outcome[],toolLibrary?:Library,personalStudy?:PersonalStudy,objectives?:Workspace} {
+    function load():Portfolio&{outcomes?:Outcome[],toolLibrary?:Library,personalStudy?:PersonalStudy,objectives?:Workspace,backup?:BackupLink} {
       if(!row){
         const initial=portfolio(clock())
         write(initial,[])
         return initial
       }
       const buf=Buffer.from(row.body as Uint8Array)
-      function open(version:1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23){
+      function open(version:1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24){
         const decipher=createDecipheriv('aes-256-gcm',key,buf.subarray(0,12))
         decipher.setAAD(aad(version))
         decipher.setAuthTag(buf.subarray(-16))
         return Buffer.concat([decipher.update(buf.subarray(12,-16)),decipher.final()])
       }
-      for(const version of [23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2] as const){
+      for(const version of [24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2] as const){
         let plain:Buffer
         try{plain=open(version)}catch{continue}
         return JSON.parse(plain.toString())
@@ -68,7 +71,11 @@ export function firstStore(name:string,clock=Date.now) {
     }
     // Older rows contain only the portfolio. Keep outcomes out of the
     // portable owner object and update both atomically in one encrypted row.
-    const {outcomes=[],toolLibrary,personalStudy,objectives,...initial}=load()
+    const {outcomes=[],toolLibrary,personalStudy,objectives,backup,...initial}=load()
+    if(backup){
+      registry.resume(backup)
+      link=backup
+    }
     workspace=objectives
     study=personalStudy
     tools=toolLibrary
@@ -96,6 +103,17 @@ export function firstStore(name:string,clock=Date.now) {
       owner=p
       notes=next
       schedule()
+    }
+    function saveObjectives(copy:Workspace){
+      const persist=()=>write(owner,notes,tools,study,copy,null)
+      if(link)registry.invalidate(link,persist)
+      else persist()
+      link=undefined
+      workspace=copy
+      schedule()
+    }
+    function pristine(){
+      return !link&&!!workspace&&JSON.stringify(workspace)===JSON.stringify(pruned(seed(workspace.created),clock()))
     }
     function prune(){
       const now=clock()
@@ -127,7 +145,8 @@ export function firstStore(name:string,clock=Date.now) {
       if(finished)study=undefined
       const learning=tools?.learning
       if(tools)pruneLibrary(tools,now)
-      if(refresh||finished||(learning&&!tools?.learning)||lapsed||ended||expired||removed||changed||valid.length!==notes.length)commit(owner,valid)
+      if(refresh&&link&&workspace)saveObjectives(workspace)
+      else if(refresh||finished||(learning&&!tools?.learning)||lapsed||ended||expired||removed||changed||valid.length!==notes.length)commit(owner,valid)
       else schedule()
     }
     function save(p:Portfolio,kind?:Edit['kind'],index?:number){
@@ -159,9 +178,28 @@ export function firstStore(name:string,clock=Date.now) {
     return {initial,save,keep,forget,
       workspace(){prune();return workspace&&pruned(workspace,clock())},
       saveWorkspace(next:Workspace){
-        const copy=pruned(next,clock())
-        write(owner,notes,tools,study,copy)
-        workspace=copy
+        saveObjectives(pruned(next,clock()))
+      },
+      recoveryState(){
+        prune()
+        return {issued:link?.issued,canRestore:pristine()}
+      },
+      backup(excluded:string[]=[]){
+        prune()
+        requireThat(workspace&&!link&&!pristine(),'Save work first or revoke the outstanding backup.')
+        const result=registry.issue(forBackup(workspace,excluded),clock(),next=>write(owner,notes,tools,study,workspace,next))
+        link=result.link
+        return {archive:result.archive,code:result.code}
+      },
+      revokeBackup(){
+        requireThat(workspace&&link)
+        saveObjectives(workspace)
+      },
+      restore(archive:string,code:string){
+        requireThat(workspace&&clock()>=workspace.created,'Check the device clock before restoring.')
+        prune()
+        requireThat(pristine(),'Restore only into a new workspace. Existing work cannot be replaced.')
+        workspace=registry.restore(archive,code,clock(),s=>write(owner,notes,tools,study,s,null))
         schedule()
       },
       personal(){prune();return structuredClone(study)},

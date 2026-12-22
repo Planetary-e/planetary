@@ -102,6 +102,15 @@ function removeNotes(s:Workspace,ids:string[]){
     }
   }
 }
+// Apply exactly the deletion rules used by the workspace to an export copy.
+// In particular, a private heading must never outlive an omitted note.
+export function forBackup(source:Workspace,excluded:string[]){
+  requireThat(Array.isArray(excluded)&&excluded.length<=source.notes.length&&
+    new Set(excluded).size===excluded.length&&excluded.every(id=>source.notes.some(n=>n.id===id)))
+  const copy=structuredClone(source)
+  removeNotes(copy,excluded)
+  return copy
+}
 function roleNotes(s:Workspace):RoleNote[]{
   return s.goals.flatMap(g=>g.answers.flatMap(a=>{
     if(!a.reviewUntil||!a.outcome)return []
