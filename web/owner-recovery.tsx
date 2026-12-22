@@ -1,10 +1,11 @@
 import {useEffect,useRef,useState} from 'react'
 
 export type RecoveryAction=
-  |{kind:'createBackup',excluded:string[],approved:true}|{kind:'revokeBackup',approved:true}
-  |{kind:'restoreBackup',archive:string,code:string,approved:true}
+  |{kind:'createBackup',follow?:true,excluded:string[],approved:true}|{kind:'revokeBackup',approved:true}
+  |{kind:'reviewBackup',archive:string,code:string,approved:true}
+  |{kind:'restoreBackup',archive:string,code:string,review:string,approved:true}
 export type RecoveryState={
-  recovery?:{issued?:number,canRestore:boolean}
+  recovery?:{issued?:number,canRestore:boolean,edited?:boolean,follow?:boolean}
   delivery?:{archive:string,code:string}
 }
 const primary='button button-primary'
@@ -29,18 +30,17 @@ function Restore({send}:{send:(a:RecoveryAction)=>void}){
     try{
       const archive=await file.text()
       if(!form.current||document.hidden||new FormData(form.current).get('code')!==inputs.get('code'))return
-      if(!confirm('Move these projects here and retire the original workspace? This consumes the backup.'))return
       form.current.reset()
       setNotice('')
-      send({kind:'restoreBackup',archive,code,approved:true})
+      send({kind:'reviewBackup',archive,code,approved:true})
     }catch{setNotice('Unable to read this file. Choose the original backup.')}
   }}>
-    <p>Close the original node first. Use the same private recovery folder. Moving here uses the backup once and retires the old launcher. Save any other work there first.</p>
+    <p>Close the original node first. Use this computer with its current recovery folder and separate local safety record. Moving here uses the backup once and retires the old launcher. Save any other work there first.</p>
     <p>AI stays off. Private checks and learning keep their previous limits. Reconnect devices and people separately.</p>
     <label>Backup file<input type="file" name="file" accept=".planetary" required/></label>
     <label>Recovery code<input name="code" type="password" autoComplete="off" autoCapitalize="none" spellCheck={false} required maxLength={32}/></label>
     {notice&&<p role="alert">{notice}</p>}
-    <button className={primary}>Restore my workspace</button>
+    <button className={primary}>Review backup</button>
   </form>
 }
 
@@ -53,17 +53,18 @@ function download(archive:string){
   setTimeout(()=>URL.revokeObjectURL(url),1000)
 }
 
-export function Recovery({recovery,delivery,connected,send,dismiss,notes}:RecoveryState&{
-  notes:{id:string,text:string}[],connected:boolean,send:(a:RecoveryAction)=>void,dismiss:()=>void
+export function Recovery({recovery,delivery,connected,send,dismiss,notes,openProjects}:RecoveryState&{
+  openProjects:number,notes:{id:string,text:string}[],connected:boolean,send:(a:RecoveryAction)=>void,dismiss:()=>void
 }){
   const [excluded,exclude]=useState<string[]>([])
+  const [follow,track]=useState(false)
   if(!recovery)return null
   return <details className="card">
     <summary>Back up or restore</summary>
     {connected?<p>End your active session to manage recovery.</p>:recovery.canRestore?<Restore send={send}/>:<>
       <p>Keep an encrypted copy of your projects, tasks, private notes, saved contacts and learned checks. Your original deadlines still apply.</p>
       <p>A restore retires this launcher. Save anything else you need first. The backup excludes Alpha 3, conversations, AI drafts, trials, role reviews, identity keys and connections.</p>
-      <p>Saved changes and record expiry here invalidate the file. Make another after editing. Keep the private recovery folder available while a backup is active.</p>
+      <p>Routine edits keep the file usable. Corrections, withdrawals and changes to permissions or learning can retire it. Expired records stay expired.</p>
       {recovery.issued===undefined?<><details>
         <summary>Choose notes · {notes.length-excluded.length} of {notes.length} included</summary>
         <small>Clear any notes you want to leave here. Review text you copied into project tasks separately.</small>
@@ -73,15 +74,24 @@ export function Recovery({recovery,delivery,connected,send,dismiss,notes}:Recove
           {n.text}
         </label>)}
       </details>
-      <button className={primary} onClick={()=>send({kind:'createBackup',excluded,approved:true})}>Create encrypted backup</button></>:<>
+      {openProjects>0&&<label className="ob-task">
+        <input type="checkbox" checked={follow} onChange={e=>track(e.target.checked)}/>
+        <span>Keep task updates for currently open projects</span>
+      </label>}
+      <p>{openProjects&&follow?'Keep new manual tasks and completion changes for these projects in the encrypted recovery folder. New notes and projects stay out.':'Save a snapshot of the workspace as it is now. Later edits stay out.'}</p>
+      <button className={primary} onClick={()=>{
+        send({kind:'createBackup',excluded,approved:true,...(openProjects&&follow?{follow:true as const}:{})})
+        track(false)
+      }}>Create encrypted backup</button></>:<>
         <p>Backup created {new Date(recovery.issued).toLocaleString()}.</p>
+        <p>{recovery.follow?'Task updates are included for projects open at backup time.':'This is a fixed snapshot.'} {recovery.edited&&'You have made changes since then. New notes and projects are outside this backup.'}</p>
         {delivery&&<div className="ob-tint">
           <p>Save the recovery code separately before downloading. It disappears after two minutes or when you leave this tab.</p>
           <code aria-label="Recovery code">{delivery.code}</code>
           <div className="actions"><button className={primary} onClick={()=>download(delivery.archive)}>Download encrypted backup</button></div>
           <div className="actions"><button className={secondary} onClick={dismiss}>Hide backup details</button></div>
         </div>}
-        <p>Keep the current recovery folder. The file and code alone cannot restore your work. If either is lost, revoke this backup and make a new one.</p>
+        <p>Keep the recovery folder and this computer’s separate safety record. If the folder is missing or out of date, reopen the current original workspace first to rebuild it. To change what is included, revoke the backup and make a new one.</p>
         <button className="button button-danger" onClick={()=>{
           if(confirm('Permanently invalidate this backup? Your work here stays intact.'))send({kind:'revokeBackup',approved:true})
         }}>Revoke backup</button>

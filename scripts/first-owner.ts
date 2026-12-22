@@ -101,12 +101,23 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           const state=store.workspace()
           requireThat(state&&data.expires===(expiration(state)??null)&&command.approved===true,
             'Refresh the workspace and confirm your choice.')
-          shape(command,command.kind==='restoreBackup'?'approved,archive,code,kind':command.kind==='createBackup'?'approved,excluded,kind':'approved,kind')
+          if(command.kind==='reviewBackup'){
+            shape(command,'approved,archive,code,kind')
+            const review=store.reviewBackup(command.archive,command.code)
+            res.setHeader('Content-Type','application/json')
+            res.end(JSON.stringify(review))
+            return
+          }
+          if(command.kind==='restoreBackup'){
+            shape(command,'approved,archive,code,kind,review')
+            requireThat(typeof command.review==='string')
+          }else shape(command,command.kind==='createBackup'&&command.follow===true?'approved,excluded,follow,kind':
+            command.kind==='createBackup'?'approved,excluded,kind':'approved,kind')
           let delivery
           switch(command.kind){
-            case 'createBackup':delivery=store.backup(command.excluded);break
+            case 'createBackup':delivery=store.backup(command.excluded,command.follow===true);break
             case 'revokeBackup':store.revokeBackup();break
-            case 'restoreBackup':store.restore(command.archive,command.code);break
+            case 'restoreBackup':store.restore(command.archive,command.code,command.review);break
             default:throw new Blocked('Unknown recovery operation.')
           }
           clearPending()

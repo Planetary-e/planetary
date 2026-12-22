@@ -1,7 +1,7 @@
 import {DatabaseSync} from 'node:sqlite'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {mkdtempSync,realpathSync,rmSync,readFileSync,writeFileSync,renameSync} from 'node:fs'
+import {chmodSync,cpSync,mkdtempSync,readdirSync,realpathSync,rmSync,readFileSync,writeFileSync,renameSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {firstStore} from '../src/first-store.ts'
@@ -9,11 +9,20 @@ import {change,display,fresh} from '../src/objective/workspace.ts'
 import type {ObjectiveAction} from '../src/objective/contract.ts'
 import {hour} from '../src/policy.ts'
 
+// Node may create the copy with default directory permissions. Make sure
+// replay tests exercise freshness checks, not just rejection of public paths.
+function snapshot(src:string,dest:string){
+  cpSync(src,dest,{recursive:true})
+  chmodSync(dest,0o700)
+}
+
 type Book=ReturnType<typeof firstStore>
 function fixture(t:import('node:test').TestContext){
   const root=realpathSync(mkdtempSync(join(tmpdir(),'planetary-recovery-')))
   const before=process.env.PLANETARY_RUNTIME,dir=process.env.PLANETARY_RECOVERY_DIR
+  const priorWitness=process.env.PLANETARY_RECOVERY_WITNESS_DIR
   const files=join(root,'separate')
+  process.env.PLANETARY_RECOVERY_WITNESS_DIR=join(root,'witness')
   process.env.PLANETARY_RECOVERY_DIR=files
   let now=Date.now()
   const books=new Set<Book>()
@@ -21,6 +30,8 @@ function fixture(t:import('node:test').TestContext){
     for(const b of books)b.close()
     if(before===undefined)delete process.env.PLANETARY_RUNTIME
     else process.env.PLANETARY_RUNTIME=before
+    if(priorWitness===undefined)delete process.env.PLANETARY_RECOVERY_WITNESS_DIR
+    else process.env.PLANETARY_RECOVERY_WITNESS_DIR=priorWitness
     if(dir===undefined)delete process.env.PLANETARY_RECOVERY_DIR
     else process.env.PLANETARY_RECOVERY_DIR=dir
     rmSync(root,{recursive:true,force:true})
@@ -202,4 +213,237 @@ test('Recovery · leaving a note behind also removes its saved heading without e
   target.restore(archive,code)
   assert(!target.workspace()!.headings)
   assert(!target.workspace()!.notes.some(n=>n.id===id))
+})
+
+test('Recovery · rolling the folder and vault back together cannot undo revocation',async t=>{
+  const {root,source,open,close,files,edit}=fixture(t)
+  await edit(source,start)
+  const {archive,code}=source.backup()
+  close(source)
+  const folder=join(root,'old-folder'),vault=join(root,'old-vault')
+  snapshot(files,folder)
+  snapshot(join(root,'source'),vault)
+  const live=open('source')
+  live.revokeBackup()
+  close(live)
+  renameSync(files,files+'-retired')
+  renameSync(folder,files)
+  const clean=open('clean')
+  assert.throws(()=>clean.restore(archive,code))
+  assert(clean.recoveryState().canRestore)
+  assert.throws(()=>open('old-vault'),/records disagree/)
+  renameSync(files,files+'-stale')
+  assert.throws(()=>open('old-vault'),/records disagree/)
+  assert(!open('source').recoveryState().issued)
+})
+
+test('Recovery · rollback of either individual record after a move cannot spend the file twice',async t=>{
+  const {root,source,open,close,files,edit}=fixture(t)
+  await edit(source,start)
+  const {archive,code}=source.backup()
+  close(source)
+  const witness=join(root,'witness')
+  for(const path of [witness,files])snapshot(path,path+'-copy')
+  const first=open('first')
+  first.restore(archive,code)
+  close(first)
+  for(const path of [witness,files]){
+    renameSync(path,path+'-retired')
+    renameSync(path+'-copy',path)
+    const second=open('second')
+    assert.throws(()=>second.restore(archive,code))
+    assert(second.recoveryState().canRestore)
+    close(second)
+    renameSync(path,path+'-old')
+    renameSync(path+'-retired',path)
+  }
+})
+
+test('Recovery · only the current source can rebuild a missing folder, never a missing witness',async t=>{
+  const {root,source,files,open,close,edit}=fixture(t)
+  await edit(source,start)
+  const {archive,code}=source.backup()
+  close(source)
+  const witness=join(root,'witness')
+  renameSync(witness,witness+'-away')
+  assert.throws(()=>open('source'))
+  const target=open('target')
+  assert.throws(()=>target.restore(archive,code))
+  renameSync(witness+'-away',witness)
+  renameSync(files,files+'-away')
+  assert.throws(()=>target.restore(archive,code))
+  const live=open('source')
+  assert(live.recoveryState().issued)
+  close(live)
+  target.restore(archive,code)
+  assert.equal(target.workspace()!.goals[0].goal,start.goal)
+})
+
+for(const follow of [false,true])test('Recovery · ordinary saves keep the file usable, follow tasks = '+follow,async t=>{
+  const {root,source,files,open,close,edit,advance,view}=fixture(t)
+  await edit(source,start)
+  await edit(source,note)
+  const id=source.workspace()!.selected
+  const {archive,code}=source.backup([source.workspace()!.notes[0].id],follow)
+  const issued=source.recoveryState().issued
+  const task='Check the library tables.'
+  advance(5000)
+  await edit(source,{kind:'addTask',text:task})
+  await edit(source,{kind:'task',at:view(source).current!.tasks.findIndex(x=>x.text===task),done:true})
+  await edit(source,{kind:'addNote',text:'Later private record.'})
+  await edit(source,{kind:'new',goal:'New personal objective',criterion:'A separate list'})
+  await edit(source,{kind:'addTask',text:'New project only.'})
+  await edit(source,{kind:'open',id:id!})
+  await edit(source,{kind:'resources',selection:{draft:'rules',dependency:'rules',memory:'rules'}})
+  assert(issued&&source.recoveryState().edited)
+  assert.equal(source.recoveryState().issued,issued)
+  close(source)
+  const live=open('source')
+  assert.equal(live.recoveryState().follow,follow)
+  close(live)
+  for(const dir of [files,join(root,'witness')]){
+    for(const f of readdirSync(dir)){
+      const buffer=readFileSync(join(dir,f))
+      for(const value of [task,code,note.text,'Later private record.'])assert(!buffer.includes(value))
+    }
+  }
+  const target=open('target')
+  target.restore(archive,code)
+  assert.equal(view(target).current!.id,id)
+  assert.equal(target.workspace()!.goals.length,1)
+  assert.equal(view(target).current!.tasks.some(x=>x.text===task&&x.done),follow)
+  assert(!target.workspace()!.notes.some(n=>n.text===note.text||n.text==='Later private record.'))
+  assert.equal(view(target).spent.calls,0)
+})
+
+test('Recovery · stale progress cannot be substituted or rebuilt by an older source',async t=>{
+  const {root,source,files,open,close,edit}=fixture(t)
+  await edit(source,start)
+  const {archive,code}=source.backup([],true)
+  close(source)
+  snapshot(files,files+'-old')
+  snapshot(join(root,'source'),join(root,'older'))
+  const live=open('source')
+  await edit(live,{kind:'addTask',text:'Bring the floor plan.'})
+  close(live)
+  renameSync(files,files+'-latest')
+  renameSync(files+'-old',files)
+  const target=open('target')
+  assert.throws(()=>target.restore(archive,code))
+  assert.throws(()=>open('older'),/records disagree/)
+  close(open('source'))
+  target.restore(archive,code)
+  assert(target.workspace()!.goals[0].extra.includes('Bring the floor plan.'))
+})
+
+test('Recovery · normal expiry keeps the backup with the original retention limits',async t=>{
+  const {source,open,close,edit,advance}=fixture(t)
+  await edit(source,start)
+  await edit(source,{...note,days:1})
+  const {archive,code}=source.backup([],true)
+  const target=open('target')
+  advance(24*hour)
+  assert(source.recoveryState().issued)
+  close(source)
+  advance(-1000)
+  assert.throws(()=>target.restore(archive,code))
+  advance(1000)
+  target.restore(archive,code)
+  assert(!target.workspace()!.notes.some(n=>n.text===note.text))
+})
+
+test('Recovery · the vault and witness cannot downgrade a newer folder even with tied clocks',async t=>{
+  const {root,source,open,close,edit}=fixture(t)
+  await edit(source,start)
+  const {archive,code}=source.backup([],true)
+  close(source)
+  const witness=join(root,'witness')
+  snapshot(witness,witness+'-old')
+  snapshot(join(root,'source'),join(root,'older'))
+  const live=open('source')
+  await edit(live,{kind:'addTask',text:'Book the room.'})
+  close(live)
+  renameSync(witness,witness+'-current')
+  renameSync(witness+'-old',witness)
+  assert.throws(()=>open('older'),/records disagree/)
+  const target=open('target')
+  assert.throws(()=>target.restore(archive,code))
+  renameSync(witness,witness+'-stale')
+  renameSync(witness+'-current',witness)
+  target.restore(archive,code)
+  assert(target.workspace()!.goals[0].extra.includes('Book the room.'))
+})
+
+test('Recovery · do not put the independent record in the recovery folder or node',async t=>{
+  const {files,root,edit,open,close}=fixture(t)
+  for(const [id,path] of [['one',files],['two',join(files,'witness')],['three',join(root,'three','private')]]){
+    process.env.PLANETARY_RECOVERY_WITNESS_DIR=path
+    const book=open(id)
+    await edit(book,start)
+    assert.throws(()=>book.backup(),/separate private witness/)
+    assert.equal(book.recoveryState().issued,undefined)
+    close(book)
+  }
+})
+
+test('Recovery · an ordinary edit cannot mask forgetting or revive the old folder',async t=>{
+  const {source,files,open,close,edit}=fixture(t)
+  await edit(source,start)
+  await edit(source,note)
+  const {archive,code}=source.backup([],true)
+  close(source)
+  snapshot(files,files+'-old')
+  const live=open('source')
+  const state=live.workspace()!
+  state.notes=[]
+  state.goals[0].extra.push('Visit the hall.')
+  live.saveWorkspace(state)
+  assert.equal(live.recoveryState().issued,undefined)
+  close(live)
+  renameSync(files,files+'-new')
+  renameSync(files+'-old',files)
+  assert.throws(()=>open('target').restore(archive,code))
+})
+
+test('Recovery · a review cannot approve a later edit or an expired record',async t=>{
+  const {source,edit,open,close,advance}=fixture(t)
+  await edit(source,start)
+  await edit(source,{...note,days:1})
+  const {archive,code}=source.backup([],true)
+  close(source)
+  const target=open('target')
+  const preview=target.reviewBackup(archive,code)
+  assert.equal(preview.edited,false)
+  const live=open('source')
+  await edit(live,{kind:'addTask',text:'Send draft.'})
+  close(live)
+  assert.throws(()=>target.restore(archive,code,preview.review))
+  const changed=target.reviewBackup(archive,code)
+  assert(changed.edited&&changed.progress)
+  assert.equal(changed.projects,1)
+  advance(24*hour)
+  assert.throws(()=>target.restore(archive,code,changed.review))
+  const now=target.reviewBackup(archive,code)
+  assert.equal(now.notes,changed.notes-1)
+  target.restore(archive,code,now.review)
+  assert(target.workspace()!.goals[0].extra.includes('Send draft.'))
+})
+
+test('Recovery · a failed ordinary save leaves all three records at the last committed edit',async t=>{
+  const {source,edit,open,close,root}=fixture(t)
+  await edit(source,start)
+  const {archive,code}=source.backup([],true)
+  await edit(source,{kind:'addTask',text:'First committed task.'})
+  close(source)
+  const file=join(root,'source','node-a','peer-first-owner','first-owner.sqlite')
+  const db=new DatabaseSync(file)
+  try{db.exec("CREATE TRIGGER stop BEFORE INSERT ON projects BEGIN SELECT RAISE(ABORT,'test failure'); END")}
+  finally{db.close()}
+  const live=open('source')
+  await assert.rejects(edit(live,{kind:'addTask',text:'Failed change.'}),/test failure/)
+  close(live)
+  close(open('source'))
+  const target=open('target')
+  target.restore(archive,code)
+  assert.deepEqual(target.workspace()!.goals[0].extra,['First committed task.'])
 })

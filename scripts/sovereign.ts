@@ -58,16 +58,17 @@ function startNode(dir:string,actor:Actor,now:number){
   const paths=[...tools.map(t=>join(repo,'benchmarks',t+'.json')),join(repo,'src'),join(repo,'node_modules'),join(repo,'package.json'),join(repo,'scripts','sovereign-node.ts'),
     join(repo,'scripts','sovereign-work.ts'),dir]
   const register=actor==='owner'?join(dir,'..','recovery'):undefined
-  if(register)paths.push(register)
+  const witness=actor==='owner'?join(dir,'..','witness'):undefined
+  if(register&&witness)paths.push(register,witness)
   const profile='(version 1)(allow default)(deny network*)(deny file-write*)'+
     '(deny process-exec)(allow process-exec (literal '+JSON.stringify(process.execPath)+')(literal "/usr/bin/openssl"))'+
     '(deny file-read-data (subpath "/Users")(subpath "/private/tmp")(subpath "/private/var/folders"))'+
     '(allow file-read-data '+paths.map(p=>'(subpath '+JSON.stringify(p)+')').join(' ')+')'+
     '(allow file-write* (subpath '+JSON.stringify(dir)+'))'+
-    (register?'(allow file-write* (subpath '+JSON.stringify(register)+'))':'')
+    (register?'(allow file-write* (subpath '+JSON.stringify(register)+')(subpath '+JSON.stringify(witness)+'))':'')
   const child=fork(new URL('./sovereign-node.ts',import.meta.url),[actor,String(now)],{
     cwd:dir,execPath:'/usr/bin/sandbox-exec',execArgv:['-p',profile,process.execPath,'--disable-warning=ExperimentalWarning','--experimental-transform-types'],
-    env:{PLANETARY_RUNTIME:dir,PLANETARY_RECOVERY_DIR:register,HOME:dir,TMPDIR:dir},stdio:['ignore','ignore','inherit','ipc']})
+    env:{PLANETARY_RUNTIME:dir,PLANETARY_RECOVERY_DIR:register,PLANETARY_RECOVERY_WITNESS_DIR:witness,HOME:dir,TMPDIR:dir},stdio:['ignore','ignore','inherit','ipc']})
   running.add(child)
   const exit=once(child,'exit').then(([code])=>{running.delete(child);return code})
   async function run<T=unknown>(op:Operation):Promise<T>{

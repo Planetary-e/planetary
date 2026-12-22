@@ -1,15 +1,20 @@
 import {createCipheriv,createDecipheriv,createHash,hkdfSync,randomBytes,randomUUID} from 'node:crypto'
 import {closeSync,lstatSync,mkdirSync,openSync,realpathSync} from 'node:fs'
+import {homedir} from 'node:os'
+import {isDeepStrictEqual} from 'node:util'
 import {dirname,isAbsolute,join,resolve,sep} from 'node:path'
 import type {DatabaseSync} from 'node:sqlite'
 import {Blocked,requireThat} from './policy.ts'
 import {repo,runtime} from './runtime.ts'
-import {pruned,type Workspace} from './objective/workspace.ts'
+import {display,pruned,type Workspace} from './objective/workspace.ts'
 
-const format='planetary-owner-1'
+const format='planetary-owner-2'
 const max=4*1024*1024
-const invalid='Recovery stopped. Check the file, code and current recovery folder. Close the original node first. A revoked or used backup cannot be restored.'
-export type BackupLink={id:string,issued:number,hash:string}
+const invalid='Recovery stopped. Check the file, code and both current recovery records. Close the original node first. A revoked or used backup cannot be restored.'
+type Ticket={edited:boolean,id:string,issued:number,hash:string,generation:number,head:string,updated:number,share:string,progress?:string}
+// Only in the encrypted source vault. The independent witness never stores
+// the progress key, project IDs, code, file or the folder's share.
+export type BackupLink={ticket:Ticket,follow?:{key:string,projects:string[]}}
 const hash=(text:string)=>createHash('sha256').update(text).digest('hex')
 
 // This is a private move for the same owner. No peer transport, identity,
@@ -26,32 +31,85 @@ function portable(s:Workspace):Workspace{
   return {created,selected,guestAsked,spent,notes,headings,known,procedure,learning,goals,
     resources:{draft:'rules',dependency:'rules',memory:'rules'}}
 }
-function derive(secret:Uint8Array,code:string,id:string){
-  return Buffer.from(hkdfSync('sha256',secret,code,format+'/'+id,32))
+// Compare the actual transition, including writes from a companion. The
+// command name alone cannot establish that no permissions were removed.
+export function ordinaryEdit(previous:Workspace,next:Workspace,now:number){
+  const before=pruned(previous,now)
+  // Compare persisted values. Unset optional fields disappear on disk.
+  const stored=(value:unknown)=>JSON.parse(JSON.stringify([value]))
+  const same=(a:unknown,b:unknown)=>isDeepStrictEqual(stored(a),stored(b))
+  if(!before.notes.every(n=>same(n,next.notes.find(x=>x.id===n.id))&&same(before.headings?.[n.id],next.headings?.[n.id])))return false
+  if(!before.goals.every(g=>{
+    const row=next.goals.find(x=>x.id===g.id)
+    if(!row||!g.extra.every((task,i)=>row.extra[i]===task))return false
+    return same({...g,extra:row.extra,completed:row.completed,manual:row.manual,
+      ai:row.ai,answer:row.answer,draftEngine:row.draftEngine},row)
+  }))return false
+  return same({...before,selected:next.selected,goals:next.goals,notes:next.notes,headings:next.headings,
+    resources:next.resources,spent:next.spent},next)
 }
-function seal(state:Workspace,issued:number,id:string,secret:Buffer){
-  const code=randomBytes(24).toString('base64url')
-  const key=derive(secret,code,id)
+
+function derive(secret:Uint8Array,share:string,code:string,id:string){
+  return Buffer.from(hkdfSync('sha256',secret,share,format+'/'+id+'/'+code,32))
+}
+function seal(value:unknown,key:Buffer,context:string){
+  const iv=randomBytes(12)
+  const box=createCipheriv('aes-256-gcm',key,iv)
+  box.setAAD(Buffer.from(context))
+  return Buffer.concat([iv,box.update(JSON.stringify(value)),box.final(),box.getAuthTag()]).toString('base64url')
+}
+function open(encoded:string,key:Buffer,context:string){
+  const bytes=Buffer.from(encoded,'base64url')
+  const box=createDecipheriv('aes-256-gcm',key,bytes.subarray(0,12))
+  box.setAAD(Buffer.from(context))
+  box.setAuthTag(bytes.subarray(-16))
+  return JSON.parse(Buffer.concat([box.update(bytes.subarray(12,-16)),box.final()]).toString())
+}
+function issueFile(s:Workspace,issued:number,secret:Buffer,track:boolean){
+  const id=randomUUID(),code=randomBytes(24).toString('base64url'),share=randomBytes(32).toString('hex')
+  const key=derive(secret,share,code,id)
+  const follow=track?{key:randomBytes(32).toString('hex'),projects:s.goals.filter(g=>!g.closed).map(g=>g.id)}:undefined
   try{
-    const iv=randomBytes(12)
-    const box=createCipheriv('aes-256-gcm',key,iv)
-    box.setAAD(Buffer.from(format+'/'+id))
-    const bytes=Buffer.concat([iv,box.update(JSON.stringify(portable(state))),box.final(),box.getAuthTag()])
-    const archive=format+'.'+id+'.'+bytes.toString('base64url')
+    const archive=format+'.'+id+'.'+seal({state:portable(s),follow},key,format+'/'+id)
     requireThat(archive.length<=max,'This workspace is too large for a recovery file.')
-    return {archive,code,link:{id,issued,hash:hash(archive)}}
+    const ticket:Ticket={edited:false,id,issued,hash:hash(archive),generation:0,head:randomUUID(),updated:issued,share}
+    return {archive,code,link:{ticket,follow}}
   }finally{key.fill(0)}
 }
-function open(encoded:string,code:string,secret:Uint8Array,id:string,now:number){
-  const key=derive(secret,code,id)
+function advance(link:BackupLink,state:Workspace,now:number,edited:boolean):BackupLink{
+  const {follow}=link
+  const ticket={...link.ticket,edited:link.ticket.edited||edited,generation:link.ticket.generation+1,head:randomUUID(),updated:now}
+  if(follow){
+    // No new projects, notes, conversations, contacts or inferred text.
+    // Represent generated checklist completions by their digest only.
+    const progress=state.goals.filter(g=>follow.projects.includes(g.id)).map(g=>({
+      id:g.id,extra:g.extra,done:g.completed.map(hash)
+    }))
+    const key=Buffer.from(follow.key,'hex')
+    try{ticket.progress=seal(progress,key,format+'/'+ticket.id+'/'+ticket.head)}
+    finally{key.fill(0)}
+  }
+  return {ticket,follow}
+}
+function recoverFile(encoded:string,code:string,secret:Uint8Array,t:Ticket,now:number){
+  const key=derive(secret,t.share,code,t.id)
   try{
-    const bytes=Buffer.from(encoded,'base64url')
-    const box=createDecipheriv('aes-256-gcm',key,bytes.subarray(0,12))
-    box.setAAD(Buffer.from(format+'/'+id))
-    box.setAuthTag(bytes.subarray(-16))
-    const raw=Buffer.concat([box.update(bytes.subarray(12,-16)),box.final()])
-    // Only the exact bytes issued by this registry ever reach the decoder.
-    return pruned(JSON.parse(raw.toString()),now)
+    const {state,follow}=open(encoded,key,format+'/'+t.id) as {state:Workspace,follow:BackupLink['follow']}
+    if(t.progress){
+      requireThat(follow)
+      const progressKey=Buffer.from(follow.key,'hex')
+      try{
+        const rows=open(t.progress,progressKey,format+'/'+t.id+'/'+t.head) as {id:string,extra:string[],done:string[]}[]
+        for(const row of rows){
+          const goal=state.goals.find(g=>g.id===row.id)
+          requireThat(goal&&follow.projects.includes(row.id))
+          goal.extra=row.extra
+          const tasks=display({...state,selected:row.id},now).current!.tasks
+          goal.completed=tasks.map(x=>x.text).filter(x=>row.done.includes(hash(x)))
+        }
+      }finally{progressKey.fill(0)}
+    }
+    return pruned(state,now)
   }finally{key.fill(0)}
 }
 
@@ -78,15 +136,21 @@ function location(root:string,id:string,create:boolean){
   return path
 }
 
-// Each outstanding file has an independent, single-use secret outside the
-// workspace. Attach it to the exclusive owner connection. SQLite rollback
-// journals commit revocation and the encrypted workspace update together.
+// The witness must be outside both the node and the recovery folder. Each
+// participant uses the same locally configured paths on every launch.
+// A path in an uploaded file can never select a witness or create one.
 export function recoveryRegister(db:DatabaseSync){
-  const root=process.env.PLANETARY_RECOVERY_DIR??join(runtime(),'recovery')
-  let attached=false
+  const home=runtime()
+  const folder=process.env.PLANETARY_RECOVERY_DIR??join(home,'recovery')
+  const witness=process.env.PLANETARY_RECOVERY_WITNESS_DIR??join(homedir(),
+    process.platform==='darwin'?'Library/Application Support':'.local/state','Planetary','recovery-witness')
+  const attached=new Set<string>()
+  const damaged='The recovery records disagree or this backup has been retired. Use the current owner workspace.'
   function detach(){
-    if(attached)db.exec('DETACH DATABASE recovery')
-    attached=false
+    for(const name of attached){
+      db.exec('DETACH DATABASE '+name)
+      attached.delete(name)
+    }
   }
   function transaction<T>(work:()=>T){
     db.exec('BEGIN EXCLUSIVE')
@@ -99,67 +163,126 @@ export function recoveryRegister(db:DatabaseSync){
       throw error
     }
   }
-  function attach(id:string,create=false){
-    requireThat(!attached)
-    db.prepare('ATTACH DATABASE ? AS recovery').run(location(root,id,create))
-    attached=true
-    db.exec('PRAGMA recovery.locking_mode=EXCLUSIVE; PRAGMA recovery.secure_delete=ON; PRAGMA recovery.synchronous=FULL')
-    for(const name of ['main','recovery']){
-      requireThat(db.prepare('PRAGMA '+name+'.journal_mode').get()?.journal_mode==='delete')
+  function attach(name:'recovery'|'witness',id:string,create=false){
+    for(const dir of [home,folder]){
+      const a=resolve(dir)+sep,b=resolve(witness)+sep
+      requireThat(!a.startsWith(b)&&!b.startsWith(a),'Choose a separate private witness outside the workspace and recovery folder.')
+    }
+    const root=name==='witness'?witness:folder
+    db.prepare('ATTACH DATABASE ? AS '+name).run(location(root,id,create))
+    attached.add(name)
+    db.exec('PRAGMA '+name+'.locking_mode=EXCLUSIVE; PRAGMA '+name+'.secure_delete=ON; PRAGMA '+name+'.synchronous=FULL')
+    for(const schema of ['main',name]){
+      requireThat(db.prepare('PRAGMA '+schema+'.journal_mode').get()?.journal_mode==='delete')
     }
   }
-  function current(link:BackupLink){
-    const row=db.prepare('SELECT digest,issued FROM recovery.ticket WHERE slot=1').get()
-    requireThat(row&&row.digest===link.hash&&row.issued===link.issued,
-      'This workspace has already moved or its recovery record changed. Open the current owner node.')
+  const install='CREATE TABLE recovery.ticket(slot INTEGER PRIMARY KEY CHECK(slot=1), body TEXT NOT NULL) STRICT'
+  function verify(ticket:Ticket){
+    const row=db.prepare('SELECT digest FROM witness.live WHERE slot=1').get()
+    requireThat(row&&row.digest===hash(JSON.stringify(ticket)),damaged)
+  }
+  function current(ticket:Ticket){
+    verify(ticket)
+    const row=db.prepare('SELECT body FROM recovery.ticket WHERE slot=1').get()
+    requireThat(row?.body===JSON.stringify(ticket),damaged)
   }
   function consume(){
     requireThat(db.prepare('DELETE FROM recovery.ticket WHERE slot=1').run().changes===1)
+    requireThat(db.prepare('DELETE FROM witness.live WHERE slot=1').run().changes===1)
   }
   return {
     resume(link:BackupLink){
+      requireThat(link.ticket,'An older backup has no independent witness. Retire it from the original version before upgrading.')
+      const t=link.ticket
       try{
-        attach(link.id)
-        transaction(()=>current(link))
+        attach('witness',t.id)
+        transaction(()=>verify(t))
+        // Only the current source can repair a missing or older folder.
+        // Never bootstrap a witness from the source or a downloaded backup.
+        const missing=!lstatSync(join(folder,t.id+'.sqlite'),{throwIfNoEntry:false})
+        attach('recovery',t.id,missing)
+        transaction(()=>{
+          verify(t)
+          const body=JSON.stringify(t)
+          if(missing){
+            db.exec(install)
+            db.prepare('INSERT INTO recovery.ticket VALUES(1,?)').run(body)
+          }else{
+            const row=db.prepare('SELECT body FROM recovery.ticket WHERE slot=1').get()
+            // Never replace a spent, different or newer record. Clocks can
+            // tie across saves, so order repairs by generation.
+            requireThat(typeof row?.body==='string',damaged)
+            if(row.body!==body){
+              const prior=JSON.parse(row.body) as Ticket
+              requireThat(prior.id===t.id&&prior.hash===t.hash&&prior.share===t.share&&prior.issued===t.issued&&
+                prior.updated<=t.updated&&Number.isSafeInteger(prior.generation)&&prior.generation>=0&&
+                prior.generation<t.generation,damaged)
+              db.prepare('UPDATE recovery.ticket SET body=? WHERE slot=1').run(body)
+            }
+          }
+          current(t)
+        })
       }catch(error){
         if(error instanceof Blocked)throw error
-        throw new Blocked('Cannot open the current recovery record. Reconnect the original recovery folder or use the recovered workspace.')
+        throw new Blocked('Cannot open the current recovery records. Check the original witness and recovery folder.')
       }
     },
-    issue(s:Workspace,now:number,save:(link:BackupLink)=>void){
-      const id=randomUUID(),secret=randomBytes(32)
+    issue(s:Workspace,now:number,track:boolean,save:(link:BackupLink)=>void){
+      const secret=randomBytes(32)
       try{
-        const result=seal(s,now,id,secret)
-        attach(id,true)
+        const result=issueFile(s,now,secret,track)
+        const t=result.link.ticket
+        attach('witness',t.id,true)
+        attach('recovery',t.id,true)
         transaction(()=>{
-          db.exec('CREATE TABLE recovery.ticket(slot INTEGER PRIMARY KEY CHECK(slot=1), digest TEXT, issued INTEGER, secret BLOB) STRICT')
-          db.prepare('INSERT INTO recovery.ticket VALUES(1,?,?,?)').run(result.link.hash,now,secret)
+          db.exec(install)
+          db.exec('CREATE TABLE witness.live(slot INTEGER PRIMARY KEY CHECK(slot=1), digest TEXT NOT NULL, secret BLOB NOT NULL) STRICT')
+          db.prepare('INSERT INTO recovery.ticket VALUES(1,?)').run(JSON.stringify(t))
+          db.prepare('INSERT INTO witness.live VALUES(1,?,?)').run(hash(JSON.stringify(t)),secret)
           save(result.link)
         })
         return result
       }catch(error){detach();throw error}
       finally{secret.fill(0)}
     },
+    update(link:BackupLink,s:Workspace,now:number,edited:boolean,save:(next:BackupLink)=>void){
+      const next=advance(link,s,now,edited)
+      const text=JSON.stringify(next.ticket)
+      transaction(()=>{
+        current(link.ticket)
+        db.prepare('UPDATE recovery.ticket SET body=? WHERE slot=1').run(text)
+        db.prepare('UPDATE witness.live SET digest=? WHERE slot=1').run(hash(text))
+        save(next)
+      })
+      return next
+    },
     invalidate(link:BackupLink,save:()=>void){
-      transaction(()=>{current(link);consume();save()})
+      transaction(()=>{current(link.ticket);consume();save()})
       detach()
     },
-    restore(archive:string,code:string,now:number,save:(state:Workspace)=>void){
+    readBackup<T>(archive:string,code:string,now:number,review:(state:Workspace,t:Ticket)=>T,save?:(state:Workspace)=>void){
       requireThat(typeof archive==='string'&&archive.length<=max&&typeof code==='string'&&/^[\w-]{32}$/.test(code),invalid)
       const [version,id,encoded,extra]=archive.split('.',4)
       requireThat(version===format&&encoded&&extra===undefined,invalid)
       try{
-        attach(id)
+        attach('witness',id)
+        attach('recovery',id)
         return transaction(()=>{
-          const row=db.prepare('SELECT digest,issued,secret FROM recovery.ticket WHERE slot=1').get()
-          requireThat(row&&row.secret instanceof Uint8Array)
+          const row=db.prepare('SELECT body FROM recovery.ticket WHERE slot=1').get()
+          const live=db.prepare('SELECT digest,secret FROM witness.live WHERE slot=1').get()
+          requireThat(live&&live.secret instanceof Uint8Array)
           try{
-            requireThat(row.digest===hash(archive)&&typeof row.issued==='number'&&row.issued<=now)
-            const s=open(encoded,code,row.secret,id,now)
-            consume()
-            save(s)
-            return s
-          }finally{row.secret.fill(0)}
+            requireThat(typeof row?.body==='string'&&live.digest===hash(row.body))
+            const t=JSON.parse(row.body) as Ticket
+            requireThat(t.id===id&&t.hash===hash(archive)&&t.issued<=t.updated&&t.updated<=now)
+            const s=recoverFile(encoded,code,live.secret,t,now)
+            const result=review(s,t)
+            if(save){
+              consume()
+              save(s)
+            }
+            return result
+          }finally{live.secret.fill(0)}
         })
       }catch{throw new Blocked(invalid)}
       finally{detach()}

@@ -9,6 +9,7 @@ import {firstOwner} from '../scripts/first-owner.ts'
 test('Recovery · the owner can download, revoke, move and resume in the browser without inference',{timeout:60000},async()=>{
   const root=realpathSync(mkdtempSync(join(tmpdir(),'planetary-browser-recovery-')))
   const before={...process.env}
+  process.env.PLANETARY_RECOVERY_WITNESS_DIR=join(root,'witness')
   process.env.PLANETARY_RECOVERY_DIR=join(root,'separate')
   process.env.PLANETARY_SEVEN='1'
   let attempts=0
@@ -22,7 +23,11 @@ test('Recovery · the owner can download, revoke, move and resume in the browser
   try{
     const page=await browser.newPage({viewport:{width:375,height:812},isMobile:true,hasTouch:true})
     page.setDefaultTimeout(5000)
-    page.on('dialog',d=>void d.accept())
+    let decline=false,question=''
+    page.on('dialog',d=>{
+      question=d.message()
+      void (decline?d.dismiss():d.accept())
+    })
     await page.route('**/*',r=>{
       if(new URL(r.request().url()).origin===new URL(app.url).origin)return r.continue()
       attempts++
@@ -86,10 +91,24 @@ test('Recovery · the owner can download, revoke, move and resume in the browser
     const old=await download()
     assert.equal((await call('recovery',request)).status,403)
     await post('Revoke backup')
+    const follow=page.getByRole('checkbox',{name:'Keep task updates for currently open projects'})
+    assert(!await follow.isChecked())
+    await follow.check()
     const current=await download()
     assert.equal((await get()).view.notes.length,prior.view.notes.length)
     await button('Hide backup details').click()
     assert.equal(await page.locator('code[aria-label="Recovery code"]').count(),0)
+    const extra='Check the side entrance.'
+    await field('New task').fill(extra)
+    await button('Add task').click()
+    const task=page.getByRole('checkbox',{name:extra})
+    await task.click()
+    await page.locator('.ob-task input:checked').first().waitFor()
+    assert(await task.isChecked())
+    await page.getByText('You have made changes since then.',{exact:false}).waitFor()
+    await ready()
+    const saved=await get()
+    assert(saved.recovery.edited&&saved.recovery.follow&&saved.recovery.issued)
     await app.close()
     app=await launch('destination')
     await page.goto(app.url)
@@ -98,16 +117,28 @@ test('Recovery · the owner can download, revoke, move and resume in the browser
       await field('Backup file').setInputFiles({name:'owner.planetary',mimeType:'application/octet-stream',buffer:bytes})
       await field('Recovery code').fill(code)
       await size()
-      await post('Restore my workspace',status)
+      await post('Review backup',status)
     }
     await restore(old,403)
     await page.getByRole('alert').waitFor()
     assert.equal((await get()).view.goals.length,0)
+    const empty=await get()
+    const direct={kind:'restoreBackup',approved:true,archive:current.bytes.toString(),code:current.code}
+    for(const command of [direct,{...direct,review:'outdated'}])
+      assert.equal((await call('recovery',{revision:empty.revision,expires:empty.view.expires,command})).status,403)
+    decline=true
+    await restore(current,200)
+    assert.match(question,/Later notes and projects will be left behind/)
+    assert.match(question,/Task updates through/)
+    assert(!question.includes(current.code)&&!question.includes(omitted.text))
+    assert.equal((await get()).view.goals.length,0)
+    decline=false
     await restore(current,200)
     await page.getByRole('heading',{name:goal}).waitFor()
     const recovered=await get()
     assert.equal(recovered.view.current.id,prior.view.current.id)
     assert.equal(recovered.view.spent.calls,0)
+    assert(await page.getByRole('checkbox',{name:extra}).isChecked())
     assert.equal(recovered.view.notes.length,prior.view.notes.length-1)
     assert(!recovered.view.notes.some((n:{id:string})=>n.id===omitted.id))
     assert.equal(recovered.connections.mode,'off')
@@ -121,7 +152,7 @@ test('Recovery · the owner can download, revoke, move and resume in the browser
   }finally{
     await browser.close()
     await app.close()
-    for(const key of ['PLANETARY_RUNTIME','PLANETARY_RECOVERY_DIR','PLANETARY_SEVEN'])
+    for(const key of ['PLANETARY_RUNTIME','PLANETARY_RECOVERY_DIR','PLANETARY_RECOVERY_WITNESS_DIR','PLANETARY_SEVEN'])
       if(before[key]===undefined)delete process.env[key]
       else process.env[key]=before[key]
     rmSync(root,{recursive:true,force:true})

@@ -38,10 +38,10 @@ export function ObjectiveSession({token}:{token:string|null}){
     setBusy(true)
     warn('')
     const headers={authorization:'Bearer '+token,'content-type':'application/json'}
-    async function read(action?:Action){
+    async function read(action?:Action):Promise<void>{
       const managing=action?.kind==='connect'||action?.kind==='pair'||action?.kind==='disconnect'
       const reasoning=action?.kind==='think'||action?.kind==='reread'
-      const recovery=action?.kind==='createBackup'||action?.kind==='restoreBackup'||action?.kind==='revokeBackup'
+      const recovery=action?.kind==='reviewBackup'||action?.kind==='createBackup'||action?.kind==='restoreBackup'||action?.kind==='revokeBackup'
       const generation=hidden.current
       const response=await fetch(recovery?'/api/recovery':reasoning?'/api/reasoning':managing?'/api/connections':'/api/objectives',{method:action?'POST':'GET',headers,credentials:'omit',
         redirect:'error',cache:'no-store',signal:action?control.signal:AbortSignal.timeout(6000),
@@ -49,6 +49,17 @@ export function ObjectiveSession({token}:{token:string|null}){
       const data=await response.json()
       if(!response.ok)throw Error(data.error)
       if(action)control.signal.throwIfAborted()
+      if(action?.kind==='reviewBackup'){
+        if(document.hidden||generation!==hidden.current)return
+        const summary='Backup from '+new Date(data.issued).toLocaleString()+
+          '\nProjects to restore: '+data.projects+' · Notes: '+data.notes
+        const changes=data.edited?'\nYou edited the original after this backup. '+
+          (data.progress?'Task updates through '+new Date(data.updated).toLocaleString()+' are included for earlier open projects.':'This is a fixed snapshot.')+
+          ' Later notes and projects will be left behind.':''
+        if(!confirm(summary+changes+'\n\nRestore once and retire the original workspace? You will lose access to work left there.'))return
+        if(document.hidden||generation!==hidden.current)return
+        return read({...action,kind:'restoreBackup',review:data.review})
+      }
       if(action?.kind==='reread'&&state?.result){
         data.result={...state.result,review:data.rereading}
         delete data.rereading
@@ -155,7 +166,7 @@ export function ObjectiveSession({token}:{token:string|null}){
         dismiss={()=>{discard();show({...state,result:undefined})}}/>}
       <Connections key={state.connections.mode} state={state.connections} work={state.view.current} send={send}/>
     </>}
-    recovery={state.recovery&&<Recovery key={state.view.notes.map(n=>n.id).join('/')} notes={state.view.notes} recovery={state.recovery} delivery={state.delivery} send={send}
+    recovery={state.recovery&&<Recovery key={state.view.notes.map(n=>n.id).join('/')} openProjects={state.view.goals.filter(g=>!g.closed).length} notes={state.view.notes} recovery={state.recovery} delivery={state.delivery} send={send}
       connected={!!state.connections&&state.connections.mode!=='off'} dismiss={()=>show({...state,delivery:undefined})}/>}
     consultation={state.paired&&<Contribution key={state.revision} token={token} workspace={state.revision} tasks={state.view.current?.tasks}/>}
     classic={()=>location.assign('/first-owner')}/></PreflightContext.Provider>
