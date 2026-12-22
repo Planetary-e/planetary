@@ -11,8 +11,9 @@ import { probes,checkWork } from './seven-context-bank.ts'
 type Row={i:number,arm:string,artifact:string,received:Evidence[],attempted?:string[],first?:string,stop?:string,
   verdict?:string,inconsistent?:boolean,ms:number,ledger:(AgentUsage&{stage:string})[],failed?:boolean}
 const [mode,path,study]=process.argv.slice(2)
-requireThat(study===undefined||study==='--paired')
-const paired=study?(await import('./seven-paired.ts')).pairs:undefined
+requireThat(study===undefined||study==='--paired'||study==='--routed')
+const routed=study==='--routed'?(await import('./seven-routed.ts')):undefined
+const paired=routed?routed.arms:study?(await import('./seven-paired.ts')).pairs:undefined
 const root=realpathSync(path)
 requireThat(/^\/private\/tmp\/planetary-seven-[a-zA-Z0-9.-]+$/.test(root)&&!(statSync(root).mode&0o077))
 const file=(name:string)=>join(root,name+'.json')
@@ -31,8 +32,16 @@ for(const [i,{world}] of probes.entries()){
 }
 if(paired){
   for(const row of results.values()){
-    if(row.failed||row.arm.endsWith('-network'))continue
-    const source=results.get(label(row.i,row.arm.endsWith('-alternate')?'astra-network':'gemma-network'))
+    if(row.failed)continue
+    if(routed){
+      requireThat(row.ledger.length>0&&row.ledger.at(-1)?.stage==='deliver')
+      for(const entry of row.ledger){
+        const {model,effort}=routed.route(entry.stage as import('../src/seven.ts').Stage,row.arm==='astra-writer')
+        requireThat('model' in entry&&entry.model===model&&'effort' in entry&&entry.effort===effort)
+      }
+    }
+    if(row.arm.endsWith('-network'))continue
+    const source=results.get(label(row.i,routed?'routed-network':row.arm.endsWith('-alternate')?'astra-network':'gemma-network'))
     requireThat(source&&!source.failed&&isDeepStrictEqual(row.received,source.received)&&
       row.ledger.length===1&&row.ledger[0].stage==='deliver')
   }
@@ -45,7 +54,17 @@ function batch(ids:string[]){
     return {id,goal,notes,received:row.received,artifact:row.artifact}
   })
 }
-if(mode==='blind'){
+if(routed&&mode==='usage'){
+  console.log('probe,arm,stage,model,effort,input,output,ms')
+  for(const row of results.values()){
+    if(row.failed)continue
+    for(const entry of row.ledger){
+      const {model,effort}=routed.route(entry.stage as import('../src/seven.ts').Stage,row.arm==='astra-writer')
+      requireThat([entry.input,entry.output,entry.ms].every(n=>Number.isSafeInteger(n)&&n>=0))
+      console.log([row.i,row.arm,entry.stage,model,effort,entry.input,entry.output,entry.ms].join(','))
+    }
+  }
+}else if(mode==='blind'){
   requireThat(!existsSync(file('key'))&&!existsSync(file('blind')))
   const ids=[...results.keys()].filter(k=>!results.get(k)!.failed)
   for(let n=ids.length-1;n>0;n--){
@@ -95,7 +114,7 @@ if(mode==='blind'){
       question,row.verdict??'',Number(!!row.inconsistent),
       checks.filter(Boolean).length,checks.length,Number(strict),tag,Number(tag==='usable'&&row.verdict!=='hold'),matched,ledger.length,sum('input'),sum('output'),
       ledger.find(x=>x.stage==='choose')?.input??'',ledger.at(-1)?.input??'',row.ms||'',sum('ms'),
-      arm.startsWith('astra-')?'':Math.max(0,...ledger.map(x=>x.rssKiB)),ledger.filter(x=>x.finish!=='stop').length,
+      routed||arm.startsWith('astra-')?'':Math.max(0,...ledger.map(x=>x.rssKiB)),ledger.filter(x=>x.finish!=='stop').length,
       ...(paired?[row.stop??'',extra?.tag??'missing',extra?.question??'']:[])].join(','))
   }
 }

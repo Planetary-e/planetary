@@ -41,6 +41,8 @@ The identifiers below refer to the executable map. L0–L5 describe responsibili
 
 ## What we have measured
 
+[EXP-133](experiments/EXP-133.md) used Luna low for outreach and offers, Terra low for choosing and drafting, and Astra high for verification. Keep this as the current synthetic collaboration assignment. All six drafts passed two AI reviews. One changed language and the network contacted three additional people. Memory and unattended action remain separate decisions.
+
 [EXP-132](experiments/EXP-132.md) adds a separate, matched comparison of twelve settings on five responsibilities. The [shared task map](../src/objective/task-map.ts) exposes these screening results through `screeningFor`. A clean result means the setting merits replication. It cannot change a route or qualify the setting on untested tasks. The earlier studies below remain independent.
 
 | Fictional task | Gemma quick | Gemma 256 thinking | Astra high |

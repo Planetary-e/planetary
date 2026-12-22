@@ -1,4 +1,5 @@
 import './seven-scale.cases.ts'
+import './seven-routed.cases.ts'
 import './seven-paired.cases.ts'
 import './seven-review.cases.ts'
 import './seven-match.cases.ts'

@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-133](EXP-133.md) uses Luna, Terra and Astra on the same collaborative objectives. All eight sources arrived at a cost of three extra contacts.
+
 [EXP-132](EXP-132.md) compares twelve reasoning configurations on memory, offer checks, review and four independently graded assignments.
 
 [EXP-131](EXP-131.md) compares Astra high and Gemma quick on the same six tasks, swapping the evidence each network acquired and checking the final work with two blinded reviewers.
