@@ -23,6 +23,7 @@ node --experimental-transform-types scripts/seven-edge.ts --synthetic-only "$stu
 node --experimental-transform-types scripts/seven-context-report.ts blind "$study" --edge
 # After both independent assessments
 node --experimental-transform-types scripts/seven-context-report.ts score "$study" --edge
+node --experimental-transform-types scripts/seven-context-report.ts usage "$study" --edge
 ```
 
 Run `node scripts/seven-parity.ts` to compare the archived network results without inference.

@@ -29,7 +29,8 @@ export function compare(candidate:Row[],reference:Row[]){
     r.probe===String(i)&&candidate[i].probe===r.probe&&quality(r)))
   const sum=(field:string)=>candidate.reduce((n,r)=>n+Number(r[field]),0)
   const lost=candidate.filter(r=>!quality(r)).map(r=>r.probe)
-  const unknown=candidate.some(r=>r.failed!=='0'||r.attempts===''||r.extra===''||r.acquired==='')
+  const unknown=candidate.some(r=>r.failed!=='0'||!['attempts','extra','acquired'].every(
+    key=>/^[0-9]+$/.test(r[key]))||Number(r.attempts)<Number(r.extra)+Number(r.acquired))
   const misses=candidate.some((r,i)=>r.acquired!==reference[i].acquired||r.mail!==reference[i].mail||
     r.required!==reference[i].required||r.required==='0'&&r.attempts!=='0')
   const excess=sum('extra')>reference.reduce((n,r)=>n+Number(r.extra),0)

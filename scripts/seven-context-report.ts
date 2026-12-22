@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { randomInt } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { requireThat } from '../src/policy.ts'
+import { gemmaId } from '../src/effort.ts'
 import type { AgentUsage } from '../src/qwen.ts'
 import { sources } from './seven-round.ts'
 import type { Evidence } from '../src/seven.ts'
@@ -55,12 +56,14 @@ function batch(ids:string[]){
     return {id,goal,notes,received:row.received,artifact:row.artifact}
   })
 }
-if(routed&&mode==='usage'){
+if((routed||edge)&&mode==='usage'){
   console.log('probe,arm,stage,model,effort,input,output,ms')
   for(const row of results.values()){
-    if(row.failed)continue
+    if(row.failed&&!edge)continue
     for(const entry of row.ledger){
-      const {model,effort}=routed.route(entry.stage as import('../src/seven.ts').Stage,row.arm==='astra-writer')
+      if(edge)requireThat(['outreach','choose','offer','inspect','deliver'].includes(entry.stage))
+      const {model,effort}=routed?routed.route(entry.stage as import('../src/seven.ts').Stage,row.arm==='astra-writer'):
+        {model:gemmaId,effort:'high'}
       requireThat([entry.input,entry.output,entry.ms].every(n=>Number.isSafeInteger(n)&&n>=0))
       console.log([row.i,row.arm,entry.stage,model,effort,entry.input,entry.output,entry.ms].join(','))
     }
