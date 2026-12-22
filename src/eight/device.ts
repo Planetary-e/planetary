@@ -1,3 +1,5 @@
+import {modelDirectory} from '../runtime.ts'
+import {join} from 'node:path'
 import {arch,cpus,freemem,platform,totalmem} from 'node:os'
 import {existsSync,statfsSync} from 'node:fs'
 import {requireThat} from '../policy.ts'
@@ -6,7 +8,7 @@ export type Device={os:string,cpu:string,arch:string,ram:number,free:number,disk
 export function inspectDevice(root:string):Device{
   const os=platform(),chip=arch(),apple=os==='darwin'&&chip==='arm64'
   const gib=(n:number)=>Math.floor(n/2**30*10)/10
-  const installed=(path:string)=>existsSync(new URL('../../../models/'+path,import.meta.url))
+  const installed=(path:string)=>existsSync(join(modelDirectory,path))
   const local:string[]=[]
   if(apple&&totalmem()>=12*2**30&&installed('exp030/runtime.tgz')){
     if(installed('exp041/gemma-4-E4B-it.gguf'))local.push('gemma')

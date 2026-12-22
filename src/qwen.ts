@@ -6,14 +6,14 @@ import { createReadStream, writeFileSync, lstatSync, mkdtempSync, rmSync } from 
 import { request } from 'node:http'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { fileURLToPath } from 'node:url'
+import { modelDirectory } from './runtime.ts'
 import { requireThat } from './policy.ts'
 import { briefBytes, contextTokens, quick, thinkingTokens, type Reasoning } from './effort.ts'
 import { exact } from './connection.ts'
 
 export const modelId = 'Qwen3.5-4B-Q4_K_M'
 const model = modelId + '.gguf'
-const directory = fileURLToPath(new URL('../../models/exp030/',import.meta.url))
+const directory = join(modelDirectory,'exp030')
 // Keep participant files outside the helper's reach. The trusted system
 // libraries and Metal driver still need access to system resources.
 function sandbox(root:string, weights:string) {

@@ -15,11 +15,11 @@ export function Connections({state,work,send}:Props){
   if(mode==='off')return <details className="card">
     <summary>Connect to this project</summary>
     <p>One private session at a time on this computer. Use fictional information only. Saving a desktop change ends the session.</p>
-    <details className="ob-inset">
+    {!state.disableCompanion&&<details className="ob-inset">
       <summary>Review tasks on a companion</summary>
       <p>Open a local preview. After pairing it can read this goal, confirm your success criterion and update personal tasks for five minutes. Projects with unresolved conflicts, generated plans or participant replies stay private.</p>
       <button className={button} onClick={()=>send({kind:'connect',via:'companion',project,approved:true})}>Open companion</button>
-    </details>
+    </details>}
     {privateOnly?<p>Keeping this work private.</p>:!ready?<p>Confirm the success criterion and resolve any holds before working with others.</p>:state.peer?<><details className="ob-inset">
       <summary>Ask a contributor on Resonance</summary>
       <p>Prepare a separate contributor view for ten minutes. Both people must agree before connecting. Approve each message separately. You can allow one clarification.</p>

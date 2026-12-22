@@ -40,7 +40,9 @@ export function ObjectiveSession({token}:{token:string|null}){
     // created after awaiting the node's one-time authorization URL.
     const connecting=command?.kind==='assist'&&command.request.op==='connect'
     let tab:Window|null=null
-    if(connecting){
+    // The Mac app opens only the provider handoff in the system browser.
+    const mac=(window as Window & {webkit?:{messageHandlers?:{planetarySignIn?:{postMessage:(url:string)=>void}}}}).webkit?.messageHandlers?.planetarySignIn
+    if(connecting&&!mac){
       try{
         tab=window.open('about:blank','_blank')
         if(tab){
@@ -92,7 +94,8 @@ export function ObjectiveSession({token}:{token:string|null}){
       if(connecting&&action===command&&data.reply?.link){
         const url=new URL(data.reply.link)
         if(url.origin!=='https://auth.openai.com'||url.username||url.password)throw Error('Sign-in stopped. Check the provider.')
-        if(tab&&!tab.closed){
+        if(mac)mac.postMessage(url.href)
+        else if(tab&&!tab.closed){
           try{tab.location.replace(url.href);tab=null}catch{tab?.close();tab=null}
         }
       }

@@ -4,6 +4,8 @@ This is the existing personal workspace with a short setup and a separate fictio
 
 ## First objective
 
+On macOS, the [local app](mac-app.md) opens this workspace in a dedicated window with a separate store. Skip the browser launcher step if you use the app.
+
 1. Use Node 24 and the dependencies in the [local setup](local-network.md). On a new checkout run `npm ci --ignore-scripts`. On an already prepared checkout run `npm run alpha:8`. Open the private HTML launcher printed in the terminal on **this computer**.
 2. Choose **Continue without AI**. Try “Prepare an inventory plan for a neighbourhood library”. Give a criterion such as “Every shelf has a counting date”. Start the objective, add a task and mark it complete only when you have done the work. Record an outcome after checking the evidence. Stop with Ctrl-C. Repeat the command with the same runtime to resume.
 3. **Assistance & privacy** opens setup again. The device check reads operating system, CPU, memory, disk, accelerator hints and the known Planetary model paths. It does not search for accounts, scan a network, start a model or install files. Pick an existing resource and a job. Leave sharing off to stay on the computer. Choose a disclosure limit and save preferences before a remote test.
@@ -34,4 +36,4 @@ Other services are explained as unavailable. For a **trusted no-billing personal
 
 The `alpha-eight` runtime is separate so upgrading the preview cannot rewrite earlier model assignments or ongoing trials. The existing project store, manual workflows, test mail, contact sessions and [backup controls](alpha-7.md#back-up-or-restore) remain available. Use `npm run alpha:8:recovered` for the separate destination. Credentials, assignments and usage evidence stay outside the portable project archive. Use the same private recovery configuration as the source. Keep earlier launchers separate.
 
-This is developer setup, without a packaged installer. Windows hardware detection is preliminary. The ChatGPT vault requires Unix ownership and file permissions. A mobile-sized local browser does not establish physical phone access. Existing WhatsApp feasibility work remains independent. See [the decision](decisions/116-owner-assistance.md) and [measured limits](experiments/EXP-139.md).
+The browser route uses a developer setup. A local Mac build is available separately. Windows hardware detection is preliminary. The ChatGPT vault requires Unix ownership and file permissions. A mobile-sized local browser does not establish physical phone access. Existing WhatsApp feasibility work remains independent. See [the decision](decisions/116-owner-assistance.md) and [measured limits](experiments/EXP-139.md).
