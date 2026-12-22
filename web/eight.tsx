@@ -84,6 +84,11 @@ export function Welcome({info,reply,work,send,connected}:Props){
         <h3>ChatGPT · Experimental</h3>
         <p>Eligible personal plans only. Sign-in and model discovery contact OpenAI. Your account identifier and encrypted credentials stay on this node. OpenAI receives connection details and any text you approve under its own data policies. Each use consumes allowance. <Usage/></p>
         <p role="status">{({disconnected:'No account connected.',pending:reply?.link?'Finish signing in on the OpenAI tab, then check here. If no tab opened, use Continue with ChatGPT.':'Check sign-in if you finished at OpenAI. If no tab opened, cancel and start again.',identity:'Signed in. Model access still needs consent.',authorized:'Connected. Discover available options before testing.',unavailable:'Connection unavailable. Retry or continue manually.',exhausted:'Allowance exhausted. Continue manually. After the provider confirms a reset, disconnect and sign in again.'})[auth.state]}</p>
+        {auth.state==='pending'&&<details className="eight-help">
+          <summary>OpenAI showed an error or blocked access?</summary>
+          <p>OpenAI can stop sign-in before Planetary receives a reply. Cancel the attempt here. No model request has been made by signing in.</p>
+          <p>If your organization restricts access, its administrator controls which apps can use the plan. Retrying or buying credits cannot grant access. This preview supports personal plans only. You can continue without AI.</p>
+        </details>}
         <div className="eight-actions">
           {auth.state==='disconnected'&&<>
             <button className={secondary} onClick={()=>ask({op:'connect'})}>Sign in with ChatGPT</button>
