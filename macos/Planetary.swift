@@ -41,6 +41,10 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         NSApp.activate(ignoringOtherApps: true)
         window.deminiaturize(nil)
         window.makeKeyAndOrderFront(nil)
+        // WebKit can still report hidden after a Dock or menu reopen.
+        if let web, local(web.url) {
+            web.evaluateJavaScript("window.dispatchEvent(new Event('planetary-reopen'))")
+        }
     }
 
     @objc private func openRehearsal() {

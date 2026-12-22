@@ -1,4 +1,4 @@
-import {probe} from '../src/eight/qualification.ts'
+import {probe,roleProbe} from '../src/eight/qualification.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {mkdtempSync,realpathSync,rmSync} from 'node:fs'
@@ -163,12 +163,12 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
           const text=prompt===probe('planning')?'{"answer":"10:20","evidence":["A","B","C"]}':
             prompt===probe('understanding')?'{"answer":"wording","evidence":["B"]}':
             prompt===probe('classification')?'{"answer":"compare","evidence":["B"]}':
-            prompt===probe('verification')?'{"answer":"contradicted","evidence":["A","C"]}':
+            prompt===roleProbe('verification')?'{"answer":"contradicted","evidence":["A","C"]}':
             prompt.includes('mode (chat or delegate)')?'{"mode":"delegate","reply":"I’ll check."}':
             prompt.includes('route (local')?'{"route":"local","question":""}':
             prompt.includes('Return only JSON with decision')?(prompt.includes('Invite everyone.')?
               '{"decision":"revise","feedback":"Specify a group, date and observable result."}':'{"decision":"accept","feedback":"none"}'):
-            JSON.stringify({proposal:answers.shift()??'Use 10 minutes for introductions, 10 for planning and 10 for questions.',evidence:'Suggested plan',question:'none'})
+            JSON.stringify({action:'draft',next:'Verify the schedule.',proposal:answers.shift()??'Use 10 minutes for introductions, 10 for planning and 10 for questions.',evidence:'Suggested plan',question:'none'})
           return {text,input:20,output:12}
         },async disconnect(){throw Error()},forget(){throw Error()},close(){linked=false}}
     }
@@ -284,6 +284,13 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     await page.goto(app.url)
     await page.getByText('Leave at nine.',{exact:true}).waitFor()
     await page.getByText('Check opening times.',{exact:true}).waitFor()
+    const artifact=page.getByRole('region',{name:'Project draft'}).filter({hasText:'Leave at nine.'})
+    await artifact.getByText(/Verify the schedule/).waitFor()
+    const download=page.waitForEvent('download')
+    await artifact.getByText('Save as text…').click()
+    const result=await download
+    assert.equal((await import('node:fs')).readFileSync(await result.path(),'utf8'),'Leave at nine.')
+    await result.delete()
     await press('Add context')
     await page.getByText('route.md',{exact:true}).click()
     await press('Insert in message')

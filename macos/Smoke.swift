@@ -24,30 +24,40 @@ extension Planetary {
                 print("Talker / load / hidden completion in ms",talker,job["loadMs"] ?? "-",ms,usage)
                 guard let answer = job["outcome"] as? [String:Any], answer["route"] as? String == "local",
                       let text = answer["text"] as? String, resume ? text.lowercased().contains("bluebell") : text.contains("10"),
-                      usage["completed"]! >= 4, usage["completionTokens"]! > 0 else { print("No reviewed answer with the requested detail"); exit(1) }
-                print("Synthetic agenda",text)
+                      usage["completed"]! >= 4, usage["completionTokens"]! > 0 else {
+                    let result = job["outcome"] as? [String:Any]
+                    print("Missing reviewed result", result?["route"] ?? "no route", job["stage"] ?? "no stage")
+                    exit(1)
+                }
+                print("Reviewed synthetic result",text)
+                fflush(stdout)
                 showNode()
                 web.callAsyncJavaScript("""
-                  for(let i=0;i<180;i++){
+                  for(let i=0;i<45;i++){
+                    const artifact=document.querySelector('[data-agent=complete] .work-text')
+                    const visible=artifact?.getClientRects().length && artifact.textContent===text
                     const hit = label => [...document.querySelectorAll('button:enabled')].find(x=>x.textContent.trim()===label)
                     if(resume){
                       if(!document.querySelector('.thread-source')&&!document.querySelector('[data-agent]'))return true
-                      if(document.querySelector('[data-agent=complete]')?.innerText.includes(text))hit('Forget draft')?.click()
+                      if(visible)hit('Forget draft')?.click()
                     }else if(document.querySelector('.thread-source')?.innerText.includes('Bluebell'))return true
                     else if(hit('Save project draft')){
                       const field=document.querySelector('[aria-label="Review draft"]')
+                      if(!field.value.startsWith(text))return false
                       if(field.value.includes('Bluebell'))hit('Save project draft').click()
                       else{
                         Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(field,field.value+' Meet in room Bluebell.')
                         field.dispatchEvent(new Event('input',{bubbles:true}))
                       }
                     }
-                    else if(document.querySelector('[data-agent=complete]')?.innerText.includes(text))hit('Keep in project…')?.click()
-                    await new Promise(resolve=>setTimeout(resolve,100))
+                    else if(visible)hit('Keep in project…')?.click()
+                    if(i===44)return JSON.stringify({artifact:!!artifact,visible:!!visible,editor:!!hit('Save project draft'),stage:document.querySelector('[data-agent]')?.dataset.agent,hidden:document.hidden,buttons:[...document.querySelectorAll('.node-thread button')].map(b=>b.textContent),alert:document.querySelector('[role=alert]')?.textContent})
+                    await new Promise(resolve=>setTimeout(resolve,150))
                   }
                   return false
                   """,arguments:["text":text,"resume":resume],in:nil,in:.page) { result in
                     guard case .success(let ok) = result, ok as? Bool == true, self.handoffs == 0 else {
+                        print(result)
                         print("Missing local answer in UI")
                         exit(1)
                     }

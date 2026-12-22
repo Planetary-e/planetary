@@ -28,6 +28,7 @@ export type Reflection={earlier?:{question:string,text:string}[],at:number,until
 export const resumeOrder=['conflict','hold','missing','commitment','source','criterion','assess','tasks'] as const
 export type ResumeReason=typeof resumeOrder[number]
 export type ProjectDocument={id:string,name:string,text:string}
+export const draftBytes=3200
 export type LocalDraft={text:string,sources:string[],at:number,until:number}
 export type ObjectiveView={
   roleNotes:RoleNote[]

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import cases from '../benchmarks/alpha-8-probes.json' with {type:'json'}
 import keys from '../benchmarks/alpha-8-rubric.json' with {type:'json'}
-import {archive,grade,probe,responsibilities,roleLabels,type Responsibility} from '../src/eight/qualification.ts'
+import {archive,grade,probe,roleProbe,responsibilities,roleLabels,type Responsibility} from '../src/eight/qualification.ts'
 import {arms,evaluate,paired,replay,requested,schedule} from '../scripts/eight-qualification.ts'
 
 test('Qualification · freeze distinct prompts, rubric and routing protocol and separate the local answer key',()=>{
@@ -93,4 +93,12 @@ test('Qualification · a missing configuration never triggers substitution or a 
   assert.deepEqual(comparisons[0],{arm:'B',pairs:1,unmatched:15,differences:{
     gains:0,losses:1,deltaCritical:0,deltaMs:6,deltaExternal:0,deltaCents:null}})
   assert(comparisons.slice(1).every(row=>row.pairs===0&&row.differences===null))
+})
+
+test('Reviewer check specifies both citations without changing the historical question or grade',()=>{
+  const text=roleProbe('verification')
+  assert(text.startsWith(probe('verification')+'\n'))
+  assert.match(text,/label of the claim/)
+  assert(!grade('verification','{"answer":"contradicted","evidence":["C"]}').pass)
+  assert(grade('verification','{"answer":"contradicted","evidence":["A","C"]}').pass)
 })

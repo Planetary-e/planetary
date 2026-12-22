@@ -121,9 +121,10 @@ export function MacPanel(props:Props){
 function ProjectPlan({work:w,view,send,suggest}:{work:Work,view:Props['view'],send:Props['send'],suggest:Props['suggest']}){
   const steps=w.tasks.map((t,at)=>({...t,at})).filter(t=>t.done||!w.plan.tasks.includes(t.text))
   const pinned=w.thread?.find(t=>t.at===w.planTurn)
-  const latest=(pinned??w.thread?.at(-1))?.answer
-  const suggestions=[...new Set((latest??'').split('\n').filter(line=>/^\s*(?:[-*•]|\d+[.)])\s+/.test(line))
-    .map(line=>line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').replaceAll('**','').trim())
+  const selected=pinned??w.thread?.findLast(t=>t.work?.kind==='draft')??w.thread?.at(-1)
+  const latest=selected?.answer
+  const suggestions=[...new Set([...(selected?.work?.next?[selected.work.next]:[]),...(latest??'').split('\n').filter(line=>/^\s*(?:[-*•]|\d+[.)])\s+/.test(line))
+    .map(line=>line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').replaceAll('**','').trim())]
     .filter(text=>text.length>0&&text.length<=200&&!w.tasks.some(t=>t.text===text)))].slice(0,6)
   const canEdit=!w.closed&&!w.grounding?.blocked&&w.plan.mode!=='reconsider'
   return <div className="project-actions">
@@ -131,7 +132,7 @@ function ProjectPlan({work:w,view,send,suggest}:{work:Work,view:Props['view'],se
       <input type="checkbox" checked={t.done} disabled={!canEdit} onChange={()=>send({kind:'task',at:t.at,done:!t.done})}/>
       <span>{t.text}</span>
     </label>)}
-    {latest&&<section><h3>{pinned?'Current plan':'Latest reply'}</h3><p className="project-reply">{latest}</p>
+    {latest&&<section><h3>{pinned?'Current plan':selected?.work?.kind==='draft'?'Latest draft':'Latest reply'}</h3><p className="project-reply">{latest}</p>
       {pinned&&<button className="quiet" onClick={()=>send({kind:'pinPlan',at:null,project:w.id})}>Unpin</button>}
     </section>}
     {canEdit&&!!suggestions.length&&<section><h3>Add to tasks</h3>

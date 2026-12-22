@@ -129,6 +129,13 @@ const schemas = {
     proposal:string('Use ONLY that method. Begin with its name. Give a complete plan with the required details in at most 75 words.'),
     question:string('One remaining uncertainty, or the word none if resolved.')
   },
+  work: {
+    action:{type:'string',enum:['answer','draft','calculate','read']},
+    proposal:string('Finished work, or only the tool argument for read or calculate.'),
+    evidence:string('Brief supporting fact or unknown.'),
+    question:string('One essential unresolved question or none.'),
+    next:string('One concrete next action, or none.')
+  },
   detailed: {
     proposal:string('An actionable, complete plan with concrete details, up to 75 words.'),
     evidence:string('One short fact, under 12 words.'),
@@ -251,7 +258,7 @@ function format(input:unknown, config:Reasoning,collaboration=false) {
   const budget = independent ? 0 : thinkingTokens[config.effort]
   exact(job,['data','instructions',mode].sort().join())
   const { instructions,data } = job
-  const planning = independent || mode==='artifact' || mode==='objective' || mode==='example' || mode==='triage' || mode==='advice' || mode==='detailed' || mode==='prioritized' || mode==='reflection'
+  const planning = independent || mode==='artifact' || mode==='objective' || mode==='example' || mode==='triage' || mode==='advice' || mode==='work' || mode==='detailed' || mode==='prioritized' || mode==='reflection'
   const limit = collaboration?24000:planning ? briefBytes + (config.loop ? 7200 : 3600) : 3600
   requireThat(typeof instructions==='string' && Buffer.byteLength(instructions)<=1800 &&
     typeof data==='string' && Buffer.byteLength(data)<=limit &&

@@ -1,0 +1,25 @@
+import {useState} from 'react'
+import type {WorkReceipt} from '../src/eight/mac-roles.ts'
+import {downloadBrief} from './objective.tsx'
+
+// Render the same artifact live and after reopening the encrypted conversation.
+// Plain text only. Model output never supplies links, commands or button actions.
+export function WorkResult({text,work}:{text:string,work?:WorkReceipt}){
+  const [copy,setCopy]=useState('Copy')
+  if(work?.kind!=='draft')return <p className="work-text">{text}</p>
+  const revisions=work.actions.filter(a=>a==='reviewed').length-1
+  const actions=[work.actions.includes('searched')&&'Searched project notes',
+    work.actions.includes('calculated')&&'Used calculator',revisions>0&&'Revised','Reviewed'].filter(Boolean)
+  return <section className="work-result" aria-label="Project draft">
+    <div className="work-head"><strong>Draft</strong><small>{actions.join(' · ')}</small></div>
+    <p className="work-text">{text}</p>
+    <div className="work-buttons">
+      <button onClick={async()=>{
+        try{await navigator.clipboard.writeText(text);setCopy('Copied')}
+        catch{setCopy('Select the text to copy')}
+      }}>{copy}</button>
+      <button title="Save an unencrypted text file outside Planetary" onClick={()=>downloadBrief(text)}>Save as text…</button>
+    </div>
+    {work.next&&<div className="next-action"><strong>Next step</strong> {work.next}</div>}
+  </section>
+}

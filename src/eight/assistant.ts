@@ -1,3 +1,4 @@
+import {calculate} from '../task-tool.ts'
 import {hybrid,localModel,macRoles,roleTasks,conversationText,reviewedBrief,type Assignments,type RoleTask} from './mac-roles.ts'
 import {shape} from '../tools/contract.ts'
 import {createHash,randomUUID} from 'node:crypto'
@@ -7,7 +8,7 @@ import {localAssistance} from '../qwen.ts'
 import type {ObjectiveView} from '../objective/contract.ts'
 import {inspectDevice,personalServer,type Device} from './device.ts'
 import {chatgpt} from './chatgpt.ts'
-import {archive,grade,probe,qualificationVersion,responsibilities,roleLabels,type Grade,type Responsibility,type Phase} from './qualification.ts'
+import {archive,grade,probe,roleProbe,qualificationVersion,responsibilities,roleLabels,type Grade,type Responsibility,type Phase} from './qualification.ts'
 
 type Source='device'|'server'|'chatgpt'
 type Resource={id:string,source:Source,model:string,name:string}
@@ -245,12 +246,23 @@ export function assistant(root:string,store:Store,setup:Setup={}){
     }else{
       requireThat(fields.objective===message&&Array.isArray(fields.knowledge)&&!fields.knowledge.length)
       if(key==='judge')shape(fields,'knowledge,objective')
-      else requireThat(Object.keys(fields).every(k=>['objective','knowledge','candidate','feedback'].includes(k)))
+      else {
+        requireThat(Object.keys(fields).every(k=>['objective','knowledge','candidate','feedback','calculations'].includes(k)))
+        if(fields.calculations!==undefined){
+          requireThat(Array.isArray(fields.calculations)&&fields.calculations.length<=4)
+          for(const row of fields.calculations){
+            shape(row,'expression,result')
+            requireThat(typeof row.expression==='string'&&typeof row.result==='string'&&calculate(row.expression)?.text===row.result)
+          }
+        }
+      }
     }
     const schema={
       talker:'Return only JSON with exactly two string fields mode (chat or delegate) and reply (at most 240 characters).',
       judge:'Return only JSON with exactly two string fields route (local, memory, owner, peer, compute, permission or stop) and question (at most 240 characters).',
-      doer:'Return only JSON with string fields proposal, evidence and question (none if absent). Each field must be under 600 UTF-8 bytes.',
+      doer:(input as {work?:boolean}).work?
+        'Return only JSON with five string fields action (answer, draft, calculate or read), proposal (finished work under 3000 UTF-8 bytes or just the tool argument), evidence (under 300 bytes), question (under 200 characters or none), next (under 160 characters or none).':
+        'Return only JSON with string fields proposal, evidence and question (none if absent). Each field must be under 600 UTF-8 bytes.',
       reviewer:'Return only JSON with decision (accept, revise or ask) and feedback (a short string under 280 UTF-8 bytes, or none).'
     }
     // Projected history is data for the existing agents. The Talker
@@ -367,7 +379,7 @@ export function assistant(root:string,store:Store,setup:Setup={}){
         requireThat(key&&r&&r.source!=='device'&&eligible(rolePolicy(cmd.role),r,cmd.role))
         const previous=evidence(r,cmd.role,rolePolicy(cmd.role))
         const phase=previous.screen?.grade?.pass&&previous.second&&!previous.second.grade?.pass?'heldout':'onboarding'
-        const test=preview(r,cmd.role,phase,probe(cmd.role,phase),view)
+        const test=preview(r,cmd.role,phase,roleProbe(cmd.role,phase),view)
         test.preview.roleCheck=key
         return test
       }

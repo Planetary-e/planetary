@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import {mkdtempSync,realpathSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-import {setImmediate} from 'node:timers/promises'
+import {setImmediate,setTimeout as delay} from 'node:timers/promises'
 import {firstOwner} from '../scripts/first-owner.ts'
 import {nodeAgent} from '../src/eight/node-agent.ts'
 import {fresh,change,display,forBackup} from '../src/objective/workspace.ts'
@@ -14,6 +14,17 @@ import {fresh,change,display,forBackup} from '../src/objective/workspace.ts'
 const goal='Develop an open-source European consortium with a commercial partner'
 const now=Date.now()
 const signal=new AbortController().signal
+async function settled(node:ReturnType<typeof nodeAgent>){
+  for(let i=0;i<500;i++){
+    const job=node.status()
+    if(job&&(job.waiting||job.ms!==undefined)){
+      assert.equal(job.error,undefined)
+      return job
+    }
+    await delay(10)
+  }
+  assert.fail('Node did not finish its step')
+}
 const project=()=>change(fresh(now,true),{kind:'new',goal,criterion:'Review the first draft.'},now,signal)
 const ask=(project:string,message:string)=>({kind:'ask',project,message,previous:null,approved:true as const})
 
@@ -198,7 +209,7 @@ test('Custom executes the four assigned roles and releases a model before loadin
   }
   const node=nodeAgent(fake('a'),fake('b'))
   node.submit(ask(view.current!.id,goal),view,()=>true,{talker:'gemma',judge:'qwen',doer:'qwen',reviewer:'gemma'})
-  await setImmediate()
+  await settled(node)
   assert.equal(node.status()?.outcome?.text,'Start on Friday.')
   await node.close()
   assert(!loaded)
@@ -241,8 +252,7 @@ test('Custom binds every release to a role, approved payload, project and live p
   const submit=(cmd:object)=>node.submit(cmd as Parameters<typeof node.submit>[0],view,()=>valid,roles)
   const start=async()=>{
     submit(ask(projectId,'Prepare a draft schedule'))
-    await setImmediate()
-    const job=node.status()!
+    const job=await settled(node)
     const preview=job.waiting!.preview
     assert(!preview.text.includes('Private note.')&&!preview.text.includes(goal))
     assert(preview.text.includes('Prepare a draft schedule'))
@@ -253,19 +263,19 @@ test('Custom binds every release to a role, approved payload, project and live p
     assert.throws(()=>submit({...first,approval:{...first.approval,...wrong}}))
   }
   submit({kind:'cancel',id:first.id})
-  await setImmediate()
+  await node.whenIdle()
   const second=await start()
   assert.throws(()=>submit({...first,id:second.id}))
   valid=false
   assert.throws(()=>submit(second))
   valid=true
-  await setImmediate()
+  await node.whenIdle()
   const third=await start()
   assert.equal(sent.length,1)
   const text=node.status()!.waiting!.preview.text
   submit(third)
   assert.throws(()=>submit(third))
-  await setImmediate()
+  await settled(node)
   assert.equal(node.status()?.outcome?.text,'Start on Friday.')
   assert.deepEqual(sent.slice(1),[text])
   assert(!JSON.stringify(router.status().config).includes('draft schedule'))
@@ -323,7 +333,7 @@ test('Local AI and ChatGPT hand the same goal, drafts and revisions to the same 
     mode:'enable',approved:true,own:true,allowance:true} as const
   local.submit(cmd,view,()=>true)
   remote.submit({...cmd,chat},view,()=>true,allRoles(id))
-  await setImmediate()
+  await Promise.all([settled(local),settled(remote)])
   assert.equal(remoteInputs.length,8)
   assert.equal(localInputs.length,8)
   for(const [index,input] of localInputs.entries()){
@@ -333,4 +343,87 @@ test('Local AI and ChatGPT hand the same goal, drafts and revisions to the same 
   assert.equal(remote.status()?.outcome?.text,responses[6].proposal)
   assert.deepEqual(remote.status()?.outcome,local.status()?.outcome)
   assert.deepEqual(Object.keys(remote.status()!.steps!),Object.keys(local.status()!.steps!))
+})
+
+test('Pi and DeepSeek use real operations, validate revisions and preserve a private deliverable',async t=>{
+  const state=await project(),id=state.selected!
+  for(const [i,text] of ['One','Two','Three','Ferry dock changed to Mica'].entries())
+    state.notes.push({text,id:'n'+i,project:id,source:'Owner',state:'confirmed',until:now+60000})
+  const view=display(state,now)
+  const messages=[
+    {mode:'delegate',reply:'Checking the handover.'},{route:'local',question:''},
+    {action:'read',proposal:'Ferry dock',question:'',evidence:'',next:''},
+    {action:'calculate',proposal:'731 * 54',question:'',evidence:'',next:''},
+    {action:'draft',proposal:'Meet at the old dock.',evidence:'Unknown',question:'',next:'Check arrival.'},
+    {decision:'revise',feedback:'Use the current dock and total.'},
+    {action:'draft',proposal:'Hello crew,\nMeet at Mica. Total 39474.',evidence:'Updated dock and calculation',question:'',next:'Confirm the arrival.'},
+    {decision:'accept',feedback:'none'}
+  ]
+  const requests:string[]=[]
+  const turns:import('../src/eight/mac-roles.ts').ProjectTurn[]=[]
+  const node=nodeAgent(async()=>({async close(){},async choose(input){
+    requests.push((input as {data:string}).data)
+    return JSON.stringify(messages[requests.length-1])
+  }}))
+  t.after(()=>node.close())
+  node.submit(ask(id,'Prepare a crew memo'),view,()=>true,undefined,(_,turn)=>turns.push(turn))
+  await node.whenIdle()
+  assert.equal(node.status()?.error,undefined)
+  assert.equal(requests.length,8)
+  assert(!requests[2].includes('Mica'))
+  assert(requests[3].includes('Mica'))
+  assert.equal(JSON.parse(requests[4]).calculations[0].result,'39474')
+  assert.equal(JSON.parse(requests[6]).feedback,'Use the current dock and total.')
+  assert.equal(turns.length,1)
+  assert.equal(turns[0].answer,messages[6].proposal)
+  assert.equal(turns[0].work?.next,'Confirm the arrival.')
+  assert.deepEqual(turns[0].work?.actions,['searched','calculated','reviewed','reviewed'])
+  assert(turns[0].sources?.includes('n3'))
+  state.goals[0].thread=turns
+  const edited=await change(state,{kind:'keepLocalDraft',project:id,text:'Meet at Mica.',approved:true},now,signal)
+  assert(edited.goals[0].localDraft?.sources.includes('n3'))
+  const updated=await change(edited,{kind:'forgetNote',id:'n3'},now,signal)
+  assert(!updated.goals[0].localDraft)
+  assert(!updated.goals[0].thread?.length)
+})
+
+test('Untrusted tool names, repeated calls, stale state and cancellation cannot produce a draft',async()=>{
+  for(const fault of ['publish','repeat','expired','cancel']){
+    const state=await project(),id=state.selected!
+    const view=display(state,now)
+    let valid=true,calls=0,saved=false
+    const node=nodeAgent(async()=>({async close(){},async choose(){
+      calls++
+      if(calls===1)return '{"mode":"delegate","reply":"Working."}'
+      if(calls===2)return '{"route":"local","question":""}'
+      if(fault==='expired')valid=false
+      if(fault==='cancel')node.discard()
+      return JSON.stringify({action:fault==='publish'?'publish':'calculate',proposal:'2 * 3',next:'',evidence:'',question:''})
+    }}))
+    node.submit(ask(id,'Prepare a memo'),view,()=>valid,undefined,(_,turn)=>{saved=!!turn.work})
+    await node.whenIdle()
+    assert(!node.status()?.outcome?.work)
+    assert(!saved)
+    assert.equal(calls,fault==='repeat'?5:3)
+    await node.close()
+  }
+})
+
+test('A follow-up is checked against the current request even when its wording comes from the earlier plan',async t=>{
+  const state=await project(),id=state.selected!
+  const edited=await change(state,{kind:'keepLocalDraft',project:id,approved:true,
+    text:'Welcome everyone to our Bluebell workshop!\n'+'Long agenda entry. '.repeat(40)},now,signal)
+  const view=display(edited,now)
+  assert(view.current!.localDraft!.text.includes('\n'))
+  const answers=[
+    {mode:'delegate',reply:'Checking the wording.'},{route:'local',question:''},
+    {action:'draft',proposal:'Welcome everyone to our Bluebell workshop!',evidence:'Saved agenda',question:'',next:''},
+    {decision:'accept',feedback:'none'}
+  ]
+  const node=nodeAgent(async()=>({async close(){},async choose(){return JSON.stringify(answers.shift())}}))
+  t.after(()=>node.close())
+  node.submit(ask(id,'Write a one sentence welcome using the room name.'),view,()=>true)
+  await node.whenIdle()
+  assert.equal(node.status()?.outcome?.text,'Welcome everyone to our Bluebell workshop!')
+  assert.equal(answers.length,0)
 })

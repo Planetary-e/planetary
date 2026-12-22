@@ -1,3 +1,4 @@
+import {WorkResult} from './mac-result.tsx'
 import {useEffect,useRef} from 'react'
 import type {Reply} from '../src/eight/assistant.ts'
 import type {ObjectiveAction,ObjectiveView} from '../src/objective/contract.ts'
@@ -79,7 +80,7 @@ export function Conversation({activeTurn,agent,activity,local,work:w,view,query,
         <div className="exchange" key={turn.at+'-'+i}>
           {(i>0||turn.message!==w.goal)&&<div className="bubble">{turn.message}</div>}
           <div className="answer"><Mark/><div className="grow">
-            <p>{turn.answer}</p>
+            <WorkResult work={turn.work} text={turn.answer}/>
             <small>{turn.source==='chatgpt'?'ChatGPT':'On this Mac'}</small>{pin(turn.at)}
           </div></div>
         </div>)}

@@ -1,8 +1,9 @@
+import {WorkResult} from './mac-result.tsx'
 import {Review} from './eight.tsx'
 import type {Approval,ChatSend} from '../src/eight/assistant.ts'
 import {useEffect,useRef,useState} from 'react'
 import type {AgentJob} from '../src/eight/node-agent.ts'
-import type {ObjectiveAction} from '../src/objective/contract.ts'
+import {draftBytes,type ObjectiveAction} from '../src/objective/contract.ts'
 import {Mark} from './mac-art.tsx'
 
 export type NodeSession={revision:string,token:string,enabled:boolean,job?:AgentJob,expires?:number}
@@ -55,8 +56,10 @@ export function useNodeAgent(node?:NodeSession){
     const expire=()=>{if(Date.now()>=job.until){generation.current++;show(current=>({revision:node!.revision,agentModel:current?.agentModel,thread:current?.thread}))}}
     const timer=setTimeout(expire,Math.max(0,job.until-Date.now()))
     const visibility=()=>{expire();if(Date.now()<job.until)refresh()}
+    const reopen=()=>{expire();if(Date.now()<job.until)void update()}
+    window.addEventListener('planetary-reopen',reopen)
     document.addEventListener('visibilitychange',visibility)
-    return ()=>{clearInterval(poll);clearTimeout(timer);document.removeEventListener('visibilitychange',visibility)}
+    return ()=>{clearInterval(poll);clearTimeout(timer);window.removeEventListener('planetary-reopen',reopen);document.removeEventListener('visibilitychange',visibility)}
   },[node?.revision,job?.id,job?.talkerMs,sideBusy,running,posting])
   return {job,prepare,agentModel:latest&&'agentModel' in latest?latest.agentModel:undefined,thread:latest&&'thread' in latest?latest.thread:undefined,running:running||posting,canTalk:canTalk&&!posting,
     talk:(message:string)=>update({kind:'aside',approved:true,id:job?.id,message}),error:latest&&'error' in latest?latest.error:undefined,
@@ -71,6 +74,7 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
   const {usage,outcome,ms}=job
   const [saving,setSaving]=useState(false)
   const [draft,setDraft]=useState('')
+  const size=new TextEncoder().encode(draft.trim()).length
   const tool=outcome?.route==='tool'
   return <section className="node-thread" data-agent={ms===undefined?job.stage:job.error?'failed':'complete'}>
     {job.hybrid&&!job.subscription&&job.history.map(({message,outcome},i)=><div key={i}>
@@ -79,14 +83,14 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
     </div>)}
     {(!!job.history.length||goal!==job.message)&&<div className="bubble">{job.message}</div>}
     <div className="answer" aria-live="polite"><Mark/><div className="grow">
-      {job.talker&&<p data-talker="model">{job.talker}</p>}
+      {job.talker&&ms===undefined&&<p data-talker="model">{job.talker}</p>}
       {job.earlier?.map((q,i)=><div key={i}><div className="bubble">{q.message}</div><p>{q.reply}</p></div>)}
       {job.aside&&<><div className="bubble">{job.aside.message}</div><p>{job.aside.reply??'Reading your question…'}</p></>}
       {job.waiting?<Review key={job.waiting.preview.ticket} preview={job.waiting.preview} publicOnly={job.waiting.publicOnly}
-        ask={cmd=>cmd.op==='approve'?approve(cmd):dismiss()}/>:ms===undefined?<>{!job.talker&&<p data-receipt="local">{job.subscription?'I’ve got your message.':job.hybrid?'Message received on this Mac. I’ll ask before each external step.':'I’ve got your message. You can close the window while I work.'}</p>}
-        <p className="small" role="status">{job.stage==='intake'&&job.loadMs===undefined&&!job.hybrid?'Getting your local model ready…':stages[job.stage]}</p><button className="suggest" onClick={dismiss}>Stop</button></>:
+        ask={cmd=>cmd.op==='approve'?approve(cmd):dismiss()}/>:ms===undefined?<>{!job.talker&&ms===undefined&&<p data-receipt="local">{job.subscription?'I’ve got your message.':job.hybrid?'Message received on this Mac. I’ll ask before each external step.':'I’ve got your message. You can close the window while I work.'}</p>}
+        <p className="small" role="status">{job.stage==='intake'&&job.loadMs===undefined&&!job.hybrid?'Getting your local model ready…':job.operation==='read'?'Checking project notes…':job.operation==='calculate'?'Calculating…':stages[job.stage]}</p><button className="suggest" onClick={dismiss}>Stop</button></>:
         <>{job.error?<p role="alert">{job.error} No fallback was tried.</p>:outcome&&<>
-          <p className="temporary">{outcome.text}</p>
+          <WorkResult key={job.id} work={outcome.work} text={outcome.text}/>
           {outcome.question&&<p><strong>{outcome.question}</strong></p>}
           <details className="brief"><summary>{tool?'Calculator':job.subscription?'ChatGPT':job.hybrid?'Custom':'On this Mac'} · {Math.round(ms/1000)}s</summary>
             {outcome.evidence&&<p>{outcome.evidence}</p>}
@@ -100,10 +104,10 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
           {(!job.hybrid||job.subscription)&&<button className="suggest" onClick={()=>act({kind:'pinPlan',project:job.project,at:job.started})}>Use as plan</button>}
           {!saving?<button className="suggest" onClick={()=>{setDraft(outcome.text);setSaving(true)}}>Keep in project…</button>:<>
             <textarea rows={4} aria-label="Review draft" value={draft} onChange={e=>setDraft(e.target.value)}/>
-            <button className="suggest" disabled={!draft.trim()||draft.trim().length>650} onClick={()=>act({kind:'keepLocalDraft',project:job.project,
-              text:draft.trim().replace(/\s+/gu,' '),approved:true})}>{hasDraft?'Replace project draft':'Save project draft'}</button>
+            <button className="suggest" disabled={!draft.trim()||size>draftBytes} onClick={()=>act({kind:'keepLocalDraft',project:job.project,
+              text:draft.trim(),approved:true})}>{hasDraft?'Replace project draft':'Save project draft'}</button>
             <button className="quiet" disabled={!draft.trim()||draft.trim().length>200} onClick={()=>act({kind:'addTask',text:draft.trim().replace(/\s+/gu,' ')})}>Add as task</button>
-            <small>{draft.trim().length}/650 · Saved privately for up to 7 days. Used on your next local request.</small>
+            <small>{size>draftBytes?'Shorten this draft to save. ':null}Saved privately for up to 7 days. Used on your next local request.</small>
           </>}
         </>}
         <button className="quiet" onClick={()=>edit(job.message)}>Edit request</button>

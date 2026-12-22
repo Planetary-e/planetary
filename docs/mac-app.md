@@ -16,9 +16,17 @@ Type an objective, choose **Local AI**, **ChatGPT** or **Custom** beside the mes
 ### Work from the conversation
 
 - Choose **+** to save a UTF-8 text or Markdown document up to 32 KB in this project. Select a passage and choose **Insert in message** to put a copy in the composer. You can edit it before sending. Removing the document leaves any copies made in messages intact.
-- Use the small plan icon beside a reply to pin it. **Plan** shows the pinned answer or latest reply. Add individual list items as tasks. Detailed task, verification and outcome controls are still available.
+- Use the small plan icon beside a reply to pin it. **Plan** shows the pinned answer, otherwise the latest draft or reply. Add individual list items as tasks. Detailed task, verification and outcome controls are still available.
 - **People** can prepare a question about who could help and a draft to send. Review the question in the composer. The app cannot look up real contacts or browse the web through this agent. The local contributor session has its own approval steps.
 - **Plan → Clear conversation** deletes this project’s exchanges and unpins its plan. Tasks, documents and the original goal remain. A provider may already have received the text. An encrypted backup includes saved conversations and documents. Restored exchanges cannot automatically go back to a provider.
+
+### Ask for a result
+
+Try “Help me start promoting Harborlight, a fictional open source project that helps neighbours share tools. We have two hours and no budget.” Use **Local AI**, **ChatGPT** or your existing **Custom** setup. Ask in your own words. No template or separate workflow selection is needed.
+
+An ordinary question can get a short answer. For project work the Doer can prepare usable copy, check arithmetic, consult eligible project notes locally and revise its work after review. A draft can be copied or exported as plain text. Downloaded files are outside Planetary’s deletion controls. Check the suggested next step in **Plan** before adding it as a task. A review records a model decision and can still be wrong. The same model may fill both roles.
+
+The node stops when it needs a decision, the evidence changes, or it cannot verify a draft within the turn. It can prepare an invitation. Sending it, publishing, web research and scheduled follow-up remain outside this loop.
 
 ### Choose a model for each role
 
@@ -41,9 +49,9 @@ Close the window with the red button or ⌘W. The node keeps working while the M
 
 The first line confirms that this Mac accepted your request. It is a local receipt. The Talker then responds using the latest message alone. With a local Talker available, the Doer can keep working while you ask up to three short questions about progress or terms, one at a time. These replies cannot change the active request. Use **Stop** and send a replacement to change direction. Expand a finished answer for the startup wait and time spent in each stage. The first model reply can take longer after a restart or idle period.
 
-In fully local conversations, the dispatcher sees the objective, confirmed target, latest exchange, saved draft and up to three confirmed notes attached to this project. The calculator handles simple exact arithmetic. The Local AI preset uses Gemma for model work. In all-local Custom you can also choose Qwen 3.5 4B. Only one local model stays loaded at a time. Switching weights can be slow and pauses quick questions while the Talker is unavailable. Expand the reply details for time, calls and tokens. Review the answer yourself. A model reviewing its own output can repeat a mistake. The working brief also contains a rule-based outline.
+In fully local conversations, the dispatcher sees the objective, confirmed target, latest exchange, saved draft and up to three initial confirmed notes attached to this project. The Doer can search additional confirmed project notes, up to two matches per lookup. The calculator handles simple exact arithmetic. The Local AI preset uses Gemma for model work. In all-local Custom you can also choose Qwen 3.5 4B. Only one local model stays loaded at a time. Switching weights can be slow and pauses quick questions while the Talker is unavailable. Expand the reply details for time, calls and tokens. Review the answer yourself. A model reviewing its own output can repeat a mistake. The working brief also contains a rule-based outline.
 
-The local worker’s short-lived job state is separate from project history. The latest saved local exchange is also available on the next local request after a restart. Forgetting or expiring a source removes dependent local exchanges. Quick progress questions and intermediate reasoning are temporary. Use **Keep in project…** to review, edit and save a draft of up to 650 characters. The project keeps one such draft, marked unverified, for at most seven days. Replacing it does not extend the deadline. Forgetting a source clears its dependent draft. **Forget draft** removes the saved text. Only owner actions can create tasks or approve collaboration.
+The local worker’s short-lived job state is separate from project history. The latest saved local exchange is also available on the next local request after a restart. Forgetting or expiring a source removes dependent local exchanges. Quick progress questions and intermediate reasoning are temporary. Use **Keep in project…** to review, edit and save a multiline draft of up to 3,200 UTF-8 bytes. The project keeps one such draft, marked unverified, for at most seven days. Replacing it does not extend the deadline. Forgetting a source clears its dependent draft. **Forget draft** removes the saved text. Only owner actions can create tasks or approve collaboration.
 
 ## Previous fictional workspace
 

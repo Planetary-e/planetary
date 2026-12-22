@@ -1,8 +1,16 @@
 # Engineering progress
 
+## Mac agent · reviewed project drafts
+
+[Decision 117](decisions/117-mac-node.md) now applies the combined Pi loop and DeepSeek goal and tool services to the [personal workspace](mac-app.md). The same dispatcher serves Local AI, ChatGPT and Custom. The Doer can choose to calculate, search additional local notes, draft and revise. The conversation presents reviewed work with a suggested next step. A separate local service continues while the window is closed. Reopening explicitly refreshes the job because WebKit sometimes still reported a hidden window.
+
+A fictional zero-budget promotion goal ran through the packaged service and its web interface in Chromium with the existing Planetary connection to GPT-6.3-Astra. Two earlier attempts stopped at the Reviewer qualification gate after seven calls each. We had recorded insufficient diagnostics to establish the exact missing citation. We clarified that the check requires citing the claim as well as the conflicting evidence. The next fresh run passed the same grading rule. It used four fictional checks and four role requests, 2,075 input and 670 output tokens. The result included timed work, two audience-specific invitations and a next step. A service restart preserved the result and next step with no additional request. No invitations were sent. This was an included-only integration check, with no independent billing measurement. It was not a comparison of model quality.
+
+The native WebKit test used Gemma on a disposable workspace. It checks hidden completion, saving an edited multiline agenda, reopening and reusing a detail in the next request. Early trials exposed an unnecessary clarification, stale window state and a stopped follow-up. Follow-up review now distinguishes the current request from previous work. The passing cold runs took 40.86 and 45.81 seconds, each with four local calls. The local receipt appeared within the one-second test limit. The actual Talker replies took 15.14 and 15.81 seconds including startup. The follow-up used the room name added by the synthetic owner after the original agenda was written. A separate test with scripted model decisions exercises both real local tools, revision and expiry of dependent work. That test cannot establish how often a model selects these tools correctly.
+
 ## Pi and DeepSeek Harness
 
-[EXP-141](experiments/EXP-141.md) ran the shared dispatcher, direct responses and tool loops with local Gemma and the authorized ChatGPT subscription. A stopping rule saved calls on new cases without improving the pass count. Pi ran with DeepSeek goals and tools. Neither framework was added to the app.
+[EXP-141](experiments/EXP-141.md) ran the shared dispatcher, direct responses and tool loops with local Gemma and the authorized ChatGPT subscription. A stopping rule saved calls on new cases without improving the pass count. Pi ran with DeepSeek goals and tools. At this benchmark baseline both frameworks remained outside the app.
 
 ## Shared agent harness review
 

@@ -8,7 +8,7 @@ node scripts/loops/report.mjs
 
 ## Run the offline runtime probes
 
-Use macOS, Node 24.19.0 and the existing Planetary dependencies. The following installs research libraries outside the repository. Review these development dependencies before use. The project and installed Mac app have no runtime dependency on them.
+Use macOS, Node 24.19.0 and the existing Planetary dependencies. The following installs research libraries outside the repository. Review these development dependencies before use. At the EXP-141 baseline these were research-only dependencies. The subsequent Mac integration pins its runtime packages separately in the main lockfile.
 
 ```sh
 umask 077

@@ -28,7 +28,7 @@ export function useMacChat({project,id,name,model,publicOnly,thread=[],text,repl
       <span>{name??'ChatGPT'}{ready&&context.count?' · '+context.count+' previous '+(context.count===1?'reply':'replies'):''}</span>
       <details key={project} className="chat-detail">
         <summary>What’s shared?</summary>
-        <p>Planetary uses the same agent with ChatGPT for all four roles. OpenAI receives role instructions, your message, draft and review text, connection details and up to 12 recent exchanges from this project with the same account and model. One-off messages, local replies, private notes and files stay out of future requests. Each request uses up to {maxAgentCalls} model calls plus up to {macRoles.length} fictional role checks. Cancelling may still use your allowance.</p>
+        <p>Planetary uses the same agent with ChatGPT for all four roles. OpenAI receives role instructions, your message, calculations from the request, draft and review text, connection details and up to 12 recent exchanges from this project with the same account and model. One-off messages, local replies, private notes and files stay out of future requests. Each request uses up to {maxAgentCalls} model calls plus up to {macRoles.length} fictional role checks. Cancelling may still use your allowance.</p>
         <pre>{context.text}</pre>
         {reviewing&&!!context.count&&<details><summary>Send once</summary><pre>{conversationText(brief,id!,[]).text}</pre></details>}
         {ready&&<button onClick={()=>send({kind:'assist',request:{op:'pauseChat'}})}>Ask me each time</button>}

@@ -18,7 +18,7 @@ import { randomUUID } from 'node:crypto'
 import { hour,line,requireThat } from '../policy.ts'
 import { shape } from '../tools/contract.ts'
 import { begin,live,manage,describe,recommend,observe,isOrder,type Learning,type Check } from './learning.ts'
-import { resumeOrder,type ResumeReason,reminders,type Reflection,type ObjectiveAction,type ObjectiveView,type Note,type Reply,type Contact } from './contract.ts'
+import { draftBytes,resumeOrder,type ResumeReason,reminders,type Reflection,type ObjectiveAction,type ObjectiveView,type Note,type Reply,type Contact } from './contract.ts'
 import { originalNotes,recall,scopedNotes,listingById,words } from './owner.ts'
 import { exchange,commitment,type Exchange } from './contributor.ts'
 import { canConsult,calculations,matchPeople,outline } from './planning.ts'
@@ -613,9 +613,13 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       const notes=v.pool.filter(n=>!n.claim&&n.project===g.id).slice(0,3)
       // Revisions can retain earlier material. Keep every dependency and
       // never renew the original retention window through a rewrite.
-      const ids=new Set([...(g.localDraft?.sources??[]),...notes.map(n=>n.id)])
-      g.localDraft={text:clean(cmd.text,650),sources:[...ids],at:now,
-        until:Math.min(g.localDraft?.until??now+7*day,...notes.map(n=>n.validUntil??n.until))}
+      // An edited copy may also depend on notes found by the Doer outside the initial selection.
+      const ids=new Set([...(g.localDraft?.sources??[]),...notes.map(n=>n.id),...(g.thread?.at(-1)?.sources??[])])
+      const dependencies=v.pool.filter(n=>ids.has(n.id))
+      requireThat(typeof cmd.text==='string'&&Buffer.byteLength(cmd.text)<=draftBytes)
+      clean(cmd.text.replace(/\n/g,' '),draftBytes)
+      g.localDraft={text:cmd.text.trim(),sources:[...ids],at:now,
+        until:Math.min(g.localDraft?.until??now+7*day,...dependencies.map(n=>Math.min(n.until,n.validUntil??Infinity)))}
       return s
     }
     case 'lookup':{

@@ -26,16 +26,19 @@ export function reviewedBrief(label:string,brief:string){
 
 // Only direct, conversational turns already shared with the same registration
 // and model are eligible. Never attach the project record to a cloud request.
+export type WorkReceipt={kind:'answer'|'draft',next?:string,actions:('searched'|'calculated'|'reviewed')[]}
 export type ProjectTurn={
+  work?:WorkReceipt,
   message:string,answer:string,at:number,source:'chatgpt'|'local',route?:string,
   sources?:string[],draftAt?:number
 }
+export const turnText=(turn:ProjectTurn)=>turn.answer+(turn.work?.next?'\nSuggested next step: '+turn.work.next:'')
 export function conversationText(message:string,route:string,thread:ProjectTurn[]){
   const eligible=thread.filter(t=>t.source==='chatgpt'&&t.route===route)
   const turns:{user:string,assistant:string}[]=[]
   const render=()=>JSON.stringify({history:turns,message:message.trim()})
   for(const turn of eligible.slice(-12).reverse()){
-    turns.unshift({user:turn.message,assistant:turn.answer})
+    turns.unshift({user:turn.message,assistant:turnText(turn)})
     if(new TextEncoder().encode(render()).length>16000){turns.shift();break}
   }
   return {text:render(),count:turns.length}

@@ -1,5 +1,8 @@
+import {projectWork} from './work.ts'
+import type {Operation} from './pi-loop.ts'
+import {focus} from '../objective/selection.ts'
 import {randomUUID} from 'node:crypto'
-import {allLocal,maxAgentCalls,hybrid,localModel,localNames,type Assignments,type LocalModel,type ProjectTurn} from './mac-roles.ts'
+import {turnText,allLocal,maxAgentCalls,hybrid,localModel,localNames,type Assignments,type LocalModel,type ProjectTurn} from './mac-roles.ts'
 import type {AgentRequest,Approval,Preview,ChatSend} from './assistant.ts'
 import {dispatch,type Role,type Engine,type Stage,type Outcome} from '../dispatch.ts'
 import {analysisMs} from '../effort.ts'
@@ -13,7 +16,7 @@ type Turn={message:string,outcome:Outcome}
 type Question={message:string,reply?:string,ms?:number}
 export type AgentJob={
   id:string,project:string,message:string,stage:Stage,until:number,started:number,
-  talker?:string,talkerMs?:number,loadMs?:number,steps?:Partial<Record<Stage,number>>,
+  operation?:Operation,talker?:string,talkerMs?:number,loadMs?:number,steps?:Partial<Record<Stage,number>>,
   aside?:Question,earlier?:Question[],
   waiting?:{preview:Preview,publicOnly:boolean},canTalk?:boolean,hybrid?:boolean,subscription?:boolean,
   models:Partial<Record<Role,string>>,externalCalls:number,checks?:number,usage:Usage,history:Turn[],sources:string[],outcome?:Outcome,error?:string,ms?:number
@@ -121,14 +124,15 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
     const history=previous?.outcome?[...previous.history,{message:previous.message,outcome:previous.outcome}].slice(-4):previous?.history??[]
     const mixed=hybrid(assignments)
     const saved=!mixed?work.thread?.findLast(t=>t.source==='local'):undefined
-    const last=saved?{message:saved.message,outcome:{text:saved.answer,question:undefined}}:history.at(-1)
-    const notes=mixed?[]:work.pool.filter(n=>n.project===work.id&&n.state==='confirmed'&&!n.claim&&
-      view.now<n.until&&view.now<(n.validUntil??Infinity)).slice(0,3)
+    const last=saved?{message:saved.message,outcome:{text:turnText(saved),question:undefined}}:history.at(-1)
+    const pool=mixed?[]:work.pool.filter(n=>n.project===work.id&&n.state==='confirmed'&&!n.claim&&
+      view.now<n.until&&view.now<(n.validUntil??Infinity))
+    const notes=pool.slice(0,3)
     const context=[
       ...(work.goal===message?[]:['Project goal: '+work.goal]),
       ...(work.confirmed&&work.criterion!==work.goal?['Owner target: '+work.criterion]:[]),
-      ...(work.localDraft?['Saved draft (unverified): '+work.localDraft.text]:[]),
-      ...(last?['Previous message: '+last.message,'Previous suggestion (unverified): '+last.outcome.text+' '+(last.outcome.question??'')]:[])]
+      ...(work.localDraft?['Saved draft (unverified): '+work.localDraft.text.replace(/\s+/gu,' ')]:[]),
+      ...(last?['Previous message: '+last.message,'Previous suggestion (unverified): '+last.outcome.text.replace(/\s+/gu,' ')+' '+(last.outcome.question??'')]:[])]
     const objective=privateText(!mixed&&context.length?[...context,'Current request: '+message].join(' · '):message)
     const knowledge=notes.map(n=>n.text)
     const started=Date.now(),until=Math.min(previous?.until??started+15*60000,view.expires??Infinity)
@@ -212,15 +216,22 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
     }})
     async function run(){
       try{
+        const search=mixed||pool.length<=notes.length?undefined:(query:string)=>{
+          read()
+          const extra=focus(pool.filter(n=>!item.sources.includes(n.id)),query,'',true).slice(0,2)
+          item.sources.push(...extra.map(n=>n.id))
+          return extra.map(n=>n.text)
+        }
+        const workLoop=projectWork(message,op=>{item.operation=op},search)
         const result=await dispatch({talker:engine('talker'),judge:engine('judge'),doer:engine('doer'),reviewer:engine('reviewer')},
-          read,signal,stage=>{item.stage=stage},item.id,undefined,{message,reply(text){read();item.talker=text}})
+          read,signal,stage=>{item.stage=stage;item.operation=undefined},item.id,undefined,{message,work:workLoop,reply(text){read();item.talker=text}})
         read()
         // The shared dispatcher also serves offline-only callers. Avoid
         // claiming nothing left the device after a reviewed model request.
         if(item.externalCalls&&result.route==='compute')result.text='I stopped here. No further model was contacted.'
         if(item.externalCalls&&result.route==='stop')result.text='I paused this request. No further action was taken.'
         if((!mixed||chat)&&record){
-          record(item.project,{message,answer:[result.text,result.question].filter(Boolean).join(' '),
+          record(item.project,{message,...(result.work&&{work:result.work}),answer:[result.text,result.question].filter(Boolean).join(' '),
             at:started,...(chat&&item.externalCalls?{source:'chatgpt' as const,...(chat.mode!=='once'?{route:chat.id}:{})}:
             {source:'local' as const,draftAt:work!.localDraft?.at,
               sources:[...new Set([...(saved?.sources??[]),...item.sources])]})})
@@ -241,5 +252,5 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
     }
     cleanup=run().catch(()=>{item.error='The worker stopped.'}).finally(()=>{cleanup=undefined;controller=undefined})
   }
-  return {status,submit,discard,prewarm,async close(){discard();await cleanup;await draining}}
+  return {status,submit,discard,prewarm,async whenIdle(){await cleanup},async close(){discard();await cleanup;await draining}}
 }
