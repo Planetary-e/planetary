@@ -1,0 +1,91 @@
+import {useEffect,useRef,useState} from 'react'
+
+export type RecoveryAction=
+  |{kind:'createBackup',excluded:string[],approved:true}|{kind:'revokeBackup',approved:true}
+  |{kind:'restoreBackup',archive:string,code:string,approved:true}
+export type RecoveryState={
+  recovery?:{issued?:number,canRestore:boolean}
+  delivery?:{archive:string,code:string}
+}
+const primary='button button-primary'
+const secondary='button button-secondary'
+
+function Restore({send}:{send:(a:RecoveryAction)=>void}){
+  const form=useRef<HTMLFormElement>(null)
+  const [notice,setNotice]=useState('')
+  useEffect(()=>{
+    function clear(){if(document.hidden)form.current?.reset()}
+    document.addEventListener('visibilitychange',clear)
+    return ()=>document.removeEventListener('visibilitychange',clear)
+  },[])
+  return <form ref={form} onSubmit={async e=>{
+    e.preventDefault()
+    const inputs=new FormData(e.currentTarget)
+    const file=inputs.get('file'),code=String(inputs.get('code')).trim()
+    if(!(file instanceof File)||!file.size||file.size>4194304||!/^[\w-]{32}$/.test(code)){
+      setNotice('Choose a Planetary backup up to 4 MB and enter the 32-character code.')
+      return
+    }
+    try{
+      const archive=await file.text()
+      if(!form.current||document.hidden||new FormData(form.current).get('code')!==inputs.get('code'))return
+      if(!confirm('Move these projects here and retire the original workspace? This consumes the backup.'))return
+      form.current.reset()
+      setNotice('')
+      send({kind:'restoreBackup',archive,code,approved:true})
+    }catch{setNotice('Unable to read this file. Choose the original backup.')}
+  }}>
+    <p>Close the original node first. Use the same private recovery folder. Moving here uses the backup once and retires the old launcher. Save any other work there first.</p>
+    <p>AI stays off. Private checks and learning keep their previous limits. Reconnect devices and people separately.</p>
+    <label>Backup file<input type="file" name="file" accept=".planetary" required/></label>
+    <label>Recovery code<input name="code" type="password" autoComplete="off" autoCapitalize="none" spellCheck={false} required maxLength={32}/></label>
+    {notice&&<p role="alert">{notice}</p>}
+    <button className={primary}>Restore my workspace</button>
+  </form>
+}
+
+function download(archive:string){
+  const url=URL.createObjectURL(new Blob([archive],{type:'application/octet-stream'}))
+  const a=document.createElement('a')
+  a.href=url
+  a.download='planetary-'+new Date().toISOString().replace(/[:.]/g,'-')+'.planetary'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(url),1000)
+}
+
+export function Recovery({recovery,delivery,connected,send,dismiss,notes}:RecoveryState&{
+  notes:{id:string,text:string}[],connected:boolean,send:(a:RecoveryAction)=>void,dismiss:()=>void
+}){
+  const [excluded,exclude]=useState<string[]>([])
+  if(!recovery)return null
+  return <details className="card">
+    <summary>Back up or restore</summary>
+    {connected?<p>End your active session to manage recovery.</p>:recovery.canRestore?<Restore send={send}/>:<>
+      <p>Keep an encrypted copy of your projects, tasks, private notes, saved contacts and learned checks. Your original deadlines still apply.</p>
+      <p>A restore retires this launcher. Save anything else you need first. The backup excludes Alpha 3, conversations, AI drafts, trials, role reviews, identity keys and connections.</p>
+      <p>Saved changes and record expiry here invalidate the file. Make another after editing. Keep the private recovery folder available while a backup is active.</p>
+      {recovery.issued===undefined?<><details>
+        <summary>Choose notes · {notes.length-excluded.length} of {notes.length} included</summary>
+        <small>Clear any notes you want to leave here. Review text you copied into project tasks separately.</small>
+        {notes.map(n=><label key={n.id} style={{display:'flex',gap:8}}>
+          <input type="checkbox" style={{width:'auto'}} checked={!excluded.includes(n.id)}
+            onChange={e=>exclude(e.target.checked?excluded.filter(id=>id!==n.id):[...excluded,n.id])}/>
+          {n.text}
+        </label>)}
+      </details>
+      <button className={primary} onClick={()=>send({kind:'createBackup',excluded,approved:true})}>Create encrypted backup</button></>:<>
+        <p>Backup created {new Date(recovery.issued).toLocaleString()}.</p>
+        {delivery&&<div className="ob-tint">
+          <p>Save the recovery code separately before downloading. It disappears after two minutes or when you leave this tab.</p>
+          <code aria-label="Recovery code">{delivery.code}</code>
+          <div className="actions"><button className={primary} onClick={()=>download(delivery.archive)}>Download encrypted backup</button></div>
+          <div className="actions"><button className={secondary} onClick={dismiss}>Hide backup details</button></div>
+        </div>}
+        <p>Keep the current recovery folder. The file and code alone cannot restore your work. If either is lost, revoke this backup and make a new one.</p>
+        <button className="button button-danger" onClick={()=>{
+          if(confirm('Permanently invalidate this backup? Your work here stays intact.'))send({kind:'revokeBackup',approved:true})
+        }}>Revoke backup</button>
+      </>}
+    </>}
+  </details>
+}

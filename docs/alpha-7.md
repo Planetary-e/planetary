@@ -6,6 +6,25 @@ Read [the findings and limitations](experiments/EXP-129.md). This is a fictional
 
 [EXP-131](experiments/EXP-131.md) compares the same tasks with Astra high in isolated research sessions. The workspace below remains local.
 
+## Back up or restore
+
+Use only fictional work. No model or provider account is required. This preview moves your objectives workspace once. It retires the original launcher, including access through it to anything you left behind. Keep any other work you need separately. Use a disposable workspace for this walkthrough.
+
+1. From the repository with dependencies installed, start a separate local rehearsal. Keep this terminal open for both commands.
+
+   ```sh
+   export PLANETARY_RUNTIME="$(mktemp -d)"
+   npm run alpha:7
+   ```
+
+2. Open the private launcher printed by the command. Start a fictional objective. Choose **Back up or restore** and review **Choose notes**. Clear any notes to leave behind. Review your own copies of their text in tasks and project descriptions too.
+3. Choose **Create encrypted backup**. Save the code separately before selecting **Download encrypted backup**. The code hides after two minutes or when you leave the tab. To replace a lost file or code while the original is available, choose **Revoke backup** and create another.
+4. Keep the current private recovery folder available. The file and code alone are insufficient. Any saved workspace change here, including a companion edit or expiry cleanup, invalidates the file. Make a new one after changes. To try the stale-file check, revoke the first backup and download a second one.
+5. Stop the original with Control-C. In the same terminal run `npm run alpha:7:recovered`. Open the new private launcher and choose **Back up or restore** before entering anything. Select the file and enter its code. Choose **Restore my workspace**. A revoked file will fail even with its own code. Confirm the move with the current file only when ready to retire the original.
+6. Continue opening this workspace with `npm run alpha:7:recovered` and the same runtime. Verify your project, saved notes, contacts and learned checks. AI starts off. Pair again before using any device. Make a fresh backup for your new workspace.
+
+The two launchers use separate stores under `alpha-six` and `recovered-owner`. Both use the same `owner-recovery` folder under the runtime root. The temporary root in the walkthrough can disappear. For a separate local recovery location, set `PLANETARY_RECOVERY_DIR` to an absolute, private, owner-only directory outside both repositories **before** starting either node. Keep that folder current and independent of workspace snapshots. Do not copy, roll back or sync it between writers. Losing the folder while a backup is active can block the original too. See [what travels](decisions/113-owner-recovery.md) and [the verification limits](experiments/EXP-136.md).
+
 ## Try it in your project
 
 The [all-local comparison](experiments/EXP-134.md) fell short of the mixed network on two collaborative jobs. A local-only choice stays local. Run `node scripts/seven-parity.ts` to inspect the archived results without sending any requests.

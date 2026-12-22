@@ -149,7 +149,7 @@ See [Decision 007](docs/decisions/007-local-network.md) for the implemented loca
 
 For example, when an owner asks a model to compare possible contributors, the node must first limit the evidence to what each participant permits. It must check the proposed recipient and message against current grants before sending through the chosen channel. If inference fails, the owner must still be able to inspect the offer and reply manually. Peer communication must never require an inference provider.
 
-[EXP-135](docs/experiments/EXP-135.md) exercised the [local controls](#switching-models) across process restarts with inference disabled. It used real loopback Resonance and SMTP. The test operator supplied local authentication, a durable request journal and a restricted encrypted transfer. These are rehearsal components. Owner-facing migration still needs separate validation.
+[EXP-135](docs/experiments/EXP-135.md) exercised the [local controls](#switching-models) across process restarts with inference disabled. It used real loopback Resonance and SMTP. The test operator supplied local authentication, a durable request journal and a restricted encrypted transfer. [Owner recovery v1](docs/decisions/113-owner-recovery.md) now replaces that transfer in the test. The browser and the rehearsal use the same private store. Each protected workspace change consumes the outstanding recovery record in the same SQLite transaction. [EXP-136](docs/experiments/EXP-136.md) covers the trust boundary and failure cases.
 
 ## Proposed node boundaries
 

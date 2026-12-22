@@ -5,11 +5,12 @@ import { PreflightContext,usePreflight } from './preflight.tsx'
 import { Contribution } from './contribution.tsx'
 import { useEffect,useRef,useState } from 'react'
 import type { MailReview,ObjectiveAction,ObjectiveView } from '../src/objective/contract.ts'
+import { Recovery,type RecoveryAction,type RecoveryState } from './owner-recovery.tsx'
 import { Objectives } from './objective.tsx'
 
-type State={connections?:ConnectionState,letter?:MailReview,paired?:boolean,view:ObjectiveView,revision:string,
+type State=RecoveryState&{notice?:string,connections?:ConnectionState,letter?:MailReview,paired?:boolean,view:ObjectiveView,revision:string,
   canThink?:boolean,result?:DraftResult,draftSources?:DraftSource[]}
-type Action=ObjectiveAction|ConnectionAction|RequestDraft
+type Action=RecoveryAction|ObjectiveAction|ConnectionAction|RequestDraft
 export function ObjectiveSession({token}:{token:string|null}){
   const advice=usePreflight()
   const [state,show]=useState<State>()
@@ -40,8 +41,9 @@ export function ObjectiveSession({token}:{token:string|null}){
     async function read(action?:Action){
       const managing=action?.kind==='connect'||action?.kind==='pair'||action?.kind==='disconnect'
       const reasoning=action?.kind==='think'||action?.kind==='reread'
+      const recovery=action?.kind==='createBackup'||action?.kind==='restoreBackup'||action?.kind==='revokeBackup'
       const generation=hidden.current
-      const response=await fetch(reasoning?'/api/reasoning':managing?'/api/connections':'/api/objectives',{method:action?'POST':'GET',headers,credentials:'omit',
+      const response=await fetch(recovery?'/api/recovery':reasoning?'/api/reasoning':managing?'/api/connections':'/api/objectives',{method:action?'POST':'GET',headers,credentials:'omit',
         redirect:'error',cache:'no-store',signal:action?control.signal:AbortSignal.timeout(6000),
         body:action?JSON.stringify({revision:state?.revision,expires:state?.view.expires??null,command:action}):undefined})
       const data=await response.json()
@@ -56,7 +58,12 @@ export function ObjectiveSession({token}:{token:string|null}){
         discard()
         delete data.result
       }
-      advice.complete(managing||reasoning?undefined:action,data.view)
+      if(document.hidden||generation!==hidden.current)delete data.delivery
+      if(action?.kind==='restoreBackup')data.notice='Workspace restored. AI is off. Create a new backup when you are ready.'
+      else if(action?.kind==='revokeBackup')data.notice='Backup revoked. Your work here is unchanged.'
+      else if(state?.recovery?.issued&&!data.recovery?.issued&&data.recovery)
+        data.notice='Your workspace changed. The previous backup is no longer valid.'
+      advice.complete(managing||reasoning||recovery?undefined:action,data.view)
       show(data)
     }
     try{
@@ -79,7 +86,7 @@ export function ObjectiveSession({token}:{token:string|null}){
     const background=()=>{
       if(document.hidden){
         discard()
-        show(current=>current?.result?{...current,result:undefined}:current)
+        show(current=>current?.result||current?.delivery?{...current,result:undefined,delivery:undefined}:current)
       }
     }
     document.addEventListener('visibilitychange',background)
@@ -88,6 +95,11 @@ export function ObjectiveSession({token}:{token:string|null}){
     void send()
     return ()=>{discard();document.removeEventListener('visibilitychange',background);window.removeEventListener('pagehide',hide);channel?.close();running.current?.abort()}
   },[])
+  useEffect(()=>{
+    if(!state?.delivery)return
+    const timer=setTimeout(()=>show(current=>current===state?{...current,delivery:undefined}:current),120000)
+    return ()=>clearTimeout(timer)
+  },[state])
   useEffect(()=>{
     if(!state?.view.expires)return
     const timer=setTimeout(()=>{advice.complete(undefined);show(undefined);running.current?.abort();void send()},
@@ -137,12 +149,14 @@ export function ObjectiveSession({token}:{token:string|null}){
     return ()=>{clearInterval(timer);control.abort();document.removeEventListener('visibilitychange',check)}
   },[state])
   if(!state)return <main className="loading-screen">{error?<div role="alert">{error} <button type="button" onClick={()=>location.reload()}>Reload</button></div>:'Opening your objectives…'}</main>
-  return <PreflightContext.Provider value={advice}><Objectives letter={state.letter} dismiss={()=>show({...state,letter:undefined})} view={state.view} send={send} busy={busy} cancel={()=>running.current?.abort()} error={error}
+  return <PreflightContext.Provider value={advice}><Objectives notice={state.notice} letter={state.letter} dismiss={()=>show({...state,letter:undefined})} view={state.view} send={send} busy={busy} cancel={()=>running.current?.abort()} error={error}
     connections={state.connections&&state.view.current&&<>
       {state.canThink&&<Seven key={state.revision} sources={state.draftSources} work={state.view.current} expires={state.view.expires} result={state.result} send={send}
         dismiss={()=>{discard();show({...state,result:undefined})}}/>}
       <Connections key={state.connections.mode} state={state.connections} work={state.view.current} send={send}/>
     </>}
+    recovery={state.recovery&&<Recovery key={state.view.notes.map(n=>n.id).join('/')} notes={state.view.notes} recovery={state.recovery} delivery={state.delivery} send={send}
+      connected={!!state.connections&&state.connections.mode!=='off'} dismiss={()=>show({...state,delivery:undefined})}/>}
     consultation={state.paired&&<Contribution key={state.revision} token={token} workspace={state.revision} tasks={state.view.current?.tasks}/>}
     classic={()=>location.assign('/first-owner')}/></PreflightContext.Provider>
 }

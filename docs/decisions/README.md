@@ -114,6 +114,7 @@
 | [110](110-project-sessions.md) | Alpha 6 preview | Attach one temporary role to a saved project without sharing the owner login |
 | [111](111-reasoning.md) | Alpha 7 | Separate local reasoning from permission to collaborate |
 | [112](112-sovereign-core.md) | [Local rehearsal](../experiments/EXP-135.md) | Keep ownership and cooperation independent of inference providers |
+| [113](113-owner-recovery.md) | [Local preview](../experiments/EXP-136.md) | Move the owner workspace once and reject stale backups after revocation |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

@@ -20,7 +20,7 @@ export type Operation=
   |{kind:'channel',event:Event,cert?:Certificate}
   |{kind:'resume'|'restoreMethod'|'switch',expected:string}
   |{kind:'late',expected:string,raw:string}|{kind:'email',text:string}
-  |{kind:'export',key:string}|{kind:'recover',key:string,archive:{body:string,expected:string},cert:Certificate}
+  |{kind:'export'}|{kind:'recover',archive:{archive:string,code:string,expected:string},cert:Certificate}
 
 const actor=process.argv[2] as Actor, now=Number(process.argv[3])
 requireThat(process.send&&['owner','existing','newcomer'].includes(actor)&&Number.isSafeInteger(now))
@@ -144,7 +144,7 @@ async function run(op:Operation){
     case 'late':return book.delayed(op.expected,op.raw)
     case 'pause':return book.pause()
     case 'restoreMethod':return book.restoreMethod(op.expected)
-    case 'export':return book.pack(Buffer.from(op.key,'hex'))
+    case 'export':return book.pack()
     case 'recover':{
       const path=join(nodeDirectory(role,'existing'),'identity')
       mkdirSync(path)
@@ -152,7 +152,7 @@ async function run(op:Operation){
       const fresh=recover(role,'existing','software')
       assert.notEqual(fresh.fingerprint,op.cert.fingerprint)
       assert(!loadIdentity(role,'existing'))
-      book.unpack(op.archive,Buffer.from(op.key,'hex'))
+      book.unpack(op.archive)
       return true
     }
     case 'switch':return book.replaceProvider(op.expected)

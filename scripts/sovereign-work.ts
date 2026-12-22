@@ -1,7 +1,7 @@
 // Decision 112. Scripted owners drive the normal workspace commands. No
 // assistant, relay reply or archive can provide a command or approval.
 import assert from 'node:assert/strict'
-import {createCipheriv,createDecipheriv,createHash,randomBytes} from 'node:crypto'
+import {createHash,randomBytes} from 'node:crypto'
 import {readFileSync,renameSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {firstStore} from '../src/first-store.ts'
@@ -20,26 +20,17 @@ const topic='room limit'
 const day=24*hour
 const method='Verify the equipment count with a second source.'
 const action='Check the seating plan manually.'
-const format=Buffer.from('Planetary/Decision112/synthetic-owner/v1')
 export const question='How many workshop places can you cover? Counts only, no booking. May I keep the total privately for seven days?'
 export const answer=(n:number)=>n+' places. Keep only the total privately for seven days.'
 export const draft=JSON.stringify({proposal:'Review the seating diagram.',evidence:corrected,question:''})
 
 type Receipt={to:string,content:string,at:number,recall:false}
 type Journal={grant?:Grant,sent:Receipt[],stopped?:number,purchases:number,accepted?:string}
-type Archive={body:string,expected:string}
-function seal(state:Workspace,key:Buffer){
-  const iv=randomBytes(12),box=createCipheriv('aes-256-gcm',key,iv)
-  box.setAAD(format)
-  const data=Buffer.concat([box.update(JSON.stringify(state)),box.final()])
-  return Buffer.concat([iv,box.getAuthTag(),data]).toString('base64')
-}
-function open(body:string,key:Buffer){
-  const data=Buffer.from(body,'base64')
-  const box=createDecipheriv('aes-256-gcm',key,data.subarray(0,12))
-  box.setAAD(format)
-  box.setAuthTag(data.subarray(12,28))
-  return JSON.parse(Buffer.concat([box.update(data.subarray(28)),box.final()]).toString()) as Workspace
+type Archive={archive:string,code:string,expected:string}
+function workspaceDigest(s:Workspace){
+  const sorted=JSON.stringify(s,(_,value)=>value&&typeof value==='object'&&!Array.isArray(value)?
+    Object.fromEntries(Object.keys(value).sort().map(key=>[key,value[key]])):value)
+  return digest(sorted)
 }
 
 export function project(clock:()=>number){
@@ -225,7 +216,7 @@ export function project(clock:()=>number){
   // A bounded synthetic handover. Only these owner projects, method and
   // relationship records are authorized. Never copy a database, keyring,
   // raw conversation, inference permission or transport enrollment.
-  function pack(key:Buffer):Archive{
+  function pack():Archive{
     const s=state()
     assert(journal().grant?.revoked&&s.notes.some(n=>n.topic==='local only'))
     assert(s.goals.every(g=>!g.ai&&!g.answer&&!g.study&&!g.assessment))
@@ -241,11 +232,12 @@ export function project(clock:()=>number){
     expected.notes=expected.notes.filter(n=>n.topic!=='local only')
     const after=pruned(copy,clock()+day)
     assert.deepEqual(JSON.parse(JSON.stringify(after)),JSON.parse(JSON.stringify(expected)))
-    return {body:seal(copy,key),expected:digest(after)}
+    const transfer=store.backup([s.notes.find(n=>n.topic==='local only')!.id])
+    return {...transfer,expected:workspaceDigest(after)}
   }
   function verifyRestored(expected:string){
     const s=state()
-    assert.equal(digest(s),expected)
+    assert.equal(workspaceDigest(s),expected)
     inspect()
     assert.equal(work().goal,goal)
     assert(work().tasks.some(t=>t.text===action))
@@ -264,21 +256,15 @@ export function project(clock:()=>number){
     assert(!journal().grant&&!journal().sent.length)
     assert.throws(()=>receive('fixture-a',draft),Blocked)
   }
-  function unpack(archive:Archive,key:Buffer){
-    const restore=(body:string,key:Buffer)=>{
-      requireThat(!store.workspace())
-      const s=pruned(open(body,key),clock())
-      requireThat(digest(s)===archive.expected)
-      store.saveWorkspace(s)
-      save({sent:[],purchases:0})
-    }
-    assert.throws(()=>restore(archive.body,randomBytes(32)))
-    const changed=Buffer.from(archive.body,'base64')
-    changed[30]^=1
-    assert.throws(()=>restore(changed.toString('base64'),key))
-    restore(archive.body,key)
-    assert.throws(()=>restore(archive.body,key),Blocked)
-    verifyRestored(archive.expected)
+  function unpack({archive,code,expected}:Archive){
+    assert(!store.workspace())
+    store.saveWorkspace(fresh(clock()))
+    assert.throws(()=>store.restore(archive,randomBytes(24).toString('base64url')),Blocked)
+    assert.throws(()=>store.restore(archive.slice(0,-2)+'!!',code),Blocked)
+    store.restore(archive,code)
+    assert.throws(()=>store.restore(archive,code),Blocked)
+    save({sent:[],purchases:0})
+    verifyRestored(expected)
   }
   async function replaceProvider(expected:string){
     verifyRestored(expected)
