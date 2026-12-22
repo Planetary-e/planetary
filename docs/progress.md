@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Shared agent harness review
+
+The [comparative review](agent-harness-review.md) examines DeepSeek Harness, Pi, Deep Agents and other public implementations. On the unchanged Mac node at `60aec76`, Gemma suggested writing a post but supplied no copy until the prompt specified the deliverable in a separate fresh trial. Both trials used four calls. The report includes the exact fictional responses, reproduction steps and a proposed comparison. No runtime was added or changed.
+
 ## Mac provider parity
 
 The ChatGPT button previously returned a single provider reply outside the personal node's dispatcher. The [Mac workspace](mac-app.md) now sends the same agent job for Local AI, ChatGPT and Custom. The provider selection sets the engines. [Decision 117](decisions/117-mac-node.md) records the updated authorization boundary.
