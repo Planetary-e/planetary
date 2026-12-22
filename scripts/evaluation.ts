@@ -6,7 +6,7 @@ import type { platformScores } from './platform-scores.ts'
 // Each test belongs to one reporting group. Unassigned files fail the
 // inventory so a new feature cannot silently disappear from the report.
 export const groups:Record<string,string>={
-  'Authorization and identity':'policy identity connection',
+  'Authorization and identity':'policy identity connection owner-recovery',
   'Memory and understanding':'memory memory-encryption understanding personal-reasoning',
   'Capability learning and consolidation':'capabilities',
   'Talker, Judge, Doer and Reviewer':'dispatch deliberation',

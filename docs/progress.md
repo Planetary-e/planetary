@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Owner recovery · 22 December 2026
+
+[EXP-136](experiments/EXP-136.md) tested the new [backup and recovery controls](alpha-7.md#back-up-or-restore). A scripted owner downloaded, revoked and replaced a backup, moved to a clean node and resumed after restart. Older files failed after correction, withdrawal, forgetting and erasure. The three-node test now uses the same store. No model ran. [Decision 113](decisions/113-owner-recovery.md) records the current-folder dependency, the one-way move and the cost of invalidating a backup after every saved workspace change.
+
 ## Sovereignty acceptance · 22 December 2026
 
 [EXP-135](experiments/EXP-135.md) passed all five [Decision 112](decisions/112-sovereign-core.md) steps locally with inference disabled. Three isolated nodes restarted. A guest’s test email raised confirmed workshop coverage from 14 to 18 places. A revoked result had no effect. Owners can now pause and resume a verification step without extending the original seven days. The synthetic handover restored only permitted state and required a fresh grant for the replacement fixture. Owner-facing recovery and stale backup handling remain open.

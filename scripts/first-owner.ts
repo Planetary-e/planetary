@@ -59,7 +59,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
       view.resources.dependency==='gemma'&&work?.confirmed&&!work.closed&&!work.grounding?.blocked&&
       !work.answer?.held&&!work.catchUp.conflicts.length&&work.plan.mode!=='reconsider'
     const sources=canThink&&work&&(!view.resources.memory||view.resources.memory==='gemma')?draftSources(work):[]
-    return {revision,...attached(),view,canThink:canThink||undefined,draftSources:sources.length?sources:undefined}
+    return {revision,...attached(),view,recovery:pair?undefined:store.recoveryState(),canThink:canThink||undefined,draftSources:sources.length?sources:undefined}
   }
   const server=createServer(async (req,res)=>{
     try{
@@ -73,8 +73,9 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
       }
       const objectives=alpha4&&path==='/api/objectives'
       const managing=connections&&path==='/api/connections'
+      const recovery=alpha4&&!pair&&path==='/api/recovery'&&req.method==='POST'
       const reasoning=seven&&path==='/api/reasoning'&&req.method==='POST'
-      requireThat((objectives||managing||reasoning||path==='/api/first')&&req.headers.authorization==='Bearer '+token)
+      requireThat((objectives||managing||recovery||reasoning||path==='/api/first')&&req.headers.authorization==='Bearer '+token)
       let personalResult:PersonalResult|undefined
       let answer:Review|undefined,tools:ToolResponse|undefined,advice:Advice|undefined,comparisonFailed=false
       if(req.method==='POST'){
@@ -83,7 +84,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         let size=0
         for await(const chunk of req){
           size+=chunk.length
-          requireThat(size<=(reasoning?32768:objectives?16384:4096))
+          requireThat(size<=(recovery?4*1024*1024+1024:reasoning?32768:objectives?16384:4096))
           chunks.push(chunk)
         }
         const data=JSON.parse(Buffer.concat(chunks).toString())
@@ -93,6 +94,27 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         // exact session the owner saw, never for a replacement device.
         const revoke=managing&&command.kind==='disconnect'&&typeof command.grant==='string'&&command.grant===connections.state().grant
         requireThat(!closed&&(expected===revision||revoke),'This view has changed. Reload before continuing.')
+        if(recovery){
+          shape(data,'command,expires,revision')
+          requireThat(!active&&!res.destroyed&&(!connections||connections.state().mode==='off'),
+            'End active sessions before managing a backup.')
+          const state=store.workspace()
+          requireThat(state&&data.expires===(expiration(state)??null)&&command.approved===true,
+            'Refresh the workspace and confirm your choice.')
+          shape(command,command.kind==='restoreBackup'?'approved,archive,code,kind':command.kind==='createBackup'?'approved,excluded,kind':'approved,kind')
+          let delivery
+          switch(command.kind){
+            case 'createBackup':delivery=store.backup(command.excluded);break
+            case 'revokeBackup':store.revokeBackup();break
+            case 'restoreBackup':store.restore(command.archive,command.code);break
+            default:throw new Blocked('Unknown recovery operation.')
+          }
+          clearPending()
+          revision=randomUUID()
+          res.setHeader('Content-Type','application/json')
+          res.end(JSON.stringify({...snapshot(display(store.workspace()!,Date.now())),delivery}))
+          return
+        }
         if(reasoning){
           if(command.kind==='discardDraft'){
             shape(data,'command,revision')
@@ -367,7 +389,10 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const six=process.argv.includes('--alpha-six')
   const five=six||process.argv.includes('--alpha-five')
   const alpha4=five||process.argv.includes('--alpha-four')
-  process.env.PLANETARY_RUNTIME=resolve(runtime(),six?'alpha-six':five?'alpha-five':alpha4?'alpha-four':'alpha-three')
+  const recovered=process.argv.includes('--recovered')
+  requireThat(!recovered||six)
+  if(six)process.env.PLANETARY_RECOVERY_DIR??=resolve(runtime(),'owner-recovery')
+  process.env.PLANETARY_RUNTIME=resolve(runtime(),recovered?'recovered-owner':six?'alpha-six':five?'alpha-five':alpha4?'alpha-four':'alpha-three')
   const app=await firstOwner(undefined,alpha4,{},undefined,six?localOptions():undefined)
   console.log('Open the private launcher on this computer · '+app.launcher)
   process.once('SIGINT',()=>void app.close())

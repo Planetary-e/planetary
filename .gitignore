@@ -24,3 +24,4 @@ enclave-required
 tpm-required
 memory-key.json
 memory-key.json.*.tmp
+*.planetary

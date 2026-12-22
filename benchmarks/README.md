@@ -4,6 +4,10 @@ Use the [Planetary glossary](../docs/glossary.md) to identify the process being 
 
 For product decisions use the [shared goal comparison](../docs/shared-goal.md). Report participant effort and verified completion separately from software checks, model scores and simulated behaviour. Existing reference results retain their original scope.
 
+## Owner recovery
+
+[Owner recovery v1](../docs/decisions/113-owner-recovery.md) extends Authorization and identity. Run `npm run test:recovery` for current versus revoked files, authorized state retained, omitted records, rollback after failed writes and interrupted or stale recovery. Count replacement backups required per saved change. See [EXP-136](../docs/experiments/EXP-136.md).
+
 ## Alpha 5 references
 
 [EXP-127](../docs/experiments/EXP-127.md) registers [condition checks](../tests/alpha-five-limits.cases.ts) under Local inference. Run `node scripts/alpha-five-limits-report.ts` offline to reproduce the paired tests and budget comparisons. The new response schemas change the model file fingerprint. Use the live platform check for historical model comparisons.

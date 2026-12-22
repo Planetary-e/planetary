@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-136](EXP-136.md) exercises the owner-facing recovery workflow and tests whether stale files revive withdrawn information.
+
 [EXP-135](EXP-135.md) tests three nodes, guest email, revocation, reversible learning and a clean restore with all inference disabled.
 
 [EXP-134](EXP-134.md) compares local Gemma thinking with the mixed frontier network under a zero-loss criterion.

@@ -64,7 +64,7 @@ export function Intelligence({view}:{view:ObjectiveView}){
   return <details className="card">
     <summary>Take my information with me</summary>
     <p>Includes all current notes, saved headings, project titles, contact preferences, processing choices and visible learning summaries. Download individual briefs separately. No inbox, authorization keys or active permissions.</p>
-    <small>This unencrypted copy will not expire or follow later deletions. Store it privately.</small>
+    <small>This unencrypted copy cannot restore a workspace. It will not expire or follow later deletions. Store it privately.</small>
     <button className={secondary} onClick={()=>exportPersonal(view)}>Download private summary</button>
   </details>
 }

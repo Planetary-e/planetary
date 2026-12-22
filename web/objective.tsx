@@ -10,7 +10,7 @@ import './objective.css'
 
 type Send = (action:ObjectiveAction)=>void
 type Work = NonNullable<ObjectiveView['current']>
-type Props = {letter?:import('../src/objective/contract.ts').MailReview,dismiss:()=>void,connections?:React.ReactNode,consultation?:React.ReactNode,view:ObjectiveView,send:Send,busy:boolean,cancel:()=>void,error:string,classic:()=>void}
+type Props = {notice?:string,recovery?:React.ReactNode,letter?:import('../src/objective/contract.ts').MailReview,dismiss:()=>void,connections?:React.ReactNode,consultation?:React.ReactNode,view:ObjectiveView,send:Send,busy:boolean,cancel:()=>void,error:string,classic:()=>void}
 const primary='button button-primary'
 const secondary='button button-secondary'
 const danger='button button-danger'
@@ -321,7 +321,7 @@ function Outcome({work,send}:{work:Work,send:Send}){
   </section>
 }
 
-export function Objectives({letter,dismiss,connections,consultation,view,send,busy,cancel,error,classic}:Props){
+export function Objectives({notice,recovery,letter,dismiss,connections,consultation,view,send,busy,cancel,error,classic}:Props){
   const [creating,create]=useState(false)
   const {current}=view
   useEffect(()=>{
@@ -336,6 +336,7 @@ export function Objectives({letter,dismiss,connections,consultation,view,send,bu
     </div></header>
     <main className="planetary-main">
       {busy&&<div className="ob-notice" role="status">Working locally… <button className={secondary} onClick={cancel}>Cancel</button></div>}
+      {notice&&!error&&!busy&&<div className="ob-notice" role="status">{notice}</div>}
       {error&&<div className="ob-notice" role="alert">{error}</div>}
       <fieldset className="interaction" disabled={busy}>
         <div className="ob-bar">
@@ -386,6 +387,7 @@ export function Objectives({letter,dismiss,connections,consultation,view,send,bu
             <Procedure view={view} send={send}/>
             <Learning view={view} send={send}/>
             <Intelligence view={view}/>
+            {recovery}
             <button className={secondary} onClick={classic}>Open Alpha 3</button>
             <button className={danger} onClick={()=>{
               if(confirm('Erase your objectives, notes, contact preferences, results and learning from this workspace?'))send({kind:'erase'})

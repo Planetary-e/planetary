@@ -57,14 +57,17 @@ function startNode(dir:string,actor:Actor,now:number){
   const tools=['dialogue-procedure-v2','toolsmith-v1','toolsmith-v2','toolsmith-transfer-v2']
   const paths=[...tools.map(t=>join(repo,'benchmarks',t+'.json')),join(repo,'src'),join(repo,'node_modules'),join(repo,'package.json'),join(repo,'scripts','sovereign-node.ts'),
     join(repo,'scripts','sovereign-work.ts'),dir]
+  const register=actor==='owner'?join(dir,'..','recovery'):undefined
+  if(register)paths.push(register)
   const profile='(version 1)(allow default)(deny network*)(deny file-write*)'+
     '(deny process-exec)(allow process-exec (literal '+JSON.stringify(process.execPath)+')(literal "/usr/bin/openssl"))'+
     '(deny file-read-data (subpath "/Users")(subpath "/private/tmp")(subpath "/private/var/folders"))'+
     '(allow file-read-data '+paths.map(p=>'(subpath '+JSON.stringify(p)+')').join(' ')+')'+
-    '(allow file-write* (subpath '+JSON.stringify(dir)+'))'
+    '(allow file-write* (subpath '+JSON.stringify(dir)+'))'+
+    (register?'(allow file-write* (subpath '+JSON.stringify(register)+'))':'')
   const child=fork(new URL('./sovereign-node.ts',import.meta.url),[actor,String(now)],{
     cwd:dir,execPath:'/usr/bin/sandbox-exec',execArgv:['-p',profile,process.execPath,'--disable-warning=ExperimentalWarning','--experimental-transform-types'],
-    env:{PLANETARY_RUNTIME:dir,HOME:dir,TMPDIR:dir},stdio:['ignore','ignore','inherit','ipc']})
+    env:{PLANETARY_RUNTIME:dir,PLANETARY_RECOVERY_DIR:register,HOME:dir,TMPDIR:dir},stdio:['ignore','ignore','inherit','ipc']})
   running.add(child)
   const exit=once(child,'exit').then(([code])=>{running.delete(child);return code})
   async function run<T=unknown>(op:Operation):Promise<T>{
@@ -159,12 +162,11 @@ async function exercise(root:string){
   nodes.owner=await login('owner')
   pass(3,await nodes.owner.run<object>({kind:'restoreMethod',expected:prior}))
   step(4)
-  const key=secret()
-  const archive=await nodes.owner.run<{body:string,expected:string}>({kind:'export',key})
+  const archive=await nodes.owner.run<{archive:string,code:string,expected:string}>({kind:'export'})
   await nodes.owner.close()
   create('replacement')
   const target=await login('replacement')
-  assert(await target.run({kind:'recover',archive,key,cert:initial.owner.certs.existing}))
+  assert(await target.run({kind:'recover',archive,cert:initial.owner.certs.existing}))
   await target.close()
   const restored=await login('replacement')
   const replacement=await restored.run<object>({kind:'switch',expected:archive.expected})
