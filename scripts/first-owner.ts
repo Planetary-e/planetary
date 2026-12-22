@@ -95,7 +95,9 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         const revoke=managing&&command.kind==='disconnect'&&typeof command.grant==='string'&&command.grant===connections.state().grant
         requireThat(!closed&&(expected===revision||revoke),'This view has changed. Reload before continuing.')
         if(recovery){
-          shape(data,'command,expires,revision')
+          const hardware=store.recoveryState().hardware
+          shape(data,hardware?'command,expires,revision,station':'command,expires,revision')
+          requireThat(!hardware||data.station===true,'Review the hardware recovery station before continuing.')
           requireThat(!active&&!res.destroyed&&(!connections||connections.state().mode==='off'),
             'End active sessions before managing a backup.')
           const state=store.workspace()

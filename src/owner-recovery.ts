@@ -4,17 +4,18 @@ import {homedir} from 'node:os'
 import {isDeepStrictEqual} from 'node:util'
 import {dirname,isAbsolute,join,resolve,sep} from 'node:path'
 import type {DatabaseSync} from 'node:sqlite'
+import {recoveryStation,type Writer,type Intent} from './recovery-station.ts'
 import {Blocked,requireThat} from './policy.ts'
 import {repo,runtime} from './runtime.ts'
 import {display,pruned,type Workspace} from './objective/workspace.ts'
 
-const format='planetary-owner-2'
+const local='planetary-owner-2',hardware='planetary-owner-3'
 const max=4*1024*1024
 const invalid='Recovery stopped. Check the file, code and both current recovery records. Close the original node first. A revoked or used backup cannot be restored.'
 type Ticket={edited:boolean,id:string,issued:number,hash:string,generation:number,head:string,updated:number,share:string,progress?:string}
 // Only in the encrypted source vault. The independent witness never stores
 // the progress key, project IDs, code, file or the folder's share.
-export type BackupLink={ticket:Ticket,follow?:{key:string,projects:string[]}}
+export type BackupLink={ticket:Ticket,writer?:Writer,follow?:{key:string,projects:string[]}}
 const hash=(text:string)=>createHash('sha256').update(text).digest('hex')
 
 // This is a private move for the same owner. No peer transport, identity,
@@ -49,7 +50,7 @@ export function ordinaryEdit(previous:Workspace,next:Workspace,now:number){
     resources:next.resources,spent:next.spent},next)
 }
 
-function derive(secret:Uint8Array,share:string,code:string,id:string){
+function derive(format:string,secret:Uint8Array,share:string,code:string,id:string){
   return Buffer.from(hkdfSync('sha256',secret,share,format+'/'+id+'/'+code,32))
 }
 function seal(value:unknown,key:Buffer,context:string){
@@ -65,9 +66,9 @@ function open(encoded:string,key:Buffer,context:string){
   box.setAuthTag(bytes.subarray(-16))
   return JSON.parse(Buffer.concat([box.update(bytes.subarray(12,-16)),box.final()]).toString())
 }
-function issueFile(s:Workspace,issued:number,secret:Buffer,track:boolean){
+function issueFile(s:Workspace,issued:number,secret:Buffer,track:boolean,format:string){
   const id=randomUUID(),code=randomBytes(24).toString('base64url'),share=randomBytes(32).toString('hex')
-  const key=derive(secret,share,code,id)
+  const key=derive(format,secret,share,code,id)
   const follow=track?{key:randomBytes(32).toString('hex'),projects:s.goals.filter(g=>!g.closed).map(g=>g.id)}:undefined
   try{
     const archive=format+'.'+id+'.'+seal({state:portable(s),follow},key,format+'/'+id)
@@ -77,7 +78,8 @@ function issueFile(s:Workspace,issued:number,secret:Buffer,track:boolean){
   }finally{key.fill(0)}
 }
 function advance(link:BackupLink,state:Workspace,now:number,edited:boolean):BackupLink{
-  const {follow}=link
+  const {follow,writer}=link
+  const format=writer?hardware:local
   const ticket={...link.ticket,edited:link.ticket.edited||edited,generation:link.ticket.generation+1,head:randomUUID(),updated:now}
   if(follow){
     // No new projects, notes, conversations, contacts or inferred text.
@@ -89,10 +91,10 @@ function advance(link:BackupLink,state:Workspace,now:number,edited:boolean):Back
     try{ticket.progress=seal(progress,key,format+'/'+ticket.id+'/'+ticket.head)}
     finally{key.fill(0)}
   }
-  return {ticket,follow}
+  return {ticket,follow,writer}
 }
-function recoverFile(encoded:string,code:string,secret:Uint8Array,t:Ticket,now:number){
-  const key=derive(secret,t.share,code,t.id)
+function recoverFile(format:string,encoded:string,code:string,secret:Uint8Array,t:Ticket,now:number){
+  const key=derive(format,secret,t.share,code,t.id)
   try{
     const {state,follow}=open(encoded,key,format+'/'+t.id) as {state:Workspace,follow:BackupLink['follow']}
     if(t.progress){
@@ -140,6 +142,7 @@ function location(root:string,id:string,create:boolean){
 // participant uses the same locally configured paths on every launch.
 // A path in an uploaded file can never select a witness or create one.
 export function recoveryRegister(db:DatabaseSync){
+  const station=recoveryStation()
   const home=runtime()
   const folder=process.env.PLANETARY_RECOVERY_DIR??join(home,'recovery')
   const witness=process.env.PLANETARY_RECOVERY_WITNESS_DIR??join(homedir(),
@@ -162,6 +165,57 @@ export function recoveryRegister(db:DatabaseSync){
       if(db.isTransaction)db.exec('ROLLBACK')
       throw error
     }
+  }
+  // The station cannot participate in SQLite's local transaction. Stage
+  // both encrypted rows durably first. A marker prevents earlier builds
+  // from reading an undecided vault. Never stage plaintext, codes or keys.
+  const interrupted='Recovery was interrupted. Reconnect the original station and restart this workspace before continuing.'
+  let pending=false
+  type Stage={station:string,epoch:string,prior:Uint8Array,candidate:Uint8Array,marker:Uint8Array}
+  function intent(s:Stage):Intent{
+    const receipt=createHash('sha256').update('planetary/station/commit/'+s.station+s.epoch)
+      .update(s.marker).update(createHash('sha256').update(s.prior).digest()).update(s.candidate).digest('hex')
+    return {station:s.station,epoch:s.epoch,receipt}
+  }
+  function finish(stage:Stage,accepted:boolean){
+    transaction(()=>{
+      const body=accepted?stage.candidate:stage.prior
+      requireThat(db.prepare('UPDATE projects SET body=? WHERE id=1 AND body=?').run(body,stage.marker).changes===1,interrupted)
+      db.exec('DROP TABLE station_pending')
+    })
+    pending=false
+  }
+  function settle(){
+    if(!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='station_pending'").get())return
+    const stage=db.prepare('SELECT * FROM station_pending').get() as Stage
+    requireThat(stage&&stage.marker instanceof Uint8Array&&stage.marker.length===32,interrupted)
+    finish(stage,station.resolve(intent(stage)))
+  }
+  function withStation(save:()=>void,submit:(intent:Intent)=>void){
+    requireThat(!pending,interrupted)
+    const status=station.status()
+    const stage=transaction(()=>{
+      const body=()=>db.prepare('SELECT body FROM projects WHERE id=1').get()!.body as Uint8Array
+      const prior=body()
+      save()
+      const candidate=body(),marker=randomBytes(32)
+      db.exec('CREATE TABLE station_pending(station TEXT,epoch TEXT,prior BLOB,candidate BLOB,marker BLOB) STRICT')
+      db.prepare('INSERT INTO station_pending VALUES(?,?,?,?,?)').run(status.station,status.epoch,prior,candidate,marker)
+      db.prepare('UPDATE projects SET body=? WHERE id=1').run(marker)
+      return {...status,prior,candidate,marker}
+    })
+    pending=true
+    const request=intent(stage)
+    try{
+      submit(request)
+    }catch{
+      let accepted
+      try{accepted=station.resolve(request)}catch{throw new Blocked(interrupted)}
+      finish(stage,accepted)
+      requireThat(accepted,invalid)
+      return
+    }
+    finish(stage,true)
   }
   function attach(name:'recovery'|'witness',id:string,create=false){
     for(const dir of [home,folder]){
@@ -191,9 +245,14 @@ export function recoveryRegister(db:DatabaseSync){
     requireThat(db.prepare('DELETE FROM witness.live WHERE slot=1').run().changes===1)
   }
   return {
+    hardware:station.enabled,
+    settle,
+    pending:()=>pending,
+    ready(){requireThat(!pending,interrupted)},
     resume(link:BackupLink){
       requireThat(link.ticket,'An older backup has no independent witness. Retire it from the original version before upgrading.')
       const t=link.ticket
+      if(link.writer)return station.maintain('check',t,link.writer)
       try{
         attach('witness',t.id)
         transaction(()=>verify(t))
@@ -230,8 +289,14 @@ export function recoveryRegister(db:DatabaseSync){
     issue(s:Workspace,now:number,track:boolean,save:(link:BackupLink)=>void){
       const secret=randomBytes(32)
       try{
-        const result=issueFile(s,now,secret,track)
+        const result=issueFile(s,now,secret,track,station.enabled?hardware:local)
         const t=result.link.ticket
+        if(station.enabled){
+          const writer=station.prepare(t.id)
+          const link={...result.link,writer}
+          withStation(()=>save(link),request=>station.issue(t,writer,result.code,secret,request))
+          return {...result,link}
+        }
         attach('witness',t.id,true)
         attach('recovery',t.id,true)
         transaction(()=>{
@@ -247,6 +312,11 @@ export function recoveryRegister(db:DatabaseSync){
     },
     update(link:BackupLink,s:Workspace,now:number,edited:boolean,save:(next:BackupLink)=>void){
       const next=advance(link,s,now,edited)
+      const {ticket,writer}=link
+      if(writer){
+        withStation(()=>save(next),request=>station.maintain('update',ticket,writer,request,next.ticket))
+        return next
+      }
       const text=JSON.stringify(next.ticket)
       transaction(()=>{
         current(link.ticket)
@@ -257,13 +327,31 @@ export function recoveryRegister(db:DatabaseSync){
       return next
     },
     invalidate(link:BackupLink,save:()=>void){
+      const {ticket,writer}=link
+      if(writer)return withStation(save,request=>station.maintain('revoke',ticket,writer,request))
       transaction(()=>{current(link.ticket);consume();save()})
       detach()
     },
     readBackup<T>(archive:string,code:string,now:number,review:(state:Workspace,t:Ticket)=>T,save?:(state:Workspace)=>void){
       requireThat(typeof archive==='string'&&archive.length<=max&&typeof code==='string'&&/^[\w-]{32}$/.test(code),invalid)
       const [version,id,encoded,extra]=archive.split('.',4)
-      requireThat(version===format&&encoded&&extra===undefined,invalid)
+      requireThat(encoded&&extra===undefined,invalid)
+      if(version===hardware){
+        requireThat(/^[a-f0-9-]{36}$/.test(id),invalid)
+        const {body,secret}=station.read(id,code)
+        try{
+          const t=JSON.parse(body) as Ticket
+          requireThat(t.id===id&&t.hash===hash(archive)&&t.issued<=t.updated&&t.updated<=now)
+          const s=recoverFile(hardware,encoded,code,secret,t,now)
+          const result=review(s,t)
+          if(save)withStation(()=>save(s),request=>station.consume(id,code,body,request))
+          return result
+        }catch(error){
+          if(error instanceof Blocked&&error.message===interrupted)throw error
+          throw new Blocked(invalid)
+        }finally{secret.fill(0)}
+      }
+      requireThat(version===local&&!station.enabled,invalid)
       try{
         attach('witness',id)
         attach('recovery',id)
@@ -275,7 +363,7 @@ export function recoveryRegister(db:DatabaseSync){
             requireThat(typeof row?.body==='string'&&live.digest===hash(row.body))
             const t=JSON.parse(row.body) as Ticket
             requireThat(t.id===id&&t.hash===hash(archive)&&t.issued<=t.updated&&t.updated<=now)
-            const s=recoverFile(encoded,code,live.secret,t,now)
+            const s=recoverFile(local,encoded,code,live.secret,t,now)
             const result=review(s,t)
             if(save){
               consume()
