@@ -83,16 +83,16 @@ export function Welcome({info,reply,work,send,connected}:Props){
       {(service==='chatgpt'||auth.state!=='disconnected')&&<section>
         <h3>ChatGPT · Experimental</h3>
         <p>Eligible personal plans only. Sign-in and model discovery contact OpenAI. Your account identifier and encrypted credentials stay on this node. OpenAI receives connection details and any text you approve under its own data policies. Each use consumes allowance. <Usage/></p>
-        <p role="status">{({disconnected:'No account connected.',pending:'Finish sign-in at OpenAI, then check here.',identity:'Signed in. Model access still needs consent.',authorized:'Connected. Discover available options before testing.',unavailable:'Connection unavailable. Retry or continue manually.',exhausted:'Allowance exhausted. Continue manually. After the provider confirms a reset, disconnect and sign in again.'})[auth.state]}</p>
+        <p role="status">{({disconnected:'No account connected.',pending:reply?.link?'Finish signing in on the OpenAI tab, then check here. If no tab opened, use Continue with ChatGPT.':'Check sign-in if you finished at OpenAI. If no tab opened, cancel and start again.',identity:'Signed in. Model access still needs consent.',authorized:'Connected. Discover available options before testing.',unavailable:'Connection unavailable. Retry or continue manually.',exhausted:'Allowance exhausted. Continue manually. After the provider confirms a reset, disconnect and sign in again.'})[auth.state]}</p>
         <div className="eight-actions">
           {auth.state==='disconnected'&&<>
             <button className={secondary} onClick={()=>ask({op:'connect'})}>Sign in with ChatGPT</button>
             {auth.accounts?.map(a=><button className={secondary} key={a.profile} onClick={()=>ask({op:'connect',profile:a.profile})}>Reconnect {a.label}</button>)}</>}
           {auth.state==='identity'&&<button className={secondary} onClick={()=>ask({op:'connect',profile:auth.profile})}>Request model access</button>}
-          {reply?.link&&<a target="_blank" rel="noopener noreferrer" href={reply.link}>Continue with ChatGPT</a>}
+          {reply?.link&&<a className={primary} target="_blank" rel="noopener noreferrer" href={reply.link}>Continue with ChatGPT</a>}
           {auth.state==='pending'&&<button className={secondary} onClick={()=>ask({op:'status'})}>Check sign-in</button>}
           {auth.profile&&auth.state!=='identity'&&auth.state!=='exhausted'&&<button className={secondary} onClick={()=>ask({op:'models'})}>Check available options</button>}
-          {auth.state!=='disconnected'&&<button className={secondary} onClick={()=>ask({op:'disconnect'})}>Disconnect ChatGPT</button>}
+          {auth.state!=='disconnected'&&<button className={secondary} onClick={()=>ask({op:'disconnect'})}>{auth.state==='pending'&&!auth.profile?'Cancel sign-in':'Disconnect ChatGPT'}</button>}
         </div></section>}
       {service==='server'&&<button className={secondary} onClick={()=>ask({op:'server'})}>Check models at {info.server}</button>}
       {(service&&service!=='other'||settings||reply?.message)&&<>

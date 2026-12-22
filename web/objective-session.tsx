@@ -36,6 +36,22 @@ export function ObjectiveSession({token}:{token:string|null}){
     if(running.current)return
     if(command&&command.kind!=='disconnect'&&state?.connections?.mode==='workshop'&&
       !confirm('This change stops both workshop nodes and removes the team’s temporary notes and test mail. End the workshop and continue?'))return
+    // Reserve the tab inside the click event. Safari may block a window
+    // created after awaiting the node's one-time authorization URL.
+    const connecting=command?.kind==='assist'&&command.request.op==='connect'
+    let tab:Window|null=null
+    if(connecting){
+      try{
+        tab=window.open('about:blank','_blank')
+        if(tab){
+          tab.opener=null
+          // Clear the new tab's initial same-origin session copy before navigation.
+          tab.sessionStorage.removeItem('planetary.first-owner')
+          tab.document.title='Connecting to ChatGPT'
+          tab.document.body.textContent='Opening OpenAI sign-in…'
+        }
+      }catch{tab?.close();tab=null}
+    }
     const control=running.current=new AbortController()
     setBusy(true)
     warn('')
@@ -73,7 +89,19 @@ export function ObjectiveSession({token}:{token:string|null}){
         discard()
         delete data.result
       }
-      if(document.hidden||generation!==hidden.current){delete data.delivery;delete data.reply}
+      if(connecting&&action===command&&data.reply?.link){
+        const url=new URL(data.reply.link)
+        if(url.origin!=='https://auth.openai.com'||url.username||url.password)throw Error('Sign-in stopped. Check the provider.')
+        if(tab&&!tab.closed){
+          try{tab.location.replace(url.href);tab=null}catch{tab?.close();tab=null}
+        }
+      }
+      if(document.hidden||generation!==hidden.current){
+        delete data.delivery
+        if(!connecting||!data.reply?.link)delete data.reply
+      }
+      if(assisting&&action.request.op==='status'&&data.eight?.auth.state==='pending'&&state?.reply?.link)
+        data.reply={link:state.reply.link}
       if(action?.kind==='restoreBackup')data.notice='Workspace restored. AI is off. Create a new backup when you are ready.'
       else if(action?.kind==='revokeBackup')data.notice='Backup revoked. Your work here is unchanged.'
       else if(state?.recovery?.issued&&!data.recovery?.issued&&data.recovery)
@@ -91,6 +119,7 @@ export function ObjectiveSession({token}:{token:string|null}){
       }
       warn(control.signal.aborted?'Stopped. Check the latest state before trying again.':e instanceof Error?e.message:'Reload this workspace.')
     }finally{
+      tab?.close()
       running.current=null
       setBusy(false)
     }
@@ -101,7 +130,7 @@ export function ObjectiveSession({token}:{token:string|null}){
     const background=()=>{
       if(document.hidden){
         discard()
-        show(current=>current?.reply||current?.result||current?.delivery?{...current,reply:current.reply?.preview?current.reply:undefined,result:undefined,delivery:undefined}:current)
+        show(current=>current?.reply||current?.result||current?.delivery?{...current,reply:current.reply?.preview||current.reply?.link?current.reply:undefined,result:undefined,delivery:undefined}:current)
       }
     }
     document.addEventListener('visibilitychange',background)
