@@ -1,4 +1,4 @@
-import {allLocal,localModel,macRoles} from '../src/eight/mac-roles.ts'
+import {allLocal,localModel,macRoles,type ProjectTurn} from '../src/eight/mac-roles.ts'
 import {nodeAgent} from '../src/eight/node-agent.ts'
 import {assistant,type Setup} from '../src/eight/assistant.ts'
 import { draftSources } from '../src/objective/draft-source.ts'
@@ -82,7 +82,35 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
   })
   const attached=()=>({connections:connections?.state(),paired:(pair||connections?.session())?true:undefined})
   const seven=!eight&&!!connections&&process.env.PLANETARY_SEVEN==='1'
+  // The transcript is only projected into the personal desktop session.
+  // Shared goals, invitations, companion projections and reports use display().
+  function desktop(view:ObjectiveView){
+    if(personal&&view.current){
+      const row=workspace()?.goals.find(g=>g.id===view.current!.id)
+      if(row){
+        view.current.thread=row.thread??[]
+        view.current.documents=row.documents
+        view.current.planTurn=row.planTurn
+      }
+    }
+    return view
+  }
+  function record(project:string,turn:ProjectTurn){
+    const state=workspace()
+    const row=state?.goals.find(g=>g.id===project)
+    requireThat(state?.personal&&row&&state.selected===project&&!row.closed)
+    const thread=row.thread??=[]
+    thread.push(turn)
+    store.saveWorkspace(state)
+  }
+  function localStatus(){
+    const job=agent?.status()
+    const state=workspace()
+    const row=state?.goals.find(g=>g.id===state.selected)
+    return {job,thread:row?.thread??[]}
+  }
   function snapshot(view:ObjectiveView){
+    desktop(view)
     const work=view.current
     const canThink=seven&&connections?.state().mode==='off'&&view.resources.draft==='gemma'&&
       view.resources.dependency==='gemma'&&work?.confirmed&&!work.closed&&!work.grounding?.blocked&&
@@ -111,7 +139,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
       if(local&&req.method==='GET'){
         requireThat(req.headers['x-planetary-revision']===revision)
         res.setHeader('Content-Type','application/json')
-        res.end(JSON.stringify({job:agent.status()}))
+        res.end(JSON.stringify(localStatus()))
         return
       }
       let personalResult:PersonalResult|undefined
@@ -122,7 +150,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         let size=0
         for await(const chunk of req){
           size+=chunk.length
-          requireThat(size<=(recovery?4*1024*1024+1024:reasoning?32768:objectives||local?16384:4096))
+          requireThat(size<=(recovery?4*1024*1024+1024:reasoning?32768:personal&&(assisting||objectives)?98304:objectives||local?16384:4096))
           chunks.push(chunk)
         }
         const data=JSON.parse(Buffer.concat(chunks).toString())
@@ -142,9 +170,9 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           if(command.kind==='prepare'){
             shape(command,'kind')
             prepare()
-          }else agent.submit(command,display(state,now),current,roles)
+          }else agent.submit(command,desktop(display(state,now)),current,roles,record)
           res.setHeader('Content-Type','application/json')
-          res.end(JSON.stringify({job:agent.status()}))
+          res.end(JSON.stringify(localStatus()))
           return
         }
         // No temporary answer survives an edit, permission change or new session.
@@ -161,9 +189,14 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           clearPending()
           try{
             const signal=AbortSignal.any([control.signal,AbortSignal.timeout(Math.min(120000,data.expires?data.expires-now:120000))])
-            const reply=await eight.run(command.request,display(state,now),signal)
+            const reply=await eight.run(command.request,desktop(display(state,now)),signal)
             requireThat(!closed&&!signal.aborted&&revision===issued&&(!data.expires||Date.now()<data.expires))
             res.setHeader('Content-Type','application/json')
+            const request=command.request
+            if(personal&&request.op==='sendChat'&&reply.result){
+              record(request.project,{source:'chatgpt',at:reply.result.at,message:request.brief.trim(),
+                answer:reply.result.text,...(request.mode!=='once'&&{route:request.id})})
+            }
             res.end(JSON.stringify({...snapshot(display(workspace()!,Date.now())),reply}))
           }finally{active=undefined}
           return

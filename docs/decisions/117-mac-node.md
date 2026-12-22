@@ -49,8 +49,16 @@ Any external assignment activates the reduced context described above. Bind the 
 
 Reproduce with `npm run test:alpha:8` on a prepared checkout. The Custom tests exercise the four distinct resources in order, verify the number of reviewed calls and compare their text with the releases. A forged approval or revoked permission must lead to zero further requests. Service doubles establish dispatch and denial behavior. Live response quality and latency remain unmeasured.
 
-## Follow-up · Direct ChatGPT messages
+## Follow-up · Direct ChatGPT messages (superseded)
 
 Use the personal composer as the review surface for owner-authored direct planning messages. Show the destination beside Send and expose the exact outgoing text on demand. A foreground Send approves that message only. The first send can remember the owner's plan settings confirmation in memory for up to 15 minutes within one project. This is a fixed upper bound, subject to earlier workspace expiry. The server consumes and rotates a random receipt, checks both elapsed and wall time, compares the full outgoing text and repeats the normal single-use authorization checks. An invalid attempt consumes the receipt. No model or background task receives it.
 
 Keep explicit one-off checks for public-only sharing, model qualification, Custom agent steps and the fictional workspace. Keep previous exchanges, notes and files out of direct messages. This limits the model’s ability to interpret references to earlier replies. A future option to share context would need a separate disclosure choice.
+
+## Follow-up · Project conversations
+
+The composer represents a single owner and a separate conversation for each project. Save completed direct ChatGPT exchanges and fully local results in the encrypted personal workspace. The 15-minute limit was an implementation choice. Keep the local worker’s temporary state separate from the durable conversation. The owner can pin an answer, use it for tasks, remove the conversation or continue after restart.
+
+Let the owner opt in once to conversational ChatGPT use for the selected registration and model. Each Send still requires an active owner session, current revision, eligible model, current permissions and an exact server reconstruction of the outgoing request. The input includes up to twelve recent eligible turns within 24 KiB. No cross-project transfer, silent local-to-cloud transfer, background calls or access to participant messages. Store the choice separately from backups. Restoring a conversation strips provider associations. Public-only messages, model checks and mixed Custom releases retain their explicit boundaries.
+
+Expose planning and collaboration controls when the owner needs them. Keep experimental assessments and manual overrides under project settings. Pinning selects a reply as the plan. It does not mark any work complete. Provider answers remain unverified.

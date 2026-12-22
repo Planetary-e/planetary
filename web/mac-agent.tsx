@@ -10,7 +10,7 @@ const stages={accepted:'Starting…',intake:'Reading your message…',judgment:'
   draft:'Preparing a draft…',review:'Checking the draft…',revision:'Revising the draft…',tool:'Calculating…'}
 
 export function useNodeAgent(node?:NodeSession){
-  const [snapshot,show]=useState<{revision:string,job?:AgentJob,error?:string}>()
+  const [snapshot,show]=useState<{revision:string,job?:AgentJob,thread?:import('../src/eight/mac-roles.ts').ProjectTurn[],error?:string}>()
   const generation=useRef(0)
   const [posting,post]=useState(false)
   const latest=snapshot&&snapshot.revision===node?.revision?snapshot:node
@@ -41,7 +41,7 @@ export function useNodeAgent(node?:NodeSession){
       if(!response.ok)throw Error()
       const data=await response.json()
       if(id!==generation.current)return false
-      show({revision,job:data.job})
+      show({revision,job:data.job,thread:data.thread})
       return true
     }catch{
       if(id===generation.current)show({revision,job:command?job:undefined,error:'Couldn’t confirm the node’s state. Refresh before trying again.'})
@@ -52,13 +52,13 @@ export function useNodeAgent(node?:NodeSession){
     if(!job)return
     const refresh=()=>{if(!document.hidden)void update()}
     const poll=running&&!posting?setInterval(refresh,job.talkerMs===undefined||sideBusy?170:650):undefined
-    const expire=()=>{if(Date.now()>=job.until){generation.current++;show({revision:node!.revision})}}
+    const expire=()=>{if(Date.now()>=job.until){generation.current++;show(current=>({revision:node!.revision,thread:current?.thread}))}}
     const timer=setTimeout(expire,Math.max(0,job.until-Date.now()))
     const visibility=()=>{expire();if(Date.now()<job.until)refresh()}
     document.addEventListener('visibilitychange',visibility)
     return ()=>{clearInterval(poll);clearTimeout(timer);document.removeEventListener('visibilitychange',visibility)}
   },[node?.revision,job?.id,job?.talkerMs,sideBusy,running,posting])
-  return {job,prepare,running:running||posting,canTalk:canTalk&&!posting,
+  return {job,prepare,thread:latest&&'thread' in latest?latest.thread:undefined,running:running||posting,canTalk:canTalk&&!posting,
     talk:(message:string)=>update({kind:'aside',approved:true,id:job?.id,message}),error:latest&&'error' in latest?latest.error:undefined,
     ask:(project:string,message:string)=>update({kind:'ask',approved:true,project,message,previous:job?.id??null}),
     approve:(approval:Approval)=>update({kind:'release',id:job?.id,approval}),
@@ -73,7 +73,7 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
   const [draft,setDraft]=useState('')
   const tool=outcome?.route==='tool'
   return <section className="node-thread" data-agent={ms===undefined?job.stage:job.error?'failed':'complete'}>
-    {job.history.map(({message,outcome},i)=><div key={i}>
+    {job.hybrid&&job.history.map(({message,outcome},i)=><div key={i}>
       {(i>0||message!==goal)&&<div className="bubble">{message}</div>}
       <div className="answer"><Mark/><div><p>{outcome.text}</p>{outcome.question&&<p>{outcome.question}</p>}</div></div>
     </div>)}
@@ -106,8 +106,8 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
           </>}
         </>}
         <button className="quiet" onClick={()=>edit(job.message)}>Edit request</button>
-        <button className="quiet" onClick={dismiss}>Clear chat</button>
-        <p className="small">Temporary · Project changes clear this chat. {job.hybrid?'Approved requests may have reached their provider.':'No external actions taken.'}</p></>}
+        <button className="quiet" onClick={dismiss}>{job.hybrid?'Clear chat':'Hide details'}</button>
+        <p className="small">{job.hybrid?'Temporary · Approved requests may have reached their provider.':'Saved in this project on your Mac.'}</p></>}
     </div></div>
   </section>
 }

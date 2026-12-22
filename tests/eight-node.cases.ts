@@ -26,6 +26,8 @@ test('personal node starts empty, has no pretend recipients and invalidates draf
   assert(!view.report.includes('FICTIONAL'))
   const saved=await change(state,{kind:'keepLocalDraft',project:id,text:'Meet before lunch.',approved:true},now,signal)
   assert.deepEqual(display(saved,now).current?.localDraft?.sources,['one'])
+  saved.goals[0].thread=[{at:now,source:'local',sources:['one'],message:'When?',answer:'Noon.'}]
+  assert(!forBackup(saved,['one']).goals[0].thread)
   assert(!display(saved,now+60001).current?.localDraft)
   assert(!display(forBackup(saved,['one']),now).current?.localDraft)
   const removed=await change(saved,{kind:'forgetNote',id:'one'},now,signal)
@@ -115,6 +117,8 @@ test('local HTTP job requires owner, origin, revision, explicit local mode and e
     assert((await post('assist',{kind:'assist',request:{op:'manual'}})).ok)
     state=await get()
     assert(!state.node.enabled&&!state.node.job)
+    assert.equal(state.view.current.thread[0].answer,'391')
+    assert.equal(state.view.current.thread[0].source,'local')
     assert(!(await post('agent',cmd)).ok)
   }finally{
     await app.close()

@@ -3,14 +3,14 @@ import type {Reply} from '../src/eight/assistant.ts'
 import type {ObjectiveAction,ObjectiveView} from '../src/objective/contract.ts'
 import {focus} from '../src/objective/selection.ts'
 import {words} from '../src/objective/owner.ts'
-import {Mark} from './mac-art.tsx'
+import {Mark,SymbolIcon} from './mac-art.tsx'
 import type {Panel} from './mac-panels.tsx'
 import {focusToday} from './personal.tsx'
 import {downloadBrief} from './objective.tsx'
 
 type Work=NonNullable<ObjectiveView['current']>
 type Props={
-  agent?:React.ReactNode,local?:boolean,activity?:string,work:Work,view:ObjectiveView,query:string,open:(p:Panel)=>void,
+  pending?:string,activeTurn?:number,agent?:React.ReactNode,local?:boolean,activity?:string,work:Work,view:ObjectiveView,query:string,open:(p:Panel)=>void,
   result?:Reply['result'],dismiss:()=>void,edit:(text:string)=>void,
   act:(action:ObjectiveAction)=>void,request?:(text:string)=>void,provider?:string
 }
@@ -21,7 +21,7 @@ export function onHold(w:Work){
 
 // Never turn a question, a suggested criterion or a quoted instruction into
 // a decision. A click records only the text shown, in the current revision.
-export function Conversation({agent,activity,local,work:w,view,query,open,result,dismiss,edit,act,request,provider}:Props){
+export function Conversation({activeTurn,pending,agent,activity,local,work:w,view,query,open,result,dismiss,edit,act,request,provider}:Props){
   const scroll=useRef<HTMLDivElement>(null)
   const updates=view.notes.filter(n=>n.project===w.id&&n.at&&n.state!=='outdated').reverse()
   const held=onHold(w)
@@ -42,6 +42,17 @@ export function Conversation({agent,activity,local,work:w,view,query,open,result
   const people=w.dependency.need==='outside'?w.contacts.filter(c=>
     overlaps(c.skill+' '+w.offers[c.id]?.role)>0).slice(0,2):[]
   const added=w.tasks.filter(t=>!w.plan.tasks.includes(t.text))
+  const saved=w.thread??[]
+  const latest=saved.at(-1)
+  const persisted=!!result&&latest?.at===result.at
+  function pin(at:number){
+    const pinned=w.planTurn===at
+    const name=pinned?'View plan':'Use as plan'
+    return available&&<button className="reply-action" title={name} aria-label={name}
+      onClick={()=>pinned?open('plan'):act({kind:'pinPlan',project:w.id,at})}>
+      <SymbolIcon name="plan"/>{pinned&&'View plan'}
+    </button>
+  }
   const step=result?.text.trim().split('\n').at(-1)?.trim()
   const canKeep=(text:string)=>available&&text.length<=200&&!w.tasks.some(t=>t.text===text)
   const task=(item:Work['tasks'][number])=><label key={item.text} className="thread-task">
@@ -50,8 +61,8 @@ export function Conversation({agent,activity,local,work:w,view,query,open,result
   </label>
   useEffect(()=>{
     const node=scroll.current!
-    node.scrollTop=agent||query||result||updates.length||added.length?node.scrollHeight:0
-  },[w.id,activity,updates.length,query,result?.at,added.length])
+    node.scrollTop=pending||saved.length||agent||query||result||updates.length||added.length?node.scrollHeight:0
+  },[w.id,activity,pending,saved.length,updates.length,query,result?.at,added.length])
   return <div ref={scroll} className="scroll" id="thread">
     <div className="thread">
       <div className="bubble">{w.goal}</div>
@@ -66,15 +77,25 @@ export function Conversation({agent,activity,local,work:w,view,query,open,result
         <div className="note-line"><small>{n.source} · {n.state} · Until {new Date(n.until).toLocaleDateString()}</small>
           <button className="quiet" onClick={()=>open('context')}>Review</button></div>
       </div>)}
+      {saved.map((turn,i)=>turn.source==='local'&&turn.at===activeTurn||persisted&&turn===latest?null:
+        <div className="exchange" key={turn.at+'-'+i}>
+          {(i>0||turn.message!==w.goal)&&<div className="bubble">{turn.message}</div>}
+          <div className="answer"><Mark/><div className="grow">
+            <p>{turn.answer}</p>
+            <small>{turn.source==='chatgpt'?'ChatGPT':'On this Mac'}</small>{pin(turn.at)}
+          </div></div>
+        </div>)}
+      {persisted&&(saved.length>1||latest!.message!==w.goal)&&<div className="bubble">{latest!.message}</div>}
+      {pending&&!persisted&&(saved.length>0||pending!==w.goal)&&<div className="bubble">{pending}</div>}
       {query&&<div className="bubble">{query}</div>}
-      {agent??<div className="answer" aria-live="polite"><Mark/><div className="grow">
+      {agent??(w.thread&&!w.closed&&!held&&!query&&(!result||pending)?null:<div className="answer"  aria-live="polite"><Mark/><div className="grow">
         {w.closed?<p>{w.closed.outcome}</p>:held?<><p>{w.verdict}</p>
           <button className="suggest" onClick={()=>open(w.catchUp.conflicts.length?'context':'plan')}>Review the hold</button></>:result?<>
-          <p className="temporary">{result.text}</p>
-          <p className="small">Temporary · {{chatgpt:'ChatGPT',device:'This Mac',server:'Personal server'}[result.source]} · Check before using</p>
-          {step&&canKeep(step)&&<button className="suggest" onClick={()=>act({kind:'addTask',text:step})}>Keep last line as a task</button>}
-          <button className="quiet" onClick={()=>open('review')}>Edit or give feedback</button>
-          <button className="quiet" onClick={dismiss}>Dismiss</button>
+          <p className={persisted?undefined:'temporary'}>{result.text}</p>
+          {persisted?<><small>ChatGPT</small>{pin(result.at)}</>:<p className="small">Temporary · {provider} · Check before using</p>}
+          {!persisted&&step&&canKeep(step)&&<button className="suggest" onClick={()=>act({kind:'addTask',text:step})}>Keep last line as a task</button>}
+          <button className="reply-action" aria-label="Edit or give feedback" title="Edit or give feedback" onClick={()=>open('review')}><SymbolIcon name="note"/></button>
+          {!persisted&&<button className="quiet" onClick={dismiss}>Dismiss</button>}
         </>:<>
           {!query&&figures.map((line,i)=><p className="calculation" key={i}>{line}</p>)}
           {matches.length>0?<>{matches.map(n=><div className="thread-source" key={n.id}>
@@ -110,7 +131,7 @@ export function Conversation({agent,activity,local,work:w,view,query,open,result
             <button className="quiet" onClick={()=>downloadBrief(w.report)}>Download private report</button>
           </details>
         </>}
-      </div></div>}
+      </div></div>)}
     </div>
   </div>
 }

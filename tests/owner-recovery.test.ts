@@ -476,3 +476,35 @@ test('Recovery · saved drafts and workspaces stay separate from rehearsals',asy
   const empty=open('empty',true)
   assert.throws(()=>empty.restore(next.archive,next.code))
 })
+
+test('Mac recovery restores personal work without inheriting cloud context or reviving deleted conversations',async t=>{
+  const {open,close,edit,view}=fixture(t)
+  const personal=open('conversation',true)
+  await edit(personal,start)
+  const project=view(personal).current!.id
+  await edit(personal,{kind:'saveDocument',project,name:'minutes.md',text:'Fictional meeting notes'})
+  const state=personal.workspace()!
+  const at=state.created
+  state.goals[0].thread=[{at,message:'What next?',answer:'Schedule another visit.',source:'chatgpt',route:'previous-registration'}]
+  personal.saveWorkspace(state)
+  await edit(personal,{kind:'pinPlan',project,at})
+  const {archive,code}=personal.backup()
+  assert(!archive.includes('Schedule another visit.'))
+  assert(!JSON.stringify(view(personal)).includes('Fictional meeting notes'))
+  close(personal)
+  const target=open('personal-move',true)
+  target.restore(archive,code,target.reviewBackup(archive,code).review)
+  const row=target.workspace()!.goals[0]
+  assert.equal(row.thread?.[0].answer,'Schedule another visit.')
+  assert.equal(row.thread?.[0].route,undefined)
+  assert.equal(row.planTurn,at)
+  assert.equal(row.documents?.[0].text,'Fictional meeting notes')
+  const stale=target.backup()
+  await edit(target,{kind:'clearThread',project})
+  assert(!target.workspace()!.goals[0].thread&&!target.workspace()!.goals[0].planTurn)
+  assert(!target.recoveryState().issued)
+  await edit(target,{kind:'forgetDocument',project,id:row.documents![0].id})
+  assert(!target.workspace()!.goals[0].documents)
+  close(target)
+  assert.throws(()=>open('empty-personal',true).restore(stale.archive,stale.code))
+})

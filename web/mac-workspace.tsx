@@ -29,7 +29,7 @@ function ProjectIcon({index}:{index:number}){
 export function MacWorkspace(props:Props){
   const {view,send,busy,info,connected,clearTemporary,node}=props
   const {current:w,goals}=view
-  const [page,go]=useState<Page>(node?.job?'project':'today')
+  const [page,go]=useState<Page>(node&&w?'project':'today')
   const [panel,setPanel]=useState<Panel>()
   const [collapsed,collapse]=useState(false)
   const [menu,toggle]=useState(false)
@@ -39,7 +39,8 @@ export function MacWorkspace(props:Props){
   const [extras,more]=useState(false)
   const field=useRef<HTMLTextAreaElement>(null)
   const first=!goals.length
-  const work=page==='project'?w:undefined
+  const local=useNodeAgent(node)
+  const work=page==='project'&&w?local.thread?{...w,thread:local.thread}:w:undefined
   const welcome=first&&page==='today'
   const today=!first&&page==='today'
   const projects=[...goals].reverse()
@@ -50,7 +51,6 @@ export function MacWorkspace(props:Props){
     .sort((a,b)=>b.at!-a.at!).slice(0,4)
   const roles=connected||!work||onHold(work)?[]:info?.roles.filter(r=>r.current?.usable&&r.selected)??[]
   // No cross-role fallback. Only suggest planning for an open objective.
-  const local=useNodeAgent(node)
   const available=!!node&&!!info?.device.local.includes('gemma')&&!connected&&!info.unavailable
   const [linking,link]=useState(false)
   const cloud=!!node&&!!info?.config.macChat
@@ -63,26 +63,26 @@ export function MacWorkspace(props:Props){
   const useLocal=!cloud&&!connected&&!!node?.enabled&&(!work||!onHold(work)&&!work.answer?.held)
   const [submitted,setSubmitted]=useState<{goal:string,cloud:boolean}>()
   const job=work&&work.id===local.job?.project?local.job:undefined
-  useEffect(()=>{
-    if(!submitted||busy)return
-    setSubmitted(undefined)
-    if(work?.goal!==submitted.goal)return
-    if(submitted.cloud&&usingPlan){
-      edit(submitted.goal)
-      void send({kind:'assist',request:{op:'preview',role:'planning',id:planning!.selected!.id,phase:'project',brief:submitted.goal}})
-    }
-    else if(!submitted.cloud&&useLocal)void local.ask(work.id,submitted.goal)
-  },[submitted,busy,work?.id])
   const ask=node?usingPlan?planning:undefined:roles.find(r=>r.role===(choice||'planning'))
   const key=work?.id??'home'
   const text=drafts[key]??''
   const edit=(value:string)=>setDrafts(d=>({...d,[key]:value}))
   const direct=useMacChat({id:usingPlan?planning?.selected?.id:undefined,project:work?.id,
     name:planning?.current?.name??info?.config.log.find(x=>x.id===planning?.selected?.id)?.name,
-    revision:node?.revision,label:planning?.label,publicOnly:info?.config.prefs.share==='public',
+    model:info?.config.conversationModel,thread:work?.thread,publicOnly:info?.config.prefs.share==='public',
     text,reply:panel?undefined:props.reply,edit,send,busy})
+  useEffect(()=>{
+    if(!submitted||busy)return
+    setSubmitted(undefined)
+    if(work?.goal!==submitted.goal)return
+    if(submitted.cloud&&usingPlan){
+      edit(submitted.goal)
+      void direct.submit(submitted.goal)
+    }
+    else if(!submitted.cloud&&useLocal)void local.ask(work.id,submitted.goal)
+  },[submitted,busy,work?.id])
   const chatting=!!job&&local.canTalk
-  const action=usingPlan?direct.ready?'Send to ChatGPT':work?'Check ChatGPT plan':'Start project':chatting?'Ask the Talker':useLocal?custom?'Ask with Custom':'Ask Gemma on this Mac':!work?'Start project':ask?'Review request':'Continue'
+  const action=usingPlan?direct.ready?'Send to ChatGPT':work?'Use ChatGPT':'Start project':chatting?'Ask the Talker':useLocal?custom?'Ask with Custom':'Ask Gemma on this Mac':!work?'Start project':ask?'Review request':'Continue'
   const placeholder=chatting?'Ask about progress or a term…':!work?'What would you like to accomplish?':useLocal?'Message Planetary…':ask?'What would you like help with?':'Ask about your records or add a next step…'
 
   async function chatGPT(){
@@ -103,11 +103,7 @@ export function MacWorkspace(props:Props){
   useEffect(()=>{
     if(props.reply?.preview?.enableChat)setPanel('access')
   },[props.reply?.preview?.ticket])
-  function clearReview(){
-    if(cloud&&props.reply?.preview?.phase==='project')void send({kind:'assist',request:{op:'status'}})
-  }
   function open(p:Panel){
-    clearReview()
     if(props.reply?.result&&p!=='review')clearTemporary()
     toggle(false)
     more(false)
@@ -120,8 +116,6 @@ export function MacWorkspace(props:Props){
     setPanel(undefined)
   }
   function navigate(to:Page){
-    clearReview()
-    direct.forget()
     if(props.reply?.result)clearTemporary()
     toggle(false)
     more(false)
@@ -313,7 +307,7 @@ export function MacWorkspace(props:Props){
               <button className="icon" aria-label="Project people" onClick={()=>open('people')}><Icon name="people"/></button>
               <button className="light" onClick={()=>open('plan')}><Icon name="plan"/>Plan</button>
             </header>
-              <Conversation local={useLocal||usingPlan} agent={job&&<AgentThread key={job.id} job={job} hasDraft={!!work.localDraft} goal={work.goal} edit={resume} dismiss={local.dismiss} approve={local.approve} people={()=>open('people')} act={act}/>} activity={[job?.id,job?.talker,job?.aside?.message,job?.aside?.ms,job?.waiting?.preview.ticket,job?.ms].join('/')} key={work.id} work={work} view={view} query={direct.question&&direct.question!==work.goal?direct.question:query} open={open} result={props.reply?.result} act={act}
+              <Conversation local={useLocal||usingPlan} agent={job&&<AgentThread key={job.id} job={job} hasDraft={!!work.localDraft} goal={work.goal} edit={resume} dismiss={local.dismiss} approve={local.approve} people={()=>open('people')} act={act}/>} activity={[job?.id,job?.talker,job?.aside?.message,job?.aside?.ms,job?.waiting?.preview.ticket,job?.ms].join('/')} key={work.id} work={work} view={view} query={query} pending={direct.sent} activeTurn={job?.started} open={open} result={props.reply?.result} act={act}
                 edit={resume} dismiss={()=>{search('');clearTemporary()}} request={ask&&!node?request:undefined} provider={usingPlan?'ChatGPT':ask?.current?.name}/>
               <div className="writer">{work.closed?<button className="light" onClick={()=>open('outcome')}>Review outcome</button>:
                 onHold(work)?<p className="small">This project is on hold. Review it before continuing.</p>:composer}</div>
@@ -356,6 +350,14 @@ export function MacWorkspace(props:Props){
         </div>
       </fieldset>
     </div>
-    {panel&&<MacPanel custom={node&&info&&<ModelChoices info={info} send={send} welcome={props.welcome} reply={props.reply} close={close} access={()=>open('access')}/>} personal={!!node} {...props} key={panel} panel={panel} open={open} close={close} select={select}/>}
+    {panel&&<MacPanel insert={work&&!work.closed&&!connected&&!local.running&&!onHold(work)?value=>{
+      setPanel(undefined)
+      edit([text,value].filter(Boolean).join(' '))
+      requestAnimationFrame(()=>field.current?.focus())
+    }:undefined} room={1200-text.length-(text?1:0)} current={work} suggest={work&&!work.closed&&!connected&&!onHold(work)&&!local.running&&(usingPlan||useLocal)&&!text.trim()?(message)=>{
+      setPanel(undefined)
+      edit(message)
+      field.current?.focus()
+    }:undefined} custom={node&&info&&<ModelChoices info={info} send={send} welcome={props.welcome} reply={props.reply} close={close} access={()=>open('access')}/>} personal={!!node} {...props} key={panel} panel={panel} open={open} close={close} select={select}/>}
   </>
 }

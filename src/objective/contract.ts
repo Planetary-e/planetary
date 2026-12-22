@@ -27,6 +27,7 @@ export type MailReview={status:'declined'|'withdrawn'|'reply',text:string}
 export type Reflection={earlier?:{question:string,text:string}[],at:number,until:number,engine:string,question:string,text:string,check:string,held:boolean}
 export const resumeOrder=['conflict','hold','missing','commitment','source','criterion','assess','tasks'] as const
 export type ResumeReason=typeof resumeOrder[number]
+export type ProjectDocument={id:string,name:string,text:string}
 export type LocalDraft={text:string,sources:string[],at:number,until:number}
 export type ObjectiveView={
   roleNotes:RoleNote[]
@@ -40,7 +41,7 @@ export type ObjectiveView={
   resources:Assignment,spent:{calls:number,input:number,output:number,ms:number},
   procedure?:ProcedureView,now:number,relationships:{id:string,name:string,until:number}[],expires?:number,goals:{id:string,goal:string,closed:boolean}[],notes:Note[],learning?:LearningView,
   current?:{
-    localDraft?:LocalDraft,reason:ResumeReason,
+    documents?:ProjectDocument[],planTurn?:number,thread?:import('../eight/mac-roles.ts').ProjectTurn[],localDraft?:LocalDraft,reason:ResumeReason,
     approach:string,offers:Record<string,{role:string,why:string}>,
     availableHeadings?:Record<string,string>,pool:Note[],projectContext:string[],answer?:Reflection,canAsk:boolean,catchUp:ReturnType<typeof import('./continuity.ts').catchUp>,canAskGuest:boolean,
     memoryEngine:string,memoryLimit:number,canLookup:boolean,nextMemoryCheck?:string,study?:MemoryStudyView,
@@ -55,6 +56,10 @@ export type ObjectiveAction=
   | {kind:'forgetLocalDraft',project:string}
   | OutcomeDecision
   | CheckConditions
+  | {kind:'saveDocument',project:string,name:string,text:string}
+  | {kind:'forgetDocument',project:string,id:string}
+  | {kind:'pinPlan',project:string,at:number|null}
+  | {kind:'clearThread',project:string}
   | {kind:'new',goal:string,criterion:string}
   | {kind:'open',id:string}
   | {kind:'confirm',criterion:string}

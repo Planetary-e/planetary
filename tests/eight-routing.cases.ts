@@ -1,4 +1,4 @@
-import {reviewedBrief} from '../src/eight/mac-roles.ts'
+import {conversationText} from '../src/eight/mac-roles.ts'
 import {conversationIntake,triage} from '../src/dispatch.ts'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
@@ -372,53 +372,46 @@ test('Custom · personal server Talker and Judge respect role exclusions, pinned
   assert.equal(h.calls.length,0)
 })
 
-test('Mac plan confirmation is short-lived, project-bound and single-use per Send',async t=>{
+test('Direct ChatGPT uses an explicit saved choice and exact context for each send',async t=>{
   const h=await harness(t,studio,true)
   h.respond('{"answer":"10:20","evidence":["A","B","C"]}')
   const probe=(await h.run({op:'macChatGPT',approved:true})).preview!
   await h.approve(probe.ticket)
-  const id=probe.resource.id,project=h.view.current!.id
-  const confirm=async()=>{
-    const preview=(await h.run({op:'preview',role:'planning',id,phase:'project',brief:'Plan a visit'})).preview!
-    const reply=await h.run({op:'approve',ticket:preview.ticket,approved:true,allowance:true,own:true,rememberPlan:true})
-    assert(reply.planCheck)
-    return reply.planCheck
-  }
-  const message=(receipt:string,brief='Which time?')=>({op:'sendChat',approved:true,own:true,id,project,
-    brief,text:reviewedBrief('Plan around constraints',brief),receipt} as const)
-  const start=Date.now()
-  const check=await confirm()
-  assert(check.until>start&&check.until<=Date.now()+900000)
-  const next=await h.run(message(check.receipt))
-  assert(next.result&&next.planCheck)
-  assert.equal(next.planCheck.until,check.until)
-  assert.notEqual(next.planCheck.receipt,check.receipt)
-  await assert.rejects(h.run(message(check.receipt)))
-  assert.equal(h.calls.length,3)
-  for(const override of [{id:'different'},{project:'different'},{text:'changed'},{brief:'Other message'}]){
-    const current=await confirm()
-    const before:number=h.calls.length
-    await assert.rejects(h.run({...message(current.receipt),...override}))
-    await assert.rejects(h.run(message(current.receipt)))
-    assert.equal(h.calls.length,before)
-  }
-  const personal=await confirm()
-  await assert.rejects(h.run(message(personal.receipt,'Ask Mira about this')))
-  const cancelled=await confirm()
-  await h.run({op:'status'})
-  await assert.rejects(h.run(message(cancelled.receipt)))
-  const expired=await confirm()
-  const before=h.calls.length,now=Date.now
+  const id=probe.resource.id,project=h.view.current!.id,brief='What time?'
+  const thread=[
+    {at:1,source:'chatgpt' as const,route:id,message:'Museum',answer:'Ten'},
+    {at:2,source:'chatgpt' as const,route:'other',message:'Other account',answer:'Red'},
+    {at:3,source:'chatgpt' as const,message:'One time',answer:'Blue'},
+    {at:4,source:'local' as const,message:'Local note',answer:'Green'}]
+  const payload=conversationText(brief,id,thread)
+  assert.equal(payload.count,1)
+  assert(payload.text.includes('Museum')&&payload.text.includes('Ten'))
+  for(const word of ['Red','Blue','Green'])assert(!payload.text.includes(word))
+  const cmd={op:'sendChat',approved:true,own:true,mode:'continue',id,project,brief,text:payload.text} as const
+  const enable={...cmd,mode:'enable',allowance:true} as const
+  await assert.rejects(h.run(enable))
+  h.view.current!.thread=thread
+  await assert.rejects(h.run(cmd))
+  assert((await h.run(enable)).result)
+  assert.equal(h.status().config.conversationModel,id)
+  const now=Date.now
   try{
-    Date.now=()=>expired.until+1
-    await assert.rejects(h.run(message(expired.receipt)))
+    Date.now=()=>now()+3600000
+    assert((await h.run(cmd)).result)
   }finally{Date.now=now}
-  assert.equal(h.calls.length,before)
+  for(const override of [{id:'different'},{project:'different'},{text:'changed'},{brief:'Other message'}])
+    await assert.rejects(h.run({...cmd,...override}))
+  await assert.rejects(h.run({...cmd,brief:'Ask Mira',text:conversationText('Ask Mira',id,thread).text}))
+  assert.equal(h.calls.length,3)
+  await h.run({op:'pauseChat'})
+  await assert.rejects(h.run(cmd))
   await h.run({op:'configure',prefs:{...prefs,share:'public'}})
-  const publicPreview=async()=> (await h.run({op:'preview',role:'planning',id,phase:'project',brief:'A public idea'})).preview!
-  const once={op:'approve',own:true,allowance:true,approved:true,publicOnly:true} as const
-  await assert.rejects(h.run({...once,ticket:(await publicPreview()).ticket,rememberPlan:true}))
-  assert.equal(h.calls.length,before)
-  const single=await h.run({...once,ticket:(await publicPreview()).ticket})
-  assert(single.result&&!single.planCheck)
+  await assert.rejects(h.run({...enable,publicOnly:true}))
+  const once={...enable,mode:'once',publicOnly:true} as const
+  await assert.rejects(h.run(once))
+  assert((await h.run({...once,text:conversationText(brief,id,[]).text})).result)
+  assert(!h.status().config.conversationModel)
+  h.auth.profile='new'
+  await assert.rejects(h.run({...once,text:conversationText(brief,id,[]).text}))
+  assert.equal(h.calls.length,4)
 })

@@ -1,4 +1,4 @@
-import {hybrid,localModel,macRoles,roleTasks,reviewedBrief,type Assignments,type RoleTask} from './mac-roles.ts'
+import {hybrid,localModel,macRoles,roleTasks,conversationText,reviewedBrief,type Assignments,type RoleTask} from './mac-roles.ts'
 import {shape} from '../tools/contract.ts'
 import {createHash,randomUUID} from 'node:crypto'
 import {requireThat} from '../policy.ts'
@@ -15,7 +15,7 @@ type Trial=Resource&{role:Responsibility,at:number,phase:Phase|'project',ms:numb
   grade?:Grade,failed?:boolean,feedback?:'helped'|'wrong'}
 export type Preferences={priority:'quality'|'private'|'cost'|'balance',share:'nothing'|'public'|'each'|'categories',categories:Responsibility[],euros:number}
 type Choice={id:string,previous?:string,version:number}
-type Choices={custom?:true,assignments?:Assignments,macChat?:true,macProfile?:string,localAgent?:boolean,version:string,ready:boolean,prefs:Preferences,routes:Partial<Record<Responsibility,Choice>>,log:Trial[]}
+type Choices={conversationModel?:string,custom?:true,assignments?:Assignments,macChat?:true,macProfile?:string,localAgent?:boolean,version:string,ready:boolean,prefs:Preferences,routes:Partial<Record<Responsibility,Choice>>,log:Trial[]}
 const initial=():Choices=>({version:qualificationVersion,ready:false,prefs:{priority:'balance',share:'nothing',categories:[],euros:0},routes:{},log:[]})
 type Store={readChoices():Choices|undefined,saveChoices(value:Choices):void}
 type Plan=ReturnType<typeof chatgpt>
@@ -32,14 +32,14 @@ export type Command=
   | {op:'select',role:Responsibility,id:string}
   | {op:'undo'|'remove',role:Responsibility}
   | {op:'preview',role:Responsibility,id:string,phase:Phase|'project',brief?:string}
-  | {op:'approve',ticket:string,approved:true,own?:true,publicOnly?:true,allowance?:true,rememberPlan?:true}
-  | {op:'sendChat',id:string,project:string,receipt:string,brief:string,text:string,approved:true,own:true}
+  | {op:'approve',ticket:string,approved:true,own?:true,publicOnly?:true,allowance?:true}
+  | {op:'sendChat',id:string,project:string,mode:'enable'|'once'|'continue',brief:string,text:string,approved:true,own:true,allowance?:true,publicOnly?:true}
+  | {op:'pauseChat'}
   | {op:'feedback',at:number,outcome:'helped'|'wrong'}
 export type AssistAction={kind:'assist',request:Command}
 export type Preview={project?:string,agent?:keyof typeof roleTasks,roleCheck?:keyof typeof roleTasks,enableChat?:true,resource:Resource,role:Responsibility,phase:Trial['phase'],text:string,ticket:string,until:number}
 export type Approval=Extract<Command,{op:'approve'}>
-export type PlanCheck={receipt:string,project:string,id:string,until:number}
-export type Reply={planCheck?:PlanCheck,message?:string,link?:string,preview?:Preview,result?:{text:string,at:number,source:Source}}
+export type Reply={message?:string,link?:string,preview?:Preview,result?:{text:string,at:number,source:Source}}
 const duration=120000
 function resource(source:Source,model:string,scope:string,name:string):Resource{
   const id=createHash('sha256').update(JSON.stringify([qualificationVersion,source,model,scope])).digest('hex')
@@ -96,24 +96,15 @@ export function assistant(root:string,store:Store,setup:Setup={}){
     return {...config,macProfile:undefined,macChat:undefined,...(pause&&{custom:undefined,localAgent:false})}
   }
   function save(next:Choices){
+    if(!next.macChat||next.prefs.share==='public'||next.routes.planning?.id!==next.conversationModel)
+      delete next.conversationModel
     store.saveChoices(next)
     config=next
     unavailable=false
   }
   let issued=0,deadline=0
   let pending:Preview|undefined,timer:NodeJS.Timeout|undefined
-  // Remembers a plan settings check only. No prompt or reusable
-  // authorization to execute a request is stored in the workspace.
-  type Check=PlanCheck&{issued:number,deadline:number}
-  let checked:Check|undefined
-  function discard(){clearTimeout(timer);pending=undefined;checked=undefined}
-  function remember(reply:Reply,check:Omit<Check,'receipt'>){
-    if(!reply.result||Date.now()<check.issued||Date.now()>=check.until||performance.now()>=check.deadline)return reply
-    const {id,project,until}=check
-    reply.planCheck={id,project,until,receipt:randomUUID()}
-    checked={...check,...reply.planCheck}
-    return reply
-  }
+  function discard(){clearTimeout(timer);pending=undefined}
   function resources(){
     const auth=chat.status()
     return [
@@ -183,7 +174,7 @@ export function assistant(root:string,store:Store,setup:Setup={}){
     save({...config,localAgent:false,custom:undefined,macChat:true,ready:true,routes:{...config.routes,planning}})
   }
   function preview(resource:Resource,role:Responsibility,phase:Trial['phase'],text:string,view:ObjectiveView,enableChat?:true){
-    requireThat(Buffer.byteLength(text)<=4096)
+    requireThat(Buffer.byteLength(text)<=(config.macChat&&role==='planning'&&phase==='project'&&resource.source==='chatgpt'?24576:4096))
     issued=Date.now()
     deadline=performance.now()+duration
     pending={resource,role,phase,text,project:phase==='project'?view.current?.id:undefined,ticket:randomUUID(),until:Math.min(Date.now()+duration,view.expires??Infinity),enableChat}
@@ -261,7 +252,7 @@ export function assistant(root:string,store:Store,setup:Setup={}){
   }
   async function run(cmd:Command,view:ObjectiveView,signal:AbortSignal,agent?:Preview):Promise<Reply>{
     signal.throwIfAborted()
-    const prior=pending,plan=checked
+    const prior=pending
     discard()
     const {prefs,routes,log}=config
     if('role' in cmd)requireThat(responsibilities.includes(cmd.role))
@@ -369,24 +360,30 @@ export function assistant(root:string,store:Store,setup:Setup={}){
         save({...config,macChat:cmd.role==='planning'?undefined:config.macChat,ready:true,routes:{...routes,[cmd.role]:next}})
         return {}
       }
+      case 'pauseChat':
+        save({...config,conversationModel:undefined})
+        return {}
       case 'sendChat':{
-        // A foreground Send is approval of exactly one owner-authored message.
-        // Consume the receipt even on rejection. Recheck all normal guards.
-        const {id,project,brief}=cmd
+        const {id,project,brief,mode}=cmd
         const work=view.current
-        requireThat(plan&&cmd.receipt===plan.receipt&&cmd.own===true&&cmd.approved===true&&
-          config.macChat&&prefs.share!=='public'&&routes.planning?.id===id&&id===plan.id&&
-          project===plan.project&&work?.id===project&&!work.closed&&!work.grounding?.blocked&&
-          !work.answer?.held&&work.plan.mode!=='reconsider'&&!work.catchUp.conflicts.length&&
-          Date.now()>=plan.issued&&Date.now()<plan.until&&performance.now()<plan.deadline,
-          'Check your ChatGPT settings again before sending.')
+        requireThat(cmd.own===true&&cmd.approved===true&&config.macChat&&routes.planning?.id===id&&
+          work?.thread&&work.id===project&&!work.closed&&!work.grounding?.blocked&&
+          !work.answer?.held&&work.plan.mode!=='reconsider'&&!work.catchUp.conflicts.length)
+        requireThat(mode==='continue'?config.conversationModel===id:
+          (mode==='enable'||mode==='once')&&cmd.allowance===true)
+        requireThat(prefs.share!=='public'||mode==='once'&&cmd.publicOnly===true)
+        // Re-run the ordinary project checks, including known participant data.
         const {preview:p}=await run({op:'preview',role:'planning',phase:'project',id,brief},view,signal)
         try{
-          requireThat(p&&p.resource.source==='chatgpt'&&p.text===cmd.text&&
-            Date.now()>=plan.issued&&Date.now()<plan.until&&performance.now()<plan.deadline)
-          const reply=await run({op:'approve',ticket:p.ticket,approved:true,own:true,allowance:true},view,signal)
+          requireThat(p&&p.resource.source==='chatgpt'&&p.project===project)
+          const outgoing=conversationText(brief,id,mode==='once'?[]:work.thread).text
+          requireThat(outgoing===cmd.text&&Buffer.byteLength(outgoing)<=24576,
+            'The conversation has changed. Check the message again.')
+          p.text=outgoing
+          const reply=await run({op:'approve',ticket:p.ticket,approved:true,own:true,allowance:true,publicOnly:cmd.publicOnly},view,signal)
           signal.throwIfAborted()
-          return remember(reply,plan)
+          if(reply.result&&mode==='enable')save({...config,conversationModel:id})
+          return reply
         }finally{if(pending===p)discard()}
       }
       case 'preview':{
@@ -413,15 +410,12 @@ export function assistant(root:string,store:Store,setup:Setup={}){
       case 'approve':{
         requireThat(prior&&prior.ticket===cmd.ticket&&cmd.approved===true&&Date.now()>=issued&&performance.now()<deadline&&Date.now()<prior.until,'Review this request again.')
         const {resource:r,role,phase,text}=prior
-        if(cmd.rememberPlan!==undefined)requireThat(cmd.rememberPlan===true&&config.macChat&&
-          r.source==='chatgpt'&&role==='planning'&&phase==='project'&&!prior.agent&&
-          prefs.share!=='public'&&view.current&&!view.current.closed&&prior.project===view.current.id)
         const active=resources().find(x=>x.id===r.id)
         requireThat(!prior.agent||agent===prior)
         const selectedPolicy=prior.agent||prior.roleCheck?rolePolicy(role):prior.enableChat?planningPreferences():policy(r,role)
         requireThat(active&&eligible(selectedPolicy,r,role)&&(r.source==='device'||cmd.allowance===true))
         if(phase==='project')requireThat(cmd.own===true&&(r.source==='device'||prefs.share!=='public'||cmd.publicOnly===true)&&(prior.agent||routes[role]?.id===r.id)&&evidence(r,role,selectedPolicy).usable)
-        const planStarted=performance.now(),at=Date.now(),limited=AbortSignal.any([signal,AbortSignal.timeout(prior.until-at)])
+        const at=Date.now(),limited=AbortSignal.any([signal,AbortSignal.timeout(prior.until-at)])
         const item:Trial={...r,role,at,phase,ms:0}
         let result:Reply['result']
         try{
@@ -439,11 +433,6 @@ export function assistant(root:string,store:Store,setup:Setup={}){
         if(prior.agent)signal.throwIfAborted()
         item.ms=Date.now()-at
         save({...config,log:[item,...log].slice(0,100)})
-        if(cmd.rememberPlan&&result){
-          const lifetime=15*60000
-          return remember({result},{id:r.id,project:view.current!.id,issued:at,
-            until:Math.min(at+lifetime,view.expires??Infinity),deadline:planStarted+lifetime})
-        }
         if(prior.enableChat&&item.grade?.pass&&evidence(r,role,planningPreferences()).usable){
           enableChat(r)
           return {message:'ChatGPT subscription is ready.'}

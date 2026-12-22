@@ -12,7 +12,8 @@ const titles={
   outcome:'Review & finish',review:'Review request',email:'Test email'
 }
 export type Panel=keyof typeof titles
-type Props=ObjectiveProps & {custom?:React.ReactNode,personal?:boolean,reply?:import('../src/eight/assistant.ts').Reply,panel:Panel,open:(panel:Panel)=>void,close:()=>void,select:(id:string)=>void}
+type Work=NonNullable<ObjectiveProps['view']['current']>
+type Props=ObjectiveProps & {room?:number,insert?:(text:string)=>void,current?:Work,suggest?:(message:string)=>void,custom?:React.ReactNode,personal?:boolean,reply?:import('../src/eight/assistant.ts').Reply,panel:Panel,open:(panel:Panel)=>void,close:()=>void,select:(id:string)=>void}
 
 export function Status({error,notice,busy,cancel}:Pick<ObjectiveProps,'error'|'notice'|'busy'|'cancel'>){
   if(!busy&&!error&&!notice)return null
@@ -23,7 +24,7 @@ export function Status({error,notice,busy,cancel}:Pick<ObjectiveProps,'error'|'n
 
 export function MacPanel(props:Props){
   const {panel,open,close,select,view,send,welcome,busy,letter,connections,consultation,recovery}=props
-  const w=view.current
+  const w=props.current??view.current
   const dialog=useRef<HTMLDialogElement>(null)
   const [query,filter]=useState('')
   const results=view.goals.filter(g=>g.goal.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).reverse()
@@ -34,6 +35,7 @@ export function MacPanel(props:Props){
     return ()=>node.close()
   },[panel])
   const link=(to:Panel,label=titles[to])=><button className="mac-link" onClick={()=>open(to)}>{label}<SymbolIcon name="right"/></button>
+  const catchUp=w&&<CatchUp key={JSON.stringify([w.id,view.notes.map(n=>n.id),Object.keys(view.headings??{})])} view={view} send={send}/>
   const project=['people','plan','context','outcome','review','email'].includes(panel)
   return <dialog ref={dialog} className="mac-panel" aria-labelledby="panel-title"
     onCancel={e=>{e.preventDefault();if(!busy)close()}} onClick={e=>{if(e.target===dialog.current&&!busy)close()}}>
@@ -77,20 +79,30 @@ export function MacPanel(props:Props){
         {w&&<>
           {panel==='plan'&&<>
             <div className="mac-tabs">{link('context','Context')}{link('people')}{link('outcome','Outcome')}</div>
+            {props.personal?<ProjectPlan view={view} work={w} send={send} suggest={props.suggest}/>:<>
             <Strategy work={w} send={send}/>
             <Tasks work={w} send={send}/>
             <SuggestedTask work={w} view={view} send={send}/>
             <Checks work={w} send={send}/>
+            </>}
           </>}
           {panel==='context'&&<>
+            {props.personal&&<Documents work={w} send={send} insert={props.insert} room={props.room}/>}
             <ResetWarnings/>
-            <CatchUp key={JSON.stringify([w.id,view.notes.map(n=>n.id),Object.keys(view.headings??{})])} view={view} send={send}/>
-            <section className="card"><h2>Relevant sources</h2>{w.evidence.length?<Notes notes={w.evidence}/>:<p>No current matches.</p>}</section>
+            {props.personal?<details open={!!w.catchUp.conflicts.length}>
+              <summary>Notes, memory and corrections</summary>{catchUp}
+            </details>:catchUp}
+            {(!props.personal||!!w.evidence.length)&&<section className="card"><h2>Relevant sources</h2>{w.evidence.length?<Notes notes={w.evidence}/>:<p>No current matches.</p>}</section>}
           </>}
           {panel==='people'&&<>
-            <ResetWarnings/>
+            {props.personal?<div className="project-actions">
+              {w.replies.map(r=><p key={r.id}>{r.name} · {r.status}</p>)}
+              {!w.replies.length&&<p>No one else has joined this project.</p>}
+              {props.suggest&&<button className="mac-link" onClick={()=>props.suggest?.('Who could help with this project? Identify the most useful contribution and draft a short message I can send. If I can do this alone, explain how.')}>Find help and draft a message <SymbolIcon name="right"/></button>}
+              {!w.confirmed&&w.canChange&&w.goal.length<=200&&<button className="mac-link" onClick={()=>send({kind:'confirm',criterion:w.goal})}>Use this goal for collaboration <SymbolIcon name="right"/></button>}
+            </div>:<ResetWarnings/>}
             {(w.canAskGuest||letter)&&link('email',letter?'Review Mira’s reply':'Ask a guest by test email')}
-            <Dependency work={w} send={send}/>
+            {!props.personal&&<Dependency work={w} send={send}/>}
             {!props.personal&&<People work={w} send={send} view={view}/>}{connections}{consultation}
           </>}
           {panel==='email'&&(letter||w.canAskGuest?<Guest view={view} send={send} letter={letter} dismiss={close} expanded/>:<p>No guest reply available. The test mailbox allows one attempt per workspace.</p>)}
@@ -104,4 +116,79 @@ export function MacPanel(props:Props){
       </fieldset>
     </div>
   </dialog>
+}
+
+function ProjectPlan({work:w,view,send,suggest}:{work:Work,view:Props['view'],send:Props['send'],suggest:Props['suggest']}){
+  const steps=w.tasks.map((t,at)=>({...t,at})).filter(t=>t.done||!w.plan.tasks.includes(t.text))
+  const pinned=w.thread?.find(t=>t.at===w.planTurn)
+  const latest=(pinned??w.thread?.at(-1))?.answer
+  const suggestions=[...new Set((latest??'').split('\n').filter(line=>/^\s*(?:[-*•]|\d+[.)])\s+/.test(line))
+    .map(line=>line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').replaceAll('**','').trim())
+    .filter(text=>text.length>0&&text.length<=200&&!w.tasks.some(t=>t.text===text)))].slice(0,6)
+  const canEdit=!w.closed&&!w.grounding?.blocked&&w.plan.mode!=='reconsider'
+  return <div className="project-actions">
+    {steps.map(t=><label key={t.at} className="thread-task">
+      <input type="checkbox" checked={t.done} disabled={!canEdit} onChange={()=>send({kind:'task',at:t.at,done:!t.done})}/>
+      <span>{t.text}</span>
+    </label>)}
+    {latest&&<section><h3>{pinned?'Current plan':'Latest reply'}</h3><p className="project-reply">{latest}</p>
+      {pinned&&<button className="quiet" onClick={()=>send({kind:'pinPlan',at:null,project:w.id})}>Unpin</button>}
+    </section>}
+    {canEdit&&!!suggestions.length&&<section><h3>Add to tasks</h3>
+      {suggestions.map(text=><button key={text} className="mac-link" onClick={()=>send({kind:'addTask',text})}><SymbolIcon name="plus"/>{text}</button>)}
+    </section>}
+    {!steps.length&&!latest&&<p>Tasks you save in the conversation will appear here.</p>}
+    {canEdit&&suggest&&<button className="mac-link" onClick={()=>suggest('Turn our discussion into a practical plan. Give me the next actions in order, identify dependencies and start the first piece of work.')}>
+      {steps.length||pinned?'Update the plan':'Draft a plan'} <SymbolIcon name="right"/></button>}
+    <details><summary>Tasks and project settings</summary>
+      <Tasks work={w} send={send}/>
+      <Strategy work={w} send={send}/>
+      <SuggestedTask work={w} view={view} send={send}/>
+      <Checks work={w} send={send}/>
+      <Dependency work={w} send={send}/>
+    </details>
+    {!!w.thread?.length&&<button className="quiet" onClick={()=>{
+      if(confirm('Delete this conversation on your Mac? The project goal, saved notes and tasks remain. This cannot remove data already sent to a provider.'))
+        send({kind:'clearThread',project:w.id})
+    }}>Clear conversation</button>}
+  </div>
+}
+
+function Documents({work,send,room=0,insert}:{work:Work,send:Props['send'],room?:number,insert?:Props['insert']}){
+  const [problem,warn]=useState('')
+  const [selection,pick]=useState<{id:string,text:string}>()
+  async function save(file:File){
+    warn('')
+    try{
+      if(file.size>32768||!/\.(txt|md)$/i.test(file.name))throw Error()
+      const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
+      if(!text.trim())throw Error()
+      send({kind:'saveDocument',project:work.id,name:file.name,text})
+    }catch{warn('Choose a nonempty UTF-8 text or Markdown file up to 32 KB.')}
+  }
+  return <section className="project-actions">
+    {!work.closed&&<label>Save a document on this Mac
+      <input type="file" accept=".txt,.md" onChange={e=>{
+        const file=e.target.files?.[0]
+        e.target.value=''
+        if(file)void save(file)
+      }}/>
+    </label>}
+    <small>Text and Markdown up to 32 KB. Only text you put in a message can go to ChatGPT.</small>
+    {problem&&<p role="alert">{problem}</p>}
+    {work.documents?.map(doc=>{
+      const text=(selection?.id===doc.id&&selection.text||doc.text).replace(/\s+/gu,' ').trim()
+      return <details key={doc.id}>
+        <summary>{doc.name}</summary>
+        <textarea readOnly aria-label={doc.name} value={doc.text} rows={7}
+          onSelect={e=>pick({id:doc.id,text:doc.text.slice(e.currentTarget.selectionStart,e.currentTarget.selectionEnd)})}/>
+        {insert&&(text.length<=room?<button className="mac-link" onClick={()=>insert(text)}>Insert in message <SymbolIcon name="right"/></button>:
+          <small>Select a passage of up to {room} characters to insert in your message.</small>)}
+        <button className="quiet" onClick={()=>{
+          if(confirm('Remove this project copy? Text you copied into messages stays in the conversation.'))
+            send({kind:'forgetDocument',project:work.id,id:doc.id})
+        }}>Remove document</button>
+      </details>
+    })}
+  </section>
 }

@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto'
-import {allLocal,hybrid,localModel,localNames,type Assignments,type LocalModel} from './mac-roles.ts'
+import {allLocal,hybrid,localModel,localNames,type Assignments,type LocalModel,type ProjectTurn} from './mac-roles.ts'
 import type {AgentRequest,Approval,Preview} from './assistant.ts'
 import {dispatch,type Role,type Engine,type Stage,type Outcome} from '../dispatch.ts'
 import {analysisMs} from '../effort.ts'
@@ -69,7 +69,7 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
     return job
   }
   function submit(command:{kind:string,id?:string,approval?:Approval,project:string,message:string,approved:true,previous:string|null},
-    view:ObjectiveView,current:()=>boolean,assignments:Assignments=allLocal('gemma')){
+    view:ObjectiveView,current:()=>boolean,assignments:Assignments=allLocal('gemma'),record?:(project:string,turn:ProjectTurn)=>void){
     const previous=status()
     if(command.kind==='cancel'){
       shape(command,'id,kind')
@@ -118,8 +118,9 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
     const message=line(command.message,4800)
     requireThat(message.length<=1200&&!/[\p{C}\u2028\u2029]|<\|/u.test(message))
     const history=previous?.outcome?[...previous.history,{message:previous.message,outcome:previous.outcome}].slice(-4):previous?.history??[]
-    const last=history.at(-1)
     const mixed=hybrid(assignments)
+    const saved=!mixed?work.thread?.findLast(t=>t.source==='local'):undefined
+    const last=saved?{message:saved.message,outcome:{text:saved.answer,question:undefined}}:history.at(-1)
     const notes=mixed?[]:work.pool.filter(n=>n.project===work.id&&n.state==='confirmed'&&!n.claim&&
       view.now<n.until&&view.now<(n.validUntil??Infinity)).slice(0,3)
     const context=[
@@ -211,6 +212,11 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
         // claiming nothing left the device after a reviewed model request.
         if(item.externalCalls&&result.route==='compute')result.text='I stopped here. No further model was contacted.'
         if(item.externalCalls&&result.route==='stop')result.text='I paused this request. No further action was taken.'
+        if(!mixed&&record){
+          record(item.project,{message,answer:[result.text,result.question].filter(Boolean).join(' '),
+            source:'local',at:started,draftAt:work!.localDraft?.at,
+            sources:[...new Set([...(saved?.sources??[]),...item.sources])]})
+        }
         item.outcome=result
       }catch(error){
         item.error=signal.aborted?'Work stopped or timed out.':error instanceof Blocked?error.message:

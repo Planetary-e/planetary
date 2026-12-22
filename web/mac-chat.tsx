@@ -1,86 +1,56 @@
 import {useEffect,useState} from 'react'
-import type {AssistAction,PlanCheck,Reply} from '../src/eight/assistant.ts'
-import {reviewedBrief} from '../src/eight/mac-roles.ts'
+import type {AssistAction,Reply} from '../src/eight/assistant.ts'
+import {conversationText,type ProjectTurn} from '../src/eight/mac-roles.ts'
 
 type Props={
-  project?:string,id?:string,name?:string,revision?:string,label?:string,publicOnly:boolean,
-  text:string,reply?:Reply,send:(action:AssistAction)=>Promise<boolean|undefined>,
+  project?:string,id?:string,name?:string,model?:string,publicOnly:boolean,
+  thread?:ProjectTurn[],text:string,reply?:Reply,send:(action:AssistAction)=>Promise<boolean|undefined>,
   edit:(text:string)=>void,busy:boolean
 }
 
-// Keep only the current project's short-lived plan check in this view.
-// Each follow-up requires a fresh Send with the exact current text.
-export function useMacChat({project,id,name,revision,label,publicOnly,text,reply,send,edit,busy}:Props){
-  const [check,setCheck]=useState<PlanCheck&{revision?:string}>()
+export function useMacChat({project,id,name,model,publicOnly,thread=[],text,reply,send,edit,busy}:Props){
+  const [review,setReview]=useState<string>()
   const [sent,setSent]=useState('')
   const brief=text.trim()
-  const payload=label&&brief?reviewedBrief(label,brief):''
-  const preview=reply?.preview
-  const reviewing=preview?.phase==='project'&&preview.project===project&&preview.resource.id===id&&preview.role==='planning'&&
-    preview.resource.source==='chatgpt'&&preview.text===payload&&project?preview:undefined
-  const ready=check&&check.id===id&&check.project===project&&check.revision===revision&&
-    !publicOnly&&Date.now()<check.until?check:undefined
-  useEffect(()=>{
-    const next=reply?.planCheck
-    if(next)setCheck({...next,revision})
-    else setCheck(undefined)
-  },[revision])
-  useEffect(()=>{
-    if(!check||!ready)return
-    const timer=setTimeout(()=>setCheck(undefined),Math.max(0,check.until-Date.now()))
-    return ()=>clearTimeout(timer)
-  },[check,ready])
+  const ready=!!id&&model===id&&!publicOnly
+  const reviewing=!!project&&review===project&&!ready
+  const context=conversationText(brief,id??'',publicOnly?[]:thread)
+  useEffect(()=>{setReview(undefined);setSent('')},[project,id])
   useEffect(()=>{
     if(busy||!sent)return
     if(reply?.result?.source==='chatgpt'&&sent===brief)edit('')
-    if(!reply?.result)setSent('')
+    setSent('')
   },[busy,reply?.result])
-  function forget(){setCheck(undefined)}
-  async function end(){
-    forget()
-    await send({kind:'assist',request:{op:'status'}})
+  async function submit(value=brief,mode:'enable'|'once'|'continue'='continue'){
+    if(!id||!project||!value||busy||document.hidden)return
+    if(!ready&&mode==='continue'){setReview(project);return}
+    const outgoing=conversationText(value,id,mode==='once'?[]:thread)
+    setSent(value)
+    setReview(undefined)
+    await send({kind:'assist',request:{op:'sendChat',id,project,brief:value,text:outgoing.text,mode,
+      approved:true,own:true,...(mode!=='continue'&&{allowance:true}),...(publicOnly&&{publicOnly:true})}})
   }
-  async function confirm(remember:boolean){
-    if(!reviewing||busy||document.hidden)return
-    setSent(brief)
-    await send({kind:'assist',request:{op:'approve',ticket:reviewing.ticket,approved:true,own:true,allowance:true,
-      ...(publicOnly&&{publicOnly:true}),...(remember&&{rememberPlan:true})}})
-  }
-  async function submit(){
-    if(!id||!project||!brief||busy||document.hidden)return
-    if(reviewing)return
-    if(!ready||Date.now()>=ready.until){
-      await send({kind:'assist',request:{op:'preview',role:'planning',id,phase:'project',brief}})
-      return
-    }
-    setSent(brief)
-    await send({kind:'assist',request:{op:'sendChat',id,project,brief,text:payload,
-      receipt:ready.receipt,approved:true,own:true}})
-  }
-  const details=<details key={project} className="chat-detail">
-    <summary>What’s shared?</summary>
-    <p>OpenAI receives your message, the planning instructions below and connection details. No previous messages, notes or files are attached. A cancelled request may still use your allowance.</p>
-    <pre>{reviewing?.text??payload}</pre>
-    {ready&&<div className="chat-line">
-      <span>Send confirms my personal plan limits still apply.</span>
-      <button onClick={end}>Ask me each time</button>
-    </div>}
-  </details>
   const footer=<div className="chat-send">
     <div className="chat-line">
-      <span>{reviewing?.resource.name??name??'ChatGPT'} · This message only</span>
-      {details}
+      <span>{name??'ChatGPT'}{ready&&context.count?' · '+context.count+' previous '+(context.count===1?'reply':'replies'):''}</span>
+      <details key={project} className="chat-detail">
+        <summary>What’s shared?</summary>
+        <p>OpenAI receives your message, instructions, connection details and up to 12 recent exchanges from this project with the same account and model. One-off messages, local replies, private notes and files stay out of future requests. Cancelling may still use your allowance.</p>
+        <pre>{context.text}</pre>
+        {reviewing&&!!context.count&&<details><summary>Send once</summary><pre>{conversationText(brief,id!,[]).text}</pre></details>}
+        {ready&&<button onClick={()=>send({kind:'assist',request:{op:'pauseChat'}})}>Ask me each time</button>}
+      </details>
     </div>
-    {reviewing?<div className="chat-check">
-      <p>Each Send confirms this is your own {publicOnly?'public ':''}information. No other person’s data or contributions.</p>
-      <p>By sending, I confirm my personal plan has app credits off and Planetary’s limit below 100% in <a target="_blank" rel="noopener noreferrer" href="https://chatgpt.com/settings/usage">ChatGPT Usage</a>. Planetary can’t verify this.</p>
+    {reviewing&&<div className="chat-check">
+      <p>{publicOnly?'Send only your own public text.':'Continue with ChatGPT across projects on this Mac? Each project has its own conversation. Send only your own information.'}</p>
+      <p>Sending confirms a personal plan with app credits off and Planetary’s limit below 100% in <a target="_blank" rel="noopener noreferrer" href="https://chatgpt.com/settings/usage">ChatGPT Usage</a>.</p>
       <div className="chat-line">
-        {!publicOnly&&<button className="cta" onClick={()=>confirm(true)}>Send &amp; remember plan for 15 min</button>}
-        <button className={publicOnly?'cta':'quiet'} onClick={()=>confirm(false)}>{publicOnly?'Send my public text once':'Send once'}</button>
-        <button className="quiet" onClick={end}>Cancel</button>
+        {!publicOnly&&<button disabled={!brief} className="cta" onClick={()=>submit(brief,'enable')}>Use ChatGPT and send</button>}
+        <button disabled={!brief} className={publicOnly?'cta':'quiet'} onClick={()=>submit(brief,'once')}>{publicOnly?'Send my public text once':'Send once'}</button>
+        <button className="quiet" onClick={()=>setReview(undefined)}>Cancel</button>
       </div>
-    </div>:null}
+    </div>}
     {project&&reply?.message&&!reply.result&&<p role="status">{reply.message}</p>}
   </div>
-  return {footer,submit,forget,reviewing:!!reviewing,ready:!!ready,question:reply?.result?sent:''}
+  return {footer,submit,reviewing,ready,sent}
 }

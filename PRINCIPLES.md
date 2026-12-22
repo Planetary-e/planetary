@@ -2,6 +2,8 @@
 
 These principles express Planetary's vision. The implementation choices below are proposals we can revise. People should experience each principle directly when using the product.
 
+**Start from the work.** A person should be able to describe an objective and carry on with it. Remember the project, conversation, documents and decisions locally. Use available agents, information and tools within the owner’s delegation. Identify who could help and prepare the next step. Ask when a decision changes the outcome or an action crosses a boundary, such as contacting someone, sharing new private information, making a commitment or spending money. Keep controls easy to find and everyday conversation free of setup forms.
+
 ## 01 · The agent evolves with its owner
 
 An agent learns from conversations, personal documents, corrections, actions and collaborations. It builds and revises its own *harness*, the tools, instructions and processes it uses to achieve goals. The owner can inspect, test and reverse changes. An agent cannot grant itself new permissions.

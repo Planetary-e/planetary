@@ -25,6 +25,8 @@ import { canConsult,calculations,matchPeople,outline } from './planning.ts'
 import { reason } from './reasoning.ts'
 
 type Goal={
+  documents?:import('./contract.ts').ProjectDocument[],planTurn?:number,
+  thread?:import('../eight/mac-roles.ts').ProjectTurn[],
   localDraft?:import('./contract.ts').LocalDraft,
   id:string,goal:string,criterion:string,confirmed:boolean,created:number,
   study?:MemoryStudy,answer?:Reflection,draftEngine?:string,reviewEngine?:string,need?:Need,assessment?:Awaited<ReturnType<typeof reviewDependency>>,
@@ -95,6 +97,11 @@ function removeNotes(s:Workspace,ids:string[]){
   for(const g of s.goals){
     // Completed tasks can contain source-derived wording too.
     const visible=affected.filter(n=>!n.project||n.project===g.id)
+    if(g.thread){
+      g.thread=g.thread.filter(t=>!t.sources?.some(id=>ids.includes(id)))
+      if(!g.thread.some(t=>t.at===g.planTurn))delete g.planTurn
+      if(!g.thread.length)delete g.thread
+    }
     if(g.localDraft?.sources.some(id=>ids.includes(id)))delete g.localDraft
     if(visible.length)delete g.answer
     if(g.study?.dependencies.some(id=>ids.includes(id)))delete g.study
@@ -163,6 +170,13 @@ function prune(s:Workspace,now:number){
     if(g.study?.pilot&&g.study.pilot.engine!=='reader-v1/'+contextReader(s.resources??standard))delete g.study
     if(g.localDraft&&(g.localDraft.at>now||g.localDraft.until<=now||
       g.localDraft.sources.some(id=>!eligibleRecords(s,g).pool.some(n=>n.id===id&&!n.claim&&n.project===g.id))))delete g.localDraft
+    if(g.thread){
+      const valid=new Set(eligibleRecords(s,g).pool.filter(n=>!n.claim&&n.project===g.id&&n.state==='confirmed').map(n=>n.id))
+      g.thread=g.thread.filter(t=>(t.draftAt===undefined||t.draftAt===g.localDraft?.at)&&
+        (!t.sources||t.sources.every(id=>valid.has(id))))
+      if(!g.thread.length)delete g.thread
+    }
+    if(g.planTurn!==undefined&&!g.thread?.some(t=>t.at===g.planTurn))delete g.planTurn
     if(g.answer&&(g.answer.at>now||g.answer.until<=now))delete g.answer
     if(!s.procedure||s.procedure.since!==g.procedureGrant){delete g.procedureGrant;delete g.procedureVersion}
     if(!s.learning||s.learning.since!==g.grant)delete g.grant
@@ -510,6 +524,45 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       for(const g of s.goals)delete g.answer
       for(const g of s.goals)if(g.ai&&!g.closed&&recall(s.notes,g.goal+' '+g.criterion,g.id).includes(s.notes[0]))resetPlan(g)
       return s
+    case 'saveDocument':
+    case 'forgetDocument':
+    case 'pinPlan':{
+      const row=s.goals.find(x=>x.id===cmd.project)
+      requireThat(s.personal&&row&&s.selected===row.id)
+      if(cmd.kind==='saveDocument'){
+        shape(cmd,'kind,name,project,text')
+        const name=clean(cmd.name,160)
+        requireThat(!row.closed&&/\.(md|txt)$/i.test(name)&&!/[\\/]/.test(name)&&
+          typeof cmd.text==='string'&&cmd.text.trim()&&!/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(cmd.text)&&
+          Buffer.byteLength(cmd.text)<=32768,'Choose a plain text or Markdown file up to 32 KB.')
+        const docs=s.goals.flatMap(g=>g.documents??[])
+        requireThat(docs.length<48&&Buffer.byteLength(JSON.stringify(docs))+Buffer.byteLength(JSON.stringify(cmd.text))<=524288,
+          'The private document folder is full. Remove a file first.')
+        const documents=row.documents??=[]
+        documents.push({id:randomUUID(),name,text:cmd.text})
+      }else if(cmd.kind==='forgetDocument'){
+        shape(cmd,'id,kind,project')
+        requireThat(row.documents?.some(d=>d.id===cmd.id))
+        row.documents=row.documents!.filter(d=>d.id!==cmd.id)
+        if(!row.documents.length)delete row.documents
+      }else{
+        shape(cmd,'at,kind,project')
+        if(cmd.at===null)delete row.planTurn
+        else{
+          requireThat(!row.closed&&row.thread?.some(t=>t.at===cmd.at))
+          row.planTurn=cmd.at
+        }
+      }
+      return s
+    }
+    case 'clearThread':{
+      shape(cmd,'kind,project')
+      const row=s.goals.find(x=>x.id===cmd.project)
+      requireThat(s.personal&&row&&s.selected===row.id)
+      delete row.planTurn
+      delete row.thread
+      return s
+    }
     case 'forgetLocalDraft':{
       shape(cmd,'kind,project')
       const row=s.goals.find(g=>g.id===cmd.project&&g.id===s.selected)

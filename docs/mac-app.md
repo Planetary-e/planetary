@@ -6,12 +6,19 @@ Open **Planetary** in your home Applications folder. Use fictional information o
 
 The sidebar is available from the welcome screen. Use **View → Toggle Sidebar** (⌃⌘S) or the top-left sidebar button to show or hide it. In a narrow window the top-left menu opens the same navigation. Choose **Personal node** at the bottom for Settings, including learning, backup and recovery. Peers and decisions appear in the context of a project.
 
-Type an objective, choose **Local AI**, **ChatGPT** or **Custom** beside the message and press Return. Try “Create a 30 minute agenda for an exhibition review with three volunteers”. Planetary remembers your choice across projects and restarts. The green dot marks the active choice. Changing it keeps the text you are typing. Switching can clear earlier temporary answers, so keep any draft you need first.
+Type an objective, choose **Local AI**, **ChatGPT** or **Custom** beside the message and press Return. Try “Create a 30 minute agenda for an exhibition review with three volunteers”. Planetary remembers your choice across projects and restarts. The green dot marks the active choice. Changing it keeps the text you are typing. The app reopens your last project. Completed direct ChatGPT exchanges and all-local answers are saved in that project. Mixed Custom sessions and unfinished drafts remain temporary.
 
 - **Local AI** runs Gemma on this Mac for all four roles. It starts selected on a fresh node with compatible model files. If it is unavailable you can still manage projects here.
-- **ChatGPT** uses your subscription to answer directly with a checked planning model. The local Talker and Judge do not run in this mode. You review the exact text before it leaves this Mac. Keep the window visible until the reply arrives.
+- **ChatGPT** uses your subscription to answer directly with a checked planning model. The local Talker and Judge do not run in this mode. Use **What’s shared?** to see the outgoing text. Keep the window visible until the reply arrives.
 - **Custom** lets you choose any available local model, checked ChatGPT model or checked personal server for each role. Choose **Use Custom** to save. **Cancel** keeps your previous assignments.
 - To turn off AI, click the lock and choose **Continue without AI**. You can return to any mode beside your next message.
+
+### Work from the conversation
+
+- Choose **+** to save a UTF-8 text or Markdown document up to 32 KB in this project. Select a passage and choose **Insert in message** to put a copy in the composer. You can edit it before sending. Removing the document leaves any copies made in messages intact.
+- Use the small plan icon beside a reply to pin it. **Plan** shows the pinned answer or latest reply. Add individual list items as tasks. Detailed task, verification and outcome controls are still available.
+- **People** can prepare a question about who could help and a draft to send. Review the question in the composer. The app cannot look up real contacts or browse the web in direct ChatGPT mode. The local contributor session has its own approval steps.
+- **Plan → Clear conversation** deletes this project’s exchanges and unpins its plan. Tasks, documents and the original goal remain. A provider may already have received the text. An encrypted backup includes saved conversations and documents. Restored exchanges cannot automatically go back to a provider.
 
 ### Choose a model for each role
 
@@ -36,7 +43,7 @@ The first line confirms that this Mac accepted your request. It is a local recei
 
 In fully local conversations, the dispatcher sees the objective, confirmed target, latest exchange, saved draft and up to three confirmed notes attached to this project. The calculator handles simple exact arithmetic. The Local AI preset uses Gemma for model work. In all-local Custom you can also choose Qwen 3.5 4B. Only one local model stays loaded at a time. Switching weights can be slow and pauses quick questions while the Talker is unavailable. Expand the reply details for time, calls and tokens. Review the answer yourself. A model reviewing its own output can repeat a mistake. The working brief also contains a rule-based outline.
 
-The node keeps the latest exchange and up to four previous exchanges in memory for up to 15 minutes. Changes, an earlier expiry or a project switch clear the temporary conversation. Use **Keep in project…** to review, edit and save a draft of up to 650 characters. The project keeps one such draft, marked unverified, for at most seven days. Replacing it does not extend the deadline. Forgetting a source clears its dependent draft. **Forget draft** removes the saved text. Only owner actions can create tasks or approve collaboration.
+The local worker’s short-lived job state is separate from project history. The latest saved local exchange is also available on the next local request after a restart. Forgetting or expiring a source removes dependent local exchanges. Quick progress questions and intermediate reasoning are temporary. Use **Keep in project…** to review, edit and save a draft of up to 650 characters. The project keeps one such draft, marked unverified, for at most seven days. Replacing it does not extend the deadline. Forgetting a source clears its dependent draft. **Forget draft** removes the saved text. Only owner actions can create tasks or approve collaboration.
 
 ## Previous fictional workspace
 
@@ -54,11 +61,9 @@ Open **Settings** with ⌘, or click the lock in the composer for **Assistance &
 
 In the personal workspace, **ChatGPT** checks available models with OpenAI and uses a recent passing planning check for this account when available. If a check is needed, review the fictional test and approve it only if your plan permits. A passing result is scoped to the current account and model for at most seven days. Selecting a provider never runs a test or submits a project message by itself.
 
-In **ChatGPT** mode, write your message in the project. Open **What’s shared?** to see the exact request. It includes fixed planning instructions and the current message. Prior exchanges, project notes, files and participant contributions stay out. Include enough context for each question. Only send your own information.
+Choose **Use ChatGPT and send** once to remember your personal plan confirmation for this account and model on this Mac. Check first that app credits are off and Planetary’s limit is below 100%. Planetary cannot verify those settings. Each Return or send arrow authorizes one request. **What’s shared? → Ask me each time** turns the saved choice off. Leaving ChatGPT mode or disconnecting also resets it. Model qualification and account authorization must still be current.
 
-The first message offers **Send once** or **Send & remember plan for 15 min** in the composer. Confirm your personal plan settings only if app credits are off and Planetary’s limit is below 100%. The app cannot verify these settings. With the second option, Return or the send arrow approves one message at a time in this project. The timer never extends on use. To end early, open **What’s shared? → Ask me each time**. Changing projects or providers, editing project records or restarting can end it sooner. Public-only mode always asks for a single send. Custom external steps and model tests retain separate review.
-
-A hidden or cancelled answer can still consume allowance. You can keep a short final line from a temporary suggestion as a task or edit it first. Switching projects clears the suggestion.
+Open **What’s shared?** to inspect the exact text. ChatGPT gets the current message, instructions and up to 12 recent exchanges in this project with the same model and registration, within a 24 KiB request budget. **Send once** sends only the current message with instructions. One-off exchanges remain visible here and stay out of subsequent requests. Public-only mode always uses a one-off declaration. Imported files, private notes, local replies, other projects and participant records are never automatically attached. A hidden or cancelled answer can still consume allowance.
 
 The lock opens **Assistance & privacy**. Model checks, per-task controls and usage records are under **Advanced settings**. The earlier fictional workspace retains its separate per-task composer.
 

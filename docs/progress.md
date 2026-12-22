@@ -1,5 +1,13 @@
 # Engineering progress
 
+## Persistent Mac project conversations
+
+The [personal workspace](mac-app.md) now reopens the last project. Completed direct ChatGPT exchanges and all-local final exchanges are encrypted with the project. Choosing conversational ChatGPT use once replaces the 15-minute plan confirmation. Same-project history is bounded and scoped to the same model and registration. People can prepare a request for help. Plan can pin a reply and turn list items into tasks. The plus button imports private Markdown and plain text. [Decision 117](decisions/117-mac-node.md) records the current boundaries.
+
+All 70 Alpha 8 and recovery checks passed, plus five offline sovereignty checks. Chromium exercised a provider double across node restart, reuse of two earlier exchanges, document import, a second project, deletion and revocation. An encrypted restore retained conversation content without its cloud route. The packaged node completed local Resonance question, answer and withdrawal.
+
+Native WebKit exercised real local Gemma with a fictional workshop agenda and a follow-up after restart. The second answer included the room from the saved draft. The local receipt took under a second, while the Talker took 18.0 and 15.0 seconds including model startup. Total elapsed times were 44.1 and 81.5 seconds. The procedure used four and six calls. This remains a latency problem. No live subscription request, live internet research by the app, automatic outreach or human usability study was performed.
+
 ## Direct ChatGPT messages in the Mac composer
 
 The personal workspace now shows the destination beside Send. The owner can inspect the exact text, send once or remember a plan settings check in that project for up to 15 minutes. Each Send still approves one message. Custom agent steps retain separate approval. Direct questions carry no prior exchanges.

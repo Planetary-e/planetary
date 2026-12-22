@@ -264,3 +264,21 @@
 .mac-ui .chat-check .chat-line{justify-content:flex-start;margin-top:10px}
 .mac-ui .chat-check .cta{font-size:13px;min-height:34px;padding:0 12px}
 .mac-ui .writer:has(.chat-check,.chat-detail[open]){max-height:68vh;overflow:auto}
+.mac-ui .exchange{margin:18px 0}
+.mac-ui .exchange small{color:var(--quiet);font-size:12px}
+.mac-panel .project-actions{display:grid;gap:16px;margin:6px 0}
+.mac-panel .project-actions h3{font-size:15px;margin-bottom:8px}
+.mac-panel .project-actions .project-reply{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;max-height:34vh;overflow:auto}
+.mac-panel .project-actions>details>summary{cursor:pointer;color:var(--green);font-weight:550}
+.mac-panel .project-actions>.quiet{justify-self:start;color:#97422b}
+.mac-panel .project-actions .quiet{border:0;background:transparent;padding:6px 0;font:inherit;font-size:14px;color:var(--green,#15503c);cursor:pointer}
+.mac-panel .project-actions>.quiet{border-top:1px solid #e6e9e5;width:100%;text-align:left;padding-top:14px;color:#97422b}
+.mac-panel .project-actions p{margin:0}
+.mac-panel .project-actions .thread-task{display:flex;align-items:center;gap:12px}
+.mac-panel .project-actions .thread-task input{width:18px;height:18px;flex-shrink:0;accent-color:#14553f}
+.mac-panel .project-actions .thread-task input:checked+span{text-decoration:line-through}
+.mac-panel .project-actions textarea{width:100%;resize:vertical}
+.mac-ui .reply-action{display:inline-flex;align-items:center;vertical-align:middle;gap:4px;padding:5px 7px;margin-left:4px;background:transparent;color:var(--quiet);font-size:13px;border-radius:8px}
+.mac-ui .reply-action .i{height:16px;width:16px}
+.mac-ui .reply-action:hover{background:var(--mist);color:var(--green)}
+.mac-ui .answer small{font-size:12px;color:var(--quiet)}
