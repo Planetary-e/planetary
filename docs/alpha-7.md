@@ -2,6 +2,18 @@
 
 This is a fictional local study. No real contacts, subscriptions or remote listeners. The [prospective protocol](alpha-7-protocol.md) and [operating choices](alpha-7-run.md) precede execution. Keep [EXP-128](experiments/EXP-128.md) intact. A good answer on a repeated exercise is development evidence only.
 
+## Try it in your project
+
+On the computer hosting the [Alpha 6 workspace](alpha-6.md), set up the [local model](local-network.md#local-gemma-setup) and run `npm run alpha:7`. This opens the same fictional workspace. Keep its launcher private and run only one copy. No external provider is used. Use `npm run alpha:6` to return to the previous controls.
+
+1. Enter “Write a workshop agenda to introduce six volunteers to repairing paper books.” Set success to “Three short activities in exactly 45 minutes, using only donated paper and tape.”
+2. Under **Private memory**, add a fictional quick note about what the volunteers have available. Open **Prepare a private draft**. Only a confirmed, open project without a blocking conflict or active session is eligible. Keep local Gemma as the default for drafting and dependency checks.
+3. Review the objective and success criterion. Optionally select one relevant owner note or confirmed project fact. No record is selected by default. Inspection-only statements, replies, role notes and contact records cannot be chosen. Keep other people's information out of your notes. Click **Draft once on this device** or cancel. The model sees the selected text, without its label or identifier.
+4. Check the draft, any requested clarification and the usage totals. Count the minutes yourself. The two calls plan and write a proposal. They do not independently verify it. Dismiss it, correct the source, or add a task yourself. The service records completed usage totals. Closing or changing the workspace clears the draft. A browser timer normally hides it after five minutes. This is not a secure screen lock.
+5. For the rest of the [first week](alpha-6.md#a-first-week-with-fictional-projects), resume the project, correct a record, and try a separate approved local session. Model drafts never start that session or send a request. The [native rehearsal](alpha-7-mobile.md) remains isolated from personal devices. Keep physical access off.
+
+For the opt-in Chromium test, run `npm run build` then `PLANETARY_SEVEN=1 node --experimental-transform-types --test tests/seven-owner.local.ts` with a local Chromium installation. It uses a temporary fictional workspace and two real local calls.
+
 ## Run the study
 
 Use Node 24.19 on Apple silicon, the [pinned Gemma installation](local-network.md#local-gemma-setup) and [read-only Resonance setup](alpha-6-network.md#repeat-locally). Run one job at a time. Leave the dependencies and weights outside Planetary. The Qwen probe additionally needs the pinned Qwen3.5-4B-Q4_K_M weights in the existing exp030 model directory.

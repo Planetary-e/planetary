@@ -1,0 +1,132 @@
+#if targetEnvironment(simulator) || os(macOS)
+import Foundation
+import CryptoKit
+
+// Only the bounded mobileReview projection. No vault, pairing API, account
+// credentials or authority to contact another person in this client.
+struct PersonalTask: Codable, Equatable {
+    let text: String
+    var done: Bool
+}
+
+struct ProjectView: Codable {
+    let goal: String
+    var criterion: String
+    var tasks: [PersonalTask]
+    var editable: Bool
+    var revision: String
+    var expires: Int64
+}
+
+enum OwnerChoice {
+    case refresh
+    case confirm(String)
+    case add(String)
+    case toggle(PersonalTask)
+}
+
+struct ReviewPacket: Encodable {
+    let kind: String
+    var approved: Bool?
+    var revision: String?
+    var criterion: String?
+    var text: String?
+    var done: Bool?
+}
+
+enum ReviewFailure: Error {
+    case unavailable
+}
+
+func milliseconds() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
+
+private func valid(_ text: String, limit: Int = 200) -> Bool {
+    !text.isEmpty && text.utf16.count <= limit && !text.contains("<|") &&
+    text == text.trimmingCharacters(in: .whitespacesAndNewlines) &&
+    text.unicodeScalars.allSatisfy {
+        switch $0.properties.generalCategory {
+        case .control, .format, .unassigned, .surrogate, .privateUse, .lineSeparator, .paragraphSeparator: false
+        default: true
+        }
+    }
+}
+
+struct Companion {
+    private(set) var project: ProjectView?
+    private var pending: UUID?
+    // Keep only an in-memory comparison digest and bounded one-use IDs
+    // through invalidation. A new approved project needs a fresh client.
+    private var goalDigest: SHA256.Digest?
+    private var consumed = Set<UUID>()
+    private var deadline: ContinuousClock.Instant?
+    private var lastWall: Int64 = 0
+
+    mutating func lock() {
+        project = nil
+        pending = nil
+        deadline = nil
+    }
+
+    mutating func expire(at wall: Int64 = milliseconds(), tick: ContinuousClock.Instant = .now) {
+        if let project, let deadline, wall < lastWall || wall >= project.expires || tick >= deadline {
+            lock()
+        }
+        lastWall = max(lastWall, wall)
+    }
+
+    // Consume a view once. Losing an acknowledgement requires a fresh read.
+    mutating func begin(_ choice: OwnerChoice, at wall: Int64 = milliseconds(),
+                        tick: ContinuousClock.Instant = .now) throws -> (UUID, ReviewPacket) {
+        expire(at: wall, tick: tick)
+        let previous = project
+        lock()
+        guard wall >= lastWall else { throw ReviewFailure.unavailable }
+        var packet: ReviewPacket
+        switch choice {
+        case .refresh:
+            packet = ReviewPacket(kind: "refresh")
+        case .confirm(let criterion):
+            guard previous?.editable == true, valid(criterion) else { throw ReviewFailure.unavailable }
+            packet = ReviewPacket(kind: "confirm", approved: true, revision: previous?.revision, criterion: criterion)
+        case .add(let text):
+            guard let previous, !previous.criterion.isEmpty, valid(text), previous.tasks.count < 12,
+                  !previous.tasks.contains(where: { $0.text == text }) else { throw ReviewFailure.unavailable }
+            packet = ReviewPacket(kind: "addTask", approved: true, revision: previous.revision, text: text)
+        case .toggle(let task):
+            guard let previous, !previous.criterion.isEmpty, previous.tasks.contains(task) else {
+                throw ReviewFailure.unavailable
+            }
+            packet = ReviewPacket(kind: "task", approved: true, revision: previous.revision,
+                                  text: task.text, done: !task.done)
+        }
+        let ticket = UUID()
+        pending = ticket
+        deadline = tick.advanced(by: .seconds(60))
+        return (ticket, packet)
+    }
+
+    mutating func receive(_ data: Data, ticket: UUID, at wall: Int64 = milliseconds(),
+                          tick: ContinuousClock.Instant = .now) throws {
+        guard pending == ticket else { throw ReviewFailure.unavailable }
+        let limit = deadline
+        lock()
+        guard wall >= lastWall, let limit, tick < limit, data.count <= 16384,
+              let fields = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              Set(fields.keys) == ["goal", "criterion", "tasks", "editable", "revision", "expires"],
+              let tasks = fields["tasks"] as? [[String: Any]], tasks.count <= 12,
+              tasks.allSatisfy({ Set($0.keys) == ["text", "done"] }) else { throw ReviewFailure.unavailable }
+        let next = try JSONDecoder().decode(ProjectView.self, from: data)
+        let digest = SHA256.hash(data: Data(next.goal.utf8))
+        guard goalDigest == nil || goalDigest == digest, valid(next.goal, limit: 600), next.criterion.isEmpty || valid(next.criterion),
+              next.tasks.allSatisfy({ valid($0.text) }),
+              Set(next.tasks.map { $0.text }).count == next.tasks.count,
+              consumed.count < 128, let revision = UUID(uuidString: next.revision), !consumed.contains(revision),
+              next.expires > wall, next.expires - wall <= 60_000 else { throw ReviewFailure.unavailable }
+        project = next
+        lastWall = wall
+        consumed.insert(revision)
+        goalDigest = digest
+        deadline = min(limit, tick.advanced(by: .milliseconds(next.expires - wall)))
+    }
+}
+#endif

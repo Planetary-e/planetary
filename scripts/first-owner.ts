@@ -1,4 +1,7 @@
+import { draftSources } from '../src/objective/draft-source.ts'
 import { ownerConnections,localOptions,type Options } from './owner-connections.ts'
+import { think } from './seven-owner.ts'
+import type { ObjectiveView } from '../src/objective/contract.ts'
 import { correspond } from '../src/objective/letters.ts'
 import { advise,privateComparison,validateAdvice,type Advice,type StartAdvice } from '../src/tools/advice.ts'
 import { changeLibrary,type Response as ToolResponse } from '../src/tools/library.ts'
@@ -47,6 +50,15 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
     }
   })
   const attached=()=>({connections:connections?.state(),paired:(pair||connections?.session())?true:undefined})
+  const seven=!!connections&&process.env.PLANETARY_SEVEN==='1'
+  function snapshot(view:ObjectiveView){
+    const work=view.current
+    const canThink=seven&&connections?.state().mode==='off'&&view.resources.draft==='gemma'&&
+      view.resources.dependency==='gemma'&&work?.confirmed&&!work.closed&&!work.grounding?.blocked&&
+      !work.answer?.held&&!work.catchUp.conflicts.length&&work.plan.mode!=='reconsider'
+    const sources=canThink&&work&&(!view.resources.memory||view.resources.memory==='gemma')?draftSources(work):[]
+    return {revision,...attached(),view,canThink:canThink||undefined,draftSources:sources.length?sources:undefined}
+  }
   const server=createServer(async (req,res)=>{
     try{
       if(servePage(req,res,origin,alpha4?['/first-owner','/objectives']:['/first-owner']))return
@@ -59,7 +71,8 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
       }
       const objectives=alpha4&&path==='/api/objectives'
       const managing=connections&&path==='/api/connections'
-      requireThat((objectives||managing||path==='/api/first')&&req.headers.authorization==='Bearer '+token)
+      const reasoning=seven&&path==='/api/reasoning'&&req.method==='POST'
+      requireThat((objectives||managing||reasoning||path==='/api/first')&&req.headers.authorization==='Bearer '+token)
       let personalResult:PersonalResult|undefined
       let answer:Review|undefined,tools:ToolResponse|undefined,advice:Advice|undefined,comparisonFailed=false
       if(req.method==='POST'){
@@ -78,6 +91,41 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         // exact session the owner saw, never for a replacement device.
         const revoke=managing&&command.kind==='disconnect'&&typeof command.grant==='string'&&command.grant===connections.state().grant
         requireThat(!closed&&(expected===revision||revoke),'This view has changed. Reload before continuing.')
+        if(reasoning){
+          shape(data,'command,expires,revision')
+          shape(command,'approved,criterion,goal,kind,project,source,until')
+          const state=store.workspace()
+          requireThat(!active&&!res.destroyed&&state&&state.created<=now&&data.expires===(expiration(state)??null))
+          const {view,canThink,draftSources:choices}=snapshot(display(state,now))
+          const work=view.current
+          const {until}=command
+          requireThat(canThink&&work&&command.kind==='think'&&command.approved===true&&
+            command.project===work.id&&command.goal===work.goal&&command.criterion===work.criterion&&
+            Number.isSafeInteger(until)&&now<until&&until<=Math.min(now+120000,data.expires??Infinity))
+          const selected=choices?.find(n=>n.id===command.source?.id)
+          if(command.source!==null){
+            shape(command.source,'id,source,text')
+            requireThat(selected&&selected.text===command.source.text&&selected.source===command.source.source)
+          }
+          const control=active=new AbortController()
+          res.once('close',()=>control.abort())
+          const signal=AbortSignal.any([control.signal,AbortSignal.timeout(until-now)])
+          const issued=revision=randomUUID()
+          clearPending()
+          try{
+            const result=await think(work.goal,work.criterion,signal,selected?.text)
+            const done=Date.now()
+            requireThat(!signal.aborted&&revision===issued&&now<=done&&done<until&&connections?.state().mode==='off')
+            // Only completed usage goes into the persistent workspace.
+            const spent=state.spent??={calls:0,input:0,output:0,ms:0}
+            for(const key of ['calls','input','output','ms'] as const)spent[key]+=result[key]
+            store.saveWorkspace(state)
+            revision=randomUUID()
+            res.setHeader('Content-Type','application/json')
+            res.end(JSON.stringify({...snapshot(display(state,done)),result}))
+          }finally{active=undefined}
+          return
+        }
         if(managing){
           shape(data,'command,expires,revision')
           requireThat(!active)
@@ -94,7 +142,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           }catch(error){if(control.signal.aborted)await connections.close();throw error}
           finally{active=undefined}
           res.setHeader('Content-Type','application/json')
-          res.end(JSON.stringify({revision,...attached(),view:display(store.workspace()!,Date.now())}))
+          res.end(JSON.stringify(snapshot(display(store.workspace()!,Date.now()))))
           return
         }
         if(objectives){
@@ -134,7 +182,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           if(finding&&(!data.expires||view.now<data.expires))view.finding=finding
           if(proposal&&(!data.expires||view.now<data.expires))view.proposal=proposal
           if(review&&(!data.expires||view.now<data.expires))view.review=review
-          res.end(JSON.stringify({revision,letter,...attached(),view}))
+          res.end(JSON.stringify({...snapshot(view),letter}))
           return
         }
         requireThat(!connections||(!active&&connections.state().mode==='off'),'Finish the project session first.')
@@ -246,7 +294,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         const state=store.workspace()
         requireThat(state)
         res.setHeader('Content-Type','application/json')
-        res.end(JSON.stringify({revision,...attached(),view:display(state,Date.now())}))
+        res.end(JSON.stringify(snapshot(display(state,Date.now()))))
         return
       }
       const now=Date.now()
