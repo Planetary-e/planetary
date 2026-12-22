@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-135](EXP-135.md) tests three nodes, guest email, revocation, reversible learning and a clean restore with all inference disabled.
+
 [EXP-134](EXP-134.md) compares local Gemma thinking with the mixed frontier network under a zero-loss criterion.
 
 [EXP-133](EXP-133.md) uses Luna, Terra and Astra on the same collaborative objectives. All eight sources arrived at a cost of three extra contacts.

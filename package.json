@@ -85,6 +85,7 @@
     "verify:community": "node scripts/community/study.ts --verify",
     "test:community": "node --test scripts/community/*.test.ts",
     "study:sovereign": "node scripts/sovereign/report.ts",
+    "test:sovereignty": "node --experimental-transform-types scripts/sovereign.ts --synthetic-only",
     "test:sovereign": "node --test scripts/sovereign/*.test.ts",
     "test:collective": "node --test scripts/collective/*.test.ts",
     "eval:open": "node scripts/open-grading/run.ts",
