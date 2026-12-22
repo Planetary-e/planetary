@@ -1,3 +1,4 @@
+import {allLocal,localModel} from '../src/eight/mac-roles.ts'
 import {nodeAgent} from '../src/eight/node-agent.ts'
 import {assistant,type Setup} from '../src/eight/assistant.ts'
 import { draftSources } from '../src/objective/draft-source.ts'
@@ -33,13 +34,21 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
   requireThat(!setup||!!options)
   const eight=setup&&assistant(nodeDirectory('a',name),store,setup)
   requireThat(!personal||eight&&store.workspace()?.personal===true)
-  const agent=personal?nodeAgent():undefined
-  function localEnabled(){
-    if(!agent||!eight)return false
+  const agent=personal?nodeAgent(undefined,undefined,eight?.agentRequest):undefined
+  function assignments(){
+    if(!agent||!eight)return
     const {device,config,unavailable}=eight.status()
-    return !unavailable&&device.local.includes('gemma')&&(config.localAgent??!config.ready)
+    if(unavailable||!(config.localAgent??!config.ready))return
+    const roles=config.custom?config.assignments:allLocal('gemma')
+    if(!roles||!localModel(roles.talker)||!localModel(roles.judge)||
+      Object.values(roles).some(id=>localModel(id)&&!device.local.includes(id)))return
+    return roles
   }
-  if(personal&&localEnabled()&&!setup?.device)agent?.prewarm()
+  function prepare(){
+    const model=assignments()?.talker
+    if(!setup?.device&&model&&localModel(model))agent?.prewarm(model)
+  }
+  if(personal)prepare()
   function workspace(){
     const state=store.workspace()
     // The legacy model switches are independent of this node's new policy.
@@ -77,7 +86,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
       view.resources.dependency==='gemma'&&work?.confirmed&&!work.closed&&!work.grounding?.blocked&&
       !work.answer?.held&&!work.catchUp.conflicts.length&&work.plan.mode!=='reconsider'
     const sources=canThink&&work&&(!view.resources.memory||view.resources.memory==='gemma')?draftSources(work):[]
-    return {revision,...attached(),view,node:agent?{enabled:localEnabled(),job:agent.status()}:undefined,eight:eight?.status(),recovery:pair?undefined:store.recoveryState(),canThink:canThink||undefined,draftSources:sources.length?sources:undefined}
+    return {revision,...attached(),view,node:agent?{enabled:!!assignments(),job:agent.status()}:undefined,eight:eight?.status(),recovery:pair?undefined:store.recoveryState(),canThink:canThink||undefined,draftSources:sources.length?sources:undefined}
   }
   const server=createServer(async (req,res)=>{
     try{
@@ -125,12 +134,13 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           shape(data,'command,expires,revision')
           const state=workspace()
           const current=()=>!closed&&!active&&revision===expected&&connections?.state().mode==='off'
-          requireThat(current()&&localEnabled()&&state?.personal&&data.expires===(expiration(state)??null)&&
+          const roles=assignments()
+          requireThat(current()&&roles&&state?.personal&&data.expires===(expiration(state)??null)&&
             (!data.expires||now<data.expires)&&!res.destroyed)
           if(command.kind==='prepare'){
             shape(command,'kind')
-            if(!setup?.device)agent.prewarm()
-          }else agent.submit(command,display(state,now),current)
+            prepare()
+          }else agent.submit(command,display(state,now),current,roles)
           res.setHeader('Content-Type','application/json')
           res.end(JSON.stringify({job:agent.status()}))
           return

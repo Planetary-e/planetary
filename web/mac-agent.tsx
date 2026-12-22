@@ -1,3 +1,5 @@
+import {Review} from './eight.tsx'
+import type {Approval} from '../src/eight/assistant.ts'
 import {useEffect,useRef,useState} from 'react'
 import type {AgentJob} from '../src/eight/node-agent.ts'
 import type {ObjectiveAction} from '../src/objective/contract.ts'
@@ -16,7 +18,7 @@ export function useNodeAgent(node?:NodeSession){
   const sideBusy=!!job?.aside&&job.aside.ms===undefined
   const working=!!job&&job.ms===undefined
   const running=working||sideBusy
-  const canTalk=working&&job.talkerMs!==undefined&&!sideBusy&&(job.earlier?.length??0)<2
+  const canTalk=working&&job.canTalk&&!job.waiting&&job.talkerMs!==undefined&&!sideBusy&&(job.earlier?.length??0)<2
   // Loading a verified model can take seconds. Never send keystrokes or
   // change a job while preparing it. The node rechecks the local policy.
   function prepare(){
@@ -59,12 +61,13 @@ export function useNodeAgent(node?:NodeSession){
   return {job,prepare,running:running||posting,canTalk:canTalk&&!posting,
     talk:(message:string)=>update({kind:'aside',approved:true,id:job?.id,message}),error:latest&&'error' in latest?latest.error:undefined,
     ask:(project:string,message:string)=>update({kind:'ask',approved:true,project,message,previous:job?.id??null}),
+    approve:(approval:Approval)=>update({kind:'release',id:job?.id,approval}),
     dismiss:()=>update({kind:'cancel',id:job?.id})}
 }
 
-type Props={job:AgentJob,hasDraft:boolean,goal:string,dismiss:()=>void,edit:(v:string)=>void,
+type Props={job:AgentJob,approve:(a:Approval)=>void,hasDraft:boolean,goal:string,dismiss:()=>void,edit:(v:string)=>void,
   people:()=>void,act:(a:ObjectiveAction)=>void}
-export function AgentThread({job,hasDraft,goal,dismiss,edit,people,act}:Props){
+export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:Props){
   const {usage,outcome,ms}=job
   const [saving,setSaving]=useState(false)
   const [draft,setDraft]=useState('')
@@ -79,16 +82,18 @@ export function AgentThread({job,hasDraft,goal,dismiss,edit,people,act}:Props){
       {job.talker&&<p data-talker="model">{job.talker}</p>}
       {job.earlier?.map((q,i)=><div key={i}><div className="bubble">{q.message}</div><p>{q.reply}</p></div>)}
       {job.aside&&<><div className="bubble">{job.aside.message}</div><p>{job.aside.reply??'Reading your question…'}</p></>}
-      {ms===undefined?<>{!job.talker&&<p data-receipt="local">I’ve got your message. You can close the window while I work.</p>}
-        <p className="small" role="status">{job.stage==='intake'&&job.loadMs===undefined?'Getting Gemma ready on this Mac…':stages[job.stage]}</p><button className="suggest" onClick={dismiss}>Stop</button></>:
-        <>{job.error?<p role="alert">{job.error} No other provider was tried.</p>:outcome&&<>
+      {job.waiting?<Review key={job.waiting.preview.ticket} preview={job.waiting.preview} publicOnly={job.waiting.publicOnly}
+        ask={cmd=>cmd.op==='approve'?approve(cmd):dismiss()}/>:ms===undefined?<>{!job.talker&&<p data-receipt="local">I’ve got your message. You can close the window while I work.</p>}
+        <p className="small" role="status">{job.stage==='intake'&&job.loadMs===undefined?'Getting your local model ready…':stages[job.stage]}</p><button className="suggest" onClick={dismiss}>Stop</button></>:
+        <>{job.error?<p role="alert">{job.error} No fallback was tried.</p>:outcome&&<>
           <p className="temporary">{outcome.text}</p>
           {outcome.question&&<p><strong>{outcome.question}</strong></p>}
-          <details className="brief"><summary>{tool?'Calculator':'Gemma · On this Mac'} · {Math.round(ms/1000)}s</summary>
+          <details className="brief"><summary>{tool?'Calculator':job.hybrid?'Custom':'On this Mac'} · {Math.round(ms/1000)}s</summary>
             {outcome.evidence&&<p>{outcome.evidence}</p>}
-            {job.talkerMs!==undefined&&<p className="small">Talker · {(job.talkerMs/1000).toFixed(1)}s including {((job.loadMs??0)/1000).toFixed(1)}s waiting for Gemma</p>}
+            {job.talkerMs!==undefined&&<p className="small">Talker · {(job.talkerMs/1000).toFixed(1)}s · Total model loading across roles · {((job.loadMs??0)/1000).toFixed(1)}s</p>}
             {job.steps&&<p className="small">{Object.entries(job.steps).map(([name,value])=>name+' '+(value/1000).toFixed(1)+'s').join(' · ')}</p>}
-            <small>{usage.completed} model calls · {usage.promptTokens} input and {usage.completionTokens} output tokens · {job.sources.length} project notes</small>
+            {Object.entries(job.models).map(([role,model])=><p className="small" key={role}>{role} · {model}</p>)}
+            <small>{job.externalCalls} external calls · {usage.completed} local calls · Local usage · {usage.promptTokens} input and {usage.completionTokens} output tokens · {job.sources.length} project notes</small>
           </details>
           {['peer','permission'].includes(outcome.route)&&<button className="suggest" onClick={people}>Review collaboration</button>}
           {!saving?<button className="suggest" onClick={()=>{setDraft(outcome.text);setSaving(true)}}>Keep in project…</button>:<>
@@ -101,7 +106,7 @@ export function AgentThread({job,hasDraft,goal,dismiss,edit,people,act}:Props){
         </>}
         <button className="quiet" onClick={()=>edit(job.message)}>Edit request</button>
         <button className="quiet" onClick={dismiss}>Clear chat</button>
-        <p className="small">Temporary · Project changes clear this chat. No external actions taken.</p></>}
+        <p className="small">Temporary · Project changes clear this chat. {job.hybrid?'Approved requests may have reached their provider.':'No external actions taken.'}</p></>}
     </div></div>
   </section>
 }

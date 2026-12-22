@@ -1,5 +1,13 @@
 # Engineering progress
 
+## Choose models by conversation role on Mac
+
+The [personal composer](mac-app.md) now offers Local AI, ChatGPT and Custom. Custom stores the four assignments alongside owner settings. Local conversation and routing can be combined with separately approved drafting and verification. [Decision 117](decisions/117-mac-node.md) describes the reduced context, disclosure boundaries and memory trade-off. This applies to project conversations. The existing advanced single-task checks remain separate.
+
+In one local run Gemma 4 E4B handled conversation and routing and Qwen 3.5 4B drafted, reviewed and revised a 30-minute workshop agenda. The result reserved 10 minutes for introductions and split the rest equally. Six calls took 125.4 seconds with 2,129 input and 3,539 output tokens. This was slower than the earlier roughly 45-second all-Gemma example. The extra passes and model loading confound the difference. One example cannot establish a quality advantage.
+
+All 47 Alpha 8 tests and five offline sovereignty checks passed. Native WebKit ran real Gemma in the background and resumed a saved draft after restart. A separate Chromium workflow paired real Gemma with a subscription double and verified a separate approval for each of the Doer and Reviewer, excluding the previous project. Other tests rejected cancelled, stale and replayed approvals and invalid assignments. No live subscription request was made for these changes. Real provider formatting, allowance use and latency for the hybrid loop remain unverified.
+
 ## Two choices for Mac replies · 22 December 2026
 
 The [personal composer](mac-app.md) now offers **Local Gemma** and **ChatGPT subscription**. The node remembers the provider across projects and restarts. A checked model is selected within the chosen subscription. Cloud requests retain individual review. The lock leads to manual operation, account management and advanced controls. See [Decision 117](decisions/117-mac-node.md).

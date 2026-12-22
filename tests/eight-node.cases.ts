@@ -1,3 +1,4 @@
+import {assistant,type Command} from '../src/eight/assistant.ts'
 import {macPlan} from '../src/eight/mac-plan.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -172,4 +173,97 @@ test('the same installation cannot open two simultaneous Mac plan writers',()=>{
     try{assert.throws(()=>macPlan(root))}finally{first.close()}
     macPlan(root).close()
   }finally{rmSync(root,{recursive:true,force:true})}
+})
+
+test('Custom executes the four assigned roles and releases a model before loading the next one',async()=>{
+  const view=display(await project(),now)
+  const stages:string[]=[]
+  let loaded=false
+  const fake=(name:string)=>async()=>{
+    assert(!loaded)
+    loaded=true
+    return {async close(){loaded=false},async choose(input:unknown){
+      const job=input as Record<string,unknown>
+      if(job.greeting){stages.push(name+' talk');return '{"mode":"delegate","reply":"Let me plan."}'}
+      if(job.triage){stages.push(name+' judge');return '{"route":"local","question":""}'}
+      if(job.reflection){stages.push(name+' review');return '{"decision":"accept","feedback":"none"}'}
+      stages.push(name+' draft')
+      return '{"proposal":"Start on Friday.","evidence":"Proposed schedule","question":"none"}'
+    }}
+  }
+  const node=nodeAgent(fake('a'),fake('b'))
+  node.submit(ask(view.current!.id,goal),view,()=>true,{talker:'gemma',judge:'qwen',doer:'qwen',reviewer:'gemma'})
+  await setImmediate()
+  assert.equal(node.status()?.outcome?.text,'Start on Friday.')
+  await node.close()
+  assert(!loaded)
+  assert.deepEqual(stages,['a talk','b judge','b draft','a review'])
+})
+
+test('Custom binds every release to a role, approved payload, project and live permission',async t=>{
+  const state=await project(),projectId=state.selected!
+  state.notes.push({text:'Private note.',source:'Owner',id:'n',project:projectId,until:now+60000,state:'confirmed'})
+  const view=display(state,now)
+  const sent:string[]=[]
+  const router=assistant('fixture',{readChoices:()=>undefined,saveChoices(){}},{
+    device:{os:'darwin',arch:'arm64',cpu:'fixture',ram:16,free:8,accelerator:'test',local:['gemma']},
+    chat:{status:()=>({state:'authorized',profile:'a',models:['mock'],displayNames:{mock:'Test'}}),
+      async start(){throw Error()},async discover(){return ['mock']},async disconnect(){return true},close(){},
+      async generate(input){
+        sent.push(input.text)
+        return {input:20,output:12,text:sent.length===1?'{"answer":"10:20","evidence":["A","B","C"]}':
+          '{"proposal":"Start on Friday.","evidence":"Proposed schedule","question":"none"}'}
+      }}
+  })
+  const run=(cmd:Command)=>router.run(cmd,view,signal)
+  const node=nodeAgent(async()=>({async close(){},async choose(input){
+    const job=input as Record<string,unknown>
+    if(job.greeting)return '{"mode":"delegate","reply":"Let me plan."}'
+    if(job.triage)return '{"route":"local","question":""}'
+    return '{"decision":"accept","feedback":"none"}'
+  }}),undefined,router.agentRequest)
+  t.after(async()=>{await node.close();router.close()})
+  const id=router.status().candidates[0].id
+  const roles={talker:'gemma',judge:'gemma',doer:id,reviewer:'gemma'}
+  const assign=(assignments=roles)=>run({op:'custom',approved:true,assignments})
+  await assert.rejects(assign())
+  const test=(await run({op:'checkRole',role:'planning',id})).preview!
+  await run({op:'approve',ticket:test.ticket,approved:true,allowance:true})
+  await assert.rejects(assign({...roles,talker:id}))
+  await assert.rejects(assign({...roles,reviewer:id}))
+  await assign()
+  let valid=true
+  const submit=(cmd:object)=>node.submit(cmd as Parameters<typeof node.submit>[0],view,()=>valid,roles)
+  const start=async()=>{
+    submit(ask(projectId,'Prepare a draft schedule'))
+    await setImmediate()
+    const job=node.status()!
+    const preview=job.waiting!.preview
+    assert(!preview.text.includes('Private note.')&&!preview.text.includes(goal))
+    assert(preview.text.includes('Prepare a draft schedule'))
+    return {kind:'release',id:job.id,approval:{op:'approve',ticket:preview.ticket,approved:true,allowance:true,own:true}}
+  }
+  const first=await start()
+  for(const wrong of [{ticket:'other'},{own:false},{allowance:false}]){
+    assert.throws(()=>submit({...first,approval:{...first.approval,...wrong}}))
+  }
+  submit({kind:'cancel',id:first.id})
+  await setImmediate()
+  const second=await start()
+  assert.throws(()=>submit({...first,id:second.id}))
+  valid=false
+  assert.throws(()=>submit(second))
+  valid=true
+  await setImmediate()
+  const third=await start()
+  assert.equal(sent.length,1)
+  const text=node.status()!.waiting!.preview.text
+  submit(third)
+  assert.throws(()=>submit(third))
+  await setImmediate()
+  assert.equal(node.status()?.outcome?.text,'Start on Friday.')
+  assert.deepEqual(sent.slice(1),[text])
+  assert(!JSON.stringify(router.status().config).includes('draft schedule'))
+  await run({op:'configure',prefs:{...router.status().config.prefs,share:'nothing'}})
+  assert(!router.status().config.custom&&!router.status().config.localAgent)
 })

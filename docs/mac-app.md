@@ -4,11 +4,18 @@ Open **Planetary** in your home Applications folder. Use fictional information o
 
 ## Personal node
 
-Type an objective, choose **Local Gemma** or **ChatGPT subscription** beside the message and press Return. Try “Create a 30 minute agenda for an exhibition review with three volunteers”. Planetary remembers your choice across projects and restarts. The green dot marks the active choice. Changing it keeps the text you are typing. Switching can clear earlier temporary answers, so keep any draft you need first.
+Type an objective, choose **Local AI**, **ChatGPT** or **Custom** beside the message and press Return. Try “Create a 30 minute agenda for an exhibition review with three volunteers”. Planetary remembers your choice across projects and restarts. The green dot marks the active choice. Changing it keeps the text you are typing. Switching can clear earlier temporary answers, so keep any draft you need first.
 
-- **Local Gemma** keeps the request on this Mac. It starts selected on a fresh node with compatible model files. If it is unavailable you can still manage projects here.
-- **ChatGPT subscription** lets Planetary choose a checked model for planning. You review the exact text before it leaves this Mac. Keep the window visible until the reply arrives.
-- To turn off AI, click the lock and choose **Continue without AI**. You can return to either provider beside your next message.
+- **Local AI** runs Gemma on this Mac for all four roles. It starts selected on a fresh node with compatible model files. If it is unavailable you can still manage projects here.
+- **ChatGPT** uses your subscription to answer directly with a checked planning model. The local Talker and Judge do not run in this mode. You review the exact text before it leaves this Mac. Keep the window visible until the reply arrives.
+- **Custom** opens four model choices. Set the Talker (quick replies) and Judge (routing) to a local model. The Doer (drafting and revision) and Reviewer (checking) can each use a local model, a checked ChatGPT model or a checked personal server. Choose **Use Custom** to save. **Cancel** keeps your previous assignments.
+- To turn off AI, click the lock and choose **Continue without AI**. You can return to any mode beside your next message.
+
+### Combine local conversation with ChatGPT
+
+Choose **Custom**. Keep Gemma for the Talker and Judge. If necessary, connect the account and choose **Load ChatGPT models**. Choose a subscription model for the Doer, Reviewer or both. Each external role needs a recent passing check on the selected account and model. The Doer uses the planning check and the Reviewer uses verification. Only approve a fictional check if you can use the allowance. One passing example cannot establish general quality.
+
+When either role is external the agent works from this message alone. Include any necessary context you own in the message. The Reviewer can receive the draft and revision can include feedback. Inspect the exact text at each step. Each approval covers one request, including during revision. **Discard request** stops the turn. Earlier approved calls may already have consumed allowance. An unavailable model stops that step. To use a different model, reopen **Custom**.
 
 ### Local work
 
@@ -16,7 +23,7 @@ Close the window with the red button or ⌘W. The node keeps working while the M
 
 The first line confirms that this Mac accepted your request. It is a local receipt. The Talker then responds using the latest message alone. For a task, the Doer can keep working while you ask up to three short questions about progress or terms, one at a time. These replies cannot change the active request. Use **Stop** and send a replacement to change direction. Expand a finished answer for the startup wait and time spent in each stage. The first model reply can take longer after a restart or idle period.
 
-The local dispatcher sees the objective, confirmed target, latest exchange, saved draft and up to three confirmed notes attached to this project. The calculator handles simple exact arithmetic. Otherwise Gemma handles routing, drafting and review as needed. Expand the reply details for time, calls and tokens. Review the answer yourself. A model reviewing its own output can repeat a mistake. The working brief also contains a rule-based outline.
+The local dispatcher sees the objective, confirmed target, latest exchange, saved draft and up to three confirmed notes attached to this project. The calculator handles simple exact arithmetic. The Local AI preset uses Gemma for model work. In all-local Custom you can also choose Qwen 3.5 4B. Only one local model stays loaded at a time. Switching weights can be slow and pauses quick questions while the Talker is unavailable. Expand the reply details for time, calls and tokens. Review the answer yourself. A model reviewing its own output can repeat a mistake. The working brief also contains a rule-based outline.
 
 The node keeps the latest exchange and up to four previous exchanges in memory for up to 15 minutes. Changes, an earlier expiry or a project switch clear the temporary conversation. Use **Keep in project…** to review, edit and save a draft of up to 650 characters. The project keeps one such draft, marked unverified, for at most seven days. Replacing it does not extend the deadline. Forgetting a source clears its dependent draft. **Forget draft** removes the saved text. Only owner actions can create tasks or approve collaboration.
 
@@ -34,7 +41,7 @@ Use **Planetary → Open Fictional Workspace** to return to the separate Inés w
 
 Open **Settings** with ⌘, or click the lock in the composer for **Assistance & privacy**. Try a local model if its files are present. ChatGPT opens the system browser for sign-in. Return to the app after authorization and check for the connection status. If you signed in through the earlier Mac app, quit the fictional workspace and choose **Use my existing Planetary sign-in**. This links the same Mac installation and account without copying its credentials or loading any of the earlier projects. Only one workspace can use that connection at a time. **Unlink this workspace** releases the connection. **Disconnect ChatGPT** signs both workspaces out of the linked account. A sign-in from a browser-only trial or a developer account is separate. [Review the limits](alpha-8.md#optional-connection-after-review) before any request. Use the personal-plan confirmation only on an eligible personal plan.
 
-In the personal workspace, **ChatGPT subscription** checks available models with OpenAI and uses a recent passing planning check for this account when available. If a check is needed, review the fictional test and approve it only if your plan permits. A passing result is scoped to the current account and model for at most seven days. Selecting a provider never runs a test or submits a project message by itself.
+In the personal workspace, **ChatGPT** checks available models with OpenAI and uses a recent passing planning check for this account when available. If a check is needed, review the fictional test and approve it only if your plan permits. A passing result is scoped to the current account and model for at most seven days. Selecting a provider never runs a test or submits a project message by itself.
 
 Review the full outgoing text and confirm your rights and usage settings before **Approve once**. A hidden or cancelled answer can still consume allowance. Project notes, participant messages and prior exchanges are never attached automatically. You can keep a short final line from a temporary suggestion as a task or edit it first. Switching projects clears the suggestion.
 
@@ -51,6 +58,9 @@ npm run test:mac
 npm run build:mac
 # With previously prepared, verified local model files
 PLANETARY_TEST_MODELS=../models npm run test:mac
+# With the prepared Chromium executable and models in ../models
+# Real local Gemma and a simulated subscription in a disposable browser workspace
+PLANETARY_TEST_MODELS=../models node --experimental-transform-types --test --test-name-pattern="personal composer" tests/eight-mac.cases.ts
 ```
 
 The test opens two successive real AppKit windows using a disposable directory. The test target intercepts browser launches, checks rejected destinations, cancels an actual local sign-in attempt, starts a fictional objective and uses loopback SMTP. It checks persistence after quit, temporary reply removal and zero inference. It does not test a live provider, paid access, physical mobile access, human participation or model quality.

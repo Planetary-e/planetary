@@ -8,11 +8,12 @@ const primary='button button-primary',secondary='button button-secondary'
 type Send=(action:AssistAction|{kind:'addTask',text:string})=>void
 type Props={personal?:boolean,compact?:boolean,info:Assistance,reply?:Reply,send:Send,work?:ObjectiveView['current'],connected:boolean}
 const place={device:'This computer',server:'Personal server',chatgpt:'Using ChatGPT plan'}
-function Review({preview:p,ask,publicOnly}:{preview:NonNullable<Reply['preview']>,ask:(c:Command)=>void,publicOnly:boolean}){
+export function Review({preview:p,ask,publicOnly}:{preview:NonNullable<Reply['preview']>,ask:(c:Command)=>void,publicOnly:boolean}){
   const [rights,setRights]=useState(false),[limit,setLimit]=useState(false)
   const {source,name}=p.resource
   return <section className="eight-review">
-    <h3>{p.phase==='project'?'Your request':'Fictional test'} · {name}</h3>
+    <h3>{p.agent?(p.role==='verification'?'Reviewer':'Doer'):p.phase==='project'?'Your request':'Fictional test'} · {name}</h3>
+    {p.roleCheck&&<p>Test this model with a fictional example before assigning it. This uses allowance and sends no project information.</p>}
     {p.enableChat&&<p>Planetary needs one fictional check before using this subscription. This uses allowance. Your project stays here. If it passes, each project message will still need your approval.</p>}
     {source==='chatgpt'&&<small>Keep this window open until the reply arrives. Closing it can discard the answer and still use your allowance.</small>}
     <p>{place[source]} · One response. {source!=='device'?'The service receives the text below and connection metadata. Removing names may still leave clues.':'No text leaves this computer.'}</p>
@@ -75,8 +76,8 @@ export function Welcome({personal,compact,info,reply,work,send,connected}:Props)
     {reply?.preview?<Review key={reply.preview.ticket} preview={reply.preview} ask={ask} publicOnly={config.prefs.share==='public'&&reply.preview.resource.source!=='device'}/>:
     reply?.result?<Proposal key={reply.result.at} result={reply.result} send={send}/>:setup?<>
       {simple?<section>
-        <h3>{config.macChat?'ChatGPT subscription':(config.localAgent??!config.ready)&&device.local.includes('gemma')?'Local Gemma':'AI is off'}</h3>
-        <p>Choose how to get replies beside your message. Local Gemma works on this Mac. ChatGPT receives only requests you review and approve.</p>
+        <h3>{config.custom?'Custom':config.macChat?'ChatGPT':(config.localAgent??!config.ready)&&device.local.includes('gemma')?'Local AI':'AI is off'}</h3>
+        <p>Choose how to get replies beside your message. Local AI uses Gemma on this Mac. ChatGPT answers directly. Custom lets you choose a model for each role. You review each external request.</p>
         <button className={secondary} onClick={manual}>Continue without AI</button>
       </section>:<div className="eight-actions">
         <button className={primary} onClick={manual}>Continue without AI</button>
@@ -136,7 +137,7 @@ export function Welcome({personal,compact,info,reply,work,send,connected}:Props)
       {(service&&service!=='other'||settings||reply?.message)&&<>
         <div className="eight-pair"><label>What matters most?<select value={prefs.priority} onChange={e=>set({...prefs,priority:e.target.value as Preferences['priority']})}>
           <option value="balance">A balance</option><option value="quality">Best results</option><option value="private">Maximum privacy</option><option value="cost">Lowest extra cost</option></select></label>
-        <label>{personal&&config.macChat?'Sharing outside reviewed ChatGPT planning':'What may leave this computer?'}<select value={prefs.share} onChange={e=>set({...prefs,share:e.target.value as Preferences['share']})}>
+        <label>{personal&&config.custom?'Sharing outside reviewed Custom requests':personal&&config.macChat?'Sharing outside reviewed ChatGPT planning':'What may leave this computer?'}<select value={prefs.share} onChange={e=>set({...prefs,share:e.target.value as Preferences['share']})}>
           <option value="nothing">Nothing</option><option value="each">Only what I approve each time</option><option value="public">Only my public information</option>
           <option value="categories">Only selected tasks</option></select></label></div>
         {prefs.share==='categories'&&roles.map(r=><label key={r.role}><input type="checkbox" checked={prefs.categories.includes(r.role)}

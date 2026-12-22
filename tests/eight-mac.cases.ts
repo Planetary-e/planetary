@@ -140,7 +140,7 @@ test('Mac workspace · separate projects, current records, recovery controls and
   }
 })
 
-test('personal composer uses the existing Mac plan only for reviewed messages', {timeout:30000},async()=>{
+test('personal composer uses the existing Mac plan only for reviewed messages', {timeout:process.env.PLANETARY_TEST_MODELS?160000:30000},async()=>{
   const root=realpathSync(mkdtempSync(join(tmpdir(),'planetary-plan-ui-')))
   const before=process.env.PLANETARY_RUNTIME
   process.env.PLANETARY_RUNTIME=root
@@ -148,7 +148,7 @@ test('personal composer uses the existing Mac plan only for reviewed messages', 
   const requests:string[]=[]
   let linked=false
   const app=await firstOwner(undefined,true,{},undefined,{},undefined,{
-    device:{os:'darwin',arch:'arm64',cpu:'fixture',ram:16,free:8,accelerator:'test',local:['gemma']},
+    device:{os:'darwin',arch:'arm64',cpu:'fixture',ram:16,free:8,accelerator:'test',local:['gemma','qwen']},
     macConnection:()=>{
       linked=true
       return {status:()=>({state:'authorized',profile:'fixture',models:['sample'],displayNames:{sample:'Synthetic'}}),
@@ -156,7 +156,12 @@ test('personal composer uses the existing Mac plan only for reviewed messages', 
         async generate(input){
           assert.equal(input.includedOnly,true)
           requests.push(input.text)
-          return {text:requests.length===1?'{"answer":"10:20","evidence":["A","B","C"]}':'Check opening times.',input:20,output:12}
+          const text=requests.length===1?'{"answer":"10:20","evidence":["A","B","C"]}':
+            requests.length===2?'Check opening times.':
+            requests.length===3?'{"answer":"contradicted","evidence":["A","C"]}':
+            input.text.includes('Return only JSON with decision')?'{"decision":"accept","feedback":"none"}':
+            '{"proposal":"Use 10 minutes for introductions, 10 for planning and 10 for questions.","evidence":"The proposed split totals 30 minutes.","question":"none"}'
+          return {text,input:20,output:12}
         },async disconnect(){throw Error()},forget(){throw Error()},close(){linked=false}}
     }
   },true)
@@ -168,9 +173,9 @@ test('personal composer uses the existing Mac plan only for reviewed messages', 
     const press=async(name:string)=>page.getByRole('button',{name,exact:true}).click()
     await page.goto(app.url)
     const selected=(name:string)=>page.getByRole('button',{name,pressed:true,exact:true}).waitFor()
-    await selected('Local Gemma')
-    assert.deepEqual(await page.getByRole('group',{name:'Use for replies'}).getByRole('button').allTextContents(),['Local Gemma','ChatGPT subscription'])
-    await press('ChatGPT subscription')
+    await selected('Local AI')
+    assert.deepEqual(await page.getByRole('group',{name:'Use for replies'}).getByRole('button').allTextContents(),['Local AI','ChatGPT','Custom'])
+    await press('ChatGPT')
     assert(!linked)
     await press('Use my existing Planetary sign-in')
     await page.getByLabel(/I use a personal plan/).check()
@@ -178,16 +183,16 @@ test('personal composer uses the existing Mac plan only for reviewed messages', 
     await press('Approve once')
     await page.getByText('ChatGPT subscription is ready.').waitFor()
     await press('Close')
-    await selected('ChatGPT subscription')
+    await selected('ChatGPT')
     await page.reload()
-    await selected('ChatGPT subscription')
+    await selected('ChatGPT')
     const field=page.locator('.compose textarea')
     const goal='Plan a morning visit to a museum'
     await field.fill(goal)
-    await press('Local Gemma')
-    await selected('Local Gemma')
-    await press('ChatGPT subscription')
-    await selected('ChatGPT subscription')
+    await press('Local AI')
+    await selected('Local AI')
+    await press('ChatGPT')
+    await selected('ChatGPT')
     assert.equal(await field.inputValue(),goal)
     assert.equal(await page.locator('dialog[open],.compose select').count(),0)
     assert.equal(requests.length,1)
@@ -210,11 +215,58 @@ test('personal composer uses the existing Mac plan only for reviewed messages', 
     await review.waitFor()
     assert(!(await review.innerText()).includes('museum'))
     await press('Close')
+    await press('Custom')
+    const model=(name:string)=>page.getByRole('combobox',{name,exact:true})
+    await model('Judge').selectOption('qwen')
+    await model('Doer').selectOption({label:'ChatGPT · Synthetic'})
+    await model('Reviewer').selectOption({label:'ChatGPT · Synthetic'})
+    assert.equal(await model('Talker').locator('option').count(),2)
+    assert(await page.getByRole('button',{name:'Use Custom'}).isDisabled())
+    await press('Review a fictional check for Reviewer')
+    await page.getByLabel(/I use a personal plan/).check()
+    assert.equal(requests.length,2)
+    await press('Approve once')
+    await page.getByText(/Passed one fictional example/).waitFor()
+    if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'custom.png')})
+    await press('Use Custom')
+    await selected('Custom')
+    await page.reload()
+    await selected('Custom')
+    await press('Custom')
+    assert.equal(await model('Judge').inputValue(),'qwen')
+    assert.equal(await model('Doer').inputValue(),await model('Reviewer').inputValue())
+    await model('Judge').selectOption('gemma')
+    await press('Cancel')
+    await press('Local AI')
+    await selected('Local AI')
+    await press('Custom')
+    assert.equal(await model('Judge').inputValue(),'qwen')
+    if(process.env.PLANETARY_TEST_MODELS){
+      await model('Judge').selectOption('gemma')
+      await press('Use Custom')
+      await selected('Custom')
+      await press('New project')
+      const agenda='Create a short agenda for a 30 minute team workshop. Reserve 10 minutes for introductions and split the remaining time equally between planning and questions.'
+      await field.fill(agenda)
+      await field.press('Enter')
+      for(const [role,count] of [['Doer',3],['Reviewer',4]] as const){
+        const approval=page.locator('.node-thread .eight-review').filter({hasText:role})
+        await approval.waitFor({timeout:80000})
+        assert.equal(requests.length,count)
+        const text=await approval.locator('pre').innerText()
+        assert(text.includes(agenda)&&!text.includes('museum'))
+        await approval.getByLabel(/This is my own/).check()
+        await approval.getByLabel(/I use a personal plan/).check()
+        await press('Approve once')
+      }
+      await page.locator('[data-agent=complete]').waitFor({timeout:10000})
+      assert((await page.locator('.node-thread').innerText()).includes('10 for planning'))
+    }else await press('Close')
     await press('Assistance & privacy')
     await press('Unlink this workspace')
     await page.getByText('No account connected.').waitFor()
     assert(!linked)
-    assert.equal(requests.length,2)
+    assert.equal(requests.length,process.env.PLANETARY_TEST_MODELS?5:3)
   }finally{
     await app.close()
     await browser.close()

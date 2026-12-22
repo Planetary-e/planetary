@@ -7,12 +7,12 @@ import {ResetWarnings} from './preflight.tsx'
 import {SymbolIcon} from './mac-art.tsx'
 
 const titles={
-  search:'Search projects',settings:'Settings',access:'Assistance & privacy',backup:'Export & recovery',
+  custom:'Choose models',search:'Search projects',settings:'Settings',access:'Assistance & privacy',backup:'Export & recovery',
   memory:'Memory',learning:'How I learn',people:'People',plan:'Project plan',context:'Project context',
   outcome:'Review & finish',review:'Review request',email:'Test email'
 }
 export type Panel=keyof typeof titles
-type Props=ObjectiveProps & {personal?:boolean,reply?:import('../src/eight/assistant.ts').Reply,panel:Panel,open:(panel:Panel)=>void,close:()=>void,select:(id:string)=>void}
+type Props=ObjectiveProps & {custom?:React.ReactNode,personal?:boolean,reply?:import('../src/eight/assistant.ts').Reply,panel:Panel,open:(panel:Panel)=>void,close:()=>void,select:(id:string)=>void}
 
 export function Status({error,notice,busy,cancel}:Pick<ObjectiveProps,'error'|'notice'|'busy'|'cancel'>){
   if(!busy&&!error&&!notice)return null
@@ -55,6 +55,7 @@ export function MacPanel(props:Props){
           <p>{props.personal?'Personal node · Close the window to keep working in the background. Quit Planetary to stop.':'Inés Vidal · Fictional workspace'}<br/>Your projects and the key to open them stay on this Mac. Keep sensitive information out until security review.</p>
           {link('access')}{link('memory')}{link('learning')}{link('backup')}
         </>}
+        {panel==='custom'&&props.custom}
         {panel==='access'&&welcome}
         {panel==='review'&&(props.reply?.preview||props.reply?.result?welcome:
           <p role="status">{props.reply?.message??'No request pending. Return to the project to continue.'}</p>)}

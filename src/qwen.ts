@@ -341,6 +341,9 @@ const candidates={
 export {gemmaId} from './effort.ts'
 // One sandbox per Mac owner and active project, with a second slot for
 // conversation while the first is busy. Keep the full context per slot.
+export async function startMacQwen(signal:AbortSignal,usage?:Usage,config:Reasoning=quick){
+  return launch(signal,usage,settings(config),undefined,contextTokens,undefined,undefined,false,undefined,2)
+}
 export async function startMacGemma(signal:AbortSignal,usage?:Usage,config:Reasoning=quick){
   const [id,sha]=candidates.e4b
   return launch(signal,usage,settings(config),{file:'../exp041/'+id+'.gguf',sha},
