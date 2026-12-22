@@ -10,6 +10,8 @@ Planetary is an open-source project to help people find one another, agree on wh
 
 [Personal intelligence belongs to people](MISSION.md#personal-intelligence-belongs-to-people). Changing or losing an AI provider must leave people free to keep their work and continue cooperating. The [local independence rehearsal](docs/experiments/EXP-135.md) passed all five steps with fictional owners. The [owner workspace](docs/alpha-7.md#back-up-or-restore) can move selected work once using an encrypted file, separate code and two current local records. [Backups survive routine edits](docs/experiments/EXP-137.md) and can include later task progress by choice.
 
+An optional [separate recovery station](docs/alpha-7.md#recovery-after-device-loss) supports device-loss rehearsal. [EXP-138](docs/experiments/EXP-138.md) used a real Mac Secure Enclave, an emulated TPM and an isolated Linux replacement.
+
 **[Try Alpha 5 · Pick up where you left off](docs/alpha-5.md)** with `npm run alpha:5`. For a populated week run `npm run build` then `node scripts/alpha-five-week.ts --preview`. Use fictional information only. Change a project fact, inspect what needs attention, try a guest conversation and review your personal methods. [Results and limits](docs/experiments/EXP-117.md). See the [memory assessment](docs/alpha-5-memory.md) and [checks on real model outputs and fictional offers](docs/experiments/EXP-118.md).
 
 Use [Remember a statement](docs/alpha-5.md#remember-a-statement) to review a fictional excerpt, correct its attribution and decide whether this project may use it.

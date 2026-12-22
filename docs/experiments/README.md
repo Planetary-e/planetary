@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-138](EXP-138.md) checks recovery after deleting the original workspace, replaying the station disk and losing replies during a move.
+
 [EXP-137](EXP-137.md) checks recovery after ordinary edits, folder loss and rollback, including a stale approval and failed saves.
 
 [EXP-136](EXP-136.md) exercises the owner-facing recovery workflow and tests whether stale files revive withdrawn information.
