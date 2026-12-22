@@ -234,3 +234,9 @@
 .node-thread .small{margin-top:12px}
 .mac-ui .node-mode{font-size:13px;font-weight:550;color:var(--green);padding:6px;border-radius:8px}
 .mac-ui .node-mode:hover{background:var(--wash)}
+
+.mac-ui .node-mode[aria-pressed=true]{background:var(--wash)}
+.mac-ui .plan-picker{padding:14px 6px 6px;border-top:1px solid var(--hair);margin-top:10px}
+.mac-ui .plan-picker .quiet{padding:8px}
+.mac-ui .compose .row{flex-wrap:wrap}
+@media(max-width:620px){.mac-ui .compose .privacy span{display:none}}

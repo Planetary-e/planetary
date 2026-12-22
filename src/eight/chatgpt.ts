@@ -26,6 +26,7 @@ type State = 'disconnected'|'pending'|'identity'|'authorized'|'exhausted'|'unava
 export type ChatGPTRequest = {profile:string, includedOnly:true, model:string, text:string, signal:AbortSignal}
 export type ChatGPTStatus = {
   state:State, profile?:string, models:string[], displayNames:Record<string,string>,
+  diagnostic?:{stage:string,http?:number,code?:string,param?:string,requestId?:string},
   accounts?:{label:string,profile:string}[], usageUrl?:string
 }
 
@@ -116,6 +117,13 @@ export function chatgpt(root:string, request:typeof fetch = fetch, now = Date.no
   let pending:Server|undefined, timeout:NodeJS.Timeout|undefined
   let lifetime = new AbortController()
   let catalog = new Map<string,string>()
+  // Session only. Never return response bodies, untrusted error strings,
+  // authentication headers, prompts, model output or partial stream data.
+  let diagnostic:ChatGPTStatus['diagnostic']
+  function received(response:Response,stage:string){
+    const id=response.headers.get('x-request-id')
+    diagnostic={stage,http:response.status,...(id&&/^(?:req_)?[a-f0-9-]{16,64}$/i.test(id)?{requestId:id}:{})}
+  }
   function read() {
     check(!closed && !fault)
     try { return saved ??= vault.load() } catch { fault=true; throw unavailable() }
@@ -129,13 +137,14 @@ export function chatgpt(root:string, request:typeof fetch = fetch, now = Date.no
       const {active,accounts} = read()
       const state = pending ? 'pending' : !active ? 'disconnected' : !permitted(active) ? 'identity' :
         active.exhausted ? 'exhausted' : offline ? 'unavailable' : 'authorized'
-      return {state,profile:active?.profile,models:[...catalog.keys()],displayNames:Object.fromEntries(catalog),
+      return {state,...(offline&&diagnostic?{diagnostic:{...diagnostic}}:{}),profile:active?.profile,models:[...catalog.keys()],displayNames:Object.fromEntries(catalog),
         accounts:accounts.map(({profile},i)=>({profile,label:'ChatGPT '+(i+1)})),
         usageUrl:'https://chatgpt.com/settings/usage'}
     } catch {return {state:'unavailable',models:[],displayNames:{}}}
   }
 
   function cancel() {
+    diagnostic=undefined
     clearTimeout(timeout)
     pending?.close()
     pending?.closeAllConnections()
@@ -231,7 +240,11 @@ export function chatgpt(root:string, request:typeof fetch = fetch, now = Date.no
     } catch { if(pending===server) cancel(); throw unavailable() }
   }
 
-  function failure(code:string|undefined,http?:number):never {
+  function failure(code:string|undefined,http?:number,param?:string):never {
+    if(diagnostic){
+      if(typeof code==='string'&&/^(subscription_sharing_(user_not_eligible|usage_limit_exceeded|usage_unavailable|unsupported_capability|route_not_supported|invalid_user|user_unavailable)|chatpass_v2_(scope_not_authorized|invalid_authorization_context)|invalid_token|invalid_request_error|model_not_found|server_error|rate_limit_exceeded|unsupported_parameter|invalid_value|missing_required_parameter)$/.test(code))diagnostic.code=code
+      if(typeof param==='string'&&['model','input','store','stream','instructions','service_tier'].includes(param))diagnostic.param=param
+    }
     const current = read()
     catalog.clear()
     if (http===401) write({...current,active:undefined})
@@ -250,6 +263,7 @@ export function chatgpt(root:string, request:typeof fetch = fetch, now = Date.no
     const lifetimeAtStart = lifetime.signal
     const signal = AbortSignal.any([lifetimeAtStart,AbortSignal.timeout(120000),...(abort?[abort]:[])])
     busy=true
+    diagnostic={stage:'connection'}
     try {
       signal.throwIfAborted()
       if (active.expires <= now()+30_000) {
@@ -264,6 +278,7 @@ export function chatgpt(root:string, request:typeof fetch = fetch, now = Date.no
       const result = await op({authorization:'Bearer '+active.access},signal)
       signal.throwIfAborted()
       offline=false
+      diagnostic=undefined
       return result
     } catch {
       if (!closed && !lifetimeAtStart.aborted) { offline=true; catalog.clear() }
@@ -274,6 +289,7 @@ export function chatgpt(root:string, request:typeof fetch = fetch, now = Date.no
   async function discover() {
     return run(async(headers,signal)=>{
       const response = await issue(resource+'/models',signal,{headers})
+      received(response,'catalog')
       const body = await response.json().catch(()=>({}))
       signal.throwIfAborted()
       if (!response.ok) failure(body.error?.code,response.status)
@@ -294,27 +310,45 @@ export function chatgpt(root:string, request:typeof fetch = fetch, now = Date.no
       const controller = new AbortController()
       try {
         const response = await issue(resource+'/responses',AbortSignal.any([signal,controller.signal]),{
-          method:'POST',headers:{...headers,'content-type':'application/json'},
+          method:'POST',headers:{...headers,'content-type':'application/json',accept:'text/event-stream'},
           body:JSON.stringify({model,input:[{role:'user',content:text}],store:false,stream:true})})
+        received(response,'response headers')
         signal.throwIfAborted()
         if (!response.ok) {
           const error = await response.json().catch(()=>({}))
           signal.throwIfAborted()
-          failure(error.error?.code,response.status)
+          diagnostic!.stage=error?.error?'request rejected':typeof error?.detail==='string'?'access check':'HTTP error'
+          failure(error?.error?.code,response.status,error?.error?.param)
         }
-        check(response.headers.get('content-type')?.startsWith('text/event-stream'))
+        // The plan endpoint can return HTTP 200 without an SSE media type.
+        // Bound raw bytes before decoding (including unterminated frames).
+        // Only accept an actual stream with a validated completion event.
+        check(response.body)
+        const type=response.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
+        diagnostic!.stage=type==='text/event-stream'?'stream':!type?'stream without media type':
+          type==='application/json'?'stream labeled JSON':'unexpected stream type'
         let bytes = 0
-        for await (const event of _iterSSEMessages(response,controller)) {
+        const bounded=response.body.pipeThrough(new TransformStream<Uint8Array,Uint8Array>({
+          transform(chunk,sink){
+            bytes+=chunk.byteLength
+            check(bytes<=4*1024*1024)
+            sink.enqueue(chunk)
+          }
+        }))
+        for await (const event of _iterSSEMessages(new Response(bounded),controller)) {
           signal.throwIfAborted()
           if (!event.data) continue
-          bytes += Buffer.byteLength(event.data)
-          check(bytes <= 4*1024*1024)
+          diagnostic!.stage='stream event'
           const item = JSON.parse(event.data)
           if (['error','response.failed','response.incomplete'].includes(item.type) || item.error)
-            failure(item.response?.error?.code ?? item.error?.code ?? item.code)
+            failure(item.response?.error?.code ?? item.error?.code ?? item.code,undefined,item.response?.error?.param??item.error?.param??item.param)
           if (item.type !== 'response.completed') continue
           const {status,output,usage,error} = item.response
-          check(status==='completed' && !error && Array.isArray(output) && item.response.model===model)
+          diagnostic!.stage='completion'
+          check(status==='completed' && !error && Array.isArray(output))
+          diagnostic!.stage='model identity'
+          check(item.response.model===model)
+          diagnostic!.stage='output'
           const parts:string[]=[]
           for (const message of output) {
             if (message.type==='reasoning') continue
@@ -327,8 +361,9 @@ export function chatgpt(root:string, request:typeof fetch = fetch, now = Date.no
           const answer = parts.join('\n')
           // SIWC disallows max_output_tokens. This bound only limits what
           // enters Planetary. It cannot limit provider work or expenditure.
-          check(present(answer) && answer.length<=8000 && answer.trim() &&
-            [usage.input_tokens,usage.output_tokens].every(n=>Number.isSafeInteger(n)&&n>=0))
+          check(present(answer) && answer.length<=8000 && answer.trim())
+          diagnostic!.stage='usage'
+          check([usage.input_tokens,usage.output_tokens].every(n=>Number.isSafeInteger(n)&&n>=0))
           return {text:answer,input:Number(usage.input_tokens),output:Number(usage.output_tokens)}
         }
         throw unavailable()

@@ -20,7 +20,8 @@ extension Planetary {
             let job = node["job"] as! [String:Any]
             if let ms = job["ms"] as? Int {
                 let usage = job["usage"] as! [String:Int]
-                print("Hidden completion in ms",ms,usage)
+                guard let talker = job["talkerMs"] as? Int, talker < ms, job["talker"] is String else { print("No early Talker reply"); exit(1) }
+                print("Talker / load / hidden completion in ms",talker,job["loadMs"] ?? "-",ms,usage)
                 guard let answer = job["outcome"] as? [String:Any], answer["route"] as? String == "local",
                       let text = answer["text"] as? String, resume ? text.lowercased().contains("bluebell") : text.contains("10"),
                       usage["completed"]! >= 4, usage["completionTokens"]! > 0 else { print("No reviewed answer with the requested detail"); exit(1) }
@@ -101,7 +102,10 @@ extension Planetary {
           }
           if(s.view.goals.length)return false
           fill(document.querySelector('.compose textarea'),agenda)
+          const submitted=performance.now()
           await click('Ask Gemma on this Mac')
+          await wait(()=>document.querySelector('[data-receipt=local]'))
+          if(performance.now()-submitted>1000)return false
           await wait(()=>document.querySelector('[data-agent=intake]'))
           return true
         }

@@ -1,3 +1,4 @@
+import {macPlan} from '../src/eight/mac-plan.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {mkdtempSync,realpathSync,rmSync} from 'node:fs'
@@ -43,7 +44,7 @@ test('real dispatcher limits both initial and follow-up context, rejects replays
   // Only the model is a double in this boundary test.
   const worker=nodeAgent(async()=>({async close(){},async choose(input){
     inputs.push(JSON.stringify(input))
-    return 'intake' in (input as object)?'{"mode":"delegate","reply":""}':'{"route":"owner","question":"Which format?"}'
+    return 'greeting' in (input as object)?'{"mode":"delegate","reply":""}':'{"route":"owner","question":"Which format?"}'
   }}))
   const cmd=ask(id,'Prepare a draft')
   worker.submit(cmd,view,()=>valid)
@@ -120,4 +121,55 @@ test('local HTTP job requires owner, origin, revision, explicit local mode and e
     else process.env.PLANETARY_RUNTIME=before
     rmSync(root,{recursive:true,force:true})
   }
+})
+
+test('Talker returns before blocked reasoning, answers concurrently and cannot change the active job',async()=>{
+  const view=display(await project(),now)
+  let finish!:(s:string)=>void
+  const judge=new Promise<string>(resolve=>{finish=resolve})
+  let starts=0,stops=0
+  const node=nodeAgent(async()=>{
+    starts++
+    return {async close(){stops++},async choose(input){
+      const request=input as {greeting?:boolean,data:string}
+      if(!request.greeting)return judge
+      const {stage}=JSON.parse(request.data)
+      return stage?'{"mode":"chat","reply":"Still checking."}':'{"mode":"delegate","reply":"I will check the timing."}'
+    }}
+  })
+  node.prewarm()
+  node.prewarm()
+  await setImmediate()
+  node.submit(ask(view.current!.id,goal),view,()=>true)
+  const initial=node.status()!
+  assert.equal(initial.ms,undefined)
+  await setImmediate()
+  assert.equal(initial.talker,'I will check the timing.')
+  assert.equal(initial.stage,'judgment')
+  const question={kind:'aside',approved:true,id:initial.id,message:'How is it going?'} as Parameters<typeof node.submit>[0]
+  assert.throws(()=>node.submit({...question,id:'stale'},view,()=>true))
+  for(let i=0;i<3;i++){
+    node.submit(question,view,()=>true)
+    assert.throws(()=>node.submit(question,view,()=>true))
+    await setImmediate()
+    assert.equal(initial.aside?.reply,'Still checking.')
+  }
+  assert.throws(()=>node.submit(question,view,()=>true))
+  assert.equal(initial.message,goal)
+  assert.equal(initial.outcome,undefined)
+  finish('{"route":"owner","question":"Which format?"}')
+  await setImmediate()
+  assert.equal(node.status()?.outcome?.route,'owner')
+  assert.throws(()=>node.submit(question,view,()=>true))
+  await node.close()
+  assert.deepEqual([starts,stops],[1,1])
+})
+
+test('the same installation cannot open two simultaneous Mac plan writers',()=>{
+  const root=realpathSync(mkdtempSync(join(tmpdir(),'node-plan-')))
+  try{
+    const first=macPlan(root)
+    try{assert.throws(()=>macPlan(root))}finally{first.close()}
+    macPlan(root).close()
+  }finally{rmSync(root,{recursive:true,force:true})}
 })

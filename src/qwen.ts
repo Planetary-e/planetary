@@ -103,6 +103,10 @@ const schemas = {
       description:'Accept a supported draft, revise a fixable flaw or ask the owner if evidence is missing.'},
     feedback:string('One specific correction or question under 24 words. Say none if accepted.')
   },
+  greeting: {
+    mode:{type:'string',enum:['chat','delegate']},
+    reply:string('A brief conversational reply or a short description of the task to be checked.')
+  },
   intake: {
     mode:{type:'string',enum:['chat','delegate']},
     reply:string('A short greeting or empty string for delegated work.')
@@ -243,7 +247,7 @@ function format(input:unknown, config:Reasoning,collaboration=false) {
   const mode = (Object.keys(modes) as (keyof typeof schemas|keyof typeof outputs)[]).find(k=>job[k]===true)
   requireThat(mode)
   // Keep the blind constraint gate on its validated decoding profile.
-  const independent = mode==='intake' || mode==='constraints' || mode==='unresolved' || mode==='judgment' || mode==='support'
+  const independent = mode==='greeting' || mode==='intake' || mode==='constraints' || mode==='unresolved' || mode==='judgment' || mode==='support'
   const budget = independent ? 0 : thinkingTokens[config.effort]
   exact(job,['data','instructions',mode].sort().join())
   const { instructions,data } = job
@@ -297,7 +301,9 @@ async function verified(name:string,sha:string,signal:AbortSignal) {
   const path = join(directory,name)
   requireThat(lstatSync(path).isFile())
   const hash = createHash('sha256')
-  for await (const bytes of createReadStream(path,{signal})) hash.update(bytes)
+  // Verify every byte on every worker start. Avoid tens of thousands of
+  // separate asynchronous reads for multi-gigabyte local weights.
+  for await (const bytes of createReadStream(path,{signal,highWaterMark:2*1024*1024})) hash.update(bytes)
   requireThat(hash.digest('hex')===sha,'Local model files failed verification. Continue manually.')
   return path
 }
@@ -333,6 +339,13 @@ const candidates={
   '9b':['Qwen3.5-9B','03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8']
 } as const
 export {gemmaId} from './effort.ts'
+// One sandbox per Mac owner and active project, with a second slot for
+// conversation while the first is busy. Keep the full context per slot.
+export async function startMacGemma(signal:AbortSignal,usage?:Usage,config:Reasoning=quick){
+  const [id,sha]=candidates.e4b
+  return launch(signal,usage,settings(config),{file:'../exp041/'+id+'.gguf',sha},
+    contextTokens,undefined,undefined,false,undefined,2)
+}
 export async function startGemma(signal:AbortSignal, usage?:Usage, config:Reasoning=quick) {
   signal.throwIfAborted()
   const [id,sha]=candidates.e4b

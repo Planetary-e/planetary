@@ -17,3 +17,11 @@ Talker, Judge, Doer and Reviewer use the same pinned local model. Exact arithmet
 ## Consequences and review
 
 Inspect per-turn counts, background completion time, reuse after restart, stale answer releases and cross-project disclosures. The [Mac test](../mac-app.md) measures the lifecycle. It cannot establish general model quality, power consumption during long sessions or security for sensitive information. Review before unattended startup, remote access, new permission scopes or durable chat capture. Keeping the window closed leaves the account session active on this Mac.
+
+## Follow-up · Talker and reviewed Mac plan use
+
+The node can verify and load Gemma when local replies are enabled at launch or when the composer gains focus. Preparation has no inference input. Two local slots share the same model with a full context per slot. The Talker's acknowledgments and short concurrent answers are display-only. The Doer cannot use those answers as evidence. The node retires the worker after 90 idle seconds. An edit that invalidates a turn, cancellation or quitting discards the associated worker. Reusing the worker within the same conversation reduces startup wait at the cost of resident memory.
+
+The owner may explicitly link the original Mac installation’s Planetary sign-in for reviewed requests under [Decision 116](116-owner-assistance.md). A local exclusive lock protects the original registration during use. The personal node pins the selected profile, with no transfer of project records or registration secrets. A missing, busy or different profile cannot silently replace it. The model picker uses current discovery and scoped test results. A specific model, reviewed text and one-time approval are still required. No cloud worker runs on its own.
+
+The adapter asks for server-sent events and bounds the raw stream before decoding. HTTP status and content type alone cannot prove completion. Require an actual completed event with the selected model, assistant text and measured usage. Keep bounded diagnostic fields in memory for inspection without returning raw upstream errors. See the [request contract](https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference) and [failure guidance](https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery).

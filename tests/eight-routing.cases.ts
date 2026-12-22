@@ -213,3 +213,47 @@ test('A pending approval cannot outlive a clock reversal or be replayed after ca
   await assert.rejects(h.approve(ticket))
   assert.equal(h.calls.length,0)
 })
+
+test('Mac sign-in stays pinned across restart, selectors require a checked plan and a fresh approval',async()=>{
+  let preferences:ReturnType<ReturnType<typeof assistant>['status']>['config']|undefined
+  const store={readChoices:()=>preferences,saveChoices(value:NonNullable<typeof preferences>){preferences=value}}
+  let account='original',calls=0
+  const mock={async start(){throw Error()},async discover(){return ['example']},
+    async disconnect(){throw Error()},close(){},forget(){throw Error()},
+    async generate(){calls++;return {text:'{"answer":"10:20","evidence":["A","B","C"]}',input:20,output:12}}}
+  const create=()=>assistant('fixture',store,{device:studio,
+    chat:{...mock,status:()=>({state:'disconnected',models:[],displayNames:{}})},
+    macConnection:()=>({...mock,status:()=>({state:'authorized',profile:account,models:['example'],displayNames:{example:'Sample'}})})})
+  const view=display(fresh(Date.now(),true),Date.now())
+  let app=create()
+  const run=(cmd:Command)=>app.run(cmd,view,signal)
+  await run({op:'attachMac',approved:true})
+  const id=app.status().resources.find(x=>x.source==='chatgpt')!.id
+  const pick={op:'reviewPlanning',id,approved:true} as const
+  await assert.rejects(run(pick))
+  await run({op:'configure',prefs})
+  const {preview}=await run({op:'preview',role:'planning',phase:'onboarding',id})
+  await run({op:'approve',ticket:preview!.ticket,approved:true,allowance:true})
+  await run({op:'configure',prefs:{...prefs,share:'nothing'}})
+  app.close()
+  app=create()
+  assert(app.status().macAttached)
+  assert.deepEqual(app.status().checkedPlans,[id])
+  assert.equal(app.status().config.prefs.share,'nothing')
+  await run(pick)
+  assert.deepEqual(app.status().config.prefs.categories,['planning'])
+  assert(app.status().config.localAgent)
+  await assert.rejects(run({op:'approve',ticket:preview!.ticket,approved:true,allowance:true}))
+  app.close()
+  account='different'
+  app=create()
+  assert(!app.status().macAttached)
+  await assert.rejects(run({op:'attachMac',approved:true}))
+  assert(!app.status().checkedPlans.length)
+  await run({op:'detachMac',approved:true})
+  await run({op:'attachMac',approved:true})
+  assert(!app.status().checkedPlans.length)
+  await assert.rejects(run(pick))
+  app.close()
+  assert.equal(calls,1)
+})

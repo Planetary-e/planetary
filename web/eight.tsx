@@ -13,12 +13,13 @@ function Review({preview:p,ask,publicOnly}:{preview:NonNullable<Reply['preview']
   const {source,name}=p.resource
   return <section className="eight-review">
     <h3>{p.phase==='project'?'Your request':'Fictional test'} · {name}</h3>
+    {source==='chatgpt'&&<small>Keep this window open until the reply arrives. Closing it can discard the answer and still use your allowance.</small>}
     <p>{place[source]} · One response. {source!=='device'?'The service receives the text below and connection metadata. Removing names may still leave clues.':'No text leaves this computer.'}</p>
     <pre>{p.text}</pre>
     {p.phase==='project'&&<label><input type="checkbox" checked={rights} onChange={e=>setRights(e.target.checked)}/> This is my own {publicOnly?'public ':''}information. It contains no other person’s data or contributions.</label>}
     {source!=='device'&&<label><input type="checkbox" checked={limit} onChange={e=>setLimit(e.target.checked)}/>
       {source==='server'?' I control this server and have checked that it cannot charge me.':
-        ' I use a personal plan and just verified that Planetary’s app limit is below 100% in ChatGPT Settings → Usage.'}</label>}
+        ' I use a personal plan. I verified app credits are off and Planetary’s limit is below 100% in ChatGPT Settings → Usage.'}</label>}
     {source!=='device'&&<p>Planetary cannot check or lock that limit. If unsure, cancel. {source==='chatgpt'&&<Usage/>}</p>}
     <div className="eight-actions"><button className={primary} disabled={p.phase==='project'&&!rights||source!=='device'&&!limit}
       onClick={()=>ask({op:'approve',ticket:p.ticket,approved:true,...(rights&&{own:true,...(publicOnly&&{publicOnly:true as const})}),...(limit&&{allowance:true})})}>Approve once</button>
@@ -42,7 +43,7 @@ function Proposal({result,send}:{result:NonNullable<Reply['result']>,send:Send})
 export function Welcome({compact,info,reply,work,send,connected}:Props){
   const {auth,roles,config,device,resources}=info
   const [settings,open]=useState(false)
-  const [service,choose]=useState(!config.ready&&auth.state!=='disconnected'?'chatgpt':'')
+  const [service,choose]=useState((info.canAttach||auth.state!=='disconnected')?'chatgpt':'')
   const [prefs,set]=useState(config.prefs)
   const [role,pick]=useState<Responsibility>(roles.find(r=>r.selected)?.role??'planning')
   const [id,select]=useState('')
@@ -88,16 +89,30 @@ export function Welcome({compact,info,reply,work,send,connected}:Props){
           authorized:'ChatGPT connected. '+(auth.models.length
             ?auth.models.length+(auth.models.length===1?' model available.':' models available.')
             :'Choose Check available options to list models without sending a prompt.'),
-          unavailable:'Connection unavailable. Retry or continue manually.',
+          unavailable:'ChatGPT unavailable. Check the connection or continue locally.',
           exhausted:'Allowance exhausted. Continue manually. After the provider confirms a reset, disconnect and sign in again.'
         })[auth.state]}</p>
+        {auth.diagnostic&&<div role="status">
+          <p>{auth.diagnostic.http===403?'Access denied. Check plan and workspace permissions before trying again.':
+            auth.diagnostic.http===503?'ChatGPT service or allowance check unavailable. Try later.':
+            auth.diagnostic.http===400?'ChatGPT rejected this request. Check the model and request format.':
+            'No verified response. No automatic retry.'}</p>
+          <details><summary>Connection details</summary>
+            <p>{[auth.diagnostic.stage,auth.diagnostic.http,auth.diagnostic.code,auth.diagnostic.param,auth.diagnostic.requestId].filter(Boolean).join(' · ')}</p>
+          </details>
+        </div>}
         {auth.state==='pending'&&<details className="eight-help">
           <summary>OpenAI showed an error or blocked access?</summary>
           <p>OpenAI can stop sign-in before Planetary receives a reply. Cancel the attempt here. No model request has been made by signing in.</p>
           <p>If your organization restricts access, its administrator controls which apps can use the plan. Retrying or buying credits cannot grant access. This preview supports personal plans only. You can continue without AI.</p>
         </details>}
         <div className="eight-actions">
-          {auth.state==='disconnected'&&<>
+          {info.canAttach&&<button className={primary} onClick={()=>ask({op:'attachMac',approved:true})}>Use my existing Planetary sign-in</button>}
+          {config.macProfile&&<>
+            <p>{info.macAttached?'Using the earlier Planetary sign-in on this Mac. Disconnect signs out both workspaces.':'The earlier sign-in is unavailable. Quit the other workspace and reconnect.'}</p>
+            <button className={secondary} onClick={()=>ask({op:'detachMac',approved:true})}>Unlink this workspace</button>
+          </>}
+          {auth.state==='disconnected'&&!config.macProfile&&<>
             <button className={secondary} onClick={()=>ask({op:'connect'})}>Sign in with ChatGPT</button>
             {auth.accounts?.map(a=><button className={secondary} key={a.profile} onClick={()=>ask({op:'connect',profile:a.profile})}>Reconnect {a.label}</button>)}</>}
           {auth.state==='identity'&&<button className={secondary} onClick={()=>ask({op:'connect',profile:auth.profile})}>Request model access</button>}

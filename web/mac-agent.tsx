@@ -13,7 +13,19 @@ export function useNodeAgent(node?:NodeSession){
   const [posting,post]=useState(false)
   const latest=snapshot&&snapshot.revision===node?.revision?snapshot:node
   const job=latest?.job
-  const running=!!job&&job.ms===undefined
+  const sideBusy=!!job?.aside&&job.aside.ms===undefined
+  const working=!!job&&job.ms===undefined
+  const running=working||sideBusy
+  const canTalk=working&&job.talkerMs!==undefined&&!sideBusy&&(job.earlier?.length??0)<2
+  // Loading a verified model can take seconds. Never send keystrokes or
+  // change a job while preparing it. The node rechecks the local policy.
+  function prepare(){
+    if(!node?.enabled||running||posting)return
+    void fetch('/api/agent',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
+      signal:AbortSignal.timeout(5000),headers:{authorization:'Bearer '+node.token,'content-type':'application/json'},
+      body:JSON.stringify({revision:node.revision,expires:node.expires??null,command:{kind:'prepare'}})
+    }).catch(()=>{})
+  }
   async function update(command?:object){
     if(!node||posting)return false
     const {revision,token,expires}=node
@@ -37,14 +49,15 @@ export function useNodeAgent(node?:NodeSession){
   useEffect(()=>{
     if(!job)return
     const refresh=()=>{if(!document.hidden)void update()}
-    const poll=running&&!posting?setInterval(refresh,1100):undefined
+    const poll=running&&!posting?setInterval(refresh,job.talkerMs===undefined||sideBusy?170:650):undefined
     const expire=()=>{if(Date.now()>=job.until){generation.current++;show({revision:node!.revision})}}
     const timer=setTimeout(expire,Math.max(0,job.until-Date.now()))
     const visibility=()=>{expire();if(Date.now()<job.until)refresh()}
     document.addEventListener('visibilitychange',visibility)
     return ()=>{clearInterval(poll);clearTimeout(timer);document.removeEventListener('visibilitychange',visibility)}
-  },[node?.revision,job?.id,running,posting])
-  return {job,running:running||posting,error:latest&&'error' in latest?latest.error:undefined,
+  },[node?.revision,job?.id,job?.talkerMs,sideBusy,running,posting])
+  return {job,prepare,running:running||posting,canTalk:canTalk&&!posting,
+    talk:(message:string)=>update({kind:'aside',approved:true,id:job?.id,message}),error:latest&&'error' in latest?latest.error:undefined,
     ask:(project:string,message:string)=>update({kind:'ask',approved:true,project,message,previous:job?.id??null}),
     dismiss:()=>update({kind:'cancel',id:job?.id})}
 }
@@ -63,12 +76,18 @@ export function AgentThread({job,hasDraft,goal,dismiss,edit,people,act}:Props){
     </div>)}
     {(!!job.history.length||goal!==job.message)&&<div className="bubble">{job.message}</div>}
     <div className="answer" aria-live="polite"><Mark/><div className="grow">
-      {ms===undefined?<><p role="status">{stages[job.stage]}</p><button className="suggest" onClick={dismiss}>Stop</button></>:
+      {job.talker&&<p data-talker="model">{job.talker}</p>}
+      {job.earlier?.map((q,i)=><div key={i}><div className="bubble">{q.message}</div><p>{q.reply}</p></div>)}
+      {job.aside&&<><div className="bubble">{job.aside.message}</div><p>{job.aside.reply??'Reading your question…'}</p></>}
+      {ms===undefined?<>{!job.talker&&<p data-receipt="local">I’ve got your message. You can close the window while I work.</p>}
+        <p className="small" role="status">{job.stage==='intake'&&job.loadMs===undefined?'Getting Gemma ready on this Mac…':stages[job.stage]}</p><button className="suggest" onClick={dismiss}>Stop</button></>:
         <>{job.error?<p role="alert">{job.error} No other provider was tried.</p>:outcome&&<>
           <p className="temporary">{outcome.text}</p>
           {outcome.question&&<p><strong>{outcome.question}</strong></p>}
           <details className="brief"><summary>{tool?'Calculator':'Gemma · On this Mac'} · {Math.round(ms/1000)}s</summary>
             {outcome.evidence&&<p>{outcome.evidence}</p>}
+            {job.talkerMs!==undefined&&<p className="small">Talker · {(job.talkerMs/1000).toFixed(1)}s including {((job.loadMs??0)/1000).toFixed(1)}s waiting for Gemma</p>}
+            {job.steps&&<p className="small">{Object.entries(job.steps).map(([name,value])=>name+' '+(value/1000).toFixed(1)+'s').join(' · ')}</p>}
             <small>{usage.completed} model calls · {usage.promptTokens} input and {usage.completionTokens} output tokens · {job.sources.length} project notes</small>
           </details>
           {['peer','permission'].includes(outcome.route)&&<button className="suggest" onClick={people}>Review collaboration</button>}

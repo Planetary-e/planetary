@@ -139,3 +139,71 @@ test('Mac workspace · separate projects, current records, recovery controls and
     rmSync(root,{recursive:true,force:true})
   }
 })
+
+test('personal composer uses the existing Mac plan only for reviewed messages', {timeout:30000},async()=>{
+  const root=realpathSync(mkdtempSync(join(tmpdir(),'planetary-plan-ui-')))
+  const before=process.env.PLANETARY_RUNTIME
+  process.env.PLANETARY_RUNTIME=root
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  const requests:string[]=[]
+  let linked=false
+  const app=await firstOwner(undefined,true,{},undefined,{},undefined,{
+    device:{os:'darwin',arch:'arm64',cpu:'fixture',ram:16,free:8,accelerator:'test',local:['gemma']},
+    macConnection:()=>{
+      linked=true
+      return {status:()=>({state:'authorized',profile:'fixture',models:['sample'],displayNames:{sample:'Synthetic'}}),
+        async start(){throw Error()},async discover(){return ['sample']},
+        async generate(input){
+          assert.equal(input.includedOnly,true)
+          requests.push(input.text)
+          return {text:requests.length===1?'{"answer":"10:20","evidence":["A","B","C"]}':'Check opening times.',input:20,output:12}
+        },async disconnect(){throw Error()},forget(){throw Error()},close(){linked=false}}
+    }
+  },true)
+  try{
+    const page=await browser.newPage()
+    page.setDefaultTimeout(4000)
+    await page.route('**/*',route=>new URL(route.request().url()).origin===new URL(app.url).origin?route.continue():route.abort())
+    await page.addInitScript(()=>Object.defineProperty(window,'webkit',{value:{messageHandlers:{planetarySignIn:{postMessage(){throw Error()}}}}}))
+    const press=async(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    await page.goto(app.url)
+    await press('ChatGPT')
+    assert(!linked)
+    await press('Use my existing Planetary sign-in')
+    await page.getByLabel('What may leave this computer?').selectOption('each')
+    await press('Save preferences')
+    await press('Preview a short test')
+    await page.getByLabel(/I use a personal plan/).check()
+    await press('Approve once')
+    await page.getByText(/Passed one fictional/).first().waitFor()
+    await press('Close')
+    await press('ChatGPT')
+    await press('Use ChatGPT · Synthetic')
+    const field=page.locator('.compose textarea')
+    await field.fill('Plan a morning visit to a museum')
+    await field.press('Enter')
+    await page.locator('dialog pre').filter({hasText:'Plan a morning'}).waitFor()
+    assert.equal(requests.length,1)
+    await page.getByLabel(/I use a personal plan/).check()
+    await page.getByLabel(/This is my own/).check()
+    await press('Approve once')
+    await page.getByText('Check opening times.',{exact:true}).first().waitFor()
+    await field.fill('Suggest a time to leave')
+    await field.press('Enter')
+    const review=page.locator('dialog pre').filter({hasText:'Suggest a time'})
+    await review.waitFor()
+    assert(!(await review.innerText()).includes('museum'))
+    await press('Close')
+    await press('Assistance & privacy')
+    await press('Unlink this workspace')
+    await page.getByText('No account connected.').waitFor()
+    assert(!linked)
+    assert.equal(requests.length,2)
+  }finally{
+    await app.close()
+    await browser.close()
+    if(before===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=before
+    rmSync(root,{recursive:true,force:true})
+  }
+})

@@ -39,6 +39,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
     const {device,config,unavailable}=eight.status()
     return !unavailable&&device.local.includes('gemma')&&(config.localAgent??!config.ready)
   }
+  if(personal&&localEnabled()&&!setup?.device)agent?.prewarm()
   function workspace(){
     const state=store.workspace()
     // The legacy model switches are independent of this node's new policy.
@@ -126,13 +127,16 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           const current=()=>!closed&&!active&&revision===expected&&connections?.state().mode==='off'
           requireThat(current()&&localEnabled()&&state?.personal&&data.expires===(expiration(state)??null)&&
             (!data.expires||now<data.expires)&&!res.destroyed)
-          agent.submit(command,display(state,now),current)
+          if(command.kind==='prepare'){
+            shape(command,'kind')
+            if(!setup?.device)agent.prewarm()
+          }else agent.submit(command,display(state,now),current)
           res.setHeader('Content-Type','application/json')
           res.end(JSON.stringify({job:agent.status()}))
           return
         }
         // No temporary answer survives an edit, permission change or new session.
-        agent?.discard()
+        agent?.discard(objectives&&command.kind==='new')
         if(assisting){
           shape(data,'command,expires,revision')
           shape(command,'kind,request')

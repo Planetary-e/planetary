@@ -13,16 +13,18 @@ type Trial=Resource&{role:Responsibility,at:number,phase:Phase|'project',ms:numb
   grade?:Grade,failed?:boolean,feedback?:'helped'|'wrong'}
 export type Preferences={priority:'quality'|'private'|'cost'|'balance',share:'nothing'|'public'|'each'|'categories',categories:Responsibility[],euros:number}
 type Choice={id:string,previous?:string,version:number}
-type Choices={localAgent?:boolean,version:string,ready:boolean,prefs:Preferences,routes:Partial<Record<Responsibility,Choice>>,log:Trial[]}
+type Choices={macProfile?:string,localAgent?:boolean,version:string,ready:boolean,prefs:Preferences,routes:Partial<Record<Responsibility,Choice>>,log:Trial[]}
 const initial=():Choices=>({version:qualificationVersion,ready:false,prefs:{priority:'balance',share:'nothing',categories:[],euros:0},routes:{},log:[]})
 type Store={readChoices():Choices|undefined,saveChoices(value:Choices):void}
 type Plan=ReturnType<typeof chatgpt>
-export type Setup={device?:Device,chat?:Omit<Plan,'forget'>&{forget?:()=>void},server?:ReturnType<typeof personalServer>,local?:typeof localAssistance}
+export type Setup={macConnection?:()=>Plan,device?:Device,chat?:Omit<Plan,'forget'>&{forget?:()=>void},server?:ReturnType<typeof personalServer>,local?:typeof localAssistance}
 export type Command=
   | {op:'manual'|'disconnect'|'models'|'server'|'status'}
   | {op:'connect',profile?:string}
+  | {op:'attachMac'|'detachMac',approved:true}
   | {op:'nodeAgent',enabled:boolean}
   | {op:'configure',prefs:Preferences}
+  | {op:'reviewPlanning',id:string,approved:true}
   | {op:'select',role:Responsibility,id:string}
   | {op:'undo'|'remove',role:Responsibility}
   | {op:'preview',role:Responsibility,id:string,phase:Phase|'project',brief?:string}
@@ -54,7 +56,8 @@ function task(role:Responsibility,brief?:string){
 }
 export function assistant(root:string,store:Store,setup:Setup={}){
   const device=setup.device??inspectDevice(root)
-  const chat=setup.chat??chatgpt(root)
+  const own=setup.chat??chatgpt(root)
+  let chat=own
   const server=setup.server??personalServer(process.env.PLANETARY_PERSONAL_SERVER)
   const local=setup.local??localAssistance
   let models:string[]=[]
@@ -62,6 +65,26 @@ export function assistant(root:string,store:Store,setup:Setup={}){
   let unavailable=false
   try{config=store.readChoices()??initial()}catch{unavailable=true}
   if(config.version!==qualificationVersion)config=initial()
+  function attach(profile?:string){
+    requireThat(setup.macConnection&&chat===own&&own.status().state==='disconnected'&&
+      !own.status().accounts?.length&&!unavailable)
+    let prior:Plan|undefined
+    try{
+      prior=setup.macConnection()
+      const status=prior.status()
+      requireThat(status.profile&&(!profile||profile===status.profile)&&['authorized','exhausted'].includes(status.state))
+      if(!profile)save({...config,macProfile:status.profile})
+      chat=prior
+    }catch{
+      prior?.close()
+      requireThat(false,'Sign-in unavailable. Quit the previous workspace and check the connection.')
+    }
+  }
+  if(config.macProfile){try{attach(config.macProfile)}catch{/* No access until the same profile is available. */}}
+  function detach(){
+    if(chat!==own)chat.close()
+    chat=own
+  }
   function save(next:Choices){
     store.saveChoices(next)
     config=next
@@ -78,7 +101,7 @@ export function assistant(root:string,store:Store,setup:Setup={}){
       ...(auth.state==='authorized'&&auth.profile?auth.models.map(id=>resource('chatgpt',id,auth.profile!,'ChatGPT · '+auth.displayNames[id])):[])
     ]
   }
-  function evidence(r:Resource,role:Responsibility){
+  function evidence(r:Resource,role:Responsibility,prefs=config.prefs){
     const runs=config.log.filter(x=>x.id===r.id&&x.role===role&&x.at<=Date.now()&&Date.now()-x.at<7*86400000)
     const screen=runs.find(x=>x.phase==='onboarding'),second=runs.find(x=>x.phase==='heldout')
     const last=runs.find(x=>x.phase==='project'&&x.feedback)
@@ -86,11 +109,17 @@ export function assistant(root:string,store:Store,setup:Setup={}){
       !(last?.feedback==='wrong'&&last.at>=screen.at)&&!runs[0]?.failed
     // EXP-139 found a false positive on the short planning screen.
     const extra=r.source==='device'&&role==='planning'
-    const usable=passes&&(!extra||!!second?.grade?.pass)&&eligible(config.prefs,r,role)
+    const usable=passes&&(!extra||!!second?.grade?.pass)&&eligible(prefs,r,role)
     const quality=Number(passes)+Number(!!second?.grade?.pass)+Number(last?.feedback==='helped')
     return {...r,screen,second,usable,quality}
   }
+  function planningPreferences():Preferences{
+    const p=config.prefs
+    if(p.share==='nothing')return {...p,share:'categories',categories:['planning']}
+    return p
+  }
   function status(){
+    const auth=chat.status()
     const all=resources()
     const {priority}=config.prefs
     const roles=responsibilities.map(role=>{
@@ -106,11 +135,16 @@ export function assistant(root:string,store:Store,setup:Setup={}){
         (!current.second.grade.pass||best.quality>current.quality||best.source==='device'&&current.source!=='device'&&best.quality===current.quality))
       return {role,label:roleLabels[role],historical:archive(role),current,selected,best,improvement,options:choices.map(x=>({id:x.id,usable:x.usable,checked:!!x.screen?.grade?.pass}))}
     })
-    return {config,unavailable,device,server:server?.address,auth:chat.status(),resources:all,roles}
+    const checkedPlans=all.filter(r=>r.source==='chatgpt'&&
+      evidence(r,'planning',planningPreferences()).usable).map(r=>r.id)
+    return {config,unavailable,checkedPlans,macAttached:chat!==own,
+      canAttach:!!setup.macConnection&&chat===own&&auth.state==='disconnected'&&!auth.accounts?.length,
+      device,server:server?.address,auth,resources:all,roles}
   }
   function reset(erase=false){
     discard()
     models=[]
+    detach()
     save({...initial(),localAgent:false})
     if(erase)chat.forget?.()
   }
@@ -123,6 +157,15 @@ export function assistant(root:string,store:Store,setup:Setup={}){
     switch(cmd.op){
       case 'status':return {}
       case 'configure':save({...config,prefs:check(cmd.prefs)});return {}
+      case 'attachMac':
+        requireThat(cmd.approved===true)
+        attach(config.macProfile)
+        return {}
+      case 'detachMac':
+        requireThat(cmd.approved===true&&!!config.macProfile)
+        detach()
+        save({...config,macProfile:undefined})
+        return {}
       case 'nodeAgent':{
         requireThat(typeof cmd.enabled==='boolean'&&device.local.includes('gemma'))
         save({...config,localAgent:cmd.enabled})
@@ -130,12 +173,14 @@ export function assistant(root:string,store:Store,setup:Setup={}){
       }
       case 'manual':save({...config,localAgent:false,ready:true,routes:{},prefs:{...prefs,share:'nothing',categories:[]}});return {}
       case 'connect':{
+        requireThat(!config.macProfile,'Unlink the earlier Mac connection first.')
         const link=await chat.start(cmd.profile)
         requireThat(new URL(link).origin==='https://auth.openai.com')
         return {link}
       }
       case 'disconnect':{
         const ok=await chat.disconnect()
+        if(chat!==own){detach();save({...config,macProfile:undefined})}
         return {message:ok?'Disconnected.':'Credentials removed here. Check revocation in ChatGPT settings.'}
       }
       case 'models':await chat.discover();return {}
@@ -150,6 +195,15 @@ export function assistant(root:string,store:Store,setup:Setup={}){
         requireThat(item&&['wrong','helped'].includes(cmd.outcome))
         save({...config,log:log.map(x=>x===item?{...x,feedback:cmd.outcome}:x)})
         return {message:'Feedback recorded on this computer.'}
+      }
+      case 'reviewPlanning':{
+        const r=resources().find(r=>r.id===cmd.id)
+        const next=planningPreferences()
+        requireThat(cmd.approved===true&&r?.source==='chatgpt'&&evidence(r,'planning',next).usable)
+        const before=routes.planning
+        save({...config,prefs:next,localAgent:config.localAgent??!config.ready,ready:true,routes:{...routes,
+          planning:{id:r.id,previous:before?.id,version:(before?.version??0)+1}}})
+        return {}
       }
       case 'select':
       case 'remove':
@@ -213,6 +267,6 @@ export function assistant(root:string,store:Store,setup:Setup={}){
       default:requireThat(false)
     }
   }
-  return {status,run,reset,discard,close(){discard();chat.close()}}
+  return {status,run,reset,discard,close(){discard();detach();own.close()}}
 }
 export type Assistance=ReturnType<ReturnType<typeof assistant>['status']>
