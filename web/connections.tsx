@@ -22,7 +22,7 @@ export function Connections({state,work,send}:Props){
     </details>
     {privateOnly?<p>Keeping this work private.</p>:!ready?<p>Confirm the success criterion and resolve any holds before working with others.</p>:state.peer?<><details className="ob-inset">
       <summary>Ask a contributor on Resonance</summary>
-      <p>Prepare a separate contributor view for ten minutes. Both people must agree before connecting. Only a question you approve will be shared.</p>
+      <p>Prepare a separate contributor view for ten minutes. Both people must agree before connecting. Approve each message separately. You can allow one clarification.</p>
       <button className={button} onClick={()=>send({kind:'connect',via:'contributor',project,approved:true})}>Prepare contributor view</button>
     </details>
     {state.workshop&&<details className="ob-inset">

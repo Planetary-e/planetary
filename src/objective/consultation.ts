@@ -9,14 +9,15 @@ export type Side='owner'|'peer'
 export type Channel={until:number,send:(from:Side,packet:object,expires?:number)=>Promise<unknown>,close:()=>void}
 export type Connect=(run:(channel:Channel)=>Promise<void>,signal:AbortSignal)=>Promise<unknown>
 
-type Phase='invitation'|'waiting'|'connecting'|'ready'|'sending'|'asked'|'answered'|'reviewed'|'declined'|'ended'|'failed'
+type Phase='invitation'|'waiting'|'connecting'|'ready'|'sending'|'asked'|'clarification'|'clarified'|'answered'|'reviewed'|'declined'|'ended'|'failed'
 type Assessment='supports'|'obstacle'|'unsure'
 export type SessionView={
-  assessment?:Assessment,focus?:string,
+  assessment?:Assessment,focus?:string,allowClarification?:true,clarification?:string,response?:string,
   revision:string,phase:Phase,now:number,until:number,question?:string,answer?:string|number,
   decision?:string,countAvailable?:boolean,canAsk?:boolean
 }
-export type Choice={kind:'allow'|'review',approved:true}|{kind:'ask',question:string,approved:true,task?:number}|
+export type Choice={kind:'allow'|'review',approved:true}|{kind:'ask',question:string,approved:true,task?:number,allowClarification?:true}|
+  {kind:'clarify'|'respond',text:string,approved:true}|
   {kind:'answer',answer:string|number,approved:true,assessment?:Assessment}|{kind:'decline'|'withdraw'}
 export type Context={revision:string,view:ObjectiveView}
 const terminal=(p:Phase)=>p==='ended'||p==='failed'||p==='declined'
@@ -35,6 +36,7 @@ export function consultation(connect:Connect,clock=Date.now,onEnd?:()=>void){
   let endpoint:Channel|undefined,done:(()=>void)|undefined,session:Promise<unknown>|undefined
   let focus:string|undefined,assessment:Assessment|undefined
   let question:string|undefined,answer:string|number|undefined
+  let allowClarification:true|undefined,clarification:string|undefined,response:string|undefined
   let link:string|undefined,request:string|undefined,minimum:number|undefined
   let timer:NodeJS.Timeout|undefined
   function move(next:Phase){phase=next;revision=randomUUID()}
@@ -45,6 +47,7 @@ export function consultation(connect:Connect,clock=Date.now,onEnd?:()=>void){
     controller.abort()
     approved.clear()
     focus=assessment=undefined
+    allowClarification=clarification=response=undefined
     link=request=question=answer=minimum=undefined
     done?.()
     endpoint?.close()
@@ -87,6 +90,9 @@ export function consultation(connect:Connect,clock=Date.now,onEnd?:()=>void){
     if(side==='owner')result.countAvailable=!!interestThreshold(current(ctx)?.evidence??[])
     if(question)result.question=question
     if(focus&&side==='owner')result.focus=focus
+    if(allowClarification)result.allowClarification=true
+    if(clarification)result.clarification=clarification
+    if(response)result.response=response
     if(assessment)result.assessment=assessment
     if(answer!==undefined)result.answer=answer
     if(side==='owner'&&phase==='reviewed'){
@@ -129,8 +135,9 @@ export function consultation(connect:Connect,clock=Date.now,onEnd?:()=>void){
     requireThat(valid()&&expected===revision,'This exchange changed. Review it again.')
     if(action.kind==='decline'){
       shape(action,'kind')
-      requireThat(side==='peer'&&(phase==='asked'||phase==='invitation'))
-      if(phase==='asked')await send(side,{request,kind:'decline'})
+      requireThat(side==='peer'&&(phase==='asked'||phase==='invitation'||phase==='clarified')||
+        side==='owner'&&phase==='clarification'&&ctx&&link===ctx.revision&&current(ctx))
+      if(phase!=='invitation')await send(side,{request,kind:'decline'})
       end('declined')
       return
     }
@@ -150,10 +157,13 @@ export function consultation(connect:Connect,clock=Date.now,onEnd?:()=>void){
         if(approved.size===2)begin()
         return
       case 'ask':{
-        shape(action,action.task===undefined?'approved,kind,question':'approved,kind,question,task')
+        const more=action.allowClarification
+        requireThat(more===undefined||more===true)
+        shape(action,(more?'allowClarification,':'')+'approved,kind,question'+(action.task===undefined?'':',task'))
         const c=current(ctx)
         requireThat(side==='owner'&&phase==='ready'&&c&&ctx&&link===ctx.revision)
         const text=plain(action.question)
+        requireThat(!more||text!==countQuestion)
         if(action.task!==undefined){
           requireThat(text!==countQuestion&&Number.isSafeInteger(action.task)&&c.tasks[action.task]&&!c.tasks[action.task].done)
           // Never send the task or its position to the contributor.
@@ -164,14 +174,33 @@ export function consultation(connect:Connect,clock=Date.now,onEnd?:()=>void){
         if(ctx.view.expires)until=Math.min(until,ctx.view.expires)
         arm()
         request=randomUUID()
-        const received=await send(side,{kind:'question',request,text})
+        const received=await send(side,{kind:'question',request,text,...(more?{allowClarification:true}:{})})
+        if(received.allowClarification===true)allowClarification=true
         question=plain(received.text)
         move('asked')
         return
       }
+      // A single, opt-in detour. The request id, project revision and expiry stay fixed.
+      // Neither a partial answer nor a negotiated change can be reviewed as the final reply.
+      case 'clarify':{
+        shape(action,'approved,kind,text')
+        requireThat(side==='peer'&&phase==='asked'&&allowClarification)
+        const received=await send(side,{kind:'clarify',request,text:plain(action.text)})
+        clarification=plain(received.text)
+        move('clarification')
+        return
+      }
+      case 'respond':{
+        shape(action,'approved,kind,text')
+        requireThat(side==='owner'&&phase==='clarification'&&ctx&&link===ctx.revision&&current(ctx))
+        const received=await send(side,{kind:'respond',request,text:plain(action.text)})
+        response=plain(received.text)
+        move('clarified')
+        return
+      }
       case 'answer':{
         shape(action,action.assessment===undefined?'answer,approved,kind':'answer,approved,assessment,kind')
-        requireThat(side==='peer'&&phase==='asked'&&question)
+        requireThat(side==='peer'&&(phase==='asked'||phase==='clarified')&&question)
         const value=action.answer
         if(question===countQuestion)requireThat(typeof value==='number'&&Number.isSafeInteger(value)&&value>=0&&value<=100000)
         else plain(value)

@@ -1,5 +1,7 @@
 # Architecture and privacy
 
+[Contributor sessions](docs/alpha-8-dialogue.md) keep the original deadline, project and request identifier through an optional clarification. A partial reply cannot become a final answer. Neither side configures the other’s assistance. The trusted local transport supervisor still sees exchange content.
+
 [Decision 116](docs/decisions/116-owner-assistance.md) adds per-job assistance to the same owner service. A private settings row and provider-specific credentials stay outside project backups. The service binds one reviewed request to the current resource, role, policy, owner session and workspace revision. Provider text has no execution authority. The [qualification protocol](docs/alpha-8-qualification.md) separates screening from consent.
 
 [Decision 111](docs/decisions/111-reasoning.md) separates the [private draft](docs/alpha-7.md) from the study broker. The broker bounds decisions in isolated owner workers, serves stateless local model requests and provisions temporary Resonance pairs. Trial offers, actor approvals and email replies are fictional. The native rehearsal has no physical-device route. A separate owner approval allows one fresh local check of the exact draft and its original inputs. The check cannot prolong access, change the draft or send messages. Higher-effort review and the revised discovery prompt remain [experimental](docs/experiments/EXP-130.md).
