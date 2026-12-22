@@ -158,7 +158,9 @@ test('personal composer uses the existing Mac plan only for reviewed messages', 
           requests.push(input.text)
           const text=requests.length===1?'{"answer":"10:20","evidence":["A","B","C"]}':
             requests.length===2?'Check opening times.':
-            requests.length===3?'{"answer":"contradicted","evidence":["A","C"]}':
+            requests.length===3?'Leave at nine.':
+            requests.length===4?'Bring a notebook.':
+            requests.length===5?'{"answer":"contradicted","evidence":["A","C"]}':
             input.text.includes('Return only JSON with decision')?'{"decision":"accept","feedback":"none"}':
             '{"proposal":"Use 10 minutes for introductions, 10 for planning and 10 for questions.","evidence":"The proposed split totals 30 minutes.","question":"none"}'
           return {text,input:20,output:12}
@@ -240,18 +242,41 @@ test('personal composer uses the existing Mac plan only for reviewed messages', 
     }
     await page.setViewportSize({width:1100,height:740})
     await field.press('Enter')
-    await page.locator('dialog pre').filter({hasText:'Plan a morning'}).waitFor()
+    const checkPlan=page.getByRole('button',{name:'Send & remember plan for 15 min'})
+    await checkPlan.waitFor()
     assert.equal(requests.length,1)
-    await page.getByLabel(/I use a personal plan/).check()
-    await page.getByLabel(/This is my own/).check()
-    await press('Approve once')
+    assert.equal(await page.locator('dialog[open],.compose input[type=checkbox]').count(),0)
+    if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'inline.png')})
+    await checkPlan.click()
     await page.getByText('Check opening times.',{exact:true}).first().waitFor()
+    await page.getByRole('button',{name:'Send to ChatGPT'}).waitFor()
+    assert.equal(await field.inputValue(),'')
     await field.fill('Suggest a time to leave')
+    if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'direct.png')})
+    await page.getByText('What’s shared?',{exact:true}).click()
+    const preview=await page.locator('.chat-detail pre').innerText()
+    assert(!preview.includes('museum')&&preview.includes('Suggest a time to leave'))
+    await page.getByText('What’s shared?',{exact:true}).click()
     await field.press('Enter')
-    const review=page.locator('dialog pre').filter({hasText:'Suggest a time'})
-    await review.waitFor()
-    assert(!(await review.innerText()).includes('museum'))
-    await press('Close')
+    await page.getByText('Leave at nine.',{exact:true}).waitFor()
+    assert.equal(requests.length,3)
+    assert.equal(requests[2],preview)
+    assert.equal(await page.locator('dialog[open],.chat-check').count(),0)
+    await page.getByRole('button',{name:'Send to ChatGPT'}).waitFor()
+    await field.fill('Suggest what to bring')
+    await press('Send to ChatGPT')
+    await page.getByText('Bring a notebook.',{exact:true}).waitFor()
+    assert(!requests[3].includes('leave')&&!requests[3].includes('museum'))
+    assert.equal(await page.locator('dialog[open],.chat-check').count(),0)
+    await page.getByText('What’s shared?',{exact:true}).click()
+    await press('Ask me each time')
+    await page.getByText('What’s shared?',{exact:true}).click()
+    await field.fill('Check accessibility')
+    await field.press('Enter')
+    await checkPlan.waitFor()
+    await press('Cancel')
+    assert.equal(await field.inputValue(),'Check accessibility')
+    assert.equal(requests.length,4)
     await press('Custom')
     const model=(name:string)=>page.getByRole('combobox',{name,exact:true})
     await model('Judge').selectOption('qwen')
@@ -261,7 +286,7 @@ test('personal composer uses the existing Mac plan only for reviewed messages', 
     assert(await page.getByRole('button',{name:'Use Custom'}).isDisabled())
     await press('Review a fictional check for Reviewer')
     await page.getByLabel(/I use a personal plan/).check()
-    assert.equal(requests.length,2)
+    assert.equal(requests.length,4)
     await press('Approve once')
     await page.getByText(/Passed one fictional example/).waitFor()
     if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'custom.png')})
@@ -286,7 +311,7 @@ test('personal composer uses the existing Mac plan only for reviewed messages', 
       const agenda='Create a short agenda for a 30 minute team workshop. Reserve 10 minutes for introductions and split the remaining time equally between planning and questions.'
       await field.fill(agenda)
       await field.press('Enter')
-      for(const [role,count] of [['Doer',3],['Reviewer',4]] as const){
+      for(const [role,count] of [['Doer',5],['Reviewer',6]] as const){
         const approval=page.locator('.node-thread .eight-review').filter({hasText:role})
         await approval.waitFor({timeout:80000})
         assert.equal(requests.length,count)
@@ -303,7 +328,7 @@ test('personal composer uses the existing Mac plan only for reviewed messages', 
     await press('Unlink this workspace')
     await page.getByText('No account connected.').waitFor()
     assert(!linked)
-    assert.equal(requests.length,process.env.PLANETARY_TEST_MODELS?5:3)
+    assert.equal(requests.length,process.env.PLANETARY_TEST_MODELS?7:5)
   }finally{
     await app.close()
     await browser.close()

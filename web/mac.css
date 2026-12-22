@@ -254,3 +254,13 @@
   .role-choice{grid-template-columns:minmax(0,1fr)}
   .mac-ui .provider-choice button{font-size:12px;gap:4px;padding-inline:3px}
 }
+.mac-ui .chat-send{font-size:13px;color:var(--quiet);margin:10px 4px 1px;line-height:1.45;overflow-wrap:anywhere}
+.mac-ui .chat-line{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.mac-ui .chat-detail[open]{width:100%}
+.mac-ui .chat-detail summary,.mac-ui .chat-send a,.mac-ui .chat-send button:not(.cta){color:var(--green);font-weight:550;cursor:pointer}
+.mac-ui .chat-detail pre{font:inherit;white-space:pre-wrap;max-height:14vh;overflow:auto;background:var(--mist);padding:10px;border-radius:10px}
+.mac-ui .chat-check{border-top:1px solid var(--hair);margin-top:10px;padding-top:10px;color:var(--ink)}
+.mac-ui .chat-check p{margin-bottom:6px}
+.mac-ui .chat-check .chat-line{justify-content:flex-start;margin-top:10px}
+.mac-ui .chat-check .cta{font-size:13px;min-height:34px;padding:0 12px}
+.mac-ui .writer:has(.chat-check,.chat-detail[open]){max-height:68vh;overflow:auto}

@@ -54,7 +54,11 @@ Open **Settings** with ⌘, or click the lock in the composer for **Assistance &
 
 In the personal workspace, **ChatGPT** checks available models with OpenAI and uses a recent passing planning check for this account when available. If a check is needed, review the fictional test and approve it only if your plan permits. A passing result is scoped to the current account and model for at most seven days. Selecting a provider never runs a test or submits a project message by itself.
 
-Review the full outgoing text and confirm your rights and usage settings before **Approve once**. A hidden or cancelled answer can still consume allowance. Project notes, participant messages and prior exchanges are never attached automatically. You can keep a short final line from a temporary suggestion as a task or edit it first. Switching projects clears the suggestion.
+In **ChatGPT** mode, write your message in the project. Open **What’s shared?** to see the exact request. It includes fixed planning instructions and the current message. Prior exchanges, project notes, files and participant contributions stay out. Include enough context for each question. Only send your own information.
+
+The first message offers **Send once** or **Send & remember plan for 15 min** in the composer. Confirm your personal plan settings only if app credits are off and Planetary’s limit is below 100%. The app cannot verify these settings. With the second option, Return or the send arrow approves one message at a time in this project. The timer never extends on use. To end early, open **What’s shared? → Ask me each time**. Changing projects or providers, editing project records or restarting can end it sooner. Public-only mode always asks for a single send. Custom external steps and model tests retain separate review.
+
+A hidden or cancelled answer can still consume allowance. You can keep a short final line from a temporary suggestion as a task or edit it first. Switching projects clears the suggestion.
 
 The lock opens **Assistance & privacy**. Model checks, per-task controls and usage records are under **Advanced settings**. The earlier fictional workspace retains its separate per-task composer.
 

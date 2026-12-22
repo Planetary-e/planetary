@@ -1,5 +1,11 @@
 # Engineering progress
 
+## Direct ChatGPT messages in the Mac composer
+
+The personal workspace now shows the destination beside Send. The owner can inspect the exact text, send once or remember a plan settings check in that project for up to 15 minutes. Each Send still approves one message. Custom agent steps retain separate approval. Direct questions carry no prior exchanges.
+
+The Alpha 8 suite passed 50 tests. Chromium sent three consecutive fictional messages to a provider double without a modal and returned to individual checks on request. The node rejected expired, reused, altered and wrong-project requests. Native WebKit passed the offline and restart checks. The packaged node completed local Resonance question, answer and withdrawal. Five offline sovereignty checks passed with zero inference calls. No live subscription request or human usability study was performed for this change.
+
 ## Custom assignments v2 · All four Mac roles
 
 The [personal composer](mac-app.md#choose-a-model-for-each-role) accepts a separate authorized model for the Talker, Judge, Doer and Reviewer. No local weights are required. The [Mac node](decisions/117-mac-node.md) enforces every disclosure and retains all authority over permissions and network actions. An external Talker waits for approval. Concurrent quick questions still require a local Talker.
