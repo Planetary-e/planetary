@@ -51,8 +51,9 @@ test('Marine pilot · test SMTP, one counterproposal and withdrawal · '+(live?'
     if(mac){
       await owner.getByLabel('Start a new project').fill(goal)
       await press(owner,'Start project')
-      await owner.getByLabel('Define success').fill(criterion)
-      await press(owner,'Confirm success criterion')
+      await owner.getByLabel('Project message').fill(criterion)
+      await press(owner,'Continue')
+      await press(owner,'Use as target')
       await press(owner,'Ask a guest')
     }else{
       await owner.getByLabel('What would you like to accomplish?').fill(goal)

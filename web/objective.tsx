@@ -287,7 +287,7 @@ function Offers({work,view,send}:{work:Work,view:ObjectiveView,send:Send}){
   </section>
 }
 
-function download(report:string){
+export function downloadBrief(report:string){
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}))
   a.download='planetary-objective.txt'
@@ -317,7 +317,7 @@ export function Outcome({work,send}:{work:Work,send:Send}){
       <pre>{work.report}</pre>
     </details>
     <small>Downloads are unencrypted. Keep your report private. Later withdrawals cannot remove downloaded copies.</small>
-    <button className={secondary} onClick={()=>download(work.report)}>Download private report</button>
+    <button className={secondary} onClick={()=>downloadBrief(work.report)}>Download private report</button>
   </section>
 }
 

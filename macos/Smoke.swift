@@ -36,13 +36,14 @@ extension Planetary {
           await click('Close')
           fill(await wait(()=>document.querySelector('.compose textarea')),goal)
           await click('Start project')
-          fill(await wait(()=>document.querySelector('.writer textarea')),'Identify a feasible joint rehearsal for the tidal archive demonstration')
-          await click('Confirm success criterion')
+          await wait(()=>document.querySelector('.brief'))
+          if (document.querySelector('.compose select,dialog[open]')) return false
+          await click('Confirm this goal')
         } else {
           await click(goal)
         }
         await wait(()=>document.querySelector('.bar h2')?.textContent===goal)
-        await wait(()=>document.body.innerText.includes('Identify a feasible joint rehearsal'))
+        await wait(()=>document.querySelector('.brief'))
         if(start){
           await click('Ask a guest')
           fill(await wait(()=>document.querySelector('dialog input')),'Can you discuss a public pilot this week?')
