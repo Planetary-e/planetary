@@ -32,10 +32,19 @@ The personal composer stores a single active choice in the encrypted node settin
 
 On explicit selection, prefer the existing eligible planning model for this account. Otherwise rank passing subscription models by the existing evidence score and then by screening latency. If none qualifies, offer one fictional check for review. A user must approve it separately. The node never substitutes a historical score or automatically tries a second provider. On restart, defer catalog discovery until the owner asks for another review. Require the exact saved account and model for that preview. A missing model pauses the request. Switching providers invalidates any outstanding ticket.
 
-## Follow-up · Custom assignments
+## Follow-up · Custom assignments v1 (superseded by v2)
 
 Keep Local AI (all Gemma) and ChatGPT (direct planning) as presets. Custom uses the existing dispatcher with separate engines per role. The personal node stores the assignments. A turn cannot supply its own model identifiers. The Talker and Judge remain local to avoid disclosing messages before deciding if help is needed. The Doer and Reviewer can also use independently checked external models. Assignment grants no authority to transmit, contact a participant or write a record.
 
 A hybrid turn omits project context, saved drafts, notes and earlier messages from the entire pipeline so local output cannot silently relay those inputs. Only the current request and the current turn's candidate or feedback enter structured prompts. Check the payload size, role qualification, resource identity and project lifetime. Bind a one-use preview to the live turn. Require separate approval of each external request, including a revision. The node reuses the existing subscription and server adapters and their usage log. No automatic retry with another provider. A changed project or permission invalidates pending work.
 
 Use one local worker at a time on memory-constrained Macs. A switch between models retires the previous worker, temporarily interrupting concurrent quick replies. Keeping separate resident models would require a separate resource assessment. Stage times include waits for model loading and owner approval. Role assignment and approval are distinct from the existing advanced single-task controls.
+
+
+## Custom assignments v2 · All four roles
+
+The owner may choose a qualified external resource for any combination of roles, including all four. This replaces the v1 limitation on the Talker and Judge. Local AI and direct ChatGPT remain separate presets. The Mac still owns the dispatcher, policy checks, model selection, credentials and network. A model suggests a next step from a fixed vocabulary. It cannot grant permissions, open connections, choose endpoints or order another provider call. The owner can still work without inference.
+
+Any external assignment activates the reduced context described above. Bind the Talker to the understanding check and the Judge to classification. Give each only the current message as task data. A Talker acknowledgment is display-only. The Judge cannot see it. Even an approved Judge request cannot preapprove drafting. The optional concurrent quick reply remains a local-only feature because it uses the active task and a second message outside the normal sequence of reviews.
+
+Reproduce with `npm run test:alpha:8` on a prepared checkout. The Custom tests exercise the four distinct resources in order, verify the number of reviewed calls and compare their text with the releases. A forged approval or revoked permission must lead to zero further requests. Service doubles establish dispatch and denial behavior. Live response quality and latency remain unmeasured.

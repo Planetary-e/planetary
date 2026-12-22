@@ -6,6 +6,8 @@
 
 [Setup](docs/alpha-8.md) starts with no disclosure or extra spending. Opening a sign-in link shares registration and connection details with OpenAI. Discovery uses a separate account request. A model receives the exact approved brief or synthetic test and provider metadata. Names and copied replies can be sensitive even in a short summary. Use only your own fictional text. Pseudonyms do not establish anonymity. Sharing and spending declarations require the owner to check the facts. Planetary cannot see the provider’s credit controls.
 
+In [Mac Custom mode](docs/mac-app.md#choose-a-model-for-each-role), any external assignment excludes previous messages, project notes and saved drafts from model input throughout the turn. An external Talker or Judge receives the current owner message after separate review. The Doer and Reviewer may also receive the current draft or feedback. The Mac enforces disclosure and retains control of contact with other people.
+
 The owner service keeps the preview briefly in memory and stores up to 100 encrypted audit entries including model, task category, grade, timing, tokens when reported and optional feedback. Prompts and model prose do not enter this log. Explicitly saved tasks enter the project. Local credentials and keys share the disk. See [provider security and limitations](docs/alpha-8-providers.md). Erasing the workspace cannot recall external disclosures. No telemetry is collected.
 
 ## Alpha 7 local study

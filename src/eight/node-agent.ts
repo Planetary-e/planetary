@@ -188,7 +188,7 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
         answer=await worker.choose(input,active)
         Object.assign(usage,instance.meter)
       }else{
-        requireThat(external&&(key==='doer'||key==='reviewer'))
+        requireThat(external)
         const reply=await external(key,model,input,message,view,active,(p,publicOnly)=>{
           item.models[key]=p.resource.name
           return review(p,publicOnly)
@@ -207,6 +207,10 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
         const result=await dispatch({talker:engine('talker'),judge:engine('judge'),doer:engine('doer'),reviewer:engine('reviewer')},
           read,signal,stage=>{item.stage=stage},item.id,undefined,{message,reply(text){read();item.talker=text}})
         read()
+        // The shared dispatcher also serves offline-only callers. Avoid
+        // claiming nothing left the device after a reviewed model request.
+        if(item.externalCalls&&result.route==='compute')result.text='I stopped here. No further model was contacted.'
+        if(item.externalCalls&&result.route==='stop')result.text='I paused this request. No further action was taken.'
         item.outcome=result
       }catch(error){
         item.error=signal.aborted?'Work stopped or timed out.':error instanceof Blocked?error.message:
@@ -221,7 +225,7 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
         }
       }
     }
-    cleanup=run().catch(()=>{item.error='Local worker stopped.'}).finally(()=>{cleanup=undefined;controller=undefined})
+    cleanup=run().catch(()=>{item.error='The worker stopped.'}).finally(()=>{cleanup=undefined;controller=undefined})
   }
   return {status,submit,discard,prewarm,async close(){discard();await cleanup;await draining}}
 }

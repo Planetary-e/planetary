@@ -101,6 +101,13 @@ extension Planetary {
             return true
           }
           if(s.view.goals.length)return false
+          await click('Custom')
+          await wait(()=>document.querySelectorAll('.role-choice select').length===4)
+          for(const role of ['talker','judge','doer','reviewer']){
+            if(document.getElementById('model-'+role)?.value!=='gemma')return false
+          }
+          await click('Cancel')
+          await wait(()=>!document.querySelector('.role-editor'))
           fill(document.querySelector('.compose textarea'),agenda)
           const submitted=performance.now()
           await click('Ask Gemma on this Mac')

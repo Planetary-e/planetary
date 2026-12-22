@@ -1,4 +1,4 @@
-import {allLocal,localModel} from '../src/eight/mac-roles.ts'
+import {allLocal,localModel,macRoles} from '../src/eight/mac-roles.ts'
 import {nodeAgent} from '../src/eight/node-agent.ts'
 import {assistant,type Setup} from '../src/eight/assistant.ts'
 import { draftSources } from '../src/objective/draft-source.ts'
@@ -40,8 +40,10 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
     const {device,config,unavailable}=eight.status()
     if(unavailable||!(config.localAgent??!config.ready))return
     const roles=config.custom?config.assignments:allLocal('gemma')
-    if(!roles||!localModel(roles.talker)||!localModel(roles.judge)||
-      Object.values(roles).some(id=>localModel(id)&&!device.local.includes(id)))return
+    if(!roles||macRoles.some(key=>{
+      const id=roles[key]
+      return localModel(id)?!device.local.includes(id):!config.custom||typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)
+    }))return
     return roles
   }
   function prepare(){

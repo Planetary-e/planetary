@@ -1,3 +1,4 @@
+import {conversationIntake,triage} from '../src/dispatch.ts'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
@@ -35,7 +36,7 @@ async function harness(t:{after:(f:()=>void)=>void},device=laptop,connected=fals
     (await run({op:'preview',id,role:'drafting',phase,brief})).preview!.ticket
   const approve=(ticket:string)=>run({op:'approve',ticket,approved:true,allowance:true,own:true})
   const screen=async(id:string)=>{await approve(await preview(id));await run({op:'select',id,role:'drafting'})}
-  return {auth,calls,run,preview,approve,screen,respond:(s:string)=>{next=s},status:state.status,
+  return {auth,calls,run,preview,approve,screen,view,request:state.agentRequest,respond:(s:string)=>{next=s},status:state.status,
     draft:()=>state.status().roles.find(r=>r.role==='drafting')!}
 }
 
@@ -311,4 +312,61 @@ test('Mac chooses the checked subscription model across cold catalogs without si
   assert(!app.status().config.localAgent)
   assert.deepEqual(requests,['checked'])
   app.close()
+})
+
+test('Custom · personal server Talker and Judge respect role exclusions, pinned previews and revocation',async t=>{
+  const sent:string[]=[]
+  const responses=[
+    '{"answer":"wording","evidence":["B"]}','{"answer":"compare","evidence":["B"]}',
+    '{"mode":"delegate","reply":"Let me check."}','{"route":"owner","question":"Which day?"}'
+  ]
+  const h=await harness(t,studio,true,{
+    address:'http://127.0.0.1:8081',async discover(){return ['example']},
+    async generate(model,text){
+      assert.equal(model,'example')
+      sent.push(text)
+      return {text:responses[sent.length-1],input:20,output:12}
+    }
+  })
+  await h.run({op:'server'})
+  const id=h.status().candidates.find(r=>r.source==='server')!.id
+  const restricted={...prefs,share:'categories' as const,categories:['understanding' as const]}
+  await h.run({op:'configure',prefs:restricted})
+  await assert.rejects(h.run({op:'checkRole',role:'classification',id}))
+  const check=async(role:'understanding'|'classification')=>{
+    const {preview}=await h.run({op:'checkRole',role,id})
+    await h.approve(preview!.ticket)
+  }
+  await check('understanding')
+  const assign=()=>h.run({op:'custom',approved:true,assignments:{talker:id,judge:id,doer:'gemma',reviewer:'qwen'}})
+  await assert.rejects(assign())
+  await h.run({op:'configure',prefs:{...prefs,share:'public'}})
+  await check('classification')
+  await assign()
+  const message='Plan a rehearsal.'
+  const talk=conversationIntake(message)
+  const judge=triage({objective:message,knowledge:[]})
+  const reviews:string[]=[]
+  const review:Parameters<typeof h.request>[6]=async(p,isPublic)=>{
+    assert(isPublic)
+    assert(!p.text.includes('bike ride'))
+    reviews.push(p.text)
+    return {op:'approve',ticket:p.ticket,own:true,allowance:true,approved:true,publicOnly:true}
+  }
+  for(const [role,input] of [['talker',talk],['judge',judge]] as const){
+    const bad={...input,data:JSON.stringify({...JSON.parse(input.data),knowledge:['Private note']})}
+    await assert.rejects(h.request(role,id,bad,message,h.view,signal,review))
+    await assert.rejects(h.request(role,id,input,message,h.view,signal,async p=>
+      ({op:'approve',ticket:p.ticket,own:true,allowance:true,approved:true})))
+    await h.request(role,id,input,message,h.view,signal,review)
+  }
+  assert.deepEqual(sent.slice(2),reviews)
+  assert.equal(reviews.length,2)
+  await assert.rejects(h.request('judge',id,judge,message,h.view,signal,async(p,flag)=>{
+    await h.run({op:'configure',prefs:restricted})
+    return review(p,flag)
+  }))
+  assert(!h.status().config.custom)
+  assert.equal(sent.length,4)
+  assert.equal(h.calls.length,0)
 })

@@ -83,14 +83,15 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
       {job.earlier?.map((q,i)=><div key={i}><div className="bubble">{q.message}</div><p>{q.reply}</p></div>)}
       {job.aside&&<><div className="bubble">{job.aside.message}</div><p>{job.aside.reply??'Reading your question…'}</p></>}
       {job.waiting?<Review key={job.waiting.preview.ticket} preview={job.waiting.preview} publicOnly={job.waiting.publicOnly}
-        ask={cmd=>cmd.op==='approve'?approve(cmd):dismiss()}/>:ms===undefined?<>{!job.talker&&<p data-receipt="local">I’ve got your message. You can close the window while I work.</p>}
-        <p className="small" role="status">{job.stage==='intake'&&job.loadMs===undefined?'Getting your local model ready…':stages[job.stage]}</p><button className="suggest" onClick={dismiss}>Stop</button></>:
+        ask={cmd=>cmd.op==='approve'?approve(cmd):dismiss()}/>:ms===undefined?<>{!job.talker&&<p data-receipt="local">{job.hybrid?'Message received on this Mac. I’ll ask before each external step.':'I’ve got your message. You can close the window while I work.'}</p>}
+        <p className="small" role="status">{job.stage==='intake'&&job.loadMs===undefined&&!job.hybrid?'Getting your local model ready…':stages[job.stage]}</p><button className="suggest" onClick={dismiss}>Stop</button></>:
         <>{job.error?<p role="alert">{job.error} No fallback was tried.</p>:outcome&&<>
           <p className="temporary">{outcome.text}</p>
           {outcome.question&&<p><strong>{outcome.question}</strong></p>}
           <details className="brief"><summary>{tool?'Calculator':job.hybrid?'Custom':'On this Mac'} · {Math.round(ms/1000)}s</summary>
             {outcome.evidence&&<p>{outcome.evidence}</p>}
-            {job.talkerMs!==undefined&&<p className="small">Talker · {(job.talkerMs/1000).toFixed(1)}s · Total model loading across roles · {((job.loadMs??0)/1000).toFixed(1)}s</p>}
+            {job.talkerMs!==undefined&&<p className="small">Talker · {(job.talkerMs/1000).toFixed(1)}s{job.loadMs!==undefined&&' · Total model loading across roles · '+(job.loadMs/1000).toFixed(1)+'s'}</p>}
+            {job.externalCalls>0&&<small>Elapsed times include waiting for your approval.</small>}
             {job.steps&&<p className="small">{Object.entries(job.steps).map(([name,value])=>name+' '+(value/1000).toFixed(1)+'s').join(' · ')}</p>}
             {Object.entries(job.models).map(([role,model])=><p className="small" key={role}>{role} · {model}</p>)}
             <small>{job.externalCalls} external calls · {usage.completed} local calls · Local usage · {usage.promptTokens} input and {usage.completionTokens} output tokens · {job.sources.length} project notes</small>

@@ -8,14 +8,23 @@ Type an objective, choose **Local AI**, **ChatGPT** or **Custom** beside the mes
 
 - **Local AI** runs Gemma on this Mac for all four roles. It starts selected on a fresh node with compatible model files. If it is unavailable you can still manage projects here.
 - **ChatGPT** uses your subscription to answer directly with a checked planning model. The local Talker and Judge do not run in this mode. You review the exact text before it leaves this Mac. Keep the window visible until the reply arrives.
-- **Custom** opens four model choices. Set the Talker (quick replies) and Judge (routing) to a local model. The Doer (drafting and revision) and Reviewer (checking) can each use a local model, a checked ChatGPT model or a checked personal server. Choose **Use Custom** to save. **Cancel** keeps your previous assignments.
+- **Custom** lets you choose any available local model, checked ChatGPT model or checked personal server for each role. Choose **Use Custom** to save. **Cancel** keeps your previous assignments.
 - To turn off AI, click the lock and choose **Continue without AI**. You can return to any mode beside your next message.
 
-### Combine local conversation with ChatGPT
+### Choose a model for each role
 
-Choose **Custom**. Keep Gemma for the Talker and Judge. If necessary, connect the account and choose **Load ChatGPT models**. Choose a subscription model for the Doer, Reviewer or both. Each external role needs a recent passing check on the selected account and model. The Doer uses the planning check and the Reviewer uses verification. Only approve a fictional check if you can use the allowance. One passing example cannot establish general quality.
+Open **Custom**. Connect an account if necessary and choose **Load ChatGPT models**, or load models from a configured personal server. You can use one model for all roles or mix them. No local weights are required. For quick questions while work is in progress, choose a local Talker. An external Talker waits for approval before it can reply and cannot answer side questions during a task.
 
-When either role is external the agent works from this message alone. Include any necessary context you own in the message. The Reviewer can receive the draft and revision can include feedback. Inspect the exact text at each step. Each approval covers one request, including during revision. **Discard request** stops the turn. Earlier approved calls may already have consumed allowance. An unavailable model stops that step. To use a different model, reopen **Custom**.
+| Role | Job | Fictional check for an external model |
+| --- | --- | --- |
+| Talker | Reply to greetings or acknowledge work | Understand a request |
+| Judge | Suggest the next step or ask for missing information | Identify the next action |
+| Doer | Draft and revise | Plan around constraints |
+| Reviewer | Check the draft | Check a claim against evidence |
+
+Each external role needs a recent passing check on the selected resource. Only approve a fictional check if you can use the allowance. One passing example cannot establish general quality.
+
+When any role is external the agent works from this message alone. Include any necessary context you own in the message. The Talker and Judge each receive the current message with their respective instructions. The Reviewer can receive the draft and revision can include feedback. Inspect the exact text at each step. A draft can require four separate approvals plus more for revisions. **Discard request** stops the turn. Earlier approved calls may already have consumed allowance. An unavailable model stops that step. To use a different model, reopen **Custom**.
 
 ### Local work
 
@@ -23,7 +32,7 @@ Close the window with the red button or ⌘W. The node keeps working while the M
 
 The first line confirms that this Mac accepted your request. It is a local receipt. The Talker then responds using the latest message alone. For a task, the Doer can keep working while you ask up to three short questions about progress or terms, one at a time. These replies cannot change the active request. Use **Stop** and send a replacement to change direction. Expand a finished answer for the startup wait and time spent in each stage. The first model reply can take longer after a restart or idle period.
 
-The local dispatcher sees the objective, confirmed target, latest exchange, saved draft and up to three confirmed notes attached to this project. The calculator handles simple exact arithmetic. The Local AI preset uses Gemma for model work. In all-local Custom you can also choose Qwen 3.5 4B. Only one local model stays loaded at a time. Switching weights can be slow and pauses quick questions while the Talker is unavailable. Expand the reply details for time, calls and tokens. Review the answer yourself. A model reviewing its own output can repeat a mistake. The working brief also contains a rule-based outline.
+In fully local conversations, the dispatcher sees the objective, confirmed target, latest exchange, saved draft and up to three confirmed notes attached to this project. The calculator handles simple exact arithmetic. The Local AI preset uses Gemma for model work. In all-local Custom you can also choose Qwen 3.5 4B. Only one local model stays loaded at a time. Switching weights can be slow and pauses quick questions while the Talker is unavailable. Expand the reply details for time, calls and tokens. Review the answer yourself. A model reviewing its own output can repeat a mistake. The working brief also contains a rule-based outline.
 
 The node keeps the latest exchange and up to four previous exchanges in memory for up to 15 minutes. Changes, an earlier expiry or a project switch clear the temporary conversation. Use **Keep in project…** to review, edit and save a draft of up to 650 characters. The project keeps one such draft, marked unverified, for at most seven days. Replacing it does not extend the deadline. Forgetting a source clears its dependent draft. **Forget draft** removes the saved text. Only owner actions can create tasks or approve collaboration.
 

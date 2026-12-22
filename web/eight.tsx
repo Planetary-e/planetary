@@ -1,3 +1,4 @@
+import {roleNames} from '../src/eight/mac-roles.ts'
 import {useState} from 'react'
 import type {Assistance,AssistAction,Command,Preferences,Reply} from '../src/eight/assistant.ts'
 import type {ObjectiveView} from '../src/objective/contract.ts'
@@ -12,7 +13,7 @@ export function Review({preview:p,ask,publicOnly}:{preview:NonNullable<Reply['pr
   const [rights,setRights]=useState(false),[limit,setLimit]=useState(false)
   const {source,name}=p.resource
   return <section className="eight-review">
-    <h3>{p.agent?(p.role==='verification'?'Reviewer':'Doer'):p.phase==='project'?'Your request':'Fictional test'} · {name}</h3>
+    <h3>{p.agent?roleNames[p.agent]:p.roleCheck?'Fictional test for '+roleNames[p.roleCheck]:p.phase==='project'?'Your request':'Fictional test'} · {name}</h3>
     {p.roleCheck&&<p>Test this model with a fictional example before assigning it. This uses allowance and sends no project information.</p>}
     {p.enableChat&&<p>Planetary needs one fictional check before using this subscription. This uses allowance. Your project stays here. If it passes, each project message will still need your approval.</p>}
     {source==='chatgpt'&&<small>Keep this window open until the reply arrives. Closing it can discard the answer and still use your allowance.</small>}

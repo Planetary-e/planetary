@@ -1,4 +1,4 @@
-import {hybrid,localModel,macRoles,roleTasks,type Assignments} from './mac-roles.ts'
+import {hybrid,localModel,macRoles,roleTasks,type Assignments,type RoleTask} from './mac-roles.ts'
 import {shape} from '../tools/contract.ts'
 import {createHash,randomUUID} from 'node:crypto'
 import {requireThat} from '../policy.ts'
@@ -27,7 +27,7 @@ export type Command=
   | {op:'nodeAgent',enabled:boolean}
   | {op:'configure',prefs:Preferences}
   | {op:'custom',assignments:Assignments,approved:true}
-  | {op:'checkRole',role:'planning'|'verification',id:string}
+  | {op:'checkRole',role:RoleTask,id:string}
   | {op:'macChatGPT',approved:true}
   | {op:'select',role:Responsibility,id:string}
   | {op:'undo'|'remove',role:Responsibility}
@@ -35,7 +35,7 @@ export type Command=
   | {op:'approve',ticket:string,approved:true,own?:true,publicOnly?:true,allowance?:true}
   | {op:'feedback',at:number,outcome:'helped'|'wrong'}
 export type AssistAction={kind:'assist',request:Command}
-export type Preview={agent?:true,roleCheck?:true,enableChat?:true,resource:Resource,role:Responsibility,phase:Trial['phase'],text:string,ticket:string,until:number}
+export type Preview={agent?:keyof typeof roleTasks,roleCheck?:keyof typeof roleTasks,enableChat?:true,resource:Resource,role:Responsibility,phase:Trial['phase'],text:string,ticket:string,until:number}
 export type Approval=Extract<Command,{op:'approve'}>
 export type Reply={message?:string,link?:string,preview?:Preview,result?:{text:string,at:number,source:Source}}
 const duration=120000
@@ -192,7 +192,6 @@ export function assistant(root:string,store:Store,setup:Setup={}){
       const id=roles[key]
       if(localModel(id))requireThat(device.local.includes(id),'That local model is unavailable.')
       else{
-        requireThat(key==='doer'||key==='reviewer','Conversation and routing stay on this Mac.')
         const r=resources().find(r=>r.id===id)
         const task=roleTasks[key]
         requireThat(r&&r.source!=='device'&&evidence(r,task,rolePolicy(task)).usable,'Check this model for its assigned role first.')
@@ -208,11 +207,23 @@ export function assistant(root:string,store:Store,setup:Setup={}){
     requireThat(config.custom&&config.assignments?.[key]===id&&view.current&&!view.current.closed)
     const {data,instructions}=input as {data:string,instructions:string}
     const fields=JSON.parse(data)
-    requireThat(fields.objective===message&&Array.isArray(fields.knowledge)&&!fields.knowledge.length)
-    requireThat(Object.keys(fields).every(k=>['objective','knowledge','candidate','feedback'].includes(k)))
-    const schema=key==='doer'?'Return only JSON with string fields proposal, evidence and question (none if absent). Each field must be under 600 UTF-8 bytes.':
-      'Return only JSON with decision (accept, revise or ask) and feedback (a short string under 280 UTF-8 bytes, or none).'
-    const text=[instructions,schema,data].join('\n')
+    // Never forward the Talker's output to the Judge. Both see only the
+    // current owner message, even when the remaining engines run locally.
+    if(key==='talker'){
+      shape(fields,'message')
+      requireThat(fields.message===message)
+    }else{
+      requireThat(fields.objective===message&&Array.isArray(fields.knowledge)&&!fields.knowledge.length)
+      if(key==='judge')shape(fields,'knowledge,objective')
+      else requireThat(Object.keys(fields).every(k=>['objective','knowledge','candidate','feedback'].includes(k)))
+    }
+    const schema={
+      talker:'Return only JSON with exactly two string fields mode (chat or delegate) and reply (at most 240 characters).',
+      judge:'Return only JSON with exactly two string fields route (local, memory, owner, peer, compute, permission or stop) and question (at most 240 characters).',
+      doer:'Return only JSON with string fields proposal, evidence and question (none if absent). Each field must be under 600 UTF-8 bytes.',
+      reviewer:'Return only JSON with decision (accept, revise or ask) and feedback (a short string under 280 UTF-8 bytes, or none).'
+    }
+    const text=[instructions,schema[key],data].join('\n')
     requireThat(Buffer.byteLength(text)<=4096&&!mentionsParticipant(text)&&!view.current.replies.some(x=>x.contribution&&
       text.normalize('NFKC').toLowerCase().includes(x.contribution.normalize('NFKC').toLowerCase())),
       'This request contains participant information or is too long.')
@@ -227,7 +238,7 @@ export function assistant(root:string,store:Store,setup:Setup={}){
       'The selected model is unavailable or needs a new check. Open Custom.')
     signal.throwIfAborted()
     const {preview:p}=preview(r,role,'project',text,view)
-    p.agent=true
+    p.agent=key
     try{
       const approval=await review(p,config.prefs.share==='public')
       signal.throwIfAborted()
@@ -303,11 +314,12 @@ export function assistant(root:string,store:Store,setup:Setup={}){
       }
       case 'checkRole':{
         const r=resources().find(x=>x.id===cmd.id)
-        requireThat(r&&r.source!=='device'&&(cmd.role==='planning'||cmd.role==='verification')&&eligible(rolePolicy(cmd.role),r,cmd.role))
+        const key=macRoles.find(key=>roleTasks[key]===cmd.role)
+        requireThat(key&&r&&r.source!=='device'&&eligible(rolePolicy(cmd.role),r,cmd.role))
         const previous=evidence(r,cmd.role,rolePolicy(cmd.role))
         const phase=previous.screen?.grade?.pass&&previous.second&&!previous.second.grade?.pass?'heldout':'onboarding'
         const test=preview(r,cmd.role,phase,probe(cmd.role,phase),view)
-        test.preview.roleCheck=true
+        test.preview.roleCheck=key
         return test
       }
       case 'macChatGPT':{
