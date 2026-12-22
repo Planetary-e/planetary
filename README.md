@@ -1,6 +1,6 @@
 # Planetary
 
-**[Alpha 8 · Choose how to get help](docs/alpha-8.md)** · Use the [Mac app](docs/mac-app.md) for a conversation per project, or run `npm run alpha:8` for the fictional owner workspace. Start without AI, choose help for one job and approve only the text you want to share. Review [provider eligibility](docs/alpha-8-providers.md) before connecting. No account or model weights are required.
+**[Alpha 8 · Choose how to get help](docs/alpha-8.md)** · Use the [Mac app](docs/mac-app.md) for a background personal node with project conversations and optional local Gemma, or run `npm run alpha:8` for the fictional owner workspace. Start without AI, choose help for one job and approve only the text you want to share. Review [provider eligibility](docs/alpha-8-providers.md) before connecting. No account or model weights are required.
 
 **[Alpha 7 private draft](docs/alpha-7.md#try-it-in-your-project)** · With local Gemma, run `npm run alpha:7` and prepare a private draft from a fictional objective and one optional record. Select **Check this draft** for a separate local review. [Multi-agent trials](docs/alpha-7.md#run-the-study) and the [native simulator](docs/alpha-7-mobile.md) run separately. Physical access is off.
 

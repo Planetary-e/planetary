@@ -1,3 +1,4 @@
+import {useNodeAgent,AgentThread,type NodeSession} from './mac-agent.tsx'
 import {useEffect,useRef,useState} from 'react'
 import type {Assistance,AssistAction,Reply} from '../src/eight/assistant.ts'
 import {resumeOrder,type ObjectiveAction} from '../src/objective/contract.ts'
@@ -9,7 +10,7 @@ import {MacPanel,Status,type Panel} from './mac-panels.tsx'
 import './mac.css'
 
 type Props=Omit<ObjectiveProps,'send'>&{
-  info?:Assistance,reply?:Reply,connected:boolean,clearTemporary:()=>void,
+  node?:NodeSession,info?:Assistance,reply?:Reply,connected:boolean,clearTemporary:()=>void,
   send:(action:ObjectiveAction|AssistAction)=>Promise<boolean|undefined>
 }
 type Page='today'|'new'|'project'
@@ -23,9 +24,9 @@ function ProjectIcon({index}:{index:number}){
 }
 
 export function MacWorkspace(props:Props){
-  const {view,send,busy,info,connected,clearTemporary}=props
+  const {view,send,busy,info,connected,clearTemporary,node}=props
   const {current:w,goals}=view
-  const [page,go]=useState<Page>('today')
+  const [page,go]=useState<Page>(node?.job?'project':'today')
   const [panel,setPanel]=useState<Panel>()
   const [collapsed,collapse]=useState(false)
   const [menu,toggle]=useState(false)
@@ -45,12 +46,22 @@ export function MacWorkspace(props:Props){
     .sort((a,b)=>b.at!-a.at!).slice(0,4)
   const roles=connected||!work||onHold(work)?[]:info?.roles.filter(r=>r.current?.usable&&r.selected)??[]
   // No cross-role fallback. Only suggest planning for an open objective.
-  const ask=roles.find(r=>r.role===(choice||'planning'))
+  const local=useNodeAgent(node)
+  const available=!!node&&!!info?.device.local.includes('gemma')&&!connected&&!info.unavailable
+  const useLocal=available&&node.enabled&&(!work||!onHold(work)&&!work.answer?.held)
+  const [submitted,setSubmitted]=useState<string>()
+  const job=work&&work.id===local.job?.project?local.job:undefined
+  useEffect(()=>{
+    if(!submitted||busy)return
+    setSubmitted(undefined)
+    if(useLocal&&work?.goal===submitted)void local.ask(work.id,submitted)
+  },[submitted,busy,work?.id])
+  const ask=useLocal?undefined:roles.find(r=>r.role===(choice||'planning'))
   const key=work?.id??'home'
   const text=drafts[key]??''
   const edit=(value:string)=>setDrafts(d=>({...d,[key]:value}))
-  const action=!work?'Start project':ask?'Review request':'Continue'
-  const placeholder=!work?'What would you like to accomplish?':ask?'What would you like help with?':'Ask about your records or add a next step…'
+  const action=useLocal?'Ask Gemma on this Mac':!work?'Start project':ask?'Review request':'Continue'
+  const placeholder=!work?'What would you like to accomplish?':useLocal?'Message Planetary…':ask?'What would you like help with?':'Ask about your records or add a next step…'
 
   function open(p:Panel){
     if(props.reply?.result&&p!=='review')clearTemporary()
@@ -131,10 +142,22 @@ export function MacWorkspace(props:Props){
     edit(value)
     field.current?.focus()
   }
-  function submit(){
+  async function submit(){
     const value=oneLine(text)
-    if(!value||busy)return
+    if(!value||busy||local.running)return
     more(false)
+    if(useLocal){
+      search('')
+      clearTemporary()
+      if(!work){
+        if(await send({kind:'new',goal:value,criterion:''})){
+          edit('')
+          navigate('project')
+          setSubmitted(value)
+        }
+      }else if(await local.ask(work.id,value))edit('')
+      return
+    }
     if(!work)return act({kind:'new',goal:value,criterion:''})
     if(ask)return request(text.trim())
     if(props.reply?.result)clearTemporary()
@@ -149,23 +172,27 @@ export function MacWorkspace(props:Props){
       }}/>
     <div className="row">
       <button className="icon" aria-label="Add context" title="Add context" onClick={()=>open(work?'context':'memory')}><Icon name="plus"/></button>
-      {roles.length>0&&<button className="quiet" aria-expanded={extras} onClick={()=>more(!extras)}>{ask?.label??'My records'}</button>}
+      {available&&<button className="node-mode" disabled={local.running} aria-pressed={useLocal} title={useLocal?'Turn off local replies':'Enable local replies'}
+        onClick={()=>send({kind:'assist',request:{op:'nodeAgent',enabled:!useLocal}})}>{useLocal?'Gemma · This Mac':'Use Gemma'}</button>}
+      {!useLocal&&roles.length>0&&<button className="quiet" aria-expanded={extras} onClick={()=>more(!extras)}>{ask?.label??'My records'}</button>}
       <button className="privacy" title="Assistance & privacy" aria-label="Assistance & privacy" onClick={()=>open('access')}>
         <Icon name="lock"/><span>{ask?'Review before sharing':'Private on this Mac'}</span>
       </button>
-      <button className="send end" aria-label={action} title={action} disabled={!text.trim()} onClick={submit}><Icon name="up"/></button>
+      <button className="send end" aria-label={action} title={action} disabled={!text.trim()||local.running} onClick={submit}><Icon name="up"/></button>
     </div>
-    {extras&&roles.length>0&&<div className="btns">
+    {!useLocal&&extras&&roles.length>0&&<div className="btns">
       <button className="quiet" onClick={()=>{choose('records');more(false)}}>My records</button>
       {roles.map(r=><button key={r.role} className="quiet" onClick={()=>{choose(r.role);more(false)}}>{r.label}</button>)}
     </div>}
+    {local.error&&<small role="alert">{local.error}</small>}
+    {useLocal&&work&&<small>Uses this goal, {work.localDraft?'your saved draft, ':''}the last exchange and up to three confirmed project notes.</small>}
     {ask&&<small>Only this message goes to {ask.current?.name} after approval.</small>}
   </div>
   const brand=<button className="brand" onClick={()=>navigate('today')}><Mark/>Planetary</button>
   const now=new Date()
   const greeting=now.getHours()<12?'morning':now.getHours()<18?'afternoon':'evening'
   const rail=()=>matchMedia('(max-width:850px)').matches?toggle(!menu):collapse(!collapsed)
-  const heading=first?'What would you like to accomplish?':today?'Good '+greeting+', Inés':'What’s your next goal?'
+  const heading=first?'What would you like to accomplish?':today?'Good '+greeting+(node?'':', Inés'):'What’s your next goal?'
   return <>
     <div className="mac-ui">
       {!panel&&<Status {...props}/>}
@@ -189,7 +216,7 @@ export function MacWorkspace(props:Props){
               </button>)}
             </nav>
             <button className="user" aria-label="Settings" onClick={()=>open('settings')}>
-              <img alt="" className="avatar" src={portrait}/><span className="grow"><strong>Inés Vidal</strong><small>Fictional workspace</small></span><Icon name="sliders"/>
+              {node?<><Mark/><span className="grow"><strong>Personal node</strong><small>On this Mac</small></span></>:<><img alt="" className="avatar" src={portrait}/><span className="grow"><strong>Inés Vidal</strong><small>Fictional workspace</small></span></>}<Icon name="sliders"/>
             </button>
           </aside>
           <main id="main">
@@ -202,7 +229,7 @@ export function MacWorkspace(props:Props){
               <button className="icon" aria-label="Project people" onClick={()=>open('people')}><Icon name="people"/></button>
               <button className="light" onClick={()=>open('plan')}><Icon name="plan"/>Plan</button>
             </header>
-              <Conversation key={work.id} work={work} view={view} query={query} open={open} result={props.reply?.result} act={act}
+              <Conversation local={useLocal} agent={job&&<AgentThread key={job.id} job={job} hasDraft={!!work.localDraft} goal={work.goal} edit={resume} dismiss={local.dismiss} people={()=>open('people')} act={act}/>} activity={(job?.id??'')+(job?.ms??'')} key={work.id} work={work} view={view} query={query} open={open} result={props.reply?.result} act={act}
                 edit={resume} dismiss={()=>{search('');clearTemporary()}} request={ask?request:undefined} provider={ask?.current?.name}/>
               <div className="writer">{work.closed?<button className="light" onClick={()=>open('outcome')}>Review outcome</button>:
                 onHold(work)?<p className="small">This project is on hold. Review it before continuing.</p>:composer}</div>
@@ -215,7 +242,7 @@ export function MacWorkspace(props:Props){
                 </div></div>
                 {composer}
                 {!today?<>
-                  <p className="small">Start privately, without an account or AI. Use fictional details in this preview.</p></>:<>
+                  <p className="small">{node?(useLocal?'Send to start a project and get a local reply. Click Gemma to work without AI.':'Your projects stay on this Mac. No local agent is running.'):'Start privately, without an account or AI. Use fictional details in this preview.'}</p></>:<>
                   <section className="group"><h2>Needs your attention</h2>
                     {pending.map(({id,reason},i)=><button key={id} className="list" onClick={()=>select(id)}>
                       <span className={'tile tone'+(i%2)}><Icon name={reason==='commitment'?'people':reason==='source'?'cal':'plan'}/></span>
@@ -246,6 +273,6 @@ export function MacWorkspace(props:Props){
         </div>
       </fieldset>
     </div>
-    {panel&&<MacPanel {...props} key={panel} panel={panel} open={open} close={close} select={select}/>}
+    {panel&&<MacPanel personal={!!node} {...props} key={panel} panel={panel} open={open} close={close} select={select}/>}
   </>
 }

@@ -11,7 +11,7 @@ import type { MailReview,ObjectiveAction,ObjectiveView } from '../src/objective/
 import { Recovery,type RecoveryAction,type RecoveryState } from './owner-recovery.tsx'
 import { Objectives } from './objective.tsx'
 
-type State=RecoveryState&{eight?:Assistance,reply?:Reply,notice?:string,connections?:ConnectionState,letter?:MailReview,paired?:boolean,view:ObjectiveView,revision:string,
+type State=RecoveryState&{node?:Pick<import('./mac-agent.tsx').NodeSession,'job'|'enabled'>,eight?:Assistance,reply?:Reply,notice?:string,connections?:ConnectionState,letter?:MailReview,paired?:boolean,view:ObjectiveView,revision:string,
   canThink?:boolean,result?:DraftResult,draftSources?:DraftSource[]}
 type Action=AssistAction|RecoveryAction|ObjectiveAction|ConnectionAction|RequestDraft
 export function ObjectiveSession({token}:{token:string|null}){
@@ -235,7 +235,7 @@ export function ObjectiveSession({token}:{token:string|null}){
   },[state])
   if(!state)return <main className="loading-screen">{error?<div role="alert">{error} <button type="button" onClick={()=>location.reload()}>Reload</button></div>:'Opening your objectives…'}</main>
   const Screen=mac&&state.eight?MacWorkspace:Objectives
-  return <PreflightContext.Provider value={advice}><Screen info={state.eight} reply={state.reply}
+  return <PreflightContext.Provider value={advice}><Screen node={mac&&state.node&&token?{...state.node,token,revision:state.revision,expires:state.view.expires}:undefined} info={state.eight} reply={state.reply}
     connected={!!state.connections&&state.connections.mode!=='off'}
     clearTemporary={()=>show(current=>current&&(current.reply?.result||current.delivery||current.letter||current.reply?.message)
       ?{...current,reply:current.reply?.link?current.reply:undefined,delivery:undefined,letter:undefined}:current)}

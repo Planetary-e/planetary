@@ -3,7 +3,64 @@ import AppKit
 import WebKit
 
 extension Planetary {
+    func checkBackground(resume: Bool) async throws {
+        guard let entry, let key = entry.fragment else { fatalError("Missing test node") }
+        var request = URLRequest(url: URL(string: "/api/objectives", relativeTo:entry)!.absoluteURL)
+        request.setValue("Bearer "+key, forHTTPHeaderField: "Authorization")
+        let session = URLSession(configuration: .ephemeral)
+        defer { session.invalidateAndCancel() }
+        window.performClose(nil)
+        precondition(!window.isVisible)
+        for _ in 0..<230 {
+            try await Task.sleep(for:.seconds(1))
+            precondition(!window.isVisible)
+            let (body,_) = try await session.data(for:request)
+            let state = try JSONSerialization.jsonObject(with:body) as! [String:Any]
+            let node = state["node"] as! [String:Any]
+            let job = node["job"] as! [String:Any]
+            if let ms = job["ms"] as? Int {
+                let usage = job["usage"] as! [String:Int]
+                print("Hidden completion in ms",ms,usage)
+                guard let answer = job["outcome"] as? [String:Any], answer["route"] as? String == "local",
+                      let text = answer["text"] as? String, resume ? text.lowercased().contains("bluebell") : text.contains("10"),
+                      usage["completed"]! >= 4, usage["completionTokens"]! > 0 else { print("No reviewed answer with the requested detail"); exit(1) }
+                print("Synthetic agenda",text)
+                showNode()
+                web.callAsyncJavaScript("""
+                  for(let i=0;i<180;i++){
+                    const hit = label => [...document.querySelectorAll('button:enabled')].find(x=>x.textContent.trim()===label)
+                    if(resume){
+                      if(!document.querySelector('.thread-source')&&!document.querySelector('[data-agent]'))return true
+                      if(document.querySelector('[data-agent=complete]')?.innerText.includes(text))hit('Forget draft')?.click()
+                    }else if(document.querySelector('.thread-source')?.innerText.includes('Bluebell'))return true
+                    else if(hit('Save project draft')){
+                      const field=document.querySelector('[aria-label="Review draft"]')
+                      if(field.value.includes('Bluebell'))hit('Save project draft').click()
+                      else{
+                        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(field,field.value+' Meet in room Bluebell.')
+                        field.dispatchEvent(new Event('input',{bubbles:true}))
+                      }
+                    }
+                    else if(document.querySelector('[data-agent=complete]')?.innerText.includes(text))hit('Keep in project…')?.click()
+                    await new Promise(resolve=>setTimeout(resolve,100))
+                  }
+                  return false
+                  """,arguments:["text":text,"resume":resume],in:nil,in:.page) { result in
+                    guard case .success(let ok) = result, ok as? Bool == true, self.handoffs == 0 else {
+                        print("Missing local answer in UI")
+                        exit(1)
+                    }
+                    print("PASS · real agent completed in background and showed its answer after reopen")
+                    NSApp.terminate(nil)
+                }
+                return
+            }
+        }
+        fatalError("Hidden inference timed out")
+    }
+
     func smoke() {
+        let phase = CommandLine.arguments[2]
         let start = CommandLine.arguments[2] == "start"
         // This target never opens the default browser. Test the actual handoff up to that boundary.
         for invalid in ["https://auth.openai.com.invalid/api/accounts/authorize",
@@ -13,7 +70,7 @@ extension Planetary {
         }
         let exercise = """
         const wait = async fn => {
-          for (let i=0;i<100;i++) {
+          for (let i=0;i<180;i++) {
             const found = fn()
             if (found) return found
             await new Promise(resolve=>setTimeout(resolve,70))
@@ -25,6 +82,28 @@ extension Planetary {
         const fill = (field,value) => {
           Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field),'value').set.call(field,value)
           field.dispatchEvent(new Event('input',{bubbles:true}))
+        }
+        if(phase.startsWith('personal')){
+          const agenda='Create a short agenda for a 30 minute team workshop. Reserve 10 minutes for introductions and split the remaining time equally between planning and questions.'
+          const state=async()=>await (await fetch('/api/objectives',{headers:{authorization:'Bearer '+sessionStorage.getItem('planetary.first-owner')}})).json()
+          await wait(()=>document.querySelector('.compose textarea'))
+          const s=await state()
+          if(!s.node?.enabled||s.node.job||s.view.notes.length||s.view.relationships.length)return false
+          if(phase==='personal-resume'){
+            await click(agenda)
+            await wait(()=>document.querySelector('.bar h2')?.textContent===agenda)
+            await wait(()=>document.querySelector('.thread-source')?.innerText.includes('10'))
+            if(document.querySelector('[data-agent]')||s.view.current.contacts.length||s.view.current.canAskGuest)return false
+            fill(document.querySelector('.compose textarea'),'Write a one sentence welcome for our workshop including the room name from my saved draft.')
+            await click('Ask Gemma on this Mac')
+            await wait(()=>document.querySelector('[data-agent=intake]'))
+            return true
+          }
+          if(s.view.goals.length)return false
+          fill(document.querySelector('.compose textarea'),agenda)
+          await click('Ask Gemma on this Mac')
+          await wait(()=>document.querySelector('[data-agent=intake]'))
+          return true
         }
         if(start){
           await click('Assistance & privacy')
@@ -57,10 +136,17 @@ extension Planetary {
         return !location.hash && eight.config.ready && eight.config.prefs.share==='nothing' &&
           eight.auth.state==='disconnected' && !eight.config.log.length && !eight.config.prefs.euros
         """
-        web.callAsyncJavaScript(exercise, arguments: ["start": start], in: nil, in: .page) { result in
+        web.callAsyncJavaScript(exercise, arguments: ["start": start,"phase": phase], in: nil, in: .page) { result in
             guard case .success(let ok) = result, ok as? Bool == true, self.handoffs == (start ? 1 : 0) else {
                 print("Mac WebKit check failed. Browser handoffs",self.handoffs)
                 exit(1)
+            }
+            if phase.hasPrefix("personal") {
+                Task {
+                    do { try await self.checkBackground(resume:phase == "personal-resume") }
+                    catch { fatalError("Background worker check failed") }
+                }
+                return
             }
             print(start ? "PASS · isolated browser handoff, cancellation, offline objective, local test email" : "PASS · reopened saved objective with no sharing or model calls")
             NSApp.terminate(nil)

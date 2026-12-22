@@ -2,7 +2,19 @@
 
 Open **Planetary** in your home Applications folder. Use fictional information only. One owner has a separate conversation for each project. No account or model is required.
 
-## Try a project
+## Personal node
+
+Launch Planetary from Applications. A new personal workspace starts empty. With the verified model files available, type “Create a 30 minute agenda for an exhibition review with three volunteers” and press Return. The label **Gemma · This Mac** identifies local replies. Click it to turn them off. Without a local model, work manually or configure a provider. Nothing runs on a provider just because the app opened.
+
+Close the window with the red button or ⌘W. The node keeps working while the Mac is awake. Click the Dock icon or use the menu bar globe to return. **Stop** cancels a running turn. ⌘Q ends the node and discards temporary messages. Planetary does not start at login or wake a sleeping Mac.
+
+The local dispatcher sees the objective, confirmed target, latest exchange, saved draft and up to three confirmed notes attached to this project. The calculator handles simple exact arithmetic. Otherwise Gemma handles routing, drafting and review as needed. Expand the reply details for time, calls and tokens. Review the answer yourself. A model reviewing its own output can repeat a mistake. The working brief also contains a rule-based outline.
+
+The node keeps the latest exchange and up to four previous exchanges in memory for up to 15 minutes. Changes, an earlier expiry or a project switch clear the temporary conversation. Use **Keep in project…** to review, edit and save a draft of up to 650 characters. The project keeps one such draft, marked unverified, for at most seven days. Replacing it does not extend the deadline. Forgetting a source clears its dependent draft. **Forget draft** removes the saved text. Only owner actions can create tasks or approve collaboration.
+
+## Previous fictional workspace
+
+Use **Planetary → Open Fictional Workspace** to return to the separate Inés workspace. Its records, sign-in and previous settings remain there. The examples below use its seeded documents and scripted participants.
 
 1. Type “What is the minimum order for battery lamps?” and press Return. The fictional supplier quote and minimum total appear immediately. No category, success criterion or model is required. The initial result uses local word matching and existing calculations. It can miss relevant evidence. Expand **Private working brief** for the draft, wider source register and download.
 2. Ask a follow-up or write the next action. With no planning provider selected, Planetary searches current confirmed notes available to this project. A follow-up stays temporary until you choose to keep it. Use **Add as task** to create a checkable item here, **Save private note** for a seven-day observation excluded from AI, or **Use as target** for an explicit success criterion. These actions accept a single line of up to 200 characters. Use **+ → Tell me what changed** for a confirmed fact or correction.
@@ -25,9 +37,13 @@ Use a prepared checkout with Node 24.15 or later in the 24 series, installed npm
 ```sh
 npm run test:mac
 npm run build:mac
+# With previously prepared, verified local model files
+PLANETARY_TEST_MODELS=../models npm run test:mac
 ```
 
 The test opens two successive real AppKit windows using a disposable directory. The test target intercepts browser launches, checks rejected destinations, cancels an actual local sign-in attempt, starts a fictional objective and uses loopback SMTP. It checks persistence after quit, temporary reply removal and zero inference. It does not test a live provider, paid access, physical mobile access, human participation or model quality.
+
+The optional test runs two additional native windows in an empty disposable workspace. It closes the window during real Gemma inference, checks the service directly while hidden and verifies the returned draft in WebKit. It adds a fictional room name to the draft before saving. After a full restart it requests a welcome message without repeating the room name, checks for that name and forgets the draft.
 
 The Mac interface also has a browser regression using a simulated native bridge and fictional provider. To exercise the same interface in the two-node collaboration test, use the [local rehearsal](alpha-8-dialogue.md) environment with both Resonance paths and run the following from the repository root.
 
@@ -41,15 +57,28 @@ In Finder, copy `macos/dist/Planetary.app` to your home Applications folder. Qui
 
 ```sh
 umask 077
-root="$HOME/Library/Application Support/Planetary/Mac Preview"
+root="$HOME/Library/Application Support/Planetary/Personal Node"
 mkdir -p "$root"
 test -d ../models && test ! -e "$root/models" && ln -s "$(cd ../models && pwd -P)" "$root/models"
 ```
 
-The app checks the existing exp030 and exp041 layout and retains the engine's verification on use. A model file is never downloaded or packaged. The packaged app omits the Chromium companion simulation and workshop test launcher. For a contributor rehearsal only, an operator can launch the executable with the same trusted `RESONANCE_CHECKOUT` and `RESONANCE_DEPENDENCIES` paths as the [local rehearsal](alpha-8-dialogue.md). The temporary contributor launcher is under `workspace` in the Mac data directory. Normal Finder launch needs neither. Resonance remains a separate checkout.
+If the personal model folder is absent, Planetary also checks the previous Mac Preview model path. The app checks the existing exp030 and exp041 layout and retains the engine's verification on use. A model file is never downloaded or packaged. The packaged app omits the Chromium companion simulation and workshop test launcher. ## Local contributor sessions
+
+Finder uses a prepared **Local Network** folder beside the workspace. From the [local rehearsal](alpha-8-dialogue.md) environment, with trusted paths and matching pinned dependencies, prepare it once. Skip this step if configured. Keep the dependency directory available between launches.
+
+```sh
+umask 077
+net="$HOME/Library/Application Support/Planetary/Local Network"
+mkdir -p "$net"
+ln -s "$RESONANCE_CHECKOUT" "$net/checkout"
+ln -s "$RESONANCE_DEPENDENCIES" "$net/dependencies"
+python3 macos/verify-node.py
+```
+
+The check runs the built node with a disposable home and two scripted participants, actual loopback Resonance transport, a free-form question, reply and withdrawal. Developer launch can also pass both paths directly. With a confirmed goal, open **People → Connect to this project → Ask a contributor on Resonance** and prepare a contributor view. Use **Show contributor file in Finder** and open the file in a separate browser profile on this Mac. Review each side separately. Only the approved messages enter the exchange. No remote discovery, real email delivery or public endpoint is enabled.
 
 ## Local boundary
 
 The AppKit window hosts the project conversation interface over the existing owner service in a nonpersistent WebKit view. A private pipe delivers a fresh loopback URL to the window. The temporary HTML launcher is removed at startup. The child binds to 127.0.0.1 and shuts down when its input pipe closes. The app limits navigation to the owner page and sends only the sign-in destination with a loopback callback or the ChatGPT usage page to the default browser. Native confirmation and file dialogs support the existing review and export flows.
 
-The owner store, recovery records and witness live in separate subdirectories of `~/Library/Application Support/Planetary/Mac Preview`. They share one machine and failure domain. Keep that folder private. Removing the app preserves those files. Deleting the directory can lose work and invalidate backups. This preview does not automate migration, a second recovery destination or protection against a compromised Mac. System browser sign-in, actual backup file selection and restore need separate manual validation on the installed build. Continue to use the [existing recovery rehearsal](alpha-7.md#back-up-or-restore) in its own workspace.
+The owner store, recovery records and witness live in separate subdirectories of `~/Library/Application Support/Planetary/Personal Node` or `~/Library/Application Support/Planetary/Mac Preview`. They share one machine and failure domain. Keep that folder private. Removing the app preserves those files. Deleting the directory can lose work and invalidate backups. This preview does not automate migration, a second recovery destination or protection against a compromised Mac. System browser sign-in, actual backup file selection and restore need separate manual validation on the installed build. Continue to use the [existing recovery rehearsal](alpha-7.md#back-up-or-restore) in its own workspace.

@@ -10,7 +10,7 @@ import {downloadBrief} from './objective.tsx'
 
 type Work=NonNullable<ObjectiveView['current']>
 type Props={
-  work:Work,view:ObjectiveView,query:string,open:(p:Panel)=>void,
+  agent?:React.ReactNode,local?:boolean,activity?:string,work:Work,view:ObjectiveView,query:string,open:(p:Panel)=>void,
   result?:Reply['result'],dismiss:()=>void,edit:(text:string)=>void,
   act:(action:ObjectiveAction)=>void,request?:(text:string)=>void,provider?:string
 }
@@ -21,7 +21,7 @@ export function onHold(w:Work){
 
 // Never turn a question, a suggested criterion or a quoted instruction into
 // a decision. A click records only the text shown, in the current revision.
-export function Conversation({work:w,view,query,open,result,dismiss,edit,act,request,provider}:Props){
+export function Conversation({agent,activity,local,work:w,view,query,open,result,dismiss,edit,act,request,provider}:Props){
   const scroll=useRef<HTMLDivElement>(null)
   const updates=view.notes.filter(n=>n.project===w.id&&n.at&&n.state!=='outdated').reverse()
   const held=onHold(w)
@@ -50,19 +50,24 @@ export function Conversation({work:w,view,query,open,result,dismiss,edit,act,req
   </label>
   useEffect(()=>{
     const node=scroll.current!
-    node.scrollTop=query||result||updates.length||added.length?node.scrollHeight:0
-  },[w.id,updates.length,query,result?.at,added.length])
+    node.scrollTop=agent||query||result||updates.length||added.length?node.scrollHeight:0
+  },[w.id,activity,updates.length,query,result?.at,added.length])
   return <div ref={scroll} className="scroll" id="thread">
     <div className="thread">
       <div className="bubble">{w.goal}</div>
       {w.confirmed&&w.criterion!==w.goal&&<p className="note-line">Your target · {w.criterion}</p>}
+      {w.localDraft&&<div className="thread-source">
+        <small>Saved draft · Unverified · Until {new Date(w.localDraft.until).toLocaleDateString()}</small>
+        <p>{w.localDraft.text}</p>
+        <button className="quiet" onClick={()=>act({kind:'forgetLocalDraft',project:w.id})}>Forget draft</button>
+      </div>}
       {updates.map(n=><div key={n.id}>
         <div className="bubble">{n.text}</div>
         <div className="note-line"><small>{n.source} · {n.state} · Until {new Date(n.until).toLocaleDateString()}</small>
           <button className="quiet" onClick={()=>open('context')}>Review</button></div>
       </div>)}
       {query&&<div className="bubble">{query}</div>}
-      <div className="answer" aria-live="polite"><Mark/><div className="grow">
+      {agent??<div className="answer" aria-live="polite"><Mark/><div className="grow">
         {w.closed?<p>{w.closed.outcome}</p>:held?<><p>{w.verdict}</p>
           <button className="suggest" onClick={()=>open(w.catchUp.conflicts.length?'context':'plan')}>Review the hold</button></>:result?<>
           <p className="temporary">{result.text}</p>
@@ -79,7 +84,7 @@ export function Conversation({work:w,view,query,open,result,dismiss,edit,act,req
             <button className="quiet" onClick={()=>open('people')}>Review offers</button></p>}
           {!query&&w.reason!=='criterion'&&w.reason!=='tasks'&&<p>{focusToday(w)}</p>}
           {!query&&updates.length>0&&<p className="small">Saved here as {updates[updates.length-1].state}. Review the source before relying on it.</p>}
-          {!query&&!matches.length&&!people.length&&!added.length&&!updates.length&&!w.usage&&w.reason==='criterion'&&
+          {!local&&!query&&!matches.length&&!people.length&&!added.length&&!updates.length&&!w.usage&&w.reason==='criterion'&&
             <p>I started a private brief. I couldn’t find a close match in your confirmed notes.</p>}
           {!query&&w.usage&&<p>{w.plan.strategy}</p>}
           {query&&<>
@@ -105,7 +110,7 @@ export function Conversation({work:w,view,query,open,result,dismiss,edit,act,req
             <button className="quiet" onClick={()=>downloadBrief(w.report)}>Download private report</button>
           </details>
         </>}
-      </div></div>
+      </div></div>}
     </div>
   </div>
 }

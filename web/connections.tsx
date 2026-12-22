@@ -7,6 +7,7 @@ const button='button button-secondary'
 type Props={state:ConnectionState,work:NonNullable<ObjectiveView['current']>,send:(cmd:ConnectionAction)=>void}
 export function Connections({state,work,send}:Props){
   const [code,type]=useState('')
+  const reveal=(window as Window & {webkit?:{messageHandlers?:{planetaryContributor?:{postMessage:(command:string)=>void}}}}).webkit?.messageHandlers?.planetaryContributor
   const project=work.id
   const {mode}=state
   if(work.closed)return null
@@ -22,7 +23,7 @@ export function Connections({state,work,send}:Props){
     </details>}
     {privateOnly?<p>Keeping this work private.</p>:!ready?<p>Confirm the success criterion and resolve any holds before working with others.</p>:state.peer?<><details className="ob-inset">
       <summary>Ask a contributor on Resonance</summary>
-      <p>Prepare a separate contributor view for ten minutes. Both people must agree before connecting. Approve each message separately. You can allow one clarification.</p>
+      <p>This private local session uses Resonance on this Mac. Prepare a separate contributor view for ten minutes. Both people must agree before connecting. Approve each message separately. You can allow one clarification.</p>
       <button className={button} onClick={()=>send({kind:'connect',via:'contributor',project,approved:true})}>Prepare contributor view</button>
     </details>
     {state.workshop&&<details className="ob-inset">
@@ -32,7 +33,7 @@ export function Connections({state,work,send}:Props){
       <p>Each person decides what to share. The team’s messages and decision stay out of your personal history.</p>
       {work.goal.length>240?<small>This notebook only accepts goals up to 240 characters.</small>:
       <button className={button} onClick={()=>send({kind:'connect',via:'workshop',goal:work.goal,project,approved:true})}>Copy goal and open workshop</button>}
-    </details>}</>:<p>Local Resonance is unavailable. You can still work alone or use test email.</p>}
+    </details>}</>:<p>Local Resonance is unavailable. You can still work independently.</p>}
   </details>
   return <section className="card">
     <div className="eyebrow">Private session · This computer</div>
@@ -48,7 +49,8 @@ export function Connections({state,work,send}:Props){
       <p>Open the project in the companion window. Changes appear here automatically.</p>
     </>:mode==='contributor'?<>
       <h2>Contributor session</h2>
-      <p>While the invitation is open, use <strong>contributor.html</strong> beside your private launcher in a separate browser profile. Review the exchange below. The reply is temporary.</p>
+      {reveal?<><p>Open the contributor file in a separate browser profile on this Mac. Keep the link private. The reply is temporary.</p>
+        <button className={button} onClick={()=>reveal.postMessage('reveal')}>Show contributor file in Finder</button></>:<p>While the invitation is open, use <strong>contributor.html</strong> beside your private launcher in a separate browser profile. Review the exchange below. The reply is temporary.</p>}
     </>:<>
       <h2>Workshop in progress</h2>
       <p>Open the workshop folder beside your private launcher. Use the organizer and contributor open.html files in separate profiles. The guest uses test email in the venue folder.</p>

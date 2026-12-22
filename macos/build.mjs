@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process'
-import {copyFileSync,cpSync,existsSync,lstatSync,mkdirSync,mkdtempSync,readFileSync,renameSync,rmSync} from 'node:fs'
+import {copyFileSync,cpSync,existsSync,lstatSync,mkdirSync,mkdtempSync,readFileSync,renameSync,rmSync,symlinkSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -51,7 +51,14 @@ try {
   run('/usr/bin/codesign',['--force','--sign','-',app])
   run('/usr/bin/codesign',['--verify','--deep','--strict',app])
   if(test){
-    for (const phase of ['start','resume']) run(exe,[join(scratch,'fictional'),phase],{timeout:35000})
+    for (const phase of ['start','resume']) run(exe,[join(scratch,'fictional'),phase],{timeout:50000})
+    if(process.env.PLANETARY_TEST_MODELS){
+      const isolated=join(scratch,'personal')
+      mkdirSync(isolated,{mode:0o700})
+      symlinkSync(resolve(process.env.PLANETARY_TEST_MODELS),join(isolated,'models'))
+      run(exe,[isolated,'personal'],{timeout:260000})
+      run(exe,[isolated,'personal-resume'],{timeout:260000})
+    }
   } else {
     mkdirSync(resolve(output,'..'),{recursive:true})
     if (existsSync(output)) renameSync(output,join(scratch,'previous.app'))

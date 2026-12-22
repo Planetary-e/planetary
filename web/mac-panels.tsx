@@ -12,7 +12,7 @@ const titles={
   outcome:'Review & finish',review:'Review request',email:'Test email'
 }
 export type Panel=keyof typeof titles
-type Props=ObjectiveProps & {reply?:import('../src/eight/assistant.ts').Reply,panel:Panel,open:(panel:Panel)=>void,close:()=>void,select:(id:string)=>void}
+type Props=ObjectiveProps & {personal?:boolean,reply?:import('../src/eight/assistant.ts').Reply,panel:Panel,open:(panel:Panel)=>void,close:()=>void,select:(id:string)=>void}
 
 export function Status({error,notice,busy,cancel}:Pick<ObjectiveProps,'error'|'notice'|'busy'|'cancel'>){
   if(!busy&&!error&&!notice)return null
@@ -52,7 +52,7 @@ export function MacPanel(props:Props){
           {!results.length&&<p>No matching projects.</p>}
         </>}
         {panel==='settings'&&<>
-          <p>Inés Vidal · Fictional workspace<br/>Your projects and the key to open them stay on this Mac. Use fictional information only.</p>
+          <p>{props.personal?'Personal node · Close the window to keep working in the background. Quit Planetary to stop.':'Inés Vidal · Fictional workspace'}<br/>Your projects and the key to open them stay on this Mac. Keep sensitive information out until security review.</p>
           {link('access')}{link('memory')}{link('learning')}{link('backup')}
         </>}
         {panel==='access'&&welcome}
@@ -90,7 +90,7 @@ export function MacPanel(props:Props){
             <ResetWarnings/>
             {(w.canAskGuest||letter)&&link('email',letter?'Review Mira’s reply':'Ask a guest by test email')}
             <Dependency work={w} send={send}/>
-            <People work={w} send={send} view={view}/>{connections}{consultation}
+            {!props.personal&&<People work={w} send={send} view={view}/>}{connections}{consultation}
           </>}
           {panel==='email'&&(letter||w.canAskGuest?<Guest view={view} send={send} letter={letter} dismiss={close} expanded/>:<p>No guest reply available. The test mailbox allows one attempt per workspace.</p>)}
           {panel==='outcome'&&<>

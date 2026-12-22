@@ -1,0 +1,123 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {mkdtempSync,realpathSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {setImmediate} from 'node:timers/promises'
+import {firstOwner} from '../scripts/first-owner.ts'
+import {nodeAgent} from '../src/eight/node-agent.ts'
+import {fresh,change,display,forBackup} from '../src/objective/workspace.ts'
+
+const goal='Develop an open-source European consortium with a commercial partner'
+const now=Date.now()
+const signal=new AbortController().signal
+const project=()=>change(fresh(now,true),{kind:'new',goal,criterion:'Review the first draft.'},now,signal)
+const ask=(project:string,message:string)=>({kind:'ask',project,message,previous:null,approved:true as const})
+
+test('personal node starts empty, has no pretend recipients and invalidates drafts with their sources',async()=>{
+  const state=await project()
+  const id=state.selected!
+  const note={text:'Meeting at noon.',source:'Owner',id:'one',project:id,until:now+60000,state:'confirmed' as const}
+  state.notes.push(note,{...note,id:'other',text:'Exclude other project.',project:'another'})
+  const view=display(state,now).current!
+  assert(!view.contacts.length&&!view.canAskGuest)
+  assert(!view.report.includes('FICTIONAL'))
+  const saved=await change(state,{kind:'keepLocalDraft',project:id,text:'Meet before lunch.',approved:true},now,signal)
+  assert.deepEqual(display(saved,now).current?.localDraft?.sources,['one'])
+  assert(!display(saved,now+60001).current?.localDraft)
+  assert(!display(forBackup(saved,['one']),now).current?.localDraft)
+  const removed=await change(saved,{kind:'forgetNote',id:'one'},now,signal)
+  assert(!display(removed,now).current?.localDraft)
+  assert.deepEqual(await change(saved,{kind:'erase'},now,signal),fresh(now,true))
+})
+
+test('real dispatcher limits both initial and follow-up context, rejects replays, clears on invalidation',async()=>{
+  const state=await project()
+  const id=state.selected!
+  const note={text:'Tuesday',source:'Owner',id:'one',project:id,until:now+60000,state:'confirmed' as const}
+  state.notes.push(note,{...note,id:'two',text:'Secret A',project:'elsewhere'},
+    {...note,id:'three',text:'Secret B',state:'unverified'},{...note,id:'four',text:'Secret C',until:now-1})
+  const view=display(state,now)
+  const inputs:string[]=[]
+  let valid=true
+  // Only the model is a double in this boundary test.
+  const worker=nodeAgent(async()=>({async close(){},async choose(input){
+    inputs.push(JSON.stringify(input))
+    return 'intake' in (input as object)?'{"mode":"delegate","reply":""}':'{"route":"owner","question":"Which format?"}'
+  }}))
+  const cmd=ask(id,'Prepare a draft')
+  worker.submit(cmd,view,()=>valid)
+  assert.throws(()=>worker.submit(cmd,view,()=>valid))
+  await setImmediate()
+  const prior=worker.status()!
+  assert.equal(prior.outcome?.route,'owner')
+  assert.throws(()=>worker.submit(cmd,view,()=>valid))
+  worker.submit({...ask(id,'Short briefing'),previous:prior.id},view,()=>valid)
+  await setImmediate()
+  assert.equal(inputs.length,4)
+  assert.match(inputs[3],/Tuesday/)
+  assert.match(inputs[3],/Which format/)
+  assert(!inputs.join().includes('Secret'))
+  assert.equal(worker.status()?.until,prior.until)
+  valid=false
+  assert(!worker.status())
+  await worker.close()
+})
+
+test('late inference after cancel cannot post results',async()=>{
+  const view=display(await project(),now)
+  let finish!:(value:string)=>void
+  const deferred=new Promise<string>(resolve=>{finish=resolve})
+  let closed=false
+  const node=nodeAgent(async()=>({async close(){closed=true},async choose(){return deferred}}))
+  node.submit(ask(view.current!.id,goal),view,()=>true)
+  await setImmediate()
+  node.discard()
+  finish('{"mode":"chat","reply":"Late result"}')
+  await node.close()
+  assert(closed&&!node.status())
+})
+
+test('local HTTP job requires owner, origin, revision, explicit local mode and exact project',async()=>{
+  const root=realpathSync(mkdtempSync(join(tmpdir(),'node-owner-')))
+  const before=process.env.PLANETARY_RUNTIME
+  process.env.PLANETARY_RUNTIME=root
+  const app=await firstOwner(undefined,true,{},undefined,{},undefined,{
+    device:{os:'darwin',arch:'arm64',cpu:'fixture',ram:16,free:8,accelerator:'test',local:['gemma']}
+  },true)
+  try{
+    const {origin,hash}=new URL(app.url)
+    const headers={authorization:'Bearer '+hash.slice(1),origin,'content-type':'application/json'}
+    const get=async()=>await (await fetch(origin+'/api/objectives',{headers})).json()
+    let state=await get()
+    const post=(path:string,command:unknown,revision=state.revision,from=origin)=>fetch(origin+'/api/'+path,{
+      headers:{...headers,origin:from},method:'POST',body:JSON.stringify({revision,expires:null,command})})
+    assert.equal(state.view.notes.length,0)
+    const initial=state.revision
+    assert((await post('objectives',{kind:'new',goal:'17 * 23',criterion:''})).ok)
+    state=await get()
+    const cmd=ask(state.view.current.id,'17 * 23')
+    assert(!(await fetch(origin+'/api/agent')).ok)
+    assert(!(await post('agent',cmd,initial)).ok)
+    assert(!(await post('agent',cmd,state.revision,'https://example.invalid')).ok)
+    assert(!(await post('agent',{...cmd,approved:false})).ok)
+    assert(!(await post('agent',{...cmd,project:'other'})).ok)
+    assert(!(await post('agent',{...cmd,provider:'external'})).ok)
+    assert((await post('agent',cmd)).ok)
+    const job=(await get()).node.job
+    assert.equal(job.outcome.text,'391')
+    assert.equal(job.usage.completed,0)
+    assert(!(await post('agent',cmd)).ok)
+    assert(!(await post('agent',{kind:'cancel',id:'wrong'})).ok)
+    assert((await post('agent',{kind:'cancel',id:job.id})).ok)
+    assert((await post('assist',{kind:'assist',request:{op:'manual'}})).ok)
+    state=await get()
+    assert(!state.node.enabled&&!state.node.job)
+    assert(!(await post('agent',cmd)).ok)
+  }finally{
+    await app.close()
+    if(before===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=before
+    rmSync(root,{recursive:true,force:true})
+  }
+})

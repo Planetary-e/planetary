@@ -39,11 +39,11 @@ function fixture(t:import('node:test').TestContext){
     else process.env.PLANETARY_RECOVERY_DIR=dir
     rmSync(root,{recursive:true,force:true})
   })
-  function open(id:string){
+  function open(id:string,personal=false){
     process.env.PLANETARY_RUNTIME=join(root,id)
-    const b=firstStore('first-owner',()=>now)
+    const b=firstStore('first-owner',()=>now,personal)
     books.add(b)
-    if(!b.workspace())b.saveWorkspace(fresh(now))
+    if(!b.workspace())b.saveWorkspace(fresh(now,personal))
     return b
   }
   async function edit(b:Book,cmd:ObjectiveAction){
@@ -449,4 +449,30 @@ test('Recovery · a failed ordinary save leaves all three records at the last co
   const target=open('target')
   target.restore(archive,code)
   assert.deepEqual(target.workspace()!.goals[0].extra,['First committed task.'])
+})
+
+test('Recovery · saved drafts and workspaces stay separate from rehearsals',async t=>{
+  const {source:rehearsal,open,close,edit,view}=fixture(t)
+  const personal=open('personal',true)
+  assert.equal(personal.initial.projects.length,0)
+  assert.equal(view(personal).notes.length,0)
+  await edit(personal,start)
+  const project=view(personal).current!.id
+  const draft='Set aside a quiet room.'
+  await edit(personal,{kind:'keepLocalDraft',approved:true,project,text:draft})
+  const {archive,code}=personal.backup()
+  assert(!archive.includes(draft))
+  close(personal)
+  assert.throws(()=>rehearsal.reviewBackup(archive,code))
+  assert.throws(()=>rehearsal.restore(archive,code))
+  const destination=open('destination',true)
+  const {review}=destination.reviewBackup(archive,code)
+  destination.restore(archive,code,review)
+  assert.equal(view(destination).current?.localDraft?.text,draft)
+  assert.equal(view(destination).current?.contacts.length,0)
+  const next=destination.backup()
+  await edit(destination,{kind:'forgetLocalDraft',project})
+  close(destination)
+  const empty=open('empty',true)
+  assert.throws(()=>empty.restore(next.archive,next.code))
 })

@@ -27,6 +27,7 @@ export type MailReview={status:'declined'|'withdrawn'|'reply',text:string}
 export type Reflection={earlier?:{question:string,text:string}[],at:number,until:number,engine:string,question:string,text:string,check:string,held:boolean}
 export const resumeOrder=['conflict','hold','missing','commitment','source','criterion','assess','tasks'] as const
 export type ResumeReason=typeof resumeOrder[number]
+export type LocalDraft={text:string,sources:string[],at:number,until:number}
 export type ObjectiveView={
   roleNotes:RoleNote[]
   otherProjects:{id:string,reason:ResumeReason}[],
@@ -39,7 +40,7 @@ export type ObjectiveView={
   resources:Assignment,spent:{calls:number,input:number,output:number,ms:number},
   procedure?:ProcedureView,now:number,relationships:{id:string,name:string,until:number}[],expires?:number,goals:{id:string,goal:string,closed:boolean}[],notes:Note[],learning?:LearningView,
   current?:{
-    reason:ResumeReason,
+    localDraft?:LocalDraft,reason:ResumeReason,
     approach:string,offers:Record<string,{role:string,why:string}>,
     availableHeadings?:Record<string,string>,pool:Note[],projectContext:string[],answer?:Reflection,canAsk:boolean,catchUp:ReturnType<typeof import('./continuity.ts').catchUp>,canAskGuest:boolean,
     memoryEngine:string,memoryLimit:number,canLookup:boolean,nextMemoryCheck?:string,study?:MemoryStudyView,
@@ -50,6 +51,8 @@ export type ObjectiveView={
     report:string,verdict:string,closed?:{success:boolean,outcome:string},usage?:{calls:number,input:number,output:number,ms:number}}
 }
 export type ObjectiveAction=
+  | {kind:'keepLocalDraft',project:string,text:string,approved:true}
+  | {kind:'forgetLocalDraft',project:string}
   | OutcomeDecision
   | CheckConditions
   | {kind:'new',goal:string,criterion:string}

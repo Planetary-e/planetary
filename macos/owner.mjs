@@ -13,7 +13,7 @@ process.env.PLANETARY_RECOVERY_DIR = join(root, 'recovery')
 process.env.PLANETARY_RECOVERY_WITNESS_DIR = join(root, 'witness')
 process.env.PLANETARY_RUNTIME = join(root, 'workspace')
 const {connect} = localOptions()
-const app = await firstOwner(undefined, true, {}, undefined, {connect,disableCompanion:true}, undefined, {})
+const app = await firstOwner(undefined, true, {}, undefined, {connect,disableCompanion:true}, undefined, {}, process.argv.includes('--personal'))
 // The private pipe replaces the browser launcher. No reusable URL on disk.
 unlinkSync(app.launcher)
 let stopping = false

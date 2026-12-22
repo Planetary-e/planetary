@@ -1,3 +1,4 @@
+import {nodeAgent} from '../src/eight/node-agent.ts'
 import {assistant,type Setup} from '../src/eight/assistant.ts'
 import { draftSources } from '../src/objective/draft-source.ts'
 import { ownerConnections,localOptions,type Options } from './owner-connections.ts'
@@ -23,14 +24,21 @@ import { runtime,nodeDirectory,writeLauncher } from '../src/runtime.ts'
 import { changeStudy,preview,studyView,type Pending,type PersonalResult } from '../src/tools/personal-advice.ts'
 import { change,display,expiration,fresh,type Services } from '../src/objective/workspace.ts'
 
-export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:Services={},pair?:Consultation,options?:Options,draftEngine?:DraftEngine,setup?:Setup) {
+export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:Services={},pair?:Consultation,options?:Options,draftEngine?:DraftEngine,setup?:Setup,personal=false) {
   requireThat(!options||alpha4&&!pair)
   const comparison=privateComparison()
   const name='first-owner'
-  const store=firstStore(name)
-  if(alpha4&&!store.workspace())store.saveWorkspace(fresh(Date.now()))
+  const store=firstStore(name,Date.now,personal)
+  if(alpha4&&!store.workspace())store.saveWorkspace(fresh(Date.now(),personal))
   requireThat(!setup||!!options)
   const eight=setup&&assistant(nodeDirectory('a',name),store,setup)
+  requireThat(!personal||eight&&store.workspace()?.personal===true)
+  const agent=personal?nodeAgent():undefined
+  function localEnabled(){
+    if(!agent||!eight)return false
+    const {device,config,unavailable}=eight.status()
+    return !unavailable&&device.local.includes('gemma')&&(config.localAgent??!config.ready)
+  }
   function workspace(){
     const state=store.workspace()
     // The legacy model switches are independent of this node's new policy.
@@ -68,7 +76,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
       view.resources.dependency==='gemma'&&work?.confirmed&&!work.closed&&!work.grounding?.blocked&&
       !work.answer?.held&&!work.catchUp.conflicts.length&&work.plan.mode!=='reconsider'
     const sources=canThink&&work&&(!view.resources.memory||view.resources.memory==='gemma')?draftSources(work):[]
-    return {revision,...attached(),view,eight:eight?.status(),recovery:pair?undefined:store.recoveryState(),canThink:canThink||undefined,draftSources:sources.length?sources:undefined}
+    return {revision,...attached(),view,node:agent?{enabled:localEnabled(),job:agent.status()}:undefined,eight:eight?.status(),recovery:pair?undefined:store.recoveryState(),canThink:canThink||undefined,draftSources:sources.length?sources:undefined}
   }
   const server=createServer(async (req,res)=>{
     try{
@@ -80,12 +88,20 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         await contributionRequest(exchange,req,res,origin,token,()=>({revision,busy:!!active,view:display(workspace()!,Date.now())}),!!connections)
         return
       }
+      const local=agent&&path==='/api/agent'
       const objectives=alpha4&&path==='/api/objectives'
       const managing=connections&&path==='/api/connections'
       const recovery=alpha4&&!pair&&path==='/api/recovery'&&req.method==='POST'
       const assisting=eight&&path==='/api/assist'&&req.method==='POST'
       const reasoning=seven&&path==='/api/reasoning'&&req.method==='POST'
-      requireThat((objectives||managing||recovery||reasoning||assisting||!eight&&path==='/api/first')&&req.headers.authorization==='Bearer '+token)
+      requireThat((local||objectives||managing||recovery||reasoning||assisting||!eight&&path==='/api/first')&&req.headers.authorization==='Bearer '+token)
+      if(agent)res.setHeader('Cache-Control','no-store')
+      if(local&&req.method==='GET'){
+        requireThat(req.headers['x-planetary-revision']===revision)
+        res.setHeader('Content-Type','application/json')
+        res.end(JSON.stringify({job:agent.status()}))
+        return
+      }
       let personalResult:PersonalResult|undefined
       let answer:Review|undefined,tools:ToolResponse|undefined,advice:Advice|undefined,comparisonFailed=false
       if(req.method==='POST'){
@@ -94,7 +110,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         let size=0
         for await(const chunk of req){
           size+=chunk.length
-          requireThat(size<=(recovery?4*1024*1024+1024:reasoning?32768:objectives?16384:4096))
+          requireThat(size<=(recovery?4*1024*1024+1024:reasoning?32768:objectives||local?16384:4096))
           chunks.push(chunk)
         }
         const data=JSON.parse(Buffer.concat(chunks).toString())
@@ -104,6 +120,19 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         // exact session the owner saw, never for a replacement device.
         const revoke=managing&&command.kind==='disconnect'&&typeof command.grant==='string'&&command.grant===connections.state().grant
         requireThat(!closed&&(expected===revision||revoke),'This view has changed. Reload before continuing.')
+        if(local){
+          shape(data,'command,expires,revision')
+          const state=workspace()
+          const current=()=>!closed&&!active&&revision===expected&&connections?.state().mode==='off'
+          requireThat(current()&&localEnabled()&&state?.personal&&data.expires===(expiration(state)??null)&&
+            (!data.expires||now<data.expires)&&!res.destroyed)
+          agent.submit(command,display(state,now),current)
+          res.setHeader('Content-Type','application/json')
+          res.end(JSON.stringify({job:agent.status()}))
+          return
+        }
+        // No temporary answer survives an edit, permission change or new session.
+        agent?.discard()
         if(assisting){
           shape(data,'command,expires,revision')
           shape(command,'kind,request')
@@ -425,7 +454,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
     active?.abort()
     server.close()
     server.closeAllConnections()
-    await Promise.all([once(server,'close'),connections?.close()])
+    await Promise.all([once(server,'close'),connections?.close(),agent?.close()])
     store.close()
   }}
 }

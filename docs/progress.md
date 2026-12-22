@@ -1,5 +1,11 @@
 # Engineering progress
 
+## A personal Mac node that stays active · 22 December 2026
+
+[Decision 117](decisions/117-mac-node.md) connects the Mac composer to the existing agent dispatcher and separates the fictional workspace. In the [native check](mac-app.md), closing the window during intake allowed the node to finish a 30-minute agenda in 44.476 seconds (four Gemma calls, 1,202 input and 941 output tokens). After adding “Bluebell” only to the reviewed draft and restarting, a second request for a welcome message named the right room. It took 45.081 seconds (four calls, 1,522 input and 961 output tokens). Both results appeared after reopening. The test removed the draft. Cold starts and repeated reviews remain slow. This single synthetic example establishes continuity, with no evidence of general reasoning quality or improvement through training.
+
+The separately tested signed node exchanged an approved question and free-form answer with a second local role over real Resonance. Withdrawal cleared the answer. The tests used scripted interactions, local credentials, a loopback relay and no real outreach. The five offline sovereignty checks still passed. No remote service, login item or paid inference was enabled. Sensitive personal deployment and production communications remain unverified.
+
 ## One workspace with project conversations · 22 December 2026
 
 The [Mac preview](mac-app.md) opens directly into a first objective or Today. Project conversations reuse the owner service, scoped records and existing authorization checks. Native WebKit tests cover sign-in handoff up to the browser boundary, cancellation, project creation, test mail and restart. The browser regression checks project isolation, forgetting and disclosure with a provider double. No new personal deployment or live inference is implied.

@@ -13,7 +13,7 @@ type Trial=Resource&{role:Responsibility,at:number,phase:Phase|'project',ms:numb
   grade?:Grade,failed?:boolean,feedback?:'helped'|'wrong'}
 export type Preferences={priority:'quality'|'private'|'cost'|'balance',share:'nothing'|'public'|'each'|'categories',categories:Responsibility[],euros:number}
 type Choice={id:string,previous?:string,version:number}
-type Choices={version:string,ready:boolean,prefs:Preferences,routes:Partial<Record<Responsibility,Choice>>,log:Trial[]}
+type Choices={localAgent?:boolean,version:string,ready:boolean,prefs:Preferences,routes:Partial<Record<Responsibility,Choice>>,log:Trial[]}
 const initial=():Choices=>({version:qualificationVersion,ready:false,prefs:{priority:'balance',share:'nothing',categories:[],euros:0},routes:{},log:[]})
 type Store={readChoices():Choices|undefined,saveChoices(value:Choices):void}
 type Plan=ReturnType<typeof chatgpt>
@@ -21,6 +21,7 @@ export type Setup={device?:Device,chat?:Omit<Plan,'forget'>&{forget?:()=>void},s
 export type Command=
   | {op:'manual'|'disconnect'|'models'|'server'|'status'}
   | {op:'connect',profile?:string}
+  | {op:'nodeAgent',enabled:boolean}
   | {op:'configure',prefs:Preferences}
   | {op:'select',role:Responsibility,id:string}
   | {op:'undo'|'remove',role:Responsibility}
@@ -110,7 +111,7 @@ export function assistant(root:string,store:Store,setup:Setup={}){
   function reset(erase=false){
     discard()
     models=[]
-    save(initial())
+    save({...initial(),localAgent:false})
     if(erase)chat.forget?.()
   }
   async function run(cmd:Command,view:ObjectiveView,signal:AbortSignal):Promise<Reply>{
@@ -122,7 +123,12 @@ export function assistant(root:string,store:Store,setup:Setup={}){
     switch(cmd.op){
       case 'status':return {}
       case 'configure':save({...config,prefs:check(cmd.prefs)});return {}
-      case 'manual':save({...config,ready:true,routes:{},prefs:{...prefs,share:'nothing',categories:[]}});return {}
+      case 'nodeAgent':{
+        requireThat(typeof cmd.enabled==='boolean'&&device.local.includes('gemma'))
+        save({...config,localAgent:cmd.enabled})
+        return {}
+      }
+      case 'manual':save({...config,localAgent:false,ready:true,routes:{},prefs:{...prefs,share:'nothing',categories:[]}});return {}
       case 'connect':{
         const link=await chat.start(cmd.profile)
         requireThat(new URL(link).origin==='https://auth.openai.com')
