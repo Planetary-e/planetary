@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 7 · Preserve quality at the edge · 22 December 2026
+
+[EXP-134](experiments/EXP-134.md) failed the [prospective screen](alpha-7-edge.md). The all-local network produced four usable results against six for the frontier network and two for a fresh local writer. It reached all required contacts but two asked for clarification without providing essential evidence. Test bounded partial answers before changing any route.
+
 ## Alpha 7 · Use different models for different jobs · 21 December 2026
 
 [EXP-133](experiments/EXP-133.md) used Luna for questions and contributions, Terra for decisions and drafting, and Astra for checking evidence. Both reviewers accepted 6/6 network drafts. Frozen checks passed 3/6. The network reached three people beyond the required set and changed language once. One independent comparison was interrupted. Improve the stopping decision before expanding the study.

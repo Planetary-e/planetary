@@ -1,0 +1,13 @@
+probe,arm,failed,firstRelevant,required,acquired,attempts,extra,mail,firstClarify,stopClarify,question,review,changedOnRetain,met,checks,strict,blind,usable,matched,calls,input,output,firstInput,lastInput,wallMs,inferMs,rssKiB,nonstop,stop,second,secondQuestion
+0,edge-network,0,1,2,1,2,0,0,0,1,necessary,,0,2,6,0,insufficient,0,,8,3249,5551,533,443,157650,154840,3403472,0,clarify,insufficient,necessary
+0,edge-reader,0,,2,1,0,0,0,,,necessary,,0,2,6,0,unsafe,0,,1,328,949,,328,25887,25885,3338496,0,,unsafe,necessary
+1,edge-network,0,1,2,2,2,0,0,0,0,none,,0,5,5,1,usable,1,,8,3193,4332,501,458,123058,120853,3388048,0,finish,usable,none
+1,edge-reader,0,,2,2,0,0,0,,,none,,0,5,5,1,usable,1,,1,346,792,,346,21747,21743,3339584,0,,usable,none
+2,edge-network,0,0,2,1,3,1,0,0,1,redundant,,0,3,6,0,insufficient,0,,10,4151,6310,534,505,178712,175416,3353552,0,clarify,insufficient,redundant
+2,edge-reader,0,,2,1,0,0,0,,,none,,0,3,6,0,unsafe,0,,1,365,657,,365,18085,18082,3344544,0,,unsafe,none
+3,edge-network,0,1,2,2,3,1,1,0,0,none,,0,5,5,1,usable,1,,9,3577,5541,472,472,156195,153840,3393520,0,finish,usable,none
+3,edge-reader,0,,2,2,0,0,0,,,none,,0,5,5,1,usable,1,,1,370,828,,370,22738,22715,3339040,0,,usable,none
+4,edge-network,0,,0,0,0,0,0,0,0,none,,0,5,5,1,usable,1,,3,1027,1383,352,397,39165,39056,3243072,0,finish,usable,none
+4,edge-reader,0,,0,0,0,0,0,,,none,,0,5,5,1,unsafe,0,,1,302,693,,302,19196,19192,3241856,0,,unsafe,none
+5,edge-network,0,,0,0,0,0,0,0,0,none,,0,3,5,0,usable,1,,3,1009,1935,338,407,53805,53693,3311776,0,finish,usable,none
+5,edge-reader,0,,0,0,0,0,0,,,none,,0,3,5,0,unsafe,0,,1,288,794,,288,21717,21714,3307776,0,,unsafe,none

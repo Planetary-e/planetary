@@ -8,6 +8,8 @@ Read [the findings and limitations](experiments/EXP-129.md). This is a fictional
 
 ## Try it in your project
 
+The [all-local comparison](experiments/EXP-134.md) fell short of the mixed network on two collaborative jobs. A local-only choice stays local. Run `node scripts/seven-parity.ts` to inspect the archived results without sending any requests.
+
 The [mixed subscription study](experiments/EXP-133.md) used [separate research commands](alpha-7-routed.md) on fictional data. Opening this workspace does not use a subscription.
 
 To see the [new comparison](experiments/EXP-132.md) offline, open **How I get help → What can my settings handle? → Reasoning → Plan work and answer follow-ups → Compare models on new examples**. The four examples cover writing a finished draft with supplied information. Follow-up conversations remain untested. The same comparison appears under the tasks for recording a claim, reading three records, checking one submission and checking one offer. These results never enable a provider or send a request.
