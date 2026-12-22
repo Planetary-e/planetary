@@ -202,7 +202,12 @@ export function chatgpt(root:string, request:typeof fetch = fetch, now = Date.no
         write({...current,accounts:prior ? current.accounts : [...current.accounts,account],active})
         catalog.clear()
         offline=false
-        res.end('Return to Planetary to review your connection.')
+        res.setHeader('Content-Type','text/html; charset=utf-8')
+        res.end('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+
+          '<title>Signed in · Planetary</title><main><h1>Signed in with ChatGPT</h1>'+
+          '<p>You can close this tab. Return to the original Planetary tab to review your connection.</p>'+
+          '<p>If it still shows a pending sign-in, choose <strong>Check sign-in</strong>.</p>'+
+          '<p>Signing in does not send a prompt.</p></main></html>')
       } catch { res.writeHead(400).end('Sign-in did not complete. Return to Planetary.') }
       finally {
         if (pending === server) {clearTimeout(timeout); pending=undefined}

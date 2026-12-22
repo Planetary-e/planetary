@@ -140,6 +140,37 @@ export function ObjectiveSession({token}:{token:string|null}){
     return ()=>{discard();document.removeEventListener('visibilitychange',background);window.removeEventListener('pagehide',hide);channel?.close();running.current?.abort()}
   },[])
   useEffect(()=>{
+    if(state?.eight?.auth.state!=='pending')return
+    // The sign-in tab has no opener. Read from our own node without posting
+    // a status command, which would rotate the revision and invalidate reviews.
+    const control=new AbortController()
+    let checking=false
+    async function checkSignIn(){
+      if(document.hidden||checking||running.current)return
+      checking=true
+      try{
+        const response=await fetch('/api/objectives',{headers:{authorization:'Bearer '+token},
+          redirect:'error',cache:'no-store',credentials:'omit',
+          signal:AbortSignal.any([control.signal,AbortSignal.timeout(3000)])})
+        if(!response.ok)return
+        const update:State=await response.json()
+        if(control.signal.aborted||running.current||!update.eight||update.eight.auth.state==='pending')return
+        show(current=>current&&current===state&&current.revision===update.revision
+          ?{...current,eight:update.eight,reply:current.reply?.link?undefined:current.reply}:current)
+      }catch{/* Leave the manual check and cancellation available. */}
+      finally{checking=false}
+    }
+    const timer=setInterval(checkSignIn,2500)
+    window.addEventListener('focus',checkSignIn)
+    document.addEventListener('visibilitychange',checkSignIn)
+    return ()=>{
+      clearInterval(timer)
+      control.abort()
+      window.removeEventListener('focus',checkSignIn)
+      document.removeEventListener('visibilitychange',checkSignIn)
+    }
+  },[state,token])
+  useEffect(()=>{
     if(!state?.delivery)return
     const timer=setTimeout(()=>show(current=>current===state?{...current,delivery:undefined}:current),120000)
     return ()=>clearTimeout(timer)
