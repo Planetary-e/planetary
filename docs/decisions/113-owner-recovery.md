@@ -2,6 +2,8 @@
 
 22 December 2026 · Local synthetic preview · [EXP-136](../experiments/EXP-136.md)
 
+[Decision 114](114-recovery-continuity.md) supersedes this version for new backups. The original decision follows.
+
 ## Why a file alone is insufficient
 
 An offline file cannot observe a later correction, withdrawal or deletion. Even a valid, encrypted file can be stale. [Decision 112](112-sovereign-core.md) requires current permission at use. Keeping a sequence number only in a file or in the database being replaced would let both roll back together.

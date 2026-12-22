@@ -8,7 +8,7 @@
 
 ### Two independent acceptance tests
 
-- **Continuity without AI.** [EXP-135](docs/experiments/EXP-135.md) passed the [five-step outage test](docs/decisions/112-sovereign-core.md#acceptance-test-for-independence) locally. [EXP-136](docs/experiments/EXP-136.md) exercised the owner controls and rejected stale backups after withdrawal. Next measure how often ordinary edits leave the owner without a current file and investigate recovery folder loss.
+- **Continuity without AI.** [EXP-135](docs/experiments/EXP-135.md) passed the [five-step outage test](docs/decisions/112-sovereign-core.md#acceptance-test-for-independence) locally. [EXP-136](docs/experiments/EXP-136.md) exercised the owner controls and rejected stale backups after withdrawal. [EXP-137](docs/experiments/EXP-137.md) kept backups through routine changes and repaired a missing recovery folder from the original workspace. Before personal use, test independent protection against simultaneous rollback and recovery after physical device loss.
 - **Quality when changing models.** [EXP-134](docs/experiments/EXP-134.md) lost two usable outcomes on the edge. Test whether a contributor can give a permitted partial answer without requiring another message. Apply the [quality criteria](RESEARCH.md#quality-when-switching-inference) before recommending a replacement.
 
 ## Alpha 6 · The People’s Network

@@ -10,20 +10,27 @@ Read [the findings and limitations](experiments/EXP-129.md). This is a fictional
 
 Use only fictional work. No model or provider account is required. This preview moves your objectives workspace once. It retires the original launcher, including access through it to anything you left behind. Keep any other work you need separately. Use a disposable workspace for this walkthrough.
 
-1. From the repository with dependencies installed, start a separate local rehearsal. Keep this terminal open for both commands.
+**Upgrading from v1?** If the original still has an outstanding backup, use the earlier build (`3ee46a9`) on the trusted original with its current recovery folder. Choose **Revoke backup** before upgrading. An older file cannot prove that it is current. The new build rejects it and refuses to open a workspace still tied to it.
+
+1. With dependencies installed, start this disposable rehearsal on macOS. Keep the same terminal for both launchers. These temporary directories can disappear.
 
    ```sh
-   export PLANETARY_RUNTIME="$(mktemp -d)"
+   export PLANETARY_RUNTIME="$(mktemp -d /private/tmp/planetary-runtime.XXXXXX)"
+   export PLANETARY_RECOVERY_WITNESS_DIR="$(mktemp -d /private/tmp/planetary-witness.XXXXXX)"
    npm run alpha:7
    ```
 
-2. Open the private launcher printed by the command. Start a fictional objective. Choose **Back up or restore** and review **Choose notes**. Clear any notes to leave behind. Review your own copies of their text in tasks and project descriptions too.
-3. Choose **Create encrypted backup**. Save the code separately before selecting **Download encrypted backup**. The code hides after two minutes or when you leave the tab. To replace a lost file or code while the original is available, choose **Revoke backup** and create another.
-4. Keep the current private recovery folder available. The file and code alone are insufficient. Any saved workspace change here, including a companion edit or expiry cleanup, invalidates the file. Make a new one after changes. To try the stale-file check, revoke the first backup and download a second one.
-5. Stop the original with Control-C. In the same terminal run `npm run alpha:7:recovered`. Open the new private launcher and choose **Back up or restore** before entering anything. Select the file and enter its code. Choose **Restore my workspace**. A revoked file will fail even with its own code. Confirm the move with the current file only when ready to retire the original.
-6. Continue opening this workspace with `npm run alpha:7:recovered` and the same runtime. Verify your project, saved notes, contacts and learned checks. AI starts off. Pair again before using any device. Make a fresh backup for your new workspace.
+2. Open the private launcher. Start a fictional objective. Choose **Back up or restore** and **Choose notes**. Clear any notes to leave behind. Review text you copied into tasks separately.
+3. Leave the checkbox clear for a fixed snapshot. To include later manual tasks and checkmarks, select **Keep task updates for currently open projects**. Neither choice adds later notes or new projects.
+4. Choose **Create encrypted backup**. Save the code separately before selecting **Download encrypted backup**. The code hides after two minutes or when you leave the tab. Add and complete a task. Check the backup status. Switching projects preserves it. A correction, withdrawal, change in permission or other sensitive edit can retire it. To change the scope or replace a lost file or code, use **Revoke backup** on the original and make another.
+5. Stop the original with Control-C. Run `npm run alpha:7:recovered` in the same terminal. Open the new private launcher and choose **Back up or restore** before entering anything. Select the file, enter the code and choose **Review backup**. Check the date, project and note counts and any changes. Cancel if you need newer work. Confirm only when ready to retire the original.
+6. Reopen the destination with `npm run alpha:7:recovered` and the same settings. Check the project and task. Only the opt-in version should show the later checkmark. AI starts off. Pair again before using any device. Make a fresh backup.
 
-The two launchers use separate stores under `alpha-six` and `recovered-owner`. Both use the same `owner-recovery` folder under the runtime root. The temporary root in the walkthrough can disappear. For a separate local recovery location, set `PLANETARY_RECOVERY_DIR` to an absolute, private, owner-only directory outside both repositories **before** starting either node. Keep that folder current and independent of workspace snapshots. Do not copy, roll back or sync it between writers. Losing the folder while a backup is active can block the original too. See [what travels](decisions/113-owner-recovery.md) and [the verification limits](experiments/EXP-136.md).
+### Where the records live
+
+The original and destination stores are `alpha-six` and `recovered-owner` under the runtime root. Both use its `owner-recovery` folder. The separate safety record defaults to `~/Library/Application Support/Planetary/recovery-witness` on macOS or `~/.local/state/Planetary/recovery-witness` elsewhere. You can set `PLANETARY_RECOVERY_DIR` and `PLANETARY_RECOVERY_WITNESS_DIR` before starting either node. Use separate absolute owner-only directories outside the repositories without symbolic links. Keep the safety record outside the runtime and its snapshots. Never synchronize these directories between writers.
+
+If the recovery folder is missing or out of date, reopen the **current original** with the same settings first. It can repair the folder when the separate record agrees. Close the original and review again. If the original is gone, both current records are required. Losing the safety record can also block the protected original. Do not restore both records from an earlier disk image. That can undo revocation. See [Decision 114](decisions/114-recovery-continuity.md) and [the tests](experiments/EXP-137.md).
 
 ## Try it in your project
 
