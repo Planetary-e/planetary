@@ -25,3 +25,5 @@ Measure whether people achieve an agreed result and whether the effort is worthw
 ## 06 · Each node chooses its technology
 
 Owners can choose local, cloud, distributed or hybrid inference, change providers or work without AI. Preserve authorized memories, relationships and methods across changes. Recheck capabilities and permissions before reuse. An owner’s provider preference confers no rights over another person’s information.
+
+Every node must support [essential operations without AI](docs/decisions/112-sovereign-core.md). A model can propose a contact, a memory or an action. The people involved decide what may be shared or done. Their nodes enforce those decisions even when the model fails or disappears.

@@ -143,6 +143,14 @@ See [Decision 007](docs/decisions/007-local-network.md) for the implemented loca
 
 **Limits of protection.** Encryption protects data in transit. Recipients can see what they receive and providers may observe account or connection data. Evaluate what each party can infer before claiming anonymity.
 
+## Sovereign core
+
+[Decision 112](docs/decisions/112-sovereign-core.md) defines the minimum each owner must control. Identity and recovery, durable state, relationship history, routing, permissions, communication and execution must remain usable without inference. A local language model is optional. The same boundary applies on a phone, a personal computer or an owner-controlled server.
+
+For example, when an owner asks a model to compare possible contributors, the node must first limit the evidence to what each participant permits. It must check the proposed recipient and message against current grants before sending through the chosen channel. If inference fails, the owner must still be able to inspect the offer and reply manually. Peer communication must never require an inference provider.
+
+This is a design requirement. The [existing local controls](#switching-models) cover parts of it. Demonstrating the whole boundary requires a restart without provider access and a successful transfer of authorized state.
+
 ## Proposed node boundaries
 
 | Component | State it controls | Decision it makes |

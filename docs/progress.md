@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Owner control without inference · 22 December 2026
+
+[Decision 112](decisions/112-sovereign-core.md) makes the [mission commitment](../MISSION.md#personal-intelligence-belongs-to-people) testable. The combined outage, manual collaboration and recovery test remains pending. Model quality is a separate question. This documentation change enables no new provider or permission.
+
 ## Alpha 7 · Preserve quality at the edge · 22 December 2026
 
 [EXP-134](experiments/EXP-134.md) failed the [prospective screen](alpha-7-edge.md). The all-local network produced four usable results against six for the frontier network and two for a fresh local writer. It reached all required contacts but two asked for clarification without providing essential evidence. Test bounded partial answers before changing any route.

@@ -27,6 +27,12 @@ Hold back unseen cases, alternate which team starts and keep versions and budget
 
 **Proposed decision rule.** Use the first cycle to estimate variability. Set an improvement threshold before testing held-out cases. Expand if gains replicate or quality holds with less effort. An unauthorized disclosure suspends the affected route pending correction and retesting.
 
+## Quality when switching inference
+
+Test each proposed replacement on the same unfamiliar objectives, with the same authorized starting information, tools, communication opportunities and approval rules. Freeze success criteria and budgets first. Blind reviewers to the configuration, repeat the comparison and report paired gains and losses. Measure evidence obtained, requests, errors, human effort, elapsed time, cost and disclosure separately.
+
+For a claim of equivalent quality, require every previously usable outcome to remain usable and every permission boundary to hold. A faster response, lower cost or a gain elsewhere cannot compensate for a lost outcome. A clean small sample warrants replication. [EXP-134](docs/experiments/EXP-134.md) shows why checklist scores alone can mislead. The [independence test](docs/decisions/112-sovereign-core.md#acceptance-test-for-independence) asks a different question about what people can still do without inference.
+
 ## Falsifiable hypotheses
 
 1. A correction changes the method and improves performance on different cases. Investigate memorization if gains occur only on the original example.

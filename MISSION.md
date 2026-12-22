@@ -10,6 +10,12 @@ A team could build software across continents. Neighbours could restore a garden
 
 People can take part directly. Those who choose an agent should be able to teach it how they work and take that experience with them when they change models. We judge progress by what people accomplish, whose time it takes and whether everyone keeps meaningful control. Collective intelligence is one possible outcome of repeated cooperation.
 
+## Personal intelligence belongs to people
+
+People may rent computing power. What they learn through Planetary must remain theirs to inspect, correct, take with them and use again, within the permissions of everyone who contributed.
+
+Even if every AI provider disappears tomorrow, people must still be able to open their projects, find one another, exchange messages, honour commitments and withdraw consent. Some work may need to wait for help. Nobody should lose their place in the network because they changed models, lost a subscription or chose to work without AI.
+
 ## Universal participation
 
 People should be able to contribute expertise, judgment or action through a channel they already use, without installing Planetary, creating an account or adopting an agent. They can participate from start to finish, suggest changes, decline a request or end the collaboration. Each person decides whether to use an agent independently of everyone else.

@@ -66,7 +66,7 @@ Use [Platform evaluation v1](benchmarks/README.md#platform-evaluation-v1) for fe
 
 - Start with the person, with or without an agent. Test collaboration with someone replying through their own channel without a Planetary account. Explain each participant's human contribution, what they delegate and what they retain. Distinguish human corrections, model inferences and verifiable observations.
 - An agent may change its methods. Preserve the previous version, supporting evidence and scope. Harness changes never expand permissions or data access on their own.
-- Keep durable state independent of the AI provider. Avoid coupling collaboration logic to a model SDK or Resonance internals.
+- Keep durable state independent of the AI provider. Avoid coupling collaboration logic to a model SDK or Resonance internals. Follow [Decision 112](docs/decisions/112-sovereign-core.md) for operation without inference and report gaps separately from [model quality](RESEARCH.md#quality-when-switching-inference).
 - Isolate transport through the [proposed contract](docs/resonance-integration.md). Never copy another node's code or open its data store. If an operation is missing, document a reproducible case and the gap.
 - Use synthetic data for tests, examples and traces. Keep conversations, personal documents, credentials, environment files and execution dumps out of Git. Avoid live providers and relays for local tasks. If permission is unclear, block the affected operation and explain what is missing.
 - Distinguish proposals, implementations, local tests and field results. Deterministic examples validate software behavior. Claims about collective intelligence or anonymity require separate evidence.

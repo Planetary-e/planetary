@@ -108,6 +108,12 @@ Local policy binds the authorizing person, operation, recipient, purpose, permit
 
 P-001 permits synthetic examples only, with no external connections. A later API test must also check whether the provider can link a call to an identity. If the requirement fails, choose a compatible alternative or defer. Never send private content to an external model for anonymization.
 
+## What may reach an inference provider
+
+The [owner-controlled node](docs/decisions/112-sovereign-core.md) must select the minimum permitted context before any external call. For example, permission to compare two offers can cover the offered skills and available hours without disclosing either person’s contact details, past messages or the owner’s wider network. A provider must never receive the node’s private keys or recovery secrets.
+
+Check grants again when a result returns. Discard results that have lost authority. A change of provider requires a fresh check of the destination and terms. Export and recovery must preserve restrictions and must not restore forgotten records or expired access.
+
 ## When another person chooses a cloud service
 
 Before releasing anything, explain who will receive it, whether onward processing is allowed and what remains unverifiable. A node can enforce the rules on its own outbound calls. Once another person has a readable copy, Planetary cannot guarantee how they process it elsewhere. Distinguish an assurance from a verified technical control. Withhold sensitive material if the required protection cannot be established.
