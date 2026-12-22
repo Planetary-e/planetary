@@ -511,6 +511,13 @@ async function launch(signal:AbortSignal, usage:Usage|undefined, config:Reasonin
   return {
     get closed(){return closed},
     async close(){ stop(); await exit },
+    async assisted(text:string,deadline:AbortSignal){
+      requireThat(!!monitor&&!busy&&!closed&&Buffer.byteLength(text)<=4096)
+      const reply=await call(socket,deadline,{messages:[{role:'user',content:text}],temperature:0,
+        max_tokens:Math.min(512,maximum),cache_prompt:false,chat_template_kwargs:{enable_thinking:false}})
+      requireThat(reply.choices[0].finish_reason==='stop')
+      return {text:reply.choices[0].message.content as string,input:Number(reply.usage.prompt_tokens),output:Number(reply.usage.completion_tokens)}
+    },
     async countData(content:string,deadline:AbortSignal){
       requireThat(monitor&&!busy&&!closed&&Buffer.byteLength(content)<=24000)
       const result=await call(socket,deadline,{content,add_special:false,parse_special:false},true)
@@ -603,4 +610,12 @@ export async function startCollaboration(model:'gemma'|'qwen',signal:AbortSignal
     if(scheduling)requireThat(job.stage==='offer')
     return JSON.parse(await engine.choose({[job.stage]:true,...prompt(job)},deadline)) as Record<string,string>
   }}
+}
+
+export async function localAssistance(name:string,text:string,signal:AbortSignal){
+  requireThat(name==='gemma'||name==='qwen')
+  const [id,sha]=candidates.e4b
+  const engine=await launch(signal,undefined,quick,name==='gemma'?{file:'../exp041/'+id+'.gguf',sha}:undefined,
+    8192,undefined,undefined,false,()=>{})
+  try{return await engine.assisted(text,signal)}finally{await engine.close()}
 }

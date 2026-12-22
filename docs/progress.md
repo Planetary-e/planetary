@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Owner assistance · 22 December 2026
+
+[Alpha 8](alpha-8.md) adds optional provider setup to the existing owner experience. The fictional owner kept a task and recorded the outcome after losing access to a simulated provider. [EXP-139](experiments/EXP-139.md) also recorded two unsuccessful local planning checks out of three. An approved live connection and human usability remain open.
+
 ## Hardware recovery · 22 December 2026
 
 [EXP-138](experiments/EXP-138.md) restored a Mac project in a separate clean Linux container after deleting its source. The Mac used real Secure Enclave protection for the writer. A second owner-controlled [recovery station](decisions/115-hardware-recovery.md) rejected rolled-back records using an emulated TPM. Interrupted writes resolved after restart. The station must survive and stay reachable. Physical TPM validation and cross-device deployment remain open. No model ran and Resonance stayed unchanged.

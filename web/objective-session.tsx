@@ -1,3 +1,5 @@
+import {Welcome} from './eight.tsx'
+import type {Assistance,AssistAction,Reply} from '../src/eight/assistant.ts'
 import { Connections } from './connections.tsx'
 import { Seven,type RequestDraft,type DraftResult,type DraftSource } from './seven.tsx'
 import type { ConnectionAction,ConnectionState } from '../src/objective/connections.ts'
@@ -8,9 +10,9 @@ import type { MailReview,ObjectiveAction,ObjectiveView } from '../src/objective/
 import { Recovery,type RecoveryAction,type RecoveryState } from './owner-recovery.tsx'
 import { Objectives } from './objective.tsx'
 
-type State=RecoveryState&{notice?:string,connections?:ConnectionState,letter?:MailReview,paired?:boolean,view:ObjectiveView,revision:string,
+type State=RecoveryState&{eight?:Assistance,reply?:Reply,notice?:string,connections?:ConnectionState,letter?:MailReview,paired?:boolean,view:ObjectiveView,revision:string,
   canThink?:boolean,result?:DraftResult,draftSources?:DraftSource[]}
-type Action=RecoveryAction|ObjectiveAction|ConnectionAction|RequestDraft
+type Action=AssistAction|RecoveryAction|ObjectiveAction|ConnectionAction|RequestDraft
 export function ObjectiveSession({token}:{token:string|null}){
   const advice=usePreflight()
   const [state,show]=useState<State>()
@@ -39,11 +41,12 @@ export function ObjectiveSession({token}:{token:string|null}){
     warn('')
     const headers={authorization:'Bearer '+token,'content-type':'application/json'}
     async function read(action?:Action):Promise<void>{
+      const assisting=action?.kind==='assist'
       const managing=action?.kind==='connect'||action?.kind==='pair'||action?.kind==='disconnect'
       const reasoning=action?.kind==='think'||action?.kind==='reread'
       const recovery=action?.kind==='reviewBackup'||action?.kind==='createBackup'||action?.kind==='restoreBackup'||action?.kind==='revokeBackup'
       const generation=hidden.current
-      const response=await fetch(recovery?'/api/recovery':reasoning?'/api/reasoning':managing?'/api/connections':'/api/objectives',{method:action?'POST':'GET',headers,credentials:'omit',
+      const response=await fetch(assisting?'/api/assist':recovery?'/api/recovery':reasoning?'/api/reasoning':managing?'/api/connections':'/api/objectives',{method:action?'POST':'GET',headers,credentials:'omit',
         redirect:'error',cache:'no-store',signal:action?control.signal:AbortSignal.timeout(6000),
         body:action?JSON.stringify({revision:state?.revision,expires:state?.view.expires??null,command:action,
           ...(recovery&&state?.recovery?.hardware?{station:true}:{})}):undefined})
@@ -70,12 +73,12 @@ export function ObjectiveSession({token}:{token:string|null}){
         discard()
         delete data.result
       }
-      if(document.hidden||generation!==hidden.current)delete data.delivery
+      if(document.hidden||generation!==hidden.current){delete data.delivery;delete data.reply}
       if(action?.kind==='restoreBackup')data.notice='Workspace restored. AI is off. Create a new backup when you are ready.'
       else if(action?.kind==='revokeBackup')data.notice='Backup revoked. Your work here is unchanged.'
       else if(state?.recovery?.issued&&!data.recovery?.issued&&data.recovery)
         data.notice='Your workspace changed. The previous backup is no longer valid.'
-      advice.complete(managing||reasoning||recovery?undefined:action,data.view)
+      advice.complete(assisting||managing||reasoning||recovery?undefined:action,data.view)
       show(data)
     }
     try{
@@ -98,7 +101,7 @@ export function ObjectiveSession({token}:{token:string|null}){
     const background=()=>{
       if(document.hidden){
         discard()
-        show(current=>current?.result||current?.delivery?{...current,result:undefined,delivery:undefined}:current)
+        show(current=>current?.reply||current?.result||current?.delivery?{...current,reply:current.reply?.preview?current.reply:undefined,result:undefined,delivery:undefined}:current)
       }
     }
     document.addEventListener('visibilitychange',background)
@@ -110,6 +113,11 @@ export function ObjectiveSession({token}:{token:string|null}){
   useEffect(()=>{
     if(!state?.delivery)return
     const timer=setTimeout(()=>show(current=>current===state?{...current,delivery:undefined}:current),120000)
+    return ()=>clearTimeout(timer)
+  },[state])
+  useEffect(()=>{
+    if(!state?.reply)return
+    const timer=setTimeout(()=>show(current=>current===state?{...current,reply:undefined}:current),120000)
     return ()=>clearTimeout(timer)
   },[state])
   useEffect(()=>{
@@ -162,6 +170,8 @@ export function ObjectiveSession({token}:{token:string|null}){
   },[state])
   if(!state)return <main className="loading-screen">{error?<div role="alert">{error} <button type="button" onClick={()=>location.reload()}>Reload</button></div>:'Opening your objectives…'}</main>
   return <PreflightContext.Provider value={advice}><Objectives notice={state.notice} letter={state.letter} dismiss={()=>show({...state,letter:undefined})} view={state.view} send={send} busy={busy} cancel={()=>running.current?.abort()} error={error}
+    welcome={state.eight&&<Welcome key={state.view.current?.id} info={state.eight} reply={state.reply} work={state.view.current} send={send} connected={state.connections?.mode!=='off'}/>}
+    onboarding={!!state.eight&&!state.eight.config.ready}
     connections={state.connections&&state.view.current&&<>
       {state.canThink&&<Seven key={state.revision} sources={state.draftSources} work={state.view.current} expires={state.view.expires} result={state.result} send={send}
         dismiss={()=>{discard();show({...state,result:undefined})}}/>}

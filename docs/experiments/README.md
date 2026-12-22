@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-139](EXP-139.md) separates local planning failures, provider contract tests and the owner onboarding rehearsal.
+
 [EXP-138](EXP-138.md) checks recovery after deleting the original workspace, replaying the station disk and losing replies during a move.
 
 [EXP-137](EXP-137.md) checks recovery after ordinary edits, folder loss and rollback, including a stale approval and failed saves.

@@ -1,5 +1,7 @@
 # Planetary vocabulary
 
+**[Owner assistance v1](decisions/116-owner-assistance.md)** recommends per-task help, records owner choices and checks each request. It cannot authorize action. Measure failed second checks, wrong destinations and time per attempt.
+
 **[Role evidence v1](decisions/109-role-evidence.md)** orders otherwise eligible offers within one role using permissioned owner observations. **Project conversation v1** carries one approved owner question into a follow-up. Neither grants authority. Check forgotten evidence use and successful resumptions.
 
 **[Condition check](decisions/107-conditions.md)** compares two claims with the same approved evidence. Local rules decide whether to ask about one missing detail. Only the owner can accept a conclusion or grant permission.

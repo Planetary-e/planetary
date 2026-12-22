@@ -2,6 +2,10 @@
 
 **Agreed December 12, 2026 and expanded December 13.** Help people without technical expertise achieve something together, even when they start without knowing who can help. The planning horizon is approximately 18 months from kickoff. Workstreams overlap. Timing, community selection and thresholds depend on evidence and team capacity.
 
+## Alpha 8 · Universal onboarding
+
+[Start without AI](docs/alpha-8.md) and keep working when a provider disappears. The [first checks](docs/experiments/EXP-139.md) exposed a local planning failure after a successful short test. Validate a real sign-in only with separate permission. Measure time to useful work with people before claiming a five-minute setup. Compare simpler and mixed assignments on fresh work before automating any recommendation.
+
 ## Alpha 7 · Reasoning together
 
 [Draft and check one proposal locally](docs/alpha-7.md). After [EXP-130](docs/experiments/EXP-130.md), prioritize independent recomputation and evidence for each proposed commitment. Test whether experience helps agents obtain missing evidence and turn it into usable work. Compare the final document with a single reader given the same sources. Require independent checks of conditions, quantities and unsupported instructions before expanding the population or delegating actions. Keep the [physical phone locked](docs/alpha-7-mobile.md) pending security review and authorization.
