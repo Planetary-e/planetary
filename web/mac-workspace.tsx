@@ -39,6 +39,7 @@ export function MacWorkspace(props:Props){
   const field=useRef<HTMLTextAreaElement>(null)
   const first=!goals.length
   const work=page==='project'?w:undefined
+  const welcome=first&&page==='today'
   const today=!first&&page==='today'
   const projects=[...goals].reverse()
   const actions=[...view.otherProjects,...(w&&!w.closed?[{id:w.id,reason:w.reason}]:[])]
@@ -131,12 +132,23 @@ export function MacWorkspace(props:Props){
     search('')
     choose('')
   },[w?.id])
+  function rail(){
+    if(matchMedia('(max-width:850px)').matches)toggle(open=>!open)
+    else collapse(hidden=>!hidden)
+  }
+  useEffect(()=>{
+    const narrow=matchMedia('(max-width:850px)')
+    const resetDrawer=()=>toggle(false)
+    narrow.addEventListener('change',resetDrawer)
+    return ()=>narrow.removeEventListener('change',resetDrawer)
+  },[])
   useEffect(()=>{
     const shortcuts=(event:Event)=>{
       if(busy||panel)return
       switch((event as CustomEvent).detail){
         case 'new':navigate('new');requestAnimationFrame(()=>field.current?.focus());break
         case 'today':navigate('today');break
+        case 'sidebar':rail();break
         case 'search':open('search');break
         case 'settings':open('settings');break
       }
@@ -245,24 +257,24 @@ export function MacWorkspace(props:Props){
   const brand=<button className="brand" onClick={()=>navigate('today')}><Mark/>Planetary</button>
   const now=new Date()
   const greeting=now.getHours()<12?'morning':now.getHours()<18?'afternoon':'evening'
-  const rail=()=>matchMedia('(max-width:850px)').matches?toggle(!menu):collapse(!collapsed)
-  const heading=first?'What would you like to accomplish?':today?'Good '+greeting+(node?'':', Inés'):'What’s your next goal?'
+  const heading=welcome?'What would you like to accomplish?':today?'Good '+greeting+(node?'':', Inés'):'What’s your next goal?'
   return <>
     <div className="mac-ui">
       {!panel&&<Status {...props}/>}
       <fieldset disabled={busy} className="interaction">
-        <div id="shell" className={first?'start':menu?'menu':collapsed?'closed':''}>
+        <div id="shell" className={menu?'menu':collapsed?'closed':''}>
           <div id="shield" onClick={rail}/>
           <aside id="rail">
-            <div className="top">{brand}<button className="icon end" aria-label="Hide sidebar" onClick={rail}><Icon name="rail"/></button></div>
+            <div className="top">{brand}<button className="icon end" aria-label="Hide sidebar" title="Hide sidebar (⌃⌘S)" onClick={rail}><Icon name="rail"/></button></div>
             <nav aria-label="Workspace">
               <button className="create" onClick={()=>{navigate('new');requestAnimationFrame(()=>field.current?.focus())}}><Icon name="plus"/>New project</button>
               <button onClick={()=>open('search')}><Icon name="search"/>Search <kbd className="end">⌘ K</kbd></button>
-              <button className={today?'active':''} onClick={()=>navigate('today')}><Icon name="home"/>Today
+              <button className={page==='today'?'active':''} onClick={()=>navigate('today')}><Icon name="home"/>Today
                 {!!pending.length&&<span className="count end">{pending.length}</span>}</button>
               <button onClick={()=>open('people')}><Icon name="people"/>People</button>
               <button onClick={()=>open('memory')}><Icon name="book"/>Memory</button>
               <div className="navhead">Projects</div>
+              {first&&<span className="no-projects">Your projects will appear here.</span>}
               {projects.map((g,i)=><button key={g.id} title={g.goal} onClick={()=>select(g.id)}
                 className={'project'+(g.id===work?.id?' active':'')}>
                 <ProjectIcon index={projects.length-i-1}/><span className="ell">{g.closed?'Closed · ':''}{g.goal}</span>
@@ -273,9 +285,9 @@ export function MacWorkspace(props:Props){
               {node?<><Mark/><span className="grow"><strong>Personal node</strong><small>On this Mac</small></span></>:<><img alt="" className="avatar" src={portrait}/><span className="grow"><strong>Inés Vidal</strong><small>Fictional workspace</small></span></>}<Icon name="sliders"/>
             </button>
           </aside>
-          <main id="main">
-            <button className="icon" id="railOpen" aria-label="Show sidebar" onClick={rail}><Icon name="rail"/></button>
-            <div id="mobile"><button className="icon" aria-label="Show projects" onClick={rail}><Icon name="menu"/></button>
+          <main id="main" inert={menu}>
+            <button className="icon" id="railOpen" aria-label="Show sidebar" title="Show sidebar (⌃⌘S)" aria-controls="rail" onClick={rail}><Icon name="rail"/></button>
+            <div id="mobile"><button className="icon" aria-label="Show sidebar" title="Show sidebar (⌃⌘S)" aria-controls="rail" onClick={rail}><Icon name="menu"/></button>
               {brand}<button className="icon" aria-label="Settings" onClick={()=>open('settings')}><Icon name="gear"/></button></div>
             {connected&&<button className="session" onClick={()=>open('people')}>Active collaboration · Review or end session <Icon name="right"/></button>}
             {work?<><header className="bar">
@@ -288,10 +300,9 @@ export function MacWorkspace(props:Props){
               <div className="writer">{work.closed?<button className="light" onClick={()=>open('outcome')}>Review outcome</button>:
                 onHold(work)?<p className="small">This project is on hold. Review it before continuing.</p>:composer}</div>
             </>:<div className="scroll" key={page}>
-              {first&&<div className="welcomeTop">{brand}<button className="quiet" onClick={()=>open('settings')}>Settings <Icon name="gear"/></button></div>}
-              <div className={'wrap '+(first?'empty first':today?'home':'empty')}>
+              <div className={'wrap '+(welcome?'empty first':today?'home':'empty')}>
                 <div className="hero"><img className="scene" alt="" src={scene}/><div className="intro">
-                  <div className="date">{first?'Welcome to Planetary':today?now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}):'New project'}</div>
+                  <div className="date">{welcome?'Welcome to Planetary':today?now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}):'New project'}</div>
                   <h1>{heading}</h1>
                 </div></div>
                 {composer}

@@ -81,10 +81,11 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         }
         quick.addItem(withTitle: "Quit Planetary", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         app.addItem(withTitle: "About Planetary", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
-        func shortcut(_ menu: NSMenu, _ name: String, _ key: String, _ command: String) {
+        @discardableResult func shortcut(_ menu: NSMenu, _ name: String, _ key: String, _ command: String) -> NSMenuItem {
             let item = menu.addItem(withTitle: name, action: #selector(workspaceAction(_:)), keyEquivalent: key)
             item.target = self
             item.representedObject = command
+            return item
         }
         shortcut(app, "Settings…", ",", "settings")
         app.addItem(.separator())
@@ -98,6 +99,7 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         for (name,key) in [("Undo","z"),("Redo","Z"),("Cut","x"),("Copy","c"),("Paste","v"),("Select All","a")] {
             edit.addItem(withTitle: name, action: NSSelectorFromString(name.prefix(1).lowercased()+name.dropFirst().replacingOccurrences(of: " ", with: "")+":"), keyEquivalent: key)
         }
+        shortcut(menu("View"), "Toggle Sidebar", "s", "sidebar").keyEquivalentModifierMask = [.control, .command]
         let view = menu("Window")
         view.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
         view.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")

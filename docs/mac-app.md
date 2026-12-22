@@ -4,6 +4,8 @@ Open **Planetary** in your home Applications folder. Use fictional information o
 
 ## Personal node
 
+The sidebar is available from the welcome screen. Use **View → Toggle Sidebar** (⌃⌘S) or the top-left sidebar button to show or hide it. In a narrow window the top-left menu opens the same navigation. Choose **Personal node** at the bottom for Settings, including learning, backup and recovery. Peers and decisions appear in the context of a project.
+
 Type an objective, choose **Local AI**, **ChatGPT** or **Custom** beside the message and press Return. Try “Create a 30 minute agenda for an exhibition review with three volunteers”. Planetary remembers your choice across projects and restarts. The green dot marks the active choice. Changing it keeps the text you are typing. Switching can clear earlier temporary answers, so keep any draft you need first.
 
 - **Local AI** runs Gemma on this Mac for all four roles. It starts selected on a fresh node with compatible model files. If it is unavailable you can still manage projects here.

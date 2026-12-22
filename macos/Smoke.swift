@@ -117,6 +117,11 @@ extension Planetary {
           return true
         }
         if(start){
+          await click('Hide sidebar')
+          await click('Show sidebar')
+          await click('Memory')
+          await wait(()=>document.querySelector('dialog[open]')?.innerText.includes('Private memory'))
+          await click('Close')
           await click('Assistance & privacy')
           await click('I use ChatGPT')
           await click('Sign in with ChatGPT')
