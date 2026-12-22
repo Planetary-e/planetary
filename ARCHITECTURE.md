@@ -151,6 +151,8 @@ For example, when an owner asks a model to compare possible contributors, the no
 
 [EXP-135](docs/experiments/EXP-135.md) exercised the [local controls](#switching-models) across process restarts with inference disabled. It used real loopback Resonance and SMTP. The test operator supplied local authentication, a durable request journal and a restricted encrypted transfer. The browser and the rehearsal now share [owner recovery v2](docs/decisions/114-recovery-continuity.md). The encrypted source vault, recovery folder and separate local witness advance together. Routine edits preserve the snapshot. Task updates are opt-in. The original can repair a stale or missing folder only when its record matches the witness. A successful move or revocation consumes both records. See [EXP-137](docs/experiments/EXP-137.md) for rollback and failure cases.
 
+[Decision 115](docs/decisions/115-hardware-recovery.md) adds a separate hardware option to the same owner controls. A device-bound writer updates the station. TPM NV state selects the current encrypted recovery record. An independently held file and code allow an owner to restore through that station without the old device. The [local rehearsal](docs/experiments/EXP-138.md) used real Mac key protection and an emulated TPM.
+
 ## Proposed node boundaries
 
 | Component | State it controls | Decision it makes |

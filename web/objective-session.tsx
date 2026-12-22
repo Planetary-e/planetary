@@ -45,7 +45,8 @@ export function ObjectiveSession({token}:{token:string|null}){
       const generation=hidden.current
       const response=await fetch(recovery?'/api/recovery':reasoning?'/api/reasoning':managing?'/api/connections':'/api/objectives',{method:action?'POST':'GET',headers,credentials:'omit',
         redirect:'error',cache:'no-store',signal:action?control.signal:AbortSignal.timeout(6000),
-        body:action?JSON.stringify({revision:state?.revision,expires:state?.view.expires??null,command:action}):undefined})
+        body:action?JSON.stringify({revision:state?.revision,expires:state?.view.expires??null,command:action,
+          ...(recovery&&state?.recovery?.hardware?{station:true}:{})}):undefined})
       const data=await response.json()
       if(!response.ok)throw Error(data.error)
       if(action)control.signal.throwIfAborted()

@@ -20,6 +20,8 @@ type Book=ReturnType<typeof firstStore>
 function fixture(t:import('node:test').TestContext){
   const root=realpathSync(mkdtempSync(join(tmpdir(),'planetary-recovery-')))
   const before=process.env.PLANETARY_RUNTIME,dir=process.env.PLANETARY_RECOVERY_DIR
+  const station=process.env.PLANETARY_RECOVERY_STATION
+  delete process.env.PLANETARY_RECOVERY_STATION
   const priorWitness=process.env.PLANETARY_RECOVERY_WITNESS_DIR
   const files=join(root,'separate')
   process.env.PLANETARY_RECOVERY_WITNESS_DIR=join(root,'witness')
@@ -30,6 +32,7 @@ function fixture(t:import('node:test').TestContext){
     for(const b of books)b.close()
     if(before===undefined)delete process.env.PLANETARY_RUNTIME
     else process.env.PLANETARY_RUNTIME=before
+    if(station!==undefined)process.env.PLANETARY_RECOVERY_STATION=station
     if(priorWitness===undefined)delete process.env.PLANETARY_RECOVERY_WITNESS_DIR
     else process.env.PLANETARY_RECOVERY_WITNESS_DIR=priorWitness
     if(dir===undefined)delete process.env.PLANETARY_RECOVERY_DIR

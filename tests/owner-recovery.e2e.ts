@@ -9,6 +9,8 @@ import {firstOwner} from '../scripts/first-owner.ts'
 test('Recovery · the owner can download, revoke, move and resume in the browser without inference',{timeout:60000},async()=>{
   const root=realpathSync(mkdtempSync(join(tmpdir(),'planetary-browser-recovery-')))
   const before={...process.env}
+  if(process.env.PLANETARY_TEST_STATION)process.env.PLANETARY_RECOVERY_STATION=process.env.PLANETARY_TEST_STATION
+  else delete process.env.PLANETARY_RECOVERY_STATION
   process.env.PLANETARY_RECOVERY_WITNESS_DIR=join(root,'witness')
   process.env.PLANETARY_RECOVERY_DIR=join(root,'separate')
   process.env.PLANETARY_SEVEN='1'
@@ -65,7 +67,14 @@ test('Recovery · the owner can download, revoke, move and resume in the browser
     await page.getByRole('heading',{name:goal}).waitFor()
     await open()
     const prior=await get()
-    const request={revision:prior.revision,expires:prior.view.expires,command:{kind:'createBackup',excluded:[],approved:true}}
+    assert.equal(prior.recovery.hardware,!!process.env.PLANETARY_TEST_STATION)
+    if(prior.recovery.hardware)await page.getByText('Hardware recovery station',{exact:true}).waitFor()
+    const station=prior.recovery.hardware?{station:true}:{}
+    const request={...station,revision:prior.revision,expires:prior.view.expires,command:{kind:'createBackup',excluded:[],approved:true}}
+    if(prior.recovery.hardware){
+      assert.equal((await call('recovery',{...request,station:undefined})).status,403)
+      assert.equal((await call('recovery',{...request,station:false})).status,403)
+    }
     for(const headers of [{...credentials(),authorization:''},{...credentials(),origin:'https://example.invalid'}])
       assert.equal((await call('recovery',request,headers)).status,403)
     assert.equal((await call('recovery',{...request,command:{kind:'createBackup',excluded:[],approved:false}})).status,403)
@@ -125,7 +134,7 @@ test('Recovery · the owner can download, revoke, move and resume in the browser
     const empty=await get()
     const direct={kind:'restoreBackup',approved:true,archive:current.bytes.toString(),code:current.code}
     for(const command of [direct,{...direct,review:'outdated'}])
-      assert.equal((await call('recovery',{revision:empty.revision,expires:empty.view.expires,command})).status,403)
+      assert.equal((await call('recovery',{...station,revision:empty.revision,expires:empty.view.expires,command})).status,403)
     decline=true
     await restore(current,200)
     assert.match(question,/Later notes and projects will be left behind/)
@@ -152,7 +161,7 @@ test('Recovery · the owner can download, revoke, move and resume in the browser
   }finally{
     await browser.close()
     await app.close()
-    for(const key of ['PLANETARY_RUNTIME','PLANETARY_RECOVERY_DIR','PLANETARY_RECOVERY_WITNESS_DIR','PLANETARY_SEVEN'])
+    for(const key of ['PLANETARY_RUNTIME','PLANETARY_RECOVERY_STATION','PLANETARY_RECOVERY_DIR','PLANETARY_RECOVERY_WITNESS_DIR','PLANETARY_SEVEN'])
       if(before[key]===undefined)delete process.env[key]
       else process.env[key]=before[key]
     rmSync(root,{recursive:true,force:true})

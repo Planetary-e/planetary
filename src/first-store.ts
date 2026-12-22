@@ -27,23 +27,25 @@ export function firstStore(name:string,clock=Date.now) {
   const db=new DatabaseSync(file)
   try {
     db.exec('PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE; CREATE TABLE IF NOT EXISTS projects(id INTEGER PRIMARY KEY CHECK(id=1), body BLOB NOT NULL) STRICT; COMMIT')
+    const registry=recoveryRegister(db)
+    registry.settle()
     const row=db.prepare('SELECT body FROM projects WHERE id=1').get()
     requireThat(row||fresh,'Project data missing. Restore your original workspace.')
     const key=memoryKey('a',name,'software',!!row)
     // A previous build would export unknown fields in the owner record.
-    // Builds without minimum reach (v3), evidence holds (v4) or learning controls (v5–16) or separate validity (v17) or attributed claims (v18) or memory processing and trials (v19) or context trials (v20) or separate headings (v21) or reader qualification (v22), role outcomes and conversation (v23) or an outstanding backup (v24, witnessed from v25) must fail closed.
-    const aad=(version:1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25)=>Buffer.from('planetary/first-owner/v'+version+'/'+name)
-    const registry=recoveryRegister(db)
+    // Builds without minimum reach (v3), evidence holds (v4) or learning controls (v5–16) or separate validity (v17) or attributed claims (v18) or memory processing and trials (v19) or context trials (v20) or separate headings (v21) or reader qualification (v22), role outcomes and conversation (v23) or an outstanding backup (v24, witnessed from v25, hardware station from v26) must fail closed.
+    const aad=(version:1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26)=>Buffer.from('planetary/first-owner/v'+version+'/'+name)
     let link:BackupLink|undefined
     let workspace:Workspace|undefined
     let study:PersonalStudy|undefined
     let tools:Library|undefined
     function write(p:Portfolio,notes:Outcome[],saved=tools,personal:PersonalStudy|null|undefined=study,objectives=workspace,backup:BackupLink|null|undefined=link) {
       if(saved&&!saved.pending&&!saved.learning&&!Object.keys(saved.slots).length)saved=undefined
+      registry.ready()
       const nonce=randomBytes(12)
       const cipher=createCipheriv('aes-256-gcm',key,nonce)
       const hasChecks=p.projects.some(project=>project.offers.some(o=>o.checks!==undefined))
-      cipher.setAAD(aad(backup?25:objectives?.goals.some(g=>g.answer?.earlier||g.answers.some(a=>a.reviewUntil))?23:objectives?.goals.some(g=>g.study?.pilot)?22:objectives?.headings?21:objectives?.goals.some(g=>g.study?.context)?20:objectives?.resources?.memory||objectives?.goals.some(g=>g.study)?19:
+      cipher.setAAD(aad(backup?.writer?26:backup?25:objectives?.goals.some(g=>g.answer?.earlier||g.answers.some(a=>a.reviewUntil))?23:objectives?.goals.some(g=>g.study?.pilot)?22:objectives?.headings?21:objectives?.goals.some(g=>g.study?.context)?20:objectives?.resources?.memory||objectives?.goals.some(g=>g.study)?19:
         objectives?.notes.some(n=>n.claim)?18:objectives?.notes.some(n=>n.validUntil!==undefined)?17:objectives?16:personal?13:saved?12:p.preparation?11:p.evolution?.trial?10:p.evolution?9:p.comparison?.version===2?8:p.comparison?7:p.guidance?6:p.learning?5:hasChecks?4:p.projects.some(project=>project.minimum)?3:notes.length?2:1))
       const state={...p,backup:backup??undefined,outcomes:notes.length?notes:undefined,personalStudy:personal??undefined,objectives}
       const body=Buffer.concat([nonce,cipher.update(JSON.stringify(saved?{...state,toolLibrary:saved}:state)),cipher.final(),cipher.getAuthTag()])
@@ -56,13 +58,13 @@ export function firstStore(name:string,clock=Date.now) {
         return initial
       }
       const buf=Buffer.from(row.body as Uint8Array)
-      function open(version:1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25){
+      function open(version:1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26){
         const decipher=createDecipheriv('aes-256-gcm',key,buf.subarray(0,12))
         decipher.setAAD(aad(version))
         decipher.setAuthTag(buf.subarray(-16))
         return Buffer.concat([decipher.update(buf.subarray(12,-16)),decipher.final()])
       }
-      for(const version of [25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2] as const){
+      for(const version of [26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2] as const){
         let plain:Buffer
         try{plain=open(version)}catch{continue}
         return JSON.parse(plain.toString())
@@ -96,7 +98,16 @@ export function firstStore(name:string,clock=Date.now) {
         deadlines.push(owner.learning.until)
         for(const rule of owner.learning.rules)for(const s of [...rule.sources,...rule.prior?.sources??[]])deadlines.push(s.until)
       }
-      if(deadlines.length)timer=setTimeout(prune,Math.min(2147483647,Math.max(1,Math.min(...deadlines)-clock()))).unref()
+      if(deadlines.length)timer=setTimeout(expire,Math.min(2147483647,Math.max(1,Math.min(...deadlines)-clock()))).unref()
+    }
+    function expire(){
+      if(registry.pending())return
+      try{prune()}catch(error){
+        if(!link?.writer)throw error
+        // Reads still require pruning. An offline station must not crash the
+        // launcher or allow expired work to return while waiting for it.
+        if(!registry.pending())timer=setTimeout(expire,60000).unref()
+      }
     }
     function commit(p:Portfolio,next:Outcome[]){
       write(p,next)
@@ -122,6 +133,7 @@ export function firstStore(name:string,clock=Date.now) {
       return !link&&!!workspace&&JSON.stringify(workspace)===JSON.stringify(pruned(seed(workspace.created),clock()))
     }
     function prune(){
+      registry.ready()
       const now=clock()
       const valid=notes.filter(n=>now>=n.saved&&now<n.expires)
       const live=liveLearning(owner,now)
@@ -189,13 +201,17 @@ export function firstStore(name:string,clock=Date.now) {
     const approval=(state:Workspace,head:string)=>head+'/'+(expiration(state)??'')
     prune()
     return {initial,save,keep,forget,
-      workspace(){prune();return workspace&&pruned(workspace,clock())},
+      workspace(){
+        prune()
+        if(link?.writer)registry.resume(link)
+        return workspace&&pruned(workspace,clock())
+      },
       saveWorkspace(next:Workspace){
         saveObjectives(pruned(next,clock()))
       },
       recoveryState(){
         prune()
-        return {issued:link?.ticket.issued,edited:link?.ticket.edited,follow:link?!!link.follow:undefined,canRestore:pristine()}
+        return {hardware:link?!!link.writer:registry.hardware,issued:link?.ticket.issued,edited:link?.ticket.edited,follow:link?!!link.follow:undefined,canRestore:pristine()}
       },
       backup(excluded:string[]=[],follow=false){
         prune()

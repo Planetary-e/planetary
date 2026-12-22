@@ -16,6 +16,7 @@
     "test:alpha:6:network": "vite build web && node --experimental-transform-types --test tests/alpha-six-network.local.ts",
     "alpha:6:mobile": "node scripts/alpha-six-mobile.ts --synthetic-only",
     "alpha:7:recovered": "PLANETARY_SEVEN=1 npm run alpha:6 -- --recovered",
+    "test:recovery:hardware": "vite build web && /usr/bin/python3 -I -B tests/recovery-hardware.py",
     "test:recovery": "vite build web && node --experimental-transform-types --test tests/owner-recovery.test.ts tests/owner-recovery.e2e.ts",
     "alpha:7": "PLANETARY_SEVEN=1 npm run alpha:6",
     "alpha:6": "vite build web && node --experimental-transform-types scripts/first-owner.ts --alpha-six",

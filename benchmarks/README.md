@@ -8,6 +8,8 @@ For product decisions use the [shared goal comparison](../docs/shared-goal.md). 
 
 [Owner recovery v2](../docs/decisions/114-recovery-continuity.md) belongs to Authorization and identity. Run `npm run test:recovery` for current versus revoked files, selective export, edits per replacement, optional task updates, folder rollback and repair, review freshness and failed writes. See [EXP-137](../docs/experiments/EXP-137.md) and the [original baseline](../docs/experiments/EXP-136.md).
 
+[Hardware recovery](../docs/experiments/EXP-138.md) adds an opt-in Mac and offline Linux rehearsal to Authorization and identity. Run `npm run test:recovery:hardware`. Separate physical writer protection, simulated TPM persistence, disk replay, interruption and clean destination recovery.
+
 ## Alpha 5 references
 
 [EXP-127](../docs/experiments/EXP-127.md) registers [condition checks](../tests/alpha-five-limits.cases.ts) under Local inference. Run `node scripts/alpha-five-limits-report.ts` offline to reproduce the paired tests and budget comparisons. The new response schemas change the model file fingerprint. Use the live platform check for historical model comparisons.

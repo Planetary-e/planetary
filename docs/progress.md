@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Hardware recovery · 22 December 2026
+
+[EXP-138](experiments/EXP-138.md) restored a Mac project in a separate clean Linux container after deleting its source. The Mac used real Secure Enclave protection for the writer. A second owner-controlled [recovery station](decisions/115-hardware-recovery.md) rejected rolled-back records using an emulated TPM. Interrupted writes resolved after restart. The station must survive and stay reachable. Physical TPM validation and cross-device deployment remain open. No model ran and Resonance stayed unchanged.
+
 ## Recovery continuity · 22 December 2026
 
 [EXP-137](experiments/EXP-137.md) kept each backup usable across seven ordinary saves. The owner can choose a fixed snapshot or include task updates for existing open projects. The [restore review](alpha-7.md#back-up-or-restore) warns about work left behind. A replay of the recovery folder and protected workspace failed after revocation. A current original repaired missing and older folder records. [Decision 114](decisions/114-recovery-continuity.md) requires a second local record that must remain current. Simultaneous rollback of both records is outside the evidence.

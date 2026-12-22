@@ -116,6 +116,7 @@
 | [112](112-sovereign-core.md) | [Local rehearsal](../experiments/EXP-135.md) | Keep ownership and cooperation independent of inference providers |
 | [113](113-owner-recovery.md) | [Local preview](../experiments/EXP-136.md) | Move the owner workspace once and reject stale backups after revocation |
 | [114](114-recovery-continuity.md) | [Local preview](../experiments/EXP-137.md) | Detect recovery folder rollback and keep backups usable across ordinary edits |
+| [115](115-hardware-recovery.md) | [Synthetic preview](../experiments/EXP-138.md) | Keep the recovery record on a separate owner-controlled TPM station |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

@@ -32,6 +32,27 @@ The original and destination stores are `alpha-six` and `recovered-owner` under 
 
 If the recovery folder is missing or out of date, reopen the **current original** with the same settings first. It can repair the folder when the separate record agrees. Close the original and review again. If the original is gone, both current records are required. Losing the safety record can also block the protected original. Do not restore both records from an earlier disk image. That can undo revocation. See [Decision 114](decisions/114-recovery-continuity.md) and [the tests](experiments/EXP-137.md).
 
+## Recovery after device loss
+
+**This computer only** remains the default. It requires the two local records above. Choose the [hardware option](decisions/115-hardware-recovery.md) before loss to recover without them. The file and code alone are insufficient in either mode. A previous local backup cannot be converted after losing the source.
+
+For the safe local rehearsal, run `npm run test:recovery:hardware` with the [existing Mac and Linux prerequisites](experiments/EXP-138.md#reproduce-locally). It creates a disposable emulated station and restores into a second Linux container. No remote login or permanent TPM change is needed.
+
+### Owner workflow with a configured station
+
+1. Use fictional information. Keep the station on an independently controlled machine. Ensure you have an independent way to reconnect after losing the original. Revoke any existing software backup in its original configuration before switching.
+2. With the private station socket configured, launch `npm run alpha:7`. Check for **Hardware recovery station** under **Back up or restore** before creating the file. Keep the file and code separately off the source computer. The station must be available to reopen, read and change the protected workspace.
+3. After loss, disable the old device's access to the private channel and retire its unrelated credentials separately. On a replacement, set an empty private runtime and connect to the **same** station. Run `npm run alpha:7:recovered`, select the saved file and enter the code. Review and confirm once. Reopen this destination to verify the result. Inference starts off. Pair devices and peers again.
+4. If interrupted, reconnect and restart the **same** workspace before taking any other action. Do not initialize a new station or start a competing restore. If a sensitive edit is interrupted, verify that it took effect before assuming revocation succeeded.
+
+### Operator configuration for a future physical trial
+
+Physical deployment is unverified. It requires a separate review and explicit authorization. The Linux service requires Python 3, system TPM2-PyTSS and cryptography, a dedicated OS account, authorized access to `/dev/tpmrm0` and the [supported owner hierarchy](local-network.md). The dedicated NV index `0x015001A7` must be free. Initialization changes persistent TPM state. The service never initializes on startup, frees another index or clears a TPM.
+
+For an approved trial only, create an empty absolute private records directory and private parent outside both repositories, each mode 0700, without symbolic links. The one-time administrator entry point is `/usr/bin/python3 -I -B scripts/recovery-station.py initialize-015001a7 "$RECORDS"`. Start the service with `/usr/bin/python3 -I -B scripts/recovery-station.py serve "$RECORDS"`. It listens on the Unix socket `$RECORDS.sock` under the same private parent. Keep the records and TPM together.
+
+Set `PLANETARY_RECOVERY_STATION` to an absolute, owner-controlled Unix socket in a private directory on the client. A separately managed, authenticated [OpenSSH Unix socket forward](https://man.openbsd.org/ssh.1#L) is one deployment option. Planetary never starts a tunnel or public listener. Validate host identity, account isolation and replacement access separately. Protect the current record directory against loss. There is no recovery path after loss of both station and owner node.
+
 ## Try it in your project
 
 The [all-local comparison](experiments/EXP-134.md) fell short of the mixed network on two collaborative jobs. A local-only choice stays local. Run `node scripts/seven-parity.ts` to inspect the archived results without sending any requests.

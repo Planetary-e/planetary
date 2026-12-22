@@ -5,13 +5,13 @@ export type RecoveryAction=
   |{kind:'reviewBackup',archive:string,code:string,approved:true}
   |{kind:'restoreBackup',archive:string,code:string,review:string,approved:true}
 export type RecoveryState={
-  recovery?:{issued?:number,canRestore:boolean,edited?:boolean,follow?:boolean}
+  recovery?:{hardware:boolean,issued?:number,canRestore:boolean,edited?:boolean,follow?:boolean}
   delivery?:{archive:string,code:string}
 }
 const primary='button button-primary'
 const secondary='button button-secondary'
 
-function Restore({send}:{send:(a:RecoveryAction)=>void}){
+function Restore({send,hardware}:{hardware:boolean,send:(a:RecoveryAction)=>void}){
   const form=useRef<HTMLFormElement>(null)
   const [notice,setNotice]=useState('')
   useEffect(()=>{
@@ -35,7 +35,8 @@ function Restore({send}:{send:(a:RecoveryAction)=>void}){
       send({kind:'reviewBackup',archive,code,approved:true})
     }catch{setNotice('Unable to read this file. Choose the original backup.')}
   }}>
-    <p>Close the original node first. Use this computer with its current recovery folder and separate local safety record. Moving here uses the backup once and retires the old launcher. Save any other work there first.</p>
+    {hardware?<p>Use your original recovery station with the file and separate code. Close the old node if available. If it was lost, disconnect its access first. Restoring blocks the old backup but cannot erase a lost device.</p>:
+      <p>Close the original node first. Use this computer with its current recovery folder and separate local safety record. Moving here uses the backup once and retires the old launcher. Save any other work there first.</p>}
     <p>AI stays off. Private checks and learning keep their previous limits. Reconnect devices and people separately.</p>
     <label>Backup file<input type="file" name="file" accept=".planetary" required/></label>
     <label>Recovery code<input name="code" type="password" autoComplete="off" autoCapitalize="none" spellCheck={false} required maxLength={32}/></label>
@@ -61,8 +62,10 @@ export function Recovery({recovery,delivery,connected,send,dismiss,notes,openPro
   if(!recovery)return null
   return <details className="card">
     <summary>Back up or restore</summary>
-    {connected?<p>End your active session to manage recovery.</p>:recovery.canRestore?<Restore send={send}/>:<>
+    <p><strong>{recovery.hardware?'Hardware recovery station':'This computer only'}</strong></p>
+    {connected?<p>End your active session to manage recovery.</p>:recovery.canRestore?<Restore hardware={recovery.hardware} send={send}/>:<>
       <p>Keep an encrypted copy of your projects, tasks, private notes, saved contacts and learned checks. Your original deadlines still apply.</p>
+      {recovery.hardware&&<p>Keep this station on a separate device. It receives a recovery key share, backup details and any encrypted task updates. It must remain available for changes. Save the file and code separately away from this device.</p>}
       <p>A restore retires this launcher. Save anything else you need first. The backup excludes Alpha 3, conversations, AI drafts, trials, role reviews, identity keys and connections.</p>
       <p>Routine edits keep the file usable. Corrections, withdrawals and changes to permissions or learning can retire it. Expired records stay expired.</p>
       {recovery.issued===undefined?<><details>
@@ -78,7 +81,7 @@ export function Recovery({recovery,delivery,connected,send,dismiss,notes,openPro
         <input type="checkbox" checked={follow} onChange={e=>track(e.target.checked)}/>
         <span>Keep task updates for currently open projects</span>
       </label>}
-      <p>{openProjects&&follow?'Keep new manual tasks and completion changes for these projects in the encrypted recovery folder. New notes and projects stay out.':'Save a snapshot of the workspace as it is now. Later edits stay out.'}</p>
+      <p>{openProjects&&follow?'Save new manual tasks and completion changes for these projects in encrypted form. New notes and projects stay out.':'Save a snapshot of the workspace as it is now. Later edits stay out.'}</p>
       <button className={primary} onClick={()=>{
         send({kind:'createBackup',excluded,approved:true,...(openProjects&&follow?{follow:true as const}:{})})
         track(false)
@@ -91,7 +94,7 @@ export function Recovery({recovery,delivery,connected,send,dismiss,notes,openPro
           <div className="actions"><button className={primary} onClick={()=>download(delivery.archive)}>Download encrypted backup</button></div>
           <div className="actions"><button className={secondary} onClick={dismiss}>Hide backup details</button></div>
         </div>}
-        <p>Keep the recovery folder and this computer’s separate safety record. If the folder is missing or out of date, reopen the current original workspace first to rebuild it. To change what is included, revoke the backup and make a new one.</p>
+        {!recovery.hardware&&<p>Keep the recovery folder and this computer’s separate safety record. If the folder is missing or out of date, reopen the current original workspace first to rebuild it. To change what is included, revoke the backup and make a new one.</p>}
         <button className="button button-danger" onClick={()=>{
           if(confirm('Permanently invalidate this backup? Your work here stays intact.'))send({kind:'revokeBackup',approved:true})
         }}>Revoke backup</button>

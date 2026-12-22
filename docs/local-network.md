@@ -374,6 +374,7 @@ For fresh per-component measurements see the [component evaluation prerequisites
 | `npm run dev` | Same build and local startup as the demo |
 | `npm run build` | Strict TypeScript checks and production browser assets in ignored web/dist |
 | `npm run test:recovery` | [Owner recovery](experiments/EXP-137.md) on local Chromium and isolated stores without inference |
+| `npm run test:recovery:hardware` | [Device loss and rollback](experiments/EXP-138.md) with a real Mac Secure Enclave, emulated Linux TPM and separate clean Linux destination |
 | `npm run test:sovereignty` | [Decision 112 without inference](experiments/EXP-135.md#reproduce) on macOS with a local Resonance checkout and loopback email |
 | `npm test` | Policies, workflow faults, real loopback SMTP and benchmark regressions |
 | `npm run test:tpm` | Linux system TPM checks using the configured kernel device. Requires Linux and TPM access. |
