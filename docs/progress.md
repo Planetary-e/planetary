@@ -1,5 +1,9 @@
 # Engineering progress
 
+## A bounded clarification · 22 December 2026
+
+[EXP-140](experiments/EXP-140.md) compares a single exchange with one authorized clarification. Two fictional owners used separate workspaces. A scripted technician offered two slots and a guest replying by test email left one feasible. No booking or automatic forwarding.
+
 ## Owner assistance · 22 December 2026
 
 [Alpha 8](alpha-8.md) adds optional provider setup to the existing owner experience. The fictional owner kept a task and recorded the outcome after losing access to a simulated provider. [EXP-139](experiments/EXP-139.md) also recorded two unsuccessful local planning checks out of three. An approved live connection and human usability remain open.

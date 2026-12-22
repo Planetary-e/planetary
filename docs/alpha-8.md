@@ -24,6 +24,10 @@ The [provider assessment](alpha-8-providers.md) covers eligibility, supported re
 
 Other services are explained as unavailable. For a **trusted no-billing personal server**, an operator can set `PLANETARY_PERSONAL_SERVER=http://127.0.0.1:8080` before launch. The operator must secure the endpoint or existing tunnel and verify the actual operator, retention, transit and billing. Select **My personal server** and explicitly request discovery. Only a fixed numeric loopback address, port and the OpenAI-compatible models and chat completion paths are supported. A forwarded port can lead off-device. No automatic LAN discovery, credentials or redirects.
 
+## Ask someone for clarification
+
+[Try one extra exchange](alpha-8-dialogue.md) when a contributor needs more detail before answering. Each participant can refuse or withdraw. The grant remains short and cannot authorize inference. A guest can contribute through ordinary test mail without any account. No real mail or booking is involved.
+
 ## Scope and recovery
 
 The `alpha-eight` runtime is separate so upgrading the preview cannot rewrite earlier model assignments or ongoing trials. The existing project store, manual workflows, test mail, contact sessions and [backup controls](alpha-7.md#back-up-or-restore) remain available. Use `npm run alpha:8:recovered` for the separate destination. Credentials, assignments and usage evidence stay outside the portable project archive. Use the same private recovery configuration as the source. Keep earlier launchers separate.

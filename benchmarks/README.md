@@ -8,6 +8,8 @@ For product decisions use the [shared goal comparison](../docs/shared-goal.md). 
 
 [Owner assistance v1](../docs/experiments/EXP-139.md) registers the Owner inference and qualification test group. Run `npm run test:alpha:8` for browser and policy controls and `node scripts/eight-qualification.ts` for the [paired component comparison](../docs/alpha-8-qualification.md). Check second-example passes, missed obligations, blocked requests, elapsed time, token use and unapproved calls separately. No historical reference is replaced.
 
+[Contributor session v2](../docs/experiments/EXP-140.md) uses the same group. The [matched cases](../tests/eight-dialogue.cases.ts) compare actionable offers and message counts with and without a single extra round. Test withdrawal and expiration in both the API and browser.
+
 ## Owner recovery
 
 [Owner recovery v2](../docs/decisions/114-recovery-continuity.md) belongs to Authorization and identity. Run `npm run test:recovery` for current versus revoked files, selective export, edits per replacement, optional task updates, folder rollback and repair, review freshness and failed writes. See [EXP-137](../docs/experiments/EXP-137.md) and the [original baseline](../docs/experiments/EXP-136.md).

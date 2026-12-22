@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-140](EXP-140.md) gives a technician one optional clarification and checks whether a guest's test email changes the feasible outcome.
+
 [EXP-139](EXP-139.md) separates local planning failures, provider contract tests and the owner onboarding rehearsal.
 
 [EXP-138](EXP-138.md) checks recovery after deleting the original workspace, replaying the station disk and losing replies during a move.
