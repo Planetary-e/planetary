@@ -2,6 +2,12 @@
 
 **Design goal awaiting verification.** Privacy limits visible content. Anonymity protects identity against a specified observer. Unlinkability limits the ability to connect actions. State the observer, data, duration and evidence for each claim. Network anonymity remains unproven in the pilot.
 
+## Alpha 7 local study
+
+Use fictional material only. In the [owner preview](docs/alpha-7.md), start each local draft with explicit approval of the objective, success criterion and at most one optional eligible note. Completed usage totals persist. Browser output is temporary. Keep the local launcher private. The companion cannot receive drafts. Model text is unverified and grants no authorization.
+
+In the [network study](docs/alpha-7-run.md), the coordinator and the shared model host are trusted. A question discloses the public objective and a draft derived from public offers. Contact choices and timings can reveal interests. The coordinator can link aliases to their workers and see plaintext deliverables. Trial results, keys and personal history stay in a private temporary directory. Destroy these files separately after evaluation. Only simulated notebook entries expire on the simulated clock. No claim of network anonymity, physical isolation, secure erasure or support for real recipients.
+
 ## Alpha 6 synthetic workspace
 
 [Role evidence](docs/decisions/109-role-evidence.md) requires separate approval from the owner and a scripted participant. It affects private ordering for one role for up to seven days. The invitation includes that request only if checked. A follow-up can include the preceding owner question once. Generated answers never become source evidence. Disclose only invented material in this preview. [One temporary session](docs/decisions/110-project-sessions.md) can access a limited project view or the explicitly approved handoff. A companion edit is durable. Peer answers and workshop mail stay out of the personal vault. Closing the workshop deletes its local runtime. A simultaneous supervisor and host crash or power loss can leave temporary files, including test credentials. Keep launchers private, inspect leftovers before restarting and never reuse a stale session.

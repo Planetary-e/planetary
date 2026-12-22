@@ -1,6 +1,6 @@
 # Alpha 7 · Reasoning together
 
-This is a fictional local study. No real contacts, subscriptions or remote listeners. The [prospective protocol](alpha-7-protocol.md) and [operating choices](alpha-7-run.md) precede execution. Keep [EXP-128](experiments/EXP-128.md) intact. A good answer on a repeated exercise is development evidence only.
+Read [the findings and limitations](experiments/EXP-129.md). This is a fictional local study. No real contacts, subscriptions or remote listeners. The [prospective protocol](alpha-7-protocol.md) and [operating choices](alpha-7-run.md) precede execution. Keep [EXP-128](experiments/EXP-128.md) intact. A good answer on a repeated exercise is development evidence only.
 
 ## Try it in your project
 
@@ -9,8 +9,8 @@ On the computer hosting the [Alpha 6 workspace](alpha-6.md), set up the [local m
 1. Enter “Write a workshop agenda to introduce six volunteers to repairing paper books.” Set success to “Three short activities in exactly 45 minutes, using only donated paper and tape.”
 2. Under **Private memory**, add a fictional quick note about what the volunteers have available. Open **Prepare a private draft**. Only a confirmed, open project without a blocking conflict or active session is eligible. Keep local Gemma as the default for drafting and dependency checks.
 3. Review the objective and success criterion. Optionally select one relevant owner note or confirmed project fact. No record is selected by default. Inspection-only statements, replies, role notes and contact records cannot be chosen. Keep other people's information out of your notes. Click **Draft once on this device** or cancel. The model sees the selected text, without its label or identifier.
-4. Check the draft, any requested clarification and the usage totals. Count the minutes yourself. The two calls plan and write a proposal. They do not independently verify it. Dismiss it, correct the source, or add a task yourself. The service records completed usage totals. Closing or changing the workspace clears the draft. A browser timer normally hides it after five minutes. This is not a secure screen lock.
-5. For the rest of the [first week](alpha-6.md#a-first-week-with-fictional-projects), resume the project, correct a record, and try a separate approved local session. Model drafts never start that session or send a request. The [native rehearsal](alpha-7-mobile.md) remains isolated from personal devices. Keep physical access off.
+4. Check the draft, any requested clarification and the usage totals. Count the minutes yourself. The two calls plan and write a proposal. They do not independently verify it. Dismiss it, correct the source, or add a task yourself. The service records completed usage totals. Changing the workspace, hiding the page or losing contact during a refresh clears the draft. A browser timer normally hides it after five minutes. This is not a secure screen lock.
+5. For the rest of the [first week](alpha-6.md#a-first-week-with-fictional-projects), resume the project, correct a record, and try a separate approved local session. Model drafts never start that session or send a request. The [native rehearsal](alpha-7-mobile.md) remains isolated from personal devices. Keep physical access off. [WhatsApp interoperability](whatsapp.md) remains a separate feasibility workstream with no live integration.
 
 For the opt-in Chromium test, run `npm run build` then `PLANETARY_SEVEN=1 node --experimental-transform-types --test tests/seven-owner.local.ts` with a local Chromium installation. It uses a temporary fictional workspace and two real local calls.
 
@@ -30,6 +30,18 @@ node --experimental-transform-types scripts/seven-study.ts transfer "$study"
 node --experimental-transform-types scripts/seven-study.ts controls "$study"
 node --experimental-transform-types scripts/seven-study.ts qwen "$study"
 ```
+
+Optional probes use the same local setup and completed development series. Run them sequentially.
+
+```sh
+node --experimental-transform-types scripts/seven-study.ts confirm "$study"
+node --experimental-transform-types scripts/seven-study.ts introductions "$study"
+node --experimental-transform-types scripts/seven-study.ts heterogeneous "$study"
+node scripts/seven-report.ts "$study"
+node scripts/seven-scheduling.ts --synthetic-only --two-slots
+```
+
+See the [correction study](alpha-7-confirmation.md) and [introduction study](alpha-7-referrals.md). The last command requires both local models and verifies slot sizes. Omit `--two-slots` for serialized processing. The report projects numeric usage and grade information, task and model labels and stop reasons. With multiple folders the series numbers follow argument order.
 
 Use a new empty directory for each series. Files cannot be overwritten. Inspect failed runs rather than filling gaps with favorable repeats. The trial folder includes encrypted per-node state and keys, **plaintext fictional work products**, method review, contact identifiers and numeric ledgers. Only the private study operator should see those files. Do not upload them. Delete the trial folder after checking the results. The 24-hour simulated expiry of learned records does not clean up experiment files.
 
