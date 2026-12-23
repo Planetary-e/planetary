@@ -1,6 +1,6 @@
 # Experiments
 
-[EXP-148](EXP-148.md) freezes a harder replication with one viable combination in each feasible case. Live results are pending.
+[EXP-148](EXP-148.md#partial-results) completed two of four harder cases in all three conditions. Counts secured both agreements, unchanged and sequence one each.
 
 [EXP-147](EXP-147.md) compares sequence-aware and counts-only Evolver designs with the unchanged coordinator. All three passed 4/4. The counts procedure saved three requests and remains pending. The sequence procedure was retired.
 

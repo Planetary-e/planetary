@@ -2,7 +2,7 @@
 
 ## Alpha 9 · Negotiation Evolver
 
-[EXP-148](experiments/EXP-148.md) narrows the search to one viable combination per feasible project and reuses both EXP-147 procedures without redesign. The fixture audit and twelve scripted transport checks passed. The normal included-usage preflight blocked Astra execution. No new procedure was adopted.
+[EXP-148](experiments/EXP-148.md#partial-results) completed six live Astra negotiations over loopback Resonance. Counts solved both completed cases while unchanged and sequence each solved one. The decisive difference was the fifth request in Chorus. Fold was interrupted and usage reached the approved cutoff. Half the panel remains ungraded. No general efficiency or quality gain is established and no advice was activated.
 
 [EXP-147](experiments/EXP-147.md#results) completed 12 blinded fictional negotiations using ChatGPT Astra and loopback Resonance. Unchanged, counts and sequence each passed 4/4. Counts used 20 exchanges against 23 but its three agreements totaled €18 more in fictional fees. Its efficiency gain hinged on one case. It remains pending replication. Sequence was retired. Neither procedure entered ordinary negotiation after restart. Next compare a simple stop at first agreement on fresh cases with explicit cost and burden preferences.
 
