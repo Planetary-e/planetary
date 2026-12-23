@@ -1,11 +1,11 @@
+import {specialists} from './specialists.ts'
 import {projectWork} from './work.ts'
 import type {Operation} from './pi-loop.ts'
 import {focus} from '../objective/selection.ts'
 import {randomUUID} from 'node:crypto'
-import {turnText,allLocal,maxAgentCalls,hybrid,localModel,localNames,type Assignments,type LocalModel,type ProjectTurn} from './mac-roles.ts'
+import {turnText,allLocal,hybrid,localModel,localNames,type Assignments,type LocalModel,type ProjectTurn} from './mac-roles.ts'
 import type {AgentRequest,Approval,Preview,ChatSend} from './assistant.ts'
 import {dispatch,type Role,type Engine,type Stage,type Outcome} from '../dispatch.ts'
-import {analysisMs} from '../effort.ts'
 import {Blocked,requireThat,line} from '../policy.ts'
 import {privateText} from '../reason.ts'
 import {startMacGemma as startGemma,startMacQwen,type Usage} from '../qwen.ts'
@@ -16,11 +16,12 @@ type Turn={message:string,outcome:Outcome}
 type Question={message:string,reply?:string,ms?:number}
 export type AgentJob={
   id:string,project:string,message:string,stage:Stage,until:number,started:number,
-  operation?:Operation,talker?:string,talkerMs?:number,loadMs?:number,steps?:Partial<Record<Stage,number>>,
+  specialist?:import('./mac-roles.ts').Consultation,operation?:Operation,talker?:string,talkerMs?:number,loadMs?:number,steps?:Partial<Record<Stage,number>>,
   aside?:Question,earlier?:Question[],
   waiting?:{preview:Preview,publicOnly:boolean},canTalk?:boolean,hybrid?:boolean,subscription?:boolean,
   models:Partial<Record<Role,string>>,externalCalls:number,checks?:number,usage:Usage,history:Turn[],sources:string[],outcome?:Outcome,error?:string,ms?:number
 }
+const idleMs=15*60000
 const settings={effort:'high',loop:true} as const
 
 // Owned by the node. WebKit can sleep or reload without owning the worker.
@@ -96,7 +97,7 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
       shape(command,'approved,id,kind,message')
       requireThat(previous&&previous.id===command.id&&command.approved===true&&current()&&
         previous.ms===undefined&&!previous.waiting&&previous.canTalk&&previous.talkerMs!==undefined&&warm&&controller&&
-        (!previous.aside||previous.aside.ms!==undefined)&&(previous.earlier?.length??0)<2)
+        (!previous.aside||previous.aside.ms!==undefined))
       const message=line(command.message,400)
       requireThat(!message.includes('<|'))
       const aside:NonNullable<AgentJob['aside']>={message}
@@ -135,7 +136,7 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
       ...(last?['Previous message: '+last.message,'Previous suggestion (unverified): '+last.outcome.text.replace(/\s+/gu,' ')+' '+(last.outcome.question??'')]:[])]
     const objective=privateText(!mixed&&context.length?[...context,'Current request: '+message].join(' · '):message)
     const knowledge=notes.map(n=>n.text)
-    const started=Date.now(),until=Math.min(previous?.until??started+15*60000,view.expires??Infinity)
+    const started=Date.now(),until=Math.min(started+idleMs,view.expires??Infinity)
     requireThat(until>started)
     if(chat){
       requireThat(authorizeChat&&chat.brief===message&&Object.values(assignments).every(id=>id===chat.id))
@@ -148,9 +149,17 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
     clearTimeout(idle)
     job=item
     valid=current
-    timer=setTimeout(discard,until-started).unref()
     controller=new AbortController()
-    const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(analysisMs(settings))])
+    const signal=controller.signal
+    // A stalled worker can be discarded. Successful role calls renew only
+    // the worker watchdog, never a permission, project or provider deadline.
+    function armWatchdog(){
+      const now=Date.now()
+      clearTimeout(timer)
+      item.until=Math.min(now+idleMs,view.expires??Infinity)
+      timer=setTimeout(discard,Math.max(0,item.until-now)).unref()
+    }
+    armWatchdog()
     function read(){
       signal.throwIfAborted()
       requireThat(status()===item)
@@ -173,7 +182,7 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
       })
     }
     let instance:typeof warm
-    const engine=(key:Role):Engine=>({async choose(input,active){
+    const infer=(key:Role):Engine=>({async choose(input,active){
       read()
       const model=assignments[key],stage=item.stage,begin=Date.now()
       let answer:string
@@ -198,7 +207,7 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
         answer=await worker.choose(input,active)
         Object.assign(usage,instance.meter)
       }else{
-        requireThat(external&&item.externalCalls<maxAgentCalls)
+        requireThat(external)
         const reply=await external(key,model,input,message,view,active,(p,publicOnly)=>{
           item.models[key]=p.resource.name
           return review(p,publicOnly)
@@ -209,6 +218,8 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
         item.externalCalls++
         answer=reply.text
       }
+      read()
+      armWatchdog()
       const times=item.steps??={}
       times[stage]=(times[stage]??0)+Date.now()-begin
       if(stage==='intake')item.talkerMs=Date.now()-started
@@ -222,10 +233,15 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
           item.sources.push(...extra.map(n=>n.id))
           return extra.map(n=>n.text)
         }
+        const {engine,done}=specialists(infer,read,c=>{item.specialist=c})
         const workLoop=projectWork(message,op=>{item.operation=op},search)
         const result=await dispatch({talker:engine('talker'),judge:engine('judge'),doer:engine('doer'),reviewer:engine('reviewer')},
           read,signal,stage=>{item.stage=stage;item.operation=undefined},item.id,undefined,{message,work:workLoop,reply(text){read();item.talker=text}})
         read()
+        if(done.length){
+          result.work??={kind:'answer',actions:[]}
+          result.work.consultations=done
+        }
         // The shared dispatcher also serves offline-only callers. Avoid
         // claiming nothing left the device after a reviewed model request.
         if(item.externalCalls&&result.route==='compute')result.text='I stopped here. No further model was contacted.'

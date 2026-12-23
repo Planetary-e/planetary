@@ -201,28 +201,32 @@ export function firstStore(name:string,clock=Date.now,personalNode=false) {
     const approval=(state:Workspace,head:string)=>head+'/'+(expiration(state)??'')
     prune()
     // Device-specific choices stay out of portable project backups.
-    const purpose=Buffer.from('planetary/inference-choices/v1/'+name)
-    function choices(){
-      db.exec('CREATE TABLE IF NOT EXISTS inference_choices(id INTEGER PRIMARY KEY CHECK(id=1), body BLOB NOT NULL) STRICT')
-    }
-    return {initial,save,keep,forget,
-      readChoices(){
-        choices()
-        const row=db.prepare('SELECT body FROM inference_choices WHERE id=1').get()
+    function deviceRecord(table:'inference_choices'|'execution_queue',domain:string){
+      const purpose=Buffer.from('planetary/'+domain+'/v1/'+name)
+      db.exec('CREATE TABLE IF NOT EXISTS '+table+'(id INTEGER PRIMARY KEY CHECK(id=1), body BLOB NOT NULL) STRICT')
+      function read(){
+        const row=db.prepare('SELECT body FROM '+table+' WHERE id=1').get()
         if(!row)return
         const body=Buffer.from(row.body as Uint8Array)
         const cipher=createDecipheriv('aes-256-gcm',key,body.subarray(0,12))
         cipher.setAAD(purpose)
         cipher.setAuthTag(body.subarray(-16))
         return JSON.parse(Buffer.concat([cipher.update(body.subarray(12,-16)),cipher.final()]).toString())
-      },
-      saveChoices(value:object){
-        choices()
+      }
+      function save(value:object){
         const nonce=randomBytes(12)
         const cipher=createCipheriv('aes-256-gcm',key,nonce)
         cipher.setAAD(purpose)
         const body=Buffer.concat([nonce,cipher.update(JSON.stringify(value)),cipher.final(),cipher.getAuthTag()])
-        db.prepare('INSERT OR REPLACE INTO inference_choices VALUES(1,?)').run(body)
+        db.prepare('INSERT OR REPLACE INTO '+table+' VALUES(1,?)').run(body)
+      }
+      return {read,save}
+    }
+    const choices=deviceRecord('inference_choices','inference-choices')
+    return {initial,save,keep,forget,readChoices:choices.read,saveChoices:choices.save,
+      executionStore(){
+        requireThat(personalNode)
+        return deviceRecord('execution_queue','project-execution')
       },
       workspace(){
         prune()

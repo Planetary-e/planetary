@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react'
 import type {AssistAction,Reply,ChatSend} from '../src/eight/assistant.ts'
-import {conversationText,maxAgentCalls,macRoles,type ProjectTurn} from '../src/eight/mac-roles.ts'
+import {conversationText,type ProjectTurn} from '../src/eight/mac-roles.ts'
 
 type Props={
   project?:string,id?:string,name?:string,model?:string,publicOnly:boolean,
@@ -28,7 +28,7 @@ export function useMacChat({project,id,name,model,publicOnly,thread=[],text,repl
       <span>{name??'ChatGPT'}{ready&&context.count?' · '+context.count+' previous '+(context.count===1?'reply':'replies'):''}</span>
       <details key={project} className="chat-detail">
         <summary>What’s shared?</summary>
-        <p>Planetary uses the same agent with ChatGPT for all four roles. OpenAI receives role instructions, your message, calculations from the request, draft and review text, connection details and up to 12 recent exchanges from this project with the same account and model. One-off messages, local replies, private notes and files stay out of future requests. Each request uses up to {maxAgentCalls} model calls plus up to {macRoles.length} fictional role checks. Cancelling may still use your allowance.</p>
+        <p>Planetary uses the same agent with ChatGPT for all four roles. OpenAI receives role instructions, your message, calculations, specialist briefs and findings from the request, draft and review text, connection details and up to 12 recent exchanges from this project with the same account and model. One-off messages, local replies, private notes and files stay out of future requests. Planetary works until it finishes, needs your help or stops making progress. Model checks and work use your included allowance. Cancelling may still use your allowance.</p>
         <pre>{context.text}</pre>
         {reviewing&&!!context.count&&<details><summary>Send once</summary><pre>{conversationText(brief,id!,[]).text}</pre></details>}
         {ready&&<button onClick={()=>send({kind:'assist',request:{op:'pauseChat'}})}>Ask me each time</button>}
@@ -36,7 +36,7 @@ export function useMacChat({project,id,name,model,publicOnly,thread=[],text,repl
     </div>
     {reviewing&&<div className="chat-check">
       <p>{publicOnly?'Send only your own public text.':'Continue with ChatGPT across projects on this Mac? Each project has its own conversation. Send only your own information.'}</p>
-      <p>Up to {maxAgentCalls} calls per message for planning, drafting and review, plus up to {macRoles.length} fictional checks when needed. No one is contacted.</p>
+      <p>Uses your included allowance for this work. You can stop at any time. No one is contacted.</p>
       <p>Sending confirms a personal plan with app credits off and Planetary’s limit below 100% in <a target="_blank" rel="noopener noreferrer" href="https://chatgpt.com/settings/usage">ChatGPT Usage</a>.</p>
       <div className="chat-line">
         {!publicOnly&&<button disabled={!brief} className="cta" onClick={()=>submit(brief,'enable')}>Use ChatGPT and send</button>}

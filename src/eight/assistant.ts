@@ -240,16 +240,29 @@ export function assistant(root:string,store:Store,setup:Setup={}){
     const fields=JSON.parse(data)
     // Validate the dispatcher projection before attaching any eligible history.
     // The Talker’s output never becomes evidence.
-    if(key==='talker'){
+    const specialist=(input as {specialist?:boolean}).specialist===true
+    const advice=fields.advice
+    if(advice!==undefined){
+      requireThat(!specialist&&Array.isArray(advice)&&advice.length>0)
+      for(const a of advice){
+        shape(a,'finding,goal')
+        requireThat(typeof a.goal==='string'&&a.goal.length<=200&&typeof a.finding==='string'&&a.finding.length<=450)
+      }
+      delete fields.advice
+    }
+    if(specialist){
+      shape(fields,'goal')
+      requireThat(typeof fields.goal==='string'&&fields.goal.length<=200)
+    }else if(key==='talker'){
       shape(fields,'message')
       requireThat(fields.message===message)
     }else{
       requireThat(fields.objective===message&&Array.isArray(fields.knowledge)&&!fields.knowledge.length)
       if(key==='judge')shape(fields,'knowledge,objective')
       else {
-        requireThat(Object.keys(fields).every(k=>['objective','knowledge','candidate','feedback','calculations'].includes(k)))
+        requireThat(Object.keys(fields).every(k=>['objective','knowledge','candidate','feedback','calculations','propose'].includes(k)))
         if(fields.calculations!==undefined){
-          requireThat(Array.isArray(fields.calculations)&&fields.calculations.length<=4)
+          requireThat(Array.isArray(fields.calculations)&&fields.calculations.length>0)
           for(const row of fields.calculations){
             shape(row,'expression,result')
             requireThat(typeof row.expression==='string'&&typeof row.result==='string'&&calculate(row.expression)?.text===row.result)
@@ -257,21 +270,24 @@ export function assistant(root:string,store:Store,setup:Setup={}){
         }
       }
     }
+    if(advice)fields.advice=advice
     const schema={
       talker:'Return only JSON with exactly two string fields mode (chat or delegate) and reply (at most 240 characters).',
       judge:'Return only JSON with exactly two string fields route (local, memory, owner, peer, compute, permission or stop) and question (at most 240 characters).',
       doer:(input as {work?:boolean}).work?
-        'Return only JSON with five string fields action (answer, draft, calculate or read), proposal (finished work under 3000 UTF-8 bytes or just the tool argument), evidence (under 300 bytes), question (under 200 characters or none), next (under 160 characters or none).':
+        'Return only JSON with five string fields action (answer, draft, calculate, read, research, outreach or schedule), proposal (finished work under 3000 UTF-8 bytes or just the tool argument), evidence (under 300 bytes), question (under 200 characters or none), next (under 160 characters or none).':
         'Return only JSON with string fields proposal, evidence and question (none if absent). Each field must be under 600 UTF-8 bytes.',
       reviewer:'Return only JSON with decision (accept, revise or ask) and feedback (a short string under 280 UTF-8 bytes, or none).'
     }
     // Projected history is data for the existing agents. The Talker
     // always sees only the latest message, just as on the local route.
-    if(chatSend&&key!=='talker'&&chatSend.mode!=='once'){
+    if(!specialist&&chatSend&&key!=='talker'&&chatSend.mode!=='once'){
       const {history}=JSON.parse(chatSend.text)
       if(history.length)fields.history=history
     }
-    const text=[instructions,schema[key],JSON.stringify(fields)].join('\n')
+    const format=specialist?'Return only JSON with a single string field finding.':schema[key]+
+      (instructions.includes(' For a distinct expert question you may set ')?' The consult option described above is also valid.':'')
+    const text=[instructions,format,JSON.stringify(fields)].join('\n')
     requireThat(Buffer.byteLength(text)<=(chatSend?24576:4096)&&!mentionsParticipant(text)&&!view.current.replies.some(x=>x.contribution&&
       text.normalize('NFKC').toLowerCase().includes(x.contribution.normalize('NFKC').toLowerCase())),
       'This request contains participant information or is too long.')
@@ -468,7 +484,21 @@ export function assistant(root:string,store:Store,setup:Setup={}){
         }catch{item.failed=true}
         if(prior.agent||prior.roleCheck)signal.throwIfAborted()
         item.ms=Date.now()-at
-        save({...config,log:[item,...log].slice(0,100)})
+        // The size of the activity list must not decide when a long run
+        // loses its current model checks or forgets owner feedback.
+        const recent=[item,...log]
+        if(recent.length>100){
+          const seen=new Set<string>()
+          const disposable=recent.map(entry=>{
+            if(entry.id!==item.id||entry.phase==='project'&&!entry.feedback)return true
+            const key=entry.role+'/'+entry.phase
+            if(seen.has(key))return true
+            seen.add(key)
+            return false
+          })
+          recent.splice(disposable.lastIndexOf(true),1)
+        }
+        save({...config,log:recent})
         if(prior.enableChat&&item.grade?.pass&&evidence(r,role,planningPreferences()).usable){
           enableChat(r)
           return {message:'ChatGPT subscription is ready.'}

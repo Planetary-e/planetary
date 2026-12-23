@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process'
-import {copyFileSync,cpSync,existsSync,lstatSync,mkdirSync,mkdtempSync,readFileSync,renameSync,rmSync,symlinkSync} from 'node:fs'
+import {copyFileSync,cpSync,lstatSync,mkdirSync,mkdtempSync,readFileSync,renameSync,rmSync,symlinkSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -10,7 +10,7 @@ process.chdir(fileURLToPath(new URL('../',import.meta.url)))
 const test = process.argv.includes('--test')
 const run = (bin,args,options={})=>execFileSync(bin,args,{stdio:'inherit',...options})
 const scratch = mkdtempSync(join(tmpdir(),'planetary-mac-'))
-const output = resolve('macos/dist/Planetary.app')
+const output = resolve('macos/dist/Planetary.app.zip')
 const app = join(scratch,'Planetary.app')
 const exe = join(app,'Contents/MacOS/Planetary')
 const node = join(app,'Contents/Helpers/node')
@@ -52,6 +52,7 @@ try {
   run('/usr/bin/codesign',['--verify','--deep','--strict',app])
   if(test){
     for (const phase of ['start','resume']) run(exe,[join(scratch,'fictional'),phase],{timeout:50000})
+    run(exe,[join(scratch,'windows'),'windows'],{timeout:50000})
     if(process.env.PLANETARY_TEST_MODELS){
       const isolated=join(scratch,'personal')
       mkdirSync(isolated,{mode:0o700})
@@ -61,8 +62,11 @@ try {
     }
   } else {
     mkdirSync(resolve(output,'..'),{recursive:true})
-    if (existsSync(output)) renameSync(output,join(scratch,'previous.app'))
-    renameSync(app,output)
+    // Keep only an archive in the checkout. Spotlight indexes a second
+    // launchable app even when it is a developer build or a rollback copy.
+    const archive=join(scratch,'Planetary.app.zip')
+    run('/usr/bin/ditto',['-c','-k','--sequesterRsrc','--keepParent',app,archive])
+    renameSync(archive,output)
     console.log(output)
   }
 } finally {

@@ -6,14 +6,19 @@ import {downloadBrief} from './objective.tsx'
 // Plain text only. Model output never supplies links, commands or button actions.
 export function WorkResult({text,work}:{text:string,work?:WorkReceipt}){
   const [copy,setCopy]=useState('Copy')
-  if(work?.kind!=='draft')return <p className="work-text">{text}</p>
+  const specialists=work?.consultations?.length?<details className="brief"><summary>Specialists · {work.consultations.length}</summary>
+    {work.consultations.map(c=><p key={c.id}>{c.role} · {c.goal}</p>)}</details>:null
+  if(work?.kind!=='draft')return <><p className="work-text">{text}</p>{specialists}</>
   const revisions=work.actions.filter(a=>a==='reviewed').length-1
   const actions=[work.actions.includes('searched')&&'Searched project notes',
     work.actions.includes('calculated')&&'Used calculator',revisions>0&&'Revised','Reviewed'].filter(Boolean)
   return <section className="work-result" aria-label="Project draft">
     <div className="work-head"><strong>Draft</strong><small>{actions.join(' · ')}</small></div>
     <p className="work-text">{text}</p>
+    {specialists}
     <div className="work-buttons">
+      {work.propose&&<button onClick={()=>window.dispatchEvent(new CustomEvent('planetary-proposal',{detail:{kind:work.propose,value:text}}))}>
+        {{research:'Review search',outreach:'Review email',schedule:'Schedule work'}[work.propose]}</button>}
       <button onClick={async()=>{
         try{await navigator.clipboard.writeText(text);setCopy('Copied')}
         catch{setCopy('Select the text to copy')}

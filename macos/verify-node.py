@@ -64,10 +64,16 @@ def exchange(owner, root):
 
 
 if __name__ == "__main__":
-    contents = Path(__file__).resolve().parent / "dist/Planetary.app/Contents"
+    archive = Path(__file__).resolve().parent / "dist/Planetary.app.zip"
     net = Path.home() / "Library/Application Support/Planetary/Local Network"
     with tempfile.TemporaryDirectory() as scratch:
-        home = Path(scratch).resolve()
+        folder = Path(scratch).resolve()
+        subprocess.run(["/usr/bin/ditto", "-x", "-k", archive, folder], check=True)
+        app = folder / "Planetary.app"
+        subprocess.run(["/usr/bin/codesign", "--verify", "--deep", "--strict", app], check=True)
+        contents = app / "Contents"
+        home = folder / "home"
+        home.mkdir(mode=0o700)
         env = dict(HOME=str(home), TMPDIR=str(home), PATH="/usr/bin:/bin:/usr/sbin:/sbin",
                    PLANETARY_RUNTIME=str(home), PLANETARY_MODELS=str(home / "no-models"),
                    RESONANCE_CHECKOUT=str(net / "checkout"), RESONANCE_DEPENDENCIES=str(net / "dependencies"))

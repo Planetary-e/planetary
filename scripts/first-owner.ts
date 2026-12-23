@@ -1,3 +1,4 @@
+import {execution} from '../src/eight/execution.ts'
 import {allRoles,allLocal,localModel,macRoles,type ProjectTurn} from '../src/eight/mac-roles.ts'
 import {nodeAgent} from '../src/eight/node-agent.ts'
 import {assistant,type Setup} from '../src/eight/assistant.ts'
@@ -25,7 +26,7 @@ import { runtime,nodeDirectory,writeLauncher } from '../src/runtime.ts'
 import { changeStudy,preview,studyView,type Pending,type PersonalResult } from '../src/tools/personal-advice.ts'
 import { change,display,expiration,fresh,type Services } from '../src/objective/workspace.ts'
 
-export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:Services={},pair?:Consultation,options?:Options,draftEngine?:DraftEngine,setup?:Setup,personal=false) {
+export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:Services={},pair?:Consultation,options?:Options,draftEngine?:DraftEngine,setup?:Setup,personal=false,actions:Pick<Parameters<typeof execution>[0],'outbox'|'lookup'|'worker'>={}) {
   requireThat(!options||alpha4&&!pair)
   const comparison=privateComparison()
   const name='first-owner'
@@ -82,6 +83,8 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
       revision=randomUUID()
     }
   })
+  const queue=personal?execution({...actions,state:()=>workspace()!,roles:assignments,storage:store.executionStore(),
+    available:()=>!closed&&!active&&connections?.state().mode==='off'&&(!agent?.status()||agent.status()?.ms!==undefined)}):undefined
   const attached=()=>({connections:connections?.state(),paired:(pair||connections?.session())?true:undefined})
   const seven=!eight&&!!connections&&process.env.PLANETARY_SEVEN==='1'
   // The transcript is only projected into the personal desktop session.
@@ -131,13 +134,20 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         return
       }
       const local=agent&&path==='/api/agent'
+      const executing=queue&&path==='/api/execution'
       const objectives=alpha4&&path==='/api/objectives'
       const managing=connections&&path==='/api/connections'
       const recovery=alpha4&&!pair&&path==='/api/recovery'&&req.method==='POST'
       const assisting=eight&&path==='/api/assist'&&req.method==='POST'
       const reasoning=seven&&path==='/api/reasoning'&&req.method==='POST'
-      requireThat((local||objectives||managing||recovery||reasoning||assisting||!eight&&path==='/api/first')&&req.headers.authorization==='Bearer '+token)
+      requireThat((executing||local||objectives||managing||recovery||reasoning||assisting||!eight&&path==='/api/first')&&req.headers.authorization==='Bearer '+token)
       if(agent)res.setHeader('Cache-Control','no-store')
+      if(executing&&req.method==='GET'){
+        requireThat(req.headers['x-planetary-revision']===revision&&connections?.state().mode==='off')
+        res.setHeader('Content-Type','application/json')
+        res.end(JSON.stringify(queue.snapshot()))
+        return
+      }
       if(local&&req.method==='GET'){
         requireThat(req.headers['x-planetary-revision']===revision)
         res.setHeader('Content-Type','application/json')
@@ -152,7 +162,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         let size=0
         for await(const chunk of req){
           size+=chunk.length
-          requireThat(size<=(recovery?4*1024*1024+1024:reasoning?32768:personal&&(assisting||objectives||local)?98304:objectives||local?16384:4096))
+          requireThat(size<=(recovery?4*1024*1024+1024:reasoning?32768:personal&&(executing||assisting||objectives||local)?98304:objectives||local?16384:4096))
           chunks.push(chunk)
         }
         const data=JSON.parse(Buffer.concat(chunks).toString())
@@ -162,6 +172,13 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         // exact session the owner saw, never for a replacement device.
         const revoke=managing&&command.kind==='disconnect'&&typeof command.grant==='string'&&command.grant===connections.state().grant
         requireThat(!closed&&(expected===revision||revoke),'This view has changed. Reload before continuing.')
+        if(executing){
+          shape(data,'command,revision')
+          requireThat(!active&&!res.destroyed&&connections?.state().mode==='off')
+          res.setHeader('Content-Type','application/json')
+          res.end(JSON.stringify(queue.change(command)))
+          return
+        }
         if(local){
           shape(data,'command,expires,revision')
           const state=workspace()
@@ -227,7 +244,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           switch(command.kind){
             case 'createBackup':delivery=store.backup(command.excluded,command.follow===true);break
             case 'revokeBackup':store.revokeBackup();break
-            case 'restoreBackup':store.restore(command.archive,command.code,command.review);eight?.reset();break
+            case 'restoreBackup':store.restore(command.archive,command.code,command.review);queue?.clear();eight?.reset();break
             default:throw new Blocked('Unknown recovery operation.')
           }
           clearPending()
@@ -346,8 +363,9 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
               onConditions:result=>{conditionCheck={result,action:command}},
               onFinding:result=>{finding={...(command.kind==='useReader'?{quick:true as const}:{}),question:command.question,broader:command.broader===true,labels:command.labels===true,topics:command.topics,result}},onProposal:claim=>{proposal={claim,input:command.input}},onReview:result=>{review={result,action:command}}})
             requireThat(!signal.aborted&&revision===issued)
-            if(command.kind==='erase')eight?.reset(true)
+            if(command.kind==='erase'){queue?.clear();eight?.reset(true)}
             store.saveWorkspace(next)
+            queue?.reconcile()
             if(command.kind==='letter'){
               letter=await correspond(command.question,signal)
               requireThat(!signal.aborted&&revision===issued&&(!data.expires||Date.now()<data.expires))
@@ -494,6 +512,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
   const url=origin+(alpha4?'/objectives#':'/first-owner#')+token
   const launcher=resolve(runtime(),'first-owner.html')
   writeLauncher(launcher,'<!doctype html><meta name="referrer" content="no-referrer"><title>Planetary</title><a href="'+url+'">Open the fictional workspace</a>')
+  queue?.start()
   return {url,launcher,async close(){
     if(closed)return
     closed=true
@@ -503,7 +522,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
     active?.abort()
     server.close()
     server.closeAllConnections()
-    await Promise.all([once(server,'close'),connections?.close(),agent?.close()])
+    await Promise.all([once(server,'close'),connections?.close(),agent?.close(),queue?.close()])
     store.close()
   }}
 }

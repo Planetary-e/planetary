@@ -19,7 +19,7 @@ export function useNodeAgent(node?:NodeSession){
   const sideBusy=!!job?.aside&&job.aside.ms===undefined
   const working=!!job&&job.ms===undefined
   const running=working||sideBusy
-  const canTalk=working&&job.canTalk&&!job.waiting&&job.talkerMs!==undefined&&!sideBusy&&(job.earlier?.length??0)<2
+  const canTalk=working&&job.canTalk&&!job.waiting&&job.talkerMs!==undefined&&!sideBusy
   // Loading a verified model can take seconds. Never send keystrokes or
   // change a job while preparing it. The node rechecks the local policy.
   function prepare(){
@@ -53,14 +53,19 @@ export function useNodeAgent(node?:NodeSession){
     if(!job)return
     const refresh=()=>{if(!document.hidden)void update()}
     const poll=running&&!posting?setInterval(refresh,job.talkerMs===undefined||sideBusy?170:650):undefined
-    const expire=()=>{if(Date.now()>=job.until){generation.current++;show(current=>({revision:node!.revision,agentModel:current?.agentModel,thread:current?.thread}))}}
+    const expire=()=>{
+      if(Date.now()<job.until)return
+      generation.current++
+      show(current=>({revision:node!.revision,agentModel:current?.agentModel,thread:current?.thread}))
+      if(running)void update()
+    }
     const timer=setTimeout(expire,Math.max(0,job.until-Date.now()))
     const visibility=()=>{expire();if(Date.now()<job.until)refresh()}
     const reopen=()=>{expire();if(Date.now()<job.until)void update()}
     window.addEventListener('planetary-reopen',reopen)
     document.addEventListener('visibilitychange',visibility)
     return ()=>{clearInterval(poll);clearTimeout(timer);window.removeEventListener('planetary-reopen',reopen);document.removeEventListener('visibilitychange',visibility)}
-  },[node?.revision,job?.id,job?.talkerMs,sideBusy,running,posting])
+  },[node?.revision,job?.id,job?.until,job?.talkerMs,sideBusy,running,posting])
   return {job,prepare,agentModel:latest&&'agentModel' in latest?latest.agentModel:undefined,thread:latest&&'thread' in latest?latest.thread:undefined,running:running||posting,canTalk:canTalk&&!posting,
     talk:(message:string)=>update({kind:'aside',approved:true,id:job?.id,message}),error:latest&&'error' in latest?latest.error:undefined,
     ask:(project:string,message:string,chat?:ChatSend)=>update({kind:'ask',chat,approved:true,project,message,previous:job?.id??null}),
@@ -88,7 +93,7 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
       {job.aside&&<><div className="bubble">{job.aside.message}</div><p>{job.aside.reply??'Reading your question…'}</p></>}
       {job.waiting?<Review key={job.waiting.preview.ticket} preview={job.waiting.preview} publicOnly={job.waiting.publicOnly}
         ask={cmd=>cmd.op==='approve'?approve(cmd):dismiss()}/>:ms===undefined?<>{!job.talker&&ms===undefined&&<p data-receipt="local">{job.subscription?'I’ve got your message.':job.hybrid?'Message received on this Mac. I’ll ask before each external step.':'I’ve got your message. You can close the window while I work.'}</p>}
-        <p className="small" role="status">{job.stage==='intake'&&job.loadMs===undefined&&!job.hybrid?'Getting your local model ready…':job.operation==='read'?'Checking project notes…':job.operation==='calculate'?'Calculating…':stages[job.stage]}</p><button className="suggest" onClick={dismiss}>Stop</button></>:
+        <p className="small" role="status">{job.specialist?'Consulting a specialist · '+job.specialist.goal:job.stage==='intake'&&job.loadMs===undefined&&!job.hybrid?'Getting your local model ready…':job.operation==='read'?'Checking project notes…':job.operation==='calculate'?'Calculating…':stages[job.stage]}{(job.externalCalls+usage.completed)>0&&<> · {job.externalCalls+usage.completed} model calls</>}</p><button className="suggest" onClick={dismiss}>Stop</button></>:
         <>{job.error?<p role="alert">{job.error} No fallback was tried.</p>:outcome&&<>
           <WorkResult key={job.id} work={outcome.work} text={outcome.text}/>
           {outcome.question&&<p><strong>{outcome.question}</strong></p>}

@@ -293,3 +293,18 @@
 .mac-ui .work-buttons button:hover{background:#deede5}
 .mac-ui .next-action{border-top:1px solid #e4e9e6;margin-top:14px;padding-top:12px;font-size:15px;overflow-wrap:anywhere}
 .mac-ui .next-action strong{margin-right:5px;color:var(--green)}
+
+.execution fieldset,.execution .exec-form,.execution article,.execution label,.execution section{display:grid;gap:12px;min-width:0}
+.execution article{padding:18px 0 6px;border-top:1px solid #dfe7df;overflow-wrap:anywhere}
+.execution article p{margin:0;white-space:pre-wrap;line-height:1.55}
+.execution small{color:#53685e;font-size:13px;line-height:1.5}
+.execution .exec-buttons,.execution .exec-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.execution .exec-status{justify-content:space-between}
+.execution .exec-status span{color:#14553f;font-size:14px}
+.execution .exec-form input,.execution .exec-form textarea,.execution .exec-form select{padding:12px;border:1px solid #bacdc1;border-radius:12px;width:100%;font:inherit;box-sizing:border-box}
+.execution fieldset button{justify-self:start;background:#eef4ee;color:#16543f;border:0;padding:10px 14px;border-radius:11px;font-size:14px;font-weight:600}
+.execution fieldset button:hover{background:#deeee1}
+.execution fieldset .primary{background:#14553f;color:white;margin-left:auto}
+.execution fieldset .primary:hover{background:#0b422e}
+.execution section{padding:12px;background:#fafbf8;border-radius:12px}
+.execution fieldset button:disabled{opacity:.5}

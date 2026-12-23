@@ -6,12 +6,13 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     private let child = Process()
     private let lifetime = Pipe()
     private var statusItem: NSStatusItem?
-    private var rehearsal: NSRunningApplication?
+    private var rehearsal: Planetary?
+    private weak var primary: Planetary?
     private(set) var entry: URL?
     #if SMOKE
-    private var personal: Bool { CommandLine.arguments[2].hasPrefix("personal") }
+    private var personal: Bool { primary == nil && (CommandLine.arguments[2].hasPrefix("personal") || CommandLine.arguments[2] == "windows") }
     #else
-    private var personal: Bool { !CommandLine.arguments.contains("--rehearsal") }
+    private var personal: Bool { primary == nil && !CommandLine.arguments.contains("--rehearsal") }
     #endif
     var window: NSWindow!
     var web: WKWebView!
@@ -23,6 +24,20 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     #endif
 
     static func main() {
+        #if !SMOKE
+        // Finder normally reopens the existing instance. Direct launches
+        // should also bring it forward before starting another node.
+        if let id = Bundle.main.bundleIdentifier,
+           let running = NSRunningApplication.runningApplications(withBundleIdentifier: id).first(where: {
+               $0.processIdentifier != getpid() && !$0.isTerminated
+           }), let url = running.bundleURL {
+            NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration()) { _, _ in
+                exit(0)
+            }
+            RunLoop.main.run()
+            return
+        }
+        #endif
         let app = NSApplication.shared
         let controller = Planetary()
         app.setActivationPolicy(.regular)
@@ -31,6 +46,10 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     }
 
     @objc private func workspaceAction(_ sender: NSMenuItem) {
+        if let rehearsal, rehearsal.window.isKeyWindow {
+            rehearsal.workspaceAction(sender)
+            return
+        }
         guard let command = sender.representedObject as? String, let web, local(web.url) else { return }
         web.callAsyncJavaScript("window.dispatchEvent(new CustomEvent('planetary-menu',{detail:command}))",
                                 arguments: ["command":command], in: nil, in: .page, completionHandler: nil)
@@ -48,16 +67,16 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     }
 
     @objc private func openRehearsal() {
-        if let rehearsal, !rehearsal.isTerminated {
-            rehearsal.activate(options: [.activateAllWindows])
+        if let rehearsal {
+            rehearsal.showNode()
             return
         }
-        let launch = NSWorkspace.OpenConfiguration()
-        launch.createsNewApplicationInstance = true
-        launch.arguments = ["--rehearsal"]
-        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: launch) { app, _ in
-            DispatchQueue.main.async { self.rehearsal = app }
-        }
+        // Separate WebKit store, service, pipe and workspace. One app owns
+        // both windows and has just one Dock icon and menu bar item.
+        let other = Planetary()
+        other.primary = self
+        rehearsal = other
+        other.openWindow()
     }
 
     private func menus() {
@@ -113,6 +132,10 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         menus()
+        openWindow()
+    }
+
+    private func openWindow() {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         config.userContentController.add(self, name: "planetarySignIn")
@@ -129,7 +152,7 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         window.contentView = web
         window.center()
         #if !SMOKE
-        window.setFrameAutosaveName("Owner")
+        window.setFrameAutosaveName(personal ? "Owner" : "Rehearsal")
         #endif
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
@@ -138,7 +161,8 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
 
     private func start() throws {
         #if SMOKE
-        let home = URL(fileURLWithPath: CommandLine.arguments[1]).resolvingSymlinksInPath()
+        var home = URL(fileURLWithPath: CommandLine.arguments[1]).resolvingSymlinksInPath()
+        if primary != nil { home.appendPathComponent("rehearsal") }
         #else
         let home = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                               appropriateFor: nil, create: true).appendingPathComponent(personal ? "Planetary/Personal Node" : "Planetary/Mac Preview")
@@ -197,6 +221,11 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
+        if let primary {
+            shutdown()
+            primary.rehearsal = nil
+            return true
+        }
         sender.orderOut(nil)
         return false
     }
@@ -206,7 +235,12 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
     func applicationWillTerminate(_ notification: Notification) {
+        rehearsal?.shutdown()
+        shutdown()
+    }
+    private func shutdown() {
         stopping = true
+        web.configuration.userContentController.removeAllScriptMessageHandlers()
         lifetime.fileHandleForWriting.closeFile()
         if child.isRunning {
             for _ in 0..<40 where child.isRunning { Thread.sleep(forTimeInterval: 0.05) }
@@ -225,7 +259,8 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         alert.messageText = "Planetary couldn’t open your local workspace"
         alert.informativeText = "Close any other copy and reopen Planetary. If the problem continues, keep the data folder intact for recovery."
         alert.runModal()
-        NSApp.terminate(nil)
+        if primary != nil { window.performClose(nil) }
+        else { NSApp.terminate(nil) }
         #endif
     }
 
@@ -315,7 +350,17 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     }
     func webView(_ view: WKWebView, didFinish navigation: WKNavigation!) {
         #if SMOKE
-        smoke()
+        if CommandLine.arguments[2] == "windows" {
+            if let primary {
+                primary.openRehearsal()
+                precondition(primary.rehearsal === self && primary.port != port && primary.personal && !personal)
+                precondition(primary.web.configuration.websiteDataStore !== web.configuration.websiteDataStore)
+                window.performClose(nil)
+                precondition(primary.rehearsal == nil && primary.child.isRunning && !child.isRunning)
+                print("PASS · one app, independent windows, closing rehearsal keeps personal node running")
+                NSApp.terminate(nil)
+            } else { openRehearsal() }
+        } else { smoke() }
         #endif
     }
 }
