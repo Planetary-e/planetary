@@ -90,7 +90,7 @@ test('Swift companion · private project commands across the real owner contract
   await t.test('late or repeated replies, unknown fields, invalid shapes and expired views fail closed',async()=>{
     const send=exercise()
     assert.equal(await send('confirm'),'blocked')
-    for(const bad of [{authority:true},{goal:'A\u202Etrap'},{revision:'missing'},{editable:1},{expires:now},
+    for(const bad of [{scope:'invalid'},{scope:undefined},{authority:true},{goal:'A\u202Etrap'},{revision:'missing'},{editable:1},{expires:now},
       {expires:now+60_001},{tasks:[{text:'One',done:true,hidden:'field'}]}]){
       await send('read')
       assert.equal(await send({...await read(),...bad}),'blocked')
@@ -109,6 +109,13 @@ test('Swift companion · private project commands across the real owner contract
     assert.equal(await send(view),'blocked')
     await send('read')
     assert.equal(await send({...await read(),goal:'A different project'}),'blocked')
+    // A replacement session can have exactly the same title and content.
+    const other=mobileReview({workspace:()=>seed,saveWorkspace:()=>assert.fail()},
+      state.selected!,()=>true,()=>now,()=>0)
+    await send('lock')
+    await send('read')
+    assert.equal(await send(await other.handle({kind:'refresh'},signal)),'blocked')
+    assert.equal(await send('confirm'),'blocked')
     await send('read')
     assert.equal(await send(await read()),'accepted')
   })

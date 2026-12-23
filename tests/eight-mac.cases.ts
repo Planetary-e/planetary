@@ -298,7 +298,7 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     await field.fill('')
     await press('Project people')
     assert.equal(await page.getByText('Does this need another person?').count(),0)
-    await page.getByText('No one else has joined this project.').waitFor()
+    await page.getByRole('button',{name:'Email and replies'}).waitFor()
     if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'people.png')})
     await press('Close')
     await page.getByRole('button',{name:'Use as plan'}).first().click()

@@ -37,7 +37,7 @@ test('Companion · single-use, selective projection, scope and conflict with ano
   assert.deepEqual(book.workspace(),original)
   const packet=await approve()
   const view=await send(packet)
-  assert.deepEqual(Object.keys(view).sort(),['criterion','editable','expires','goal','revision','tasks'])
+  assert.deepEqual(Object.keys(view).sort(),['criterion','editable','expires','goal','revision','scope','tasks'])
   await assert.rejects(send(packet))
   const stale=await approve()
   const changed=book.workspace()

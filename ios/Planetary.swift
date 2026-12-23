@@ -18,7 +18,7 @@ struct Planetary: App {
 // Disposable demonstration only. The interop test exercises the same Swift
 // client against the Node owner service separately from this UI fixture.
 private struct WorkshopFixture {
-    private var state = ProjectView(goal: "Organize an accessible repair workshop",
+    private var state = ProjectView(scope: UUID(), goal: "Organize an accessible repair workshop",
         criterion: "", tasks: [.init(text: "Verify step-free access with the host", done: false)],
         editable: true, revision: "", expires: 0)
 
