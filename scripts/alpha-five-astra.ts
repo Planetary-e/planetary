@@ -142,7 +142,7 @@ async function trial(set:'transfer'|'replay',lane:number,lanes:number,resume:boo
 }
 if(import.meta.main){
   const [set,permission,mode]=process.argv.slice(2)
-  if(set==='nine'&&process.argv.length===4&&['--check-allowance','--send-synthetic-only'].includes(permission)){
+  if((set==='nine'||set==='nine-reader')&&process.argv.length===4&&['--check-allowance','--send-synthetic-only'].includes(permission)){
     const root=mkdtempSync(join(tmpdir(),'planetary-astra-'))
     try{
       const auth=spawnSync('codex',['login','status'],{env,cwd:root,encoding:'utf8'})
@@ -151,10 +151,10 @@ if(import.meta.main){
         await check(root)
         console.log('ChatGPT allowance check passed. No inference.')
       }else{
-        const {network}=await import('./nine-chatgpt.ts')
+        const network=set==='nine-reader'?(await import('./nine-reader.ts')).readers:(await import('./nine-chatgpt.ts')).network
         let attempts=0
         await network(async(job,signal)=>{
-          requireThat(++attempts<=180)
+          requireThat(++attempts<=(set==='nine-reader'?8:180))
           const formatted=formatCollaboration(job)
           await check(root)
           signal.throwIfAborted()
