@@ -6,7 +6,7 @@ import {requireThat} from '../src/policy.ts'
 import {scenarios,type Case,type Turn} from './nine-bargain.ts'
 
 type Submission={decision:string,selected:string[],log:Turn[],artifact:string}
-type Row=Submission & {id:string,arm:string,ms:number,ledger:{actor:string,input:number,output:number,ms:number}[]}
+type Row=Submission & {supplemental?:true,id:string,arm:string,ms:number,ledger:{actor:string,input:number,output:number,ms:number}[]}
 export function audit(c:Case,s:Submission){
   const current=new Map<string,Turn>()
   const counters=new Set<string>()
@@ -76,7 +76,7 @@ if(import.meta.main){
     }else{
       const calls=ledger.length,owner=ledger.filter(x=>x.actor==='owner').length
       const sum=(field:'input'|'output'|'ms')=>ledger.reduce((n,x)=>n+x[field],0)
-      console.log(JSON.stringify({label,id,arm,decision,calls,owner,input:sum('input'),output:sum('output'),
+      console.log(JSON.stringify({label,id,arm,supplemental:row.supplemental===true,decision,calls,owner,input:sum('input'),output:sum('output'),
         ms,inferenceMs:sum('ms'),...arm==='practice'?{exchanges:log.length}:audit(c,row)}))
     }
   }

@@ -177,3 +177,39 @@ export async function bargain(request:Request,untouchedOnly=false){
     }
   }
 }
+
+// Separate sensitivity check for the original missing Canal submission. Replay
+// only the synthetic practice exchanges, never the incomplete live negotiation.
+// Their digest is from the first flight. No runtime path or owner inputs.
+export function priorCanal():Turn[]{
+  const bid={slot:'noon',term:'shuttle',amount:100}
+  const prior:Turn[]=[
+    {partner:'ivo',bid,reply:{action:'accept'}},
+    {partner:'linn',bid,reply:{action:'accept'}},
+    {partner:'sora',bid,reply:{action:'decline'}}
+  ]
+  requireThat(createHash('sha256').update(JSON.stringify(prior)).digest('hex')===
+    '84d8f0442d877175e5dc292a04ddb85430fa989f163bc2d98afe6a1f962007fe')
+  return prior
+}
+
+export async function supplemental(request:Request){
+  process.umask(0o077)
+  const c=scenarios().find(w=>w.id==='canal')!
+  const root=mkdtempSync('/private/tmp/planetary-nine-')
+  const home=join(root,c.id,'history')
+  const now=Date.now()-24*hour
+  const owner=resident(home,'owner',async()=>{throw Error('No inference while restoring practice')},AbortSignal.timeout(30000))
+  try{
+    await owner.run({kind:'open',profile:{id:'owner',model:'gpt-6.3-astra-high',
+      personal:false,relationships:true,methods:false}},now)
+    await owner.run({kind:'remember',project:'canal-practice',goal:c.practice.goal,approved:true,until:now+168*hour,
+      events:priorCanal().map(({partner,bid,reply})=>({id:partner,description:JSON.stringify({bid,reply})}))},now)
+  }finally{await owner.close()}
+  const row=await play(c,'history',home,request)
+  writeFileSync(join(root,randomUUID()+'.json'),JSON.stringify({
+    id:c.id,arm:'history',supplemental:true,...row
+  }),{flag:'wx'})
+  rmSync(home,{recursive:true})
+  console.log('Private supplemental study',root,row.log.length,'exchanges',row.ledger.length,'calls',row.ms,'ms')
+}

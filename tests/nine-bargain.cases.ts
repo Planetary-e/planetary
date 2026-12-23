@@ -67,3 +67,23 @@ test('masked scoring rejects stale assent, mixed slots, duplicate roles and unaf
   assert.equal(audit(c,{...s,log:[...log,stale]}).deal,false)
   assert.throws(()=>audit(c,{...s,log:[...log,{...stale,reply:{action:'accept'}}]}))
 })
+
+test('research allowance retains its standard reserve and fails closed',async()=>{
+  const {withinAllowance}=await import('../scripts/alpha-five-astra.ts')
+  const bucket={primary:{usedPercent:79},secondary:null,rateLimitReachedType:null,spendControlReached:false}
+  const status=(fields:object={})=>({ordinaryUsageAllowed:true,rateLimitsByLimitId:{codex:{...bucket,...fields}}})
+  assert.equal(withinAllowance(status()),true)
+  for(const field of [{primary:{usedPercent:80}},{secondary:{usedPercent:80}},{primary:null},
+    {rateLimitReachedType:'limit'},{spendControlReached:true}]){
+    assert.equal(withinAllowance(status(field)),false)
+  }
+  assert.equal(withinAllowance({...status(),ordinaryUsageAllowed:false}),false)
+})
+
+test('the supplemental condition restores only the three archived practice replies',async()=>{
+  const {priorCanal}=await import('../scripts/nine-bargain.ts')
+  const practice=scenarios().find(w=>w.id==='canal')!.practice
+  const {slot,term,amount}=practice
+  const bid={slot,term,amount}
+  assert.deepEqual(priorCanal(),practice.peers.map(p=>({partner:p.id,bid,reply:standing(p,bid)})))
+})

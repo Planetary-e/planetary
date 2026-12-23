@@ -2,7 +2,7 @@
 
 ## Alpha 9 · Negotiation
 
-[EXP-145](experiments/EXP-145.md) adds real counteroffers to the ChatGPT research comparison. In the first matched case both networks found an affordable deal missed by a single coordinator. History changed the opening move without improving the final agreement. A later exchange was interrupted. The experiment is separate from the Mac app and grants no actual purchasing authority.
+[EXP-145](experiments/EXP-145.md#final-assessment) recorded three correct decisions in four cases for a single Astra coordinator and four for the fresh network at twice the calls. History added no wins on three matched cases. The interrupted fourth history case passed a separate sensitivity run. Historical evidence saved one live exchange but cost more to acquire. Test alternative offers and stopping once the parties have a workable package. This is a research comparison with fictional participants and no purchasing authority.
 
 ## Alpha 9 · Evidence collection and synthesis
 

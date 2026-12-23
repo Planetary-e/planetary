@@ -143,6 +143,7 @@ async function trial(set:'transfer'|'replay',lane:number,lanes:number,resume:boo
 if(import.meta.main){
   const [set,permission,mode]=process.argv.slice(2)
   const studies={
+    'nine-bargain-supplement':{limit:13,load:async()=>(await import('./nine-bargain.ts')).supplemental},
     'nine-bargain-remaining':{limit:78,load:async()=>(await import('./nine-bargain.ts')).remaining},
     'nine-bargain':{limit:142,load:async()=>(await import('./nine-bargain.ts')).bargain},
     nine:{limit:180,load:async()=>(await import('./nine-chatgpt.ts')).network},
