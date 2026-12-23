@@ -16,15 +16,38 @@ export const initial:Arm={personal:true,relationships:true,methods:true,rounds:2
 export const demoLimits:Limits={ms:600000,messages:12,contacts:5,concurrency:1,euros:0}
 export function resident(root:string,id:string,infer:Infer,signal:AbortSignal){
   requireThat(/^[a-z][a-z0-9-]{0,30}$/.test(id))
-  return isolatedNode<Op>(join(root,id),infer,signal,'nine')
+  const worker=isolatedNode<Op>(join(root,id),infer,signal,'nine')
+  return {id,close:worker.close,run<T>(op:Op,now:number){
+    requireThat(op.kind!=='open'||op.profile.id===id)
+    return worker.run<T>(op,now)
+  }}
+}
+
+// The broker issues a separate, short-lived, local reading grant for
+// released passages. A known alias alone never authorizes a replay.
+export type Reading={project:string,goal:string,expires:number,approved:true,records:Evidence[],withdrawn?:string}
+export function authorizedReading(world:World,grant:Reading,now:number){
+  requireThat(grant.approved===true&&grant.project===world.id&&grant.goal===world.goal&&
+    now<grant.expires&&grant.expires<=now+demoLimits.ms)
+  const records=structuredClone(grant.records)
+  for(const row of records){
+    const permitted=world.peers.find(p=>p.id===row.id)?.passages??
+      (world.guest?.id===row.id?[world.guest.reply]:[])
+    requireThat(row.id!==grant.withdrawn&&row.position==='contribute'&&row.passages.length&&
+      row.passages.every(p=>permitted.includes(p))&&Object.keys(row).sort().join()==='id,passages,position')
+  }
+  return records
 }
 
 // The fixture broker pins grants and endpoints. The owner worker alone chooses
 // recipients and decides when to finish. No scoring code is imported here.
 export async function project(world:World,arm:Arm,host:{root:string,now:number,signal:AbortSignal,
-  model:(id:string)=>string,infer:(id:string)=>Infer,tokens:()=>number,limits:Limits},docs?:Evidence[]){
+  model:(id:string)=>string,infer:(id:string,stop:AbortSignal)=>Infer,tokens:()=>number,limits:Limits},docs?:Reading){
   const {root,now,signal,limits}=host
-  const started=Date.now(),until=started+limits.ms
+  const started=Date.now(),until=Math.min(started+limits.ms,docs?.expires??Infinity)
+  const cutoff=AbortSignal.any([signal,AbortSignal.timeout(Math.max(0,until-started))])
+  let stepSignal=cutoff
+  const working=new Set<Promise<unknown>>()
   const {goal,id:project,peers}=world,guest=arm.noGuest?undefined:world.guest
   const offers:Directory=[...peers,...guest?[guest]:[]].map(({id,offer})=>({id,offer}))
   requireThat(!offers.some(o=>['owner','finish','clarify','abstain'].includes(o.id)))
@@ -32,17 +55,23 @@ export async function project(world:World,arm:Arm,host:{root:string,now:number,s
   const offered=offers.find(o=>o.id===intro?.subject)
   const referral=intro&&offered?referrals(offers,[{...intro,offer:offered.offer}]):undefined
   requireThat(!intro||referral&&peers.some(p=>p.id===intro.via))
-  const documents=(id:string)=>[...peers.find(p=>p.id===id)!.passages,...intro?.via===id?[offered!.offer]:[]]
+  let referralLive=!!intro
+  const documents=(id:string)=>[...peers.find(p=>p.id===id)!.passages,...referralLive&&intro?.via===id?[offered!.offer]:[]]
   const terms:Consent[]=offers.map(({id})=>({id,project,objective:goal,until,approved:true,accept:true,
     localInference:true,actions:['request','followup','contribute','decline','clarify'],
     passages:guest?.id===id?[guest.reply]:documents(id),rounds:id===guest?.id?1:arm.rounds}))
   const permit=allowance(project,goal,terms,limits)
   const nodes=new Map<string,ReturnType<typeof resident>>()
-  const check=()=>{signal.throwIfAborted();permit.check()}
-  const records:Evidence[]=structuredClone(docs??[]),contacts:string[]=[],events:string[]=[]
+  const check=()=>{cutoff.throwIfAborted();permit.check();requireThat(Date.now()<until)}
+  const records:Evidence[]=docs?authorizedReading(world,docs,started):[],contacts:string[]=[],events:string[]=[]
   const state={records,contacts,events,used:permit.used,artifact:'',stop:'blocked',update:undefined as string|undefined,
     restored:{} as Record<string,number>,resonance:0,email:0,ms:0,review:'off'}
-  const run=<T>(id:string,op:Op)=>nodes.get(id)!.run<T>(op,now)
+  const run=async<T>(id:string,op:Op)=>{
+    stepSignal.throwIfAborted()
+    const task=nodes.get(id)!.run<T>(op,now)
+    working.add(task)
+    try{return await task}finally{working.delete(task)}
+  }
   const directory=arm.solo||docs||!allowsOutreach(goal)?[]:referral?.visible??offers
   const closed=new Set<string>(),threads=new Map<string,string[]>()
   function verify(){
@@ -58,8 +87,8 @@ export async function project(world:World,arm:Arm,host:{root:string,now:number,s
         if(id!=='owner')permit.verify(id)
         permit.start()
         const before=host.tokens()
-        try{return await host.infer(id)(job)}finally{permit.finish(host.tokens()-before);verify()}
-      },signal))
+        try{return await host.infer(id,stepSignal)(job)}finally{permit.finish(host.tokens()-before);verify()}
+      },cutoff))
       const ready=await run<{id:string,pid:number,episodes:number}>(id,{kind:'open',profile})
       requireThat(ready.id===id&&!pids.has(ready.pid))
       pids.add(ready.pid)
@@ -105,11 +134,12 @@ export async function project(world:World,arm:Arm,host:{root:string,now:number,s
       if(guest&&id===guest.id){
         const response={id,position:'contribute',passages:[guest.reply]}
         permit.release(response)
-        const reply=await mail(question,guest.reply,signal)
+        const reply=await mail(question,guest.reply,cutoff)
         state.email++
         evidence={...response,passages:[reply]}
       }else{
         const p=peers.find(p=>p.id===id)!
+        stepSignal=AbortSignal.any([cutoff,AbortSignal.timeout(120000)])
         const raw=await exchange(id,question,async request=>{
           permit.verify(id)
           const response=await run<Omit<Evidence,'id'>>(id,{kind:'reply',request,objective:goal,offer:p.offer,
@@ -126,7 +156,8 @@ export async function project(world:World,arm:Arm,host:{root:string,now:number,s
           referral?.verify(id,body.passages)
           permit.release(body,publicQuestion)
           return JSON.stringify(body)
-        },signal,Math.min(until-Date.now(),120000))
+        },stepSignal,Math.min(until-Date.now(),120000))
+        stepSignal=cutoff
         state.resonance++
         evidence=JSON.parse(raw)
       }
@@ -144,7 +175,19 @@ export async function project(world:World,arm:Arm,host:{root:string,now:number,s
         if(lost){
           permit.revoke(lost);referral?.revoke(lost)
           closed.add(lost);threads.delete(lost)
-          for(let i=records.length-1;i>=0;i--)if(records[i].id===lost)records.splice(i,1)
+          // A referral and its direct conversation can both carry the
+          // withdrawn offer. Drop the whole affected thread conservatively.
+          const remove=new Set([lost])
+          if(intro&&(intro.subject===lost||intro.via===lost)){
+            referralLive=false
+            remove.add(intro.via)
+            remove.add(intro.subject)
+            for(const alias of remove){
+              closed.add(alias);threads.delete(alias)
+              permit.revoke(alias);referral?.revoke(alias)
+            }
+          }
+          for(let i=records.length-1;i>=0;i--)if(remove.has(records[i].id))records.splice(i,1)
         }
       }
     }
@@ -163,8 +206,11 @@ export async function project(world:World,arm:Arm,host:{root:string,now:number,s
     }
   }catch(e){
     state.artifact=''
-    state.stop=signal.aborted?'interrupted':e instanceof Error&&e.message==='Delivery could not be confirmed.'?'delivery uncertain':'operation refused'
-  }finally{await Promise.all([...nodes.values()].map(n=>n.close()))}
+    state.stop=cutoff.aborted||stepSignal.aborted?'interrupted':e instanceof Error&&e.message==='Delivery could not be confirmed.'?'delivery uncertain':'operation refused'
+  }finally{
+    await Promise.all([...nodes.values()].map(n=>n.close()))
+    await Promise.allSettled(working)
+  }
   state.ms=Date.now()-started
   return state
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {mkdtempSync,readFileSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
 import {allowance,type Consent} from '../src/nine/grant.ts'
-import {project,initial,demoLimits,resident,type World} from '../scripts/nine-round.ts'
+import {authorizedReading,project,initial,demoLimits,resident,type World} from '../scripts/nine-round.ts'
 import type {Infer} from '../src/seven.ts'
 
 const goal='Arrange a demonstration.'
@@ -68,7 +68,7 @@ test('Real isolated workers and transport, scripted dialogue, introduction, with
       case 'offer':return id==='ana'&&asked===1?{position:'clarify',documents:''}:{position:'contribute',documents:id==='ana'?'2':'1'}
       case 'inspect':return {next:'finish'}
       case 'deliver':
-        assert(!data.includes('Withdrawn terms')&&data.includes('Noon works.')&&data.includes('Changed.'))
+        assert(!data.includes('Available for a demo')&&!data.includes('Withdrawn terms')&&data.includes('Noon works.')&&data.includes('Changed.'))
         finished=true
         return {artifact:'Noon.'}
       case 'review':return {verdict:'retain',artifact:'Noon.'}
@@ -86,11 +86,11 @@ test('Real isolated workers and transport, scripted dialogue, introduction, with
       await owner.run({kind:'open',profile:{id:'owner',model:'scripted',personal:true,relationships:true,methods:true}},now)
       const paths=['owner','ana'].map(x=>join(root,x,'personal.sqlite'))
       assert.deepEqual(await owner.run({kind:'probe',paths:[...paths,join(process.cwd(),'benchmarks/nine/transfer.json')]},now),[true,false,false])
-      assert(!readFileSync(paths[0]).includes('Introductions'))
+      assert(!readFileSync(paths[0]).includes('Stopped at'))
       const history=JSON.stringify(await owner.run({kind:'inspect'},now))
-      assert(history.includes('ana')&&!history.includes('bea')&&!history.includes('guest'))
+      assert(!history.includes('Available for a demo')&&!history.includes('bea')&&!history.includes('guest'))
       await owner.run({kind:'forget',project:'demo'},now)
-      assert(!JSON.stringify(await owner.run({kind:'inspect'},now)).includes('ana'))
+      assert(!JSON.stringify(await owner.run({kind:'inspect'},now)).includes('Stopped at'))
     }finally{await owner.close()}
   }finally{rmSync(root,{recursive:true,force:true})}
 })
@@ -112,6 +112,8 @@ test('Reviewed advice crosses Resonance without examples. The recipient can decl
     for(const id of ['one','two'])await source.run({kind:'compare',version,trial:{id,prior:false,candidate:true,safe:true}},now)
     await source.run({kind:'adopt',version,proposal,approved:true},now)
     const release={from:'owner',to:'ana',approved:true,publicOnly:true,version,scope:proposal.scope,method:proposal.method} as const
+    await assert.rejects(transferAdvice(source,source,release,()=>assert.fail(),now,signal))
+    await assert.rejects(withdrawAdvice(source,release,now,signal))
     assert(!await transferAdvice(source,target,release,()=>false,now,signal))
     assert(await transferAdvice(source,target,release,p=>!JSON.stringify(p).includes('Private')&&p.method===proposal.method,now,signal))
     const record=await target.run<{methods:{status:string,trials:unknown[]}[]}>({kind:'inspect'},now)
@@ -125,4 +127,34 @@ test('Reviewed advice crosses Resonance without examples. The recipient can decl
     await Promise.all([source.close(),target.close()])
     rmSync(root,{recursive:true,force:true})
   }
+})
+
+test('A reading grant covers only the specific project, passages, living sources and time',()=>{
+  const world:World={id:'demo',goal,domain:'test',owner:[],peers:[{id:'ana',offer:'Tools',passages:['Public'],private:['Private']}]}
+  const row={id:'ana',position:'contribute',passages:['Public']}
+  const grant={approved:true as const,project:'demo',goal,expires:5,records:[row]}
+  assert.deepEqual(authorizedReading(world,grant,1),[row])
+  for(const wrong of [{project:'other'},{withdrawn:'ana'},{expires:1},{records:[{...row,passages:['Private']}]},
+    {records:[{...row,extra:'Private'}]},{records:[{...row,position:'clarify'}]}])
+    assert.throws(()=>authorizedReading(world,{...grant,...wrong},1))
+})
+
+test('Cancellation reaches the active inference call before another project can use its resources',{skip:!local},async()=>{
+  const root=mkdtempSync('/private/tmp/planetary-nine-')
+  const ctrl=new AbortController()
+  let observed=false
+  try{
+    const world:World={id:'demo',goal,domain:'test',owner:[],peers:[]}
+    const result=await project(world,initial,{root,now:Date.now(),signal:ctrl.signal,model:()=>'scripted',
+      tokens:()=>0,limits:demoLimits,infer:(_id,stop)=>async()=>{
+        ctrl.abort()
+        observed=stop.aborted
+        stop.throwIfAborted()
+        throw Error()
+      }})
+    assert(observed)
+    assert.equal(result.stop,'interrupted')
+    assert.equal(result.used.active,0)
+    assert.equal(result.artifact,'')
+  }finally{rmSync(root,{recursive:true,force:true})}
 })

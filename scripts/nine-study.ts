@@ -3,14 +3,16 @@ import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {hour,requireThat} from '../src/policy.ts'
 import type {Evidence,Proposal} from '../src/seven.ts'
-import {demoLimits,initial,project,resident,type Arm,type World} from './nine-round.ts'
+import {demoLimits,initial,project,resident,type Arm,type Reading,type World} from './nine-round.ts'
 import {local} from './nine.ts'
 import {grade} from '../benchmarks/nine/study-grade.ts'
 import {mail} from './seven-transport.ts'
 import {allowsOutreach} from './seven-grant.ts'
 
 const flags=process.argv.slice(2)
-requireThat(flags[0]==='--synthetic-only'&&flags.every(f=>['--synthetic-only','--quick','--primary','--day'].includes(f)))
+requireThat(flags[0]==='--synthetic-only'&&flags.every(f=>['--synthetic-only','--quick','--primary','--day','--controls-only'].includes(f)))
+const controls=flags.includes('--controls-only')
+requireThat(!controls||!flags.includes('--primary')&&!flags.includes('--day'))
 process.umask(0o077)
 const read=(path:string)=>readFileSync(path,'utf8')
 for(const [file,expected] of Object.entries(JSON.parse(read('benchmarks/nine/freeze.json')))){
@@ -23,7 +25,7 @@ const quick=flags.includes('--quick'),hours=flags.includes('--day')?24:168
 const bank=(name:string):World[]=>JSON.parse(read('benchmarks/nine/'+name+'.json'))
 const start=Date.now()
 console.log('Private study',root)
-const model=await local(new AbortController().signal,!quick)
+let model=await local(new AbortController().signal,!quick)
 const base={...initial,hours,learn:false,methods:false}
 const cold={...base,personal:false,relationships:false}
 function save(name:string,data:object){
@@ -31,7 +33,15 @@ function save(name:string,data:object){
 }
 save('settings',{quick,hours,start,model:model.model(),startup:model.startup,limits:demoLimits,flags})
 let now=start
-async function evaluate(world:World,label:string,arm:Arm,docs?:Evidence[]){
+async function ready(){
+  if(!model.interrupted())return
+  const ledger=model.ledger
+  await model.close()
+  model=await local(new AbortController().signal,!quick)
+  model.ledger.push(...ledger)
+}
+async function evaluate(world:World,label:string,arm:Arm,docs?:Reading){
+  await ready()
   const name=world.id+'-'+label
   const path=arm.learn?home:join(root,name)
   if(!arm.learn&&(arm.personal||arm.relationships||arm.methods))cpSync(home,path,{recursive:true})
@@ -47,7 +57,9 @@ async function evaluate(world:World,label:string,arm:Arm,docs?:Evidence[]){
   }finally{if(!arm.learn)rmSync(path,{recursive:true,force:true})}
 }
 async function design(){
-  const worker=resident(home,'owner',model.infer('owner'),AbortSignal.timeout(demoLimits.ms))
+  await ready()
+  const deadline=AbortSignal.timeout(demoLimits.ms)
+  const worker=resident(home,'owner',model.infer('owner',deadline),deadline)
   const offset=model.ledger.length
   try{
     await worker.run({kind:'open',profile:{id:'owner',model:model.model(),personal:true,relationships:true,methods:true}},now)
@@ -70,14 +82,16 @@ async function checklist(w:World){
     attempts.push(p.id)
     const answer=await mail(w.goal,'reply' in p?p.reply:p.passages.join(' '),signal)
     if(w.change?.after===p.id)update=w.change.update
-    if(!update||p.id!==w.change?.withdraw)entries.push({id:p.id,position:'contribute',passages:[answer]})
+    const passages='reply' in p?[p.reply]:p.passages
+    requireThat(answer===passages.join(' '))
+    if(!update||p.id!==w.change?.withdraw)entries.push({id:p.id,position:'contribute',passages})
   }
   save(w.id+'-A',{attempts,update,sources:entries.map(e=>e.id),ms:Date.now()-begun,completed:null})
   return {entries,update}
 }
 try{
   let trial:Proposal|undefined
-  for(const [i,w] of bank('practice').entries()){
+  if(!controls)for(const [i,w] of bank('practice').entries()){
     now=start+i*12*hour
     if(i===8)trial=await design()
     if(trial)await evaluate(w,'shadow',{...base,trial})
@@ -85,7 +99,7 @@ try{
   }
   now=start+120*hour
   const transfer=bank('transfer')
-  for(const [index,w] of transfer.entries()){
+  if(!controls)for(const [index,w] of transfer.entries()){
     const pair:[string,Arm][]=[['D',{...base,relationships:false}],['E',base]]
     for(const [label,arm] of index%2?pair.reverse():pair)await evaluate(w,label,arm)
   }
@@ -93,8 +107,12 @@ try{
     const c=await evaluate(w,'C',cold)
     const {entries,update}=await checklist(w)
     const current=(change?:string)=>({...w,owner:[...w.owner,...change?[change]:[]]})
-    await evaluate(current(update),'B',cold,entries)
-    await evaluate(current(c.update),'replay',cold,c.records)
+    const permit=(records:Evidence[],change?:string):Reading=>({project:w.id,goal:w.goal,
+      expires:Date.now()+demoLimits.ms,approved:true,records,withdrawn:change?w.change?.withdraw:undefined})
+    await evaluate(current(update),'B',cold,permit(entries,update))
+    if(c.artifact&&c.records.every(r=>r.position==='contribute'))await evaluate(current(c.update),'replay',cold,permit(c.records,c.update))
+    else save(w.id+'-omitted',{reason:'No finished exchange or not all material approved for replay.'})
+    if(controls)continue
     await evaluate(w,'no-personal',{...base,personal:false})
     await evaluate(w,'one-round',{...base,rounds:1})
     await evaluate(w,'no-review',{...base,inspect:false})

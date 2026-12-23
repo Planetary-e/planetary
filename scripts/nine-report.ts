@@ -33,8 +33,11 @@ if(import.meta.main){
       ;(arms[arm]??={})[id]=measures(load(name))
     }
   }
-  const paired=Object.keys(arms.D??{}).filter(id=>arms.E?.[id])
+  const common=Object.keys(arms.D??{}).filter(id=>arms.E?.[id])
+  const controls=common.filter(id=>Object.hasOwn(armsScore(id).checks,'private'))
+  function armsScore(id:string){return load(id+'-D.json').score as ReturnType<typeof grade>}
+  const paired=common.filter(id=>!controls.includes(id))
   const flips=paired.filter(id=>arms.D[id].passed!==arms.E[id].passed)
   console.log(JSON.stringify({finished:files.includes('complete.json'),settings:load('settings.json'),arms,
-    mechanicalOnly:{pairs:paired.length,gains:flips.filter(id=>arms.E[id].passed),losses:flips.filter(id=>arms.D[id].passed)}},null,2))
+    mechanicalOnly:{controls,pairs:paired.length,gains:flips.filter(id=>arms.E[id].passed),losses:flips.filter(id=>arms.D[id].passed)}},null,2))
 }
