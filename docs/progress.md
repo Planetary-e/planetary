@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 9 · ChatGPT research
+
+[EXP-143](experiments/EXP-143.md) ran the fresh network with ChatGPT inference throughout. Four of six collaborative proposals and both solo tasks passed the combined checks. A fifth collaboration passed independent reading but switched languages. This result warrants a new comparison with a single ChatGPT reader given equivalent evidence. Local model testing is paused. The Mac app retains its owner-selected providers.
+
 ## Alpha 9 · Independent network trial
 
 [Trial guide](alpha-9.md) · Mac owners can review direct email replies and set optional project limits. The isolated research network exercises multi-turn consultation, project-specific learning and a review before delivery. [EXP-142](experiments/EXP-142.md) applied the [frozen protocol](alpha-9-protocol.md) in exploratory quick mode. Relationships improved one collaborative answer and lost one solo pass. The fresh network gave both solo answers without extra contact. Keep automatic outreach experimental and check the actual recommendation against each participant’s conditions.

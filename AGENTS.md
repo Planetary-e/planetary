@@ -10,6 +10,8 @@ Read [engineering progress](docs/progress.md) before resuming the local network.
 
 ## Default product priority
 
+For current inference experiments use [ChatGPT research](docs/experiments/EXP-143.md) only. Local AI testing is paused by the owner, including Gemma and Qwen. Keep historical results and the product's local option available. Do not start a local model for a baseline, a role or a fallback. Run deterministic tests and transport checks without model execution. Stop on unavailable included usage. No paid fallback, live owner data or silent provider changes.
+
 For [Alpha 8](docs/alpha-8.md), run `npm run test:alpha:8` with local Chromium, `node scripts/eight-qualification.ts` and the [sovereignty checks](docs/experiments/EXP-135.md#reproduce). Keep provider contract fixtures offline. Never use an existing account to replace missing evidence. Distinguish the three [local diagnostics](docs/experiments/EXP-139.md) from matched comparisons.
 
 For [Alpha 7](docs/alpha-7.md), preserve [Decision 111](docs/decisions/111-reasoning.md) and the frozen evaluator. Run `node --test tests/seven-*.cases.ts` before local model, transport or native checks. Use disposable fictional data. Keep weights, working directories, activation links and individual outputs outside Git. Verify final prose separately from checklist scores.
