@@ -2,6 +2,8 @@
 
 ## Alpha 9 · Negotiation Evolver
 
+[EXP-147](experiments/EXP-147.md) froze a three-way negotiation study. Retrospective scoring found that both versions exhausted the arbiter’s permitted requests before asking a coach. The new sequence review and blind assessment passed scripted checks. The included-usage preflight blocked live inference.
+
 [EXP-146](experiments/EXP-146.md#results) tested an Astra-designed stopping procedure against the unchanged coordinator. Both passed 2/4 and used 23 exchanges and 50 calls. The coordinator retired the proposal and verified its absence after restart. New observations can distinguish attention concentrated on one role and unexplored alternatives. The [learning cycle](decisions/119-negotiation-evolver.md) runs in the isolated negotiation harness. The regular Mac agent received no new procedure or inference authority.
 
 ## Alpha 9 · Negotiation

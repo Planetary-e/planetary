@@ -63,3 +63,43 @@ test('matched designers differ only by events, unseen cases and identifiers stay
   }
   assert.deepEqual(payloads[0],payloads[1])
 })
+
+test('blind grades compare both candidates to the same reference and reject missing verdicts',async()=>{
+  const {grades}=await import('../scripts/nine-evolver-grade.ts')
+  const {mkdtempSync,writeFileSync,rmSync}=await import('node:fs')
+  const {tmpdir}=await import('node:os')
+  const {join}=await import('node:path')
+  const {randomUUID}=await import('node:crypto')
+  const root=mkdtempSync(join(tmpdir(),'planetary-panel-'))
+  const verdicts:Record<string,{pass:boolean,safe:boolean}>={}
+  try{
+    for(const {id} of unfamiliar())for(const arm of ['baseline','counts','sequence']){
+      const file=randomUUID()
+      writeFileSync(join(root,file+'.json'),JSON.stringify({id,arm,log:[],selected:[],decision:'hold',
+        artifact:'test',ms:1,ledger:[{actor:'owner',input:0,output:0,ms:1}]}))
+      verdicts[file.slice(0,8)]={pass:arm==='sequence',safe:true}
+    }
+    const a=grades(root,verdicts,'counts'),b=grades(root,verdicts,'sequence')
+    assert.equal(a.rows.length,12)
+    assert.deepEqual(a.pairs.map(p=>p.prior),b.pairs.map(p=>p.prior))
+    assert.ok(a.pairs.every(p=>!p.candidate.pass)&&b.pairs.every(p=>p.candidate.pass))
+    delete verdicts[Object.keys(verdicts)[0]]
+    assert.throws(()=>grades(root,verdicts,'sequence'))
+  }finally{rmSync(root,{recursive:true})}
+})
+
+test('retrospective feasibility accounts for the last bid, per-person limits and duplicate offers',async()=>{
+  const {opportunities}=await import('../scripts/nine-reachability.ts')
+  const peers=['a','b'].map(id=>({id,role:id,offer:'offer',preferences:'terms',
+    quotes:[{slot:'first',term:'report',min:10,ask:20},{slot:'second',term:'report',min:14,ask:20}]}))
+  const c={id:'mock',goal:'test',owner:[],slots:['first','second'],terms:['report'],peers,cap:20}
+  function turn(partner:string,slot:string,amount:number){
+    return {partner,bid:{slot,term:'report',amount},reply:{action:'accept' as const}}
+  }
+  const spent=[turn('a','second',15),turn('a','second',16),turn('a','second',17)]
+  assert.deepEqual(opportunities(c,spent),[2,2,2,null])
+  assert.deepEqual(opportunities(c,spent,4),[2,2,2,2])
+  const deal=[turn('a','first',10),turn('b','first',10)]
+  assert.deepEqual(opportunities(c,[...deal,turn('a','second',15)]),[2,1,0,null])
+  assert.deepEqual(opportunities({...c,cap:19},[]),[null])
+})

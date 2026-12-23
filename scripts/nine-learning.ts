@@ -14,10 +14,12 @@ export async function learningProject(c:Omit<Case,'practice'>,home:string,reques
   // The host binds this route to the Astra research profile. A separate
   // designer grant permits one request only, never a silent inference retry.
   const start=Date.now(),permission=grant.design,review=permission?.review,retain=grant.retainSequence
+  const until=grant.until,deadline=permission?.until,send=permission?.request
   const allowed=()=>permission&&grant.design===permission&&permission.approved===true&&
+    permission.until===deadline&&permission.request===send&&
     permission.review===review&&Date.now()<permission.until
   const check=()=>requireThat(grant.approved===true&&grant.project===c.id&&
-    grant.until<=start+168*hour&&Date.now()>=start&&Date.now()<grant.until)
+    grant.until===until&&until<=start+168*hour&&Date.now()>=start&&Date.now()<grant.until)
   check()
   const result=await play(c,'network',home,request,{})
   const receipt=performanceReceipt(c.peers,c.cap,result.log,result.decision as 'finish'|'hold'|'invalid',result.ledger.length)
