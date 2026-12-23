@@ -4,12 +4,15 @@ import {createHash} from 'node:crypto'
 import {hour,requireThat} from '../src/policy.ts'
 import type {Evidence,Proposal} from '../src/seven.ts'
 import {demoLimits,initial,project,resident,type Arm,type Reading,type World} from './nine-round.ts'
+import {rehearsal} from './nine-adoption.ts'
 import {local} from './nine.ts'
 import {grade} from '../benchmarks/nine/study-grade.ts'
 import {mail} from './seven-transport.ts'
 import {allowsOutreach} from './seven-grant.ts'
 
 const flags=process.argv.slice(2)
+const adoption=flags.at(-2)==='--adoption'?flags.splice(-2)[1]:undefined
+requireThat(!adoption||flags.every(f=>['--synthetic-only','--quick'].includes(f)))
 requireThat(flags[0]==='--synthetic-only'&&flags.every(f=>['--synthetic-only','--quick','--primary','--day','--controls-only'].includes(f)))
 const controls=flags.includes('--controls-only')
 requireThat(!controls||!flags.includes('--primary')&&!flags.includes('--day'))
@@ -90,6 +93,23 @@ async function checklist(w:World){
   return {entries,update}
 }
 try{
+  if(adoption){
+    const active=await rehearsal(adoption,home,model.model())
+    now=active.now
+    try{
+      for(const w of bank('transfer')){
+        // Use the identical prompt position as the shadow, after reopening
+        // and verifying the persisted decision. Do not inject a second copy.
+        const trial=await active.read()
+        requireThat(trial)
+        await evaluate(w,'F',{...base,trial})
+      }
+    }finally{await active.rollback();save('rollback',{verified:true})}
+  }else await ordinary()
+  save('complete',{elapsed:Date.now()-start,calls:model.ledger.length})
+}finally{await model.close()}
+
+async function ordinary(){
   let trial:Proposal|undefined
   if(!controls)for(const [i,w] of bank('practice').entries()){
     now=start+i*12*hour
@@ -121,5 +141,4 @@ try{
       await evaluate({...w,peers:w.peers.filter(p=>p.id!=='sora')},'no-introduction',base)
     }
   }
-  save('complete',{elapsed:Date.now()-start,calls:model.ledger.length})
-}finally{await model.close()}
+}

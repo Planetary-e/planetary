@@ -27,7 +27,7 @@ if(import.meta.main){
   }
   const arms:Record<string,Record<string,ReturnType<typeof measures>>>={}
   for(const name of files){
-    const match=/^([a-z]+)-(practice|shadow|B|C|D|E|replay|one-round|no-review|no-personal|introduction|no-introduction)\.json$/.exec(name)
+    const match=/^([a-z]+)-(practice|shadow|B|C|D|E|F|replay|one-round|no-review|no-personal|introduction|no-introduction)\.json$/.exec(name)
     if(match){
       const [,id,arm]=match
       ;(arms[arm]??={})[id]=measures(load(name))

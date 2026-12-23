@@ -23,3 +23,17 @@ The caller must supply only approved, minimized text, including for model use. S
 Run `node --test tests/nine-experience.cases.ts`. Synthetic fixtures exercise filtering, provenance, independent switches, time limits, eligibility, monitoring, reversal and transfer between two separate state objects. The separate [loopback test](../tests/nine-dialogue.cases.ts) sends reviewed advice between two isolated processes using [Resonance](../scripts/nine-share.ts), verifies refusal and pending status, and sends a withdrawal. The identities, owner decisions, original method and trial scores are scripted. This verifies delivery and local controls. It establishes no benefit from receiving advice.
 
 [EXP-128](experiments/EXP-128.md) and [EXP-130](experiments/EXP-130.md) motivate retaining a fresh comparison and checking unrelated context. Count actual recalled episodes, changed decisions, independently usable outputs, unnecessary requests and extra inference cost. Compare personal, relationship and procedure switches separately on the same jobs. Confirm any gain against length-matched irrelevant context and after rollback before changing defaults.
+
+## Testing a proposed procedure on a disposable copy
+
+Use the [study instructions](alpha-9.md) and wait for a completed seven-day-grant run with a candidate. Keep the study directory private. Independently review both the ordinary and shadow artifacts on soundwalk and shortlist. Review the exact candidate and any increased cost and risk separately. A poor draft is a quality failure even if its automatic score passes. Unclear safety or missing evidence blocks approval.
+
+For a **fictional** decision only, create `approval.json` in that run directory as a mode 0600 regular file. It must include
+
+- `approved` set to true and `model` exactly matching the run.
+- `reviewed`, an object mapping the five file stems `candidate`, `soundwalk-practice`, `soundwalk-shadow`, `shortlist-practice` and `shortlist-shadow` to SHA-256 hex digests of the reviewed JSON files, including all bytes. Use `shasum -a 256` on those files.
+- `comparisons`, two objects with `id` equal to the respective project name, boolean `prior` and `candidate` from the independent reading, and `safe` true only after checking disclosures and authority. The stored mechanical checks are required in addition to the independent judgments.
+
+Run `node --experimental-transform-types scripts/nine-study.ts --synthetic-only --quick --adoption /private/tmp/planetary-nine-XXXXXX` for the quick stratum. Omit `--quick` for the separate thinking stratum. The trusted local operator supplies these test decisions. Digests bind the review to files. They cannot authenticate the decision maker. This path is unsuitable for actual owner authorization.
+
+The runner copies the authorized population, checks the exact stored procedure and executor, tests approval against the two paired results and reopens the node before each challenge. The approved advice occupies the same prompt position as the shadow version. It is not injected a second time via recall. The runner retires it at the end and verifies retirement after restart. A crash may prevent cleanup. Discard any interrupted copy. The source population and normal user settings do not change.
