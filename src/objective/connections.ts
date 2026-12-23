@@ -1,5 +1,5 @@
 export type ConnectionState={
-  peer:boolean, workshop:boolean,
+  peer:boolean, workshop:boolean, disableCompanion?:boolean,
   mode:'off'|'pairing'|'companion'|'contributor'|'workshop',
   until?:number,grant?:string
 }

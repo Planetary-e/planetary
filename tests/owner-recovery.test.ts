@@ -39,11 +39,11 @@ function fixture(t:import('node:test').TestContext){
     else process.env.PLANETARY_RECOVERY_DIR=dir
     rmSync(root,{recursive:true,force:true})
   })
-  function open(id:string){
+  function open(id:string,personal=false){
     process.env.PLANETARY_RUNTIME=join(root,id)
-    const b=firstStore('first-owner',()=>now)
+    const b=firstStore('first-owner',()=>now,personal)
     books.add(b)
-    if(!b.workspace())b.saveWorkspace(fresh(now))
+    if(!b.workspace())b.saveWorkspace(fresh(now,personal))
     return b
   }
   async function edit(b:Book,cmd:ObjectiveAction){
@@ -449,4 +449,62 @@ test('Recovery · a failed ordinary save leaves all three records at the last co
   const target=open('target')
   target.restore(archive,code)
   assert.deepEqual(target.workspace()!.goals[0].extra,['First committed task.'])
+})
+
+test('Recovery · saved drafts and workspaces stay separate from rehearsals',async t=>{
+  const {source:rehearsal,open,close,edit,view}=fixture(t)
+  const personal=open('personal',true)
+  assert.equal(personal.initial.projects.length,0)
+  assert.equal(view(personal).notes.length,0)
+  await edit(personal,start)
+  const project=view(personal).current!.id
+  const draft='Set aside a quiet room.'
+  await edit(personal,{kind:'keepLocalDraft',approved:true,project,text:draft})
+  const {archive,code}=personal.backup()
+  assert(!archive.includes(draft))
+  close(personal)
+  assert.throws(()=>rehearsal.reviewBackup(archive,code))
+  assert.throws(()=>rehearsal.restore(archive,code))
+  const destination=open('destination',true)
+  const {review}=destination.reviewBackup(archive,code)
+  destination.restore(archive,code,review)
+  assert.equal(view(destination).current?.localDraft?.text,draft)
+  assert.equal(view(destination).current?.contacts.length,0)
+  const next=destination.backup()
+  await edit(destination,{kind:'forgetLocalDraft',project})
+  close(destination)
+  const empty=open('empty',true)
+  assert.throws(()=>empty.restore(next.archive,next.code))
+})
+
+test('Mac recovery restores personal work without inheriting cloud context or reviving deleted conversations',async t=>{
+  const {open,close,edit,view}=fixture(t)
+  const personal=open('conversation',true)
+  await edit(personal,start)
+  const project=view(personal).current!.id
+  await edit(personal,{kind:'saveDocument',project,name:'minutes.md',text:'Fictional meeting notes'})
+  const state=personal.workspace()!
+  const at=state.created
+  state.goals[0].thread=[{at,message:'What next?',answer:'Schedule another visit.',source:'chatgpt',route:'previous-registration'}]
+  personal.saveWorkspace(state)
+  await edit(personal,{kind:'pinPlan',project,at})
+  const {archive,code}=personal.backup()
+  assert(!archive.includes('Schedule another visit.'))
+  assert(!JSON.stringify(view(personal)).includes('Fictional meeting notes'))
+  close(personal)
+  const target=open('personal-move',true)
+  target.restore(archive,code,target.reviewBackup(archive,code).review)
+  const row=target.workspace()!.goals[0]
+  assert.equal(row.thread?.[0].answer,'Schedule another visit.')
+  assert.equal(row.thread?.[0].route,undefined)
+  assert.equal(row.planTurn,at)
+  assert.equal(row.documents?.[0].text,'Fictional meeting notes')
+  const stale=target.backup()
+  await edit(target,{kind:'clearThread',project})
+  assert(!target.workspace()!.goals[0].thread&&!target.workspace()!.goals[0].planTurn)
+  assert(!target.recoveryState().issued)
+  await edit(target,{kind:'forgetDocument',project,id:row.documents![0].id})
+  assert(!target.workspace()!.goals[0].documents)
+  close(target)
+  assert.throws(()=>open('empty-personal',true).restore(stale.archive,stale.code))
 })

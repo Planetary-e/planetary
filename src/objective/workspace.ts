@@ -18,13 +18,16 @@ import { randomUUID } from 'node:crypto'
 import { hour,line,requireThat } from '../policy.ts'
 import { shape } from '../tools/contract.ts'
 import { begin,live,manage,describe,recommend,observe,isOrder,type Learning,type Check } from './learning.ts'
-import { resumeOrder,type ResumeReason,reminders,type Reflection,type ObjectiveAction,type ObjectiveView,type Note,type Reply,type Contact } from './contract.ts'
+import { draftBytes,resumeOrder,type ResumeReason,reminders,type Reflection,type ObjectiveAction,type ObjectiveView,type Note,type Reply,type Contact } from './contract.ts'
 import { originalNotes,recall,scopedNotes,listingById,words } from './owner.ts'
 import { exchange,commitment,type Exchange } from './contributor.ts'
 import { canConsult,calculations,matchPeople,outline } from './planning.ts'
 import { reason } from './reasoning.ts'
 
 type Goal={
+  documents?:import('./contract.ts').ProjectDocument[],planTurn?:number,
+  thread?:import('../eight/mac-roles.ts').ProjectTurn[],
+  localDraft?:import('./contract.ts').LocalDraft,
   id:string,goal:string,criterion:string,confirmed:boolean,created:number,
   study?:MemoryStudy,answer?:Reflection,draftEngine?:string,reviewEngine?:string,need?:Need,assessment?:Awaited<ReturnType<typeof reviewDependency>>,
   procedureGrant?:number,procedureVersion?:number,acceptedStep?:string,
@@ -33,6 +36,7 @@ type Goal={
   answers:{id:string,at:number,until:number,status:Reply['status'],expired?:boolean,reviewUntil?:number,outcome?:{result:Observation,at:number}}[]
 }
 export type Workspace={
+  personal?:true,
   headings?:Record<string,string>,
   guestAsked?:true,resources?:Assignment,spent?:ObjectiveView['spent'],
   created:number,notes:Note[],goals:Goal[],selected?:string,learning?:Learning,procedure?:Procedure,
@@ -45,7 +49,8 @@ function procedureVersion(state?:Procedure){
   const c=state?.candidate
   return c&&(c.approvedAt===undefined?-c.version:c.version)
 }
-export function fresh(now:number):Workspace{
+export function fresh(now:number,personal=false):Workspace{
+  if(personal)return {personal:true,created:now,notes:[],goals:[],known:[]}
   return {created:now,notes:originalNotes(now),goals:[],known:[]}
 }
 function clean(x:unknown,max:number){
@@ -92,6 +97,12 @@ function removeNotes(s:Workspace,ids:string[]){
   for(const g of s.goals){
     // Completed tasks can contain source-derived wording too.
     const visible=affected.filter(n=>!n.project||n.project===g.id)
+    if(g.thread){
+      g.thread=g.thread.filter(t=>!t.sources?.some(id=>ids.includes(id)))
+      if(!g.thread.some(t=>t.at===g.planTurn))delete g.planTurn
+      if(!g.thread.length)delete g.thread
+    }
+    if(g.localDraft?.sources.some(id=>ids.includes(id)))delete g.localDraft
     if(visible.length)delete g.answer
     if(g.study?.dependencies.some(id=>ids.includes(id)))delete g.study
     if(g.ai&&(g.ai.sources.some(x=>ids.includes(x))||
@@ -157,6 +168,15 @@ function prune(s:Workspace,now:number){
     if(g.study&&!liveStudy(g.study,now))delete g.study
     if(g.study?.context&&g.study.context.engine!==contextReader(s.resources??standard))delete g.study
     if(g.study?.pilot&&g.study.pilot.engine!=='reader-v1/'+contextReader(s.resources??standard))delete g.study
+    if(g.localDraft&&(g.localDraft.at>now||g.localDraft.until<=now||
+      g.localDraft.sources.some(id=>!eligibleRecords(s,g).pool.some(n=>n.id===id&&!n.claim&&n.project===g.id))))delete g.localDraft
+    if(g.thread){
+      const valid=new Set(eligibleRecords(s,g).pool.filter(n=>!n.claim&&n.project===g.id&&n.state==='confirmed').map(n=>n.id))
+      g.thread=g.thread.filter(t=>(t.draftAt===undefined||t.draftAt===g.localDraft?.at)&&
+        (!t.sources||t.sources.every(id=>valid.has(id))))
+      if(!g.thread.length)delete g.thread
+    }
+    if(g.planTurn!==undefined&&!g.thread?.some(t=>t.at===g.planTurn))delete g.planTurn
     if(g.answer&&(g.answer.at>now||g.answer.until<=now))delete g.answer
     if(!s.procedure||s.procedure.since!==g.procedureGrant){delete g.procedureGrant;delete g.procedureVersion}
     if(!s.learning||s.learning.since!==g.grant)delete g.grant
@@ -178,6 +198,7 @@ export function expiration(s:Workspace){
   const times=[...s.notes.map(n=>n.state==='outdated'?n.until:Math.min(n.until,n.validUntil??n.until)),...s.known.map(x=>x.until),...s.goals.flatMap(g=>g.answers.filter(a=>a.status==='committed').map(a=>a.until))]
   for(const g of s.goals)for(const a of g.answers)if(a.reviewUntil)times.push(a.reviewUntil)
   for(const g of s.goals)if(g.answer)times.push(g.answer.until)
+  for(const g of s.goals)if(g.localDraft)times.push(g.localDraft.until)
   for(const g of s.goals)if(g.study)times.push(g.study.until)
   if(s.procedure)times.push(s.procedure.until)
   if(s.learning)times.push(s.learning.until)
@@ -215,7 +236,7 @@ function projectStatus(s:Workspace,g:Goal,now:number){
   const ai=outlinePlan.mode!=='reconsider'&&g.ai&&!excluded(JSON.stringify(g.ai.draft))?g.ai:undefined
   const grounding=ai&&ground(ai.draft,s.notes.filter(n=>n.state==='confirmed'&&ai.sources.includes(n.id)))
   const draft=ai?.draft??outlinePlan
-  const people=matchPeople(query).filter(p=>!unavailable.includes(p.name.toLowerCase()))
+  const people=s.personal?[]:matchPeople(query).filter(p=>!unavailable.includes(p.name.toLowerCase()))
   const signals={outside:s.learning?.delivery?need==='outside':!!people.length,uncertain:!!draft.gap||draft.mode==='clarify',
     constrained:/\b(?:limit\w*|time|budget|hours?|cost|deadline)\b|€/i.test(query)}
   const replies:Reply[]=g.answers.map(a=>({
@@ -336,7 +357,8 @@ function prepare(s:Workspace,g:Goal,now:number){
   const recheck=(n:Note)=>n.validUntil??n.until
   const timeline=evidence.filter(n=>n.state==='confirmed'&&(n.validUntil!==undefined||n.until<=s.created+21*day))
     .sort((a,b)=>recheck(a)-recheck(b)).map(n=>new Date(recheck(n)).toISOString().slice(0,10)+' · recheck '+n.source+' by this date.')
-  const report=['PRIVATE · FICTIONAL WORKING BRIEF',g.goal,
+  const report=[s.personal?'PRIVATE · PROJECT BRIEF':'PRIVATE · FICTIONAL WORKING BRIEF',g.goal,
+    ...(g.localDraft?['Saved working draft · unverified',g.localDraft.text]:[]),
     (g.confirmed?'Confirmed success criterion · ':'Proposed criterion · ')+plan.criterion,
     'Delivery · '+(need==='outside'?'Another person may be needed.':need==='solo'?'Start independently.':'Clarify whether another person is needed.'),
     'Approach · '+(ai?.example?'Private example · unverified':ai?'Unverified local '+(g.draftEngine??'Gemma')+' draft':'Local outline'),plan.strategy,
@@ -353,7 +375,7 @@ function prepare(s:Workspace,g:Goal,now:number){
     '','Assessment',verdict,g.closed?'Owner note · '+g.closed.outcome:'',
     'No external delivery, purchases, funding, legal commitments or independent certification.'].join('\n')
   const usage=ai&&{calls:ai.calls,input:ai.input,output:ai.output,ms:ai.ms}
-  const canAskGuest=!s.guestAsked&&!!g.confirmed&&!g.closed&&g.need!=='solo'&&canConsult(query)&&
+  const canAskGuest=!s.personal&&!s.guestAsked&&!!g.confirmed&&!g.closed&&g.need!=='solo'&&canConsult(query)&&
     !grounding?.blocked&&plan.mode!=='reconsider'&&!summary.conflicts.length
   const memory=memoryEngine(s.resources??standard)
   const open=!g.closed&&!disputed&&plan.mode!=='reconsider'&&!grounding?.blocked
@@ -366,7 +388,7 @@ function prepare(s:Workspace,g:Goal,now:number){
   return {signals,sources,excluded,view:{offers,approach:route,reason:resumeReason(status,g,now),pool,...(Object.keys(availableHeadings).length?{availableHeadings}:{}),
     memoryEngine:memory.label,memoryLimit:memory.ceiling,canLookup:open&&!!memory.start,
     ...(g.study?{nextMemoryCheck:nextMemoryCheck(g.study,s.resources??standard)}:{}),
-    study:g.study&&describeStudy(g.study),projectContext:sources.filter(n=>n.project===g.id).map(n=>n.text),canAsk,answer:g.answer,canAskGuest,catchUp:summary,draftEngine:engine.label,draftLimit:engine.ceiling,previousEngine:ai?g.draftEngine??'Gemma':undefined,example:ai?.example,dependency,suggestedTask,procedureEligible,grounding,id:g.id,goal:g.goal,criterion:g.criterion,confirmed:g.confirmed,plan,tasks,checks,suggested,next,
+    localDraft:g.localDraft,study:g.study&&describeStudy(g.study),projectContext:sources.filter(n=>n.project===g.id).map(n=>n.text),canAsk,answer:g.answer,canAskGuest,catchUp:summary,draftEngine:engine.label,draftLimit:engine.ceiling,previousEngine:ai?g.draftEngine??'Gemma':undefined,example:ai?.example,dependency,suggestedTask,procedureEligible,grounding,id:g.id,goal:g.goal,criterion:g.criterion,confirmed:g.confirmed,plan,tasks,checks,suggested,next,
     calculations:facts,evidence,context,contacts:disputed||grounding?.blocked||g.closed||draft.mode==='reconsider'?[]:contacts,replies,report,verdict,closed:g.closed,usage,canReason,canFinish,canChange,learningEligible}}
 }
 export function display(state:Workspace,now:number):ObjectiveView{
@@ -418,7 +440,7 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
         (row.study?.pilot&&row.study.pilot.engine!=='reader-v1/'+nextEngine))delete row.study
       s.resources={...cmd.selection}
       return s
-    case 'erase':shape(cmd,'kind');return fresh(now)
+    case 'erase':shape(cmd,'kind');return fresh(now,s.personal)
     case 'startProcedure':
       shape(cmd,'approved,kind')
       requireThat(cmd.approved===true&&!s.procedure)
@@ -453,7 +475,7 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
     case 'new':{
       shape(cmd,'criterion,goal,kind')
       const goal=clean(cmd.goal,600),criterion=cmd.criterion===''?'':clean(cmd.criterion,200)
-      requireThat(s.goals.length<48,'This fictional workspace is full.')
+      requireThat(s.goals.length<48,'This workspace is full.')
       const id=randomUUID()
       const key=(t:string)=>[...words(t)].sort().join(' ')
       const repeat=s.goals.some(row=>key(row.goal)===key(goal))
@@ -502,6 +524,52 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       for(const g of s.goals)delete g.answer
       for(const g of s.goals)if(g.ai&&!g.closed&&recall(s.notes,g.goal+' '+g.criterion,g.id).includes(s.notes[0]))resetPlan(g)
       return s
+    case 'saveDocument':
+    case 'forgetDocument':
+    case 'pinPlan':{
+      const row=s.goals.find(x=>x.id===cmd.project)
+      requireThat(s.personal&&row&&s.selected===row.id)
+      if(cmd.kind==='saveDocument'){
+        shape(cmd,'kind,name,project,text')
+        const name=clean(cmd.name,160)
+        requireThat(!row.closed&&/\.(md|txt)$/i.test(name)&&!/[\\/]/.test(name)&&
+          typeof cmd.text==='string'&&cmd.text.trim()&&!/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(cmd.text)&&
+          Buffer.byteLength(cmd.text)<=32768,'Choose a plain text or Markdown file up to 32 KB.')
+        const docs=s.goals.flatMap(g=>g.documents??[])
+        requireThat(docs.length<48&&Buffer.byteLength(JSON.stringify(docs))+Buffer.byteLength(JSON.stringify(cmd.text))<=524288,
+          'The private document folder is full. Remove a file first.')
+        const documents=row.documents??=[]
+        documents.push({id:randomUUID(),name,text:cmd.text})
+      }else if(cmd.kind==='forgetDocument'){
+        shape(cmd,'id,kind,project')
+        requireThat(row.documents?.some(d=>d.id===cmd.id))
+        row.documents=row.documents!.filter(d=>d.id!==cmd.id)
+        if(!row.documents.length)delete row.documents
+      }else{
+        shape(cmd,'at,kind,project')
+        if(cmd.at===null)delete row.planTurn
+        else{
+          requireThat(!row.closed&&row.thread?.some(t=>t.at===cmd.at))
+          row.planTurn=cmd.at
+        }
+      }
+      return s
+    }
+    case 'clearThread':{
+      shape(cmd,'kind,project')
+      const row=s.goals.find(x=>x.id===cmd.project)
+      requireThat(s.personal&&row&&s.selected===row.id)
+      delete row.planTurn
+      delete row.thread
+      return s
+    }
+    case 'forgetLocalDraft':{
+      shape(cmd,'kind,project')
+      const row=s.goals.find(g=>g.id===cmd.project&&g.id===s.selected)
+      requireThat(s.personal&&row?.localDraft)
+      delete row.localDraft
+      return s
+    }
     case 'forgetHeading':
       shape(cmd,'id,kind')
       requireThat(typeof cmd.id==='string'&&s.headings&&Object.hasOwn(s.headings,cmd.id))
@@ -538,6 +606,22 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
   requireThat(g&&(!g.closed||cmd.kind==='forgetAnswer'||cmd.kind==='withdraw'||cmd.kind==='remember'))
   const {signals,sources,excluded,view:v}=prepare(s,g,now)
   switch(cmd.kind){
+    case 'keepLocalDraft':{
+      shape(cmd,'approved,kind,project,text')
+      requireThat(s.personal&&cmd.approved===true&&cmd.project===g.id&&!v.grounding?.blocked&&
+        v.plan.mode!=='reconsider'&&!v.catchUp.conflicts.length&&!v.answer?.held)
+      const notes=v.pool.filter(n=>!n.claim&&n.project===g.id).slice(0,3)
+      // Revisions can retain earlier material. Keep every dependency and
+      // never renew the original retention window through a rewrite.
+      // An edited copy may also depend on notes found by the Doer outside the initial selection.
+      const ids=new Set([...(g.localDraft?.sources??[]),...notes.map(n=>n.id),...(g.thread?.at(-1)?.sources??[])])
+      const dependencies=v.pool.filter(n=>ids.has(n.id))
+      requireThat(typeof cmd.text==='string'&&Buffer.byteLength(cmd.text)<=draftBytes)
+      clean(cmd.text.replace(/\n/g,' '),draftBytes)
+      g.localDraft={text:cmd.text.trim(),sources:[...ids],at:now,
+        until:Math.min(g.localDraft?.until??now+7*day,...dependencies.map(n=>Math.min(n.until,n.validUntil??Infinity)))}
+      return s
+    }
     case 'lookup':{
       const adaptive=cmd.topics==='adaptive'
       shape(cmd,'approved,broader,context,ids,kind,'+(cmd.labels===true?'labels,':'')+'project,question'+

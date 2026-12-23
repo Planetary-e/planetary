@@ -12,7 +12,7 @@ import { localChannel } from './local-channel.ts'
 type Companion=typeof import('./live-companion.ts').beginCompanion
 type Workshop=typeof import('./live-workshop.ts').beginWorkshop
 type Book=Parameters<Companion>[0]
-export type Options={connect?:Connect,workshop?:Workshop,companion?:Companion}
+export type Options={disableCompanion?:true,connect?:Connect,workshop?:Workshop,companion?:Companion}
 
 export function localOptions():Options{
   const {RESONANCE_CHECKOUT:checkout,RESONANCE_DEPENDENCIES:deps}=process.env
@@ -34,7 +34,7 @@ export function ownerConnections(options:Options,book:Book){
   let stopping:Promise<void>|undefined
   let generation=0
   function state():ConnectionState{
-    const available={grant,peer:!!options.connect,workshop:!!options.workshop}
+    const available={grant,...(options.disableCompanion&&{disableCompanion:true}),peer:!!options.connect,workshop:!!options.workshop}
     if(peer)return {...available,mode:'contributor'}
     if(device?.active())return {...available,mode:paired?'companion':'pairing'}
     if(workshop?.active())return {...available,mode:'workshop',until:workshop.until}
@@ -78,6 +78,7 @@ export function ownerConnections(options:Options,book:Book){
     signal.throwIfAborted()
     try{
       if(action.via==='companion'){
+        requireThat(!options.disableCompanion)
         const begin=options.companion??(await import('./live-companion.ts')).beginCompanion
         device=await begin(book,current.id)
         requireThat(device.active())

@@ -1,0 +1,70 @@
+import {execFileSync} from 'node:child_process'
+import {copyFileSync,cpSync,existsSync,lstatSync,mkdirSync,mkdtempSync,readFileSync,renameSync,rmSync,symlinkSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join,resolve} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import assert from 'node:assert/strict'
+
+assert.equal(process.platform,'darwin')
+process.chdir(fileURLToPath(new URL('../',import.meta.url)))
+const test = process.argv.includes('--test')
+const run = (bin,args,options={})=>execFileSync(bin,args,{stdio:'inherit',...options})
+const scratch = mkdtempSync(join(tmpdir(),'planetary-mac-'))
+const output = resolve('macos/dist/Planetary.app')
+const app = join(scratch,'Planetary.app')
+const exe = join(app,'Contents/MacOS/Planetary')
+const node = join(app,'Contents/Helpers/node')
+const assets = join(app,'Contents/Resources')
+const root = join(assets,'local')
+const copy = (src,dest=join(root,src))=>{
+  assert(lstatSync(src).isFile())
+  mkdirSync(resolve(dest,'..'),{recursive:true})
+  copyFileSync(src,dest)
+}
+try {
+  mkdirSync(join(app,'Contents/MacOS'),{recursive:true})
+  copy('macos/Info.plist',join(app,'Contents/Info.plist'))
+  const icons = join(scratch,'Planetary.iconset')
+  mkdirSync(icons)
+  mkdirSync(assets)
+  run('/usr/bin/swift',['macos/Icon.swift',icons])
+  run('/usr/bin/iconutil',['-c','icns',icons,'-o',join(assets,'Planetary.icns')])
+  run('/usr/bin/swiftc',['-parse-as-library','-target',process.arch==='arm64'?'arm64-apple-macos14.0':'x86_64-apple-macos14.0',
+    ...(test?['-D','SMOKE','macos/Smoke.swift']:[]),'macos/Planetary.swift','-o',exe])
+  copy(process.execPath,node)
+  // Only runtime modules and named public fixtures. Never recursively copy a checkout or owner directory.
+  for(const file of ['LICENSE','package.json','macos/owner.mjs','tests/resonance-fixture.mjs',
+    ...['first-owner','seven-owner','owner-connections','contribution','local-channel'].map(n=>'scripts/'+n+'.ts'),
+    ...['toolsmith-v1','toolsmith-v2','toolsmith-transfer-v2','dialogue-procedure-v2','alpha-8-probes',
+      'alpha-8-rubric','alpha-8-comparison'].map(n=>'benchmarks/'+n+'.json')]) copy(file)
+  const tracked = execFileSync('/usr/bin/git',['ls-files','-z','src'],{encoding:'utf8'}).split('\0')
+  for (const file of tracked) if (/\.(ts|mjs)$/.test(file)) copy(file)
+  cpSync('web/dist',join(root,'web/dist'),{recursive:true})
+  const lock=JSON.parse(readFileSync('package-lock.json','utf8'))
+  for (const [dir,pkg] of Object.entries(lock.packages)) {
+    if (!dir || pkg.dev) continue
+    assert(dir.startsWith('node_modules/')&&!dir.includes('..'))
+    assert.equal(JSON.parse(readFileSync(join(dir,'package.json'),'utf8')).version,pkg.version)
+    cpSync(dir,join(root,dir),{recursive:true,filter:path=>!lstatSync(path).isSymbolicLink()})
+  }
+  run('/usr/bin/codesign',['--force','--sign','-',node])
+  run('/usr/bin/codesign',['--force','--sign','-',app])
+  run('/usr/bin/codesign',['--verify','--deep','--strict',app])
+  if(test){
+    for (const phase of ['start','resume']) run(exe,[join(scratch,'fictional'),phase],{timeout:50000})
+    if(process.env.PLANETARY_TEST_MODELS){
+      const isolated=join(scratch,'personal')
+      mkdirSync(isolated,{mode:0o700})
+      symlinkSync(resolve(process.env.PLANETARY_TEST_MODELS),join(isolated,'models'))
+      run(exe,[isolated,'personal'],{timeout:260000})
+      run(exe,[isolated,'personal-resume'],{timeout:260000})
+    }
+  } else {
+    mkdirSync(resolve(output,'..'),{recursive:true})
+    if (existsSync(output)) renameSync(output,join(scratch,'previous.app'))
+    renameSync(app,output)
+    console.log(output)
+  }
+} finally {
+  rmSync(scratch,{recursive:true,force:true})
+}

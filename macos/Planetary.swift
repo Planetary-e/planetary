@@ -1,0 +1,321 @@
+import AppKit
+import WebKit
+
+@main @MainActor
+final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKDownloadDelegate {
+    private let child = Process()
+    private let lifetime = Pipe()
+    private var statusItem: NSStatusItem?
+    private var rehearsal: NSRunningApplication?
+    private(set) var entry: URL?
+    #if SMOKE
+    private var personal: Bool { CommandLine.arguments[2].hasPrefix("personal") }
+    #else
+    private var personal: Bool { !CommandLine.arguments.contains("--rehearsal") }
+    #endif
+    var window: NSWindow!
+    var web: WKWebView!
+    private var contributor: URL?
+    private var port: Int?
+    private var stopping = false
+    #if SMOKE
+    var handoffs = 0
+    #endif
+
+    static func main() {
+        let app = NSApplication.shared
+        let controller = Planetary()
+        app.setActivationPolicy(.regular)
+        app.delegate = controller
+        withExtendedLifetime(controller) { app.run() }
+    }
+
+    @objc private func workspaceAction(_ sender: NSMenuItem) {
+        guard let command = sender.representedObject as? String, let web, local(web.url) else { return }
+        web.callAsyncJavaScript("window.dispatchEvent(new CustomEvent('planetary-menu',{detail:command}))",
+                                arguments: ["command":command], in: nil, in: .page, completionHandler: nil)
+    }
+
+    @objc func showNode() {
+        NSApp.unhide(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        window.deminiaturize(nil)
+        window.makeKeyAndOrderFront(nil)
+        // WebKit can still report hidden after a Dock or menu reopen.
+        if let web, local(web.url) {
+            web.evaluateJavaScript("window.dispatchEvent(new Event('planetary-reopen'))")
+        }
+    }
+
+    @objc private func openRehearsal() {
+        if let rehearsal, !rehearsal.isTerminated {
+            rehearsal.activate(options: [.activateAllWindows])
+            return
+        }
+        let launch = NSWorkspace.OpenConfiguration()
+        launch.createsNewApplicationInstance = true
+        launch.arguments = ["--rehearsal"]
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: launch) { app, _ in
+            DispatchQueue.main.async { self.rehearsal = app }
+        }
+    }
+
+    private func menus() {
+        let bar = NSMenu()
+        func menu(_ title: String) -> NSMenu {
+            let item = bar.addItem(withTitle: title, action: nil, keyEquivalent: "")
+            let menu = NSMenu(title: title)
+            item.submenu = menu
+            return menu
+        }
+        let app = menu("Planetary")
+        let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        statusItem = status
+        status.button?.image = NSImage(systemSymbolName: "globe", accessibilityDescription: "Planetary")
+        status.button?.toolTip = personal ? "Planetary · Personal node" : "Planetary · Rehearsal"
+        let quick = NSMenu()
+        status.menu = quick
+        for items in [app,quick] {
+            items.addItem(withTitle: personal ? "Show Planetary" : "Show Rehearsal",
+                          action: #selector(showNode), keyEquivalent: "").target = self
+            if personal {
+                items.addItem(withTitle: "Open Fictional Workspace", action: #selector(openRehearsal), keyEquivalent: "").target = self
+            }
+            items.addItem(.separator())
+        }
+        quick.addItem(withTitle: "Quit Planetary", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        app.addItem(withTitle: "About Planetary", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        @discardableResult func shortcut(_ menu: NSMenu, _ name: String, _ key: String, _ command: String) -> NSMenuItem {
+            let item = menu.addItem(withTitle: name, action: #selector(workspaceAction(_:)), keyEquivalent: key)
+            item.target = self
+            item.representedObject = command
+            return item
+        }
+        shortcut(app, "Settings…", ",", "settings")
+        app.addItem(.separator())
+        app.addItem(withTitle: "Hide Planetary", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        app.addItem(withTitle: "Quit Planetary", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let project = menu("Project")
+        shortcut(project, "New Project", "n", "new")
+        shortcut(project, "Search Projects…", "k", "search")
+        shortcut(project, "Today", "1", "today")
+        let edit = menu("Edit")
+        for (name,key) in [("Undo","z"),("Redo","Z"),("Cut","x"),("Copy","c"),("Paste","v"),("Select All","a")] {
+            edit.addItem(withTitle: name, action: NSSelectorFromString(name.prefix(1).lowercased()+name.dropFirst().replacingOccurrences(of: " ", with: "")+":"), keyEquivalent: key)
+        }
+        shortcut(menu("View"), "Toggle Sidebar", "s", "sidebar").keyEquivalentModifierMask = [.control, .command]
+        let view = menu("Window")
+        view.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        view.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        NSApp.windowsMenu = view
+        NSApp.mainMenu = bar
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        menus()
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = .nonPersistent()
+        config.userContentController.add(self, name: "planetarySignIn")
+        config.userContentController.add(self, name: "planetaryContributor")
+        web = WKWebView(frame: .zero, configuration: config)
+        web.navigationDelegate = self
+        web.uiDelegate = self
+        window = NSWindow(contentRect: NSRect(x: 0,y: 0,width: 1120,height: 800),
+                          styleMask: [.titled,.closable,.miniaturizable,.resizable], backing: .buffered, defer: false)
+        window.title = personal ? "Planetary" : "Planetary · Fictional Workspace"
+        window.delegate = self
+        window.isReleasedWhenClosed = false
+        window.contentMinSize = NSSize(width: 480,height: 480)
+        window.contentView = web
+        window.center()
+        #if !SMOKE
+        window.setFrameAutosaveName("Owner")
+        #endif
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        do { try start() } catch { failed() }
+    }
+
+    private func start() throws {
+        #if SMOKE
+        let home = URL(fileURLWithPath: CommandLine.arguments[1]).resolvingSymlinksInPath()
+        #else
+        let home = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                              appropriateFor: nil, create: true).appendingPathComponent(personal ? "Planetary/Personal Node" : "Planetary/Mac Preview")
+        #endif
+        let root = Bundle.main.resourceURL!.appendingPathComponent("local")
+        let ready = Pipe()
+        child.currentDirectoryURL = root
+        child.executableURL = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/node")
+        child.arguments = ["--experimental-transform-types","macos/owner.mjs"]
+        if personal { child.arguments?.append("--personal") }
+        var models = home.appendingPathComponent("models")
+        #if !SMOKE
+        if personal && !FileManager.default.fileExists(atPath: models.path) {
+            models = home.deletingLastPathComponent().appendingPathComponent("Mac Preview/models")
+        }
+        #endif
+        var environment = ["HOME": NSHomeDirectory(), "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+                           "TMPDIR": NSTemporaryDirectory(), "PLANETARY_RUNTIME": home.path,
+                           "PLANETARY_MODELS": models.resolvingSymlinksInPath().path]
+        contributor = home.appendingPathComponent("workspace/contributor.html")
+        // Only operator-prepared local resources. Never pass through provider keys or Node flags.
+        #if !SMOKE
+        for key in ["RESONANCE_CHECKOUT","RESONANCE_DEPENDENCIES","PLANETARY_PERSONAL_SERVER"] {
+            environment[key] = ProcessInfo.processInfo.environment[key]
+        }
+        if environment["RESONANCE_CHECKOUT"] == nil && environment["RESONANCE_DEPENDENCIES"] == nil {
+            let network = home.deletingLastPathComponent().appendingPathComponent("Local Network")
+            environment["RESONANCE_CHECKOUT"] = network.appendingPathComponent("checkout").path
+            environment["RESONANCE_DEPENDENCIES"] = network.appendingPathComponent("dependencies").path
+        }
+        #endif
+        child.environment = environment
+        child.standardInput = lifetime
+        child.standardOutput = ready
+        child.standardError = FileHandle.nullDevice
+        child.terminationHandler = { [weak self] _ in
+            DispatchQueue.main.async { self?.failed() }
+        }
+        try child.run()
+        DispatchQueue.global().async {
+            let bytes = ready.fileHandleForReading.availableData
+            DispatchQueue.main.async { self.load(bytes) }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now()+15) { if self.port == nil { self.failed() } }
+    }
+
+    private func load(_ bytes: Data) {
+        guard !stopping, child.isRunning else { return }
+        guard let line = String(data: bytes, encoding: .utf8),
+              line.wholeMatch(of: #/http:\/\/127\.0\.0\.1:[0-9]{1,5}\/objectives#[a-f0-9]{64}\n/#) != nil,
+              let url = URL(string: String(line.dropLast())), let number = url.port, (1...65535).contains(number)
+        else { failed(); return }
+        port = number
+        entry = url
+        web.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData))
+    }
+
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        sender.orderOut(nil)
+        return false
+    }
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showNode()
+        return true
+    }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+    func applicationWillTerminate(_ notification: Notification) {
+        stopping = true
+        lifetime.fileHandleForWriting.closeFile()
+        if child.isRunning {
+            for _ in 0..<40 where child.isRunning { Thread.sleep(forTimeInterval: 0.05) }
+            if child.isRunning { child.terminate() }
+        }
+    }
+
+    private func failed() {
+        guard !stopping else { return }
+        stopping = true
+        web?.isHidden = true
+        #if SMOKE
+        fatalError("Mac preview failed to open the fictional workspace")
+        #else
+        let alert = NSAlert()
+        alert.messageText = "Planetary couldn’t open your local workspace"
+        alert.informativeText = "Close any other copy and reopen Planetary. If the problem continues, keep the data folder intact for recovery."
+        alert.runModal()
+        NSApp.terminate(nil)
+        #endif
+    }
+
+    private func local(_ url: URL?) -> Bool {
+        guard let url, let port else { return false }
+        return url.scheme == "http" && url.host == "127.0.0.1" && url.port == port &&
+               url.user == nil && url.password == nil && url.path == "/objectives" && url.query == nil
+    }
+
+    // Only the owner's window can request these two browser destinations.
+    func browser(_ url: URL, login: Bool) {
+        guard url.scheme == "https", url.port == nil, url.user == nil, url.password == nil,
+              url.fragment == nil else { return }
+        if login {
+            guard url.host == "auth.openai.com", url.path == "/api/accounts/authorize",
+                  let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
+                  let redirects = parts.queryItems?.filter({ $0.name == "redirect_uri" }), redirects.count == 1,
+                  let address = redirects.first?.value,
+                  address.wholeMatch(of: #/http:\/\/127\.0\.0\.1:[0-9]{1,5}\/auth\/callback/#) != nil else { return }
+        } else if url.absoluteString != "https://chatgpt.com/settings/usage" { return }
+        #if SMOKE
+        handoffs += 1
+        #else
+        NSWorkspace.shared.open(url)
+        #endif
+    }
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame, local(message.frameInfo.request.url), local(web.url),
+              let link = message.body as? String, let url = URL(string: link) else { return }
+        if message.name == "planetaryContributor" {
+            guard link == "reveal", let contributor, FileManager.default.fileExists(atPath: contributor.path) else { return }
+            #if !SMOKE
+            NSWorkspace.shared.activateFileViewerSelecting([contributor])
+            #endif
+            return
+        }
+        guard message.name == "planetarySignIn" else { return }
+        browser(url, login: true)
+    }
+
+    func webView(_ view: WKWebView, decidePolicyFor action: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard let url = action.request.url else { decisionHandler(.cancel); return }
+        if local(url), action.targetFrame?.isMainFrame == true {
+            decisionHandler(.allow)
+        } else if action.shouldPerformDownload, local(view.url), url.absoluteString.hasPrefix("blob:http://127.0.0.1:\(port ?? 0)/") {
+            decisionHandler(.download)
+        } else {
+            decisionHandler(.cancel)
+            if action.navigationType == .linkActivated, action.sourceFrame.isMainFrame, local(view.url) {
+                browser(url, login: url.host == "auth.openai.com")
+            }
+        }
+    }
+
+    func webView(_ view: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+        download.delegate = self
+    }
+    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String,
+                  completionHandler: @escaping (URL?) -> Void) {
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = suggestedFilename.hasSuffix(".txt") ? "planetary-objective.txt" : "backup.planetary"
+        panel.beginSheetModal(for: window) { answer in completionHandler(answer == .OK ? panel.url : nil) }
+    }
+    func webView(_ view: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters, initiatedByFrame frame: WKFrameInfo,
+                 completionHandler: @escaping ([URL]?) -> Void) {
+        guard local(view.url), frame.isMainFrame else { completionHandler(nil); return }
+        let panel = NSOpenPanel()
+        panel.beginSheetModal(for: window) { answer in completionHandler(answer == .OK ? panel.urls : nil) }
+    }
+    func webView(_ view: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo,
+                 completionHandler: @escaping (Bool) -> Void) {
+        guard local(view.url), frame.isMainFrame else { completionHandler(false); return }
+        let alert = NSAlert()
+        alert.messageText = message
+        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: "Continue")
+        alert.beginSheetModal(for: window) { result in completionHandler(result == .alertSecondButtonReturn) }
+    }
+    func webViewWebContentProcessDidTerminate(_ view: WKWebView) {
+        guard !stopping, child.isRunning, let entry else { return }
+        view.load(URLRequest(url: entry, cachePolicy: .reloadIgnoringLocalCacheData))
+    }
+    func webView(_ view: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        if (error as NSError).code != NSURLErrorCancelled { failed() }
+    }
+    func webView(_ view: WKWebView, didFinish navigation: WKNavigation!) {
+        #if SMOKE
+        smoke()
+        #endif
+    }
+}

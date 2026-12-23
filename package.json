@@ -8,6 +8,8 @@
     "node": ">=24.15"
   },
   "scripts": {
+    "build:mac": "npm run build && node macos/build.mjs",
+    "test:mac": "npm run build && node macos/build.mjs --test",
     "build": "tsc --noEmit && vite build web",
     "alpha:3:shared": "vite build web && node --experimental-transform-types scripts/project-trial.ts",
     "test:alpha:3:shared": "vite build web && node --experimental-transform-types --test tests/project-trial.local.ts",
@@ -171,6 +173,19 @@
     "study:precontact": "node scripts/precontact-report.ts"
   },
   "dependencies": {
+    "@deepseek-ai/cordis": "4.2.1",
+    "@deepseek-ai/dsh-agent": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-agent-loop": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-goal": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-llm": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-session-data-persisted": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-session-projection": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-session-store": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-system-prompt": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-tool-registry-native": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.4",
+    "@earendil-works/pi-agent-core": "1.11.0",
+    "@earendil-works/pi-ai": "1.11.0",
     "nodemailer": "10.6.7",
     "openai": "7.74.0",
     "postal-mime": "4.2.1",

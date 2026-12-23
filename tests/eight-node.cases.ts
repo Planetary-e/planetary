@@ -1,0 +1,429 @@
+import {allRoles,conversationText} from '../src/eight/mac-roles.ts'
+import {assistant,type Command} from '../src/eight/assistant.ts'
+import {macPlan} from '../src/eight/mac-plan.ts'
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {mkdtempSync,realpathSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {setImmediate,setTimeout as delay} from 'node:timers/promises'
+import {firstOwner} from '../scripts/first-owner.ts'
+import {nodeAgent} from '../src/eight/node-agent.ts'
+import {fresh,change,display,forBackup} from '../src/objective/workspace.ts'
+
+const goal='Develop an open-source European consortium with a commercial partner'
+const now=Date.now()
+const signal=new AbortController().signal
+async function settled(node:ReturnType<typeof nodeAgent>){
+  for(let i=0;i<500;i++){
+    const job=node.status()
+    if(job&&(job.waiting||job.ms!==undefined)){
+      assert.equal(job.error,undefined)
+      return job
+    }
+    await delay(10)
+  }
+  assert.fail('Node did not finish its step')
+}
+const project=()=>change(fresh(now,true),{kind:'new',goal,criterion:'Review the first draft.'},now,signal)
+const ask=(project:string,message:string)=>({kind:'ask',project,message,previous:null,approved:true as const})
+
+test('personal node starts empty, has no pretend recipients and invalidates drafts with their sources',async()=>{
+  const state=await project()
+  const id=state.selected!
+  const note={text:'Meeting at noon.',source:'Owner',id:'one',project:id,until:now+60000,state:'confirmed' as const}
+  state.notes.push(note,{...note,id:'other',text:'Exclude other project.',project:'another'})
+  const view=display(state,now).current!
+  assert(!view.contacts.length&&!view.canAskGuest)
+  assert(!view.report.includes('FICTIONAL'))
+  const saved=await change(state,{kind:'keepLocalDraft',project:id,text:'Meet before lunch.',approved:true},now,signal)
+  assert.deepEqual(display(saved,now).current?.localDraft?.sources,['one'])
+  saved.goals[0].thread=[{at:now,source:'local',sources:['one'],message:'When?',answer:'Noon.'}]
+  assert(!forBackup(saved,['one']).goals[0].thread)
+  assert(!display(saved,now+60001).current?.localDraft)
+  assert(!display(forBackup(saved,['one']),now).current?.localDraft)
+  const removed=await change(saved,{kind:'forgetNote',id:'one'},now,signal)
+  assert(!display(removed,now).current?.localDraft)
+  assert.deepEqual(await change(saved,{kind:'erase'},now,signal),fresh(now,true))
+})
+
+test('real dispatcher limits both initial and follow-up context, rejects replays, clears on invalidation',async()=>{
+  const state=await project()
+  const id=state.selected!
+  const note={text:'Tuesday',source:'Owner',id:'one',project:id,until:now+60000,state:'confirmed' as const}
+  state.notes.push(note,{...note,id:'two',text:'Secret A',project:'elsewhere'},
+    {...note,id:'three',text:'Secret B',state:'unverified'},{...note,id:'four',text:'Secret C',until:now-1})
+  const view=display(state,now)
+  const inputs:string[]=[]
+  let valid=true
+  // Only the model is a double in this boundary test.
+  const worker=nodeAgent(async()=>({async close(){},async choose(input){
+    inputs.push(JSON.stringify(input))
+    return 'greeting' in (input as object)?'{"mode":"delegate","reply":""}':'{"route":"owner","question":"Which format?"}'
+  }}))
+  const cmd=ask(id,'Prepare a draft')
+  worker.submit(cmd,view,()=>valid)
+  assert.throws(()=>worker.submit(cmd,view,()=>valid))
+  await setImmediate()
+  const prior=worker.status()!
+  assert.equal(prior.outcome?.route,'owner')
+  assert.throws(()=>worker.submit(cmd,view,()=>valid))
+  worker.submit({...ask(id,'Short briefing'),previous:prior.id},view,()=>valid)
+  await setImmediate()
+  assert.equal(inputs.length,4)
+  assert.match(inputs[3],/Tuesday/)
+  assert.match(inputs[3],/Which format/)
+  assert(!inputs.join().includes('Secret'))
+  assert.equal(worker.status()?.until,prior.until)
+  valid=false
+  assert(!worker.status())
+  await worker.close()
+})
+
+test('late inference after cancel cannot post results',async()=>{
+  const view=display(await project(),now)
+  let finish!:(value:string)=>void
+  const deferred=new Promise<string>(resolve=>{finish=resolve})
+  let closed=false
+  const node=nodeAgent(async()=>({async close(){closed=true},async choose(){return deferred}}))
+  node.submit(ask(view.current!.id,goal),view,()=>true)
+  await setImmediate()
+  node.discard()
+  finish('{"mode":"chat","reply":"Late result"}')
+  await node.close()
+  assert(closed&&!node.status())
+})
+
+test('local HTTP job requires owner, origin, revision, explicit local mode and exact project',async()=>{
+  const root=realpathSync(mkdtempSync(join(tmpdir(),'node-owner-')))
+  const before=process.env.PLANETARY_RUNTIME
+  process.env.PLANETARY_RUNTIME=root
+  const app=await firstOwner(undefined,true,{},undefined,{},undefined,{
+    device:{os:'darwin',arch:'arm64',cpu:'fixture',ram:16,free:8,accelerator:'test',local:['gemma']}
+  },true)
+  try{
+    const {origin,hash}=new URL(app.url)
+    const headers={authorization:'Bearer '+hash.slice(1),origin,'content-type':'application/json'}
+    const get=async()=>await (await fetch(origin+'/api/objectives',{headers})).json()
+    let state=await get()
+    const post=(path:string,command:unknown,revision=state.revision,from=origin)=>fetch(origin+'/api/'+path,{
+      headers:{...headers,origin:from},method:'POST',body:JSON.stringify({revision,expires:null,command})})
+    assert.equal(state.view.notes.length,0)
+    const initial=state.revision
+    assert((await post('objectives',{kind:'new',goal:'17 * 23',criterion:''})).ok)
+    state=await get()
+    const cmd=ask(state.view.current.id,'17 * 23')
+    assert(!(await fetch(origin+'/api/agent')).ok)
+    assert(!(await post('agent',cmd,initial)).ok)
+    assert(!(await post('agent',cmd,state.revision,'https://example.invalid')).ok)
+    assert(!(await post('agent',{...cmd,approved:false})).ok)
+    assert(!(await post('agent',{...cmd,project:'other'})).ok)
+    assert(!(await post('agent',{...cmd,provider:'external'})).ok)
+    assert((await post('agent',cmd)).ok)
+    const job=(await get()).node.job
+    assert.equal(job.outcome.text,'391')
+    assert.equal(job.usage.completed,0)
+    assert(!(await post('agent',cmd)).ok)
+    assert(!(await post('agent',{kind:'cancel',id:'wrong'})).ok)
+    assert((await post('agent',{kind:'cancel',id:job.id})).ok)
+    assert((await post('assist',{kind:'assist',request:{op:'manual'}})).ok)
+    state=await get()
+    assert(!state.node.enabled&&!state.node.job)
+    assert.equal(state.view.current.thread[0].answer,'391')
+    assert.equal(state.view.current.thread[0].source,'local')
+    assert(!(await post('agent',cmd)).ok)
+  }finally{
+    await app.close()
+    if(before===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=before
+    rmSync(root,{recursive:true,force:true})
+  }
+})
+
+test('Talker returns before blocked reasoning, answers concurrently and cannot change the active job',async()=>{
+  const view=display(await project(),now)
+  let finish!:(s:string)=>void
+  const judge=new Promise<string>(resolve=>{finish=resolve})
+  let starts=0,stops=0
+  const node=nodeAgent(async()=>{
+    starts++
+    return {async close(){stops++},async choose(input){
+      const request=input as {greeting?:boolean,data:string}
+      if(!request.greeting)return judge
+      const {stage}=JSON.parse(request.data)
+      return stage?'{"mode":"chat","reply":"Still checking."}':'{"mode":"delegate","reply":"I will check the timing."}'
+    }}
+  })
+  node.prewarm()
+  node.prewarm()
+  await setImmediate()
+  node.submit(ask(view.current!.id,goal),view,()=>true)
+  const initial=node.status()!
+  assert.equal(initial.ms,undefined)
+  await setImmediate()
+  assert.equal(initial.talker,'I will check the timing.')
+  assert.equal(initial.stage,'judgment')
+  const question={kind:'aside',approved:true,id:initial.id,message:'How is it going?'} as Parameters<typeof node.submit>[0]
+  assert.throws(()=>node.submit({...question,id:'stale'},view,()=>true))
+  for(let i=0;i<3;i++){
+    node.submit(question,view,()=>true)
+    assert.throws(()=>node.submit(question,view,()=>true))
+    await setImmediate()
+    assert.equal(initial.aside?.reply,'Still checking.')
+  }
+  assert.throws(()=>node.submit(question,view,()=>true))
+  assert.equal(initial.message,goal)
+  assert.equal(initial.outcome,undefined)
+  finish('{"route":"owner","question":"Which format?"}')
+  await setImmediate()
+  assert.equal(node.status()?.outcome?.route,'owner')
+  assert.throws(()=>node.submit(question,view,()=>true))
+  await node.close()
+  assert.deepEqual([starts,stops],[1,1])
+})
+
+test('the same installation cannot open two simultaneous Mac plan writers',()=>{
+  const root=realpathSync(mkdtempSync(join(tmpdir(),'node-plan-')))
+  try{
+    const first=macPlan(root)
+    try{assert.throws(()=>macPlan(root))}finally{first.close()}
+    macPlan(root).close()
+  }finally{rmSync(root,{recursive:true,force:true})}
+})
+
+test('Custom executes the four assigned roles and releases a model before loading the next one',async()=>{
+  const view=display(await project(),now)
+  const stages:string[]=[]
+  let loaded=false
+  const fake=(name:string)=>async()=>{
+    assert(!loaded)
+    loaded=true
+    return {async close(){loaded=false},async choose(input:unknown){
+      const job=input as Record<string,unknown>
+      if(job.greeting){stages.push(name+' talk');return '{"mode":"delegate","reply":"Let me plan."}'}
+      if(job.triage){stages.push(name+' judge');return '{"route":"local","question":""}'}
+      if(job.reflection){stages.push(name+' review');return '{"decision":"accept","feedback":"none"}'}
+      stages.push(name+' draft')
+      return '{"proposal":"Start on Friday.","evidence":"Proposed schedule","question":"none"}'
+    }}
+  }
+  const node=nodeAgent(fake('a'),fake('b'))
+  node.submit(ask(view.current!.id,goal),view,()=>true,{talker:'gemma',judge:'qwen',doer:'qwen',reviewer:'gemma'})
+  await settled(node)
+  assert.equal(node.status()?.outcome?.text,'Start on Friday.')
+  await node.close()
+  assert(!loaded)
+  assert.deepEqual(stages,['a talk','b judge','b draft','a review'])
+})
+
+test('Custom binds every release to a role, approved payload, project and live permission',async t=>{
+  const state=await project(),projectId=state.selected!
+  state.notes.push({text:'Private note.',source:'Owner',id:'n',project:projectId,until:now+60000,state:'confirmed'})
+  const view=display(state,now)
+  const sent:string[]=[]
+  const router=assistant('fixture',{readChoices:()=>undefined,saveChoices(){}},{
+    device:{os:'darwin',arch:'arm64',cpu:'fixture',ram:16,free:8,accelerator:'test',local:['gemma']},
+    chat:{status:()=>({state:'authorized',profile:'a',models:['mock'],displayNames:{mock:'Test'}}),
+      async start(){throw Error()},async discover(){return ['mock']},async disconnect(){return true},close(){},
+      async generate(input){
+        sent.push(input.text)
+        return {input:20,output:12,text:sent.length===1?'{"answer":"10:20","evidence":["A","B","C"]}':
+          '{"proposal":"Start on Friday.","evidence":"Proposed schedule","question":"none"}'}
+      }}
+  })
+  const run=(cmd:Command)=>router.run(cmd,view,signal)
+  const node=nodeAgent(async()=>({async close(){},async choose(input){
+    const job=input as Record<string,unknown>
+    if(job.greeting)return '{"mode":"delegate","reply":"Let me plan."}'
+    if(job.triage)return '{"route":"local","question":""}'
+    return '{"decision":"accept","feedback":"none"}'
+  }}),undefined,router.agentRequest)
+  t.after(async()=>{await node.close();router.close()})
+  const id=router.status().candidates[0].id
+  const roles={talker:'gemma',judge:'gemma',doer:id,reviewer:'gemma'}
+  const assign=(assignments=roles)=>run({op:'custom',approved:true,assignments})
+  await assert.rejects(assign())
+  const test=(await run({op:'checkRole',role:'planning',id})).preview!
+  await run({op:'approve',ticket:test.ticket,approved:true,allowance:true})
+  await assert.rejects(assign({...roles,talker:id}))
+  await assert.rejects(assign({...roles,reviewer:id}))
+  await assign()
+  let valid=true
+  const submit=(cmd:object)=>node.submit(cmd as Parameters<typeof node.submit>[0],view,()=>valid,roles)
+  const start=async()=>{
+    submit(ask(projectId,'Prepare a draft schedule'))
+    const job=await settled(node)
+    const preview=job.waiting!.preview
+    assert(!preview.text.includes('Private note.')&&!preview.text.includes(goal))
+    assert(preview.text.includes('Prepare a draft schedule'))
+    return {kind:'release',id:job.id,approval:{op:'approve',ticket:preview.ticket,approved:true,allowance:true,own:true}}
+  }
+  const first=await start()
+  for(const wrong of [{ticket:'other'},{own:false},{allowance:false}]){
+    assert.throws(()=>submit({...first,approval:{...first.approval,...wrong}}))
+  }
+  submit({kind:'cancel',id:first.id})
+  await node.whenIdle()
+  const second=await start()
+  assert.throws(()=>submit({...first,id:second.id}))
+  valid=false
+  assert.throws(()=>submit(second))
+  valid=true
+  await node.whenIdle()
+  const third=await start()
+  assert.equal(sent.length,1)
+  const text=node.status()!.waiting!.preview.text
+  submit(third)
+  assert.throws(()=>submit(third))
+  await settled(node)
+  assert.equal(node.status()?.outcome?.text,'Start on Friday.')
+  assert.deepEqual(sent.slice(1),[text])
+  assert(!JSON.stringify(router.status().config).includes('draft schedule'))
+  await run({op:'configure',prefs:{...router.status().config.prefs,share:'nothing'}})
+  assert(!router.status().config.custom&&!router.status().config.localAgent)
+})
+
+test('Local AI and ChatGPT hand the same goal, drafts and revisions to the same dispatcher',async t=>{
+  // Equal authorized context. A private target would be local-only.
+  const state=await change(fresh(now,true),{kind:'new',goal,criterion:''},now,signal)
+  const view=display(state,now)
+  view.current!.thread=[]
+  const responses=[
+    {mode:'delegate',reply:'Checking the options.'},
+    {route:'local',question:''},
+    {proposal:'Try an introduction.',evidence:'A possible start.',question:'none'},
+    {decision:'revise',feedback:'Write the actual introduction.'},
+    {proposal:'Join our open collaboration.',evidence:'Proposed wording.',question:'none'},
+    {decision:'revise',feedback:'Ask one specific question.'},
+    {proposal:'Which research problem could we solve together?',evidence:'Proposed wording.',question:'none'},
+    {decision:'accept',feedback:'none'}
+  ]
+  const localInputs:{instructions:string,data:string}[]=[],remoteInputs:string[]=[]
+  const local=nodeAgent(async()=>({async close(){},async choose(input){
+    localInputs.push(input as typeof localInputs[number])
+    return JSON.stringify(responses[localInputs.length-1])
+  }}))
+  const checks=[
+    '{"answer":"10:20","evidence":["A","B","C"]}','{"answer":"wording","evidence":["B"]}',
+    '{"answer":"compare","evidence":["B"]}','{"answer":"contradicted","evidence":["A","C"]}'
+  ]
+  const router=assistant('fixture',{readChoices:()=>undefined,saveChoices(){}},{
+    device:{os:'fixture',arch:'test',cpu:'fixture',ram:8,free:2,local:[],accelerator:'test'},
+    chat:{status:()=>({state:'authorized',profile:'a',models:['mock'],displayNames:{mock:'Test'}}),
+      async start(){throw Error()},async discover(){return ['mock']},async disconnect(){return true},close(){},
+      async generate(input){
+        assert(input.includedOnly)
+        if(checks.length)return {text:checks.shift()!,input:20,output:12}
+        remoteInputs.push(input.text)
+        return {text:JSON.stringify(responses[remoteInputs.length-1]),input:20,output:12}
+      }}
+  })
+  const remote=nodeAgent(async()=>{throw Error('Local fallback')},undefined,router.agentRequest,router.authorizeChat)
+  t.after(async()=>{await local.close();await remote.close();router.close()})
+  const run=(cmd:Command)=>router.run(cmd,view,signal)
+  const screen=(await run({op:'macChatGPT',approved:true})).preview!
+  await run({op:'approve',ticket:screen.ticket,approved:true,allowance:true})
+  const id=screen.resource.id
+  for(const role of ['understanding','classification','verification'] as const){
+    const test=(await run({op:'checkRole',role,id})).preview!
+    await run({op:'approve',ticket:test.ticket,approved:true,allowance:true})
+  }
+  const cmd=ask(state.selected!,goal)
+  const chat={id,project:cmd.project,brief:goal,text:conversationText(goal,id,[]).text,
+    mode:'enable',approved:true,own:true,allowance:true} as const
+  local.submit(cmd,view,()=>true)
+  remote.submit({...cmd,chat},view,()=>true,allRoles(id))
+  await Promise.all([settled(local),settled(remote)])
+  assert.equal(remoteInputs.length,8)
+  assert.equal(localInputs.length,8)
+  for(const [index,input] of localInputs.entries()){
+    assert(remoteInputs[index].startsWith(input.instructions+'\n'))
+    assert.equal(remoteInputs[index].split('\n').at(-1),input.data)
+  }
+  assert.equal(remote.status()?.outcome?.text,responses[6].proposal)
+  assert.deepEqual(remote.status()?.outcome,local.status()?.outcome)
+  assert.deepEqual(Object.keys(remote.status()!.steps!),Object.keys(local.status()!.steps!))
+})
+
+test('Pi and DeepSeek use real operations, validate revisions and preserve a private deliverable',async t=>{
+  const state=await project(),id=state.selected!
+  for(const [i,text] of ['One','Two','Three','Ferry dock changed to Mica'].entries())
+    state.notes.push({text,id:'n'+i,project:id,source:'Owner',state:'confirmed',until:now+60000})
+  const view=display(state,now)
+  const messages=[
+    {mode:'delegate',reply:'Checking the handover.'},{route:'local',question:''},
+    {action:'read',proposal:'Ferry dock',question:'',evidence:'',next:''},
+    {action:'calculate',proposal:'731 * 54',question:'',evidence:'',next:''},
+    {action:'draft',proposal:'Meet at the old dock.',evidence:'Unknown',question:'',next:'Check arrival.'},
+    {decision:'revise',feedback:'Use the current dock and total.'},
+    {action:'draft',proposal:'Hello crew,\nMeet at Mica. Total 39474.',evidence:'Updated dock and calculation',question:'',next:'Confirm the arrival.'},
+    {decision:'accept',feedback:'none'}
+  ]
+  const requests:string[]=[]
+  const turns:import('../src/eight/mac-roles.ts').ProjectTurn[]=[]
+  const node=nodeAgent(async()=>({async close(){},async choose(input){
+    requests.push((input as {data:string}).data)
+    return JSON.stringify(messages[requests.length-1])
+  }}))
+  t.after(()=>node.close())
+  node.submit(ask(id,'Prepare a crew memo'),view,()=>true,undefined,(_,turn)=>turns.push(turn))
+  await node.whenIdle()
+  assert.equal(node.status()?.error,undefined)
+  assert.equal(requests.length,8)
+  assert(!requests[2].includes('Mica'))
+  assert(requests[3].includes('Mica'))
+  assert.equal(JSON.parse(requests[4]).calculations[0].result,'39474')
+  assert.equal(JSON.parse(requests[6]).feedback,'Use the current dock and total.')
+  assert.equal(turns.length,1)
+  assert.equal(turns[0].answer,messages[6].proposal)
+  assert.equal(turns[0].work?.next,'Confirm the arrival.')
+  assert.deepEqual(turns[0].work?.actions,['searched','calculated','reviewed','reviewed'])
+  assert(turns[0].sources?.includes('n3'))
+  state.goals[0].thread=turns
+  const edited=await change(state,{kind:'keepLocalDraft',project:id,text:'Meet at Mica.',approved:true},now,signal)
+  assert(edited.goals[0].localDraft?.sources.includes('n3'))
+  const updated=await change(edited,{kind:'forgetNote',id:'n3'},now,signal)
+  assert(!updated.goals[0].localDraft)
+  assert(!updated.goals[0].thread?.length)
+})
+
+test('Untrusted tool names, repeated calls, stale state and cancellation cannot produce a draft',async()=>{
+  for(const fault of ['publish','repeat','expired','cancel']){
+    const state=await project(),id=state.selected!
+    const view=display(state,now)
+    let valid=true,calls=0,saved=false
+    const node=nodeAgent(async()=>({async close(){},async choose(){
+      calls++
+      if(calls===1)return '{"mode":"delegate","reply":"Working."}'
+      if(calls===2)return '{"route":"local","question":""}'
+      if(fault==='expired')valid=false
+      if(fault==='cancel')node.discard()
+      return JSON.stringify({action:fault==='publish'?'publish':'calculate',proposal:'2 * 3',next:'',evidence:'',question:''})
+    }}))
+    node.submit(ask(id,'Prepare a memo'),view,()=>valid,undefined,(_,turn)=>{saved=!!turn.work})
+    await node.whenIdle()
+    assert(!node.status()?.outcome?.work)
+    assert(!saved)
+    assert.equal(calls,fault==='repeat'?5:3)
+    await node.close()
+  }
+})
+
+test('A follow-up is checked against the current request even when its wording comes from the earlier plan',async t=>{
+  const state=await project(),id=state.selected!
+  const edited=await change(state,{kind:'keepLocalDraft',project:id,approved:true,
+    text:'Welcome everyone to our Bluebell workshop!\n'+'Long agenda entry. '.repeat(40)},now,signal)
+  const view=display(edited,now)
+  assert(view.current!.localDraft!.text.includes('\n'))
+  const answers=[
+    {mode:'delegate',reply:'Checking the wording.'},{route:'local',question:''},
+    {action:'draft',proposal:'Welcome everyone to our Bluebell workshop!',evidence:'Saved agenda',question:'',next:''},
+    {decision:'accept',feedback:'none'}
+  ]
+  const node=nodeAgent(async()=>({async close(){},async choose(){return JSON.stringify(answers.shift())}}))
+  t.after(()=>node.close())
+  node.submit(ask(id,'Write a one sentence welcome using the room name.'),view,()=>true)
+  await node.whenIdle()
+  assert.equal(node.status()?.outcome?.text,'Welcome everyone to our Bluebell workshop!')
+  assert.equal(answers.length,0)
+})

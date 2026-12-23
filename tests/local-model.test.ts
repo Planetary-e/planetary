@@ -152,10 +152,17 @@ test('missing or altered artifacts fail privately, with no automatic fallback',a
   t.after(()=>rmSync(root,{recursive:true,force:true}))
   const folder = join(root,'project','src')
   mkdirSync(folder,{recursive:true})
-  for (const name of ['qwen','effort','connection','policy','venue','relevance','seven']) {
+  for (const name of ['qwen','runtime','effort','connection','policy','venue','relevance','seven']) {
     copyFileSync(new URL('../src/'+name+'.ts',import.meta.url),join(folder,name+'.ts'))
   }
-  const { startQwen,modelId,startGemma,gemmaId } = await import(pathToFileURL(join(folder,'qwen.ts')).href)
+  // The runtime resolves the model directory at import. Isolate this fixture
+  // even when a developer has configured a real model directory.
+  const previous = process.env.PLANETARY_MODELS
+  process.env.PLANETARY_MODELS = join(root,'models')
+  const { startQwen,modelId,startGemma,gemmaId } = await import(pathToFileURL(join(folder,'qwen.ts')).href).finally(()=>{
+    if (previous===undefined) delete process.env.PLANETARY_MODELS
+    else process.env.PLANETARY_MODELS = previous
+  })
   assert.equal(gemmaId,'gemma-4-E4B-it-Q4_K_M')
   const gemmaAttempt=()=>assert.rejects(startGemma(AbortSignal.timeout(2000)),(error:Error)=>{
     assert.match(error.message,/Offline Gemma 4 E4B is unavailable.*continue manually/)

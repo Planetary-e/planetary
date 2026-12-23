@@ -21,7 +21,7 @@ function fixture(t:TestContext) {
   const mock = {
     scope:full, subject:'synthetic-subject', client:'workspace1', override:{} as Record<string,unknown>,
     terminal:false, invalidSignature:false, fallback:'', refreshError:'', unavailable:false, revokedError:false,
-    responseOverride:{} as Record<string,unknown>,
+    responseOverride:{} as Record<string,unknown>,mediaType:'text/event-stream',raw:'',http:200,
     revokeTarget:revoke, abortAtReply:()=>{}, get counts(){return {grants,calls,lists,renewals,revoked}},
     advance(){now+=3_590_000},
   }
@@ -84,6 +84,7 @@ function fixture(t:TestContext) {
     assert.equal(url,resource+'/responses')
     calls++
     assert.equal(init.method,'POST')
+    assert.equal(new Headers(init.headers).get('accept'),'text/event-stream')
     assert.deepEqual(JSON.parse(String(init.body)),{model:'test-model',input:[{role:'user',content:'Approved fiction'}],store:false,stream:true})
     mock.abortAtReply()
     const delta = {type:'response.output_text.delta',delta:'discard'}
@@ -92,8 +93,8 @@ function fixture(t:TestContext) {
       usage:{input_tokens:30,output_tokens:8},...mock.responseOverride}}
     const events = mock.fallback==='interrupted' ? [delta] : [delta,mock.fallback ?
       {type:'response.failed',response:{error:{code:mock.fallback}}}:response]
-    return new Response(events.map(e=>'event: '+e.type+'\ndata: '+JSON.stringify(e)+'\n\n').join(''),
-      {headers:{'content-type':'text/event-stream'}})
+    return new Response(new TextEncoder().encode(mock.raw||events.map(e=>'event: '+e.type+'\ndata: '+JSON.stringify(e)+'\n\n').join('')),
+      {status:mock.http,headers:mock.mediaType?{'content-type':mock.mediaType}:{}})
   }
   const open=()=>chatgpt(root,provider,()=>now)
   let api = open()
@@ -282,6 +283,29 @@ test('revocation cancels in-flight use and never sends tokens to another origin'
   assert.equal(f.mock.counts.revoked,0)
   f.restart()
   assert.equal(f.api.status().state,'disconnected')
+})
+
+test('validate actual SSE regardless of media type, reject JSON, oversized frames and private errors',async t=>{
+  const f=fixture(t)
+  await f.login()
+  await f.api.discover()
+  for(const type of ['', 'application/json','text/event-stream; charset=utf-8']){
+    f.mock.mediaType=type
+    assert.equal((await f.api.generate(f.approval())).text,'Fictional answer')
+  }
+  for(const value of ['{"type":"response.completed"}','data: '+'x'.repeat(4194304)]){
+    f.mock.raw=value
+    await f.api.discover()
+    await assert.rejects(f.api.generate(f.approval()))
+  }
+  f.mock.http=403
+  f.mock.raw=JSON.stringify({error:{code:'private_code',param:'private_field',message:'private_message'}})
+  await f.api.discover()
+  await assert.rejects(f.api.generate(f.approval()))
+  assert.deepEqual(f.api.status().diagnostic,{stage:'request rejected',http:403})
+  assert(!JSON.stringify(f.api.status()).includes('private'))
+  await f.api.discover()
+  assert(!f.api.status().diagnostic)
 })
 
 test('completed events require the selected model, bounded text and measured usage',async t=>{

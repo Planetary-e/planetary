@@ -1,0 +1,530 @@
+import {probe,roleProbe} from '../src/eight/qualification.ts'
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {mkdtempSync,realpathSync,rmSync} from 'node:fs'
+import {join} from 'node:path'
+import {tmpdir} from 'node:os'
+import {chromium} from 'playwright'
+import {firstOwner} from '../scripts/first-owner.ts'
+import type {ChatGPTStatus} from '../src/eight/chatgpt.ts'
+
+test('Mac workspace · separate projects, current records, recovery controls and one reviewed brief',{timeout:45000},async()=>{
+  const root=realpathSync(mkdtempSync(join(tmpdir(),'planetary-mac-ui-')))
+  const before=process.env.PLANETARY_RUNTIME
+  process.env.PLANETARY_RUNTIME=root
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  const auth:ChatGPTStatus={state:'authorized',profile:'fictional',models:['fixture-1'],displayNames:{'fixture-1':'Synthetic'}}
+  const requests:string[]=[]
+  const app=await firstOwner(undefined,true,{},undefined,{},undefined,{
+    device:{os:'darwin',arch:'x64',cpu:'Intel',ram:8,free:2,local:[],accelerator:'Unknown'},
+    chat:{status:()=>auth,async start(){throw Error()},async discover(){return auth.models},
+      async generate(input){
+        requests.push(input.text)
+        return {text:requests.length===1?'{"answer":"10:20","evidence":["A","B","C"]}':'Check the roof area.\nMeasure the usable roof by Friday.',input:20,output:12}
+      },async disconnect(){return true},close(){}}})
+  try{
+    const page=await browser.newPage({viewport:{width:1120,height:800}})
+    page.setDefaultTimeout(4500)
+    const errors:string[]=[]
+    page.on('pageerror',e=>errors.push(e.name))
+    await page.route('**/*',route=>{
+      if(new URL(route.request().url()).origin===new URL(app.url).origin)return route.continue()
+      errors.push('external')
+      return route.abort()
+    })
+    await page.addInitScript(()=>Object.defineProperty(window,'webkit',{value:{messageHandlers:{planetarySignIn:{postMessage(){throw Error()}}}}}))
+    const press=async(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    const submit=async(text:string)=>{
+      const input=page.locator('.compose textarea')
+      await input.fill(text)
+      await input.press('Enter')
+      await page.locator('.mac-ui fieldset:enabled').waitFor()
+    }
+    const check=async(name:string)=>{
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&
+        [...document.querySelectorAll('#main,.scroll,dialog[open]')].every(el=>el.scrollWidth<=el.clientWidth+1)))
+      if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,name+'.png')})
+    }
+    await page.goto(app.url)
+    await page.locator('.first').waitFor()
+    await check('First')
+    const goal='Community solar pilot'
+    await submit(goal)
+    await page.locator('#thread').waitFor()
+    assert.equal(await page.locator('dialog[open],.compose select').count(),0)
+    await page.getByText('Private working brief',{exact:true}).waitFor()
+    assert.equal(requests.length,0)
+    await submit('What does the lamp supplier charge?')
+    await page.locator('.thread-source').filter({hasText:'€38'}).waitFor()
+    await press('Dismiss')
+    await submit('Test a joint proposal for ten households.')
+    await press('Use as target')
+    const update='Friday access is still unconfirmed.'
+    await submit(update)
+    await press('Save private note · 7 days')
+    await page.getByText(update,{exact:true}).waitFor()
+    assert(!/€456|battery lamps/.test(await page.locator('#thread').innerText()))
+    await check('Project')
+    await press('Plan')
+    await page.locator('dialog #ob-target').waitFor()
+    await check('Plan')
+    await press('Close')
+    await press('New project')
+    await submit('Organize an accessible repair workshop in Porto')
+    await page.locator('.thread-source').filter({hasText:'18 accessible workstations'}).waitFor()
+    assert(!(await page.locator('#thread').innerText()).includes('energy resilience'))
+    await check('Direct')
+    assert(!(await page.locator('#thread').innerText()).includes(update))
+    await page.getByRole('button',{name:/Today/}).click()
+    await check('Today')
+    await page.keyboard.press('Meta+k')
+    await page.getByRole('searchbox').fill('solar')
+    await page.getByRole('searchbox').press('Enter')
+    await page.getByText(update,{exact:true}).waitFor()
+    await submit('Check the meter on Monday')
+    await press('Add as task')
+    await page.locator('.thread-task').filter({hasText:'Check the meter on Monday'}).waitFor()
+    await press('Memory')
+    await page.getByText('Private memory',{exact:true}).click()
+    page.once('dialog',d=>d.accept())
+    await press('Forget note · '+update)
+    await page.getByText(update,{exact:true}).first().waitFor({state:'detached'})
+    await press('Close')
+    await press('New project')
+    await submit('What is the minimum order for battery lamps?')
+    await page.locator('.calculation').filter({hasText:'€456 minimum group total'}).waitFor()
+    assert.equal(await page.getByText('Confirm this goal',{exact:true}).count(),0)
+    assert.equal(await page.locator('.thread-source').count(),1)
+    await check('Cost')
+    await press('Settings')
+    await page.locator('dialog').getByText('Export & recovery').click()
+    await page.getByText('Take my information with me').waitFor()
+    await press('Close')
+    await press('Assistance & privacy')
+    await page.getByLabel('What may leave this computer?').selectOption('each')
+    await press('Save preferences')
+    await press('Preview a short test')
+    await page.getByLabel(/I use a personal plan/).check()
+    await press('Approve once')
+    await press('Accept recommendation')
+    await press('Close')
+    await press('New project')
+    await submit('How do we size an array?')
+    await page.getByRole('button',{name:/Review request with/}).click()
+    await page.locator('dialog pre').filter({hasText:'How do we size an array?'}).waitFor()
+    assert.equal(requests.length,1)
+    await page.getByLabel(/I use a personal plan/).check()
+    assert(await page.getByRole('button',{name:'Approve once'}).isDisabled())
+    await page.getByLabel(/This is my own/).check()
+    await press('Approve once')
+    await press('Keep last line as a task')
+    await page.locator('.thread-task').filter({hasText:'Measure the usable roof by Friday.'}).click()
+    assert.equal(requests.length,2)
+    assert(requests[1].includes('How do we size an array?'))
+    assert(!requests.join('').match(/Community solar|Porto|Friday access|ten households/))
+    await page.reload()
+    await page.locator('nav').getByText('How do we size an array?',{exact:true}).click()
+    assert(await page.locator('.thread-task').filter({hasText:'Measure the usable roof by Friday.'}).locator('input').isChecked())
+    await page.setViewportSize({width:480,height:550})
+    await check('Narrow')
+    await press('Plan')
+    await page.getByText('Measure the usable roof by Friday.',{exact:true}).first().waitFor()
+    assert(!(await page.locator('body').innerText()).includes(update))
+    await check('NarrowPlan')
+    assert.deepEqual(errors,[])
+  }finally{
+    await app.close()
+    await browser.close()
+    if(before===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=before
+    rmSync(root,{recursive:true,force:true})
+  }
+})
+
+test('personal composer runs ChatGPT through the same agent, local tool, revisions and project history', {timeout:process.env.PLANETARY_TEST_MODELS?160000:30000},async()=>{
+  const root=realpathSync(mkdtempSync(join(tmpdir(),'planetary-plan-ui-')))
+  const before=process.env.PLANETARY_RUNTIME
+  process.env.PLANETARY_RUNTIME=root
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  const requests:string[]=[]
+  const answers=['Check opening times.','Leave at nine.','Bring a notebook.','Start with the trail.',
+    'Invite everyone.', 'Invite five organizers to try Planetary together on Friday and report how many respond.']
+  let linked=false
+  const launch=()=>firstOwner(undefined,true,{},undefined,{},undefined,{
+    device:{os:'darwin',arch:'arm64',cpu:'fixture',ram:16,free:8,accelerator:'test',local:['gemma','qwen']},
+    macConnection:()=>{
+      linked=true
+      return {status:()=>({state:'authorized',profile:'fixture',models:['sample'],displayNames:{sample:'Synthetic'}}),
+        async start(){throw Error()},async discover(){return ['sample']},
+        async generate(input){
+          assert.equal(input.includedOnly,true)
+          requests.push(input.text)
+          const prompt=input.text
+          const text=prompt===probe('planning')?'{"answer":"10:20","evidence":["A","B","C"]}':
+            prompt===probe('understanding')?'{"answer":"wording","evidence":["B"]}':
+            prompt===probe('classification')?'{"answer":"compare","evidence":["B"]}':
+            prompt===roleProbe('verification')?'{"answer":"contradicted","evidence":["A","C"]}':
+            prompt.includes('mode (chat or delegate)')?'{"mode":"delegate","reply":"I’ll check."}':
+            prompt.includes('route (local')?'{"route":"local","question":""}':
+            prompt.includes('Return only JSON with decision')?(prompt.includes('Invite everyone.')?
+              '{"decision":"revise","feedback":"Specify a group, date and observable result."}':'{"decision":"accept","feedback":"none"}'):
+            JSON.stringify({action:'draft',next:'Verify the schedule.',proposal:answers.shift()??'Use 10 minutes for introductions, 10 for planning and 10 for questions.',evidence:'Suggested plan',question:'none'})
+          return {text,input:20,output:12}
+        },async disconnect(){throw Error()},forget(){throw Error()},close(){linked=false}}
+    }
+  },true)
+  let app=await launch()
+  try{
+    const page=await browser.newPage()
+    page.setDefaultTimeout(4000)
+    await page.route('**/*',route=>new URL(route.request().url()).origin===new URL(app.url).origin?route.continue():route.abort())
+    await page.addInitScript(()=>Object.defineProperty(window,'webkit',{value:{messageHandlers:{planetarySignIn:{postMessage(){throw Error()}}}}}))
+    const press=async(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    await page.goto(app.url)
+    const selected=(name:string)=>page.getByRole('button',{name,pressed:true,exact:true}).waitFor()
+    await selected('Local AI')
+    const sidebar=page.getByRole('navigation',{name:'Workspace'})
+    await sidebar.waitFor()
+    if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'Sidebar.png')})
+    const composer=page.locator('.compose textarea')
+    await composer.fill('Draft before my first project')
+    await press('Hide sidebar')
+    await sidebar.waitFor({state:'hidden'})
+    await press('Show sidebar')
+    await sidebar.waitFor()
+    const toggle=()=>page.evaluate(()=>window.dispatchEvent(new CustomEvent('planetary-menu',{detail:'sidebar'})))
+    await toggle()
+    await sidebar.waitFor({state:'hidden'})
+    await toggle()
+    await sidebar.waitFor()
+    for(const [name,title] of [['Search','Search projects'],['People','People'],['Memory','Memory'],['Settings','Settings']]){
+      await page.locator('#rail').getByRole('button',{name:new RegExp('^'+name)}).click()
+      await page.getByRole('dialog',{name:title,exact:true}).waitFor()
+      if(name==='Memory'){
+        await page.getByText('Private memory',{exact:true}).click()
+        await page.getByLabel('New private note').waitFor()
+      }
+      await press('Close')
+    }
+    await press('New project')
+    await page.getByText('What’s your next goal?').waitFor()
+    await press('Today')
+    await page.locator('.first').waitFor()
+    await page.setViewportSize({width:480,height:600})
+    await press('Show sidebar')
+    await sidebar.waitFor()
+    await press('People')
+    await page.getByText('Start a project to see who could help.').waitFor()
+    await press('Close')
+    await sidebar.waitFor({state:'hidden'})
+    await page.setViewportSize({width:1120,height:800})
+    await sidebar.waitFor()
+    assert.equal(await composer.inputValue(),'Draft before my first project')
+    assert.deepEqual(await page.getByRole('group',{name:'Use for replies'}).getByRole('button').allTextContents(),['Local AI','ChatGPT','Custom'])
+    await press('ChatGPT')
+    assert(!linked)
+    await press('Use my existing Planetary sign-in')
+    await page.getByLabel(/I use a personal plan/).check()
+    assert.equal(requests.length,0)
+    await press('Approve once')
+    await page.getByText('ChatGPT subscription is ready.').waitFor()
+    await press('Close')
+    await selected('ChatGPT')
+    await page.reload()
+    await selected('ChatGPT')
+    const field=page.locator('.compose textarea')
+    const goal='Plan a morning visit to a museum'
+    await field.fill(goal)
+    await press('Local AI')
+    await selected('Local AI')
+    await press('ChatGPT')
+    await selected('ChatGPT')
+    assert.equal(await field.inputValue(),goal)
+    assert.equal(await page.locator('dialog[open],.compose select').count(),0)
+    assert.equal(requests.length,1)
+    for(const width of [1100,375]){
+      await page.setViewportSize({width,height:740})
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+      if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'provider-'+width+'.png')})
+    }
+    await page.setViewportSize({width:1100,height:740})
+    await field.press('Enter')
+    const checkPlan=page.getByRole('button',{name:'Use ChatGPT and send'})
+    await checkPlan.waitFor()
+    assert.equal(requests.length,1)
+    assert.equal(await page.locator('dialog[open],.compose input[type=checkbox]').count(),0)
+    if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'inline.png')})
+    await checkPlan.click()
+    await page.getByText('Check opening times.',{exact:true}).first().waitFor()
+    await page.getByRole('button',{name:'Send to ChatGPT'}).waitFor()
+    assert.equal(await field.inputValue(),'')
+    await field.fill('Suggest a time to leave')
+    if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'direct.png')})
+    await page.getByText('What’s shared?',{exact:true}).click()
+    const preview=await page.locator('.chat-detail pre').innerText()
+    assert(preview.includes('museum')&&preview.includes('Check opening times.')&&preview.includes('Suggest a time to leave'))
+    await page.getByText('What’s shared?',{exact:true}).click()
+    await field.press('Enter')
+    await page.getByText('Leave at nine.',{exact:true}).waitFor()
+    assert.equal(requests.length,12)
+    assert(!requests[8].includes('museum'))
+    for(const request of requests.slice(9)){
+      const data=JSON.parse(request.split('\n').at(-1)!)
+      assert.deepEqual(data.history,JSON.parse(preview).history)
+      assert.equal(data.objective,JSON.parse(preview).message)
+    }
+    assert.equal(await page.locator('dialog[open],.chat-check').count(),0)
+    await page.getByRole('button',{name:'Send to ChatGPT'}).waitFor()
+    await press('Add context')
+    await page.locator('dialog input[type=file]').setInputFiles({name:'route.md',mimeType:'text/markdown',buffer:Buffer.from('Private trail map')})
+    await page.getByText('route.md',{exact:true}).waitFor()
+    await press('Close')
+    await app.close()
+    app=await launch()
+    await page.goto(app.url)
+    await page.getByText('Leave at nine.',{exact:true}).waitFor()
+    await page.getByText('Check opening times.',{exact:true}).waitFor()
+    const artifact=page.getByRole('region',{name:'Project draft'}).filter({hasText:'Leave at nine.'})
+    await artifact.getByText(/Verify the schedule/).waitFor()
+    const download=page.waitForEvent('download')
+    await artifact.getByText('Save as text…').click()
+    const result=await download
+    assert.equal((await import('node:fs')).readFileSync(await result.path(),'utf8'),'Leave at nine.')
+    await result.delete()
+    await press('Add context')
+    await page.getByText('route.md',{exact:true}).click()
+    await press('Insert in message')
+    assert.equal(await field.inputValue(),'Private trail map')
+    await field.fill('')
+    await press('Project people')
+    assert.equal(await page.getByText('Does this need another person?').count(),0)
+    await page.getByText('No one else has joined this project.').waitFor()
+    if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'people.png')})
+    await press('Close')
+    await page.getByRole('button',{name:'Use as plan'}).first().click()
+    await press('Plan')
+    assert(!await page.getByText('Confirm criterion',{exact:true}).isVisible())
+    await page.getByRole('heading',{name:'Current plan'}).waitFor()
+    if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'plan.png')})
+    await press('Close')
+    await field.fill('Suggest what to bring')
+    await press('Send to ChatGPT')
+    await page.getByText('Bring a notebook.',{exact:true}).waitFor()
+    assert(requests[14].includes('leave')&&requests[14].includes('museum')&&requests[14].includes('Leave at nine.'))
+    assert.equal(await page.locator('dialog[open],.chat-check').count(),0)
+    assert(!requests[14].includes('Private trail map'))
+    if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'history.png')})
+    await press('New project')
+    await field.fill('Choose a hiking path')
+    await field.press('Enter')
+    await page.getByText('Start with the trail.',{exact:true}).waitFor()
+    assert(!requests[18].includes('museum')&&!requests[18].includes('notebook')&&requests[18].includes('hiking path'))
+    assert.equal(requests.length,20)
+    await field.fill('17 * 23')
+    await field.press('Enter')
+    await page.getByText('391',{exact:true}).waitFor()
+    assert.equal(requests.length,20)
+    await press('Plan')
+    page.once('dialog',d=>d.accept())
+    await press('Clear conversation')
+    await page.locator('#thread').getByText('Start with the trail.',{exact:true}).waitFor({state:'detached'})
+    await press('Close')
+    await page.reload()
+    await selected('ChatGPT')
+    assert(!(await page.locator('#thread').innerText()).includes('Start with the trail.'))
+    await page.getByText('What’s shared?',{exact:true}).click()
+    await press('Ask me each time')
+    await page.getByText('What’s shared?',{exact:true}).click()
+    await field.fill('Check accessibility')
+    await field.press('Enter')
+    await checkPlan.waitFor()
+    await press('Cancel')
+    assert.equal(await field.inputValue(),'Check accessibility')
+    assert.equal(requests.length,20)
+    await field.fill("I'd like to start promoting Planetary among people")
+    await field.press('Enter')
+    await press('Send once')
+    await page.getByText(/Invite five organizers/).first().waitFor()
+    assert.equal(requests.length,26)
+    assert(requests[24].includes('Specify a group')&&requests[24].includes('Invite everyone.'))
+    assert(!requests.slice(20).some(r=>r.includes('trail')||r.includes('museum')||r.includes('391')))
+    assert.equal(await page.locator('.eight-review,.chat-check').count(),0)
+    await page.locator('.node-thread summary').click()
+    await page.getByText(/6 external calls/).waitFor()
+    await press('Custom')
+    const model=(name:string)=>page.getByRole('combobox',{name,exact:true})
+    await model('Judge').selectOption('qwen')
+    await model('Doer').selectOption({label:'ChatGPT · Synthetic'})
+    await model('Reviewer').selectOption({label:'ChatGPT · Synthetic'})
+    for(const role of ['Talker','Judge','Doer','Reviewer'])assert.equal(await model(role).locator('option').count(),3)
+    // The same reviewed role checks are usable in Custom.
+    assert(await page.getByRole('button',{name:'Use Custom'}).isEnabled())
+    if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'custom.png')})
+    await press('Use Custom')
+    await selected('Custom')
+    await page.reload()
+    await selected('Custom')
+    await press('Custom')
+    assert.equal(await model('Judge').inputValue(),'qwen')
+    assert.equal(await model('Doer').inputValue(),await model('Reviewer').inputValue())
+    await model('Judge').selectOption('gemma')
+    await press('Cancel')
+    await press('Local AI')
+    await selected('Local AI')
+    await press('Custom')
+    assert.equal(await model('Judge').inputValue(),'qwen')
+    if(process.env.PLANETARY_TEST_MODELS){
+      await model('Judge').selectOption('gemma')
+      await press('Use Custom')
+      await selected('Custom')
+      await press('New project')
+      const agenda='Create a short agenda for a 30 minute team workshop. Reserve 10 minutes for introductions and split the remaining time equally between planning and questions.'
+      await field.fill(agenda)
+      await field.press('Enter')
+      for(const [role,count] of [['Doer',26],['Reviewer',27]] as const){
+        const approval=page.locator('.node-thread .eight-review').filter({hasText:role})
+        await approval.waitFor({timeout:80000})
+        assert.equal(requests.length,count)
+        const text=await approval.locator('pre').innerText()
+        assert(text.includes(agenda)&&!text.includes('museum'))
+        await approval.getByLabel(/This is my own/).check()
+        await approval.getByLabel(/I use a personal plan/).check()
+        await press('Approve once')
+      }
+      await page.locator('[data-agent=complete]').waitFor({timeout:10000})
+      assert((await page.locator('.node-thread').innerText()).includes('10 for planning'))
+    }else await press('Close')
+    await press('Assistance & privacy')
+    await press('Unlink this workspace')
+    await page.getByText('No account connected.').waitFor()
+    assert(!linked)
+    assert.equal(requests.length,process.env.PLANETARY_TEST_MODELS?28:26)
+  }finally{
+    await app.close()
+    await browser.close()
+    if(before===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=before
+    rmSync(root,{recursive:true,force:true})
+  }
+})
+
+test('Custom without local weights · four different models, four separate releases and no implicit contact',{timeout:45000},async()=>{
+  const root=realpathSync(mkdtempSync(join(tmpdir(),'planetary-custom-')))
+  const before=process.env.PLANETARY_RUNTIME
+  process.env.PLANETARY_RUNTIME=root
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  const models=['Alpha','Beta','Gamma','Delta']
+  const roles=['Talker','Judge','Doer','Reviewer']
+  const checks=[
+    '{"answer":"wording","evidence":["B"]}','{"answer":"compare","evidence":["B"]}',
+    '{"answer":"10:20","evidence":["A","B","C"]}','{"answer":"contradicted","evidence":["A","C"]}'
+  ]
+  const outputs=[
+    '{"mode":"delegate","reply":"I will prepare a schedule."}','{"route":"local","question":""}',
+    '{"proposal":"Start on Friday.","evidence":"Proposed schedule","question":"none"}',
+    '{"decision":"accept","feedback":"none"}'
+  ]
+  const requests:{text:string,model:string}[]=[]
+  const app=await firstOwner(undefined,true,{},undefined,{},undefined,{
+    device:{os:'darwin',arch:'x64',cpu:'fixture',ram:8,free:2,local:[],accelerator:'test'},
+    chat:{status:()=>({state:'authorized',profile:'fixture',models,displayNames:Object.fromEntries(models.map(m=>[m,m]))}),
+      async start(){throw Error()},async discover(){return models},
+      async generate({text,model,includedOnly}){
+        assert.equal(includedOnly,true)
+        const index=models.indexOf(model)
+        const reply=(requests.length<4?checks:outputs)[index]
+        requests.push({text,model})
+        return {text:reply,input:16,output:12}
+      },async disconnect(){throw Error()},close(){}}
+  },true)
+  try{
+    const page=await browser.newPage({viewport:{width:980,height:850}})
+    page.setDefaultTimeout(5000)
+    await page.route('**/*',r=>new URL(r.request().url()).origin===new URL(app.url).origin?r.continue():r.abort())
+    await page.addInitScript(()=>Object.defineProperty(window,'webkit',{value:{messageHandlers:{planetarySignIn:{postMessage(){throw Error()}}}}}))
+    const button=(name:string)=>page.getByRole('button',{name,exact:true})
+    await page.goto(app.url)
+    assert(await button('Local AI').isDisabled())
+    await button('Custom').click()
+    for(const [i,role] of roles.entries()){
+      await page.getByRole('combobox',{name:role,exact:true}).selectOption({label:'ChatGPT · '+models[i]})
+    }
+    for(const [i,role] of roles.entries()){
+      assert(await button('Use Custom').isDisabled())
+      await button('Review a fictional check for '+role).click()
+      await page.getByText('Fictional test for '+role+' · ChatGPT · '+models[i]).waitFor()
+      assert.equal(requests.length,i)
+      await page.getByLabel(/I use a personal plan/).check()
+      await button('Approve once').click()
+      await page.getByText(/Passed one fictional example/).waitFor()
+    }
+    if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'four-roles.png')})
+    await button('Use Custom').click()
+    const selected=page.getByRole('button',{name:'Custom',pressed:true,exact:true})
+    await selected.waitFor()
+    await page.reload()
+    await selected.waitFor()
+    const message='Propose a schedule for a short rehearsal.'
+    const field=page.locator('.compose textarea')
+    async function ask(text:string){
+      await field.fill(text)
+      await field.press('Enter')
+    }
+    async function release(index:number){
+      const review=page.locator('.node-thread .eight-review')
+      await review.getByRole('heading',{name:roles[index]+' · ChatGPT · '+models[index]}).waitFor()
+      const seen=await review.locator('pre').innerText()
+      const count=requests.length
+      assert(await button('Approve once').isDisabled())
+      await review.getByLabel(/This is my own/).check()
+      assert(await button('Approve once').isDisabled())
+      await review.getByLabel(/I use a personal plan/).check()
+      assert.equal(requests.length,count)
+      await button('Approve once').click()
+      await review.getByRole('heading',{name:roles[index]+' · ChatGPT · '+models[index]}).waitFor({state:'hidden'})
+      assert.deepEqual(requests[count],{text:seen,model:models[index]})
+    }
+    await ask(message)
+    for(const i of roles.keys())await release(i)
+    await page.locator('[data-agent=complete]').waitFor()
+    assert.equal(requests.length,8)
+    assert(requests.slice(4).every(r=>r.text.includes(message)))
+    assert(!requests[5].text.includes('I will prepare'))
+    assert(requests[7].text.includes('Start on Friday.'))
+    await page.getByText('Start on Friday.',{exact:true}).waitFor()
+    outputs[1]='{"route":"peer","question":"Is a room available?"}'
+    await ask('Check availability with the venue')
+    await release(0)
+    await release(1)
+    await button('Review collaboration').waitFor()
+    assert.equal(requests.length,10)
+    assert(requests.slice(8).every(r=>!r.text.includes(message)&&!r.text.includes('Friday')))
+    await ask('Ask about other dates')
+    await button('Discard request').click()
+    await page.locator('.node-thread').waitFor({state:'detached'})
+    assert.equal(requests.length,10)
+    outputs[1]='{"route":"peer","question":"Free on Monday?","approved":true}'
+    await ask('Consider another room')
+    await release(0)
+    await release(1)
+    await page.locator('[data-agent=failed]').waitFor()
+    assert.equal(await button('Review collaboration').count(),0)
+    assert.equal(requests.length,12)
+    await ask('Check permission changes')
+    await release(0)
+    await page.getByText('Judge · ChatGPT · Beta',{exact:true}).waitFor()
+    await button('Assistance & privacy').click()
+    await button('Continue without AI').click()
+    await page.getByText('AI is off.',{exact:false}).first().waitFor()
+    await page.reload()
+    await page.getByText('AI is off.',{exact:false}).first().waitFor()
+    assert.equal(await page.locator('.node-thread').count(),0)
+    assert.equal(requests.length,13)
+  }finally{
+    await app.close()
+    await browser.close()
+    if(before===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=before
+    rmSync(root,{recursive:true,force:true})
+  }
+})

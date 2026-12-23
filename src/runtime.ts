@@ -6,6 +6,9 @@ import type { Role } from './contracts.ts'
 import { requireThat } from './policy.ts'
 
 export const repo = fileURLToPath(new URL('../', import.meta.url))
+// Optional model assets stay outside both the app bundle and the private workspace.
+export const modelDirectory = resolve(process.env.PLANETARY_MODELS || resolve(repo, '../models'))
+
 function ownerControlled(dir: string) {
   const stat = lstatSync(dir)
   requireThat(stat.isDirectory() && (!process.getuid || (stat.uid === process.getuid() &&

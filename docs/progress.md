@@ -1,5 +1,83 @@
 # Engineering progress
 
+## Mac agent · reviewed project drafts
+
+[Decision 117](decisions/117-mac-node.md) now applies the combined Pi loop and DeepSeek goal and tool services to the [personal workspace](mac-app.md). The same dispatcher serves Local AI, ChatGPT and Custom. The Doer can choose to calculate, search additional local notes, draft and revise. The conversation presents reviewed work with a suggested next step. A separate local service continues while the window is closed. Reopening explicitly refreshes the job because WebKit sometimes still reported a hidden window.
+
+A fictional zero-budget promotion goal ran through the packaged service and its web interface in Chromium with the existing Planetary connection to GPT-6.3-Astra. Two earlier attempts stopped at the Reviewer qualification gate after seven calls each. We had recorded insufficient diagnostics to establish the exact missing citation. We clarified that the check requires citing the claim as well as the conflicting evidence. The next fresh run passed the same grading rule. It used four fictional checks and four role requests, 2,075 input and 670 output tokens. The result included timed work, two audience-specific invitations and a next step. A service restart preserved the result and next step with no additional request. No invitations were sent. This was an included-only integration check, with no independent billing measurement. It was not a comparison of model quality.
+
+The native WebKit test used Gemma on a disposable workspace. It checks hidden completion, saving an edited multiline agenda, reopening and reusing a detail in the next request. Early trials exposed an unnecessary clarification, stale window state and a stopped follow-up. Follow-up review now distinguishes the current request from previous work. The passing cold runs took 40.86 and 45.81 seconds, each with four local calls. The local receipt appeared within the one-second test limit. The actual Talker replies took 15.14 and 15.81 seconds including startup. The follow-up used the room name added by the synthetic owner after the original agenda was written. A separate test with scripted model decisions exercises both real local tools, revision and expiry of dependent work. That test cannot establish how often a model selects these tools correctly.
+
+## Pi and DeepSeek Harness
+
+[EXP-141](experiments/EXP-141.md) ran the shared dispatcher, direct responses and tool loops with local Gemma and the authorized ChatGPT subscription. A stopping rule saved calls on new cases without improving the pass count. Pi ran with DeepSeek goals and tools. At this benchmark baseline both frameworks remained outside the app.
+
+## Shared agent harness review
+
+The [comparative review](agent-harness-review.md) examines DeepSeek Harness, Pi, Deep Agents and other public implementations. On the unchanged Mac node at `60aec76`, Gemma suggested writing a post but supplied no copy until the prompt specified the deliverable in a separate fresh trial. Both trials used four calls. The report includes the exact fictional responses, reproduction steps and a proposed comparison. No runtime was added or changed.
+
+## Mac provider parity
+
+The ChatGPT button previously returned a single provider reply outside the personal node's dispatcher. The [Mac workspace](mac-app.md) now sends the same agent job for Local AI, ChatGPT and Custom. The provider selection sets the engines. [Decision 117](decisions/117-mac-node.md) records the updated authorization boundary.
+
+The 71 Alpha 8 and recovery checks passed, plus five offline sovereignty checks. Scripted model outputs drove both providers through the same eight role inputs and two revisions. The initial comparison exposed an extra private target in the local fixture. Matching authorized inputs removed that difference without sharing the target. Chromium exercised a promotion request, correction, persistent context, arithmetic with no extra model calls and project isolation. Native WebKit exercised the local workspace. The packaged node completed local Resonance question, answer and withdrawal.
+
+No live subscription inference was used for this change. The tests establish agent execution and disclosure boundaries. They do not measure real model quality, latency, willingness to delegate or value to a person. The shared agent remains bounded to short proposals and existing actions. It cannot independently search the web or send outreach.
+
+## Persistent Mac project conversations
+
+The [personal workspace](mac-app.md) now reopens the last project. Completed direct ChatGPT exchanges and all-local final exchanges are encrypted with the project. Choosing conversational ChatGPT use once replaces the 15-minute plan confirmation. Same-project history is bounded and scoped to the same model and registration. People can prepare a request for help. Plan can pin a reply and turn list items into tasks. The plus button imports private Markdown and plain text. [Decision 117](decisions/117-mac-node.md) records the current boundaries.
+
+All 70 Alpha 8 and recovery checks passed, plus five offline sovereignty checks. Chromium exercised a provider double across node restart, reuse of two earlier exchanges, document import, a second project, deletion and revocation. An encrypted restore retained conversation content without its cloud route. The packaged node completed local Resonance question, answer and withdrawal.
+
+Native WebKit exercised real local Gemma with a fictional workshop agenda and a follow-up after restart. The second answer included the room from the saved draft. The local receipt took under a second, while the Talker took 18.0 and 15.0 seconds including model startup. Total elapsed times were 44.1 and 81.5 seconds. The procedure used four and six calls. This remains a latency problem. No live subscription request, live internet research by the app, automatic outreach or human usability study was performed.
+
+## Direct ChatGPT messages in the Mac composer
+
+The personal workspace now shows the destination beside Send. The owner can inspect the exact text, send once or remember a plan settings check in that project for up to 15 minutes. Each Send still approves one message. Custom agent steps retain separate approval. Direct questions carry no prior exchanges.
+
+The Alpha 8 suite passed 50 tests. Chromium sent three consecutive fictional messages to a provider double without a modal and returned to individual checks on request. The node rejected expired, reused, altered and wrong-project requests. Native WebKit passed the offline and restart checks. The packaged node completed local Resonance question, answer and withdrawal. Five offline sovereignty checks passed with zero inference calls. No live subscription request or human usability study was performed for this change.
+
+## Custom assignments v2 · All four Mac roles
+
+The [personal composer](mac-app.md#choose-a-model-for-each-role) accepts a separate authorized model for the Talker, Judge, Doer and Reviewer. No local weights are required. The [Mac node](decisions/117-mac-node.md) enforces every disclosure and retains all authority over permissions and network actions. An external Talker waits for approval. Concurrent quick questions still require a local Talker.
+
+The Alpha 8 suite passed 49 tests. In a Chromium workspace without local models, four different simulated ChatGPT models each passed a fictional check and received one separately approved request for a draft. The outgoing texts matched their previews. A second request stopped for owner review after a peer suggestion. The node rejected a Judge response with a forged approval and discarded a pending request when assistance was switched off. A personal server double exercised category restrictions, public-only confirmation and revocation. These tests establish control flow. They cannot establish live model reliability or latency.
+
+Native WebKit checked all four selectors and ran real local Gemma across window closure and restart. The packaged node completed local Resonance approval, question, answer and withdrawal. All five offline sovereignty checks passed with zero inference calls. No live subscription request was made.
+
+## Choose models by conversation role on Mac
+
+The [personal composer](mac-app.md) now offers Local AI, ChatGPT and Custom. Custom stores the four assignments alongside owner settings. Local conversation and routing can be combined with separately approved drafting and verification. [Decision 117](decisions/117-mac-node.md) describes the reduced context, disclosure boundaries and memory trade-off. This applies to project conversations. The existing advanced single-task checks remain separate.
+
+In one local run Gemma 4 E4B handled conversation and routing and Qwen 3.5 4B drafted, reviewed and revised a 30-minute workshop agenda. The result reserved 10 minutes for introductions and split the rest equally. Six calls took 125.4 seconds with 2,129 input and 3,539 output tokens. This was slower than the earlier roughly 45-second all-Gemma example. The extra passes and model loading confound the difference. One example cannot establish a quality advantage.
+
+All 47 Alpha 8 tests and five offline sovereignty checks passed. Native WebKit ran real Gemma in the background and resumed a saved draft after restart. A separate Chromium workflow paired real Gemma with a subscription double and verified a separate approval for each of the Doer and Reviewer, excluding the previous project. Other tests rejected cancelled, stale and replayed approvals and invalid assignments. No live subscription request was made for these changes. Real provider formatting, allowance use and latency for the hybrid loop remain unverified.
+
+## Two choices for Mac replies · 22 December 2026
+
+The [personal composer](mac-app.md) now offers **Local Gemma** and **ChatGPT subscription**. The node remembers the provider across projects and restarts. A checked model is selected within the chosen subscription. Cloud requests retain individual review. The lock leads to manual operation, account management and advanced controls. See [Decision 117](decisions/117-mac-node.md).
+
+The 45 Alpha 8 tests passed. Browser checks used fictional data at desktop and narrow widths, preserved an unsent draft across switches, and verified the outgoing text. Service tests covered an empty catalog after restart, a missing model, account changes, a revoked review ticket and no automatic fallback. All five offline sovereignty checks passed. Native WebKit exercised actual local Gemma with the window closed. The new selector used a provider double. No additional subscription inference was requested.
+
+## Earlier local replies and reviewed ChatGPT planning on Mac · 22 December 2026
+
+The [Mac composer](mac-app.md) now distinguishes node acceptance, the actual Talker reply and reviewed completion. The native synthetic smoke check required a receipt in under one second. On a cold agenda turn Gemma needed 15.861 seconds of startup, returned its first reply at 17.774 seconds and completed the four calls at 46.128 seconds. A separate cold restart recovered the saved room in a new welcome at 43.990 seconds. Both completed with the window closed. Increasing model verification read sizes did not clearly reduce startup. In a separate same-thread measurement, an already loaded worker replied to a changed duration in 1.399 seconds and completed at 27.287 seconds. A quick question during the initial job returned in 2.623 seconds. These are individual observations on one Mac with different prompts.
+
+An explicitly authorized fictional planning check used Planetary’s existing Mac registration. The first request failed without a usable diagnostic. The second returned HTTP 200 but hit the strict media type check. Both have unknown provider consumption. After requesting event-stream delivery and validating the bounded event stream directly, GPT-6.3 Astra passed the scheduling screen in 2.865 seconds with 152 input and 30 output tokens. No project data was supplied. This exercise used the real service adapter and a temporary planning-only test preference. The composer, disclosure preview and project answer flow were exercised with a provider double. This is one integration check outside the frozen qualification benchmark. It cannot establish general planning quality, live project reliability or provider billing.
+
+The packaged node also passed question, answer and withdrawal over local Resonance. Offline sovereignty checks used zero inference. See [Decision 117](decisions/117-mac-node.md) for retention, resource limits and account separation.
+
+## A personal Mac node that stays active · 22 December 2026
+
+[Decision 117](decisions/117-mac-node.md) connects the Mac composer to the existing agent dispatcher and separates the fictional workspace. In the [native check](mac-app.md), closing the window during intake allowed the node to finish a 30-minute agenda in 44.476 seconds (four Gemma calls, 1,202 input and 941 output tokens). After adding “Bluebell” only to the reviewed draft and restarting, a second request for a welcome message named the right room. It took 45.081 seconds (four calls, 1,522 input and 961 output tokens). Both results appeared after reopening. The test removed the draft. Cold starts and repeated reviews remain slow. This single synthetic example establishes continuity, with no evidence of general reasoning quality or improvement through training.
+
+The separately tested signed node exchanged an approved question and free-form answer with a second local role over real Resonance. Withdrawal cleared the answer. The tests used scripted interactions, local credentials, a loopback relay and no real outreach. The five offline sovereignty checks still passed. No remote service, login item or paid inference was enabled. Sensitive personal deployment and production communications remain unverified.
+
+## One workspace with project conversations · 22 December 2026
+
+The [Mac preview](mac-app.md) opens directly into a first objective or Today. Project conversations reuse the owner service, scoped records and existing authorization checks. Native WebKit tests cover sign-in handoff up to the browser boundary, cancellation, project creation, test mail and restart. The browser regression checks project isolation, forgetting and disclosure with a provider double. No new personal deployment or live inference is implied.
+
 ## A bounded clarification · 22 December 2026
 
 [EXP-140](experiments/EXP-140.md) compares a single exchange with one authorized clarification. Two fictional owners used separate workspaces. A scripted technician offered two slots and a guest replying by test email left one feasible. No booking or automatic forwarding.

@@ -1,0 +1,134 @@
+# Planetary for Mac · Alpha 8 preview
+
+Open **Planetary** in your home Applications folder. Use fictional information only. One owner has a separate conversation for each project. No account or model is required.
+
+## Personal node
+
+The sidebar is available from the welcome screen. Use **View → Toggle Sidebar** (⌃⌘S) or the top-left sidebar button to show or hide it. In a narrow window the top-left menu opens the same navigation. Choose **Personal node** at the bottom for Settings, including learning, backup and recovery. Peers and decisions appear in the context of a project.
+
+Type an objective, choose **Local AI**, **ChatGPT** or **Custom** beside the message and press Return. Try “Create a 30 minute agenda for an exhibition review with three volunteers”. Planetary remembers your choice across projects and restarts. The green dot marks the active choice. Changing it keeps the text you are typing. The app reopens your last project. Completed ChatGPT agent exchanges and all-local answers are saved in that project. Mixed Custom sessions and unfinished drafts remain temporary.
+
+- **Local AI** runs Gemma on this Mac for all four roles. It starts selected on a fresh node with compatible model files. If it is unavailable you can still manage projects here.
+- **ChatGPT** uses your subscription for all four roles in the same Planetary agent. The Mac runs the dispatcher, calculator, permission checks and storage. Expand the finished answer to see which roles ran. **Stop** cancels remaining work.
+- **Custom** lets you choose any available local model, checked ChatGPT model or checked personal server for each role. Choose **Use Custom** to save. **Cancel** keeps your previous assignments.
+- To turn off AI, click the lock and choose **Continue without AI**. You can return to any mode beside your next message.
+
+### Work from the conversation
+
+- Choose **+** to save a UTF-8 text or Markdown document up to 32 KB in this project. Select a passage and choose **Insert in message** to put a copy in the composer. You can edit it before sending. Removing the document leaves any copies made in messages intact.
+- Use the small plan icon beside a reply to pin it. **Plan** shows the pinned answer, otherwise the latest draft or reply. Add individual list items as tasks. Detailed task, verification and outcome controls are still available.
+- **People** can prepare a question about who could help and a draft to send. Review the question in the composer. The app cannot look up real contacts or browse the web through this agent. The local contributor session has its own approval steps.
+- **Plan → Clear conversation** deletes this project’s exchanges and unpins its plan. Tasks, documents and the original goal remain. A provider may already have received the text. An encrypted backup includes saved conversations and documents. Restored exchanges cannot automatically go back to a provider.
+
+### Ask for a result
+
+Try “Help me start promoting Harborlight, a fictional open source project that helps neighbours share tools. We have two hours and no budget.” Use **Local AI**, **ChatGPT** or your existing **Custom** setup. Ask in your own words. No template or separate workflow selection is needed.
+
+An ordinary question can get a short answer. For project work the Doer can prepare usable copy, check arithmetic, consult eligible project notes locally and revise its work after review. A draft can be copied or exported as plain text. Downloaded files are outside Planetary’s deletion controls. Check the suggested next step in **Plan** before adding it as a task. A review records a model decision and can still be wrong. The same model may fill both roles.
+
+The node stops when it needs a decision, the evidence changes, or it cannot verify a draft within the turn. It can prepare an invitation. Sending it, publishing, web research and scheduled follow-up remain outside this loop.
+
+### Choose a model for each role
+
+Open **Custom**. Connect an account if necessary and choose **Load ChatGPT models**, or load models from a configured personal server. You can use one model for all roles or mix them. No local weights are required. For quick questions while work is in progress, choose a local Talker. An external Talker waits for approval before it can reply and cannot answer side questions during a task.
+
+| Role | Job | Fictional check for an external model |
+| --- | --- | --- |
+| Talker | Reply to greetings or acknowledge work | Understand a request |
+| Judge | Suggest the next step or ask for missing information | Identify the next action |
+| Doer | Draft and revise | Plan around constraints |
+| Reviewer | Check the draft | Check a claim against evidence |
+
+Each external role needs a recent passing check on the selected resource. Only approve a fictional check if you can use the allowance. One passing example cannot establish general quality.
+
+In Custom, when any role is external the agent works from this message alone. Include any necessary context you own in the message. The Talker and Judge each receive the current message with their respective instructions. The Reviewer can receive the draft and revision can include feedback. Inspect the exact text at each step. A draft can require four separate approvals plus more for revisions. **Discard request** stops the turn. Earlier approved calls may already have consumed allowance. An unavailable model stops that step. To use a different model, reopen **Custom**.
+
+### Local work
+
+Close the window with the red button or ⌘W. The node keeps working while the Mac is awake. Click the Dock icon or use the menu bar globe to return. **Stop** cancels a running turn. ⌘Q ends the node and discards temporary messages. Planetary does not start at login or wake a sleeping Mac.
+
+The first line confirms that this Mac accepted your request. It is a local receipt. The Talker then responds using the latest message alone. With a local Talker available, the Doer can keep working while you ask up to three short questions about progress or terms, one at a time. These replies cannot change the active request. Use **Stop** and send a replacement to change direction. Expand a finished answer for the startup wait and time spent in each stage. The first model reply can take longer after a restart or idle period.
+
+In fully local conversations, the dispatcher sees the objective, confirmed target, latest exchange, saved draft and up to three initial confirmed notes attached to this project. The Doer can search additional confirmed project notes, up to two matches per lookup. The calculator handles simple exact arithmetic. The Local AI preset uses Gemma for model work. In all-local Custom you can also choose Qwen 3.5 4B. Only one local model stays loaded at a time. Switching weights can be slow and pauses quick questions while the Talker is unavailable. Expand the reply details for time, calls and tokens. Review the answer yourself. A model reviewing its own output can repeat a mistake. The working brief also contains a rule-based outline.
+
+The local worker’s short-lived job state is separate from project history. The latest saved local exchange is also available on the next local request after a restart. Forgetting or expiring a source removes dependent local exchanges. Quick progress questions and intermediate reasoning are temporary. Use **Keep in project…** to review, edit and save a multiline draft of up to 3,200 UTF-8 bytes. The project keeps one such draft, marked unverified, for at most seven days. Replacing it does not extend the deadline. Forgetting a source clears its dependent draft. **Forget draft** removes the saved text. Only owner actions can create tasks or approve collaboration.
+
+## Previous fictional workspace
+
+Use **Planetary → Open Fictional Workspace** to return to the separate Inés workspace. Its records, sign-in and previous settings remain there. The examples below use its seeded documents and scripted participants.
+
+1. Type “What is the minimum order for battery lamps?” and press Return. The fictional supplier quote and minimum total appear immediately. No category, success criterion or model is required. The initial result uses local word matching and existing calculations. It can miss relevant evidence. Expand **Private working brief** for the draft, wider source register and download.
+2. Ask a follow-up or write the next action. With no planning provider selected, Planetary searches current confirmed notes available to this project. A follow-up stays temporary until you choose to keep it. Use **Add as task** to create a checkable item here, **Save private note** for a seven-day observation excluded from AI, or **Use as target** for an explicit success criterion. These actions accept a single line of up to 200 characters. Use **+ → Tell me what changed** for a confirmed fact or correction.
+3. Try “Organize a marine acoustics pilot with a technician and a commercial partner” as a new project. Choose **Confirm this goal** if the objective itself is the target, or set a different one in **Plan**. Only the owner can confirm a target. This is still needed before requesting help or declaring success.
+4. Choose **Ask a guest** and ask “Can you discuss a public pilot this week?” Review the exact question, edit if needed and send. Mira is a scripted, one-use guest on this computer. Her reply is temporary. **People** includes contributor sessions on a prepared node. **Plan** keeps the detailed tasks, evidence, checks and outcome controls.
+5. Press ⌘N to start a second project. Press ⌘1 for **Today**, or ⌘K to find a project by its objective. Quit with ⌘Q and reopen. Saved objectives, success criteria, tasks and current notes survive. Drafts typed into the composer last only in this window. Guest replies and temporary provider suggestions are never replayed from an additional chat archive.
+
+## Optional assistance
+
+Open **Settings** with ⌘, or click the lock in the composer for **Assistance & privacy**. Try a local model if its files are present. ChatGPT opens the system browser for sign-in. Return to the app after authorization and check for the connection status. If you signed in through the earlier Mac app, quit the fictional workspace and choose **Use my existing Planetary sign-in**. This links the same Mac installation and account without copying its credentials or loading any of the earlier projects. Only one workspace can use that connection at a time. **Unlink this workspace** releases the connection. **Disconnect ChatGPT** signs both workspaces out of the linked account. A sign-in from a browser-only trial or a developer account is separate. [Review the limits](alpha-8.md#optional-connection-after-review) before any request. Use the personal-plan confirmation only on an eligible personal plan.
+
+In the personal workspace, **ChatGPT** checks available models with OpenAI and uses a recent passing planning check for this account when available. If a check is needed, review the fictional test and approve it only if your plan permits. A passing result is scoped to the current account and model for at most seven days. Selecting a provider never runs a test or submits a project message by itself.
+
+Choose **Use ChatGPT and send** once to remember your personal plan confirmation for this account and model on this Mac. Check first that app credits are off and Planetary’s limit is below 100%. Planetary cannot verify those settings. The first agent turn requires a new choice because older versions allowed one reply per send. Each send now authorizes one bounded turn. A greeting can take one model call. Exact arithmetic can take zero. A draft normally takes four calls and two revisions can bring that to eight. When a role lacks a current check the agent can run a fictional qualification before using it, at most four additional calls. A failed check blocks that role. The node can finish the turn while the window is closed. **What’s shared? → Ask me each time** turns the saved choice off. Leaving ChatGPT mode or disconnecting also resets it. Model qualification and account authorization must still be current.
+
+Open **What’s shared?** to inspect the message and eligible history. The Talker sees only your latest message. Other roles may use up to 12 recent exchanges in this project with the same model and registration. The context budget is 16,000 bytes, leaving space for role instructions, draft and review feedback within 24 KiB per call. **Send once** authorizes one agent turn without prior history. One-off exchanges remain visible here and stay out of subsequent requests. Public-only mode always uses a one-off declaration. Imported files, private notes, local replies, other projects and participant records are never automatically attached. A hidden or cancelled answer can still consume allowance.
+
+The lock opens **Assistance & privacy**. Model checks, per-task controls and usage records are under **Advanced settings**. The earlier fictional workspace retains its separate per-task composer.
+
+**Settings → Export & recovery** contains the private summary, encrypted backup, restore, revocation and workspace erasure controls. The unencrypted summary and downloaded project reports do not follow later deletions.
+
+## Build and check
+
+Use a prepared checkout with Node 24.15 or later in the 24 series, installed npm dependencies, macOS 14 or newer and a Swift toolchain with the macOS SDK. The build targets the architecture of the local Node executable. This local build is ad hoc signed. It has no Developer ID, notarization or public installer. Keep it on the build Mac. Redistribution requires separate review including runtime licenses.
+
+```sh
+npm run test:mac
+npm run build:mac
+# With previously prepared, verified local model files
+PLANETARY_TEST_MODELS=../models npm run test:mac
+# With the prepared Chromium executable and models in ../models
+# Real local Gemma and a simulated subscription in a disposable browser workspace
+PLANETARY_TEST_MODELS=../models node --experimental-transform-types --test --test-name-pattern="personal composer" tests/eight-mac.cases.ts
+```
+
+The test opens two successive real AppKit windows using a disposable directory. The test target intercepts browser launches, checks rejected destinations, cancels an actual local sign-in attempt, starts a fictional objective and uses loopback SMTP. It checks persistence after quit, temporary reply removal and zero inference. It does not test a live provider, paid access, physical mobile access, human participation or model quality.
+
+The optional test runs two additional native windows in an empty disposable workspace. It closes the window during real Gemma inference, checks the service directly while hidden and verifies the returned draft in WebKit. It adds a fictional room name to the draft before saving. After a full restart it requests a welcome message without repeating the room name, checks for that name and forgets the draft.
+
+The Mac interface also has a browser regression using a simulated native bridge and fictional provider. To exercise the same interface in the two-node collaboration test, use the [local rehearsal](alpha-8-dialogue.md) environment with both Resonance paths and run the following from the repository root.
+
+```sh
+PLANETARY_TEST_MAC=1 npm run test:alpha:8
+```
+
+With neither Resonance path set, the collaboration test uses a transport double. The peer always uses the existing contributor interface.
+
+In Finder, copy `macos/dist/Planetary.app` to your home Applications folder. Quit before updating the app. The bundle contains the built interface, service code, Node executable and runtime dependencies. It runs without a terminal or development server. To reuse previously prepared model files, create a link once from the repository root before launching, if the destination does not already exist.
+
+```sh
+umask 077
+root="$HOME/Library/Application Support/Planetary/Personal Node"
+mkdir -p "$root"
+test -d ../models && test ! -e "$root/models" && ln -s "$(cd ../models && pwd -P)" "$root/models"
+```
+
+If the personal model folder is absent, Planetary also checks the previous Mac Preview model path. The app checks the existing exp030 and exp041 layout and retains the engine's verification on use. A model file is never downloaded or packaged. The packaged app omits the Chromium companion simulation and workshop test launcher. ## Local contributor sessions
+
+Finder uses a prepared **Local Network** folder beside the workspace. From the [local rehearsal](alpha-8-dialogue.md) environment, with trusted paths and matching pinned dependencies, prepare it once. Skip this step if configured. Keep the dependency directory available between launches.
+
+```sh
+umask 077
+net="$HOME/Library/Application Support/Planetary/Local Network"
+mkdir -p "$net"
+ln -s "$RESONANCE_CHECKOUT" "$net/checkout"
+ln -s "$RESONANCE_DEPENDENCIES" "$net/dependencies"
+python3 macos/verify-node.py
+```
+
+The check runs the built node with a disposable home and two scripted participants, actual loopback Resonance transport, a free-form question, reply and withdrawal. Developer launch can also pass both paths directly. With a confirmed goal, open **People → Connect to this project → Ask a contributor on Resonance** and prepare a contributor view. Use **Show contributor file in Finder** and open the file in a separate browser profile on this Mac. Review each side separately. Only the approved messages enter the exchange. No remote discovery, real email delivery or public endpoint is enabled.
+
+## Local boundary
+
+The AppKit window hosts the project conversation interface over the existing owner service in a nonpersistent WebKit view. A private pipe delivers a fresh loopback URL to the window. The temporary HTML launcher is removed at startup. The child binds to 127.0.0.1 and shuts down when its input pipe closes. The app limits navigation to the owner page and sends only the sign-in destination with a loopback callback or the ChatGPT usage page to the default browser. Native confirmation and file dialogs support the existing review and export flows.
+
+The owner store, recovery records and witness live in separate subdirectories of `~/Library/Application Support/Planetary/Personal Node` or `~/Library/Application Support/Planetary/Mac Preview`. They share one machine and failure domain. Keep that folder private. Removing the app preserves those files. Deleting the directory can lose work and invalidate backups. This preview does not automate migration, a second recovery destination or protection against a compromised Mac. System browser sign-in, actual backup file selection and restore need separate manual validation on the installed build. Continue to use the [existing recovery rehearsal](alpha-7.md#back-up-or-restore) in its own workspace.

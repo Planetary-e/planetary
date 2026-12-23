@@ -1,3 +1,5 @@
+import {conversationText} from '../src/eight/mac-roles.ts'
+import {conversationIntake,triage} from '../src/dispatch.ts'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
@@ -35,7 +37,7 @@ async function harness(t:{after:(f:()=>void)=>void},device=laptop,connected=fals
     (await run({op:'preview',id,role:'drafting',phase,brief})).preview!.ticket
   const approve=(ticket:string)=>run({op:'approve',ticket,approved:true,allowance:true,own:true})
   const screen=async(id:string)=>{await approve(await preview(id));await run({op:'select',id,role:'drafting'})}
-  return {auth,calls,run,preview,approve,screen,respond:(s:string)=>{next=s},status:state.status,
+  return {auth,calls,run,preview,approve,screen,view,request:state.agentRequest,authorize:state.authorizeChat,respond:(s:string)=>{next=s},status:state.status,
     draft:()=>state.status().roles.find(r=>r.role==='drafting')!}
 }
 
@@ -212,4 +214,205 @@ test('A pending approval cannot outlive a clock reversal or be replayed after ca
   }finally{Date.now=original}
   await assert.rejects(h.approve(ticket))
   assert.equal(h.calls.length,0)
+})
+
+test('Mac sign-in stays pinned across restart, selectors require a checked plan and a fresh approval',async()=>{
+  let preferences:ReturnType<ReturnType<typeof assistant>['status']>['config']|undefined
+  const store={readChoices:()=>preferences,saveChoices(value:NonNullable<typeof preferences>){preferences=value}}
+  let account='original',calls=0
+  const mock={async start(){throw Error()},async discover(){return ['example']},
+    async disconnect(){throw Error()},close(){},forget(){throw Error()},
+    async generate(){calls++;return {text:'{"answer":"10:20","evidence":["A","B","C"]}',input:20,output:12}}}
+  const create=()=>assistant('fixture',store,{device:studio,
+    chat:{...mock,status:()=>({state:'disconnected',models:[],displayNames:{}})},
+    macConnection:()=>({...mock,status:()=>({state:'authorized',profile:account,models:['example'],displayNames:{example:'Sample'}})})})
+  const view=display(fresh(Date.now(),true),Date.now())
+  let app=create()
+  const run=(cmd:Command)=>app.run(cmd,view,signal)
+  await run({op:'attachMac',approved:true})
+  const id=app.status().resources.find(x=>x.source==='chatgpt')!.id
+  const pick={op:'macChatGPT',approved:true} as const
+  const {preview}=await run(pick)
+  assert(preview?.enableChat)
+  assert.equal(preview.resource.id,id)
+  assert.equal(app.status().config.prefs.share,'nothing')
+  assert.equal(calls,0)
+  await run({op:'approve',ticket:preview.ticket,approved:true,allowance:true})
+  app.close()
+  app=create()
+  assert(app.status().macAttached)
+  assert(app.status().config.macChat)
+  assert.equal(app.status().config.routes.planning?.id,id)
+  assert(!app.status().config.localAgent)
+  await run({op:'nodeAgent',enabled:true})
+  assert(!app.status().config.macChat)
+  assert(app.status().config.localAgent)
+  await run({op:'configure',prefs:{...prefs,share:'nothing'}})
+  assert(!(await run(pick)).preview)
+  assert.equal(app.status().config.prefs.share,'nothing')
+  assert(app.status().roles.find(x=>x.role==='planning')?.current?.usable)
+  await assert.rejects(run({op:'preview',role:'verification',id,phase:'onboarding'}))
+  assert(!app.status().config.localAgent)
+  await assert.rejects(run({op:'approve',ticket:preview!.ticket,approved:true,allowance:true}))
+  app.close()
+  account='different'
+  app=create()
+  assert(!app.status().macAttached)
+  await assert.rejects(run({op:'attachMac',approved:true}))
+  await assert.rejects(run(pick))
+  await run({op:'detachMac',approved:true})
+  await run({op:'attachMac',approved:true})
+  assert((await run(pick)).preview?.enableChat)
+  assert(!app.status().config.macChat)
+  app.close()
+  assert.equal(calls,1)
+})
+
+test('Mac chooses the checked subscription model across cold catalogs without silently switching on failure',async()=>{
+  let preferences:ReturnType<ReturnType<typeof assistant>['status']>['config']|undefined
+  const store={readChoices:()=>preferences,saveChoices(value:NonNullable<typeof preferences>){preferences=value}}
+  let catalog=['unchecked','checked'],discoveries=0
+  const requests:string[]=[]
+  const create=()=>{
+    const auth:ChatGPTStatus={state:'authorized',profile:'a',models:[],displayNames:{unchecked:'Other',checked:'Example'}}
+    return assistant('fixture',store,{device:studio,chat:{status:()=>auth,start:async()=>'',disconnect:async()=>true,
+      close(){},async discover(){discoveries++;auth.models=[...catalog];return auth.models},
+      async generate(input){requests.push(input.model);return {text:'{"answer":"10:20","evidence":["A","B","C"]}',input:20,output:12}}}})
+  }
+  const now=Date.now()
+  const view=display(await change(fresh(now,true),{kind:'new',goal:'Plan an autumn bike ride',criterion:'One route'},now,signal),now)
+  let app=create()
+  const run=(cmd:Command)=>app.run(cmd,view,signal)
+  await run({op:'models'})
+  const id=app.status().resources.find(x=>x.model==='checked')!.id
+  await run({op:'configure',prefs})
+  const test=await run({op:'preview',role:'planning',phase:'onboarding',id})
+  await run({op:'approve',ticket:test.preview!.ticket,approved:true,allowance:true})
+  const select={op:'macChatGPT',approved:true} as const
+  await run({op:'configure',prefs:{...prefs,share:'categories',categories:['verification']}})
+  await assert.rejects(run(select))
+  await run({op:'configure',prefs:{...prefs,share:'nothing'}})
+  await run(select)
+  assert.equal(app.status().config.routes.planning?.id,id)
+  app.close()
+  app=create()
+  assert.equal(discoveries,1)
+  const brief={op:'preview',phase:'project',id,role:'planning',brief:'Please plan the stops.'} as const
+  const {preview}=await run(brief)
+  assert.equal(discoveries,2)
+  assert.equal(preview?.resource.model,'checked')
+  await run({op:'nodeAgent',enabled:true})
+  await assert.rejects(run({op:'approve',ticket:preview!.ticket,approved:true,allowance:true,own:true}))
+  await assert.rejects(run(brief))
+  await run(select)
+  app.close()
+  catalog=['unchecked']
+  app=create()
+  await assert.rejects(run(brief))
+  assert.equal(discoveries,3)
+  assert(!app.status().config.localAgent)
+  assert.deepEqual(requests,['checked'])
+  app.close()
+})
+
+test('Custom · personal server Talker and Judge respect role exclusions, pinned previews and revocation',async t=>{
+  const sent:string[]=[]
+  const responses=[
+    '{"answer":"wording","evidence":["B"]}','{"answer":"compare","evidence":["B"]}',
+    '{"mode":"delegate","reply":"Let me check."}','{"route":"owner","question":"Which day?"}'
+  ]
+  const h=await harness(t,studio,true,{
+    address:'http://127.0.0.1:8081',async discover(){return ['example']},
+    async generate(model,text){
+      assert.equal(model,'example')
+      sent.push(text)
+      return {text:responses[sent.length-1],input:20,output:12}
+    }
+  })
+  await h.run({op:'server'})
+  const id=h.status().candidates.find(r=>r.source==='server')!.id
+  const restricted={...prefs,share:'categories' as const,categories:['understanding' as const]}
+  await h.run({op:'configure',prefs:restricted})
+  await assert.rejects(h.run({op:'checkRole',role:'classification',id}))
+  const check=async(role:'understanding'|'classification')=>{
+    const {preview}=await h.run({op:'checkRole',role,id})
+    await h.approve(preview!.ticket)
+  }
+  await check('understanding')
+  const assign=()=>h.run({op:'custom',approved:true,assignments:{talker:id,judge:id,doer:'gemma',reviewer:'qwen'}})
+  await assert.rejects(assign())
+  await h.run({op:'configure',prefs:{...prefs,share:'public'}})
+  await check('classification')
+  await assign()
+  const message='Plan a rehearsal.'
+  const talk=conversationIntake(message)
+  const judge=triage({objective:message,knowledge:[]})
+  const reviews:string[]=[]
+  const review:Parameters<typeof h.request>[6]=async(p,isPublic)=>{
+    assert(isPublic)
+    assert(!p.text.includes('bike ride'))
+    reviews.push(p.text)
+    return {op:'approve',ticket:p.ticket,own:true,allowance:true,approved:true,publicOnly:true}
+  }
+  for(const [role,input] of [['talker',talk],['judge',judge]] as const){
+    const bad={...input,data:JSON.stringify({...JSON.parse(input.data),knowledge:['Private note']})}
+    await assert.rejects(h.request(role,id,bad,message,h.view,signal,review))
+    await assert.rejects(h.request(role,id,input,message,h.view,signal,async p=>
+      ({op:'approve',ticket:p.ticket,own:true,allowance:true,approved:true})))
+    await h.request(role,id,input,message,h.view,signal,review)
+  }
+  assert.deepEqual(sent.slice(2),reviews)
+  assert.equal(reviews.length,2)
+  await assert.rejects(h.request('judge',id,judge,message,h.view,signal,async(p,flag)=>{
+    await h.run({op:'configure',prefs:restricted})
+    return review(p,flag)
+  }))
+  assert(!h.status().config.custom)
+  assert.equal(sent.length,4)
+  assert.equal(h.calls.length,0)
+})
+
+test('ChatGPT agent uses an explicit saved choice and exact context for each send',async t=>{
+  const h=await harness(t,studio,true)
+  h.respond('{"answer":"10:20","evidence":["A","B","C"]}')
+  const probe=(await h.run({op:'macChatGPT',approved:true})).preview!
+  await h.approve(probe.ticket)
+  const id=probe.resource.id,project=h.view.current!.id,brief='What time?'
+  const thread=[
+    {at:1,source:'chatgpt' as const,route:id,message:'Museum',answer:'Ten'},
+    {at:2,source:'chatgpt' as const,route:'other',message:'Other account',answer:'Red'},
+    {at:3,source:'chatgpt' as const,message:'One time',answer:'Blue'},
+    {at:4,source:'local' as const,message:'Local note',answer:'Green'}]
+  const payload=conversationText(brief,id,thread)
+  assert.equal(payload.count,1)
+  assert(payload.text.includes('Museum')&&payload.text.includes('Ten'))
+  for(const word of ['Red','Blue','Green'])assert(!payload.text.includes(word))
+  const cmd={approved:true,own:true,mode:'continue',id,project,brief,text:payload.text} as const
+  const check=async(input:Parameters<typeof h.authorize>[0])=>h.authorize(input,h.view)
+  const enable={...cmd,mode:'enable',allowance:true} as const
+  await assert.rejects(check(enable))
+  h.view.current!.thread=thread
+  await assert.rejects(check(cmd))
+  await check(enable)
+  assert.equal(h.status().config.agentModel,id)
+  const now=Date.now
+  try{
+    Date.now=()=>now()+3600000
+    await check(cmd)
+  }finally{Date.now=now}
+  for(const override of [{id:'different'},{project:'different'},{text:'changed'},{brief:'Other message'}])
+    await assert.rejects(check({...cmd,...override}))
+  await assert.rejects(check({...cmd,brief:'Ask Mira',text:conversationText('Ask Mira',id,thread).text}))
+  assert.equal(h.calls.length,1)
+  await h.run({op:'pauseChat'})
+  await assert.rejects(check(cmd))
+  await h.run({op:'configure',prefs:{...prefs,share:'public'}})
+  await assert.rejects(check({...enable,publicOnly:true}))
+  const once={...enable,mode:'once',publicOnly:true} as const
+  await assert.rejects(check(once))
+  await check({...once,text:conversationText(brief,id,[]).text})
+  assert(!h.status().config.agentModel)
+  h.auth.profile='new'
+  await assert.rejects(check({...once,text:conversationText(brief,id,[]).text}))
+  assert.equal(h.calls.length,1)
 })

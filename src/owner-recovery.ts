@@ -25,11 +25,11 @@ function portable(s:Workspace):Workspace{
   const goals=s.goals.map(g=>{
     const {id,goal,criterion,confirmed,created,need,procedureGrant,procedureVersion,acceptedStep,
       grant,manual,completed,extra,closed,answers}=g
-    return {id,goal,criterion,confirmed,created,need,procedureGrant,procedureVersion,acceptedStep,
+    return {documents:g.documents,planTurn:g.planTurn,...(g.thread?{thread:g.thread.map(({route,...turn})=>turn)}:{}),...(g.localDraft?{localDraft:g.localDraft}:{}),id,goal,criterion,confirmed,created,need,procedureGrant,procedureVersion,acceptedStep,
       grant,manual,completed:g.ai?completed.filter(task=>extra.includes(task)):completed,extra,closed,
       answers:answers.map(({id,at,until,status,expired})=>({id,at,until,status,expired}))}
   })
-  return {created,selected,guestAsked,spent,notes,headings,known,procedure,learning,goals,
+  return {...(s.personal?{personal:true as const}:{}),created,selected,guestAsked,spent,notes,headings,known,procedure,learning,goals,
     resources:{draft:'rules',dependency:'rules',memory:'rules'}}
 }
 // Compare the actual transition, including writes from a companion. The
@@ -43,7 +43,9 @@ export function ordinaryEdit(previous:Workspace,next:Workspace,now:number){
   if(!before.goals.every(g=>{
     const row=next.goals.find(x=>x.id===g.id)
     if(!row||!g.extra.every((task,i)=>row.extra[i]===task))return false
-    return same({...g,extra:row.extra,completed:row.completed,manual:row.manual,
+    if(g.documents&&!g.documents.every((doc,i)=>same(doc,row.documents?.[i])))return false
+    if(g.thread&&!g.thread.every((turn,i)=>same(turn,row.thread?.[i])))return false
+    return same({...g,documents:row.documents,planTurn:row.planTurn,thread:row.thread,extra:row.extra,completed:row.completed,manual:row.manual,
       ai:row.ai,answer:row.answer,draftEngine:row.draftEngine},row)
   }))return false
   return same({...before,selected:next.selected,goals:next.goals,notes:next.notes,headings:next.headings,

@@ -1,5 +1,7 @@
 # Planetary vocabulary
 
+**[Mac node v1](decisions/117-mac-node.md)** runs the owner service and one local agent request independently of window visibility. It may return suggestions, never grant permission or send a proposed message. Measure hidden-window completion, latency, model calls, stale releases and project isolation.
+
 **[Contributor session v2](alpha-8-dialogue.md)** allows one optional question and clarification before a final answer. The owner and contributor approve their own messages. Check successful resolutions, messages per participant, late releases and retained text after withdrawal.
 
 **[Owner assistance v1](decisions/116-owner-assistance.md)** recommends per-task help, records owner choices and checks each request. It cannot authorize action. Measure failed second checks, wrong destinations and time per attempt.

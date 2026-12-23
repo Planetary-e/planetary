@@ -6,14 +6,14 @@ import { createReadStream, writeFileSync, lstatSync, mkdtempSync, rmSync } from 
 import { request } from 'node:http'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { fileURLToPath } from 'node:url'
+import { modelDirectory } from './runtime.ts'
 import { requireThat } from './policy.ts'
 import { briefBytes, contextTokens, quick, thinkingTokens, type Reasoning } from './effort.ts'
 import { exact } from './connection.ts'
 
 export const modelId = 'Qwen3.5-4B-Q4_K_M'
 const model = modelId + '.gguf'
-const directory = fileURLToPath(new URL('../../models/exp030/',import.meta.url))
+const directory = join(modelDirectory,'exp030')
 // Keep participant files outside the helper's reach. The trusted system
 // libraries and Metal driver still need access to system resources.
 function sandbox(root:string, weights:string) {
@@ -103,6 +103,10 @@ const schemas = {
       description:'Accept a supported draft, revise a fixable flaw or ask the owner if evidence is missing.'},
     feedback:string('One specific correction or question under 24 words. Say none if accepted.')
   },
+  greeting: {
+    mode:{type:'string',enum:['chat','delegate']},
+    reply:string('A brief conversational reply or a short description of the task to be checked.')
+  },
   intake: {
     mode:{type:'string',enum:['chat','delegate']},
     reply:string('A short greeting or empty string for delegated work.')
@@ -124,6 +128,13 @@ const schemas = {
     evidence:string('Name the best feasible method for the chosen priority in privateBrief and the specific fact that supports it.'),
     proposal:string('Use ONLY that method. Begin with its name. Give a complete plan with the required details in at most 75 words.'),
     question:string('One remaining uncertainty, or the word none if resolved.')
+  },
+  work: {
+    action:{type:'string',enum:['answer','draft','calculate','read']},
+    proposal:string('Finished work, or only the tool argument for read or calculate.'),
+    evidence:string('Brief supporting fact or unknown.'),
+    question:string('One essential unresolved question or none.'),
+    next:string('One concrete next action, or none.')
   },
   detailed: {
     proposal:string('An actionable, complete plan with concrete details, up to 75 words.'),
@@ -243,11 +254,11 @@ function format(input:unknown, config:Reasoning,collaboration=false) {
   const mode = (Object.keys(modes) as (keyof typeof schemas|keyof typeof outputs)[]).find(k=>job[k]===true)
   requireThat(mode)
   // Keep the blind constraint gate on its validated decoding profile.
-  const independent = mode==='intake' || mode==='constraints' || mode==='unresolved' || mode==='judgment' || mode==='support'
+  const independent = mode==='greeting' || mode==='intake' || mode==='constraints' || mode==='unresolved' || mode==='judgment' || mode==='support'
   const budget = independent ? 0 : thinkingTokens[config.effort]
   exact(job,['data','instructions',mode].sort().join())
   const { instructions,data } = job
-  const planning = independent || mode==='artifact' || mode==='objective' || mode==='example' || mode==='triage' || mode==='advice' || mode==='detailed' || mode==='prioritized' || mode==='reflection'
+  const planning = independent || mode==='artifact' || mode==='objective' || mode==='example' || mode==='triage' || mode==='advice' || mode==='work' || mode==='detailed' || mode==='prioritized' || mode==='reflection'
   const limit = collaboration?24000:planning ? briefBytes + (config.loop ? 7200 : 3600) : 3600
   requireThat(typeof instructions==='string' && Buffer.byteLength(instructions)<=1800 &&
     typeof data==='string' && Buffer.byteLength(data)<=limit &&
@@ -297,7 +308,9 @@ async function verified(name:string,sha:string,signal:AbortSignal) {
   const path = join(directory,name)
   requireThat(lstatSync(path).isFile())
   const hash = createHash('sha256')
-  for await (const bytes of createReadStream(path,{signal})) hash.update(bytes)
+  // Verify every byte on every worker start. Avoid tens of thousands of
+  // separate asynchronous reads for multi-gigabyte local weights.
+  for await (const bytes of createReadStream(path,{signal,highWaterMark:2*1024*1024})) hash.update(bytes)
   requireThat(hash.digest('hex')===sha,'Local model files failed verification. Continue manually.')
   return path
 }
@@ -333,6 +346,16 @@ const candidates={
   '9b':['Qwen3.5-9B','03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8']
 } as const
 export {gemmaId} from './effort.ts'
+// One sandbox per Mac owner and active project, with a second slot for
+// conversation while the first is busy. Keep the full context per slot.
+export async function startMacQwen(signal:AbortSignal,usage?:Usage,config:Reasoning=quick){
+  return launch(signal,usage,settings(config),undefined,contextTokens,undefined,undefined,false,undefined,2)
+}
+export async function startMacGemma(signal:AbortSignal,usage?:Usage,config:Reasoning=quick){
+  const [id,sha]=candidates.e4b
+  return launch(signal,usage,settings(config),{file:'../exp041/'+id+'.gguf',sha},
+    contextTokens,undefined,undefined,false,undefined,2)
+}
 export async function startGemma(signal:AbortSignal, usage?:Usage, config:Reasoning=quick) {
   signal.throwIfAborted()
   const [id,sha]=candidates.e4b
@@ -612,10 +635,15 @@ export async function startCollaboration(model:'gemma'|'qwen',signal:AbortSignal
   }}
 }
 
-export async function localAssistance(name:string,text:string,signal:AbortSignal){
+export async function startLocalAssistance(name:string,signal:AbortSignal){
   requireThat(name==='gemma'||name==='qwen')
   const [id,sha]=candidates.e4b
   const engine=await launch(signal,undefined,quick,name==='gemma'?{file:'../exp041/'+id+'.gguf',sha}:undefined,
     8192,undefined,undefined,false,()=>{})
+  return {assisted:engine.assisted,close:engine.close}
+}
+
+export async function localAssistance(name:string,text:string,signal:AbortSignal){
+  const engine=await startLocalAssistance(name,signal)
   try{return await engine.assisted(text,signal)}finally{await engine.close()}
 }

@@ -1,5 +1,7 @@
 # Reproducible evaluation
 
+The [loop comparison](../docs/experiments/EXP-141.md) includes [per-case measurements](loop-screen-v1.json) and an [offline report](../scripts/loops/README.md).
+
 Use the [Planetary glossary](../docs/glossary.md) to identify the process being evaluated. Report agent roles, participating owners, model settings and disclosure costs separately where relevant.
 
 For product decisions use the [shared goal comparison](../docs/shared-goal.md). Report participant effort and verified completion separately from software checks, model scores and simulated behaviour. Existing reference results retain their original scope.

@@ -1,0 +1,363 @@
+import {useMacChat} from './mac-chat.tsx'
+import {ModelChoices} from './mac-models.tsx'
+import {hybrid,localNames,localModel,macRoles} from '../src/eight/mac-roles.ts'
+import {useNodeAgent,AgentThread,type NodeSession} from './mac-agent.tsx'
+import {useEffect,useRef,useState} from 'react'
+import type {Assistance,AssistAction,Reply} from '../src/eight/assistant.ts'
+import {resumeOrder,type ObjectiveAction} from '../src/objective/contract.ts'
+import {Conversation,onHold} from './mac-conversation.tsx'
+import type {ObjectiveProps} from './objective.tsx'
+import {prompts} from './personal.tsx'
+import {Mark,SymbolIcon as Icon,type Glyph} from './mac-art.tsx'
+import {MacPanel,Status,type Panel} from './mac-panels.tsx'
+import './mac.css'
+
+type Props=Omit<ObjectiveProps,'send'>&{
+  node?:NodeSession,info?:Assistance,reply?:Reply,connected:boolean,clearTemporary:()=>void,
+  send:(action:ObjectiveAction|AssistAction)=>Promise<boolean|undefined>
+}
+type Page='today'|'new'|'project'
+const icons:Glyph[]=['sun','leaf','box','flower','file']
+const scene=new URL('./landscape.svg',import.meta.url).href
+const portrait=new URL('./ines.svg',import.meta.url).href
+const oneLine=(s:string)=>s.trim().replace(/\s*\n\s*/g,' ')
+
+function ProjectIcon({index}:{index:number}){
+  return <span className={'project-icon tone'+index%icons.length}><Icon name={icons[index%icons.length]}/></span>
+}
+
+export function MacWorkspace(props:Props){
+  const {view,send,busy,info,connected,clearTemporary,node}=props
+  const {current:w,goals}=view
+  const [page,go]=useState<Page>(node&&w?'project':'today')
+  const [panel,setPanel]=useState<Panel>()
+  const [collapsed,collapse]=useState(false)
+  const [menu,toggle]=useState(false)
+  const [query,search]=useState('')
+  const [drafts,setDrafts]=useState<Record<string,string>>({})
+  const [choice,choose]=useState('')
+  const [extras,more]=useState(false)
+  const field=useRef<HTMLTextAreaElement>(null)
+  const first=!goals.length
+  const local=useNodeAgent(node)
+  const work=page==='project'&&w?local.thread?{...w,thread:local.thread}:w:undefined
+  const welcome=first&&page==='today'
+  const today=!first&&page==='today'
+  const projects=[...goals].reverse()
+  const actions=[...view.otherProjects,...(w&&!w.closed?[{id:w.id,reason:w.reason}]:[])]
+    .sort((a,b)=>resumeOrder.indexOf(a.reason)-resumeOrder.indexOf(b.reason))
+  const pending=actions.filter(a=>a.reason!=='tasks'&&a.reason!=='criterion')
+  const updates=view.notes.filter(n=>n.project&&n.at&&n.state!=='outdated')
+    .sort((a,b)=>b.at!-a.at!).slice(0,4)
+  const roles=connected||!work||onHold(work)?[]:info?.roles.filter(r=>r.current?.usable&&r.selected)??[]
+  // No cross-role fallback. Only suggest planning for an open objective.
+  const available=!!node&&!!info?.device.local.includes('gemma')&&!connected&&!info.unavailable
+  const [linking,link]=useState(false)
+  const cloud=!!node&&!!info?.config.macChat
+  const custom=!!node&&!!info?.config.custom
+  const assigned=custom?info?.config.assignments:undefined
+  const mixed=assigned&&hybrid(assigned)
+  const planning=info?.roles.find(r=>r.role==='planning')
+  const usingPlan=cloud&&!connected&&info?.auth.state==='authorized'&&!!planning?.selected&&
+    (!info.auth.models.length||planning.current?.source==='chatgpt'&&planning.current.usable)
+  const useLocal=!cloud&&!connected&&!!node?.enabled&&(!work||!onHold(work)&&!work.answer?.held)
+  const [submitted,setSubmitted]=useState<{goal:string,cloud:boolean}>()
+  const job=work&&work.id===local.job?.project?local.job:undefined
+  const ask=node?usingPlan?planning:undefined:roles.find(r=>r.role===(choice||'planning'))
+  const key=work?.id??'home'
+  const text=drafts[key]??''
+  const edit=(value:string)=>setDrafts(d=>({...d,[key]:value}))
+  const direct=useMacChat({id:usingPlan?planning?.selected?.id:undefined,project:work?.id,
+    name:planning?.current?.name??info?.config.log.find(x=>x.id===planning?.selected?.id)?.name,
+    ask:local.ask,model:local.agentModel??info?.config.agentModel,thread:work?.thread,publicOnly:info?.config.prefs.share==='public',
+    text,reply:panel?undefined:props.reply,edit,send,busy:busy||local.running})
+  useEffect(()=>{
+    if(!submitted||busy)return
+    setSubmitted(undefined)
+    if(work?.goal!==submitted.goal)return
+    if(submitted.cloud&&usingPlan){
+      edit(submitted.goal)
+      void direct.submit(submitted.goal)
+    }
+    else if(!submitted.cloud&&useLocal)void local.ask(work.id,submitted.goal)
+  },[submitted,busy,work?.id])
+  const chatting=!!job&&local.canTalk
+  const action=usingPlan?direct.ready?'Send to ChatGPT':work?'Use ChatGPT':'Start project':chatting?'Ask the Talker':useLocal?custom?'Ask with Custom':'Ask Gemma on this Mac':!work?'Start project':ask?'Review request':'Continue'
+  const placeholder=chatting?'Ask about progress or a term…':!work?'What would you like to accomplish?':useLocal?'Message Planetary…':ask?'What would you like help with?':'Ask about your records or add a next step…'
+
+  async function chatGPT(){
+    if(!info||local.running||busy||connected)return
+    if(info.auth.state!=='authorized'&&!(info.auth.state==='unavailable'&&info.auth.profile)){
+      link(true)
+      open('access')
+      return
+    }
+    await send({kind:'assist',request:{op:'macChatGPT',approved:true}})
+  }
+  useEffect(()=>{
+    if(!linking||busy||info?.auth.state!=='authorized')return
+    link(false)
+    setPanel(undefined)
+    void chatGPT()
+  },[linking,busy,info?.auth.state])
+  useEffect(()=>{
+    if(props.reply?.preview?.enableChat)setPanel('access')
+  },[props.reply?.preview?.ticket])
+  function open(p:Panel){
+    if(props.reply?.result&&p!=='review')clearTemporary()
+    toggle(false)
+    more(false)
+    setPanel(p)
+  }
+  function close(){
+    link(false)
+    if(props.reply?.preview)void send({kind:'assist',request:{op:'status'}})
+    else clearTemporary()
+    setPanel(undefined)
+  }
+  function navigate(to:Page){
+    if(props.reply?.result)clearTemporary()
+    toggle(false)
+    more(false)
+    setPanel(undefined)
+    choose('')
+    search('')
+    link(false)
+    go(to)
+  }
+  async function select(id:string){
+    if(w?.id===id||await send({kind:'open',id}))navigate('project')
+  }
+  useEffect(()=>{
+    // Show an approved reply in this project, never the settings screen.
+    if(props.reply?.result){
+      setPanel(undefined)
+      if(usingPlan&&!busy)field.current?.focus()
+    }
+  },[props.reply?.result?.at,busy])
+  useEffect(()=>{
+    if(first){setDrafts({});navigate('today')}
+  },[first])
+  useEffect(()=>{
+    if(panel==='context')navigate('project')
+    search('')
+    choose('')
+  },[w?.id])
+  function rail(){
+    if(matchMedia('(max-width:850px)').matches)toggle(open=>!open)
+    else collapse(hidden=>!hidden)
+  }
+  useEffect(()=>{
+    const narrow=matchMedia('(max-width:850px)')
+    const resetDrawer=()=>toggle(false)
+    narrow.addEventListener('change',resetDrawer)
+    return ()=>narrow.removeEventListener('change',resetDrawer)
+  },[])
+  useEffect(()=>{
+    const shortcuts=(event:Event)=>{
+      if(busy||panel)return
+      switch((event as CustomEvent).detail){
+        case 'new':navigate('new');requestAnimationFrame(()=>field.current?.focus());break
+        case 'today':navigate('today');break
+        case 'sidebar':rail();break
+        case 'search':open('search');break
+        case 'settings':open('settings');break
+      }
+    }
+    const keys=(event:KeyboardEvent)=>{
+      if(busy||panel)return
+      if(event.key==='Escape')toggle(false)
+      if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){
+        event.preventDefault()
+        open('search')
+      }
+    }
+    window.addEventListener('keydown',keys)
+    window.addEventListener('planetary-menu',shortcuts)
+    return ()=>{
+      window.removeEventListener('keydown',keys)
+      window.removeEventListener('planetary-menu',shortcuts)
+    }
+  },[busy,panel,props.reply])
+  async function request(brief:string){
+    if(!ask?.selected||busy)return
+    if(await send({kind:'assist',request:{op:'preview',role:ask.role,id:ask.selected.id,phase:'project',brief}})){
+      search('')
+      open('review')
+      if(text.trim()===brief)edit('')
+    }
+  }
+  async function act(command:ObjectiveAction){
+    if(await send(command)){
+      search('')
+      if(command.kind==='new'){edit('');navigate('project')}
+    }
+  }
+  function resume(value:string){
+    search('')
+    edit(value)
+    field.current?.focus()
+  }
+  async function submit(){
+    const value=oneLine(text)
+    if(!value||busy)return
+    if(chatting){
+      if(await local.talk(value))edit('')
+      return
+    }
+    if(local.running)return
+    more(false)
+    if(custom&&!node?.enabled&&!connected){open('custom');return}
+    if(cloud&&!usingPlan&&!connected){await chatGPT();return}
+    if(useLocal||usingPlan&&!work){
+      search('')
+      clearTemporary()
+      if(!work){
+        if(await send({kind:'new',goal:value,criterion:''})){
+          edit('')
+          navigate('project')
+          setSubmitted({goal:value,cloud:!!usingPlan})
+        }
+      }else if(await local.ask(work.id,value))edit('')
+      return
+    }
+    if(!work)return act({kind:'new',goal:value,criterion:''})
+    if(usingPlan)return direct.submit()
+    if(ask)return request(text.trim())
+    if(props.reply?.result)clearTemporary()
+    search(value)
+    edit('')
+  }
+  const composer=<div className="compose">
+    <textarea ref={field} rows={1} aria-label={work?'Project message':'Start a new project'} placeholder={placeholder}
+      value={text} onFocus={useLocal?local.prepare:undefined} onChange={e=>edit(e.target.value)} autoComplete="off" spellCheck={false}
+      maxLength={chatting?400:work?1200:600} onKeyDown={e=>{
+        if(e.key==='Enter'&&!e.nativeEvent.isComposing&&!e.shiftKey){e.preventDefault();void submit()}
+      }}/>
+    <div className="row">
+      <button className="icon" aria-label="Add context" title="Add context" onClick={()=>open(work?'context':'memory')}><Icon name="plus"/></button>
+      {node&&!connected&&<div role="group" aria-label="Use for replies" className="provider-choice">
+        <button aria-pressed={useLocal&&!custom} disabled={local.running||!available}
+          title={available?'Keep messages on this Mac':'Gemma is unavailable on this Mac'}
+          onClick={()=>!(useLocal&&!custom)&&send({kind:'assist',request:{op:'nodeAgent',enabled:true}})}>Local AI</button>
+        <button aria-pressed={cloud} disabled={local.running||info?.unavailable}
+          title="Run Planetary’s agent with your ChatGPT subscription."
+          onClick={()=>!usingPlan&&chatGPT()}>ChatGPT</button>
+        <button aria-pressed={custom} disabled={local.running} title="Choose a model for each role" onClick={()=>open('custom')}>Custom</button>
+      </div>}
+      {!node&&roles.length>0&&<button className="quiet" aria-expanded={extras} onClick={()=>more(!extras)}>{ask?.label??'My records'}</button>}
+      <button className="privacy" title="Assistance & privacy" aria-label="Assistance & privacy" onClick={()=>open('access')}>
+        <Icon name="lock"/>{!node&&<span>{ask?'Review before sharing':'Private on this Mac'}</span>}
+      </button>
+      <button className="send end"  aria-label={action} title={action} disabled={!text.trim()||direct.reviewing||local.running&&!chatting} onClick={submit}><Icon name="up"/></button>
+    </div>
+    {!node&&extras&&roles.length>0&&<div className="btns">
+      <button className="quiet" onClick={()=>{choose('records');more(false)}}>My records</button>
+      {roles.map(r=><button key={r.role} className="quiet" onClick={()=>{choose(r.role);more(false)}}>{r.label}</button>)}
+    </div>}
+    {local.error&&<small role="alert">{local.error}</small>}
+    {usingPlan?direct.footer:chatting?<small>Quick replies leave the current task unchanged. Stop to change the request.</small>:
+      node&&!connected&&<small>{cloud?'ChatGPT paused. Select it again to check access.':
+        custom&&assigned?node.enabled?<>{macRoles.map(key=>{
+          const id=assigned[key]
+          const label=localModel(id)?localNames[id].split(' ')[0]:info?.candidates.find(r=>r.id===id)?.name??'External'
+          return key[0].toUpperCase()+key.slice(1)+' · '+label
+        }).join('   /   ')}{mixed&&' · Review each external step.'}</>:'Custom paused. Check the models in Custom.':
+        useLocal?work?'Gemma uses this goal, the latest exchange and available project notes and drafts.':'Gemma works on this Mac.':'AI is off. You can still work on your projects.'}</small>}
+    {!node&&ask&&<small>Only this message goes to {ask.current?.name} after approval.</small>}
+  </div>
+  const brand=<button className="brand" onClick={()=>navigate('today')}><Mark/>Planetary</button>
+  const now=new Date()
+  const greeting=now.getHours()<12?'morning':now.getHours()<18?'afternoon':'evening'
+  const heading=welcome?'What would you like to accomplish?':today?'Good '+greeting+(node?'':', Inés'):'What’s your next goal?'
+  return <>
+    <div className="mac-ui">
+      {!panel&&<Status {...props}/>}
+      <fieldset disabled={busy} className="interaction">
+        <div id="shell" className={menu?'menu':collapsed?'closed':''}>
+          <div id="shield" onClick={rail}/>
+          <aside id="rail">
+            <div className="top">{brand}<button className="icon end" aria-label="Hide sidebar" title="Hide sidebar (⌃⌘S)" onClick={rail}><Icon name="rail"/></button></div>
+            <nav aria-label="Workspace">
+              <button className="create" onClick={()=>{navigate('new');requestAnimationFrame(()=>field.current?.focus())}}><Icon name="plus"/>New project</button>
+              <button onClick={()=>open('search')}><Icon name="search"/>Search <kbd className="end">⌘ K</kbd></button>
+              <button className={page==='today'?'active':''} onClick={()=>navigate('today')}><Icon name="home"/>Today
+                {!!pending.length&&<span className="count end">{pending.length}</span>}</button>
+              <button onClick={()=>open('people')}><Icon name="people"/>People</button>
+              <button onClick={()=>open('memory')}><Icon name="book"/>Memory</button>
+              <div className="navhead">Projects</div>
+              {first&&<span className="no-projects">Your projects will appear here.</span>}
+              {projects.map((g,i)=><button key={g.id} title={g.goal} onClick={()=>select(g.id)}
+                className={'project'+(g.id===work?.id?' active':'')}>
+                <ProjectIcon index={projects.length-i-1}/><span className="ell">{g.closed?'Closed · ':''}{g.goal}</span>
+                {pending.some(p=>p.id===g.id)&&g.id!==work?.id&&<span className="dot"/>}
+              </button>)}
+            </nav>
+            <button className="user" aria-label="Settings" onClick={()=>open('settings')}>
+              {node?<><Mark/><span className="grow"><strong>Personal node</strong><small>On this Mac</small></span></>:<><img alt="" className="avatar" src={portrait}/><span className="grow"><strong>Inés Vidal</strong><small>Fictional workspace</small></span></>}<Icon name="sliders"/>
+            </button>
+          </aside>
+          <main id="main" inert={menu}>
+            <button className="icon" id="railOpen" aria-label="Show sidebar" title="Show sidebar (⌃⌘S)" aria-controls="rail" onClick={rail}><Icon name="rail"/></button>
+            <div id="mobile"><button className="icon" aria-label="Show sidebar" title="Show sidebar (⌃⌘S)" aria-controls="rail" onClick={rail}><Icon name="menu"/></button>
+              {brand}<button className="icon" aria-label="Settings" onClick={()=>open('settings')}><Icon name="gear"/></button></div>
+            {connected&&<button className="session" onClick={()=>open('people')}>Active collaboration · Review or end session <Icon name="right"/></button>}
+            {work?<><header className="bar">
+              <ProjectIcon index={goals.findIndex(g=>g.id===work.id)}/><h2 className="grow ell" title={work.goal}>{work.goal}</h2>
+              <button className="icon" aria-label="Project people" onClick={()=>open('people')}><Icon name="people"/></button>
+              <button className="light" onClick={()=>open('plan')}><Icon name="plan"/>Plan</button>
+            </header>
+              <Conversation local={useLocal||usingPlan} agent={job&&<AgentThread key={job.id} job={job} hasDraft={!!work.localDraft} goal={work.goal} edit={resume} dismiss={local.dismiss} approve={local.approve} people={()=>open('people')} act={act}/>} activity={[job?.id,job?.talker,job?.aside?.message,job?.aside?.ms,job?.waiting?.preview.ticket,job?.ms].join('/')} key={work.id} work={work} view={view} query={query} activeTurn={job?.started} open={open} result={props.reply?.result} act={act}
+                edit={resume} dismiss={()=>{search('');clearTemporary()}} request={ask&&!node?request:undefined} provider={usingPlan?'ChatGPT':ask?.current?.name}/>
+              <div className="writer">{work.closed?<button className="light" onClick={()=>open('outcome')}>Review outcome</button>:
+                onHold(work)?<p className="small">This project is on hold. Review it before continuing.</p>:composer}</div>
+            </>:<div className="scroll" key={page}>
+              <div className={'wrap '+(welcome?'empty first':today?'home':'empty')}>
+                <div className="hero"><img className="scene" alt="" src={scene}/><div className="intro">
+                  <div className="date">{welcome?'Welcome to Planetary':today?now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}):'New project'}</div>
+                  <h1>{heading}</h1>
+                </div></div>
+                {composer}
+                {!today?<>
+                  <p className="small">{node?'Press Return to start a project.':'Start privately, without an account or AI. Use fictional details in this preview.'}</p></>:<>
+                  <section className="group"><h2>Needs your attention</h2>
+                    {pending.map(({id,reason},i)=><button key={id} className="list" onClick={()=>select(id)}>
+                      <span className={'tile tone'+(i%2)}><Icon name={reason==='commitment'?'people':reason==='source'?'cal':'plan'}/></span>
+                      <span className="grow"><span className="headline">{prompts[reason]}</span><span className="sub ell">{goals.find(g=>g.id===id)?.goal}</span></span>
+                      <span className={i?'light':'cta'}>Review</span></button>)}
+                    {!pending.length&&<p className="small">You’re caught up. No decisions waiting.</p>}
+                  </section>
+                  {!!updates.length&&<section className="group feed">
+                    <h2>Recent updates</h2>
+                    {updates.map(n=><button key={n.id} className="list" onClick={()=>select(n.project!)}>
+                      <span className="tile tone1"><Icon name="note"/></span>
+                      <span className="grow"><span className="headline ell">{n.source} · {n.state}</span>
+                        <span className="sub ell">{goals.find(g=>g.id===n.project)?.goal}</span></span>
+                      <time>{new Date(n.at!).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</time>
+                    </button>)}
+                  </section>}
+                  <section className="group feed">
+                    <div className="row"><h2>Recent projects</h2><button className="quiet end" onClick={()=>open('search')}>View all</button></div>
+                    {projects.slice(0,5).map((g,i)=><button key={g.id} className="list" onClick={()=>select(g.id)}>
+                      <ProjectIcon index={projects.length-i-1}/><span className="grow"><span className="headline ell">{g.goal}</span>
+                        <span className="sub">{g.closed?'Closed':prompts[actions.find(a=>a.id===g.id&&a.reason!=='criterion')?.reason??'tasks']}</span></span><Icon name="right"/>
+                    </button>)}
+                  </section>
+                </>}
+              </div>
+            </div>}
+          </main>
+        </div>
+      </fieldset>
+    </div>
+    {panel&&<MacPanel insert={work&&!work.closed&&!connected&&!local.running&&!onHold(work)?value=>{
+      setPanel(undefined)
+      edit([text,value].filter(Boolean).join(' '))
+      requestAnimationFrame(()=>field.current?.focus())
+    }:undefined} room={1200-text.length-(text?1:0)} current={work} suggest={work&&!work.closed&&!connected&&!onHold(work)&&!local.running&&(usingPlan||useLocal)&&!text.trim()?(message)=>{
+      setPanel(undefined)
+      edit(message)
+      field.current?.focus()
+    }:undefined} custom={node&&info&&<ModelChoices info={info} send={send} welcome={props.welcome} reply={props.reply} close={close} access={()=>open('access')}/>} personal={!!node} {...props} key={panel} panel={panel} open={open} close={close} select={select}/>}
+  </>
+}

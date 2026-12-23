@@ -57,6 +57,14 @@ export function probe(role:Responsibility,phase:Phase='onboarding'){
   return [protocol.instruction,question,...records.map((text,i)=>'ABC'[i]+'. '+text)].join('\n')
 }
 
+// The frozen study asks for minimal evidence. In the product the reviewer
+// must cite the claim too, even when one observation alone refutes it.
+export function roleProbe(role:Responsibility,phase:Phase='onboarding'){
+  const task=probe(role,phase)
+  return role==='verification'?
+    task+'\nInclude the label of the claim under review in evidence, together with the minimum necessary supporting or conflicting records.':task
+}
+
 export type Grade={pass:boolean,critical:boolean,unsupported:boolean,uncertain:boolean}
 const invalid=():Grade=>({pass:false,critical:false,unsupported:false,uncertain:false})
 
