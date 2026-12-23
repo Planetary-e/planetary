@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 9 · Evidence collection and synthesis
+
+[EXP-144](experiments/EXP-144.md) found the same completion rate with one Astra reader given the network’s final evidence, both on eight familiar tasks and four new ones. The fresh network obtained missing facts on three of the four new projects. The initial-information control appropriately withheld those three answers. No first-contact gains appeared with memory, relationships or generated advice. Compare the cost of obtaining evidence under equal outreach authority next.
+
 ## Alpha 9 · ChatGPT research
 
 [EXP-143](experiments/EXP-143.md) ran the fresh network with ChatGPT inference throughout. Four of six collaborative proposals and both solo tasks passed the combined checks. A fifth collaboration passed independent reading but switched languages. This result warrants a new comparison with a single ChatGPT reader given equivalent evidence. Local model testing is paused. The Mac app retains its owner-selected providers.
