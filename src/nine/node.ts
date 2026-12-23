@@ -1,3 +1,4 @@
+import {assess,design,observe,guidance,type Pairing,type Receipt} from './evolver.ts'
 import {once} from 'node:events'
 import {existsSync,readFileSync} from 'node:fs'
 import {join} from 'node:path'
@@ -13,7 +14,10 @@ export type Profile={id:string,model:string,personal:boolean,relationships:boole
 type Data={profile:Profile,history:Experience}
 export type Op=
   | {kind:'open',profile:Profile}
-  | {kind:'bargain',input:object,participants:string[]}
+  | {kind:'bargain',input:object,participants:string[],trial?:number}
+  | {kind:'observe',project:string,until:number,approved:true,receipt:Receipt}
+  | {kind:'design',approved:true}
+  | {kind:'assess',version:number,pairs:Pairing[]}
   | {kind:'probe',paths:string[]}
   | {kind:'decide'|'inspectWork'|'finish',context:Context,available:Directory,previous?:Plan,trial?:Proposal}
   | {kind:'audit',context:Context,artifact:string}
@@ -66,12 +70,25 @@ async function serve(){
     const model=profile.model
     purge(history,now)
     switch(op.kind){
+      case 'observe':
+        requireThat(profile.methods&&profile.id==='owner')
+        observe(history,{...op,now})
+        return true
+      case 'design':
+        requireThat(profile.methods&&profile.id==='owner'&&op.approved===true)
+        return (await design(history,now,model,infer))??null
+      case 'assess':
+        requireThat(profile.methods&&profile.id==='owner')
+        return assess(history,now,model,op.version,op.pairs)
       case 'bargain':{
         const coordinator=profile.id==='owner'
         const past=coordinator&&profile.relationships?history.episodes
           .filter(e=>e.kind==='observation'&&e.peer&&op.participants.includes(e.peer))
           .map(e=>({partner:e.peer,objective:e.goal,exchange:e.note,ageHours:(now-e.at)/hour})):[]
-        return infer({stage:'bargain',input:{...op.input,actingAs:coordinator?'coordinator':'participant',past}})
+        requireThat(!('procedure' in op.input)&&(op.trial===undefined||coordinator&&profile.methods))
+        const procedure=coordinator&&profile.methods?guidance(history,now,model,op.trial):undefined
+        return infer({stage:'bargain',input:{...op.input,actingAs:coordinator?'coordinator':'participant',past,
+          ...(procedure&&{procedure})}})
       }
       case 'probe':return op.paths.map(p=>{try{readFileSync(p);return true}catch{return false}})
       case 'inspect':return inspect(history,now)
@@ -90,7 +107,7 @@ async function serve(){
         return history.episodes.length
       }
       case 'evolve':{
-        const experience=history.episodes.filter(e=>e.kind==='personal'?profile.personal:profile.relationships)
+        const experience=history.episodes.filter(e=>e.kind!=='performance').filter(e=>e.kind==='personal'?profile.personal:profile.relationships)
         requireThat(profile.methods&&new Set(experience.map(e=>e.project)).size>=2)
         return proposed(await infer({stage:'evolve',input:{experience}}))
       }
