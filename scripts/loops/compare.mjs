@@ -6,7 +6,8 @@ import {copyFileSync,mkdtempSync,readFileSync,writeFileSync,rmSync,realpathSync,
 import {homedir,tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {dispatch} from '../../src/dispatch.ts'
-import {maxAgentCalls} from '../../src/eight/mac-roles.ts'
+// Frozen EXP-141 comparison, independent of the current application.
+const maxAgentCalls=8
 import {calculate} from '../../src/task-tool.ts'
 import {transfer} from './transfer.mjs'
 import {cases,score} from './cases.mjs'

@@ -29,7 +29,7 @@ for(const plugin of [Models,Sessions,Data,Projections,System,Tools,Native,Agents
 // DeepSeek owns the session and tool registry. Never start a second model
 // driver or arm a continuation from persisted state.
 const agent=await ctx.agentLoop.create('turn',{})
-const goal=ctx.goals.create(agent,{objective:'Prepare and check the private result for this turn',maxGoalRounds:6})
+const goal=ctx.goals.create(agent,{objective:'Prepare and check the private result for this turn'})
 const ref={id:goal.id,revision:goal.revision}
 const names=['calculate','read','review']
 let step=0,expected
@@ -61,7 +61,7 @@ const model={provider:'planetary',api:'openai-completions',id:'owner-selected'}
 const turns=await runAgentLoop([{role:'user',timestamp:0,content:text(goal.objective)}],
   {systemPrompt:'',messages:[],tools},{model,convertToLlm:m=>m},async()=>{},new AbortController().signal,
   async(_model,{messages})=>{
-    if(++step>7)throw Error()
+    step++
     const previous=messages.at(-1)
     const receipt=previous.role==='user'?'start':previous.content[0].text
     const action=await exchange('next '+receipt)

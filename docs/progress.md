@@ -1,5 +1,15 @@
 # Engineering progress
 
+## Mac agent · Work until the goal or a blocker
+
+The [personal node](mac-app.md#project-actions) now uses the same progress rules with Local AI, ChatGPT and Custom. [Decision 117](decisions/117-mac-node.md) supersedes the earlier numeric call and draft ceilings. All four roles can request isolated specialist findings. The desktop queue runs approved public searches, local steps and individual email handoffs. Local work can resume from a reviewed checkpoint. An email with unknown delivery cannot replay automatically.
+
+A scripted model sequence took 108 calls through each of the two preset paths. It exercised the real dispatcher and provider adapter, all four roles consulting specialists, and repeated revisions beyond both the old cutoff and the activity list size. No subscription calls were made. A separate simulated clock advanced through 32 minutes of work. Expiring the evidence at minute 15 stopped the paired run. These exercise control flow. They do not measure reasoning quality or the frequency of unnecessary calls.
+
+The native Gemma test performed two four-call tasks in a disposable workspace. Hidden completion took 43.0 and 42.1 seconds. The second answer reused the edited meeting room after restart. Cold Talker time was still 17.3 and 21.9 seconds including load. The local receipt appears before inference. No new latency improvement is established.
+
+The browser test submitted a fictional search via a fixture and sent mail via a local test relay, then checked both results after service restart. Separate public index probes returned Wikipedia and Crossref records. Real mail delivery, live ChatGPT delegation, unattended machine wake and unrestricted web browsing remain unverified or unavailable. The 63 Alpha 8 tests, 731 general tests, five offline sovereignty checks and four local Resonance checks passed.
+
 ## Mac agent · reviewed project drafts
 
 [Decision 117](decisions/117-mac-node.md) now applies the combined Pi loop and DeepSeek goal and tool services to the [personal workspace](mac-app.md). The same dispatcher serves Local AI, ChatGPT and Custom. The Doer can choose to calculate, search additional local notes, draft and revise. The conversation presents reviewed work with a suggested next step. A separate local service continues while the window is closed. Reopening explicitly refreshes the job because WebKit sometimes still reported a hidden window.

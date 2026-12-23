@@ -80,3 +80,15 @@ The child runs with Node permissions, a minimal environment and a read allowance
 The Doer can request an exact calculation, search confirmed current project notes on a fully local route or submit work to the Reviewer. The next decision receives actual results. Keep the three-draft and eight-agent-call limits including tool decisions. A failed or duplicate operation closes further tool requests. A repeated draft, stale project, cancellation or exhausted budget cannot commit an unchecked draft. The local transcript and edited copies inherit note dependencies. Existing ChatGPT history rules and Custom review steps still apply. No DeepSeek inference service, shell, background continuation, messaging or web access is enabled by these packages.
 
 The Mac role check makes the citation requirement explicit for verification. The claim itself must be cited along with the necessary observations. The grade and archived comparison prompts are unchanged.
+
+## Follow-up · Progress and project actions
+
+The following replaces the earlier Mac call, revision and quick-question ceilings. EXP-141 keeps its original comparison budget. The owner selects assistance. The shared harness decides when to stop. There is no per-turn call budget, maximum choice or renewal dialog for the ChatGPT preset. Stop on completion, a missing owner decision, stalled work, repeated drafts or review points, invalid tools, lost permission, provider failure or cancellation. Keep context, inactivity, disclosure and included-allowance checks independent. A novel but unproductive sequence may still consume considerable allowance. Custom keeps its per-disclosure review.
+
+| Component | Responsibility and authority | Check |
+| --- | --- | --- |
+| Project work v2 | Pi sequences decisions. DeepSeek maintains the session, goal and tool registry. The node validates each operation. Only checked drafts can become results. | Same local and subscription projections through 108 scripted calls, plus cancellation and repeat tests |
+| Specialist v1 | One independent inference request on the parent role model per brief. Return a finding. No tools, delegation, other context or authority. | All four roles exercise consultation. Duplicate briefs and recursive results fail closed. |
+| Project actions v1 | The desktop owner can authorize a specific query, one message or local work. No access from participant sessions. Encrypted local checkpoints and receipts remain separate from portable state. | Five reviewed steps across restart, no duplicate send after ambiguous handoff, no dispatch after expiry or revocation |
+
+The process records running state before I/O. After interruption, pause a local step, fail a search or mark mail delivery uncertain. Review and remove uncertain mail only after checking the relay. The application cannot guarantee exactly-once delivery across loss or rollback of the entire device. The owner must open Planetary to run due work. No system scheduler, external account setup or operating system privilege is installed.

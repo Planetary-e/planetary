@@ -2,7 +2,6 @@ import {spawn} from 'node:child_process'
 import {createInterface} from 'node:readline'
 import {fileURLToPath} from 'node:url'
 import {requireThat} from '../policy.ts'
-import {maxAgentCalls} from './mac-roles.ts'
 
 export type Operation='read'|'calculate'|'review'
 type Status='complete'|'blocked'
@@ -28,7 +27,8 @@ export async function piLoop(signal:AbortSignal,check:()=>void,next:()=>Promise<
       check()
       requireThat(!done)
       if(!pending){
-        requireThat(line==='next '+receipt&&++steps<=maxAgentCalls-1)
+        requireThat(line==='next '+receipt)
+        steps++
         pending=await next()
         check()
         worker.stdin.write(pending+'\n')

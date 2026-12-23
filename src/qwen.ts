@@ -129,8 +129,9 @@ const schemas = {
     proposal:string('Use ONLY that method. Begin with its name. Give a complete plan with the required details in at most 75 words.'),
     question:string('One remaining uncertainty, or the word none if resolved.')
   },
+  specialist:{finding:string('A short finding with any uncertainty.')},
   work: {
-    action:{type:'string',enum:['answer','draft','calculate','read']},
+    action:{type:'string',enum:['answer','draft','calculate','read','research','outreach','schedule']},
     proposal:string('Finished work, or only the tool argument for read or calculate.'),
     evidence:string('Brief supporting fact or unknown.'),
     question:string('One essential unresolved question or none.'),
@@ -267,12 +268,16 @@ function format(input:unknown, config:Reasoning,collaboration=false) {
   const permitted=mode==='choose'?JSON.parse(data).available.map((entry:{id:string})=>entry.id):[]
   requireThat(permitted.length<=8&&permitted.every((id:unknown)=>typeof id==='string'&&/^[a-z][a-z0-9-]{0,31}$/.test(id)))
   const fields=mode==='choose'?{...outputs.choose,next:{type:'string',enum:[...permitted.map((id:string)=>'ask_'+id),'finish','ask_owner','abstain']}}:properties
-  const schema = { type:'object',properties:fields,required:Object.keys(fields),additionalProperties:false }
+  const key=({work:'action',greeting:'mode',reflection:'decision',triage:'route'} as Record<string,string>)[mode]
+  const lookup=fields as Record<string,{type:string,enum?:string[]}>
+  const extended=key&&instructions.includes(' For a distinct expert question you may set ')?
+    {...fields,[key]:{...lookup[key],enum:[...lookup[key].enum!,'consult']}}:fields
+  const schema = { type:'object',properties:extended,required:Object.keys(fields),additionalProperties:false }
   return {
     messages:[{role:'system',content:instructions+' Return only JSON matching this schema. '+JSON.stringify(schema)},
       {role:'user',content:data}],
     response_format:{type:'json_schema',json_schema:{name:mode,strict:true,schema}},
-    temperature:0, seed:0, max_tokens:collaboration?limits[mode as keyof typeof limits]+budget:192+budget, cache_prompt:config.loop && !independent, stream:false,
+    temperature:0, seed:0, max_tokens:collaboration?limits[mode as keyof typeof limits]+budget:192+budget, cache_prompt:config.loop && !independent && mode!=='specialist', stream:false,
     chat_template_kwargs:{enable_thinking:budget>0}
   }
 }

@@ -165,13 +165,13 @@ test('Talker returns before blocked reasoning, answers concurrently and cannot c
   assert.equal(initial.stage,'judgment')
   const question={kind:'aside',approved:true,id:initial.id,message:'How is it going?'} as Parameters<typeof node.submit>[0]
   assert.throws(()=>node.submit({...question,id:'stale'},view,()=>true))
-  for(let i=0;i<3;i++){
+  for(let i=0;i<5;i++){
     node.submit(question,view,()=>true)
     assert.throws(()=>node.submit(question,view,()=>true))
     await setImmediate()
     assert.equal(initial.aside?.reply,'Still checking.')
   }
-  assert.throws(()=>node.submit(question,view,()=>true))
+  assert.equal(initial.earlier?.length,4)
   assert.equal(initial.message,goal)
   assert.equal(initial.outcome,undefined)
   finish('{"route":"owner","question":"Which format?"}')
@@ -289,12 +289,24 @@ test('Local AI and ChatGPT hand the same goal, drafts and revisions to the same 
   const view=display(state,now)
   view.current!.thread=[]
   const responses=[
+    {mode:'consult',reply:'Check the audience for the introduction.'},
+    {finding:'The audience includes external research partners.'},
     {mode:'delegate',reply:'Checking the options.'},
+    {route:'consult',question:'Which constraints should I consider?'},
+    {finding:'Draft only.'},
     {route:'local',question:''},
+    {action:'consult',proposal:'What makes a useful invitation?'},
+    {finding:'Ask for one concrete contribution.'},
     {proposal:'Try an introduction.',evidence:'A possible start.',question:'none'},
+    {decision:'consult',feedback:'Does the text stand alone?'},
+    {finding:'A reader still needs an introduction.'},
     {decision:'revise',feedback:'Write the actual introduction.'},
     {proposal:'Join our open collaboration.',evidence:'Proposed wording.',question:'none'},
     {decision:'revise',feedback:'Ask one specific question.'},
+    ...Array.from({length:46},(_,i)=>[
+      {proposal:'Explore opportunity number '+i+' with our group.',evidence:'Suggested wording.',question:'none'},
+      {decision:'revise',feedback:'Clarify the contribution for opportunity '+i}
+    ]).flat(),
     {proposal:'Which research problem could we solve together?',evidence:'Proposed wording.',question:'none'},
     {decision:'accept',feedback:'none'}
   ]
@@ -334,13 +346,17 @@ test('Local AI and ChatGPT hand the same goal, drafts and revisions to the same 
   local.submit(cmd,view,()=>true)
   remote.submit({...cmd,chat},view,()=>true,allRoles(id))
   await Promise.all([settled(local),settled(remote)])
-  assert.equal(remoteInputs.length,8)
-  assert.equal(localInputs.length,8)
+  assert.equal(remoteInputs.length,108)
+  assert.equal(localInputs.length,108)
   for(const [index,input] of localInputs.entries()){
     assert(remoteInputs[index].startsWith(input.instructions+'\n'))
     assert.equal(remoteInputs[index].split('\n').at(-1),input.data)
   }
-  assert.equal(remote.status()?.outcome?.text,responses[6].proposal)
+  assert.equal(remote.status()?.outcome?.text,'Which research problem could we solve together?')
+  assert.deepEqual(remote.status()?.outcome?.work?.consultations?.map(c=>c.role),['talker','judge','doer','reviewer'])
+  for(const index of [1,4,7,10])assert.deepEqual(Object.keys(JSON.parse(remoteInputs[index].split('\n').at(-1)!)),['goal'])
+  for(const node of [local,remote])for(const c of node.status()!.outcome!.work!.consultations!)c.id='ignore-uuid'
+  assert.equal(remote.status()?.externalCalls,108)
   assert.deepEqual(remote.status()?.outcome,local.status()?.outcome)
   assert.deepEqual(Object.keys(remote.status()!.steps!),Object.keys(local.status()!.steps!))
 })
@@ -426,4 +442,36 @@ test('A follow-up is checked against the current request even when its wording c
   await node.whenIdle()
   assert.equal(node.status()?.outcome?.text,'Welcome everyone to our Bluebell workshop!')
   assert.equal(answers.length,0)
+})
+
+test('Progress can outlive the old turn timeout and cannot extend source expiry',async t=>{
+  const state=await project()
+  let clock=now
+  t.mock.method(Date,'now',()=>clock)
+  for(const expired of [false,true]){
+    clock=now
+    const view=display(state,now)
+    view.expires=now+(expired?15:45)*60000
+    const responses=[
+      {mode:'delegate',reply:'Checking.'},
+      {route:'local',question:''},
+      {proposal:'Try an introduction.',evidence:'A possible start.',question:'none'},
+      {decision:'accept',feedback:'none'}
+    ]
+    const agent=nodeAgent(async()=>({async close(){},async choose(){
+      clock+=8*60000
+      return JSON.stringify(responses.shift())
+    }}))
+    try{
+      agent.submit(ask(state.selected!,goal),view,()=>true)
+      await agent.whenIdle()
+      if(expired){
+        assert.equal(responses.length,2)
+        assert.equal(agent.status(),undefined)
+      }else{
+        assert.equal(agent.status()?.outcome?.text,'Try an introduction.')
+        assert.equal(agent.status()?.until,view.expires)
+      }
+    }finally{await agent.close()}
+  }
 })

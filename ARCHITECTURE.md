@@ -1,5 +1,7 @@
 # Architecture and privacy
 
+The [personal Mac node](docs/decisions/117-mac-node.md) runs one shared dispatcher for all model configurations. Roles can ask isolated specialists for findings. The local service owns tool access, cancellation, authority checks and the encrypted [project actions](docs/mac-app.md#project-actions) queue. No model can issue a dispatch grant.
+
 [Contributor sessions](docs/alpha-8-dialogue.md) keep the original deadline, project and request identifier through an optional clarification. A partial reply cannot become a final answer. Neither side configures the other’s assistance. The trusted local transport supervisor still sees exchange content.
 
 [Decision 116](docs/decisions/116-owner-assistance.md) adds per-job assistance to the same owner service. A private settings row and provider-specific credentials stay outside project backups. The service binds one reviewed request to the current resource, role, policy, owner session and workspace revision. Provider text has no execution authority. The [qualification protocol](docs/alpha-8-qualification.md) separates screening from consent.

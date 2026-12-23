@@ -1,3 +1,4 @@
+import {ProjectActions} from './mac-actions.tsx'
 import {useMacChat} from './mac-chat.tsx'
 import {ModelChoices} from './mac-models.tsx'
 import {hybrid,localNames,localModel,macRoles} from '../src/eight/mac-roles.ts'
@@ -304,7 +305,9 @@ export function MacWorkspace(props:Props){
             {connected&&<button className="session" onClick={()=>open('people')}>Active collaboration · Review or end session <Icon name="right"/></button>}
             {work?<><header className="bar">
               <ProjectIcon index={goals.findIndex(g=>g.id===work.id)}/><h2 className="grow ell" title={work.goal}>{work.goal}</h2>
-              <button className="icon" aria-label="Project people" onClick={()=>open('people')}><Icon name="people"/></button>
+              {node&&!connected&&!work.closed&&<ProjectActions key={work.id} node={node} project={work.id}
+                seed={work.thread?.at(-1)?.answer??''} insert={!text&&!local.running?resume:undefined}/>}
+              <button className="icon" aria-label="Project people"  onClick={()=>open('people')}><Icon name="people"/></button>
               <button className="light" onClick={()=>open('plan')}><Icon name="plan"/>Plan</button>
             </header>
               <Conversation local={useLocal||usingPlan} agent={job&&<AgentThread key={job.id} job={job} hasDraft={!!work.localDraft} goal={work.goal} edit={resume} dismiss={local.dismiss} approve={local.approve} people={()=>open('people')} act={act}/>} activity={[job?.id,job?.talker,job?.aside?.message,job?.aside?.ms,job?.waiting?.preview.ticket,job?.ms].join('/')} key={work.id} work={work} view={view} query={query} activeTurn={job?.started} open={open} result={props.reply?.result} act={act}

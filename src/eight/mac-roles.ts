@@ -1,9 +1,7 @@
-import {maxDrafts} from '../effort.ts'
 import type {Role} from '../agent-messages.ts'
 import type {Responsibility} from './qualification.ts'
 
 export const macRoles=['talker','judge','doer','reviewer'] as const
-export const maxAgentCalls=2+2*maxDrafts
 export const roleTasks={
   talker:'understanding',judge:'classification',doer:'planning',reviewer:'verification'
 } as const satisfies Record<Role,Responsibility>
@@ -26,7 +24,9 @@ export function reviewedBrief(label:string,brief:string){
 
 // Only direct, conversational turns already shared with the same registration
 // and model are eligible. Never attach the project record to a cloud request.
-export type WorkReceipt={kind:'answer'|'draft',next?:string,actions:('searched'|'calculated'|'reviewed')[]}
+export type Consultation={id:string,role:Role,goal:string}
+export type Proposal='research'|'outreach'|'schedule'
+export type WorkReceipt={consultations?:Consultation[],propose?:Proposal,kind:'answer'|'draft',next?:string,actions:('searched'|'calculated'|'reviewed')[]}
 export type ProjectTurn={
   work?:WorkReceipt,
   message:string,answer:string,at:number,source:'chatgpt'|'local',route?:string,
