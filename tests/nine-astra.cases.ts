@@ -42,3 +42,15 @@ test('Fresh and learned planning keep owner records scoped, expire and never ado
   }
   for(const w of cases)assert.deepEqual(context(state,w,now+168*hour,'visible').past,{})
 })
+
+test('Initial reader cannot see future changes or peer records',async()=>{
+  const {startingBrief}=await import('../scripts/nine-replication.ts')
+  for(const w of replicationCases()){
+    const brief=JSON.stringify(startingBrief(w))
+    if(w.change)assert.ok(!brief.includes(w.change.update))
+    for(const peer of w.peers){
+      assert.ok(brief.includes(peer.offer))
+      for(const passage of [...peer.private,...peer.passages])assert.ok(!brief.includes(passage))
+    }
+  }
+})

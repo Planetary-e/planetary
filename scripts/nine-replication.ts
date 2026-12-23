@@ -53,3 +53,27 @@ export async function replicate(request:Request){
   }
   save('complete',{calls})
 }
+
+// Separate information-access diagnostic. Use the same initial directory
+// and owner information visible before the network consults anyone.
+export function startingBrief(world:World):Job{
+  return {stage:'deliver',dialogue:true,input:{objective:world.goal,
+    documents:world.owner.map(p=>'From the owner: '+p),received:[],
+    available:world.peers.map(({id,offer})=>({id,offer}))}}
+}
+export async function initialReaders(request:Request){
+  process.umask(0o077)
+  const root=mkdtempSync('/private/tmp/planetary-nine-')
+  console.log('Private initial evidence trial',root)
+  const save=(file:string,row:object)=>writeFileSync(join(root,file+'.json'),JSON.stringify(row),{flag:'wx'})
+  for(const w of replicationCases()){
+    const job=startingBrief(w),start=Date.now()
+    const {raw,input,output}=await request(job,AbortSignal.timeout(120000))
+    const ms=Date.now()-start
+    const {artifact}=answer(job,raw)
+    requireThat(artifact.trim()&&artifact.length<=6000)
+    save(w.id+'-initial',{result:{artifact,records:[],contacts:[],ms},ledger:[{input,output,ms}]})
+    console.log(w.id,ms,input,output)
+  }
+  save('complete',{calls:4})
+}
