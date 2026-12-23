@@ -47,3 +47,23 @@ test('prior pair evidence survives restart only for consenting history arm', {
     assert.equal(prior,0)
   }finally{rmSync(root,{recursive:true})}
 })
+
+test('masked scoring rejects stale assent, mixed slots, duplicate roles and unaffordable packages',async()=>{
+  const {audit}=await import('../scripts/nine-bargain-grade.ts')
+  const c=scenarios()[0]
+  const bid={slot:'sunset',term:'on-air',amount:0}
+  const log=c.peers.map(p=>{
+    const q=p.quotes.find(q=>q.slot==='sunset')!
+    return {partner:p.id,bid:{slot:q.slot,term:q.term,amount:q.min},reply:{action:'accept' as const}}
+  })
+  const s={log,decision:'finish',selected:log.map(t=>t.partner),artifact:'Synthetic package'}
+  assert.equal(audit(c,s).deal,true)
+  assert.equal(audit(c,{...s,selected:[s.selected[0],s.selected[0]]}).deal,false)
+  assert.equal(audit({...c,cap:100},s).deal,false)
+  const q=c.peers[0].quotes.find(q=>q.slot==='sunrise')!
+  assert.equal(audit(c,{...s,log:[...log,{partner:s.selected[0],bid:{slot:q.slot,term:q.term,amount:q.min},
+    reply:{action:'accept'}}]}).deal,false)
+  const stale={partner:s.selected[0],bid,reply:{action:'counter' as const,bid:log[0].bid}}
+  assert.equal(audit(c,{...s,log:[...log,stale]}).deal,false)
+  assert.throws(()=>audit(c,{...s,log:[...log,{...stale,reply:{action:'accept'}}]}))
+})

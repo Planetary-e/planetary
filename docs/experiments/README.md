@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-145](EXP-145.md) compares one Astra coordinator and two networks bargaining under private terms, with [case-level measurements](EXP-145.csv).
+
 [EXP-144](EXP-144.md) compares one Astra reader with the fresh network on matched evidence and tests routing, retrieval and a proposed stopping procedure.
 
 [EXP-143](EXP-143.md) evaluates the same fresh network on the frozen Alpha 9 cases using only ChatGPT inference.

@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 9 · Negotiation
+
+[EXP-145](experiments/EXP-145.md) adds real counteroffers to the ChatGPT research comparison. In the first matched case both networks found an affordable deal missed by a single coordinator. History changed the opening move without improving the final agreement. A later exchange was interrupted. The experiment is separate from the Mac app and grants no actual purchasing authority.
+
 ## Alpha 9 · Evidence collection and synthesis
 
 [EXP-144](experiments/EXP-144.md) found the same completion rate with one Astra reader given the network’s final evidence, both on eight familiar tasks and four new ones. The fresh network obtained missing facts on three of the four new projects. The initial-information control appropriately withheld those three answers. No first-contact gains appeared with memory, relationships or generated advice. Compare the cost of obtaining evidence under equal outreach authority next.

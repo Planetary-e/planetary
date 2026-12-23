@@ -153,7 +153,11 @@ export async function play(c:Case,arm:Arm,home:string,request:Request){
   }
 }
 
-export async function bargain(request:Request){
+export async function remaining(request:Request){
+  return bargain(request,true)
+}
+
+export async function bargain(request:Request,untouchedOnly=false){
   process.umask(0o077)
   const root=mkdtempSync('/private/tmp/planetary-nine-')
   console.log('Private negotiation study',root)
@@ -161,6 +165,9 @@ export async function bargain(request:Request){
   for(const [index,c] of scenarios().entries()){
     const order:Arm[]=['practice',...arms.slice(index%3),...arms.slice(0,index%3)]
     for(const arm of order){
+      // The first flight stopped inside the second history case. Do not
+      // repeat that partial negotiation or any previously delivered case.
+      if(untouchedOnly&&(index===0||index===1&&arm!=='single'))continue
       const home=join(root,c.id,arm==='practice'?'history':arm)
       const row=await play(c,arm,home,request)
       const code=randomUUID()
