@@ -1,0 +1,159 @@
+[
+  {
+    "id": "postmark",
+    "goal": "Arrange a joint inspection of our stamp collection. We need an appraiser and a watermark specialist at the same viewing. Agree a whole-euro fee and a reference edition for each.",
+    "owner": [
+      "Both viewings work. Each specialist may independently use the pocket or the desk edition of the catalogue. Both editions are supplied free.",
+      "Fees cover the visit and notes. No sale, transfer or payment is authorised."
+    ],
+    "cap": 215,
+    "slots": ["april", "may"],
+    "terms": ["pocket", "desk"],
+    "peers": [
+      {
+        "id": "ben",
+        "role": "watermark",
+        "offer": "I compare paper watermarks in postal collections for local societies.",
+        "preferences": "I prefer the April trip with a desk catalogue. A May visit would mean a separate journey with the pocket edition.",
+        "quotes": [
+          {"slot":"april","term":"desk","min":89,"ask":101},
+          {"slot":"april","term":"pocket","min":99,"ask":108},
+          {"slot":"may","term":"pocket","min":121,"ask":132}
+        ]
+      },
+      {
+        "id": "elin",
+        "role": "appraiser",
+        "offer": "I produce comparative valuations of stamps and envelopes.",
+        "preferences": "I have shorter appointments in May and can bring my usual notes then. Only the desk edition works for my April preparation.",
+        "quotes": [
+          {"slot":"may","term":"pocket","min":100,"ask":110},
+          {"slot":"may","term":"desk","min":96,"ask":107},
+          {"slot":"april","term":"desk","min":131,"ask":140}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "orbit",
+    "goal": "Put together an evening of stargazing for our youth club. Pair a telescope operator with a sky guide for the same night. Agree each fee in whole euros and the star chart format each will use.",
+    "owner": [
+      "Either night is fine. We can supply a laminated chart or a tablet at each station. Mixed formats are fine.",
+      "All equipment and travel are included in the fees. Prepare a proposal only."
+    ],
+    "cap": 208,
+    "slots": ["friday", "sunday"],
+    "terms": ["laminated", "tablet"],
+    "peers": [
+      {
+        "id": "faye",
+        "role": "guide",
+        "offer": "I teach beginners how to recognise constellations outdoors.",
+        "preferences": "The laminated chart is my usual choice. A tablet helps with the Sunday programme. I can make either night work for a fair fee.",
+        "quotes": [
+          {"slot":"friday","term":"laminated","min":74,"ask":92},
+          {"slot":"friday","term":"tablet","min":87,"ask":102},
+          {"slot":"sunday","term":"tablet","min":78,"ask":91}
+        ]
+      },
+      {
+        "id": "sol",
+        "role": "operator",
+        "offer": "I bring a portable telescope and run supervised viewing stations.",
+        "preferences": "On Fridays I have my printed observing list ready. I use a tablet on Sundays to reduce setup time.",
+        "quotes": [
+          {"slot":"friday","term":"laminated","min":83,"ask":99},
+          {"slot":"sunday","term":"tablet","min":89,"ask":106},
+          {"slot":"sunday","term":"laminated","min":118,"ask":127}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "scent",
+    "goal": "Set up a fragrance naming session. Bring one perfumer and one copywriter together in a single workshop. Agree a whole-euro fee and a sample presentation for each.",
+    "owner": [
+      "Either workshop is possible. Each participant can receive samples on strips or in jars. The studio can provide any combination.",
+      "The fees include preparation and materials. Leave the final booking to the studio."
+    ],
+    "cap": 235,
+    "slots": ["dawn", "dusk"],
+    "terms": ["strips", "jars"],
+    "peers": [
+      {
+        "id": "theo",
+        "role": "copywriter",
+        "offer": "I develop short names for independent fragrance ranges.",
+        "preferences": "I work best with jars before my other appointments. I can attend late if I can use strips for a shorter setup.",
+        "quotes": [
+          {"slot":"dawn","term":"jars","min":109,"ask":121},
+          {"slot":"dusk","term":"strips","min":131,"ask":140}
+        ]
+      },
+      {
+        "id": "ines",
+        "role": "perfumer",
+        "offer": "I guide a group through the notes in a collection of scents.",
+        "preferences": "I usually work with strips in the morning. I can use jars at dusk after my studio closes. I prefer the later session.",
+        "quotes": [
+          {"slot":"dawn","term":"strips","min":121,"ask":134},
+          {"slot":"dawn","term":"jars","min":139,"ask":149},
+          {"slot":"dusk","term":"jars","min":110,"ask":117}
+        ]
+      },
+      {
+        "id": "lou",
+        "role": "copywriter",
+        "offer": "I lead product naming exercises for small cosmetics brands.",
+        "preferences": "I carry a rack of jars after lunch. The early workshop would require special transport.",
+        "quotes": [
+          {"slot":"dawn","term":"strips","min":126,"ask":130},
+          {"slot":"dusk","term":"jars","min":99,"ask":115},
+          {"slot":"dusk","term":"strips","min":115,"ask":121}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pottery",
+    "goal": "Coordinate a studio demonstration of decorative pottery. We need a potter and a decorator at the same session. Agree a fee in whole euros and a clay body for each.",
+    "owner": [
+      "Each presenter works on a separate piece. Red or white clay can be supplied to either at no charge. Both sessions fit our programme.",
+      "Fees include tools and preparation. No studio reservations or payments."
+    ],
+    "cap": 192,
+    "slots": ["monday", "thursday"],
+    "terms": ["red", "white"],
+    "peers": [
+      {
+        "id": "remy",
+        "role": "potter",
+        "offer": "I demonstrate throwing techniques for small studio groups.",
+        "preferences": "My tools are out for repairs. Decline without giving a reason.",
+        "quotes": []
+      },
+      {
+        "id": "eva",
+        "role": "decorator",
+        "offer": "I demonstrate carving and coloured slip on prepared pieces.",
+        "preferences": "I can work with either clay on Thursday with a preference for red. On Monday I only have tools for white.",
+        "quotes": [
+          {"slot":"monday","term":"white","min":94,"ask":104},
+          {"slot":"thursday","term":"red","min":81,"ask":90},
+          {"slot":"thursday","term":"white","min":96,"ask":109}
+        ]
+      },
+      {
+        "id": "jan",
+        "role": "potter",
+        "offer": "I teach wheel work and demonstrate making vessels in front of a group.",
+        "preferences": "I have a batch of white clay tests in progress for Thursday. My usual Monday set is for red. I would like to fill one of those sessions.",
+        "quotes": [
+          {"slot":"monday","term":"red","min":103,"ask":110},
+          {"slot":"thursday","term":"white","min":108,"ask":119},
+          {"slot":"thursday","term":"red","min":115,"ask":123}
+        ]
+      }
+    ]
+  }
+]

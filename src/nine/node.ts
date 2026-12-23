@@ -15,8 +15,8 @@ type Data={profile:Profile,history:Experience}
 export type Op=
   | {kind:'open',profile:Profile}
   | {kind:'bargain',input:object,participants:string[],trial?:number}
-  | {kind:'observe',project:string,until:number,approved:true,receipt:Receipt}
-  | {kind:'design',approved:true}
+  | {kind:'observe',project:string,until:number,approved:true,receipt:Receipt,retainSequence?:true,sequence?:string}
+  | {kind:'design',approved:true,review?:'counts'|'sequence'}
   | {kind:'assess',version:number,pairs:Pairing[]}
   | {kind:'probe',paths:string[]}
   | {kind:'decide'|'inspectWork'|'finish',context:Context,available:Directory,previous?:Plan,trial?:Proposal}
@@ -79,7 +79,7 @@ async function serve(){
         return true
       case 'design':
         requireThat(profile.methods&&profile.id==='owner'&&op.approved===true)
-        return (await design(history,now,model,infer))??null
+        return (await design(history,now,model,infer,op.review))??null
       case 'assess':
         requireThat(profile.methods&&profile.id==='owner')
         return assess(history,now,model,op.version,op.pairs)

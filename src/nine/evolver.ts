@@ -1,14 +1,15 @@
+import {readSequence} from './semantic.ts'
 import {shape} from '../tools/contract.ts'
 import {hour,requireThat} from '../policy.ts'
 import {proposed,type Infer} from '../seven.ts'
 import {purge,remember,propose,rollback,type Experience} from './experience.ts'
 
-// Numeric receipts only. Training never takes a conversation, contact,
+// Counts and optionally a bounded categorical sequence. No raw conversation, contact,
 // reviewer answer, unseen challenge, or global reputation as input.
 export type Coverage={requestsBeforeSecondRole:number,slotsOffered:number,untriedCounterSlots:number}
 export type Receipt={outcome:'finish'|'hold'|'invalid',requests:number,followups:number,
   counters:number,afterAgreement:number,calls:number,coverage?:Coverage}
-type Observe={project:string,now:number,until:number,approved:true,receipt:Receipt}
+type Observe={project:string,now:number,until:number,approved:true,receipt:Receipt,sequence?:string,retainSequence?:true}
 export function observe(state:Experience,x:Observe){
   const r=x.receipt
   shape(r,r.coverage?'afterAgreement,calls,counters,coverage,followups,outcome,requests':
@@ -22,19 +23,28 @@ export function observe(state:Experience,x:Observe){
   requireThat(['finish','hold','invalid'].includes(outcome)&&
     [requests,followups,counters,afterAgreement,calls].every(n=>Number.isSafeInteger(n)&&n>=0)&&
     Math.max(counters,followups,afterAgreement)<=requests&&calls>0)
+  if(x.sequence!==undefined){
+    requireThat(x.retainSequence===true)
+    const events=readSequence(x.sequence,requests)
+    requireThat(events.filter(e=>typeof e.reply==='object').length===counters&&
+      requests-new Set(events.map(e=>e.party)).size===followups)
+  }
   purge(state,x.now)
   requireThat(!state.episodes.some(e=>e.kind==='performance'&&e.project===x.project))
   remember(state,{kind:'performance',approved:x.approved,project:x.project,goal:'Negotiation coordinator',
-    note:JSON.stringify({outcome,requests,followups,counters,afterAgreement,calls,coverage:r.coverage}),now:x.now,until:x.until})
+    note:JSON.stringify({outcome,requests,followups,counters,afterAgreement,calls,coverage:r.coverage,sequence:x.sequence}),now:x.now,until:x.until})
 }
 
 // A review opportunity is not permission to invoke a designer. The trusted
 // host grants the specific call. Do not retry on the same observations.
-export async function design(state:Experience,now:number,model:string,infer:Infer){
+export async function design(state:Experience,now:number,model:string,infer:Infer,review?:'counts'|'sequence'){
   purge(state,now)
   const episodes=state.episodes.filter(e=>e.kind==='performance').slice(-12)
   const projects=episodes.map(e=>e.project)
-  const experience:Receipt[]=episodes.map(e=>JSON.parse(e.note))
+  const experience=episodes.map(e=>{
+    const {sequence,...counts}=JSON.parse(e.note) as Receipt & {sequence?:string}
+    return {...counts,...(review==='sequence'&&sequence!==undefined&&{events:readSequence(sequence,counts.requests)})}
+  })
   if(episodes.length<2||state.methods.some(m=>m.target==='bargain'&&m.model===model&&
     (m.status!=='retired'||projects.every(p=>m.projects.includes(p)))))return
   const recurring=[(r:Receipt)=>r.outcome==='invalid',(r:Receipt)=>r.afterAgreement>0,
@@ -44,6 +54,8 @@ export async function design(state:Experience,now:number,model:string,infer:Infe
     responsibility:'Coordinator negotiating conditional packages with several participants. Optimize useful agreements and recipient burden.',
     measurements:'Each row describes a separate completed negotiation. afterAgreement counts requests after a feasible package first had all required acceptances. A hold can be correct.',
     ...(experience.some(r=>r.coverage)&&{coverageMeaning:'Counts of offers before contacting a second role, distinct slots offered, and slots suggested in counters but never offered by the coordinator.'}),
+    ...(review&&{task:'Infer a recurring failure mechanism supported by the evidence. Compare unsuccessful and successful approaches. Give a transferable decision rule that changes the next action. Do not prescribe a specific outcome.',
+      rules:'A package needs acceptance by different roles for a common slot under a combined budget. Terms can differ. Each new offer replaces the previous exchange for that person. Six total exchanges, three per person. Event labels, when present, are local to a row. OtherRole compares the latest replies, including tentative counters.'}),
     experience}})
   const proposal=proposed(result)
   const version=propose(state,{now,model,until:now+168*hour,projects,proposal},'bargain')
