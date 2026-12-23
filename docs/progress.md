@@ -1,5 +1,11 @@
 # Engineering progress
 
+## Mac packaging · One installed application
+
+Spotlight treated each expanded backup and the release build as another app. [The Mac build and installer](mac-app.md#build-and-check) now keep a ZIP in the checkout, replace the signed bundle in home Applications and retain compressed rollback copies outside the checkout. The fictional workspace reuses a separate window inside the same app with its own nonpersistent WebKit store, service and data directory. Closing that window ends its service.
+
+The native check exercised both windows and verified that closing the fictional window leaves the personal node alive. The installer check installed twice in a temporary home, counted one app and restored and checked the signature of the previous version. The packaged owner service also passed the synthetic local Resonance exchange and withdrawal check. No real account or external inference was used.
+
 ## Mac agent · Work until the goal or a blocker
 
 The [personal node](mac-app.md#project-actions) now uses the same progress rules with Local AI, ChatGPT and Custom. [Decision 117](decisions/117-mac-node.md) supersedes the earlier numeric call and draft ceilings. All four roles can request isolated specialist findings. The desktop queue runs approved public searches, local steps and individual email handoffs. Local work can resume from a reviewed checkpoint. An email with unknown delivery cannot replay automatically.

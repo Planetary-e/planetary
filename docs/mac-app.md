@@ -69,7 +69,7 @@ The local worker’s short-lived job state is separate from project history. The
 
 ## Previous fictional workspace
 
-Use **Planetary → Open Fictional Workspace** to return to the separate Inés workspace. Its records, sign-in and previous settings remain there. The examples below use its seeded documents and scripted participants.
+Use **Planetary → Open Fictional Workspace** to return to the separate Inés workspace in a second window of the same app. Closing that window stops its service and leaves the personal node running. Reopening it creates a fresh session. Quitting Planetary closes both. Its records, sign-in and previous settings remain there. The examples below use its seeded documents and scripted participants.
 
 1. Type “What is the minimum order for battery lamps?” and press Return. The fictional supplier quote and minimum total appear immediately. No category, success criterion or model is required. The initial result uses local word matching and existing calculations. It can miss relevant evidence. Expand **Private working brief** for the draft, wider source register and download.
 2. Ask a follow-up or write the next action. With no planning provider selected, Planetary searches current confirmed notes available to this project. A follow-up stays temporary until you choose to keep it. Use **Add as task** to create a checkable item here, **Save private note** for a seven-day observation excluded from AI, or **Use as target** for an explicit success criterion. These actions accept a single line of up to 200 characters. Use **+ → Tell me what changed** for a confirmed fact or correction.
@@ -79,7 +79,7 @@ Use **Planetary → Open Fictional Workspace** to return to the separate Inés w
 
 ## Optional assistance
 
-Open **Settings** with ⌘, or click the lock in the composer for **Assistance & privacy**. Try a local model if its files are present. ChatGPT opens the system browser for sign-in. Return to the app after authorization and check for the connection status. If you signed in through the earlier Mac app, quit the fictional workspace and choose **Use my existing Planetary sign-in**. This links the same Mac installation and account without copying its credentials or loading any of the earlier projects. Only one workspace can use that connection at a time. **Unlink this workspace** releases the connection. **Disconnect ChatGPT** signs both workspaces out of the linked account. A sign-in from a browser-only trial or a developer account is separate. [Review the limits](alpha-8.md#optional-connection-after-review) before any request. Use the personal-plan confirmation only on an eligible personal plan.
+Open **Settings** with ⌘, or click the lock in the composer for **Assistance & privacy**. Try a local model if its files are present. ChatGPT opens the system browser for sign-in. Return to the app after authorization and check for the connection status. If you signed in through the earlier Mac app, close the fictional workspace window and choose **Use my existing Planetary sign-in**. This links the same Mac installation and account without copying its credentials or loading any of the earlier projects. Only one workspace can use that connection at a time. **Unlink this workspace** releases the connection. **Disconnect ChatGPT** signs both workspaces out of the linked account. A sign-in from a browser-only trial or a developer account is separate. [Review the limits](alpha-8.md#optional-connection-after-review) before any request. Use the personal-plan confirmation only on an eligible personal plan.
 
 In the personal workspace, **ChatGPT** checks available models with OpenAI and uses a recent passing planning check for this account when available. If a check is needed, review the fictional test and approve it only if your plan permits. A passing result is scoped to the current account and model for at most seven days. Selecting a provider never runs a test or submits a project message by itself.
 
@@ -98,6 +98,8 @@ Use a prepared checkout with Node 24.15 or later in the 24 series, installed npm
 ```sh
 npm run test:mac
 npm run build:mac
+# Check first install, replacement and rollback in an isolated folder
+swift macos/install.swift --test
 # With previously prepared, verified local model files
 PLANETARY_TEST_MODELS=../models npm run test:mac
 # With the prepared Chromium executable and models in ../models
@@ -105,7 +107,7 @@ PLANETARY_TEST_MODELS=../models npm run test:mac
 PLANETARY_TEST_MODELS=../models node --experimental-transform-types --test --test-name-pattern="personal composer" tests/eight-mac.cases.ts
 ```
 
-The test opens two successive real AppKit windows using a disposable directory. The test target intercepts browser launches, checks rejected destinations, cancels an actual local sign-in attempt, starts a fictional objective and uses loopback SMTP. It checks persistence after quit, temporary reply removal and zero inference. It does not test a live provider, paid access, physical mobile access, human participation or model quality.
+The test opens two successive real AppKit windows using a disposable directory. A third launch verifies that opening the fictional window twice reuses its separate service and closing it leaves the personal service running. The test target intercepts browser launches, checks rejected destinations, cancels an actual local sign-in attempt, starts a fictional objective and uses loopback SMTP. It checks persistence after quit, temporary reply removal and zero inference. It does not test a live provider, paid access, physical mobile access, human participation or model quality.
 
 The optional test runs two additional native windows in an empty disposable workspace. It closes the window during real Gemma inference, checks the service directly while hidden and verifies the returned draft in WebKit. It adds a fictional room name to the draft before saving. After a full restart it requests a welcome message without repeating the room name, checks for that name and forgets the draft.
 
@@ -117,7 +119,11 @@ PLANETARY_TEST_MAC=1 npm run test:alpha:8
 
 With neither Resonance path set, the collaboration test uses a transport double. The peer always uses the existing contributor interface.
 
-In Finder, copy `macos/dist/Planetary.app` to your home Applications folder. Quit before updating the app. The bundle contains the built interface, service code, Node executable and runtime dependencies. It runs without a terminal or development server. To reuse previously prepared model files, create a link once from the repository root before launching, if the destination does not already exist.
+Quit Planetary with ⌘Q before updating. From the repository root run `npm run install:mac`. Open **Planetary** from your home Applications folder. The installer refuses to replace an open app or an unrelated bundle. It checks the signature and swaps the new bundle into `~/Applications/Planetary.app`. A build alone produces `macos/dist/Planetary.app.zip`. Leave this file compressed so Spotlight sees only the installed app.
+
+The previous bundle goes to a ZIP under `~/Library/Application Support/Planetary/Previous Builds`. These archives contain application code only. They are separate from personal data backups. To revert a compatible update, quit Planetary and replace the installed bundle with the verified previous version. Keep only one unpacked copy.
+
+The bundle contains the built interface, service code, Node executable and runtime dependencies. It runs without a terminal or development server. To reuse previously prepared model files, create a link once from the repository root before launching, if the destination does not already exist.
 
 ```sh
 umask 077
