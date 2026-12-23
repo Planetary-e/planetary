@@ -43,7 +43,7 @@ export function isolatedNode<Op extends {kind:string}>(home:string,infer:Infer,s
       let reply=await response
       if(reply.job){
         const job=reply.job as Job
-        const allowed:Record<string,string>={...(edition==='nine'?{audit:'review'}:{}),inspectWork:'inspect',decide:'choose',finish:'deliver',draft:'outreach',reply:'offer',evolve:'evolve',revise:'evolve'}
+        const allowed:Record<string,string>={...(edition==='nine'?{audit:'review',bargain:'bargain'}:{}),inspectWork:'inspect',decide:'choose',finish:'deliver',draft:'outreach',reply:'offer',evolve:'evolve',revise:'evolve'}
         requireThat(Object.hasOwn(allowed,op.kind)&&allowed[op.kind]===job.stage)
         const output=await infer(job)
         signal.throwIfAborted()
