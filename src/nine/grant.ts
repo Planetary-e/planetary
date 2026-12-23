@@ -3,7 +3,7 @@ import type {Evidence} from '../seven.ts'
 
 export type Limits={calls?:number,tokens?:number,ms:number,messages:number,contacts:number,concurrency:1,euros:0}
 export type Consent={id:string,project:string,objective:string,until:number,approved:true,accept:true,
-  localInference:true,actions:('request'|'followup'|'clarify'|'contribute'|'decline')[],passages:string[],rounds:number}
+  localInference:true,answers?:string[],actions:('request'|'followup'|'clarify'|'contribute'|'decline')[],passages:string[],rounds:number}
 export function allowance(project:string,objective:string,terms:Consent[],limits:Limits,clock=Date.now){
   const issued=clock(),grants=new Map(terms.map(g=>[g.id,structuredClone(g)]))
   const used={calls:0,tokens:0,messages:0,contacts:0,active:0,euros:0}
@@ -30,16 +30,20 @@ export function allowance(project:string,objective:string,terms:Consent[],limits
     return n<g.rounds&&g.actions.includes(n?'followup':'request')&&
       (n>0||used.contacts<bounds.contacts)&&used.messages+2<=bounds.messages
   }
-  function ask(id:string,question:string){
+  function ask(id:string,question:string,additions:string[]=[]){
     requireThat(available(id)&&!pending.size)
     const prior=sent.get(id)??[]
-    const key=line(question,500).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+    const g=live(id)
+    requireThat(!additions.length||prior.length&&additions.every(p=>g.answers?.includes(p)))
+    const draft=[line(question,500),...additions].join(' ')
+    const body=line(objective+' '+draft,1800)
+    const key=draft.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()
     requireThat(key&&!prior.includes(key),'Question repeated.')
     if(!prior.length)used.contacts++
     sent.set(id,[...prior,key])
     pending.add(id)
     used.messages++
-    return line(objective+' '+question,1800)
+    return body
   }
   function release(r:Evidence,publicQuestion?:string){
     const g=live(r.id)
