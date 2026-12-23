@@ -94,3 +94,35 @@ test('Real isolated workers and transport, scripted dialogue, introduction, with
     }finally{await owner.close()}
   }finally{rmSync(root,{recursive:true,force:true})}
 })
+
+test('Reviewed advice crosses Resonance without examples. The recipient can decline, test and remove it',{skip:!local},async()=>{
+  const {transferAdvice,withdrawAdvice}=await import('../scripts/nine-share.ts')
+  const root=mkdtempSync('/private/tmp/planetary-nine-')
+  const signal=AbortSignal.timeout(60000),now=Date.now(),until=now+100000
+  const source=resident(root,'owner',async()=>assert.fail(),signal)
+  const target=resident(root,'ana',async()=>assert.fail(),signal)
+  const profile={model:'scripted',personal:true,relationships:true,methods:true}
+  const proposal={reason:'Private mistake',scope:'When evidence conflicts',method:'List each assumption and check it against current terms.'}
+  try{
+    await source.run({kind:'open',profile:{...profile,id:'owner'}},now)
+    await target.run({kind:'open',profile:{...profile,id:'ana',model:'other'}},now)
+    const projects=['private example','private correction']
+    for(const project of projects)await source.run({kind:'remember',project,goal,personal:'Not for sharing',until,events:[],approved:true},now)
+    const version=await source.run<number>({kind:'candidate',projects,proposal,until},now)
+    for(const id of ['one','two'])await source.run({kind:'compare',version,trial:{id,prior:false,candidate:true,safe:true}},now)
+    await source.run({kind:'adopt',version,proposal,approved:true},now)
+    const release={from:'owner',to:'ana',approved:true,publicOnly:true,version,scope:proposal.scope,method:proposal.method} as const
+    assert(!await transferAdvice(source,target,release,()=>false,now,signal))
+    assert(await transferAdvice(source,target,release,p=>!JSON.stringify(p).includes('Private')&&p.method===proposal.method,now,signal))
+    const record=await target.run<{methods:{status:string,trials:unknown[]}[]}>({kind:'inspect'},now)
+    assert.equal(record.methods[0].status,'pending')
+    assert.deepEqual(record.methods[0].trials,[])
+    assert(!/private|not for sharing/i.test(JSON.stringify(record)))
+    await withdrawAdvice(target,release,now,signal)
+    assert(!JSON.stringify(await target.run({kind:'inspect'},now)).includes(proposal.method))
+    await source.run({kind:'rollback',version},now)
+  }finally{
+    await Promise.all([source.close(),target.close()])
+    rmSync(root,{recursive:true,force:true})
+  }
+})

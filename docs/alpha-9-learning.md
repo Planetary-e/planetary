@@ -4,7 +4,7 @@ The [node](../src/nine/node.ts) keeps one owner's [experience](../src/nine/exper
 
 ## What informs a decision
 
-An approved episode records a project, objective, time, expiry, revision and note. A relationship episode also names the subject and can name a source. The record distinguishes claims, observations, recommendations, indirect reports, assumptions and verified outcomes. The caller must establish provenance and verification. The current node writes personal notes and direct observations. A refusal can describe a temporary constraint. It carries no automatic penalty.
+An approved episode records a project, objective, time, expiry, revision and note. A relationship episode also names the subject and can name a source. The record distinguishes claims, observations, recommendations, indirect reports, assumptions and verified outcomes. The caller must establish provenance and verification. The current node writes personal notes, public claims and direct observations. A refusal can describe a temporary constraint. It carries no automatic penalty.
 
 Recall selects up to two personal and four relationship notes by word overlap with the new objective, breaking ties by recency. A peer and any attributed source must both be visible for this decision. The model sees matching terms, note, age and attribution. It decides what applies. This small baseline can miss synonyms, match irrelevant language or omit conflicting evidence. It does not discover strangers. An introduction requires a separate authorized exchange.
 
@@ -20,6 +20,6 @@ The caller must supply only approved, minimized text, including for model use. S
 
 ## Evidence boundary
 
-Run `node --test tests/nine-experience.cases.ts`. Synthetic fixtures exercise filtering, provenance, independent switches, time limits, eligibility, monitoring, reversal and transfer between two separate state objects. Correction and exchange here are module tests. They do not establish network delivery, a model-generated gain or a successful recipient outcome.
+Run `node --test tests/nine-experience.cases.ts`. Synthetic fixtures exercise filtering, provenance, independent switches, time limits, eligibility, monitoring, reversal and transfer between two separate state objects. The separate [loopback test](../tests/nine-dialogue.cases.ts) sends reviewed advice between two isolated processes using [Resonance](../scripts/nine-share.ts), verifies refusal and pending status, and sends a withdrawal. The identities, owner decisions, original method and trial scores are scripted. This verifies delivery and local controls. It establishes no benefit from receiving advice.
 
 [EXP-128](experiments/EXP-128.md) and [EXP-130](experiments/EXP-130.md) motivate retaining a fresh comparison and checking unrelated context. Count actual recalled episodes, changed decisions, independently usable outputs, unnecessary requests and extra inference cost. Compare personal, relationship and procedure switches separately on the same jobs. Confirm any gain against length-matched irrelevant context and after rollback before changing defaults.
