@@ -73,6 +73,9 @@ async function serve(){
       case 'observe':
         requireThat(profile.methods&&profile.id==='owner')
         observe(history,{...op,now})
+        if(op.receipt.outcome==='invalid')for(const m of history.methods){
+          if(m.target==='bargain'&&m.model===model&&m.status==='active')rollback(history,m.version)
+        }
         return true
       case 'design':
         requireThat(profile.methods&&profile.id==='owner'&&op.approved===true)

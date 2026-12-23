@@ -16,6 +16,8 @@ A guest who wants a node can install their own copy and start a blank project. T
 
 ## Current network evaluation
 
+[Negotiation Evolver](decisions/119-negotiation-evolver.md) adds an optional learning cycle to the isolated network coordinator. Under separate grants, `learningProject` records completed interactions and can request one design when a pattern recurs. [EXP-146](experiments/EXP-146.md) tests a generated procedure with this same coordinator. The experiment keeps the holdout runs out of the training history. Mac project conversations are excluded.
+
 [EXP-143](experiments/EXP-143.md) uses ChatGPT subscription research sessions at high effort for all model decisions. The network, permissions and transport remain on the host. This requires explicit authorization for the published synthetic fixtures. Running normal tests never starts this external study.
 
 ## Historical local reproduction

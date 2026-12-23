@@ -7,7 +7,7 @@ import {scenarios,type Case,type Turn} from './nine-bargain.ts'
 
 type Submission={decision:string,selected:string[],log:Turn[],artifact:string}
 type Row=Submission & {supplemental?:true,id:string,arm:string,ms:number,ledger:{actor:string,input:number,output:number,ms:number}[]}
-export function audit(c:Case,s:Submission){
+export function audit(c:Omit<Case,'practice'>,s:Submission){
   const current=new Map<string,Turn>()
   const counters=new Set<string>()
   let firstPackage:number|null=null

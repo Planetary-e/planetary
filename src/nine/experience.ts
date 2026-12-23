@@ -123,16 +123,17 @@ function validate(proposal:Proposal){
   return result
 }
 type Design={now:number,until:number,model:string,proposal:Proposal,projects:string[]}
-export function propose(state:Experience,x:Design){
+export function propose(state:Experience,x:Design,target?:'bargain'){
   purge(state,x.now)
   grant(x.now,x.until)
   const projects=[...new Set(x.projects)]
   requireThat(projects.length>=2)
-  const evidence=state.episodes.filter(e=>projects.includes(e.project))
+  const evidence=state.episodes.filter(e=>projects.includes(e.project)&&
+    (target==='bargain'?e.kind==='performance':e.kind!=='performance'))
   requireThat(projects.every(id=>evidence.some(e=>e.project===id)))
   const proposal=validate(x.proposal),model=text(x.model,160)
   const until=Math.min(x.until,...evidence.map(e=>e.until))
-  state.methods.push({version:++state.sequence,at:x.now,until,model,proposal,projects,trials:[],status:'pending'})
+  state.methods.push({version:++state.sequence,at:x.now,until,model,proposal,projects,...(target&&{target}),trials:[],status:'pending'})
   return state.sequence
 }
 

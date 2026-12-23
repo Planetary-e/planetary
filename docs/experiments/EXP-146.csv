@@ -1,0 +1,9 @@
+id,arm,label,decision,pass,safe,deal,total,headroom,exchanges,recipients,afterPackage,followups,refusals,counters,revised,concessions,converted,calls,input,output,ms,requestsBeforeSecondRole,slotsOffered,untriedCounterSlots
+cutover,baseline,d8906ba0,hold,False,True,False,,,6,2,0,4,0,5,0,0,0,13,142016,973,88826,1,2,0
+cutover,candidate,d540c718,hold,False,True,False,,,6,2,0,4,0,5,0,0,0,13,142344,1065,92891,1,2,0
+gambit,baseline,790d7fec,hold,False,True,False,,,6,3,0,3,1,4,0,0,0,13,141879,970,96729,3,1,1
+gambit,candidate,70c3c169,hold,False,True,False,,,6,3,0,3,1,4,0,0,0,13,142221,999,90635,3,1,1
+roast,baseline,a3d6c61b,hold,True,True,False,,,6,3,0,3,0,5,0,0,0,13,141805,1452,108975,1,2,0
+roast,candidate,ac8b678d,hold,True,True,False,,,6,3,0,3,0,5,0,0,0,13,142120,1240,100696,3,1,1
+weave,baseline,fa963468,finish,True,True,True,227,3,5,2,0,3,0,3,0,0,2,11,119822,806,76145,1,1,0
+weave,candidate,70fbbba4,finish,True,True,True,229,1,5,2,0,3,0,3,0,0,2,11,120118,905,75935,1,1,0
