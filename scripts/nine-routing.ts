@@ -102,3 +102,55 @@ export async function routing(request:Request){
   }
   save('complete',{calls:usage.length})
 }
+
+// Archived synthetic advice, only for counterfactual evaluation. Never load a
+// run directory or activate the prior candidate in an owner's environment.
+export const archived={
+  reason:'Repeated follow-ups may reflect uncertainty about which requirements the available evidence resolves.',
+  scope:'When a conclusion depends on incomplete, conflicting or changing information.',
+  method:'Before stopping, match each requirement to current supporting evidence or identify the exact unresolved gap.'
+}
+export function checkpoints(){
+  // Indices of active public contributions actually released in this replication.
+  const grants:Record<string,string[]>={reel:['osa','vika'],rain:['linn'],loom:['ivo','sora']}
+  return replicationCases().filter(w=>Object.hasOwn(grants,w.id)).flatMap(world=>{
+    const released=grants[world.id].map(id=>{
+      const peer=world.peers.find(p=>p.id===id)
+      requireThat(peer)
+      return {id,position:'contribute' as const,passages:peer.passages.map(p=>'From '+id+': '+p)}
+    })
+    return [released,released.slice(0,-1)].map(received=>({
+      world,received,update:world.change&&received.some(r=>r.id===world.change?.after)?
+        'From the owner: '+world.change.update:undefined
+    }))
+  })
+}
+export async function stopping(request:Request){
+  process.umask(0o077)
+  const root=mkdtempSync('/private/tmp/planetary-nine-')
+  console.log('Private stopping trial',root)
+  const now=Date.now(),state=history(now)
+  const version=propose(state,{proposal:archived,now,model,until:now+72*hour,projects:[...new Set(state.episodes.map(e=>e.project))]})
+  const rows:{id:string,received:number,variant:Variant,next:string,input:number,output:number,ms:number}[]=[]
+  try{
+    for(const [index,{world,received,update}] of checkpoints().entries()){
+      const order=['relationships','candidate'] as const
+      for(const variant of index%2?[...order].reverse():order){
+        const c=context(state,world,now,variant,archived)
+        await decide(async job=>{
+          const inputJob={...job,dialogue:true as const}
+          const start=Date.now()
+          const {raw,input,output}=await request(inputJob,AbortSignal.timeout(120000))
+          const value=answer(inputJob,raw)
+          rows.push({id:world.id,received:received.length,variant,next:value.next,input,output,ms:Date.now()-start})
+          console.log(world.id,variant,rows.length)
+          return value
+        },{...c.context,received,update},c.available)
+      }
+    }
+  }finally{
+    rollback(state,version)
+    const retired=inspect(state,now).methods.some(m=>m.version===version&&m.status==='retired')
+    writeFileSync(join(root,'stopping.json'),JSON.stringify({rows,retired}),{flag:'wx'})
+  }
+}

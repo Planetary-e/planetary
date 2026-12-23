@@ -54,3 +54,16 @@ test('Initial reader cannot see future changes or peer records',async()=>{
     }
   }
 })
+
+test('Stopping diagnostics remove one final contribution, preserve changes and keep advice pinned',async()=>{
+  const {checkpoints,archived}=await import('../scripts/nine-routing.ts')
+  const {createHash}=await import('node:crypto')
+  assert.equal(createHash('sha256').update(JSON.stringify({trial:archived,version:41})).digest('hex'),
+    '89958c47215880f3bf9360e305b79802838ac6c109a3e345acf51ffe0ebf17ae')
+  const cases=checkpoints()
+  assert.equal(cases.length,6)
+  for(let i=0;i<cases.length;i+=2){
+    assert.deepEqual(cases[i+1].received,cases[i].received.slice(0,-1))
+    assert.equal(cases[i].update,cases[i+1].update)
+  }
+})

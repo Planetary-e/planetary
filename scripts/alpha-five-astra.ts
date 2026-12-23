@@ -147,6 +147,7 @@ if(import.meta.main){
     'nine-reader':{limit:8,load:async()=>(await import('./nine-reader.ts')).readers},
     'nine-replication':{limit:90,load:async()=>(await import('./nine-replication.ts')).replicate},
     'nine-routing':{limit:21,load:async()=>(await import('./nine-routing.ts')).routing},
+    'nine-stop':{limit:12,load:async()=>(await import('./nine-routing.ts')).stopping},
     'nine-initial':{limit:4,load:async()=>(await import('./nine-replication.ts')).initialReaders}
   }
   if(Object.hasOwn(studies,set)&&process.argv.length===4&&['--check-allowance','--send-synthetic-only'].includes(permission)){
