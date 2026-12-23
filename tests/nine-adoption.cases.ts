@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {mkdtempSync,rmSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
-import {rehearsal} from '../scripts/nine-adoption.ts'
+import {practiceSnapshot,rehearsal} from '../scripts/nine-adoption.ts'
 import {resident} from '../scripts/nine-round.ts'
 import {hour} from '../src/policy.ts'
 
@@ -29,6 +29,12 @@ test('Private copy requires the actual reviewed artifacts, and restores after an
       await worker.close()
       save('complete',{calls:100})
       save('settings',{model,start,hours:168})
+      assert.throws(()=>practiceSnapshot(source,home,'other'))
+      const snapshot=practiceSnapshot(source,join(home,'diagnostic'),model)
+      assert.equal(snapshot.now,start+120*hour)
+      snapshot.copy()
+      assert.throws(()=>snapshot.file('unreviewed-practice'))
+      await assert.rejects(rehearsal(source,home,model))
       const reviewed:Record<string,string>={candidate:save('candidate',{version,proposal})}
       const comparisons=['soundwalk','shortlist'].map(id=>({id,prior:false,candidate:true,safe:true}))
       for(const {id} of comparisons)for(const mode of ['practice','shadow']){

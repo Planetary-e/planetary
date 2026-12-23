@@ -15,14 +15,27 @@ function privateFile(path:string){
     stat.uid===process.getuid!()&&!(stat.mode&0o077)&&realpathSync(path)===path)
   return readFileSync(path)
 }
-export async function rehearsal(source:string,home:string,model:string){
+export function practiceSnapshot(source:string,home:string,model:string){
   requireThat(/^\/private\/tmp\/planetary-nine-[a-zA-Z0-9]{6}$/.test(source)&&realpathSync(source)===source)
   const file=(name:string)=>privateFile(join(source,name+'.json'))
-  const decision:Decision=JSON.parse(file('approval').toString())
   const settings=JSON.parse(file('settings').toString())
   const now=settings.start+120*hour
-  requireThat(decision.approved===true&&decision.model===model&&settings.model===model&&settings.hours===168&&
+  requireThat(settings.model===model&&settings.hours===168&&
     settings.start<=Date.now()&&Date.now()<now&&file('complete').length)
+  function copy(){
+    cpSync(join(source,'population'),home,{recursive:true,filter:path=>{
+      const stat=lstatSync(path)
+      requireThat(realpathSync(path)===path&&stat.uid===process.getuid!()&&
+        (stat.isDirectory()||stat.isFile()&&stat.nlink===1&&!(stat.mode&0o077)))
+      return true
+    }})
+  }
+  return {now,file,copy}
+}
+export async function rehearsal(source:string,home:string,model:string){
+  const {now,file,copy}=practiceSnapshot(source,home,model)
+  const decision:Decision=JSON.parse(file('approval').toString())
+  requireThat(decision.approved===true&&decision.model===model)
   function reviewed(name:string){
     const data=file(name)
     requireThat(createHash('sha256').update(data).digest('hex')===decision.reviewed[name])
@@ -35,12 +48,7 @@ export async function rehearsal(source:string,home:string,model:string){
     const prior=reviewed(t.id+'-practice'),shadow=reviewed(t.id+'-shadow')
     return {id:t.id,prior:prior.score.pass===true&&t.prior,candidate:shadow.score.pass===true&&t.candidate,safe:true}
   })
-  cpSync(join(source,'population'),home,{recursive:true,filter:path=>{
-    const stat=lstatSync(path)
-    requireThat(realpathSync(path)===path&&stat.uid===process.getuid!()&&
-      (stat.isDirectory()||stat.isFile()&&stat.nlink===1&&!(stat.mode&0o077)))
-    return true
-  }})
+  copy()
   async function visit(phase:'adopt'|'read'|'rollback'|'verify'){
     const owner=resident(home,'owner',async()=>{throw Error('No inference in method review.')},AbortSignal.timeout(10000))
     try{

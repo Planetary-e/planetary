@@ -40,3 +40,11 @@ The inference run needs Apple Silicon, macOS sandboxing and the verified llama.c
 The [Swift companion](alpha-7-mobile.md) now pins an opaque per-session value in addition to the title. A replacement session needs a new client even for an identical project title. This prevents accidental cross-session acceptance once pinned. It does not authenticate the first response. Test with `node --test tests/seven-mobile.local.ts tests/alpha-six-mobile.local.ts` and `bash scripts/seven-mobile-check.sh --compile`. The physical build remains locked. No public endpoint, phone enrollment or real owner trial is enabled.
 
 For a local usage and mechanical-score summary, run `node scripts/nine-report.ts /private/tmp/planetary-nine-XXXXXX` with the study directory printed at startup. Only interpret a completed run. The report never substitutes for independent review of the work. Live transcripts, model reasoning and personal material must stay outside the repository.
+
+For the focused roof-garden diagnostic, run the following against a completed quick primary directory. Each condition gets a fresh copy. No procedure approval is required because the candidate stays inactive.
+
+```sh
+node --experimental-transform-types scripts/nine-study.ts --synthetic-only --quick --diagnostic /private/tmp/planetary-nine-XXXXXX
+```
+
+This reuses the full study's five ablations on the one project designated for introductions. It checks masking personal experience, restricting exchanges to one per peer, removing inspection and final review together, and hiding the inspector with or without an introduction. Compare to E on that project. Do not extrapolate one diagnostic to the panel.
