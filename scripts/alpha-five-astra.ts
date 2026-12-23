@@ -142,7 +142,27 @@ async function trial(set:'transfer'|'replay',lane:number,lanes:number,resume:boo
 }
 if(import.meta.main){
   const [set,permission,mode]=process.argv.slice(2)
-  if((set==='scale'||set==='scale-remaining')&&permission==='--send-synthetic-only'&&mode&&process.argv.length===5){
+  if(set==='nine'&&process.argv.length===4&&['--check-allowance','--send-synthetic-only'].includes(permission)){
+    const root=mkdtempSync(join(tmpdir(),'planetary-astra-'))
+    try{
+      const auth=spawnSync('codex',['login','status'],{env,cwd:root,encoding:'utf8'})
+      requireThat(auth.status===0&&/^Logged in using ChatGPT\s*$/m.test(auth.stdout+'\n'+auth.stderr))
+      if(permission==='--check-allowance'){
+        await check(root)
+        console.log('ChatGPT allowance check passed. No inference.')
+      }else{
+        const {network}=await import('./nine-chatgpt.ts')
+        let attempts=0
+        await network(async(job,signal)=>{
+          requireThat(++attempts<=180)
+          const formatted=formatCollaboration(job)
+          await check(root)
+          signal.throwIfAborted()
+          return isolated(root,formatted,signal)
+        })
+      }
+    }finally{rmSync(root,{recursive:true,force:true})}
+  }else if((set==='scale'||set==='scale-remaining')&&permission==='--send-synthetic-only'&&mode&&process.argv.length===5){
     const {externalStudy}=await import('./seven-scale.ts')
     const root=mkdtempSync(join(tmpdir(),'planetary-astra-'))
     let attempts=0

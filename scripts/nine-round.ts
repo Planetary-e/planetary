@@ -53,6 +53,7 @@ export function authorizedReading(world:World,grant:Reading,now:number){
 // The fixture broker pins grants and endpoints. The owner worker alone chooses
 // recipients and decides when to finish. No scoring code is imported here.
 export async function project(world:World,arm:Arm,host:{root:string,now:number,signal:AbortSignal,
+  chatGPTResearch?:{project:string,goal:string,approvedParticipants:readonly string[]},
   model:(id:string)=>string,infer:(id:string,stop:AbortSignal)=>Infer,tokens:()=>number,limits:Limits},docs?:Reading){
   const {root,now,signal,limits}=host
   const responses=structuredClone(arm.answers??[])
@@ -70,11 +71,15 @@ export async function project(world:World,arm:Arm,host:{root:string,now:number,s
   requireThat(!intro||referral&&peers.some(p=>p.id===intro.via))
   let referralLive=!!intro
   const documents=(id:string)=>[...peers.find(p=>p.id===id)!.passages,...referralLive&&intro?.via===id?[offered!.offer]:[]]
+  const external=host.chatGPTResearch
+  if(external)requireThat(external.project===project&&external.goal===goal&&!docs&&!arm.learn&&!arm.personal&&
+    !arm.relationships&&!arm.methods&&!arm.trial&&!responses.length&&
+    ['owner',...offers.map(o=>o.id)].every(id=>external.approvedParticipants.includes(id)))
   const terms:Consent[]=offers.map(({id})=>({id,project,objective:goal,
     until:Math.min(until,responses.find(g=>g.recipient===id)?.until??until),approved:true,accept:true,
-    localInference:true,actions:['request','followup','contribute','decline','clarify'],
+    localInference:!external,chatGPTResearch:external?true:undefined,actions:['request','followup','contribute','decline','clarify'],
     answers:responses.find(g=>g.recipient===id)?.passages,passages:guest?.id===id?[guest.reply]:documents(id),rounds:id===guest?.id?1:arm.rounds}))
-  const permit=allowance(project,goal,terms,limits)
+  const permit=allowance(project,goal,terms,limits,Date.now,external?'chatgpt-research':'local')
   const nodes=new Map<string,ReturnType<typeof resident>>()
   const check=()=>{cutoff.throwIfAborted();permit.check();requireThat(Date.now()<until)}
   const records:Evidence[]=docs?authorizedReading(world,docs,started):[],contacts:string[]=[],events:string[]=[]
