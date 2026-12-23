@@ -30,7 +30,14 @@ test('No weights · official connection double, owner draft, exhaustion, disconn
     const page=await browser.newPage({viewport:{width:375,height:812},isMobile:true,hasTouch:true})
     const errors:string[]=[]
     page.on('pageerror',e=>errors.push(e.name))
-    await page.route('**/*',r=>{
+    let handoffs=0
+    await page.context().route('**/*',r=>{
+      if(r.request().url()==='https://auth.openai.com/synthetic'){
+        assert.equal(r.request().headers().referer,undefined)
+        assert.equal(r.request().headers().authorization,undefined)
+        handoffs++
+        return r.fulfill({contentType:'text/html',body:'Fictional provider'})
+      }
       if(new URL(r.request().url()).origin===new URL(app.url).origin)return r.continue()
       errors.push('external')
       return r.abort()
@@ -46,11 +53,44 @@ test('No weights · official connection double, owner draft, exhaustion, disconn
     assert.equal(calls.length,0)
     await press('I use ChatGPT')
     await width()
+    const opened=page.context().waitForEvent('page',{timeout:4500})
     await press('Sign in with ChatGPT')
-    assert.equal(await page.getByRole('link',{name:'Continue with ChatGPT'}).getAttribute('href'),'https://auth.openai.com/synthetic')
-    auth.state='authorized';auth.profile='fictional'
+    const tab=await opened
+    await tab.waitForURL('https://auth.openai.com/synthetic',{timeout:4500})
+    assert(await tab.evaluate(()=>window.opener===null))
+    await tab.goto(new URL('/objectives',app.url).href)
+    assert(await tab.evaluate(()=>!sessionStorage.getItem('planetary.first-owner')))
+    assert(await page.evaluate(()=>!!sessionStorage.getItem('planetary.first-owner')))
+    await tab.close()
+    await page.bringToFront()
+    assert.equal(handoffs,1)
+    await page.getByText('OpenAI showed an error or blocked access?').click()
+    await page.getByText(/administrator controls which apps/).waitFor()
+    await press('Cancel sign-in')
+    assert.equal(calls.length,0)
+    await page.evaluate(()=>{window.open=()=>null})
+    await press('Sign in with ChatGPT')
     await press('Check sign-in')
+    assert.equal(handoffs,1)
+    assert.equal(await page.getByRole('link',{name:'Continue with ChatGPT'}).getAttribute('href'),'https://auth.openai.com/synthetic')
+    const readRevision=()=>page.evaluate(async()=>{
+      const read=await fetch('/api/objectives',{headers:{authorization:'Bearer '+sessionStorage.getItem('planetary.first-owner')}})
+      return (await read.json()).revision
+    })
+    const revision=await readRevision()
+    assert.ok(revision)
+    auth.state='authorized';auth.profile='fictional'
+    await page.evaluate(()=>window.dispatchEvent(new Event('focus')))
+    await page.getByText(/ChatGPT connected/).waitFor()
+    assert.equal(await page.getByRole('link',{name:'Continue with ChatGPT'}).count(),0)
+    assert.equal(await button('Check sign-in').count(),0)
+    assert.equal(auth.models.length,0)
+    assert.equal(calls.length,0)
+    await page.reload()
+    await page.getByText(/ChatGPT connected/).waitFor()
+    assert.equal(await readRevision(),revision)
     await press('Check available options')
+    await page.getByText(/1 model available/).waitFor()
     assert(await button('Preview a short test').isDisabled())
     await page.getByLabel('What may leave this computer?').selectOption('each')
     await press('Save preferences')

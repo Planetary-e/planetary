@@ -14,3 +14,4 @@
 .eight-review {background:#e9eedf;padding:18px;border-radius:16px}
 .eight-review pre {font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;max-height:42vh;overflow:auto;background:white;border-radius:10px;padding:14px}
 .eight-pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
+.ob .eight a.button-primary {color:white;text-decoration:none}
