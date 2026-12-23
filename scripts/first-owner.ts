@@ -1,4 +1,5 @@
 import {execution} from '../src/eight/execution.ts'
+import type {Meter} from '../src/eight/project-budget.ts'
 import {allRoles,allLocal,localModel,macRoles,type ProjectTurn} from '../src/eight/mac-roles.ts'
 import {nodeAgent} from '../src/eight/node-agent.ts'
 import {assistant,type Setup} from '../src/eight/assistant.ts'
@@ -33,7 +34,8 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
   const store=firstStore(name,Date.now,personal)
   if(alpha4&&!store.workspace())store.saveWorkspace(fresh(Date.now(),personal))
   requireThat(!setup||!!options)
-  const eight=setup&&assistant(nodeDirectory('a',name),store,setup)
+  let meter:Meter|undefined
+  const eight=setup&&assistant(nodeDirectory('a',name),store,setup,()=>meter)
   requireThat(!personal||eight&&store.workspace()?.personal===true)
   const agent=personal?nodeAgent(undefined,undefined,eight?.agentRequest,eight?.authorizeChat):undefined
   function assignments(){
@@ -85,6 +87,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
   })
   const queue=personal?execution({...actions,state:()=>workspace()!,roles:assignments,storage:store.executionStore(),
     available:()=>!closed&&!active&&connections?.state().mode==='off'&&(!agent?.status()||agent.status()?.ms!==undefined)}):undefined
+  meter=queue?.meter
   const attached=()=>({connections:connections?.state(),paired:(pair||connections?.session())?true:undefined})
   const seven=!eight&&!!connections&&process.env.PLANETARY_SEVEN==='1'
   // The transcript is only projected into the personal desktop session.
@@ -191,7 +194,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
             prepare()
           }else{
             if(command.kind==='ask')requireThat(!!command.chat===!!eight?.status().config.macChat)
-            agent.submit(command,desktop(display(state,now)),current,roles,record)
+            agent.submit(command,desktop(display(state,now)),current,roles,record,meter)
           }
           res.setHeader('Content-Type','application/json')
           res.end(JSON.stringify(localStatus()))

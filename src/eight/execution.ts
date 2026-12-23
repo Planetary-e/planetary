@@ -4,6 +4,7 @@ import {shape} from '../tools/contract.ts'
 import {display,type Workspace} from '../objective/workspace.ts'
 import {isMessageBody} from '../mail.ts'
 import {nodeAgent} from './node-agent.ts'
+import {budget,ProjectLimit,type Accounts,type Limits} from './project-budget.ts'
 import {hybrid,type Assignments,type ProjectTurn} from './mac-roles.ts'
 import {readReply,wireId,type Receipt,type Preview} from './mail-reply.ts'
 import {BeforeHandoff,address,searchIndex,type Catalog,type Lookup,type Outbox,type Source} from './project-tools.ts'
@@ -13,10 +14,10 @@ export type Task=
   | {kind:'outreach',to:string,subject:string,body:string,replyTo?:string}
   | {kind:'schedule',instruction:string}
 type Phase='queued'|'running'|'paused'|'done'|'accepted'|'uncertain'|'failed'|'attention'|'cancelled'|'expired'
-type Job={id:string,project:string,task:Task,phase:Phase,at:number,due:number,until:number,deadline:number,
+type Job={id:string,project:string,task:Task,phase:Phase,at:number,due:number,until:number,deadline:number,reason?:string,
   seal:string,roles?:Assignments,mail?:string,receipt?:Receipt,steps:ProjectTurn[],sources?:Source[],calls:number,threadSize:number}
-type Ledger={stamp:number,jobs:Job[],holds?:{key:string,until:number}[]}
-type Command={op:string,token:string,project:string,approved?:true,task?:Task,due?:number,id?:string,
+type Ledger=Accounts & {stamp:number,jobs:Job[],holds?:{key:string,until:number}[]}
+type Command={op:string,token:string,project:string,approved?:true,limits?:Limits,task?:Task,due?:number,id?:string,
   raw?:string,decision?:'record'|'followup'|'declined'|'withdrawn',attachment?:boolean}
 type Host={state:()=>Workspace,roles:()=>Assignments|undefined,available:()=>boolean,
   storage:{read:()=>Ledger|undefined,save:(ledger:Ledger)=>void},clock?:()=>number,
@@ -56,6 +57,7 @@ export function execution(host:Host){
   const lookup=host.lookup??searchIndex()
   let busy:Promise<void>|undefined,active:{id:string,control:AbortController}|undefined
   let closed=false,version=randomUUID(),timer:NodeJS.Timeout|undefined
+  const resources=budget(ledger,now,()=>host.storage.save(ledger))
   function save(){
     ledger.stamp=now()
     host.storage.save(ledger)
@@ -68,14 +70,14 @@ export function execution(host:Host){
   // Remove inputs and outputs if their project scope changes. Keep only a
   // non-content receipt for potentially dispatched mail.
   function reconcile(){
-    if(!ledger.jobs.length&&!ledger.holds?.length)return
+    if(!ledger.jobs.length&&!ledger.holds?.length&&!ledger.budgets?.length)return
     const time=now(),state=host.state()
-    let changed=false
+    let changed=resources.prune(state.goals.map(g=>g.id))
     const rollback=time<ledger.stamp
     if(ledger.holds){
       const size=ledger.holds.length
       ledger.holds=ledger.holds.filter(item=>item.until>time)
-      changed=size!==ledger.holds.length
+      changed||=size!==ledger.holds.length
     }
     ledger.jobs=ledger.jobs.filter(j=>{
       const project=state.goals.some(g=>g.id===j.project)
@@ -108,7 +110,7 @@ export function execution(host:Host){
     j.phase=j.task.kind==='outreach'?'uncertain':j.task.kind==='schedule'?'paused':'failed'
   }
   reconcile()
-  if(ledger.jobs.length)save()
+  if(ledger.jobs.length||ledger.budgets?.length)save()
   function snapshot(){
     reconcile()
     const state=host.state(),project=state.selected
@@ -117,6 +119,7 @@ export function execution(host:Host){
     const local=roles&&!hybrid(roles)?roles:undefined
     const sender=box&&{from:box.from,recipients:box.recipients}
     return {project,local,sender,token:hash([version,scope&&scope.seal,local,box?.version]),
+      resources:project?resources.status(project):undefined,
       jobs:ledger.jobs.filter(j=>j.project===project).map(({seal,mail,roles,receipt,...item})=>structuredClone({...item,
         received:receipt&&{from:receipt.from,ended:receipt.ended,reply:receipt.reply&&{
           body:receipt.reply.body,attachment:receipt.reply.attachment,followup:receipt.reply.followup}}})),
@@ -181,7 +184,11 @@ export function execution(host:Host){
   function change(cmd:Command,current:()=>boolean=()=>true){
     const status=snapshot(),time=now()
     requireThat(!closed&&cmd.project&&cmd.project===status.project&&cmd.token===status.token,'Work changed. Review it again.')
-    if(cmd.op==='add'){
+    if(cmd.op==='limits'){
+      shape(cmd,'approved,limits,op,project,token')
+      requireThat(cmd.approved===true&&cmd.limits&&host.state().goals.some(g=>g.id===cmd.project&&!g.closed))
+      resources.configure(cmd.project,cmd.limits)
+    }else if(cmd.op==='add'){
       shape(cmd,'approved,due,op,project,task,token')
       const scope=inspect(host.state(),cmd.project,time)
       const due=cmd.due===0?time:cmd.due
@@ -230,7 +237,7 @@ export function execution(host:Host){
       }
       else if(cmd.op==='cancel'&&pending(j))stop(j,'cancelled')
       else if(cmd.op==='pause'&&j.task.kind==='schedule'&&['queued','running'].includes(j.phase))stop(j,'paused')
-      else if(cmd.op==='resume'&&j.phase==='paused')j.phase='queued'
+      else if(cmd.op==='resume'&&j.phase==='paused'){delete j.reason;j.phase='queued'}
       else requireThat(false)
     }
     save()
@@ -254,11 +261,12 @@ export function execution(host:Host){
         const box=host.outbox?.()
         requireThat(box&&box.version===j.mail&&box.recipients.includes(task.to))
         const thread=j.receipt?.ancestors
-        await box.send({to:task.to,subject:task.subject,body:task.body,...(thread?.length&&{thread})},j.id,signal,valid)
+        await resources.run(j.project,'email',signal,s=>
+          box.send({to:task.to,subject:task.subject,body:task.body,...(thread?.length&&{thread})},j.id,s,valid),{to:task.to,until:j.until})
         requireThat(valid())
         j.phase='accepted'
       }else if(task.kind==='research'){
-        const results=await lookup(task.catalog,task.query,signal)
+        const results=await resources.run(j.project,'search',signal,s=>lookup(task.catalog,task.query,s))
         requireThat(valid())
         j.sources=results
         j.phase=results.length?'done':'attention'
@@ -276,21 +284,25 @@ export function execution(host:Host){
         try{
           let result:ProjectTurn|undefined
           agent.submit({kind:'ask',approved:true,previous:null,project:j.project,message},view,
-            ()=>valid()&&hash([host.roles()])===hash([j.roles]),j.roles,(_,turn)=>{result=turn})
+            ()=>valid()&&hash([host.roles()])===hash([j.roles]),j.roles,(_,turn)=>{result=turn},resources.run)
           await agent.whenIdle()
-          requireThat(valid()&&result&&hash([host.roles()])===hash([j.roles]))
+          requireThat(valid()&&hash([host.roles()])===hash([j.roles]))
           j.calls+=agent.status()?.usage.completed??0
+          if(agent.status()?.limited)throw new ProjectLimit(agent.status()?.error)
+          requireThat(result)
           j.steps.push(result)
           const completed=result
           const next=completed.work?.next
           if(!result.work?.actions.includes('reviewed')||result.work.propose||agent.status()?.outcome?.question)j.phase='attention'
           else if(!next)j.phase='done'
           else if(j.steps.some(step=>step.message.toLowerCase()===next.toLowerCase()||step!==completed&&(step.answer===completed.answer||step.work?.next?.toLowerCase()===next.toLowerCase())))j.phase='attention'
+          else if(resources.status(j.project).limits.review){j.phase='paused';j.reason='Review this step before continuing.'}
           else j.phase='queued'
         }finally{signal.removeEventListener('abort',abort);await agent.close()}
       }
     }catch(error){
-      if(j.phase==='running'&&error instanceof BeforeHandoff)j.phase='failed'
+      if(j.phase==='running'&&error instanceof ProjectLimit){j.phase='paused';j.reason=error.message}
+      else if(j.phase==='running'&&error instanceof BeforeHandoff)j.phase='failed'
       else if(j.phase==='running')stop(j,'failed')
     }finally{
       active=undefined
@@ -308,7 +320,7 @@ export function execution(host:Host){
   function start(){
     timer=setInterval(()=>{try{void tick()?.catch(()=>{closed=true})}catch{closed=true}},2000).unref()
   }
-  return {change,snapshot,tick,start,reconcile,
-    clear(){active?.control.abort();ledger.jobs=[];delete ledger.holds;save()},
+  return {change,snapshot,tick,start,reconcile,meter:resources.run,
+    clear(){active?.control.abort();ledger.jobs=[];delete ledger.holds;delete ledger.budgets;save()},
     async close(){closed=true;clearInterval(timer);active?.control.abort();await busy}}
 }

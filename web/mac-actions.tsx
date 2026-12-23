@@ -6,6 +6,7 @@ import type {execution,Task} from '../src/eight/execution.ts'
 import type {Proposal} from '../src/eight/mac-roles.ts'
 import type {Catalog} from '../src/eight/project-tools.ts'
 import {SymbolIcon} from './mac-art.tsx'
+import {ProjectLimits} from './mac-limits.tsx'
 
 type List=ReturnType<ReturnType<typeof execution>['snapshot']>
 const names={research:'Web research',outreach:'Email',schedule:'Local work'}
@@ -155,11 +156,14 @@ export function ProjectActions({node,project,seed,insert}:Props){
             <div className="exec-buttons">{(['research','outreach','schedule'] as const).map(kind=>
               <button onClick={()=>select(kind,kind==='outreach'?seed:'')} key={kind}>{names[kind]}</button>)}</div>
             {!jobs.length&&<p>Look up public sources, send an approved message or set work aside for later. Results stay on this Mac for up to seven days.</p>}
+            {list?.resources&&<ProjectLimits key={JSON.stringify([project,list.resources.limits])} {...list.resources}
+              save={limits=>void load({op:'limits',approved:true,limits})}/>}
             {jobs.slice().reverse().map(j=>{
               const t=j.task
               const control=(op:string,name:string)=><button onClick={()=>void load({op,id:j.id})}>{name}</button>
               return <article key={j.id}>
                 <div className="exec-status"><strong>{names[t.kind]}</strong><span>{phases[j.phase]}</span></div>
+                {j.reason&&j.phase==='paused'&&<small>{j.reason}</small>}
                 <small>{new Date(j.due).toLocaleString()}{j.calls>0?' · '+j.calls+' local calls':''}</small>
                 <p>{t.kind==='outreach'?t.to+' · '+t.subject:t.kind==='research'?t.query:t.instruction}</p>
                 {t.kind==='outreach'&&t.body&&<details><summary>Message</summary><p>{t.body}</p></details>}
