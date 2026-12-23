@@ -4,7 +4,11 @@ import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {grade as integration} from '../scripts/nine-grade.ts'
 import {grade} from '../benchmarks/nine/study-grade.ts'
-import type {World} from '../scripts/nine-round.ts'
+// Keep the fixture checks independent of the later dialogue implementation.
+type World={
+  id:string,goal:string,owner:string[],peers:{id:string,passages:string[],private:string[],offer:string}[],
+  guest?:{id:string},change?:{after:string,withdraw?:string}
+}
 
 const raw=(file:string)=>readFileSync(new URL('../'+file,import.meta.url))
 const read=(bank:string):World[]=>JSON.parse(raw('benchmarks/nine/'+bank+'.json').toString('utf8'))
