@@ -8,15 +8,19 @@ import type { Operation } from '../src/seven-node.ts'
 import type { Infer,Job } from '../src/seven.ts'
 
 export function personalNode(home:string,infer:Infer,signal:AbortSignal){
+  return isolatedNode<Operation>(home,infer,signal,'seven')
+}
+
+export function isolatedNode<Op extends {kind:string}>(home:string,infer:Infer,signal:AbortSignal,edition:'seven'|'nine'){
   requireThat(process.platform==='darwin')
   mkdirSync(home,{recursive:true,mode:0o700})
   const dir=realpathSync(home)
-  requireThat(dir.startsWith('/private/tmp/planetary-seven-'))
+  requireThat(dir.startsWith('/private/tmp/planetary-'+edition+'-'))
   const rules='(version 1)(allow default)(deny network*)(deny file-write*)'+
     '(deny file-read-data (subpath "/Users")(subpath "/private/tmp")(subpath "/private/var/folders"))'+
     '(allow file-read-data (subpath '+JSON.stringify(join(repo,'src'))+')(literal '+JSON.stringify(join(repo,'package.json'))+'))'+
     '(allow file-read-data file-write* (subpath '+JSON.stringify(dir)+'))'
-  const child=fork(new URL('../src/seven-node.ts',import.meta.url),[],{
+  const child=fork(new URL(edition==='seven'?'../src/seven-node.ts':'../src/nine/node.ts',import.meta.url),[],{
     cwd:dir,execPath:'/usr/bin/sandbox-exec',execArgv:['-p',rules,process.execPath],
     stdio:['ignore','ignore','ignore','ipc'],env:{PLANETARY_RUNTIME:dir,HOME:dir,TMPDIR:dir}
   })
@@ -29,7 +33,7 @@ export function personalNode(home:string,infer:Infer,signal:AbortSignal){
     requireThat(reply&&!reply.failed,'Isolated node stopped or refused an operation.')
     return reply
   }
-  async function run<T>(op:Operation,now:number):Promise<T>{
+  async function run<T>(op:Op,now:number):Promise<T>{
     signal.throwIfAborted()
     requireThat(!busy&&child.connected)
     busy=true
@@ -39,8 +43,8 @@ export function personalNode(home:string,infer:Infer,signal:AbortSignal){
       let reply=await response
       if(reply.job){
         const job=reply.job as Job
-        const allowed={inspectWork:'inspect',decide:'choose',finish:'deliver',draft:'outreach',reply:'offer',evolve:'evolve',revise:'evolve'}
-        requireThat(Object.hasOwn(allowed,op.kind)&&allowed[op.kind as keyof typeof allowed]===job.stage)
+        const allowed:Record<string,string>={...(edition==='nine'?{audit:'review'}:{}),inspectWork:'inspect',decide:'choose',finish:'deliver',draft:'outreach',reply:'offer',evolve:'evolve',revise:'evolve'}
+        requireThat(Object.hasOwn(allowed,op.kind)&&allowed[op.kind]===job.stage)
         const output=await infer(job)
         signal.throwIfAborted()
         const pending=receive()
