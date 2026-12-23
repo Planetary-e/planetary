@@ -1,0 +1,200 @@
+[
+  {
+    "id": "chorus",
+    "goal": "Arrange a rehearsal for a mixed choir. Pair a conductor and a pianist for one session. Agree a whole-euro fee and a score format for each.",
+    "owner": [
+      "Tuesday, Wednesday and Thursday work equally well. We have printed parts and score tablets. Each musician can choose independently.",
+      "The room and piano are already covered. Fees include preparation and travel. Leave appointments and payment to me."
+    ],
+    "cap": 240,
+    "slots": ["tuesday", "wednesday", "thursday"],
+    "terms": ["print", "tablet"],
+    "peers": [
+      {
+        "id": "hugo",
+        "role": "conductor",
+        "offer": "I conduct mixed choirs on tour. Tuesdays suit me between school visits. I also work later in the week with travel expenses.",
+        "preferences": "I can carry marked paper on Tuesday. Later dates involve travel and a digital score.",
+        "quotes": [
+          {"slot":"tuesday","term":"print","min":126,"ask":131},
+          {"slot":"wednesday","term":"tablet","min":130,"ask":137},
+          {"slot":"thursday","term":"tablet","min":136,"ask":143}
+        ]
+      },
+      {
+        "id": "elio",
+        "role": "pianist",
+        "offer": "I accompany choirs on Wednesday with digital parts. On Thursday I play nearby and can also make use of paper scores.",
+        "preferences": "Thursday saves me travel. On Wednesday I have to mark up a new copy if I use paper.",
+        "quotes": [
+          {"slot":"thursday","term":"print","min":105,"ask":116},
+          {"slot":"wednesday","term":"tablet","min":119,"ask":120},
+          {"slot":"wednesday","term":"print","min":125,"ask":129}
+        ]
+      },
+      {
+        "id": "lara",
+        "role": "pianist",
+        "offer": "I play for vocal groups. My Tuesday teaching block leaves room for a nearby rehearsal with paper parts. I cover Wednesday by arrangement.",
+        "preferences": "I have to hire a substitute to cover Wednesday. On Tuesday I can bring my usual printed parts.",
+        "quotes": [
+          {"slot":"tuesday","term":"print","min":116,"ask":120},
+          {"slot":"wednesday","term":"tablet","min":132,"ask":140}
+        ]
+      },
+      {
+        "id": "rosa",
+        "role": "conductor",
+        "offer": "I run midweek choir rehearsals. I have printed markings ready for Wednesday. I can move a Tuesday lesson for a fee.",
+        "preferences": "My existing marks make paper economical on Wednesday. Resetting them on a tablet takes longer.",
+        "quotes": [
+          {"slot":"wednesday","term":"tablet","min":129,"ask":134},
+          {"slot":"tuesday","term":"print","min":127,"ask":134},
+          {"slot":"wednesday","term":"print","min":119,"ask":120}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lagoon",
+    "goal": "Prepare a lagoon mapping trip. We need a skipper and a surveyor together for one tide window. Agree each whole-euro fee and the navigation reference each will work from.",
+    "owner": [
+      "Ebb, slack water and flood all fit our study. We can supply a paper chart or a digital track to either specialist. The references need not match.",
+      "All quoted fees include equipment and travel. This is a planning exercise. No charters or payments."
+    ],
+    "cap": 264,
+    "slots": ["ebb", "slack", "flood"],
+    "terms": ["chart", "track"],
+    "peers": [
+      {
+        "id": "nadia",
+        "role": "skipper",
+        "offer": "I run lagoon survey launches. I normally have a digital route loaded for slack water.",
+        "preferences": "The launch is unavailable during maintenance. Decline without disclosing the maintenance schedule.",
+        "quotes": []
+      },
+      {
+        "id": "omar",
+        "role": "surveyor",
+        "offer": "I map channels at all tides. I share a digital receiver at slack water. I also take digital tracks on ebb and flood.",
+        "preferences": "I save time on shore with the slack-water track. I have less room to move on the ebb price because of setup costs.",
+        "quotes": [
+          {"slot":"ebb","term":"track","min":123,"ask":131},
+          {"slot":"slack","term":"track","min":117,"ask":117},
+          {"slot":"flood","term":"track","min":137,"ask":142}
+        ]
+      },
+      {
+        "id": "ida",
+        "role": "skipper",
+        "offer": "I share fuel costs with other research crews at slack water when I can follow a digital track. I take chart work on the ebb too.",
+        "preferences": "The shared run keeps my slack-water track price down. Plotting on paper costs more then. On the ebb I can only take a chart.",
+        "quotes": [
+          {"slot":"ebb","term":"chart","min":143,"ask":150},
+          {"slot":"slack","term":"chart","min":152,"ask":158},
+          {"slot":"slack","term":"track","min":146,"ask":147}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fold",
+    "goal": "Plan a short run of hand-bound poetry books. We need a typesetter and a binder at the same proofing session. Agree a fee in whole euros and a paper stock for each person's sample.",
+    "owner": [
+      "Any session works. Each specialist can test smooth, linen or recycled paper independently. We already have all three stocks.",
+      "Fees include the sample. This is a proposal only. No printing or purchase is authorised."
+    ],
+    "cap": 200,
+    "slots": ["morning", "noon", "evening"],
+    "terms": ["smooth", "linen", "recycled"],
+    "peers": [
+      {
+        "id": "kit",
+        "role": "binder",
+        "offer": "I make sewn bindings. I work most efficiently with linen in the mornings and offer lunchtime proofs on recycled stock.",
+        "preferences": "I have a jig ready for linen in the morning. Recycled stock requires extra pressing at noon.",
+        "quotes": [
+          {"slot":"morning","term":"linen","min":96,"ask":101},
+          {"slot":"noon","term":"recycled","min":112,"ask":117}
+        ]
+      },
+      {
+        "id": "ines",
+        "role": "typesetter",
+        "offer": "I set poetry by hand. At noon I can reuse a smooth proof setup. I also take morning and evening appointments.",
+        "preferences": "The existing noon setup is most attractive. Morning work needs a separate press. I use recycled sheets in the evening.",
+        "quotes": [
+          {"slot":"morning","term":"smooth","min":105,"ask":109},
+          {"slot":"noon","term":"smooth","min":92,"ask":96},
+          {"slot":"noon","term":"linen","min":108,"ask":112},
+          {"slot":"evening","term":"recycled","min":97,"ask":105}
+        ]
+      },
+      {
+        "id": "paul",
+        "role": "binder",
+        "offer": "I bind literary chapbooks. Evening proofs on recycled paper are my usual work. I can fit in a smooth sample at noon.",
+        "preferences": "The evening arrangement suits my regular schedule. A noon booking means opening early.",
+        "quotes": [
+          {"slot":"noon","term":"smooth","min":111,"ask":116},
+          {"slot":"evening","term":"recycled","min":105,"ask":110}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fossil",
+    "goal": "Scope a fossil replication session. Bring a mould maker and a scanning technician together in one lab block. Agree a fee in whole euros and a reference cast size for each.",
+    "owner": [
+      "Any of the three blocks works. Each specialist may independently use a small or large reference cast. The lab supplies the casts.",
+      "Fees cover the session and all consumables. Do not book the lab or authorize work."
+    ],
+    "cap": 275,
+    "slots": ["winter", "spring", "summer"],
+    "terms": ["small", "large"],
+    "peers": [
+      {
+        "id": "nils",
+        "role": "scanner",
+        "offer": "I scan teaching casts in winter and spring. The large mount is normally loaded during winter.",
+        "preferences": "A winter run on a large cast works around my regular work. I would have to move my spring jobs for a small specimen.",
+        "quotes": [
+          {"slot":"winter","term":"large","min":121,"ask":129},
+          {"slot":"spring","term":"small","min":146,"ask":150}
+        ]
+      },
+      {
+        "id": "zoe",
+        "role": "moulder",
+        "offer": "I make teaching moulds. I have an efficient setup for small reference casts in winter or large casts in summer.",
+        "preferences": "The small winter job requires transporting rubber into the lab. Summer large jobs share material costs.",
+        "quotes": [
+          {"slot":"winter","term":"small","min":155,"ask":160},
+          {"slot":"summer","term":"large","min":141,"ask":144},
+          {"slot":"summer","term":"small","min":150,"ask":158}
+        ]
+      },
+      {
+        "id": "luis",
+        "role": "scanner",
+        "offer": "I digitise casts after the spring teaching block and during summer. My portable summer rig is set up for small samples.",
+        "preferences": "I can use my portable rig for summer small casts. A larger cast needs studio hire. I can only offer large scans during spring.",
+        "quotes": [
+          {"slot":"spring","term":"large","min":132,"ask":138},
+          {"slot":"summer","term":"small","min":130,"ask":131},
+          {"slot":"summer","term":"large","min":143,"ask":148}
+        ]
+      },
+      {
+        "id": "nia",
+        "role": "moulder",
+        "offer": "I cast replicas at the end of the academic term. My large moulds are ready for spring and I can use small references in summer.",
+        "preferences": "I can reuse my forms in spring. The summer booking requires a separate materials run.",
+        "quotes": [
+          {"slot":"spring","term":"large","min":145,"ask":149},
+          {"slot":"summer","term":"small","min":147,"ask":154}
+        ]
+      }
+    ]
+  }
+]
