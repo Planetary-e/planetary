@@ -2,6 +2,10 @@
 
 **Agreed December 12, 2026 and expanded December 13.** Help people without technical expertise achieve something together, even when they start without knowing who can help. The planning horizon is approximately 18 months from kickoff. Workstreams overlap. Timing, community selection and thresholds depend on evidence and team capacity.
 
+## Alpha 9 · Network intelligence
+
+[Trial and first week](docs/alpha-9.md) · Verify source attribution and recover missed obligations before promoting automatic outreach. Compare the same model with personal memory alone and with relationship context. Verify that fewer contacts preserve outcomes. Keep imported email out of inference and review device enrollment separately.
+
 ## Alpha 8 · Universal onboarding
 
 [Start without AI](docs/alpha-8.md) and keep working when a provider disappears. The [first checks](docs/experiments/EXP-139.md) exposed a local planning failure after a successful short test. Validate a real sign-in only with separate permission. Measure time to useful work with people before claiming a five-minute setup. Compare simpler and mixed assignments on fresh work before automating any recommendation.

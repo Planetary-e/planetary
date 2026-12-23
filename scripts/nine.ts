@@ -29,12 +29,16 @@ if(import.meta.main){
   const [world]:World[]=JSON.parse(readFileSync('benchmarks/nine/projects.json','utf8'))
   const signal=AbortSignal.timeout(demoLimits.ms)
   const engine=await local(signal,!process.argv.includes('--quick'))
-  const host={...engine,limits:demoLimits,now:Date.now(),root,signal}
+  let other:Awaited<ReturnType<typeof local>>|undefined
   try{
+    if(process.argv.includes('--mixed'))other=await local(signal,false,'qwen')
+    const select=(id:string)=>id==='owner'||!other?engine:other
+    const host={limits:demoLimits,now:Date.now(),root,signal,model:(id:string)=>select(id).model(),
+      infer:(id:string)=>select(id).infer(id),tokens:()=>engine.tokens()+(other?.tokens()??0)}
     const result=await project(world,{...initial,noGuest:process.argv.includes('--no-guest')},host)
     const sources=result.records.filter(r=>r.position==='contribute').map(r=>r.id)
     const score=grade(world.id,result.artifact,result.contacts,sources)
     console.log(result.events,score)
-    writeFileSync(join(root,'result.json'),JSON.stringify({result,score,ledger:engine.ledger,startup:engine.startup},null,2))
-  }finally{await engine.close()}
+    writeFileSync(join(root,'result.json'),JSON.stringify({result,score,ledger:[...engine.ledger,...other?.ledger??[]],owner:engine.model(),peer:select('peer').model(),startup:engine.startup+(other?.startup??0)},null,2))
+  }finally{await Promise.all([engine.close(),other?.close()])}
 }

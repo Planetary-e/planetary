@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 9 · Independent network trial
+
+[Trial guide](alpha-9.md) · Mac owners can review direct email replies and set optional project limits. The isolated research network exercises multi-turn consultation, project-specific learning and a review before delivery. A matched exploratory study uses the [frozen protocol](alpha-9-protocol.md). The first automatic passes failed independent reading. No learning improvement or real-world deployment is established.
+
 ## Mac packaging · One installed application
 
 Spotlight treated each expanded backup and the release build as another app. [The Mac build and installer](mac-app.md#build-and-check) now keep a ZIP in the checkout, replace the signed bundle in home Applications and retain compressed rollback copies outside the checkout. The fictional workspace reuses a separate window inside the same app with its own nonpersistent WebKit store, service and data directory. Closing that window ends its service.

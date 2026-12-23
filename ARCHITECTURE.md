@@ -1,5 +1,7 @@
 # Architecture and privacy
 
+[Decision 118](docs/decisions/118-network-dialogue.md) separates network participants from internal specialists. A local broker mediates isolated owners, exact evidence release and actual loopback delivery. The personal Mac dispatcher enforces optional project limits. The study is a separate synthetic execution path.
+
 The [personal Mac node](docs/decisions/117-mac-node.md) runs one shared dispatcher for all model configurations. Roles can ask isolated specialists for findings. The local service owns tool access, cancellation, authority checks and the encrypted [project actions](docs/mac-app.md#project-actions) queue. No model can issue a dispatch grant.
 
 [Contributor sessions](docs/alpha-8-dialogue.md) keep the original deadline, project and request identifier through an optional clarification. A partial reply cannot become a final answer. Neither side configures the other’s assistance. The trusted local transport supervisor still sees exchange content.
