@@ -176,7 +176,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           shape(data,'command,revision')
           requireThat(!active&&!res.destroyed&&connections?.state().mode==='off')
           res.setHeader('Content-Type','application/json')
-          res.end(JSON.stringify(queue.change(command)))
+          res.end(JSON.stringify(await queue.change(command,()=>!closed&&!active&&!res.destroyed&&expected===revision&&connections?.state().mode==='off')))
           return
         }
         if(local){

@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
+import type {Preview} from '../src/eight/mail-reply.ts'
 import type {NodeSession} from './mac-agent.tsx'
 import type {execution,Task} from '../src/eight/execution.ts'
 import type {Proposal} from '../src/eight/mac-roles.ts'
@@ -19,31 +20,63 @@ export function ProjectActions({node,project,seed,insert}:Props){
   const [text,write]=useState('')
   const [to,address]=useState('')
   const [subject,title]=useState('')
+  const [replyTo,follow]=useState<string>()
+  const [preview,review]=useState<(Preview&{id:string,token:string,raw:string})>()
+  const [attachment,include]=useState(false)
   const [catalog,source]=useState<Catalog>('Wikipedia')
   const [date,when]=useState('')
   const dialog=useRef<HTMLDialogElement>(null)
   const stamp=useRef(0)
   const consent=useRef<string|undefined>(undefined)
   const headers={authorization:'Bearer '+node.token,'x-planetary-revision':node.revision,'content-type':'application/json'}
-  async function load(command?:object){
+  async function load(command?:object,token=mode?consent.current:list?.token){
     const seq=++stamp.current
     if(command){wait(true);warn('')}
     try{
       const response=await fetch('/api/execution',{method:command?'POST':'GET',headers,credentials:'omit',
         redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6000),
-        body:command?JSON.stringify({revision:node.revision,command:{...command,project,token:mode?consent.current:list?.token}}):undefined})
+        body:command?JSON.stringify({revision:node.revision,command:{...command,project,token}}):undefined})
       const data=await response.json()
       if(!response.ok||data.project!==project)throw Error(data.error||'Open this project again.')
-      if(seq===stamp.current)set(data)
-      if(command)choose(undefined)
+      if(seq===stamp.current){
+        const {review:pending,...current}=data
+        set(current)
+        if(command){
+          choose(undefined)
+          review(undefined)
+          include(false)
+        }
+        if(pending&&dialog.current?.open)return pending as Preview
+      }
     }catch(e){
       if(seq===stamp.current){
         warn(command&&e instanceof Error?e.message:'Refresh the project to check its status.')
+        review(undefined)
         set(undefined)
       }
     }finally{if(command)wait(false)}
   }
+  async function read(id:string,file:File){
+    const token=list?.token
+    if(!token||!file.name.toLowerCase().endsWith('.eml')||!file.size||file.size>49152){
+      warn('Choose one .eml file up to 48 KB.')
+      return
+    }
+    const raw=btoa(String.fromCharCode(...new Uint8Array(await file.arrayBuffer())))
+    const data=await load({op:'previewReply',id,raw},token)
+    if(data&&dialog.current?.open)review({...data,id,raw,token})
+  }
+  function saveReply(decision:'record'|'followup'|'declined'|'withdrawn'){
+    if(!preview)return
+    const {id,raw,token}=preview
+    void load({op:'importReply',id,raw,decision,approved:true,attachment},token)
+  }
+  useEffect(()=>{
+    if(preview&&preview.token!==list?.token)review(undefined)
+  },[list?.token,preview])
   function select(kind:Proposal,value=''){
+    follow(undefined)
+    review(undefined)
     consent.current=list?.token
     choose(kind)
     write(value)
@@ -75,7 +108,7 @@ export function ProjectActions({node,project,seed,insert}:Props){
   function approve(){
     if(!mode)return
     const task:Task=mode==='research'?{kind:mode,query:text.trim(),catalog}:mode==='outreach'?
-      {kind:mode,to,subject:subject.trim(),body:text.trim()}:{kind:mode,instruction:text.trim()}
+      {kind:mode,to,subject:subject.trim(),body:text.trim(),...(replyTo&&{replyTo})}:{kind:mode,instruction:text.trim()}
     void load({op:'add',approved:true,task,due})
   }
   function useResult(value:string){
@@ -86,7 +119,7 @@ export function ProjectActions({node,project,seed,insert}:Props){
   return <>
     <button className="light" onClick={()=>{choose(undefined);dialog.current?.showModal()}} aria-label="Project actions">
       Actions{jobs.length>0&&' · '+jobs.length}</button>
-    {createPortal(<dialog className="mac-panel execution" ref={dialog} aria-label="Project actions" onClose={()=>choose(undefined)}>
+    {createPortal(<dialog className="mac-panel execution" ref={dialog} aria-label="Project actions" onClose={()=>{choose(undefined);review(undefined)}}>
       <div className="mac-content">
         <div className="mac-heading"><h2>{mode?names[mode]:'Project actions'}</h2>
           <button aria-label="Close actions" onClick={()=>dialog.current?.close()}><SymbolIcon name="close"/></button>
@@ -98,16 +131,18 @@ export function ProjectActions({node,project,seed,insert}:Props){
               <select value={catalog} onChange={e=>source(e.target.value as Catalog)}><option>Wikipedia</option><option>Crossref</option></select>
               <small>Only your query goes to {catalog}. The site also sees your connection. Use public terms.</small></label>}
             {mode==='outreach'&&(list?.sender?<><label>From {list.sender.from}
-              <select aria-label="Recipient" value={to} onChange={e=>address(e.target.value)}>
+              <select aria-label="Recipient" disabled={!!replyTo} value={to} onChange={e=>address(e.target.value)}>
                 <option value="">Choose a contact</option>{list.sender.recipients.map(contact=><option key={contact}>{contact}</option>)}
               </select></label>
               <input aria-label="Subject" placeholder="Subject" value={subject} maxLength={160} onChange={e=>title(e.target.value)}/>
-            </>:<p>Email is off. Set up your mail server and approved contacts in the private outreach file on this Mac.</p>)}
+            </>:<p>Email is off. Set up the relay and contacts in the private outreach file and store the password in Keychain.</p>)}
             {mode==='schedule'&&(list?.local?<label>Work on this Mac
               <small>Follows reviewed next steps locally until done, blocked or paused. Uses your current project context. No messages, web searches or purchases.</small></label>:
               <p>Choose Local AI or local models for all four roles to schedule work. Subscription calls need an active conversation.</p>)}
             <textarea value={text} aria-label={names[mode]} placeholder={mode==='research'?'What should I look up?':mode==='schedule'?'What should I work on?':'Message'}
               maxLength={mode==='research'?200:mode==='schedule'?800:4096} rows={mode==='research'?2:6} onChange={e=>write(e.target.value)}/>
+            {mode==='outreach'&&list?.sender&&<small>Explain your aim, who will see the reply, and any AI involvement.
+              {' '}<button onClick={()=>write(text+'\n\nNo app or account needed. Please reply in plain text. You can decline, correct or withdraw by email. Say if I may save your reply privately for this project for up to seven days, include any text attachment or ask one follow-up. Planetary keeps replies out of AI.')}>Add participation details</button></small>}
             <label>When <small>Leave blank to start now</small>
               <input type="datetime-local" value={date} onChange={e=>when(e.target.value)}/></label>
             <small>{mode==='outreach'?'One plain-text email to this contact. No automatic retries. ':''}
@@ -128,6 +163,47 @@ export function ProjectActions({node,project,seed,insert}:Props){
                 <small>{new Date(j.due).toLocaleString()}{j.calls>0?' · '+j.calls+' local calls':''}</small>
                 <p>{t.kind==='outreach'?t.to+' · '+t.subject:t.kind==='research'?t.query:t.instruction}</p>
                 {t.kind==='outreach'&&t.body&&<details><summary>Message</summary><p>{t.body}</p></details>}
+                {t.kind==='outreach'&&j.phase==='failed'&&<p>No mail handoff. Check relay settings and Keychain.</p>}
+                {t.kind==='outreach'&&j.phase==='accepted'&&j.received&&(j.received.ended?
+                  <p>{j.received.ended==='declined'?'Declined':'Withdrawn'} · Replies removed and contact stopped through {new Date(j.until).toLocaleString()}.</p>:
+                  <section>
+                    {j.received.reply&&<>
+                      <strong>Private reply · {t.to}</strong><p>{j.received.reply.body}</p>
+                      {j.received.reply.attachment&&<details><summary>{j.received.reply.attachment.name}</summary>
+                        <p>{j.received.reply.attachment.text}</p></details>}
+                      {j.received.reply.followup&&list?.sender?.from===j.received.from&&list.sender.recipients.includes(t.to)&&
+                        <button onClick={()=>{
+                          select('outreach');follow(j.id);address(t.to)
+                          title(/^Re: /i.test(t.subject)?t.subject:('Re: '+t.subject).slice(0,160))
+                        }}>Write follow-up</button>}
+                    </>}
+                    {preview?.id===j.id?<><strong>Review reply from {t.to}</strong><p>{preview.body}</p>
+                      <small>Check the sender and their permission in your mail app. Headers can be forged. Saving replaces any earlier answer to this email. Only you can see it here, until {new Date(j.until).toLocaleString()}. No AI or learning.</small>
+                      {preview.attachment&&<label><input type="checkbox" checked={attachment} onChange={e=>include(e.target.checked)}/>
+                        They permit saving {preview.attachment}</label>}
+                      <div className="exec-buttons">
+                        <button onClick={()=>saveReply('record')}>They permit saving</button>
+                        <button onClick={()=>saveReply('followup')}>They permit saving and one follow-up</button>
+                        <button onClick={()=>review(undefined)}>Discard</button>
+                      </div>
+                      <small>Either choice below clears all their replies and stops queued email to them on this project.</small>
+                      <div className="exec-buttons">
+                        <button onClick={()=>saveReply('declined')}>They declined</button>
+                        <button onClick={()=>saveReply('withdrawn')}>They withdrew</button>
+                      </div>
+                    </>:<>
+                      <label>Review a reply
+                        <input type="file" accept=".eml,message/rfc822" onChange={e=>{
+                          const file=e.target.files?.[0]
+                          e.target.value=''
+                          if(file)void read(j.id,file).catch(()=>warn('Could not read that file.'))
+                        }}/></label>
+                      <small>Choose one plain-text .eml file. No inbox access. Check new replies in your mail app before sending again.</small>
+                      <details><summary>End participation</summary>
+                        <p>Remove their replies and cancel pending email to this contact on this project.</p>
+                        {control('stopMail','Remove replies and stop contact')}</details>
+                    </>}
+                  </section>)}
                 {j.phase==='uncertain'&&<p>Check your mail server before sending again. Planetary will not retry.</p>}
                 {j.sources?.length===0&&<p>No sources found.</p>}
                 {list?.local&&!!j.sources?.length&&<button onClick={()=>{
@@ -147,7 +223,7 @@ export function ProjectActions({node,project,seed,insert}:Props){
                 <div className="exec-buttons">
                   {t.kind==='schedule'&&['queued','running'].includes(j.phase)&&control('pause','Pause')}
                   {j.phase==='paused'&&control('resume','Resume')}
-                  {['queued','running','paused'].includes(j.phase)?control('cancel','Cancel work'):control('remove','Remove')}
+                  {['queued','running','paused'].includes(j.phase)?control('cancel','Cancel work'):!j.received?.reply&&control('remove','Remove')}
                 </div>
               </article>
             })}
