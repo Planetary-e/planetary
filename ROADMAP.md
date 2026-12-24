@@ -1,5 +1,7 @@
 # Product roadmap · Network first
 
+After [the first generated analysis](docs/experiments/EXP-153.md), test when changing data invalidates an assumption. Compare a checked spreadsheet, fresh analysis and an approved program with fresh interpretation under equivalent budgets. Keep arbitrary packages, model downloads, hosted services and knowledge-backed client agents separate until each has a safe deployment path.
+
 [Alpha 10](docs/alpha-10.md) tests whether repeated decisions justify a reusable method. Keep the checklist path. Next compare against simple lookup on noisy material and include the effort of reviewing inputs.
 
 [EXP-152](docs/experiments/EXP-152.md) matched the direct answer on a small transfer set. Next measure how often a shortcut replaces a whole request in continuous work, how often it interrupts a conversation and whether a simpler rule would work as well.

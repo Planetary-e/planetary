@@ -1,3 +1,5 @@
+import {tableIn,sheetInstruction,sheetFor,type Analysis} from '../tools/sheet.ts'
+import {analyze} from '../tools/runner.ts'
 import {hint} from './language.ts'
 import {compareOffers,guidance,type Mode,type Estimate} from './negotiation.ts'
 import {draftBytes} from '../objective/contract.ts'
@@ -35,6 +37,9 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
     let comparison:ReturnType<typeof compareOffers>|undefined
     let negotiation:Estimate|undefined
     const advice=()=>comparison?verify+guidance(mode):''
+    const table=tableIn(message)
+    const prompt=table?instructions.replace('Use calculate with an integer expression in proposal. ',''):instructions
+    let analysis:Analysis|undefined
     const calculations:{expression:string,result:string}[]=[]
     const notes:string[]=[]
     const actions:WorkReceipt['actions']=[]
@@ -45,7 +50,7 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
     let propose:Proposal|undefined,followHint:WorkReceipt['followHint']
     let kind:'draft'|'answer'='answer',outcome:Outcome|undefined,phase:'blocked'|'complete'='blocked'
     const data=()=>JSON.stringify({...evidence,knowledge:[...evidence.knowledge,...notes],
-      ...(calculations.length&&{calculations}),comparison,candidate,...(propose&&{propose}),feedback})
+      ...(calculations.length&&{calculations}),comparison,analysis,candidate,...(propose&&{propose}),feedback})
     function block(question?:string){
       outcome={route:'owner',text:question?'I need one detail to continue.':'I stopped because the work was repeating. No unchecked draft was saved.',question}
     }
@@ -54,7 +59,7 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
       const available=tools
       const options=available?(search?' You may also choose read and put search terms in proposal for confirmed project notes.':' No note search.'):' All tools are now closed. Finish now.'
       const raw=JSON.parse(await send('doer',drafts.size?'revision':'draft',
-        {work:true,instructions:instructions+(available?compare:'')+advice()+followup+options,data:data()}))
+        {work:true,instructions:prompt+(available?compare:'')+advice()+followup+options+(available&&table?sheetInstruction:''),data:data()}))
       // Existing engines can still return their three-field answer.
       followHint=readCommitment?hint(message,raw.commitment,true):undefined
       if(readCommitment)delete raw.commitment
@@ -64,7 +69,8 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
       const action=legacy?'answer':propose?'draft':raw.action
       if(action==='calculate'||action==='read'||action==='compare'){
         if(!available||action==='read'&&!search){block();return 'blocked'}
-        argument=line(raw.proposal,action==='compare'?600:160)
+        argument=action==='calculate'&&table&&typeof raw.proposal==='string'&&raw.proposal.trimStart().startsWith('[')?
+          formatted(raw.proposal,2000):line(raw.proposal,action==='compare'?600:160)
         const key=action+':'+argument.toLowerCase().replace(/\s+/gu,'')
         if(requestKeys.has(key)){
           tools=false
@@ -98,6 +104,19 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
             feedback='Terms could not be compared. Ask for the missing information. Do not rely on an earlier check.'
           }
         }else if(op==='calculate'){
+          if(table&&argument.startsWith('[')){
+            try{
+              analysis=await analyze(sheetFor(argument,table),table,signal)
+              actions.push('calculated')
+              feedback=undefined
+            }catch{
+              signal.throwIfAborted()
+              analysis=undefined
+              tools=false
+              feedback='The tool could not run. Report the limitation. No tool was saved.'
+            }
+            return
+          }
           const result=calculate(argument)
           if(result){
             calculations.push({expression:argument,result:result.text})
@@ -115,7 +134,7 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
         return
       }
       requireThat(candidate)
-      const review=JSON.parse(await send('reviewer','review',{reflection:true,instructions:audit+advice()+followup,data:data()}))
+      const review=JSON.parse(await send('reviewer','review',{reflection:true,instructions:audit+advice()+followup+(analysis?' Verify the tool formulas, labels and output independently against the input table before accepting. Columns and previous results start at 1.':''),data:data()}))
       exact(review,'decision,feedback')
       requireThat(['accept','revise','ask'].includes(review.decision)&&typeof review.feedback==='string')
       actions.push('reviewed')
@@ -133,7 +152,7 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
       }
       phase='complete'
       outcome={route,text:candidate.proposal,evidence:candidate.evidence,question:optional(candidate.question,320),
-        work:{kind,...(followHint&&{followHint}),...(negotiation&&{negotiation}),...(propose&&{propose}),next:candidate.next,actions}}
+        work:{kind,...(analysis&&{sheet:analysis}),...(followHint&&{followHint}),...(negotiation&&{negotiation}),...(propose&&{propose}),next:candidate.next,actions}}
     })
     requireThat(outcome)
     return outcome

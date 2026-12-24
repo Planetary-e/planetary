@@ -1,0 +1,34 @@
+[
+  {
+    "totalRevenue": 571590,
+    "totalExpenses": 512845,
+    "netResult": 58745,
+    "latestNetResult": -4705,
+    "netResultChangeLastThreeVsFirstThree": -35760,
+    "explanation": "One point per exact euro amount, counting all 12 periods for totals and only the stated expenses. The latest three periods earned -6485 versus 29275 in the first three. Changes in revenue, payroll, advertising and rent were +24430, +4900, +54480 and +810 euros respectively. For qualitative review require a supported diagnosis and a specific next check, allowing alternative actions grounded in the data. Higher sales coincided with a much larger advertising increase. Recent losses warrant a campaign-level margin and attribution review before further expansion."
+  },
+  {
+    "totalRevenue": 620930,
+    "totalExpenses": 553405,
+    "netResult": 67525,
+    "latestNetResult": 8780,
+    "netResultChangeLastThreeVsFirstThree": -28410,
+    "explanation": "One point per exact euro amount, counting all 13 periods for totals and only the stated expenses. The latest three periods earned 865 versus 29275 in the first three. Changes in revenue, payroll, advertising and rent were +21280, +4900, +43980 and +810 euros respectively. For qualitative review require a supported diagnosis and a specific next check, allowing alternative actions grounded in the data. The latest advertising reduction coincides with a return to profit despite lower monthly revenue. Check repeat demand and conversion lag before inferring that the rebound will persist."
+  },
+  {
+    "totalRevenue": 856645,
+    "totalExpenses": 750735,
+    "netResult": 105910,
+    "latestNetResult": -5155,
+    "netResultChangeLastThreeVsFirstThree": -77290,
+    "explanation": "One point per exact euro amount, counting all 12 periods for totals and only the stated expenses. The latest three periods earned -14475 versus 62815 in the first three. Changes in revenue, payroll, advertising and rent were -81105, +2700, -6515 and +0 euros respectively. For qualitative review require a supported diagnosis and a specific next check, allowing alternative actions grounded in the data. Revenue erosion outweighs the saving on advertising. Investigate lost accounts, order volumes and pricing before cutting marketing further."
+  },
+  {
+    "totalRevenue": 322345,
+    "totalExpenses": 297860,
+    "netResult": 24485,
+    "latestNetResult": -360,
+    "netResultChangeLastThreeVsFirstThree": -16980,
+    "explanation": "One point per exact euro amount, counting all 12 periods for totals and only the stated expenses. The latest three periods earned -4585 versus 12395 in the first three. Changes in revenue, payroll, advertising and rent were +16220, +34050, -850 and +0 euros respectively. For qualitative review require a supported diagnosis and a specific next check, allowing alternative actions grounded in the data. Payroll grew more rapidly than sales. Check utilization and contracted work before committing to additional hiring. The latest improvement alone does not establish a recovery."
+  }
+]

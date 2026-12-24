@@ -16,6 +16,8 @@ For new executable methods, test agent use without a UI, owner correction, permi
 
 For [tested shortcuts](docs/decisions/125-quality.md), run `npm run test:alpha:10` and the offline personal composer check in [EXP-152](docs/experiments/EXP-152.md). Keep the direct baseline paired, report deferrals and reject any wrong replacement. Version interpreter changes and requalify on independent cases. Never use live research as a routine test.
 
+For [table programs](docs/decisions/126-table-tools.md), run the [offline checks](docs/alpha-10.md#turn-a-question-into-a-tool) and keep the held-out key out of inference. Changes to the grammar affect both the host and guest. Verify the production-minified guest file, host review, stale approvals and changed periods. Do not rerun live inference during regressions.
+
 ## Default product priority
 
 For current inference experiments use [ChatGPT research](docs/experiments/EXP-143.md) only. Local AI testing is paused by the owner, including Gemma and Qwen. Keep historical results and the product's local option available. Do not start a local model for a baseline, a role or a fallback. Run deterministic tests and transport checks without model execution. Stop on unavailable included usage. No paid fallback, live owner data or silent provider changes.

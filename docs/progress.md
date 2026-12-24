@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 10 · A question can leave a working tool
+
+[Project tools for numbers](alpha-10.md#turn-a-question-into-a-tool) let the Doer create and execute a program from one question, the owner keep it and a guest use a blank offline version. [EXP-153](experiments/EXP-153.md) verified 283 numeric entries and a 213-byte transfer over loopback Resonance. Three runs stopped early. During the completed comparison, fresh reasoning reached the study ceiling on one case. A period error disqualified two reused metrics. The app now shows the input scope and changes labels to formula descriptions when the row count changes. The next comparison needs equivalent interpretation and a checked spreadsheet. The desktop provider test remains separate from live research.
+
 ## Alpha 10 · Preserve direct answer quality
 
 [Decision 125](decisions/125-quality.md) ties tested shortcuts to exact wording, meaning, program version and separate owner approval. [EXP-152](experiments/EXP-152.md) found 11/12 correct on transfer for both the hybrid and direct Astra, against 7/12 for the prior reader. Three correct readings ran locally. Nine used the same paired Astra responses. All 41 research calls were consumed. The Mac composer now distinguishes tested shortcuts from private previews and lets the owner choose ordinary chat before submitting. Browser checks use a fictional provider. Actual savings and sustained performance remain open.

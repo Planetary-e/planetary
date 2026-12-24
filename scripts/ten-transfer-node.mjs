@@ -1,3 +1,6 @@
+import {sheetChange,stage} from '../src/eight/sheets.ts'
+import {analyze} from '../src/tools/runner.ts'
+import {parseCSV} from '../src/tools/sheet.ts'
 // Temporary synthetic owners. The trusted test supervisor supplies owner
 // choices separately from wire data. Each child owns its own encrypted book.
 import {once} from 'node:events'
@@ -19,6 +22,27 @@ const vault=deviceRecord(new DatabaseSync(path),key,'owner','network_experience'
 
 async function act(op,now){
   const state=vault.read()
+  if(op.kind==='sheet'){
+    requireThat(op.approved===true&&['peer','owner'].includes(op.name)&&
+      (!state||state.name===op.name&&state.sheetTrial&&state.until>now))
+    const until=state?.until??now+60000
+    let shelf=state?.shelf,blank
+    if(op.program){
+      requireThat(!state&&op.name==='peer')
+      const table=parseCSV(op.csv)
+      const analysis=await analyze(op.program,table)
+      shelf=stage(undefined,op.name,{at:now,source:'chatgpt',message:op.csv,answer:'Synthetic'},analysis,until)
+    }else{
+      const changed=await sheetChange(shelf,op.name,op.action,until)
+      shelf=changed.next
+      blank=changed.blank
+    }
+    requireThat(Date.now()<until)
+    vault.save({name:op.name,sheetTrial:true,shelf,until})
+    // Only the synthetic supervisor sees observations for grading.
+    return {pid:process.pid,offer:shelf?.offer?.id,active:shelf?.active?.id,
+      results:(shelf?.offer??shelf?.active)?.results,blank}
+  }
   if(op.kind==='open'){
     requireThat(!state&&op.approved===true)
     let book

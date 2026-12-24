@@ -1,3 +1,4 @@
+import {parseBlank} from './sheet.ts'
 import {randomUUID} from 'node:crypto'
 import {authorize,requireThat} from '../policy.ts'
 import {shape} from './contract.ts'
@@ -8,8 +9,13 @@ import {digest} from './runner.ts'
 // may reveal its availability without releasing the definition. A fingerprint
 // of a small program can itself disclose choices, so approve it separately.
 export function followExchange(channel){
+  return exchange(channel,'blank follow-up method v1',file=>pack(unpack(file)))
+}
+export function sheetExchange(channel){
+  return exchange(channel,'blank table program v1',file=>JSON.stringify(parseBlank(file)))
+}
+function exchange(channel,purpose,canonicalize){
   const task=randomUUID(),started=Date.now(),until=Math.min(channel.until,started+45000)
-  const purpose='blank follow-up method v1'
   let stage='seek',version
   function scope(operation,id){
     const from=operation==='seek'||operation==='inspect'?'owner':'peer'
@@ -50,7 +56,7 @@ export function followExchange(channel){
       return answer.id
     },
     async release(file,grant,inspect){
-      const canonical=pack(unpack(file))
+      const canonical=canonicalize(file)
       requireThat(file===canonical&&digest(canonical)===version&&inspect?.expires===grant?.expires)
       const answer=await send('release',scope('release',version),grant,{file:canonical},inspect)
       shape(answer,'file')

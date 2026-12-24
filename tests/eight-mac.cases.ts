@@ -162,6 +162,13 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
           const prompt=input.text
           if(prompt.includes('Optional sixth field commitment')){
             const {objective}=JSON.parse(prompt.split('\n').at(-1)!)
+            if(objective.startsWith('Check my figures,')){
+              const {analysis}=JSON.parse(prompt.split('\n').at(-1)!)
+              if(analysis)assert.deepEqual(analysis.results,[[8,15],[23]])
+              return {text:JSON.stringify({action:analysis?'answer':'calculate',proposal:analysis?
+                'The total is 23 units. Check the larger batch first.':JSON.stringify([['Units','$1 $2 *'],['Total','@1 sum']]),
+                evidence:'Owner numbers',next:'none',question:'none'}),input:20,output:12}
+            }
             const pickup=/^(\w+) took on the job of getting me the (\w+)\./.exec(objective)
             if(pickup)return {text:JSON.stringify({action:'answer',proposal:'Confirm the timing with '+pickup[1]+'.',
               evidence:'Owner message',next:'none',question:'none',
@@ -471,6 +478,28 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
       await field.fill('Olga took on the job of getting me the safety vest if available.')
       await page.getByRole('button',{name:'Send to ChatGPT'}).waitFor()
       assert.equal(requests.length,60)
+      await field.fill('Check my figures, please.\nboxes,quantity\n2,4\n3,5')
+      await field.press('Enter')
+      await page.getByText('The total is 23 units. Check the larger batch first.',{exact:true}).first().waitFor({timeout:8000})
+      await page.getByText(/New tool/).first().waitFor({timeout:8000})
+      await press('Project actions')
+      await press('Use this tool')
+      await page.getByText('Your analysis tool',{exact:true}).waitFor()
+      await press('Close actions')
+      await field.fill('boxes,quantity\n2,6\n5,10\n1,0')
+      await page.getByRole('button',{name:'Run table on this Mac'}).waitFor()
+      await field.press('Enter')
+      await page.locator('.sheet-values').getByText('62',{exact:true}).waitFor()
+      await page.getByText(/This tool was created with 2 rows/).waitFor()
+      await page.getByText('Share a blank copy',{exact:true}).click()
+      const download=page.waitForEvent('download')
+      await press('Download offline tool')
+      assert.equal((await download).suggestedFilename(),'planetary-tool.html')
+      await page.getByText('Manage tool',{exact:true}).click()
+      await press('Disable tool')
+      await page.getByText('Tools for your numbers',{exact:true}).waitFor()
+      await press('Close actions')
+      assert.equal(requests.length,65)
       await field.fill('')
     }
     await press('Custom')
@@ -520,7 +549,7 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     await press('Unlink this workspace')
     await page.getByText('No account connected.').waitFor()
     assert(!linked)
-    assert.equal(requests.length,process.env.PLANETARY_TEST_MODELS?38:60)
+    assert.equal(requests.length,process.env.PLANETARY_TEST_MODELS?38:65)
   }finally{
     await app.close()
     await browser.close()

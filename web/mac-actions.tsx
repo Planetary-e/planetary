@@ -11,14 +11,18 @@ import {Follow,type FollowOpen,type Intent} from './mac-follow.tsx'
 import type {Action,Scan} from '../src/eight/follow.ts'
 import {ProjectLimits} from './mac-limits.tsx'
 import {Negotiation,NegotiationCheck} from './mac-negotiation.tsx'
+import {SheetPanel} from './mac-sheet.tsx'
+import type {SheetAction} from '../src/eight/sheets.ts'
+import {guestPage} from './blank-sheet.ts'
 
 type List=ReturnType<ReturnType<typeof execution>['snapshot']>
 const names={research:'Web research',outreach:'Email',schedule:'Local work'}
 const phases={queued:'Scheduled',running:'In progress',paused:'Paused',done:'Ready',failed:'Couldn’t finish',
   attention:'Needs review',accepted:'Accepted by mail server',uncertain:'Delivery uncertain',cancelled:'Cancelled',expired:'Expired'}
 export type Wording={project:string,frames:PersonalRule[]}
-type Props={showWording:(x?:Wording)=>void,openFollow:Ref<FollowOpen>,node:NodeSession,project:string,seed:string,insert?:(text:string)=>void}
-export function ProjectActions({showWording,openFollow,node,project,seed,insert}:Props){
+export type TableOpen=(csv:string,clear:()=>void)=>void
+type Props={openTable:Ref<TableOpen>,showWording:(x?:Wording)=>void,openFollow:Ref<FollowOpen>,node:NodeSession,project:string,seed:string,insert?:(text:string)=>void}
+export function ProjectActions({openTable,showWording,openFollow,node,project,seed,insert}:Props){
   const [followView,showFollow]=useState<{intent:Intent,clear?:()=>void}>()
   const [reading,displayScan]=useState<{token:string,result:Scan}>()
   const [list,set]=useState<List>()
@@ -66,15 +70,25 @@ export function ProjectActions({showWording,openFollow,node,project,seed,insert}
       }
     }finally{if(command)wait(false)}
   }
-  async function saveMethod(id:string,token:string){
-    const data=await load({op:'exportFollow',id,approved:true},token)
-    if(!data?.blank||!dialog.current?.open)return
+  function download(name:string,blob:Blob){
     const a=document.createElement('a')
-    a.download='follow-up-method.json'
-    const url=URL.createObjectURL(new Blob([data.blank],{type:'application/json'}))
+    a.download=name
+    const url=URL.createObjectURL(blob)
     a.href=url
     a.click()
     setTimeout(()=>URL.revokeObjectURL(url),30000)
+  }
+  async function saveMethod(id:string,token:string){
+    const data=await load({op:'exportFollow',id,approved:true},token)
+    if(data?.blank&&dialog.current?.open)
+      download('follow-up-method.json',new Blob([data.blank],{type:'application/json'}))
+  }
+  async function analyze(sheet:SheetAction,token:string){
+    const data=await load({op:'sheet',approved:true,sheet},token)
+    if(sheet.kind!=='export'||!data?.blank||!dialog.current?.open)return
+    try{
+      download('planetary-tool.html',new Blob([guestPage(data.blank)],{type:'text/html;charset=utf-8'}))
+    }catch{warn('The blank copy could not be verified. No file was downloaded.')}
   }
   async function tryMethod(file:File,token:string){
     try{
@@ -138,6 +152,21 @@ export function ProjectActions({showWording,openFollow,node,project,seed,insert}
       }else await apply({kind:'run'},data.current.token,clear)
   }
   useImperativeHandle(openFollow,()=>openLocal)
+  useImperativeHandle(openTable,()=>async(csv,clear)=>{
+    if(busy||dialog.current?.open)return
+    choose(undefined)
+    showFollow(undefined)
+    const previous=list?.sheet?.active
+    const latest=await openActions()
+    if(!latest||!dialog.current?.open)return
+    const active=latest.current.sheet?.active
+    if(!active||active.id!==previous?.id||latest.current.sheet?.offer){
+      warn('Check your project tool first. To ask your assistant, add a question before the table. Nothing was sent.')
+      return
+    }
+    const result=await load({op:'sheet',approved:true,sheet:{kind:'run',id:active.id,csv}},latest.current.token)
+    if(result?.current.sheet?.active?.id===active.id)clear()
+  })
   function select(kind:Proposal,value=''){
     follow(undefined)
     review(undefined)
@@ -196,7 +225,7 @@ export function ProjectActions({showWording,openFollow,node,project,seed,insert}
   const allowed=mode==='outreach'?list?.sender&&to&&subject.trim():mode==='schedule'?list?.local:true
   return <>
     <button className="light" onClick={()=>{showFollow(undefined);choose(undefined);openActions()}} aria-label="Project actions">
-      Actions{jobs.length>0&&' · '+jobs.length}{shortcut&&' · New shortcut'}</button>
+      Actions{jobs.length>0&&' · '+jobs.length}{list?.sheet?.offer&&' · New tool'}{shortcut&&' · New shortcut'}</button>
     {createPortal(<dialog className="mac-panel execution" ref={dialog} aria-label={followView?'Follow-ups':'Project actions'} onClose={()=>{if(!dialog.current?.open){choose(undefined);review(undefined);showFollow(undefined);displayScan(undefined)}}}>
       <div className="mac-content">
         <div className="mac-heading"><h2>{followView?'Follow-ups':mode?names[mode]:'Project actions'}</h2>
@@ -238,7 +267,8 @@ export function ProjectActions({showWording,openFollow,node,project,seed,insert}
           </div>:<>
             <div className="exec-buttons">{list?.follow&&<button onClick={()=>showFollow({intent:{kind:'view'}})}>{shortcut?'Review shortcut':'Follow-ups'}</button>}{(['research','outreach','schedule'] as const).map(kind=>
               <button onClick={()=>select(kind,kind==='outreach'?seed:'')} key={kind}>{names[kind]}</button>)}</div>
-            {!jobs.length&&<p>Look up public sources, send an approved message or set work aside for later. Results stay on this Mac for up to seven days.</p>}
+            {list?.sheet&&<SheetPanel key={list.token} view={list.sheet} act={sheet=>void analyze(sheet,list.token)}/>}
+            {!jobs.length&&!list?.sheet?.offer&&!list?.sheet?.active&&<p>Look up public sources, send an approved message or set work aside for later. Results stay on this Mac for up to seven days.</p>}
             {list&&negotiation&&<Negotiation settings={negotiation}
               insert={insert?useResult:undefined}
               change={mode=>void load({op:'negotiation',mode,approved:true,version:negotiation.version},list.token)}/>}

@@ -1,5 +1,7 @@
 # Planetary vocabulary
 
+A [table program](decisions/126-table-tools.md) is a bounded set of formulas written by the Doer for the current inputs. A blank copy carries the calculations and column count. The recipient supplies the meaning, data and local approval.
+
 A [tested shortcut](decisions/125-quality.md) is a project expression that also has independent comparison evidence for its precise meaning and reader version. It can suggest a follow-up locally. Only the owner can approve it or save a commitment.
 
 [Follow-through v1 and Toolsmith case programs](decisions/122-follow-through.md) define the personal reconciliation operation and its bounded executable form. Compare verified obligations, remaining reviews, wrong closures and cost against simple coordination.
