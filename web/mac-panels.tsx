@@ -13,7 +13,7 @@ const titles={
 }
 export type Panel=keyof typeof titles
 type Work=NonNullable<ObjectiveProps['view']['current']>
-type Props=ObjectiveProps & {room?:number,insert?:(text:string)=>void,current?:Work,suggest?:(message:string)=>void,custom?:React.ReactNode,personal?:boolean,reply?:import('../src/eight/assistant.ts').Reply,panel:Panel,open:(panel:Panel)=>void,close:()=>void,select:(id:string)=>void}
+type Props=ObjectiveProps & {emailActions?:()=>void,room?:number,insert?:(text:string)=>void,current?:Work,suggest?:(message:string)=>void,custom?:React.ReactNode,personal?:boolean,reply?:import('../src/eight/assistant.ts').Reply,panel:Panel,open:(panel:Panel)=>void,close:()=>void,select:(id:string)=>void}
 
 export function Status({error,notice,busy,cancel}:Pick<ObjectiveProps,'error'|'notice'|'busy'|'cancel'>){
   if(!busy&&!error&&!notice)return null
@@ -97,7 +97,8 @@ export function MacPanel(props:Props){
           {panel==='people'&&<>
             {props.personal?<div className="project-actions">
               {w.replies.map(r=><p key={r.id}>{r.name} · {r.status}</p>)}
-              {!w.replies.length&&<p>No one else has joined this project.</p>}
+              {props.emailActions&&<button className="mac-link" onClick={props.emailActions}>Email and replies<SymbolIcon name="right"/></button>}
+              {props.emailActions&&<p>People can contribute by ordinary email. Review their replies here without giving Planetary inbox access.</p>}
               {props.suggest&&<button className="mac-link" onClick={()=>props.suggest?.('Who could help with this project? Identify the most useful contribution and draft a short message I can send. If I can do this alone, explain how.')}>Find help and draft a message <SymbolIcon name="right"/></button>}
               {!w.confirmed&&w.canChange&&w.goal.length<=200&&<button className="mac-link" onClick={()=>send({kind:'confirm',criterion:w.goal})}>Use this goal for collaboration <SymbolIcon name="right"/></button>}
             </div>:<ResetWarnings/>}

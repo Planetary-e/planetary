@@ -623,16 +623,17 @@ export async function startQwen(signal:AbortSignal, usage?:Usage, config:Reasoni
 // A separate explicit entry point. Existing participant APIs retain the
 // validated schemas and generation limits of their own model profiles.
 export type AgentUsage={input:number,output:number,ms:number,rssKiB:number,finish:string}
-export async function startCollaboration(model:'gemma'|'qwen',signal:AbortSignal,monitor:(u:AgentUsage)=>void,scheduling?:1|2,studyEffort?:'high'|'edge'){
+export async function startCollaboration(model:'gemma'|'qwen',signal:AbortSignal,monitor:(u:AgentUsage)=>void,scheduling?:1|2,studyEffort?:'high'|'edge'|'dialogue'){
   requireThat(model==='gemma'||model==='qwen')
   if(scheduling!==undefined)requireThat(process.argv.includes('--synthetic-only')&&
     (scheduling===1||scheduling===2&&process.argv.includes('--two-slots')))
   const [id,sha]=candidates.e4b
-  if(studyEffort)requireThat((studyEffort==='high'||studyEffort==='edge')&&model==='gemma'&&!scheduling&&process.argv.includes('--synthetic-only'))
+  if(studyEffort)requireThat((studyEffort==='high'||studyEffort==='edge'||studyEffort==='dialogue')&&model==='gemma'&&!scheduling&&process.argv.includes('--synthetic-only'))
   const engine=await launch(signal,undefined,studyEffort?{effort:'high',loop:false}:quick,model==='gemma'?{file:'../exp041/'+id+'.gguf',sha}:undefined,
     contextTokens,undefined,undefined,false,monitor,scheduling)
   return {close:engine.close,count:(job:Job,deadline:AbortSignal)=>engine.countData(prompt(job).data,deadline),
     async infer(job:Job,deadline:AbortSignal){
+    if(studyEffort==='dialogue')requireThat(job.dialogue===true)
     if(studyEffort==='high')requireThat(job.stage==='review')
     if(studyEffort==='edge')requireThat(['outreach','choose','offer','inspect','deliver'].includes(job.stage))
     if(scheduling)requireThat(job.stage==='offer')

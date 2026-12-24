@@ -7,9 +7,9 @@ import { localChannel } from './local-channel.ts'
 
 // Synthetic supervisor only. The caller authorizes the exact disclosure and
 // binds each alias to its own responder. The alias is never a discovery key.
-async function bounded(signal: AbortSignal, run: (stop: AbortSignal, expires: number) => Promise<string>) {
-  const expires = Date.now() + 45_000
-  const stop = AbortSignal.any([signal, AbortSignal.timeout(45_000)])
+async function bounded(signal: AbortSignal, run: (stop: AbortSignal, expires: number) => Promise<string>, ms=45_000) {
+  const expires = Date.now() + ms
+  const stop = AbortSignal.any([signal, AbortSignal.timeout(ms)])
   try {
     stop.throwIfAborted()
     const result = await run(stop, expires)
@@ -37,7 +37,8 @@ function unpack(received: unknown, sent: ReturnType<typeof packet>) {
 }
 
 export function exchange(id: string, question: string, respond: (question: string) => Promise<string>,
-  signal: AbortSignal): Promise<string> {
+  signal: AbortSignal, ms=45_000): Promise<string> {
+  requireThat(Number.isSafeInteger(ms)&&ms>0&&ms<=120_000)
   return bounded(signal, async (stop, expires) => {
     const { RESONANCE_CHECKOUT: checkout, RESONANCE_DEPENDENCIES: dependencies } = process.env
     requireThat(checkout && dependencies && typeof id === 'string' && /^[a-z][a-z0-9-]{0,31}$/.test(id))
@@ -58,7 +59,7 @@ export function exchange(id: string, question: string, respond: (question: strin
     }, stop)
     requireThat(reply !== undefined)
     return reply
-  })
+  },ms)
 }
 
 export function mail(question: string, answer: string, signal: AbortSignal): Promise<string> {

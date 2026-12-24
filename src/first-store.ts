@@ -1,3 +1,4 @@
+import {deviceRecord} from './device-record.ts'
 import { ordinaryEdit,recoveryRegister,type BackupLink } from './owner-recovery.ts'
 import { expiration,forBackup,fresh as seed,pruned,type Workspace } from './objective/workspace.ts'
 import { liveStudy,type PersonalStudy } from './tools/personal-advice.ts'
@@ -201,32 +202,11 @@ export function firstStore(name:string,clock=Date.now,personalNode=false) {
     const approval=(state:Workspace,head:string)=>head+'/'+(expiration(state)??'')
     prune()
     // Device-specific choices stay out of portable project backups.
-    function deviceRecord(table:'inference_choices'|'execution_queue',domain:string){
-      const purpose=Buffer.from('planetary/'+domain+'/v1/'+name)
-      db.exec('CREATE TABLE IF NOT EXISTS '+table+'(id INTEGER PRIMARY KEY CHECK(id=1), body BLOB NOT NULL) STRICT')
-      function read(){
-        const row=db.prepare('SELECT body FROM '+table+' WHERE id=1').get()
-        if(!row)return
-        const body=Buffer.from(row.body as Uint8Array)
-        const cipher=createDecipheriv('aes-256-gcm',key,body.subarray(0,12))
-        cipher.setAAD(purpose)
-        cipher.setAuthTag(body.subarray(-16))
-        return JSON.parse(Buffer.concat([cipher.update(body.subarray(12,-16)),cipher.final()]).toString())
-      }
-      function save(value:object){
-        const nonce=randomBytes(12)
-        const cipher=createCipheriv('aes-256-gcm',key,nonce)
-        cipher.setAAD(purpose)
-        const body=Buffer.concat([nonce,cipher.update(JSON.stringify(value)),cipher.final(),cipher.getAuthTag()])
-        db.prepare('INSERT OR REPLACE INTO '+table+' VALUES(1,?)').run(body)
-      }
-      return {read,save}
-    }
-    const choices=deviceRecord('inference_choices','inference-choices')
+    const choices=deviceRecord(db,key,name,'inference_choices','inference-choices')
     return {initial,save,keep,forget,readChoices:choices.read,saveChoices:choices.save,
       executionStore(){
         requireThat(personalNode)
-        return deviceRecord('execution_queue','project-execution')
+        return deviceRecord(db,key,name,'execution_queue','project-execution')
       },
       workspace(){
         prune()

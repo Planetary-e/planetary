@@ -2,6 +2,10 @@
 
 Open **Planetary** in your home Applications folder. Use fictional information only. One owner has a separate conversation for each project. No account or model is required.
 
+## Alpha 9 preview
+
+Use **People → Email and replies** for direct contributions. [Reply review](alpha-9-mail.md) is manual and limited to the project. Set [optional project limits](alpha-9-project-limits.md) in Actions. Off-device inference and new contact always need existing authority.
+
 ## Personal node
 
 The sidebar is available from the welcome screen. Use **View → Toggle Sidebar** (⌃⌘S) or the top-left sidebar button to show or hide it. In a narrow window the top-left menu opens the same navigation. Choose **Personal node** at the bottom for Settings, including learning, backup and recovery. Peers and decisions appear in the context of a project.

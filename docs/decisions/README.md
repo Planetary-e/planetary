@@ -119,6 +119,7 @@
 | [115](115-hardware-recovery.md) | [Synthetic preview](../experiments/EXP-138.md) | Keep the recovery record on a separate owner-controlled TPM station |
 | [116](116-owner-assistance.md) | [Synthetic preview](../experiments/EXP-139.md) | Choose and reverse per-task assistance without granting authority |
 | [117](117-mac-node.md) | [Local Mac app](../mac-app.md) | Keep the personal node and local agent running across window close |
+| [118](118-network-dialogue.md) | [Synthetic network](../alpha-9-protocol.md) | Separate dialogue grants, contextual evidence and procedure adoption |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

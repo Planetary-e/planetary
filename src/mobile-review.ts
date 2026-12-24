@@ -17,6 +17,8 @@ const fingerprint=(state:Workspace)=>createHash('sha256').update(JSON.stringify(
 // No general workspace commands or generated text may cross this boundary.
 export function mobileReview(book:Book,project:string,active:()=>boolean,clock=Date.now,tick=()=>performance.now()){
   let last=clock(), lastTick=tick(), stopped=false, busy=false
+  // Bind successive reads to this one project session, without exposing a stable project ID.
+  const scope=randomUUID()
   const deadline=last+sessionMs, endTick=lastTick+sessionMs
   let pending:{revision:string,stamp:string,expires:number,end:number}|undefined
   function stop(){stopped=true; pending=undefined}
@@ -45,7 +47,7 @@ export function mobileReview(book:Book,project:string,active:()=>boolean,clock=D
     const end=Math.min(lastTick+approvalMs,endTick)
     requireThat(expires>now)
     pending={revision:randomUUID(),stamp:snapshot.stamp,expires,end}
-    return {...snapshot.data,revision:pending.revision,expires}
+    return {...snapshot.data,scope,revision:pending.revision,expires}
   }
   async function handle(request:unknown,signal:AbortSignal){
     signal.throwIfAborted()

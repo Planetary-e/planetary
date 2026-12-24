@@ -26,6 +26,10 @@ The [build script](../scripts/seven-mobile-check.sh) links an unsigned physical-
 
 On the development Mac, Swift 6.4.2 and the iOS 27.2 SDK compiled both targets. The unsigned physical build passed the exclusion check. An iPhone 18 Pro simulator displayed the fictional project start screen. The Swift driver passed all three groups on macOS and again inside that disposable simulator. These covered owner edits and restart, malformed or replayed replies, and lock or time invalidation. The simulator driver ran through local test pipes separately from the SwiftUI launch. No taps, physical phone, radio outage or independently authenticated enrollment were tested.
 
+## Alpha 9 update
+
+The Swift client now pins a random project-session identifier alongside its title check. A new review session for an identical title is rejected after the first view. This narrows the risk identified below. It cannot authenticate the bootstrap or enroll a phone. The original findings follow.
+
 ## Review and remaining gates
 
 Independent code review reproduced an old revision displayed after a newer one, and a change of project within the same client. The client now rejects any previously accepted revision within its bounded session, pins the first goal's digest and requires a fresh client after 128 accepted views. That digest does not authenticate a project or distinguish two projects with identical titles. Only a separate, authenticated project grant could do that. The client discards displayed content and outstanding requests on lock. The in-memory practice fixture, comparison digest and replay identifiers remain until app termination. No erasure or screenshot-protection guarantee is made.

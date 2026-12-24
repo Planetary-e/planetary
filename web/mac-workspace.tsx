@@ -353,7 +353,10 @@ export function MacWorkspace(props:Props){
         </div>
       </fieldset>
     </div>
-    {panel&&<MacPanel insert={work&&!work.closed&&!connected&&!local.running&&!onHold(work)?value=>{
+    {panel&&<MacPanel emailActions={node&&work&&!connected&&!work.closed?()=>{
+      close()
+      window.dispatchEvent(new CustomEvent('planetary-inbox',{detail:work.id}))
+    }:undefined} insert={work&&!work.closed&&!connected&&!local.running&&!onHold(work)?value=>{
       setPanel(undefined)
       edit([text,value].filter(Boolean).join(' '))
       requestAnimationFrame(()=>field.current?.focus())

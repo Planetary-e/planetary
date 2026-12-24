@@ -89,9 +89,19 @@ export function ProjectActions({node,project,seed,insert}:Props){
       select(kind,value)
       dialog.current?.showModal()
     }
+    const inbox=(event:Event)=>{
+      if((event as CustomEvent).detail!==project||busy||dialog.current?.open)return
+      choose(undefined)
+      dialog.current?.showModal()
+      void load()
+    }
+    window.addEventListener('planetary-inbox',inbox)
     window.addEventListener('planetary-proposal',show)
-    return ()=>window.removeEventListener('planetary-proposal',show)
-  },[list?.token])
+    return ()=>{
+      window.removeEventListener('planetary-inbox',inbox)
+      window.removeEventListener('planetary-proposal',show)
+    }
+  },[list?.token,busy,node.revision,project])
   useEffect(()=>{
     if(busy)return
     void load()

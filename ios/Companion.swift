@@ -10,6 +10,7 @@ struct PersonalTask: Codable, Equatable {
 }
 
 struct ProjectView: Codable {
+    let scope: UUID
     let goal: String
     var criterion: String
     var tasks: [PersonalTask]
@@ -56,6 +57,7 @@ struct Companion {
     private var pending: UUID?
     // Keep only an in-memory comparison digest and bounded one-use IDs
     // through invalidation. A new approved project needs a fresh client.
+    private var scope: UUID?
     private var goalDigest: SHA256.Digest?
     private var consumed = Set<UUID>()
     private var deadline: ContinuousClock.Instant?
@@ -112,12 +114,13 @@ struct Companion {
         lock()
         guard wall >= lastWall, let limit, tick < limit, data.count <= 16384,
               let fields = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-              Set(fields.keys) == ["goal", "criterion", "tasks", "editable", "revision", "expires"],
+              Set(fields.keys) == ["scope", "goal", "criterion", "tasks", "editable", "revision", "expires"],
               let tasks = fields["tasks"] as? [[String: Any]], tasks.count <= 12,
               tasks.allSatisfy({ Set($0.keys) == ["text", "done"] }) else { throw ReviewFailure.unavailable }
         let next = try JSONDecoder().decode(ProjectView.self, from: data)
         let digest = SHA256.hash(data: Data(next.goal.utf8))
-        guard goalDigest == nil || goalDigest == digest, valid(next.goal, limit: 600), next.criterion.isEmpty || valid(next.criterion),
+        guard scope == nil || scope == next.scope,
+              goalDigest == nil || goalDigest == digest, valid(next.goal, limit: 600), next.criterion.isEmpty || valid(next.criterion),
               next.tasks.allSatisfy({ valid($0.text) }),
               Set(next.tasks.map { $0.text }).count == next.tasks.count,
               consumed.count < 128, let revision = UUID(uuidString: next.revision), !consumed.contains(revision),
@@ -125,6 +128,7 @@ struct Companion {
         project = next
         lastWall = wall
         consumed.insert(revision)
+        scope = next.scope
         goalDigest = digest
         deadline = min(limit, tick.advanced(by: .milliseconds(next.expires - wall)))
     }
