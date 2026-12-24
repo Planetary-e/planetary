@@ -86,7 +86,12 @@ export function ProjectActions({openTable,showWording,openFollow,node,project,se
   }
   async function analyze(sheet:SheetAction,token:string){
     const data=await load({op:'sheet',approved:true,sheet},token)
-    if(sheet.kind!=='export'||!data?.blank||!dialog.current?.open)return
+    if(!data?.blank||!dialog.current?.open)return
+    if(sheet.kind==='publish'){
+      download('planetary-table.json',new Blob([data.blank],{type:'application/json'}))
+      return
+    }
+    if(sheet.kind!=='export')return
     try{
       download('planetary-tool.html',new Blob([guestPage(data.blank)],{type:'text/html;charset=utf-8'}))
     }catch{warn('The blank copy could not be verified. No file was downloaded.')}
