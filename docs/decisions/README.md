@@ -121,6 +121,7 @@
 | [117](117-mac-node.md) | [Local Mac app](../mac-app.md) | Keep the personal node and local agent running across window close |
 | [118](118-network-dialogue.md) | [Synthetic network](../alpha-9-protocol.md) | Separate dialogue grants, contextual evidence and procedure adoption |
 | [119](119-negotiation-evolver.md) | [Synthetic network](../experiments/EXP-146.md) | Learn and evaluate scoped advice from completed negotiation receipts |
+| [120](120-mac-negotiation.md) | Mac preview | Compare proposed terms and try reversible project advice |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

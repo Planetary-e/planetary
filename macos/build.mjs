@@ -53,6 +53,7 @@ try {
   if(test){
     for (const phase of ['start','resume']) run(exe,[join(scratch,'fictional'),phase],{timeout:50000})
     run(exe,[join(scratch,'windows'),'windows'],{timeout:50000})
+    for (const phase of ['negotiation','negotiation-resume']) run(exe,[join(scratch,'negotiation'),phase],{timeout:50000})
     if(process.env.PLANETARY_TEST_MODELS){
       const isolated=join(scratch,'personal')
       mkdirSync(isolated,{mode:0o700})

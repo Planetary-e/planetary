@@ -7,6 +7,7 @@ import type {Proposal} from '../src/eight/mac-roles.ts'
 import type {Catalog} from '../src/eight/project-tools.ts'
 import {SymbolIcon} from './mac-art.tsx'
 import {ProjectLimits} from './mac-limits.tsx'
+import {Negotiation,NegotiationCheck} from './mac-negotiation.tsx'
 
 type List=ReturnType<ReturnType<typeof execution>['snapshot']>
 const names={research:'Web research',outreach:'Email',schedule:'Local work'}
@@ -75,6 +76,15 @@ export function ProjectActions({node,project,seed,insert}:Props){
   useEffect(()=>{
     if(preview&&preview.token!==list?.token)review(undefined)
   },[list?.token,preview])
+  // The agent can append a turn between polls. Open with a fresh project
+  // revision before the owner can approve a method or a proposed action.
+  function openActions(){
+    set(undefined)
+    warn('')
+    consent.current=undefined
+    dialog.current?.showModal()
+    void load()
+  }
   function select(kind:Proposal,value=''){
     follow(undefined)
     review(undefined)
@@ -87,13 +97,12 @@ export function ProjectActions({node,project,seed,insert}:Props){
     const show=(event:Event)=>{
       const {kind,value}=(event as CustomEvent).detail
       select(kind,value)
-      dialog.current?.showModal()
+      openActions()
     }
     const inbox=(event:Event)=>{
       if((event as CustomEvent).detail!==project||busy||dialog.current?.open)return
       choose(undefined)
-      dialog.current?.showModal()
-      void load()
+      openActions()
     }
     window.addEventListener('planetary-inbox',inbox)
     window.addEventListener('planetary-proposal',show)
@@ -114,6 +123,7 @@ export function ProjectActions({node,project,seed,insert}:Props){
     if(mode&&list&&!consent.current)consent.current=list.token
   },[mode,list])
   const stale=mode&&list&&consent.current&&consent.current!==list.token
+  const negotiation=list?.project===project?list.negotiation:undefined
   const jobs=list?.jobs??[]
   const due=date?new Date(date).getTime():0
   function approve(){
@@ -128,7 +138,7 @@ export function ProjectActions({node,project,seed,insert}:Props){
   const action=mode==='outreach'?'Send email':mode==='research'?'Search':'Run locally'
   const allowed=mode==='outreach'?list?.sender&&to&&subject.trim():mode==='schedule'?list?.local:true
   return <>
-    <button className="light" onClick={()=>{choose(undefined);dialog.current?.showModal()}} aria-label="Project actions">
+    <button className="light" onClick={()=>{choose(undefined);openActions()}} aria-label="Project actions">
       Actions{jobs.length>0&&' · '+jobs.length}</button>
     {createPortal(<dialog className="mac-panel execution" ref={dialog} aria-label="Project actions" onClose={()=>{choose(undefined);review(undefined)}}>
       <div className="mac-content">
@@ -136,7 +146,7 @@ export function ProjectActions({node,project,seed,insert}:Props){
           <button aria-label="Close actions" onClick={()=>dialog.current?.close()}><SymbolIcon name="close"/></button>
         </div>
         {error&&<p role="alert">{error}</p>}
-        <fieldset disabled={busy} className="interaction ob ob-column">
+        <fieldset disabled={busy||!list} className="interaction ob ob-column">
           {mode?<div className="exec-form">
             {mode==='research'&&<label>Search in
               <select value={catalog} onChange={e=>source(e.target.value as Catalog)}><option>Wikipedia</option><option>Crossref</option></select>
@@ -166,6 +176,9 @@ export function ProjectActions({node,project,seed,insert}:Props){
             <div className="exec-buttons">{(['research','outreach','schedule'] as const).map(kind=>
               <button onClick={()=>select(kind,kind==='outreach'?seed:'')} key={kind}>{names[kind]}</button>)}</div>
             {!jobs.length&&<p>Look up public sources, send an approved message or set work aside for later. Results stay on this Mac for up to seven days.</p>}
+            {list&&negotiation&&<Negotiation settings={negotiation}
+              insert={insert?useResult:undefined}
+              change={mode=>void load({op:'negotiation',mode,approved:true,version:negotiation.version},list.token)}/>}
             {list?.resources&&<ProjectLimits key={JSON.stringify([project,list.resources.limits])} {...list.resources}
               save={limits=>void load({op:'limits',approved:true,limits})}/>}
             {jobs.slice().reverse().map(j=>{
@@ -230,6 +243,7 @@ export function ProjectActions({node,project,seed,insert}:Props){
                   {insert&&<button onClick={()=>useResult('Unverified public source '+s.url+' — '+s.title+' '+s.summary)}>Use in chat</button>}
                 </section>)}
                 {j.steps.map((step,i)=><section key={i}><strong>Step {i+1}</strong><p>{step.answer}</p>
+                  {step.work?.negotiation&&<NegotiationCheck check={step.work.negotiation}/>}
                   {step.work?.next&&<small>Next · {step.work.next}</small>}
                   {insert&&step.answer.length<=1200&&<button onClick={()=>useResult(step.answer)}>Use in chat</button>}
                   <button onClick={()=>void navigator.clipboard.writeText(step.answer)}>Copy</button>

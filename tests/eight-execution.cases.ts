@@ -400,3 +400,61 @@ test('Mac actions use the private desktop revision and loopback mail, preserve r
     rmSync(root,{recursive:true,force:true})
   }
 })
+
+test('Negotiation learning is scoped, versioned, reversible and expires without renewal',async()=>{
+  const f=await fixture(),project=f.project
+  const settings=()=>f.status().negotiation!
+  const command=(mode:ReturnType<typeof settings>['mode'])=>({op:'negotiation',mode,approved:true as const,
+    token:f.status().token,project,version:settings().version})
+  const choose=(mode:ReturnType<typeof settings>['mode'])=>f.queue.change(command(mode))
+  assert.equal(f.queue.negotiation(project),undefined)
+  const stale=command('counts')
+  assert.throws(()=>f.queue.change({...stale,approved:undefined}))
+  assert.throws(()=>f.queue.change({...stale,version:'unknown'}))
+  assert.throws(()=>choose('reserve'))
+  choose('observe')
+  assert.throws(()=>f.queue.change(stale))
+  const deadline=settings().until
+  assert.equal(deadline,f.now()+168*hour)
+  const record={status:'fits',total:290,cap:300,needed:2,remaining:2,mode:'observe'} as const
+  const turn=f.queue.negotiation(project)!
+  assert.equal(f.queue.negotiation('elsewhere'),undefined)
+  turn.record(record)
+  assert.throws(()=>turn.record(record))
+  assert.throws(()=>choose('reserve'))
+  await f.restart()
+  assert(!turn.valid())
+  f.advance(hour)
+  f.queue.negotiation(project)!.record(record)
+  assert.equal(settings().suggestion,'reserve')
+  assert.equal(settings().mode,'observe')
+  const outstanding=f.queue.negotiation(project)!
+  choose('counts')
+  assert(!outstanding.valid())
+  assert.throws(()=>outstanding.record(record))
+  choose('reserve')
+  assert.equal(settings().previous,'counts')
+  choose(settings().previous!)
+  assert.equal(settings().mode,'counts')
+  assert.equal(settings().checks,2)
+  assert.equal(settings().until,deadline)
+  assert.equal(f.status().jobs.length,0)
+  const saved=f.storage.read()!.learning![0]
+  assert.deepEqual(Object.keys(saved).sort(),['checks','mode','previous','project','risks','until','version'])
+  const expiring=f.queue.negotiation(project)!
+  f.advance(167*hour)
+  assert(!expiring.valid())
+  assert.equal(settings().mode,'off')
+  assert.equal(settings().checks,0)
+  choose('counts')
+  f.advance(-hour)
+  assert.equal(settings().mode,'off')
+  choose('observe')
+  f.queue.forgetNegotiation(project)
+  await f.restart()
+  assert.equal(settings().mode,'off')
+  choose('counts')
+  choose('off')
+  assert.equal(f.storage.read()!.learning?.length,0)
+  await f.queue.close()
+})

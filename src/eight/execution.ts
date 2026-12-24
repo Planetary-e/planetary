@@ -1,3 +1,4 @@
+import {review,version as adviceVersion,type Mode,type Learning,type Estimate} from './negotiation.ts'
 import {createHash,randomUUID} from 'node:crypto'
 import {hour,line,requireThat} from '../policy.ts'
 import {shape} from '../tools/contract.ts'
@@ -16,9 +17,9 @@ export type Task=
 type Phase='queued'|'running'|'paused'|'done'|'accepted'|'uncertain'|'failed'|'attention'|'cancelled'|'expired'
 type Job={id:string,project:string,task:Task,phase:Phase,at:number,due:number,until:number,deadline:number,reason?:string,
   seal:string,roles?:Assignments,mail?:string,receipt?:Receipt,steps:ProjectTurn[],sources?:Source[],calls:number,threadSize:number}
-type Ledger=Accounts & {stamp:number,jobs:Job[],holds?:{key:string,until:number}[]}
+type Ledger=Accounts & {stamp:number,jobs:Job[],learning?:Learning[],holds?:{key:string,until:number}[]}
 type Command={op:string,token:string,project:string,approved?:true,limits?:Limits,task?:Task,due?:number,id?:string,
-  raw?:string,decision?:'record'|'followup'|'declined'|'withdrawn',attachment?:boolean}
+  mode?:Mode,version?:string,raw?:string,decision?:'record'|'followup'|'declined'|'withdrawn',attachment?:boolean}
 type Host={state:()=>Workspace,roles:()=>Assignments|undefined,available:()=>boolean,
   storage:{read:()=>Ledger|undefined,save:(ledger:Ledger)=>void},clock?:()=>number,
   lookup?:Lookup,outbox?:()=>Outbox|undefined,worker?:()=>ReturnType<typeof nodeAgent>}
@@ -70,10 +71,16 @@ export function execution(host:Host){
   // Remove inputs and outputs if their project scope changes. Keep only a
   // non-content receipt for potentially dispatched mail.
   function reconcile(){
-    if(!ledger.jobs.length&&!ledger.holds?.length&&!ledger.budgets?.length)return
+    if(!ledger.learning?.length&&!ledger.jobs.length&&!ledger.holds?.length&&!ledger.budgets?.length)return
     const time=now(),state=host.state()
     let changed=resources.prune(state.goals.map(g=>g.id))
     const rollback=time<ledger.stamp
+    if(ledger.learning){
+      const size=ledger.learning.length
+      ledger.learning=ledger.learning.filter(entry=>!rollback&&entry.until>time&&entry.version===adviceVersion&&
+        state.goals.some(g=>g.id===entry.project&&!g.closed))
+      changed||=size!==ledger.learning.length
+    }
     if(ledger.holds){
       const size=ledger.holds.length
       ledger.holds=ledger.holds.filter(item=>item.until>time)
@@ -118,7 +125,9 @@ export function execution(host:Host){
     const roles=host.roles(),box=host.outbox?.()
     const local=roles&&!hybrid(roles)?roles:undefined
     const sender=box&&{from:box.from,recipients:box.recipients}
-    return {project,local,sender,token:hash([version,scope&&scope.seal,local,box?.version]),
+    const learned=ledger.learning?.find(e=>e.project===project)
+    return {project,local,sender,negotiation:scope||learned?{...review(learned),paused:!scope}:undefined,
+      token:hash([version,scope&&scope.seal,local,box?.version]),
       resources:project?resources.status(project):undefined,
       jobs:ledger.jobs.filter(j=>j.project===project).map(({seal,mail,roles,receipt,...item})=>structuredClone({...item,
         received:receipt&&{from:receipt.from,ended:receipt.ended,reply:receipt.reply&&{
@@ -184,7 +193,19 @@ export function execution(host:Host){
   function change(cmd:Command,current:()=>boolean=()=>true){
     const status=snapshot(),time=now()
     requireThat(!closed&&cmd.project&&cmd.project===status.project&&cmd.token===status.token,'Work changed. Review it again.')
-    if(cmd.op==='limits'){
+    if(cmd.op==='negotiation'){
+      shape(cmd,'approved,mode,op,project,token,version')
+      const mode=cmd.mode,scope=inspect(host.state(),cmd.project,time)
+      const prior=ledger.learning?.find(e=>e.project===cmd.project)
+      requireThat(cmd.approved===true&&cmd.version===adviceVersion&&
+        (mode==='off'||mode==='observe'||mode==='counts'||mode==='reserve'&&prior&&prior.risks>=2)&&
+        mode!==(prior?.mode??'off'))
+      // Owners can always forget, including while project work is on hold.
+      if(mode!=='off')requireThat(scope&&scope.until>time)
+      ledger.learning=(ledger.learning??[]).filter(e=>e.project!==cmd.project)
+      if(mode!=='off')ledger.learning.push({project:cmd.project,mode,previous:prior?.mode,version:adviceVersion,
+        checks:prior?.checks??0,risks:prior?.risks??0,until:Math.min(prior?.until??Infinity,scope!.until)})
+    }else if(cmd.op==='limits'){
       shape(cmd,'approved,limits,op,project,token')
       requireThat(cmd.approved===true&&cmd.limits&&host.state().goals.some(g=>g.id===cmd.project&&!g.closed))
       resources.configure(cmd.project,cmd.limits)
@@ -320,7 +341,28 @@ export function execution(host:Host){
   function start(){
     timer=setInterval(()=>{try{void tick()?.catch(()=>{closed=true})}catch{closed=true}},2000).unref()
   }
-  return {change,snapshot,tick,start,reconcile,meter:resources.run,
-    clear(){active?.control.abort();ledger.jobs=[];delete ledger.holds;delete ledger.budgets;save()},
+  // The host binds a single foreground turn to the current choice. No
+  // messages, aliases, timings, prices or recipient replies enter learning.
+  function negotiation(project:string){
+    reconcile()
+    const entry=ledger.learning?.find(e=>e.project===project)
+    if(!entry||host.state().selected!==project||!inspect(host.state(),project,now()))return
+    let recorded=false
+    const valid=()=>!closed&&now()>=ledger.stamp&&now()<entry.until&&ledger.learning?.includes(entry)===true
+    return {mode:entry.mode,valid,record(result:Estimate){
+      requireThat(!recorded&&valid()&&result.mode===entry.mode&&host.state().selected===project)
+      recorded=true
+      entry.checks++
+      if(result.needed>0&&result.needed>=result.remaining)entry.risks++
+      save()
+    }}
+  }
+  return {change,snapshot,tick,start,reconcile,meter:resources.run,negotiation,
+    forgetNegotiation(project:string){
+      if(!ledger.learning?.some(e=>e.project===project))return
+      ledger.learning=ledger.learning.filter(e=>e.project!==project)
+      save()
+    },
+    clear(){active?.control.abort();ledger.jobs=[];delete ledger.holds;delete ledger.learning;delete ledger.budgets;save()},
     async close(){closed=true;clearInterval(timer);active?.control.abort();await busy}}
 }

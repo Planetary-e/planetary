@@ -1,3 +1,4 @@
+import {compareOffers} from './negotiation.ts'
 import {calculate} from '../task-tool.ts'
 import {ProjectLimit,type Meter} from './project-budget.ts'
 import {hybrid,localModel,macRoles,roleTasks,conversationText,reviewedBrief,type Assignments,type RoleTask} from './mac-roles.ts'
@@ -261,7 +262,12 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
       requireThat(fields.objective===message&&Array.isArray(fields.knowledge)&&!fields.knowledge.length)
       if(key==='judge')shape(fields,'knowledge,objective')
       else {
-        requireThat(Object.keys(fields).every(k=>['objective','knowledge','candidate','feedback','calculations','propose'].includes(k)))
+        requireThat(Object.keys(fields).every(k=>['objective','knowledge','candidate','feedback','calculations','comparison','propose'].includes(k)))
+        if(fields.comparison!==undefined){
+          const c=fields.comparison
+          requireThat(typeof c?.argument==='string'&&Buffer.byteLength(c.argument)<=600&&
+            JSON.stringify(compareOffers(c.argument))===JSON.stringify(c))
+        }
         if(fields.calculations!==undefined){
           requireThat(Array.isArray(fields.calculations)&&fields.calculations.length>0)
           for(const row of fields.calculations){
@@ -276,7 +282,7 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
       talker:'Return only JSON with exactly two string fields mode (chat or delegate) and reply (at most 240 characters).',
       judge:'Return only JSON with exactly two string fields route (local, memory, owner, peer, compute, permission or stop) and question (at most 240 characters).',
       doer:(input as {work?:boolean}).work?
-        'Return only JSON with five string fields action (answer, draft, calculate, read, research, outreach or schedule), proposal (finished work under 3000 UTF-8 bytes or just the tool argument), evidence (under 300 bytes), question (under 200 characters or none), next (under 160 characters or none).':
+        'Return only JSON with five string fields action (answer, draft, calculate, compare, read, research, outreach or schedule), proposal (finished work under 3000 UTF-8 bytes or just the tool argument), evidence (under 300 bytes), question (under 200 characters or none), next (under 160 characters or none).':
         'Return only JSON with string fields proposal, evidence and question (none if absent). Each field must be under 600 UTF-8 bytes.',
       reviewer:'Return only JSON with decision (accept, revise or ask) and feedback (a short string under 280 UTF-8 bytes, or none).'
     }

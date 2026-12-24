@@ -44,7 +44,7 @@ export function triage(evidence:Evidence,project=false){
       'stop for cancellation, prohibition or refusal. permission for a request to actually contact, send, publish, spend, commit or disclose. ')+
     'peer if a fact must be learned from someone else, including live availability or physical inspection. owner only if a personal preference or private fact is essential and unknown. '+
     (project?
-      'Local tools include exact integer arithmetic, confirmed local notes when provided, and private drafts. Use local to begin a broad goal with a useful first artifact. compute for explicit stronger reasoning. memory if the selected notes answer the question. local for work possible from the given information, including reasoning, drafting and tradeoffs settled by a requirement. ':
+      'Use local for comparing offers and negotiating a draft. Tools include arithmetic, confirmed notes and private drafts. Use local to begin a broad goal with a useful first artifact. compute for explicit stronger reasoning. memory if the selected notes answer the question. local for work possible from the given information, including reasoning, drafting and tradeoffs settled by a requirement. ':
       'compute for an explicit request for stronger external reasoning or a computation beyond these tools. memory if the selected notes answer the question. local for work possible from the given information, including reasoning, drafting and tradeoffs settled by a requirement. ')+
     'Respond in the objective language. For owner ask one short question about just the missing choice. For peer identify the missing fact. Otherwise leave question empty. Never request identifiers or secrets.'}
 }

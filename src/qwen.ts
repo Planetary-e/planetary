@@ -131,7 +131,7 @@ const schemas = {
   },
   specialist:{finding:string('A short finding with any uncertainty.')},
   work: {
-    action:{type:'string',enum:['answer','draft','calculate','read','research','outreach','schedule']},
+    action:{type:'string',enum:['answer','draft','calculate','compare','read','research','outreach','schedule']},
     proposal:string('Finished work, or only the tool argument for read or calculate.'),
     evidence:string('Brief supporting fact or unknown.'),
     question:string('One essential unresolved question or none.'),

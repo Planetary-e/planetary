@@ -6,6 +6,16 @@ Open **Planetary** in your home Applications folder. Use fictional information o
 
 Use **People → Email and replies** for direct contributions. [Reply review](alpha-9-mail.md) is manual and limited to the project. Set [optional project limits](alpha-9-project-limits.md) in Actions. Off-device inference and new contact always need existing authority.
 
+## Checking offers
+
+Ask in chat, for example “Compare two unconfirmed workshop offers. I have €300 and two requests left. A tutor costs €170 on Tuesday or €150 on Friday. A venue costs €120 on Tuesday or €160 on Friday. Which options work together?” **Actions → Negotiation → Compare options** inserts an editable example into an empty composer. You decide when to send it.
+
+Look for **Within the stated limits** and €290 with two requests needed. Friday costs €310. A check appears only when the Doer calls the tool and a result passes review. It handles two complementary roles, a common slot, whole euros and a known request allowance. Verify the input and current willingness yourself. A model can misread a price or treat an old offer as current. **Review email** only prepares a message.
+
+**Actions → Negotiation** shows the instructions and any counters. **Remember counts** enables observation. **Try package check** also enables experimental advice. Two completed checks with no spare requests can suggest **Save requests for agreement**. You can restore the previous method, disable advice or forget negotiation learning. Forgetting keeps the conversation. To remove the conversation too, use **Plan → Clear conversation**.
+
+For offline verification leave `PLANETARY_TEST_MODELS` unset. Run `npm run test:alpha:8` with Playwright Chromium and `npm run test:mac` on macOS. The composer test scripts model responses and runs real local checks. The packaged WebKit test changes settings across a restart without submitting a message. See [Decision 120](decisions/120-mac-negotiation.md).
+
 ## Personal node
 
 The sidebar is available from the welcome screen. Use **View → Toggle Sidebar** (⌃⌘S) or the top-left sidebar button to show or hide it. In a narrow window the top-left menu opens the same navigation. Choose **Personal node** at the bottom for Settings, including learning, backup and recovery. Peers and decisions appear in the context of a project.

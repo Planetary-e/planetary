@@ -10,7 +10,7 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     private weak var primary: Planetary?
     private(set) var entry: URL?
     #if SMOKE
-    private var personal: Bool { primary == nil && (CommandLine.arguments[2].hasPrefix("personal") || CommandLine.arguments[2] == "windows") }
+    private var personal: Bool { primary == nil && (CommandLine.arguments[2].hasPrefix("personal") || CommandLine.arguments[2].hasPrefix("negotiation") || CommandLine.arguments[2] == "windows") }
     #else
     private var personal: Bool { primary == nil && !CommandLine.arguments.contains("--rehearsal") }
     #endif
