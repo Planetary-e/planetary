@@ -2,6 +2,8 @@
 
 ## Personal Mac trial
 
+Try [checking offers](mac-app.md#checking-offers) in any project. The tool can help plan a request. Contact still requires your approval.
+
 Use the [Mac app](mac-app.md) with a disposable fictional workspace. Keep **Local AI** or continue without AI. No subscription sign-in is needed. The installed app may predate this branch. `npm run test:mac` builds an isolated smoke test. `npm run build:mac` produces a zip without replacing a running app. Use the existing [installation procedure](mac-app.md) only after closing the old version and saving unfinished work. Leave the relay unconfigured for practice without email.
 
 1. **Start** a project. Try “Help me prepare a six-week plan for a fictional European open-source project called Planetary. I have six hours each week and €300. Don't contact anyone.” Check that it distinguishes unresolved facts from proposed actions.

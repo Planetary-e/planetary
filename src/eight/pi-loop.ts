@@ -3,7 +3,7 @@ import {createInterface} from 'node:readline'
 import {fileURLToPath} from 'node:url'
 import {requireThat} from '../policy.ts'
 
-export type Operation='read'|'calculate'|'review'
+export type Operation='compare'|'read'|'calculate'|'review'
 type Status='complete'|'blocked'
 type Step=Operation|Status
 

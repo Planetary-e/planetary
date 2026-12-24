@@ -1,3 +1,6 @@
+import {compareOffers,method,reserve} from '../src/eight/negotiation.ts'
+import {formatJob} from '../src/qwen.ts'
+import type {TestContext} from 'node:test'
 import {allRoles,conversationText} from '../src/eight/mac-roles.ts'
 import {assistant,type Command} from '../src/eight/assistant.ts'
 import {budget} from '../src/eight/project-budget.ts'
@@ -311,37 +314,7 @@ test('Local AI and ChatGPT hand the same goal, drafts and revisions to the same 
     {proposal:'Which research problem could we solve together?',evidence:'Proposed wording.',question:'none'},
     {decision:'accept',feedback:'none'}
   ]
-  const localInputs:{instructions:string,data:string}[]=[],remoteInputs:string[]=[]
-  const resources=budget({},Date.now,()=>{})
-  const local=nodeAgent(async()=>({async close(){},async choose(input){
-    localInputs.push(input as typeof localInputs[number])
-    return JSON.stringify(responses[localInputs.length-1])
-  }}))
-  const checks=[
-    '{"answer":"10:20","evidence":["A","B","C"]}','{"answer":"wording","evidence":["B"]}',
-    '{"answer":"compare","evidence":["B"]}','{"answer":"contradicted","evidence":["A","C"]}'
-  ]
-  const router=assistant('fixture',{readChoices:()=>undefined,saveChoices(){}},{
-    device:{os:'fixture',arch:'test',cpu:'fixture',ram:8,free:2,local:[],accelerator:'test'},
-    chat:{status:()=>({state:'authorized',profile:'a',models:['mock'],displayNames:{mock:'Test'}}),
-      async start(){throw Error()},async discover(){return ['mock']},async disconnect(){return true},close(){},
-      async generate(input){
-        assert(input.includedOnly)
-        if(checks.length)return {text:checks.shift()!,input:20,output:12}
-        remoteInputs.push(input.text)
-        return {text:JSON.stringify(responses[remoteInputs.length-1]),input:20,output:12}
-      }}
-  },()=>resources.run)
-  const remote=nodeAgent(async()=>{throw Error('Local fallback')},undefined,router.agentRequest,router.authorizeChat)
-  t.after(async()=>{await local.close();await remote.close();router.close()})
-  const run=(cmd:Command)=>router.run(cmd,view,signal)
-  const screen=(await run({op:'macChatGPT',approved:true})).preview!
-  await run({op:'approve',ticket:screen.ticket,approved:true,allowance:true})
-  const id=screen.resource.id
-  for(const role of ['understanding','classification','verification'] as const){
-    const test=(await run({op:'checkRole',role,id})).preview!
-    await run({op:'approve',ticket:test.ticket,approved:true,allowance:true})
-  }
+  const {localInputs,remoteInputs,resources,router,local,remote,run,id}=await scriptedPair(t,view,responses)
   const cmd=ask(state.selected!,goal)
   const chat={id,project:cmd.project,brief:goal,text:conversationText(goal,id,[]).text,
     mode:'enable',approved:true,own:true,allowance:true} as const
@@ -487,5 +460,133 @@ test('Progress can outlive the old turn timeout and cannot extend source expiry'
         assert.equal(agent.status()?.until,view.expires)
       }
     }finally{await agent.close()}
+  }
+})
+
+async function scriptedPair(t:TestContext,view:ReturnType<typeof display>,responses:unknown[]){
+  const localInputs:{instructions:string,data:string}[]=[],remoteInputs:string[]=[]
+  const resources=budget({},Date.now,()=>{})
+  const local=nodeAgent(async()=>({async close(){},async choose(input){
+    formatJob(input)
+    localInputs.push(input as typeof localInputs[number])
+    return JSON.stringify(responses[localInputs.length-1])
+  }}))
+  const checks=[
+    '{"answer":"10:20","evidence":["A","B","C"]}','{"answer":"wording","evidence":["B"]}',
+    '{"answer":"compare","evidence":["B"]}','{"answer":"contradicted","evidence":["A","C"]}'
+  ]
+  const router=assistant('fixture',{readChoices:()=>undefined,saveChoices(){}},{
+    device:{os:'fixture',arch:'test',cpu:'fixture',ram:8,free:2,local:[],accelerator:'test'},
+    chat:{status:()=>({state:'authorized',profile:'a',models:['mock'],displayNames:{mock:'Test'}}),
+      async start(){throw Error()},async discover(){return ['mock']},async disconnect(){return true},close(){},
+      async generate(input){
+        assert(input.includedOnly)
+        if(checks.length)return {text:checks.shift()!,input:20,output:12}
+        remoteInputs.push(input.text)
+        return {text:JSON.stringify(responses[remoteInputs.length-1]),input:20,output:12}
+      }}
+  },()=>resources.run)
+  const remote=nodeAgent(async()=>{throw Error('Local fallback')},undefined,router.agentRequest,router.authorizeChat)
+  t.after(async()=>{await local.close();await remote.close();router.close()})
+  const run=(cmd:Command)=>router.run(cmd,view,signal)
+  const screen=(await run({op:'macChatGPT',approved:true})).preview!
+  await run({op:'approve',ticket:screen.ticket,approved:true,allowance:true})
+  const id=screen.resource.id
+  for(const role of ['understanding','classification','verification'] as const){
+    const test=(await run({op:'checkRole',role,id})).preview!
+    await run({op:'approve',ticket:test.ticket,approved:true,allowance:true})
+  }
+  return {localInputs,remoteInputs,resources,router,local,remote,run,id}
+}
+
+const terms='[300,2,[[1,1,1,170,0],[1,1,2,150,0],[2,2,1,120,0],[2,2,2,160,0]]]'
+test('Package estimates require distinct roles, compatible terms, budget and requests for current acceptance',()=>{
+  const best=(text:string)=>compareOffers(text).result
+  assert.deepEqual(best(terms),{pair:[1,3],total:290,cap:300,needed:2,remaining:2,status:'fits'})
+  assert.equal(best(terms.replace('300,2','300,1')).status,'short')
+  assert.equal(best(terms.replace('300','280')).status,'over')
+  assert.equal(best('[300,2,[[1,1,1,100,1],[2,2,2,100,1]]]').status,'incompatible')
+  assert.equal(best('[300,2,[[1,1,1,100,1],[2,1,1,100,1]]]').status,'incompatible')
+  // An agreed package survives cheaper, unconfirmed alternatives.
+  const tradeoff=compareOffers('[300,2,[[1,1,1,100,1],[2,2,1,100,1],[3,2,1,50,0]]]')
+  assert.deepEqual(tradeoff.result.pair,[1,2])
+  assert.equal(tradeoff.cheaper?.total,150)
+  assert.equal(tradeoff.cheaper?.needed,1)
+  for(const malformed of ['[]','bad',terms.replace('170','-1'),terms.replace('170','"recipient"'),
+    terms.replace('170,0','170,2'),terms.replace('1,1,2','1,1,1'),terms.replace('1,1,2','1,2,2')]){
+    assert.throws(()=>best(malformed))
+  }
+})
+
+test('Both model routes use the host comparison and review before proposing an email',async t=>{
+  const goal='Compare unconfirmed offers with €300 and two requests. Tutor €170 Tue or €150 Fri. Venue €120 Tue or €160 Fri. Draft a question.'
+  const state=await change(fresh(now,true),{kind:'new',goal,criterion:''},now,signal)
+  const view=display(state,now)
+  view.current!.thread=[]
+  const responses=[
+    {mode:'delegate',reply:'Checking the terms.'},{route:'local',question:''},
+    {action:'compare',proposal:terms,evidence:'',question:'',next:''},
+    {action:'outreach',proposal:'Would you confirm Tuesday for €170?',evidence:'Tuesday totals €290. Neither offer is confirmed.',question:'none',next:'none'},
+    {decision:'accept',feedback:'none'}
+  ]
+  const {localInputs,remoteInputs,local,remote,id}=await scriptedPair(t,view,responses)
+  const cmd=ask(state.selected!,goal)
+  const chat={id,project:cmd.project,brief:goal,text:conversationText(goal,id,[]).text,
+    mode:'enable',approved:true,own:true,allowance:true} as const
+  const counts:unknown[]=[]
+  const learning={mode:'counts' as const,valid:()=>true,record:(value:unknown)=>counts.push(value)}
+  local.submit(cmd,view,()=>true,undefined,undefined,undefined,learning)
+  remote.submit({...cmd,chat},view,()=>true,allRoles(id),undefined,undefined,learning)
+  const [a,b]=await Promise.all([settled(local),settled(remote)])
+  assert.equal(localInputs.length,5)
+  assert.equal(remoteInputs.length,5)
+  for(const [index,input] of localInputs.entries()){
+    assert(remoteInputs[index].startsWith(input.instructions+'\n'))
+    assert.equal(input.instructions.includes(method),index>=3)
+    assert(!input.instructions.includes(reserve))
+    if(index>=3)assert.deepEqual(JSON.parse(input.data).comparison,compareOffers(terms))
+  }
+  assert.equal(a.outcome?.work?.propose,'outreach')
+  assert.deepEqual(a.outcome,b.outcome)
+  const receipt={mode:'counts',total:290,cap:300,needed:2,remaining:2,status:'fits'}
+  assert.deepEqual(a.outcome?.work?.negotiation,receipt)
+  assert.deepEqual(counts,[receipt,receipt])
+})
+
+test('Advice applies only after a valid check and a revoked trial cannot finish in flight',async()=>{
+  for(const fault of ['ok','malformed','revoked','off']){
+    const state=await project(),id=state.selected!
+    for(const [i,text] of ['One','Two','Three','Four'].entries())
+      state.notes.push({text,id:'n'+i,project:id,source:'Owner',state:'confirmed',until:now+60000})
+    const replies=[
+      {mode:'delegate',reply:'Checking the terms.'},{route:'local',question:''},
+      {action:'compare',proposal:fault==='malformed'?'[1,2,[]]':terms,evidence:'',question:'',next:''},
+      {action:'answer',proposal:'Please confirm the missing price.',evidence:'Pending.',question:'none',next:'none'},
+      {decision:'accept',feedback:'none'}
+    ]
+    const instructions:string[]=[]
+    let valid=true,records=0
+    const node=nodeAgent(async()=>({async close(){},async choose(input){
+      formatJob(input)
+      instructions.push((input as {instructions:string}).instructions)
+      if(instructions.length===4&&fault==='revoked')valid=false
+      return JSON.stringify(replies.shift())
+    }}))
+    try{
+      node.submit(ask(id,'Please compare the two days.'),display(state,now),()=>true,undefined,undefined,undefined,
+        fault==='off'?undefined:{mode:'reserve',valid:()=>valid,record:()=>{records++}})
+      await node.whenIdle()
+      if(fault==='revoked'){
+        assert.equal(node.status(),undefined)
+        assert.equal(instructions.length,4)
+        assert.equal(records,0)
+        continue
+      }
+      assert.equal(node.status()?.error,undefined)
+      assert.equal(instructions.length,5)
+      assert.equal(instructions.filter(i=>i.includes(reserve)).length,fault==='ok'?2:0)
+      assert.equal(!!node.status()?.outcome?.work?.negotiation,fault!=='malformed')
+      assert.equal(records,fault==='ok'?1:0)
+    }finally{await node.close()}
   }
 })

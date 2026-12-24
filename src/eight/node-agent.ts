@@ -1,3 +1,4 @@
+import type {Mode,Estimate} from './negotiation.ts'
 import {specialists} from './specialists.ts'
 import {projectWork} from './work.ts'
 import type {Operation} from './pi-loop.ts'
@@ -88,7 +89,8 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
     })
   }
   function submit(command:{kind:string,chat?:ChatSend,id?:string,approval?:Approval,project:string,message:string,approved:true,previous:string|null},
-    view:ObjectiveView,current:()=>boolean,assignments:Assignments=allLocal('gemma'),record?:(project:string,turn:ProjectTurn)=>void,meter?:Meter){
+    view:ObjectiveView,current:()=>boolean,assignments:Assignments=allLocal('gemma'),record?:(project:string,turn:ProjectTurn)=>void,meter?:Meter,
+    learning?:{mode:Mode,valid:()=>boolean,record:(result:Estimate)=>void}){
     const previous=status()
     if(command.kind==='cancel'){
       shape(command,'id,kind')
@@ -164,7 +166,7 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
     clearTimeout(timer)
     clearTimeout(idle)
     job=item
-    valid=current
+    valid=()=>current()&&(!learning||item.ms!==undefined||learning.valid())
     controller=new AbortController()
     const signal=controller.signal
     // A stalled worker can be discarded. Successful role calls renew only
@@ -250,7 +252,7 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
           return extra.map(n=>n.text)
         }
         const {engine,done}=specialists(infer,read,c=>{item.specialist=c})
-        const workLoop=projectWork(message,op=>{item.operation=op},search)
+        const workLoop=projectWork(message,op=>{item.operation=op},search,learning?.mode)
         const result=await dispatch({talker:engine('talker'),judge:engine('judge'),doer:engine('doer'),reviewer:engine('reviewer')},
           read,signal,stage=>{item.stage=stage;item.operation=undefined},item.id,undefined,{message,work:workLoop,reply(text){read();item.talker=text}})
         read()
@@ -268,6 +270,7 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
             {source:'local' as const,draftAt:work!.localDraft?.at,
               sources:[...new Set([...(saved?.sources??[]),...item.sources])]})})
         }
+        if(result.work?.negotiation)learning?.record(result.work.negotiation)
         item.outcome=result
       }catch(error){
         if(error instanceof ProjectLimit)item.limited=true

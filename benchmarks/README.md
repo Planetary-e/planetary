@@ -8,6 +8,8 @@ For product decisions use the [shared goal comparison](../docs/shared-goal.md). 
 
 ## Owner inference and qualification
 
+[Mac negotiation checks](../docs/decisions/120-mac-negotiation.md) extend this group. Run `npm run test:alpha:8` and `npm run test:mac` with test models unset. The same scripted offers exercise both routes in [node cases](../tests/eight-node.cases.ts). Check the €290 feasible pair against the €310 alternative, remaining requests, stale grants and zero sends. A scripted comparison costs one extra Doer turn. Run `node --test tests/evaluation.test.ts` for comparator checks. No change to a live quality baseline.
+
 [Owner assistance v1](../docs/experiments/EXP-139.md) registers the Owner inference and qualification test group. Run `npm run test:alpha:8` for browser and policy controls and `node scripts/eight-qualification.ts` for the [paired component comparison](../docs/alpha-8-qualification.md). Check second-example passes, missed obligations, blocked requests, elapsed time, token use and unapproved calls separately. No historical reference is replaced.
 
 [Contributor session v2](../docs/experiments/EXP-140.md) uses the same group. The [matched cases](../tests/eight-dialogue.cases.ts) compare actionable offers and message counts with and without a single extra round. Test withdrawal and expiration in both the API and browser.

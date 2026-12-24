@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 9 · Checking offers in the Mac app
+
+[Decision 120](decisions/120-mac-negotiation.md) brings the price and request tradeoff to [project conversations](mac-app.md#checking-offers). The two model adapters received scripted replies. Both produced the same €290 workshop estimate and an unsent draft in five role calls each. A browser test exposed a stale revision immediately after a reply. Actions now refreshes before approval. Two completed checks trigger a reversible suggestion. Native WebKit verified opt-in, restart, restoration and forgetting without a model. No live negotiation, efficiency gain or human outcome is claimed. The exact counts artifact remains pending and the sequence version remains retired.
+
 ## Alpha 9 · Negotiation Evolver
 
 [EXP-148](experiments/EXP-148.md#partial-results) completed six live Astra negotiations over loopback Resonance. Counts solved both completed cases while unchanged and sequence each solved one. The decisive difference was the fifth request in Chorus. Fold was interrupted and usage reached the approved cutoff. Half the panel remains ungraded. No general efficiency or quality gain is established and no advice was activated.

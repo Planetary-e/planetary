@@ -179,7 +179,9 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           shape(data,'command,revision')
           requireThat(!active&&!res.destroyed&&connections?.state().mode==='off')
           res.setHeader('Content-Type','application/json')
-          res.end(JSON.stringify(await queue.change(command,()=>!closed&&!active&&!res.destroyed&&expected===revision&&connections?.state().mode==='off')))
+          const result=await queue.change(command,()=>!closed&&!active&&!res.destroyed&&expected===revision&&connections?.state().mode==='off')
+          if(command.op==='negotiation')agent?.status()
+          res.end(JSON.stringify(result))
           return
         }
         if(local){
@@ -194,7 +196,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
             prepare()
           }else{
             if(command.kind==='ask')requireThat(!!command.chat===!!eight?.status().config.macChat)
-            agent.submit(command,desktop(display(state,now)),current,roles,record,meter)
+            agent.submit(command,desktop(display(state,now)),current,roles,record,meter,command.kind==='ask'?queue?.negotiation(command.project):undefined)
           }
           res.setHeader('Content-Type','application/json')
           res.end(JSON.stringify(localStatus()))
@@ -366,6 +368,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
               onConditions:result=>{conditionCheck={result,action:command}},
               onFinding:result=>{finding={...(command.kind==='useReader'?{quick:true as const}:{}),question:command.question,broader:command.broader===true,labels:command.labels===true,topics:command.topics,result}},onProposal:claim=>{proposal={claim,input:command.input}},onReview:result=>{review={result,action:command}}})
             requireThat(!signal.aborted&&revision===issued)
+            if(command.kind==='clearThread')queue?.forgetNegotiation(command.project)
             if(command.kind==='erase'){queue?.clear();eight?.reset(true)}
             store.saveWorkspace(next)
             queue?.reconcile()

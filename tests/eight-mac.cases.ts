@@ -168,6 +168,9 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
             prompt.includes('route (local')?'{"route":"local","question":""}':
             prompt.includes('Return only JSON with decision')?(prompt.includes('Invite everyone.')?
               '{"decision":"revise","feedback":"Specify a group, date and observable result."}':'{"decision":"accept","feedback":"none"}'):
+            prompt.includes('unconfirmed offers')?JSON.stringify(prompt.includes('"comparison":')?
+              {action:'outreach',proposal:'Can you confirm the Tuesday workshop for €170?',evidence:'Neither offer is confirmed.',question:'none',next:'none'}:
+              {action:'compare',proposal:'[300,2,[[1,1,1,170,0],[1,1,2,150,0],[2,2,1,120,0],[2,2,2,160,0]]]',evidence:'',question:'',next:''}):
             JSON.stringify({action:'draft',next:'Verify the schedule.',proposal:answers.shift()??'Use 10 minutes for introductions, 10 for planning and 10 for questions.',evidence:'Suggested plan',question:'none'})
           return {text,input:20,output:12}
         },async disconnect(){throw Error()},forget(){throw Error()},close(){linked=false}}
@@ -351,6 +354,45 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     assert.equal(await page.locator('.eight-review,.chat-check').count(),0)
     await page.locator('.node-thread summary').click()
     await page.getByText(/6 external calls/).waitFor()
+    await press('Project actions')
+    const learning=page.locator('.negotiation summary')
+    await learning.click()
+    await press('Try package check')
+    await page.locator('.negotiation summary',{hasText:'Package check'}).waitFor()
+    await press('Compare options')
+    assert((await field.inputValue()).includes('unconfirmed offers'))
+    assert.equal(requests.length,26)
+    await field.press('Enter')
+    await press('Send once')
+    const estimate=page.getByLabel('Local negotiation check').first()
+    await estimate.waitFor()
+    assert((await estimate.innerText()).includes('€290 of €300'))
+    assert.equal(requests.length,31)
+    assert(requests[29].includes('Test each change against the whole package'))
+    assert(!requests.slice(26).some(r=>r.includes('Private trail map')||r.includes('"risks"')))
+    await page.reload()
+    await estimate.waitFor()
+    await press('Project actions')
+    await learning.click()
+    await page.getByText(/1 plan checked · 1 with no requests to spare/).waitFor()
+    await press('Compare options')
+    await field.fill((await field.inputValue()).replace('a workshop','another workshop'))
+    await field.press('Enter')
+    await press('Send once')
+    await page.getByLabel('Local negotiation check').nth(1).waitFor()
+    await press('Project actions')
+    if(!await page.locator('.negotiation[open]').count())await learning.click()
+    await page.getByText(/2 plans checked · 2 with no requests to spare/).waitFor()
+    await press('Save requests for agreement')
+    await page.locator('.negotiation summary',{hasText:'Saving requests'}).waitFor()
+    await press('Restore previous method')
+    await page.locator('.negotiation summary',{hasText:'Package check'}).waitFor()
+    await press('Forget negotiation learning')
+    await page.locator('.negotiation summary',{hasText:'Learning off'}).waitFor()
+    await press('Close actions')
+    await estimate.waitFor()
+    assert.equal(requests.length,36)
+
     await press('Custom')
     const model=(name:string)=>page.getByRole('combobox',{name,exact:true})
     await model('Judge').selectOption('qwen')
@@ -381,7 +423,7 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
       const agenda='Create a short agenda for a 30 minute team workshop. Reserve 10 minutes for introductions and split the remaining time equally between planning and questions.'
       await field.fill(agenda)
       await field.press('Enter')
-      for(const [role,count] of [['Doer',26],['Reviewer',27]] as const){
+      for(const [role,count] of [['Doer',36],['Reviewer',37]] as const){
         const approval=page.locator('.node-thread .eight-review').filter({hasText:role})
         await approval.waitFor({timeout:80000})
         assert.equal(requests.length,count)
@@ -398,7 +440,7 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     await press('Unlink this workspace')
     await page.getByText('No account connected.').waitFor()
     assert(!linked)
-    assert.equal(requests.length,process.env.PLANETARY_TEST_MODELS?28:26)
+    assert.equal(requests.length,process.env.PLANETARY_TEST_MODELS?38:36)
   }finally{
     await app.close()
     await browser.close()

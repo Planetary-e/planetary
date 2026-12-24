@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import type {WorkReceipt} from '../src/eight/mac-roles.ts'
 import {downloadBrief} from './objective.tsx'
+import {NegotiationCheck} from './mac-negotiation.tsx'
 
 // Render the same artifact live and after reopening the encrypted conversation.
 // Plain text only. Model output never supplies links, commands or button actions.
@@ -8,13 +9,15 @@ export function WorkResult({text,work}:{text:string,work?:WorkReceipt}){
   const [copy,setCopy]=useState('Copy')
   const specialists=work?.consultations?.length?<details className="brief"><summary>Specialists · {work.consultations.length}</summary>
     {work.consultations.map(c=><p key={c.id}>{c.role} · {c.goal}</p>)}</details>:null
-  if(work?.kind!=='draft')return <><p className="work-text">{text}</p>{specialists}</>
+  const check=work?.negotiation&&<NegotiationCheck check={work.negotiation}/>
+  if(work?.kind!=='draft')return <><p className="work-text">{text}</p>{check}{specialists}</>
   const revisions=work.actions.filter(a=>a==='reviewed').length-1
   const actions=[work.actions.includes('searched')&&'Searched project notes',
     work.actions.includes('calculated')&&'Used calculator',revisions>0&&'Revised','Reviewed'].filter(Boolean)
   return <section className="work-result" aria-label="Project draft">
     <div className="work-head"><strong>Draft</strong><small>{actions.join(' · ')}</small></div>
     <p className="work-text">{text}</p>
+    {check}
     {specialists}
     <div className="work-buttons">
       {work.propose&&<button onClick={()=>window.dispatchEvent(new CustomEvent('planetary-proposal',{detail:{kind:work.propose,value:text}}))}>

@@ -26,7 +26,7 @@ export function reviewedBrief(label:string,brief:string){
 // and model are eligible. Never attach the project record to a cloud request.
 export type Consultation={id:string,role:Role,goal:string}
 export type Proposal='research'|'outreach'|'schedule'
-export type WorkReceipt={consultations?:Consultation[],propose?:Proposal,kind:'answer'|'draft',next?:string,actions:('searched'|'calculated'|'reviewed')[]}
+export type WorkReceipt={negotiation?:import('./negotiation.ts').Estimate,consultations?:Consultation[],propose?:Proposal,kind:'answer'|'draft',next?:string,actions:('searched'|'calculated'|'reviewed')[]}
 export type ProjectTurn={
   work?:WorkReceipt,
   message:string,answer:string,at:number,source:'chatgpt'|'local',route?:string,

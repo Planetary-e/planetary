@@ -94,6 +94,35 @@ extension Planetary {
           Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field),'value').set.call(field,value)
           field.dispatchEvent(new Event('input',{bubbles:true}))
         }
+        if(phase.startsWith('negotiation')){
+          if(phase==='negotiation'){
+            fill(await wait(()=>document.querySelector('.compose textarea')),goal)
+            await click('Start project')
+          }else if(!document.querySelector('.bar h2'))await click(goal)
+          await wait(()=>document.querySelector('.bar h2')?.textContent===goal)
+          await click('Project actions')
+          const summary=await wait(()=>document.querySelector('.negotiation summary'))
+          summary.click()
+          const has=label=>summary.textContent.includes(label)
+          if(phase==='negotiation'){
+            if(!has('Learning off'))return false
+            await click('Remember counts')
+            await wait(()=>has('Learning only'))
+            await click('Try package check')
+            await wait(()=>has('Package check'))
+          }else{
+            if(!has('Package check'))return false
+            await click('Disable advice')
+            await wait(()=>has('Learning only'))
+            await click('Restore previous method')
+            await wait(()=>has('Package check'))
+            await click('Forget negotiation learning')
+            await wait(()=>has('Learning off'))
+          }
+          await click('Compare options')
+          await wait(()=>document.querySelector('.compose textarea')?.value.includes('unconfirmed offers'))
+          return !document.querySelector('[data-agent]') && !document.querySelector('dialog[open]')
+        }
         if(phase.startsWith('personal')){
           const agenda='Create a short agenda for a 30 minute team workshop. Reserve 10 minutes for introductions and split the remaining time equally between planning and questions.'
           const state=async()=>await (await fetch('/api/objectives',{headers:{authorization:'Bearer '+sessionStorage.getItem('planetary.first-owner')}})).json()
@@ -174,7 +203,11 @@ extension Planetary {
                 }
                 return
             }
-            print(start ? "PASS · isolated browser handoff, cancellation, offline objective, local test email" : "PASS · reopened saved objective with no sharing or model calls")
+            if phase.hasPrefix("negotiation") {
+                print(phase == "negotiation" ? "PASS · enabled per-project advice and inserted an unsent draft" : "PASS · restored, disabled, reversed and forgot advice after restart")
+            } else {
+                print(start ? "PASS · isolated browser handoff, cancellation, offline objective, local test email" : "PASS · reopened saved objective with no sharing or model calls")
+            }
             NSApp.terminate(nil)
         }
     }
