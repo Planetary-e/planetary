@@ -406,7 +406,7 @@ export function execution(host:Host){
         try{
           let result:ProjectTurn|undefined
           agent.submit({kind:'ask',approved:true,previous:null,project:j.project,message},view,
-            ()=>valid()&&hash([host.roles()])===hash([j.roles]),j.roles,(_,turn)=>{result=turn},resources.run)
+            ()=>valid()&&hash([host.roles()])===hash([j.roles]),j.roles,(_,turn)=>{result=turn},resources.run,undefined,'scheduled')
           await agent.whenIdle()
           requireThat(valid()&&hash([host.roles()])===hash([j.roles]))
           j.calls+=agent.status()?.usage.completed??0

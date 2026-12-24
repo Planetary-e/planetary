@@ -92,7 +92,7 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
   }
   function submit(command:{kind:string,chat?:ChatSend,id?:string,approval?:Approval,project:string,message:string,approved:true,previous:string|null},
     view:ObjectiveView,current:()=>boolean,assignments:Assignments=allLocal('gemma'),record?:(project:string,turn:ProjectTurn)=>void,meter?:Meter,
-    learning?:{mode:Mode,valid:()=>boolean,record:(result:Estimate)=>void}){
+    learning?:{mode:Mode,valid:()=>boolean,record:(result:Estimate)=>void},purpose:'project'|'scheduled'='project'){
     const previous=status()
     if(command.kind==='cancel'){
       shape(command,'id,kind')
@@ -254,7 +254,8 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
           return extra.map(n=>n.text)
         }
         const {engine,done}=specialists(infer,read,c=>{item.specialist=c})
-        const workLoop=projectWork(message,op=>{item.operation=op},search,learning?.mode,!!chat&&chat.mode!=='once',!!chat)
+        const workLoop=projectWork(message,op=>{item.operation=op},search,learning?.mode,!!chat&&chat.mode!=='once',
+          purpose==='project'&&(!mixed||!!chat))
         const result=await dispatch({talker:engine('talker'),judge:engine('judge'),doer:engine('doer'),reviewer:engine('reviewer')},
           read,signal,stage=>{item.stage=stage;item.operation=undefined},item.id,undefined,{message,work:workLoop,reply(text){read();item.talker=text}})
         read()
