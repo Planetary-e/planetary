@@ -100,9 +100,12 @@ extension Planetary {
             await click('Start project')
           }else if(!document.querySelector('.bar h2'))await click(goal)
           await wait(()=>document.querySelector('.bar h2')?.textContent===goal)
-          fill(await wait(()=>document.querySelector('.compose textarea')),phase==='negotiation'?'I owe Ada the draft':'Who is waiting on me?')
+          fill(await wait(()=>document.querySelector('.compose textarea')),phase==='negotiation'?'I promised to send Ada the draft.':'Who is waiting on me?')
           await click('Review follow-ups on this Mac')
-          if(phase==='negotiation')await click('Save follow-up')
+          if(phase==='negotiation'){
+            await click('Review suggestion')
+            await click('Save follow-up')
+          }
           await wait(()=>document.querySelector('.follow-entry')?.textContent.includes('Ada'))
           await wait(()=>document.querySelector('.compose textarea')?.value==='')
           await click('Actions')

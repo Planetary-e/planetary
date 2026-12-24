@@ -1,3 +1,4 @@
+import {learnWording,suggestion,type Frame,type Hint,type Reading} from './language.ts'
 import {randomUUID} from 'node:crypto'
 import {hour,line,requireThat} from '../policy.ts'
 import {shape} from '../tools/contract.ts'
@@ -7,34 +8,41 @@ import {pack,unpack,resolve,synthesize,validate,type Signal,type Label,type Meth
 import type {Workspace} from '../objective/workspace.ts'
 
 export type Action=
- | {kind:'add',person:string,item:string,direction:'me'|'them',signal:Signal,source?:string}
+ | {kind:'add',person:string,item:string,direction:'me'|'them',signal:Signal,source?:string,sample?:string}
  | {kind:'correct',id:string,signal:Signal,label:Label}
  | {kind:'forget',id:string}
  | {kind:'import',file:string}
  | {kind:'teach',text:string}
  | {kind:'activate',id:string}
  | {kind:'run'|'learn'|'disable'|'enable'|'rollback'|'retire'|'stopLearning'|'discard'|'clear'}
-export type Version={origin?:'copy'|'owner'|'observed',id:string,number:number,rules:Example[],checks:number}
+export type Version={wording?:Frame[],origin?:'copy'|'owner'|'observed',id:string,number:number,rules:Example[],checks:number}
 type Row={id:string,person:string,item:string,direction:'me'|'them',signal:Signal,label:Label,
   source:string,at:number,manual:boolean,linked:boolean}
 export type Panel={rows:Row[],sources:{id:string,title:string}[],active?:Version,pending?:Version,previous?:Version,
   enabled:boolean,learning:boolean,examples:number,runs:number,until?:number,paused:boolean}
-type RecordRow=Row&{link?:string,fingerprint?:string,judged?:true}
+type RecordRow=Row&{sample?:string,link?:string,fingerprint?:string,judged?:true}
 export type Book={project:string,rows:RecordRow[],until:number,learning:boolean,enabled:boolean,
   serial:number,runs:number,active?:Version,pending?:Version,previous?:Version}
 type Mail={id:string,project:string,until:number,phase:string,task:{kind:string,to?:string,subject?:string},
   receipt?:{ended?:string,reply?:{mid:string}}}
-type Source={id:string,title:string,until:number,fingerprint:string}
+type Source={content?:string,hint?:Hint,id:string,title:string,until:number,fingerprint:string}
 const lifetime=168*hour
 export function references(state:Workspace,project:string,jobs:Mail[],time:number){
   const sources:Source[]=[]
   const goal=state.goals.find(g=>g.id===project&&!g.closed)
   if(!state.personal||!goal)return sources
-  for(const d of goal.documents??[])sources.push({id:'doc-'+d.id,title:d.name,until:time+lifetime,fingerprint:digest(d)})
+  for(const d of goal.documents??[])sources.push({id:'doc-'+d.id,title:d.name,content:d.text,until:time+lifetime,fingerprint:digest(d)})
   for(const n of state.notes){
     const until=Math.min(n.until,n.validUntil??Infinity)
     if(n.project===project&&n.state==='confirmed'&&!n.claim&&time<until)
-      sources.push({id:'note-'+n.id,title:n.source+' · '+n.text.slice(0,60),until,fingerprint:digest(n)})
+      sources.push({id:'note-'+n.id,content:n.text,title:n.source+' · '+n.text.slice(0,60),until,fingerprint:digest(n)})
+  }
+  for(const turn of goal.thread??[]){
+    if(turn.at>time||turn.at+lifetime<=time||(turn.source==='chatgpt'&&!turn.route))continue
+    const fingerprint=digest([turn.message,turn.at,turn.source])
+    sources.push({id:'turn-'+fingerprint,content:turn.message,hint:turn.work?.followHint,
+      title:'My message · '+new Date(turn.at).toISOString().slice(0,16).replace('T',' ')+' UTC',
+      until:turn.at+lifetime,fingerprint})
   }
   for(const j of jobs){
     if(j.project!==project||j.phase!=='accepted'||j.task.kind!=='outreach'||!j.task.to||
@@ -63,12 +71,34 @@ export function refresh(book:Book,sources:Source[]){
   })
   return changed
 }
+export type Candidate={quote:string,via:string,source?:string,title:string,result:Reading}
+export type Scan={candidates:Candidate[],omitted:boolean,examined:number}
+export function scan(book:Book|undefined,sources:Source[],target:string,draft?:string):Scan{
+  const lines=target==='draft'?[{id:'',title:'Your words',content:text(draft!,480),hint:undefined}]:
+    target==='messages'?sources.filter(s=>s.id.startsWith('turn-')).reverse():
+      sources.filter(s=>s.id===target&&s.content)
+  requireThat(target==='messages'||lines.length===1,'Select a current note or document.')
+  const wording=book?.enabled&&book.learning?book.active?.wording??[]:[]
+  const candidates:Candidate[]=[]
+  let examined=0
+  for(const src of lines){
+    const excerpts=src.content!.split(/\r?\n|(?<=[.!?])\s+/u).map(x=>x.trim()).filter(Boolean)
+    for(const quote of excerpts){
+      if(examined>=120||candidates.length>=24)return {candidates,examined,omitted:true}
+      examined++
+      if(Buffer.byteLength(quote)>480)return {candidates,examined,omitted:true}
+      const {result,via}=suggestion(quote,wording,excerpts.length===1?src.hint:undefined,true)
+      if(result||target==='draft')candidates.push({quote,via,title:src.title,...(src.id&&{source:src.id}),result})
+    }
+  }
+  return {candidates,examined,omitted:false}
+}
 function examples(b:Book){
   return b.rows.flatMap(r=>r.judged&&!r.linked?[{signal:r.signal,label:r.label}]:[])
 }
 export function panel(book:Book|undefined,sources:Source[],paused:boolean):Panel{
   return structuredClone({sources:paused?[]:sources.map(({id,title})=>({id,title})),
-    rows:!book||paused?[]:book.rows.map(({link,fingerprint,judged,...row})=>row),
+    rows:!book||paused?[]:book.rows.map(({link,fingerprint,judged,sample,...row})=>row),
     enabled:!!book?.enabled&&!paused,learning:!!book?.learning,examples:book?.learning?examples(book).length:0,
     runs:book?.runs??0,paused,active:book?.active,pending:book?.pending,previous:book?.previous,until:book?.until})
 }
@@ -78,7 +108,7 @@ function stop(b:Book){
   delete b.active
   delete b.pending
   delete b.previous
-  for(const row of b.rows)if(!row.manual)row.label='review'
+  for(const row of b.rows){delete row.sample;if(!row.manual)row.label='review'}
 }
 function text(value:string,max:number){
   const clean=line(value,max)
@@ -94,6 +124,12 @@ function instruction(value:string):Example{
   throw Error('Try “Keep progress updates open”, “Review progress updates”, “Exclude paused requests” or “Review paused requests”.')
 }
 const same=(v:Version|undefined,m:Method)=>v&&pack(method(v))===pack(m)
+async function learnChoice(b:Book,signal:Signal,label:Label){
+  const conflicts=(v?:Version)=>v?.rules.some(r=>r.signal===signal&&r.label!==label)
+  if(conflicts(b.active)){b.enabled=false;delete b.active}
+  if(conflicts(b.previous)||!b.active)delete b.previous
+  await propose(b)
+}
 async function propose(b:Book,edit?:Example){
   const data=examples(b)
   const observed=synthesize(data)
@@ -101,13 +137,16 @@ async function propose(b:Book,edit?:Example){
   const rules=edit?(b.pending??b.active)?.rules??observed.rules:observed.rules
   const proposed:Method=edit?{format:'planetary.case.1',rules:signals.flatMap(signal=>
     edit.signal===signal?[edit]:rules.filter(x=>x.signal===signal))}:observed
-  if(same(b.active,proposed)){delete b.pending;return}
-  if(same(b.pending,proposed))return
+  const wording=learnWording(b.rows.flatMap(r=>r.sample&&r.judged&&!r.linked&&r.label==='open'?
+    [{person:r.person,item:r.item,signal:r.signal,direction:r.direction,sentence:r.sample}]:[]))
+  const matches=(v?:Version)=>same(v,proposed)&&JSON.stringify(v?.wording??[])===JSON.stringify(wording)
+  if(matches(b.active)){delete b.pending;return}
+  if(matches(b.pending))return
   // An owner revision changes future defaults only. Test the changed
   // class against that instruction. Earlier decisions remain on their rows.
   const checks=await validate(proposed,data,undefined,edit)
   const number=++b.serial
-  b.pending={origin:edit?'owner':'observed',id:digest([b.project,number,pack(proposed)]),number,rules:proposed.rules,checks}
+  b.pending={origin:edit?'owner':'observed',...(wording.length&&{wording}),id:digest([b.project,number,pack(proposed),wording]),number,rules:proposed.rules,checks}
 }
 
 // The personal agent and the owner view use the same headless execution.
@@ -131,16 +170,20 @@ export async function revise(original:Book|undefined,project:string,now:number,s
   requireThat(b.project===project&&now<b.until&&a&&typeof a==='object')
   switch(a.kind){
     case 'add':{
-      shape(a,a.source===undefined?'direction,item,kind,person,signal':'direction,item,kind,person,signal,source')
+      shape(a,a.sample!==undefined?'direction,item,kind,person,sample,signal':a.source===undefined?'direction,item,kind,person,signal':'direction,item,kind,person,signal,source')
       const person=text(a.person,80),item=text(a.item,240)
       requireThat(b.rows.length<128&&signals.includes(a.signal)&&(a.direction==='me'||a.direction==='them'))
       requireThat(!b.rows.some(r=>r.person===person&&r.item===item),'Review the existing item for this person first.')
       const src=sources.find(s=>s.id===a.source)
       requireThat(a.source===undefined||src,'This source is no longer available.')
-      const manual=!src&&!b.enabled&&(a.signal==='request'||a.signal==='promise')
+      const sample=a.sample===undefined?undefined:text(a.sample,480)
+      if(sample)requireThat(!src&&b.learning&&['request','promise','update'].includes(a.signal)&&
+        sample.includes(person)&&sample.includes(item),'Use your own words, with the exact name and item.')
+      const manual=!!sample||!src&&!b.enabled&&(a.signal==='request'||a.signal==='promise')
       b.rows.push({id:randomUUID(),person,item,direction:a.direction,signal:a.signal,at:now,manual,
         source:src?.title??'Owner note',linked:!!src,label:manual?'open':'review',
-        ...(src&&{link:src.id,fingerprint:src.fingerprint})})
+        ...(sample&&{sample,judged:true as const}),...(src&&{link:src.id,fingerprint:src.fingerprint})})
+      if(sample)await learnChoice(b,a.signal,'open')
       break
     }
     case 'correct':{
@@ -158,12 +201,7 @@ export async function revise(original:Book|undefined,project:string,now:number,s
       Object.assign(row,choice,{manual:true,at:now})
       if(!row.linked){
         row.judged=true
-        if(b.learning){
-          const conflicts=(v?:Version)=>v?.rules.some(r=>r.signal===a.signal&&r.label!==a.label)
-          if(conflicts(b.active)){b.enabled=false;delete b.active}
-          if(conflicts(b.previous)||!b.active)delete b.previous
-          await propose(b)
-        }
+        if(b.learning)await learnChoice(b,a.signal,a.label)
       }
       break
     }

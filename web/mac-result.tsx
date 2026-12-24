@@ -9,7 +9,11 @@ export function WorkResult({text,work}:{text:string,work?:WorkReceipt}){
   const [copy,setCopy]=useState('Copy')
   const specialists=work?.consultations?.length?<details className="brief"><summary>Specialists · {work.consultations.length}</summary>
     {work.consultations.map(c=><p key={c.id}>{c.role} · {c.goal}</p>)}</details>:null
-  const check=work?.negotiation&&<NegotiationCheck check={work.negotiation}/>
+  const check=<>
+    {work?.negotiation&&<NegotiationCheck check={work.negotiation}/>}
+    {work?.followHint&&<button className="quiet" onClick={()=>window.dispatchEvent(new Event('planetary-follow-review'))}>
+      Review possible follow-ups</button>}
+  </>
   if(work?.kind!=='draft')return <><p className="work-text">{text}</p>{check}{specialists}</>
   const revisions=work.actions.filter(a=>a==='reviewed').length-1
   const actions=[work.actions.includes('searched')&&'Searched project notes',

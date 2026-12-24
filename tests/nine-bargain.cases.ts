@@ -68,12 +68,19 @@ test('masked scoring rejects stale assent, mixed slots, duplicate roles and unaf
   assert.throws(()=>audit(c,{...s,log:[...log,{...stale,reply:{action:'accept'}}]}))
 })
 
-test('research allowance retains its standard reserve and fails closed',async()=>{
+test('research uses the included allowance until exhaustion and fails closed',async()=>{
   const {withinAllowance}=await import('../scripts/alpha-five-astra.ts')
   const bucket={primary:{usedPercent:79},secondary:null,rateLimitReachedType:null,spendControlReached:false}
   const status=(fields:object={})=>({ordinaryUsageAllowed:true,rateLimitsByLimitId:{codex:{...bucket,...fields}}})
   assert.equal(withinAllowance(status()),true)
-  for(const field of [{primary:{usedPercent:80}},{secondary:{usedPercent:80}},{primary:null},
+  for(const usedPercent of [80,85,99,99.9]){
+    assert.equal(withinAllowance(status({primary:{usedPercent},secondary:{usedPercent}})),true)
+  }
+  for(const usedPercent of [-1,100,101,NaN,Infinity,'99',null,undefined]){
+    assert.equal(withinAllowance(status({primary:{usedPercent}})),false)
+    assert.equal(withinAllowance(status({secondary:{usedPercent}})),false)
+  }
+  for(const field of [{primary:null},
     {rateLimitReachedType:'limit'},{spendControlReached:true}]){
     assert.equal(withinAllowance(status(field)),false)
   }

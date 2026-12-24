@@ -18,6 +18,8 @@ For new executable methods, test agent use without a UI, owner correction, permi
 
 For current inference experiments use [ChatGPT research](docs/experiments/EXP-143.md) only. Local AI testing is paused by the owner, including Gemma and Qwen. Keep historical results and the product's local option available. Do not start a local model for a baseline, a role or a fallback. Run deterministic tests and transport checks without model execution. Stop on unavailable included usage. No paid fallback, live owner data or silent provider changes.
 
+For authorized ChatGPT research, check included availability before each request. The owner removed the 80% reserve for future runs. Stop at 100% in either available window, unknown usage or a provider restriction. Keep per-study budgets and authorizations separate. Never enable credits. For [EXP-150](docs/experiments/EXP-150.md), use the offline replay by default.
+
 For [Alpha 8](docs/alpha-8.md), run `npm run test:alpha:8` with local Chromium, `node scripts/eight-qualification.ts` and the [sovereignty checks](docs/experiments/EXP-135.md#reproduce). Keep provider contract fixtures offline. Never use an existing account to replace missing evidence. Distinguish the three [local diagnostics](docs/experiments/EXP-139.md) from matched comparisons.
 
 For [Alpha 7](docs/alpha-7.md), preserve [Decision 111](docs/decisions/111-reasoning.md) and the frozen evaluator. Run `node --test tests/seven-*.cases.ts` before local model, transport or native checks. Use disposable fictional data. Keep weights, working directories, activation links and individual outputs outside Git. Verify final prose separately from checklist scores.

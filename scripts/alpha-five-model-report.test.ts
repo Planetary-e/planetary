@@ -62,15 +62,15 @@ test('Reader-only jobs omit answer keys, project IDs, writer calls and withheld 
   assert.throws(()=>evaluate(reversed,trial))
 })
 
-test('Astra gate refuses incomplete or exhausted included usage and reserves headroom',()=>{
+test('Astra gate refuses incomplete or exhausted included usage',()=>{
   const codex={primary:{usedPercent:1},secondary:{usedPercent:40},rateLimitReachedType:null,spendControlReached:false}
   const result={ordinaryUsageAllowed:true,rateLimitsByLimitId:{codex}}
   assert.equal(withinAllowance(result),true)
   for(const ordinaryUsageAllowed of [null,false,undefined]){
     assert.equal(withinAllowance({...result,ordinaryUsageAllowed}),false)
   }
-  for(const patch of [{primary:null},{primary:{usedPercent:null}},{primary:{usedPercent:80}},
-    {secondary:{usedPercent:90}},{spendControlReached:true},{rateLimitReachedType:'spent'}]){
+  for(const patch of [{primary:null},{primary:{usedPercent:null}},{primary:{usedPercent:100}},
+    {secondary:{usedPercent:100}},{spendControlReached:true},{rateLimitReachedType:'spent'}]){
     assert.equal(withinAllowance({...result,rateLimitsByLimitId:{codex:{...codex,...patch}}}),false)
   }
 })

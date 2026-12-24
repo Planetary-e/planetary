@@ -1,12 +1,13 @@
 import {followQuestion} from '../src/eight/follow-intent.ts'
 import {useState} from 'react'
-import type {Action,Panel} from '../src/eight/follow.ts'
+import {literal,readWording,type Frame} from '../src/eight/language.ts'
+import type {Action,Panel,Candidate,Scan} from '../src/eight/follow.ts'
 import type {Signal,Label} from '../src/tools/follow.ts'
 import {SymbolIcon as Icon} from './mac-art.tsx'
 import './mac-follow.css'
 
 type Add=Extract<Action,{kind:'add'}>
-export type Intent=Add|{kind:'view',question?:string}|{kind:'teach',text:string}
+export type Intent=Add|{kind:'read',text:string}|{kind:'view',question?:string}|{kind:'teach',text:string}
 export type FollowOpen=(intent:Intent,clear:()=>void)=>void
 type Act=(action:Action)=>void
 type Row=Panel['rows'][number]
@@ -17,20 +18,25 @@ const size=(s:string)=>new TextEncoder().encode(s.trim()).byteLength
 
 // Deliberately narrow local commands. Statements open an editable preview.
 // Neither message text nor a model output can approve a method or send mail.
-export function followIntent(message:string):Intent|undefined{
+export function followIntent(message:string,wording:Frame[]=[]):Intent|undefined{
   const text=message.trim().replace(/\s+/gu,' ').replace(/^please /i,'')
   if(followQuestion(text))return {kind:'view',question:text}
   if(/^(?:(?:keep|leave) (?:progress )?updates? open|review (?:progress )?updates?|(?:exclude|review|defer|hide) paused (?:requests|items))[.!?]?$/i.test(text))
     return {kind:'teach',text}
-  if(/[?\n]/.test(message))return
-  const mine=/^I owe ([\p{L}][\p{L}\p{M}'’.-]*) (.+)$/iu.exec(text)
-  const match=mine??/^([\p{L}][\p{L}\p{M}'’.-]*(?: [\p{L}'’.-]+){0,3}) owes me (.+)$/iu.exec(text)
-  if(match)return {kind:'add',direction:mine?'me':'them',person:match[1],item:match[2].replace(/\.$/,''),signal:'promise'}
+  const manual=/^follow[- ]?up:\s*(.+)$/i.exec(text)
+  if(manual)return {kind:'read',text:manual[1]}
+  const match=literal(message)
+  const {result}=readWording(message,wording)
+  if(match&&result&&result!=='review')return {kind:'add',...match}
+  if(match||result&&result!=='review')return {kind:'read',text}
 }
 
-function Capture({initial,sources,act,cancel}:{initial:Add,sources:Panel['sources'],act:Act,cancel:()=>void}){
+function Capture({initial,sources,act,cancel,example}:{example?:string,initial:Add,sources:Panel['sources'],act:Act,cancel:()=>void}){
   const [draft,edit]=useState(initial)
+  const [teach,remember]=useState(false)
   const {direction,person,item,signal,source}=draft
+  const canTeach=example&&!source&&['request','promise','update'].includes(signal)&&
+    person&&item&&example.includes(person)&&example.includes(item)
   const long=size(person)>80||size(item)>240
   return <section className="exec-form" aria-label="New follow-up">
     <div className="follow-pair">
@@ -45,17 +51,20 @@ function Capture({initial,sources,act,cancel}:{initial:Add,sources:Panel['source
       <select aria-label="Latest information" value={signal} onChange={e=>edit({...draft,signal:e.target.value as Signal})}>
         {Object.entries(signals).map(([k,v])=><option key={k} value={k}>{v}</option>)}
       </select>
-      <select aria-label="Source" value={source??''} onChange={e=>edit({...draft,source:e.target.value})}>
+      <select disabled={!!initial.source} aria-label="Source" value={source??''} onChange={e=>edit({...draft,source:e.target.value})}>
         <option value="">My own note</option>
         {sources.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}
       </select>
     </div>
+    {canTeach&&<label><input type="checkbox" checked={teach} onChange={e=>remember(e.target.checked)}/>
+      Keep open and learn from my own wording in this project</label>}
+    {example&&<small>Only teach your own fictional sentence. It stays here until the method or its evidence is removed or expires.</small>}
     <small>{source?'Link only with permission. This entry stays out of learning.':'Use your own fictional summary. Leave private replies out.'}</small>
     {long&&<small role="alert">Shorten the name or description.</small>}
     <div className="exec-buttons">
       <button onClick={cancel}>Cancel</button>
       <button className="primary" disabled={!size(item)||!size(person)||long} onClick={()=>act({kind:'add',person:person.trim(),item:item.trim(),
-        direction,signal,...(source&&{source})})}>Save follow-up</button>
+        direction,signal,...(source&&{source}),...(canTeach&&teach&&{sample:example})})}>Save follow-up</button>
     </div>
   </section>
 }
@@ -91,7 +100,12 @@ function VersionInfo({version}:{version:NonNullable<Panel['active']>}){
   return <>
     <small>{version.origin==='copy'?'Blank copy reviewed here':version.origin==='owner'?'Your instruction':'Learned from your corrections'}</small>
     <ul>{version.rules.map(r=><li key={r.signal}>{signals[r.signal]} → {results[r.label]}</li>)}</ul>
-    <small>{version.checks} checks passed. Anything outside the rules goes to review. These rules sort entries only.</small>
+    {version.wording?.map((rule,i)=><div key={i}>
+      <strong>{rule.direction==='me'?'My turn':'Their turn'} · {signals[rule.signal]}</strong>
+      <p>{rule.before}{rule.first==='person'?'[Name]':'[item]'}{rule.between}{rule.first==='person'?'[item]':'[Name]'}{rule.after}</p>
+      <small>Private wording · Proposes matches for review only. Excluded from blank copies.</small>
+    </div>)}
+    <small>{version.checks} sorting checks passed. Anything outside the rules goes to review. These rules sort entries only.</small>
   </>
 }
 
@@ -156,9 +170,44 @@ function Method({view,act,teaching,save,trial}:Copies&{view:Panel,act:Act,teachi
   </>
 }
 
-export function Follow({view,act,intent,back,save,trial}:Copies&{view:Panel,act:Act,intent:Intent,back:()=>void}){
+function Reader({view,scan,find,open}:{view:Panel,scan?:Scan,find:(target:string)=>void,open:(x:Candidate)=>void}){
+  const [target,pick]=useState('messages')
+  const sources=view.sources.filter(s=>s.id.startsWith('doc-')||s.id.startsWith('note-'))
+  return <>
+    <div className="exec-buttons">
+      <select aria-label="Look for commitments in" value={target} onChange={e=>pick(e.target.value)}>
+        <option value="messages">My messages</option>
+        {sources.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}
+      </select>
+      <button onClick={()=>find(target)}>Find follow-ups</button>
+    </div>
+    {scan&&<section aria-label="Possible follow-ups">
+      <small>{scan.examined} sentences checked on this Mac · Review suggestions before saving. I may miss changes or misunderstand who wrote a document.</small>
+      {scan.omitted&&<small role="alert">Some text exceeded the local review limit. Check the original.</small>}
+      {!scan.candidates.length&&<p>No suggestions. Check the source for anything missed.</p>}
+      {scan.candidates.map((c,i)=>{
+        const x=c.result
+        const exists=x&&x!=='review'&&view.rows.some(r=>r.person===x.person&&r.item===x.item)
+        return <div key={i} className="follow-entry">
+          <small>{c.title} · {c.via}</small><p>“{c.quote}”</p>
+          {x&&x!=='review'?<strong>{x.direction==='me'?'My turn':'Their turn'} · {x.person} · {x.item} · {x.signal==='delivered'?'Verify delivery':signals[x.signal]}</strong>:<strong>Check who owes what</strong>}
+          {exists?<small>Already recorded. Check the existing entry for changes.</small>:<button onClick={()=>open(c)}>Review suggestion</button>}
+        </div>
+      })}
+    </section>}
+  </>
+}
+
+export function Follow({view,act,intent,back,save,trial,scan,find}:Copies&{scan?:Scan,find:(target:string)=>void,view:Panel,act:Act,intent:Intent,back:()=>void}){
   const [add,adding]=useState<Add|undefined>(intent.kind==='add'?intent:undefined)
+  const [evidence,select]=useState<Candidate>()
   const {rows}=view
+  function review(c:Candidate){
+    select(c)
+    const claim=c.result&&c.result!=='review'?c.result:undefined
+    adding({kind:'add',person:claim?.person??'',item:claim?.item??'',direction:claim?.direction??'me',
+      signal:claim&&claim.signal!=='delivered'?claim.signal:'unclear',...(c.source&&{source:c.source})})
+  }
   function group(title:string,filter:(r:Row)=>boolean){
     const entries=rows.filter(filter)
     if(!entries.length)return
@@ -173,11 +222,13 @@ export function Follow({view,act,intent,back,save,trial}:Copies&{view:Panel,act:
       <small>Private to this project · No one contacted</small>
     </div>
     {view.paused?<p>Resume this project before working on follow-ups.</p>:<>
-      {add?<Capture initial={add} sources={view.sources} act={act} cancel={()=>adding(undefined)}/>:<div className="exec-buttons">
+      {!add&&<Reader view={view} scan={scan} find={find} open={review}/>}
+      {add&&evidence&&<p>“{evidence.quote}”</p>}
+      {add?<Capture example={view.learning&&!evidence?.source?evidence?.quote:undefined} initial={add} sources={view.sources} act={act} cancel={()=>{adding(undefined);select(undefined)}}/>:<div className="exec-buttons">
         <button onClick={()=>adding({kind:'add',direction:'me',person:'',item:'',signal:'promise'})}>Add follow-up</button>
         <button onClick={()=>act({kind:'run'})}>Check again</button>
       </div>}
-      {!rows.length&&!add&&<p>Try “I owe Ada the draft” or “Ben owes me the budget” in project chat. Come back with “Who’s waiting on me?”</p>}
+      {!rows.length&&!add&&<p>Try “I owe Ada the draft” or “Ben owes me the budget” in project chat. Try “Follow-up: I promised to send Bea the agenda” for other wording. Come back with “Who’s waiting on me?”</p>}
       <Method save={save} trial={trial} view={view} act={act} teaching={intent.kind==='teach'?intent.text:undefined}/>
       {group('Needs review',r=>r.label==='review')}
       {group('Waiting on me',r=>r.label==='open'&&r.direction==='me')}
@@ -186,7 +237,7 @@ export function Follow({view,act,intent,back,save,trial}:Copies&{view:Panel,act:
       {group('Paused',r=>r.label==='defer')}
       {group('Done',r=>r.label==='done')}
     </>}
-    <small>Only saved follow-ups are checked. {view.until?'Available until '+new Date(view.until).toLocaleString()+'.':'Kept here for up to seven days.'}</small>
+    <small>Only saved entries count toward your lists. {view.until?'Available until '+new Date(view.until).toLocaleString()+'.':'Kept here for up to seven days.'}</small>
     {(!!view.until||rows.length>0||view.learning)&&<button className="forget" onClick={()=>{
       if(confirm('Erase this project’s follow-ups and rules? Original sources stay in the project.'))act({kind:'clear'})
     }}>Clear follow-ups and rules</button>}
