@@ -47,10 +47,12 @@ export function authorized(p:Party,b:Bid,o:Output):Reply{
   return {action,bid}
 }
 
-export async function play(c:Case,arm:Arm,home:string,request:Request){
+export async function play(c:Omit<Case,'practice'>&Partial<Pick<Case,'practice'>>,arm:Arm,home:string,request:Request,method?:{trial?:number}){
+  requireThat(arm!=='practice'||c.practice)
+  requireThat(!method||arm==='network')
   let invalid=''
   const start=Date.now(),practice=arm==='practice',learn=practice||arm==='history'
-  const {goal,peers}=practice?c.practice:c
+  const {goal,peers}=practice?c.practice!:c
   const project=c.id+(practice?'-practice':'')
   const limits={ms:600000,messages:12,contacts:peers.length,calls:arm==='single'?7:13,concurrency:1,euros:0} as const
   const signal=AbortSignal.timeout(limits.ms)
@@ -71,7 +73,7 @@ export async function play(c:Case,arm:Arm,home:string,request:Request){
   const now=start-(practice?24*hour:0)
   async function ask(id:string,input:object){
     check()
-    const result=await nodes.get(id)!.run<Output>({kind:'bargain',input,participants:id==='owner'?parties:[]},now)
+    const result=await nodes.get(id)!.run<Output>({kind:'bargain',input,participants:id==='owner'?parties:[],trial:id==='owner'?method?.trial:undefined},now)
     check()
     return result
   }
@@ -115,11 +117,11 @@ export async function play(c:Case,arm:Arm,home:string,request:Request){
       },signal)
       nodes.set(id,node)
       const {episodes}=await node.run<{episodes:number}>({kind:'open',profile:{id,model:'gpt-6.3-astra-high',
-        personal:false,relationships:id==='owner'&&learn,methods:false}},now)
-      requireThat(episodes===(id==='owner'&&arm==='history'?parties.length:0))
+        personal:false,relationships:id==='owner'&&learn,methods:id==='owner'&&!!method}},now)
+      if(!method||id!=='owner')requireThat(episodes===(id==='owner'&&arm==='history'?parties.length:0))
     }
     if(practice){
-      const {slot,term,amount}=c.practice
+      const {slot,term,amount}=c.practice!
       for(const partner of parties)await contact(partner,{slot,term,amount})
       await nodes.get('owner')!.run({kind:'remember',project,goal,approved:true,until:now+168*hour,
         events:log.map(({partner,bid,reply})=>({id:partner,description:JSON.stringify({bid,reply})}))},now)

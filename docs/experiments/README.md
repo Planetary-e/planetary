@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-146](EXP-146.md) tests one Astra-generated procedure on four fresh paired negotiations.
+
 [EXP-145](EXP-145.md) compares one Astra coordinator and two networks bargaining under private terms, with [case-level measurements](EXP-145.csv).
 
 [EXP-144](EXP-144.md) compares one Astra reader with the fresh network on matched evidence and tests routing, retrieval and a proposed stopping procedure.

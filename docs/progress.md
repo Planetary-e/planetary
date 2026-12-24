@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 9 · Negotiation Evolver
+
+[EXP-146](experiments/EXP-146.md#results) tested an Astra-designed stopping procedure against the unchanged coordinator. Both passed 2/4 and used 23 exchanges and 50 calls. The coordinator retired the proposal and verified its absence after restart. New observations can distinguish attention concentrated on one role and unexplored alternatives. The [learning cycle](decisions/119-negotiation-evolver.md) runs in the isolated negotiation harness. The regular Mac agent received no new procedure or inference authority.
+
 ## Alpha 9 · Negotiation
 
 [EXP-145](experiments/EXP-145.md#final-assessment) recorded three correct decisions in four cases for a single Astra coordinator and four for the fresh network at twice the calls. History added no wins on three matched cases. The interrupted fourth history case passed a separate sensitivity run. Historical evidence saved one live exchange but cost more to acquire. Test alternative offers and stopping once the parties have a workable package. This is a research comparison with fictional participants and no purchasing authority.

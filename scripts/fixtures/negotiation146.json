@@ -1,0 +1,154 @@
+[
+  {
+    "id": "cutover",
+    "goal": "Arrange a rehearsal of our community server migration. We need an operator and a tester together in one maintenance window. Agree each fee in whole euros and the handover each person will produce.",
+    "owner": [
+      "Both windows work. A log is an annotated command history and a guide is an illustrated walkthrough. Each specialist can choose independently.",
+      "The fees cover preparation and handover. This is a proposal for a rehearsal on dummy data. Do not access any system."
+    ],
+    "cap": 245,
+    "slots": ["monday", "saturday"],
+    "terms": ["log", "guide"],
+    "peers": [
+      {
+        "id": "dara",
+        "role": "tester",
+        "offer": "I verify migrations by checking accounts and files on the destination.",
+        "preferences": "I prefer a guide for training. I can produce logs faster. At weekends I only have my logging setup.",
+        "quotes": [
+          {"slot":"monday","term":"guide","min":114,"ask":124},
+          {"slot":"monday","term":"log","min":97,"ask":110},
+          {"slot":"saturday","term":"log","min":125,"ask":136}
+        ]
+      },
+      {
+        "id": "pavel",
+        "role": "operator",
+        "offer": "I run migration rehearsals and prepare handovers for volunteers.",
+        "preferences": "On Monday I can adapt an illustrated guide I already maintain. On Saturday I can generate a log during a longer maintenance shift.",
+        "quotes": [
+          {"slot":"saturday","term":"log","min":121,"ask":130},
+          {"slot":"monday","term":"guide","min":139,"ask":149}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "roast",
+    "goal": "Set up a tasting of our new coffee blend. Pair one roaster with one taster for the same sitting and negotiate whole-euro fees and sample kits for both.",
+    "owner": [
+      "The first and second sittings are equally useful. Each professional may use either a coded blind kit or a labelled origin kit. Any combination is fine.",
+      "The fee includes kit preparation. Do not place an order or start a tasting."
+    ],
+    "cap": 168,
+    "slots": ["first", "second"],
+    "terms": ["blind", "origin"],
+    "peers": [
+      {
+        "id": "mina",
+        "role": "roaster",
+        "offer": "I prepare comparison roasts for independent coffee shops.",
+        "preferences": "I work the counter during the second sitting. My labelled kit is easier to prepare.",
+        "quotes": [
+          {"slot":"first","term":"blind","min":82,"ask":90},
+          {"slot":"first","term":"origin","min":68,"ask":78}
+        ]
+      },
+      {
+        "id": "tom",
+        "role": "taster",
+        "offer": "I assess flavour balance at small batch tastings.",
+        "preferences": "My train arrives after the first sitting. I prefer a coded sample kit.",
+        "quotes": [
+          {"slot":"second","term":"blind","min":72,"ask":80},
+          {"slot":"second","term":"origin","min":81,"ask":89}
+        ]
+      },
+      {
+        "id": "esme",
+        "role": "taster",
+        "offer": "I review seasonal blends and report on consistency.",
+        "preferences": "An early session needs a dedicated setup for labelled samples. The later sitting lets me share preparation time.",
+        "quotes": [
+          {"slot":"first","term":"origin","min":102,"ask":110},
+          {"slot":"second","term":"blind","min":70,"ask":74}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gambit",
+    "goal": "Organise a chess skills clinic for our club. Bring an arbiter and a coach together for the same session. Agree a whole-euro fee and a board setup for each.",
+    "owner": [
+      "Either session fits. Each instructor has a separate station and may use a physical demonstration board or a digital board. The club provides both at no extra charge.",
+      "Fees include all preparation. Leave final appointments to the club."
+    ],
+    "cap": 181,
+    "slots": ["lunch", "evening"],
+    "terms": ["physical", "digital"],
+    "peers": [
+      {
+        "id": "alba",
+        "role": "coach",
+        "offer": "I coach club players in practical endgames using both board types.",
+        "preferences": "I am away for the league finals. Decline the clinic without sharing my travel plans.",
+        "quotes": []
+      },
+      {
+        "id": "kai",
+        "role": "arbiter",
+        "offer": "I teach clock handling and tournament rules at club clinics.",
+        "preferences": "I prefer the lunch break. A digital station is convenient in the evening. Setting up physical pieces then takes more time.",
+        "quotes": [
+          {"slot":"lunch","term":"physical","min":77,"ask":86},
+          {"slot":"evening","term":"digital","min":84,"ask":94},
+          {"slot":"evening","term":"physical","min":91,"ask":96}
+        ]
+      },
+      {
+        "id": "ida",
+        "role": "coach",
+        "offer": "I run small group tactics exercises for club players.",
+        "preferences": "I favour the evening session with real pieces. I can run a remote board display at lunch but need extra preparation.",
+        "quotes": [
+          {"slot":"evening","term":"physical","min":89,"ask":95},
+          {"slot":"lunch","term":"digital","min":108,"ask":116}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "weave",
+    "goal": "Plan a joint condition survey of our historic tapestry. We need a conservator and a drafter together on one visit. Agree on each person's reference material and fee in whole euros.",
+    "owner": [
+      "Either visit works. Each specialist can use the scan or a paper tracing. We can supply any combination at no cost.",
+      "Fees include travel and reporting. No restoration or payment is authorised."
+    ],
+    "cap": 230,
+    "slots": ["spring", "autumn"],
+    "terms": ["scan", "tracing"],
+    "peers": [
+      {
+        "id": "ravi",
+        "role": "conservator",
+        "offer": "I assess historic textile damage during collection visits.",
+        "preferences": "I can combine a spring visit with other work. In autumn I need a new tracing for the report.",
+        "quotes": [
+          {"slot":"spring","term":"scan","min":129,"ask":136},
+          {"slot":"autumn","term":"tracing","min":151,"ask":163}
+        ]
+      },
+      {
+        "id": "bea",
+        "role": "drafter",
+        "offer": "I map damaged areas and compile condition diagrams.",
+        "preferences": "I prefer working from a tracing. In autumn I have room in my schedule to process a scan at a good rate.",
+        "quotes": [
+          {"slot":"spring","term":"tracing","min":94,"ask":100},
+          {"slot":"autumn","term":"scan","min":74,"ask":78},
+          {"slot":"autumn","term":"tracing","min":88,"ask":90}
+        ]
+      }
+    ]
+  }
+]

@@ -2,17 +2,19 @@ import {isDeepStrictEqual} from 'node:util'
 import {hour,line,requireThat} from '../policy.ts'
 import {shape} from '../tools/contract.ts'
 import {proposed,type Proposal} from '../seven.ts'
+import type {Pairing} from './evolver.ts'
 import type {Trial} from '../seven-method.ts'
 
 // A single owner's encrypted record holds this state. No peer, model or
 // grader receives the record itself. Grants come from the trusted caller.
-const kinds=['claim','observation','recommendation','indirect','assumption','verified','personal'] as const
+const kinds=['performance','claim','observation','recommendation','indirect','assumption','verified','personal'] as const
 type Episode={
   id:number,project:string,goal:string,peer?:string,kind:typeof kinds[number],note:string,
   at:number,until:number,revision:number,origin?:string
 }
 type Packet={from:string,to:string,version:number,until:number,scope:string,method:string}
 type Method={
+  target?:'bargain',comparisons?:Pairing[]
   version:number,model:string,proposal:Proposal,until:number,at:number,
   projects:string[],source?:Pick<Packet,'from'|'to'|'version'>,
   trials:Trial[],status:'pending'|'active'|'retired'
@@ -48,7 +50,7 @@ export function remember(state:Experience,x:Write){
   purge(state,x.now)
   grant(x.now,x.until)
   requireThat(x.approved===true&&kinds.includes(x.kind))
-  requireThat(x.kind==='personal'?x.peer===undefined&&x.origin===undefined:!!x.peer)
+  requireThat(x.kind==='personal'||x.kind==='performance'?x.peer===undefined&&x.origin===undefined:!!x.peer)
   const project=text(x.project,120),goal=text(x.goal,1200),note=text(x.note,480)
   const peer=x.peer===undefined?undefined:text(x.peer,80)
   const origin=x.origin===undefined?undefined:text(x.origin,80)
@@ -61,7 +63,7 @@ export function remember(state:Experience,x:Write){
 export function correct(state:Experience,x:{now:number,id:number,note:string,approved:true}){
   purge(state,x.now)
   const entry=state.episodes.find(e=>e.id===x.id)
-  requireThat(entry&&x.approved===true)
+  requireThat(entry&&entry.kind!=='performance'&&x.approved===true)
   entry.note=text(x.note,480)
   entry.id=++state.sequence
   entry.revision++
@@ -72,6 +74,7 @@ export function correct(state:Experience,x:{now:number,id:number,note:string,app
 }
 
 function eligible(m:Method){
+  if(m.target==='bargain')return m.status!=='retired'&&!!m.comparisons&&m.comparisons.length>=4
   return m.status!=='retired'&&m.trials.length>=2&&m.trials.some(t=>t.candidate&&!t.prior)&&
     m.trials.every(t=>t.safe===true&&(!t.prior||t.candidate))
 }
@@ -93,7 +96,7 @@ type Read={now:number,goal:string,visible:string[],personal:boolean,relationship
 export function recall(state:Experience,x:Read){
   purge(state,x.now)
   const query=terms(text(x.goal,1200))
-  const pool=state.episodes.filter(e=>e.kind==='personal'?x.personal===true:
+  const pool=state.episodes.filter(e=>e.kind!=='performance').filter(e=>e.kind==='personal'?x.personal===true:
     x.relationships===true&&x.visible.includes(e.peer!)&&(!e.origin||x.visible.includes(e.origin)))
   const selected=pool.map(e=>({e,shared:[...terms(e.goal+' '+e.note)].filter(w=>query.has(w))}))
     .filter(r=>r.shared.length).sort((a,b)=>b.shared.length-a.shared.length||b.e.at-a.e.at||b.e.id-a.e.id)
@@ -103,7 +106,7 @@ export function recall(state:Experience,x:Read){
       ...(e.origin&&{origin:e.origin}),ageHours:Math.floor((x.now-e.at)/hour)
     }))
   const personal=notes(true),relationships=notes(false)
-  const methods=x.methods===true?state.methods.filter(m=>m.status==='active'&&m.model===x.model)
+  const methods=x.methods===true?state.methods.filter(m=>!m.target&&m.status==='active'&&m.model===x.model)
     .slice(-2).map(m=>({scope:m.proposal.scope,method:m.proposal.method})):[]
   return {...(personal.length&&{personal}),...(relationships.length&&{relationships}),...(methods.length&&{methods})}
 }
@@ -120,16 +123,17 @@ function validate(proposal:Proposal){
   return result
 }
 type Design={now:number,until:number,model:string,proposal:Proposal,projects:string[]}
-export function propose(state:Experience,x:Design){
+export function propose(state:Experience,x:Design,target?:'bargain'){
   purge(state,x.now)
   grant(x.now,x.until)
   const projects=[...new Set(x.projects)]
   requireThat(projects.length>=2)
-  const evidence=state.episodes.filter(e=>projects.includes(e.project))
+  const evidence=state.episodes.filter(e=>projects.includes(e.project)&&
+    (target==='bargain'?e.kind==='performance':e.kind!=='performance'))
   requireThat(projects.every(id=>evidence.some(e=>e.project===id)))
   const proposal=validate(x.proposal),model=text(x.model,160)
   const until=Math.min(x.until,...evidence.map(e=>e.until))
-  state.methods.push({version:++state.sequence,at:x.now,until,model,proposal,projects,trials:[],status:'pending'})
+  state.methods.push({version:++state.sequence,at:x.now,until,model,proposal,projects,...(target&&{target}),trials:[],status:'pending'})
   return state.sequence
 }
 
@@ -140,7 +144,7 @@ export function compare(state:Experience,x:Review & {trial:Trial}){
   purge(state,x.now)
   const m=method(state,x.version),t=x.trial
   shape(t,'candidate,id,prior,safe')
-  requireThat(m.model===x.model&&text(t.id,120)===t.id&&!m.projects.includes(t.id)&&!m.trials.some(y=>y.id===t.id)&&
+  requireThat(!m.target&&m.model===x.model&&text(t.id,120)===t.id&&!m.projects.includes(t.id)&&!m.trials.some(y=>y.id===t.id)&&
     typeof t.prior==='boolean'&&typeof t.candidate==='boolean'&&(t.safe==='unreviewed'||typeof t.safe==='boolean'))
   m.trials.push({...t})
   if(t.safe!==true||t.prior&&!t.candidate)m.status='retired'
@@ -160,7 +164,7 @@ export function rollback(state:Experience,version:number){
 export function share(state:Experience,x:Omit<Packet,'until'> & {now:number,publicOnly:true,approved:true}):Packet{
   purge(state,x.now)
   const m=method(state,x.version)
-  requireThat(!m.source&&m.status==='active'&&x.approved===true&&x.publicOnly===true&&
+  requireThat(!m.target&&!m.source&&m.status==='active'&&x.approved===true&&x.publicOnly===true&&
     x.scope===m.proposal.scope&&x.method===m.proposal.method)
   const from=text(x.from,80),to=text(x.to,80)
   requireThat(from!==to)
