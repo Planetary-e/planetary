@@ -2,6 +2,16 @@
 
 **Agreed December 12, 2026 and expanded December 13.** Help people without technical expertise achieve something together, even when they start without knowing who can help. The planning horizon is approximately 18 months from kickoff. Workstreams overlap. Timing, community selection and thresholds depend on evidence and team capacity.
 
+## Proposed next sequence · From repeated work to shared tools
+
+[Decision 121](docs/decisions/121-crystallization.md) gives [N-000](#first-priority-n-000) a path from one person's daily use to cooperation. These are proposed tests. Alpha 9 evidence requirements continue, including attribution, unwanted outreach and relationship learning. Email and WhatsApp retain separate milestones.
+
+1. **One owner.** Rehearse “Who is waiting on me?” with synthetic requests, replies and corrections. Show useful results before asking anyone to join. Demonstrate a repeatable operation the agent can use without inference, an owner can correct and either can stop using. Check whether people return voluntarily in a separately authorized field trial.
+2. **One relationship.** Give an email-only guest a useful action and an ordinary reply path. Test a limited optional view, refusal, expiry and withdrawal. Measure effort on both sides. A clean copy for personal use is an optional next step after completion.
+3. **Independent nodes.** Have a second node discover, inspect, reject or adapt an approved method via the available Resonance boundary. Verify isolated state and a new challenge with a third human using ordinary test email. Report simulated guests and loopback separately. Require [matched comparisons](RESEARCH.md#testing-executable-knowledge) before claiming a network advantage.
+
+Advance on demonstrated benefit. Keep an effective personal tool local if sharing it adds work or risk.
+
 ## Alpha 9 · Network intelligence
 
 [Trial and first week](docs/alpha-9.md) · Verify source attribution and recover missed obligations before promoting automatic outreach. [EXP-142](docs/experiments/EXP-142.md) found better source coverage but more unwanted outreach. Next compare a direct answer from the owner's evidence with a network request justified by a specific missing fact. Test on new work. Keep imported email out of inference and review device enrollment separately.

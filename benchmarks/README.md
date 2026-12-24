@@ -1,5 +1,7 @@
 # Reproducible evaluation
 
+For [executable knowledge](../RESEARCH.md#testing-executable-knowledge), distinguish a hand-written control from a method produced through experience. Record the version, creation and upkeep costs, matched cases and behavior after disabling the method. Report guest outcomes separately. This is a proposed comparison with no new benchmark result.
+
 The [loop comparison](../docs/experiments/EXP-141.md) includes [per-case measurements](loop-screen-v1.json) and an [offline report](../scripts/loops/README.md).
 
 Use the [Planetary glossary](../docs/glossary.md) to identify the process being evaluated. Report agent roles, participating owners, model settings and disclosure costs separately where relevant.

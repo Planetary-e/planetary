@@ -6,6 +6,10 @@ The [asynchronous browser variant](local-network.md#collaborate-across-disconnec
 
 [Open collaboration](local-network.md#collaborate-on-an-open-objective) uses the same relay defaults and signed handoff. Its generic category is shared by the enrolled pair. No objective or notebook is embedded in the publication. Both owners decide whether to collaborate after inspecting the proposed relationship. Semantic ranking across a population is outside this rehearsal.
 
+## Discovering reusable methods · Proposed
+
+Under [Decision 121](decisions/121-crystallization.md), a node might seek a capability, request one result or acquire a reviewed blank definition. Treat these as separate permissions. Reveal only approved discovery information. Keep execution and local trust decisions in Planetary. Demonstrate each supported exchange over real transport before claiming it. Document missing operations and keep the independent Resonance checkout read-only.
+
 ## Run the signed index in the browser demo
 
 For a prepared sibling with installed dependencies, run the following from the Planetary root.

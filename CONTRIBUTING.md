@@ -4,6 +4,8 @@ For the running prototype use the [local setup and verification guide](docs/loca
 
 Write issues, pull requests and project documentation in English. Start with the [principles](PRINCIPLES.md), [roadmap](ROADMAP.md) and [privacy rules](PRIVACY.md). Work on Resonance transport belongs in [its own repository](https://github.com/Planetary-e/resonance).
 
+For [tools that grow out of repeated work](docs/crystallization.md), describe the original interaction, the stable rule and its exceptions. Say who can run, change and share it. Show the simplest alternative, the cost to each participant and how to undo a mistake.
+
 ## Your first contribution
 
 1. Create a branch from main in your fork. Run `python3 scripts/check.py` from the root with Python 3.10 or later. The check needs no API key.

@@ -4,6 +4,18 @@
 
 **Learning question.** On an unfamiliar challenge, which gains come from better task routing, corrected personal memory, a revised harness or experience with collaborators? Vary one factor at a time under matched conditions. Repeat after changing roles and rolling back the change. A successful introduction, a completed task and a transferable skill are three different observations.
 
+## Testing executable knowledge
+
+Can a method learned through interaction reduce repeated inference and human effort while preserving quality on new work? Distinguish the effect of knowing a person from the effect of owning a tool.
+
+- Predefine success, harmful errors, stop conditions and cost limits. Use ten varied synthetic projects for experience. Reserve an unseen eleventh challenge with new names, changed constraints and an ambiguous case. Repeat with independent sets before generalizing.
+- Compare ordinary manual coordination, inference alone, inference with authorized memory and procedures, and the same setup with executable tools. Match opportunities to ask, evidence access, deadlines and budgets. Hold model and settings fixed across AI arms. Label scripts as proxies and reserve human claims for observed human work.
+- Disable the tool while preserving the same memories, then separately compare fresh and experienced relationships. Verify rollback after restart. Separate gaining missing evidence from processing identical evidence. Test whether a second isolated node can use a reviewed blank method without inheriting the first node's knowledge or permissions.
+- Measure correctness, attribution, exceptions, missed obligations, unwanted outreach, participant time, latency, calls, tokens, total cost, privacy failures, maintenance and retirement. Include development and validation costs when estimating how many uses justify the tool. Report failures, allowance cutoffs and incomplete comparisons.
+- Check whether a guest completes the task without joining or needing help. Track repeat use only with consent. Enrollment cannot substitute for participant benefit. Prefer manual coordination when it achieves the same result more simply.
+
+[The design note](docs/crystallization.md) describes the hypothesis. [Alpha 9 learning](docs/alpha-9-learning.md) provides a starting point for controlling experience. Existing advice trials do not establish executable learning.
+
 ## Two kinds of evaluation
 
 **Existing benchmarks.** Select coding and reasoning tasks with reproducible evaluation. Follow each benchmark's rules. Report human-assisted results separately from autonomous runs.

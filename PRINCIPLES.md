@@ -12,6 +12,8 @@ An agent learns from conversations, personal documents, corrections, actions and
 
 An agent might store a recollection in semantic memory, a relationship in a graph and a method in executable software. The node chooses the representation that suits each case. It retains provenance, permissions, validity and evidence for what it has learned.
 
+**[Crystallize repeatable knowledge](docs/crystallization.md).** Prefer an existing method when it fits. When repeated work has a stable rule, the agent can propose, test and refine an executable tool. The agent may use it directly. People may need different views or no interface at all. Keep ambiguous cases open for judgment. A tool can travel between relationships only with permission and fresh local validation. Measure what people gain after upkeep, including the cost of mistakes.
+
 ## 03 · Find the person behind the agent
 
 Mixture of Experts inspires how we select collaborators. Under [universal participation](MISSION.md#universal-participation), people can contribute directly or delegate part of the work to an agent. They may offer judgment, access, experience or real-world action. The network must recognize when a delegated capability suffices and when the person needs to intervene.
