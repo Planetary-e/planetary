@@ -2,14 +2,19 @@ import {spawn} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {requireThat} from '../policy.ts'
 
-export const author=' To create a reusable interactive tool use build with proposal a single JavaScript function expression (input,state)=>({text:"...",state:{...}}) under 6000 bytes, no markdown. Set next to its short name, evidence to a JSON string containing one realistic example input object (1-5 simple ASCII field names, max 24 chars, string/number/boolean values, defines field types), question to none. State starts as {} and carries over. Synchronous, pure, no APIs, time or random. Handle missing data. After seeing the preview finish with a separate answer or correct the tool.'
+const runtimes=new Map([
+  ['quickjs-1',{file:'software-child.mjs',modules:['@jitl','quickjs-emscripten-core'],flags:[]}],
+  ['monty-1',{file:'python-child.mjs',modules:['@pydantic/monty','@opentelemetry','@bytecodealliance/preview2-shim'],flags:['--allow-worker']}]
+])
 
 // Only installed host adapters can execute a definition. Nothing in a tool
 // supplies a command, package, permission, storage path or host callback.
-export async function run(request:string,signal:AbortSignal){
-  const paths=['./software-child.mjs','../../node_modules/@jitl','../../node_modules/quickjs-emscripten-core']
+export async function run(runtime:string,request:string,signal:AbortSignal){
+  const adapter=runtimes.get(runtime)
+  requireThat(adapter,'This tool needs an unavailable runtime.')
+  const paths=['./'+adapter.file,...adapter.modules.map(name=>'../../node_modules/'+name)]
     .map(p=>fileURLToPath(new URL(p,import.meta.url)))
-  const child=spawn(process.execPath,['--permission','--max-old-space-size=64',...paths.map(p=>'--allow-fs-read='+p),paths[0]],{
+  const child=spawn(process.execPath,['--permission',...adapter.flags,'--max-old-space-size=64',...paths.map(p=>'--allow-fs-read='+p),paths[0]],{
     cwd:paths[1],env:{},stdio:['pipe','pipe','ignore'],signal,killSignal:'SIGKILL'
   })
   const finished=new Promise<boolean>(resolve=>{

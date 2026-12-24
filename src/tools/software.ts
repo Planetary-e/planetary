@@ -1,4 +1,4 @@
-import * as quickjs from './quickjs.ts'
+import {run} from './software-host.ts'
 import {requireThat} from '../policy.ts'
 import {shape} from './contract.ts'
 
@@ -37,20 +37,25 @@ function validate(program:Definition,input:Inputs){
   }
 }
 
-// A runtime is packaged by Planetary. Definitions cannot install one.
-const adapters=new Map([['quickjs-1',quickjs]])
 const defaultRuntime='quickjs-1'
-export const author=quickjs.author
+export const author=' To create a reusable interactive tool use build with question set to python (for analysis, Monty subset, math/json only, def tool(data,state): returning {"text":"...","state":{...}}) or javascript (one function expression (data,state)=>({text:"...",state:{...}})). Put pure code under 6000 bytes in proposal, no markdown, APIs, time or random. Set next to its short name, evidence to a JSON string containing one realistic example input object (1-5 simple ASCII field names, max 24 chars, string/number/boolean values, defines field types). State starts as {} and carries over. Handle missing data. After preview answer separately or correct the tool.'
+
+export function runtimeFor(language:unknown){
+  requireThat(typeof language==='string')
+  switch(language.trim().toLowerCase()){
+    case 'python':return 'monty-1'
+    case '':case 'none':case 'javascript':return defaultRuntime
+    default:throw Error('Unsupported tool language.')
+  }
+}
 
 export async function execute(program:Definition,input:Inputs,state:State,signal?:AbortSignal):Promise<Result>{
   validate(program,input)
   validState(state)
-  const adapter=adapters.get(program.runtime)
-  requireThat(adapter,'This tool needs an unavailable runtime.')
   const timeout=AbortSignal.timeout(3000)
   const stop=signal?AbortSignal.any([signal,timeout]):timeout
   stop.throwIfAborted()
-  const raw=await adapter.run(JSON.stringify({code:program.code,input,state}),stop)
+  const raw=await run(program.runtime,JSON.stringify({code:program.code,input,state}),stop)
   stop.throwIfAborted()
   const result=JSON.parse(raw)
   shape(result,'state,text')
@@ -59,10 +64,10 @@ export async function execute(program:Definition,input:Inputs,state:State,signal
   return result
 }
 
-export async function preview(code:string,name:string,example:Inputs,signal?:AbortSignal):Promise<Preview>{
+export async function preview(code:string,name:string,example:Inputs,signal?:AbortSignal,runtime=defaultRuntime):Promise<Preview>{
   requireThat(object(example))
   const fields=Object.fromEntries(Object.entries(example).map(([k,v])=>[k,typeof v])) as Definition['fields']
-  const program:Definition={version:1,runtime:defaultRuntime,code,name,fields}
+  const program:Definition={version:1,runtime,code,name,fields}
   const a=await execute(program,example,{},signal)
   const b=await execute(program,example,{},signal)
   requireThat(JSON.stringify(a)===JSON.stringify(b))
