@@ -5,16 +5,19 @@ import {display,type Workspace} from '../objective/workspace.ts'
 import {isMessageBody} from '../mail.ts'
 import {nodeAgent} from './node-agent.ts'
 import {hybrid,type Assignments,type ProjectTurn} from './mac-roles.ts'
-import {address,searchIndex,type Catalog,type Lookup,type Outbox,type Source} from './project-tools.ts'
+import {readReply,wireId,type Receipt,type Preview} from './mail-reply.ts'
+import {BeforeHandoff,address,searchIndex,type Catalog,type Lookup,type Outbox,type Source} from './project-tools.ts'
 
 export type Task=
   | {kind:'research',catalog:Catalog,query:string}
-  | {kind:'outreach',to:string,subject:string,body:string}
+  | {kind:'outreach',to:string,subject:string,body:string,replyTo?:string}
   | {kind:'schedule',instruction:string}
 type Phase='queued'|'running'|'paused'|'done'|'accepted'|'uncertain'|'failed'|'attention'|'cancelled'|'expired'
 type Job={id:string,project:string,task:Task,phase:Phase,at:number,due:number,until:number,deadline:number,
-  seal:string,roles?:Assignments,mail?:string,steps:ProjectTurn[],sources?:Source[],calls:number,threadSize:number}
-type Ledger={stamp:number,jobs:Job[]}
+  seal:string,roles?:Assignments,mail?:string,receipt?:Receipt,steps:ProjectTurn[],sources?:Source[],calls:number,threadSize:number}
+type Ledger={stamp:number,jobs:Job[],holds?:{key:string,until:number}[]}
+type Command={op:string,token:string,project:string,approved?:true,task?:Task,due?:number,id?:string,
+  raw?:string,decision?:'record'|'followup'|'declined'|'withdrawn',attachment?:boolean}
 type Host={state:()=>Workspace,roles:()=>Assignments|undefined,available:()=>boolean,
   storage:{read:()=>Ledger|undefined,save:(ledger:Ledger)=>void},clock?:()=>number,
   lookup?:Lookup,outbox?:()=>Outbox|undefined,worker?:()=>ReturnType<typeof nodeAgent>}
@@ -38,8 +41,9 @@ function taskSpec(task:Task,box?:Outbox):Task{
     return {...task,query:line(task.query,200)}
   }
   if(task.kind==='outreach'){
-    shape(task,'body,kind,subject,to')
-    requireThat(box?.recipients.includes(address(task.to))&&isMessageBody(task.body)&&!/[\p{Cf}]/u.test(task.body))
+    shape(task,task.replyTo===undefined?'body,kind,subject,to':'body,kind,replyTo,subject,to')
+    if(task.replyTo!==undefined)requireThat(typeof task.replyTo==='string'&&task.replyTo.length===36)
+    requireThat(task.to===address(task.to)&&box?.recipients.includes(task.to)&&isMessageBody(task.body)&&!/[\p{Cf}]/u.test(task.body))
     return {...task,subject:line(task.subject,160)}
   }
   shape(task,'instruction,kind')
@@ -48,7 +52,7 @@ function taskSpec(task:Task,box?:Outbox):Task{
 }
 
 export function execution(host:Host){
-  const now=host.clock??Date.now,ledger=host.storage.read()??{stamp:now(),jobs:[]}
+  const now=host.clock??Date.now,ledger:Ledger=host.storage.read()??{stamp:now(),jobs:[]}
   const lookup=host.lookup??searchIndex()
   let busy:Promise<void>|undefined,active:{id:string,control:AbortController}|undefined
   let closed=false,version=randomUUID(),timer:NodeJS.Timeout|undefined
@@ -64,10 +68,15 @@ export function execution(host:Host){
   // Remove inputs and outputs if their project scope changes. Keep only a
   // non-content receipt for potentially dispatched mail.
   function reconcile(){
-    if(!ledger.jobs.length)return
+    if(!ledger.jobs.length&&!ledger.holds?.length)return
     const time=now(),state=host.state()
     let changed=false
     const rollback=time<ledger.stamp
+    if(ledger.holds){
+      const size=ledger.holds.length
+      ledger.holds=ledger.holds.filter(item=>item.until>time)
+      changed=size!==ledger.holds.length
+    }
     ledger.jobs=ledger.jobs.filter(j=>{
       const project=state.goals.some(g=>g.id===j.project)
       // Later conversation cannot silently authorize pending work. Completed
@@ -78,6 +87,7 @@ export function execution(host:Host){
         if(pending(j))stop(j,'cancelled')
         changed=true
         if(project&&!rollback&&time<j.until&&j.task.kind==='outreach'&&['accepted','uncertain'].includes(j.phase)){
+          delete j.receipt
           j.task={kind:'outreach',to:'',subject:'',body:''}
           j.seal=live?live.seal:''
           return true
@@ -107,10 +117,68 @@ export function execution(host:Host){
     const local=roles&&!hybrid(roles)?roles:undefined
     const sender=box&&{from:box.from,recipients:box.recipients}
     return {project,local,sender,token:hash([version,scope&&scope.seal,local,box?.version]),
-      jobs:ledger.jobs.filter(j=>j.project===project).map(({seal,mail,roles,...item})=>structuredClone(item)),
+      jobs:ledger.jobs.filter(j=>j.project===project).map(({seal,mail,roles,receipt,...item})=>structuredClone({...item,
+        received:receipt&&{from:receipt.from,ended:receipt.ended,reply:receipt.reply&&{
+          body:receipt.reply.body,attachment:receipt.reply.attachment,followup:receipt.reply.followup}}})),
       counts:state.goals.map(g=>({id:g.id,n:ledger.jobs.filter(j=>j.project===g.id).length})).filter(c=>c.n)}
   }
-  function change(cmd:{op:string,token:string,project:string,approved?:true,task?:Task,due?:number,id?:string}){
+  function sameContact(j:Job,project:string,to:string){
+    return j.project===project&&j.task.kind==='outreach'&&j.task.to.toLowerCase()===to.toLowerCase()
+  }
+  const keyOf=(project:string,to:string)=>hash([project,to.toLowerCase()])
+  function closeContact(job:Job,ended:'declined'|'withdrawn'){
+    requireThat(job.task.kind==='outreach'&&job.task.to)
+    const {to}=job.task
+    let until=job.until
+    for(const j of ledger.jobs){
+      if(!sameContact(j,job.project,to))continue
+      if(pending(j))stop(j,'cancelled')
+      if(j.task.kind==='outreach'&&j.task.replyTo){
+        j.task.body=''
+        j.task.subject=''
+      }
+      until=Math.max(until,j.until)
+      if(j.receipt){
+        delete j.receipt.reply
+        j.receipt.ancestors=[]
+        j.receipt.ended=ended
+      }
+    }
+    const holds=ledger.holds??=[]
+    if(!holds.some(h=>h.key===keyOf(job.project,to)))holds.push({key:keyOf(job.project,to),until})
+  }
+  async function importReply(cmd:Command,job:Job,current:()=>boolean){
+    const preview=cmd.op==='previewReply'
+    shape(cmd,preview?'id,op,project,raw,token':'approved,attachment,decision,id,op,project,raw,token')
+    const {receipt,task}=job
+    requireThat(task.kind==='outreach'&&task.to&&receipt&&!receipt.ended&&cmd.raw)
+    const {body,mid,attachment}=await readReply(cmd.raw,job.id,task.to,receipt)
+    requireThat(!closed&&current()&&snapshot().token===cmd.token&&ledger.jobs.includes(job)&&job.receipt===receipt&&now()<job.until)
+    requireThat(!ledger.jobs.some(j=>j.receipt?.seen.includes(hash(mid))||
+      j.receipt&&wireId(j.id,j.receipt.from)===mid),'That message has already been processed.')
+    if(preview){
+      const review:Preview={body,attachment:attachment?.name}
+      return {...snapshot(),review}
+    }
+    const decision=cmd.decision
+    requireThat(cmd.approved===true&&typeof cmd.attachment==='boolean'&&(!cmd.attachment||attachment))
+    requireThat(decision==='record'||decision==='followup'||decision==='declined'||decision==='withdrawn')
+    if(decision==='declined'||decision==='withdrawn')closeContact(job,decision)
+    else{
+      requireThat(!/^(?:withdraw|decline|stop|unsubscribe)(?:[.!]|$)/im.test(body),'Review the participant’s request to stop.')
+      // A newer reply supersedes any previous invitation to follow up.
+      for(const row of ledger.jobs){
+        if(!sameContact(row,job.project,task.to))continue
+        if(pending(row))stop(row,'cancelled')
+        if(row.receipt?.reply)row.receipt.reply.followup=false
+      }
+      receipt.reply={mid,body,followup:decision==='followup',...(cmd.attachment&&{attachment})}
+    }
+    receipt.seen.push(hash(mid))
+    save()
+    return snapshot()
+  }
+  function change(cmd:Command,current:()=>boolean=()=>true){
     const status=snapshot(),time=now()
     requireThat(!closed&&cmd.project&&cmd.project===status.project&&cmd.token===status.token,'Work changed. Review it again.')
     if(cmd.op==='add'){
@@ -123,19 +191,43 @@ export function execution(host:Host){
       if(box)requireThat(hash([version,scope.seal,status.local,box.version])===status.token)
       const task=taskSpec(cmd.task,box)
       requireThat(task.kind!=='schedule'||status.local,'Choose an available local model for all roles to schedule work.')
+      let receipt:Receipt|undefined,until=scope.until
       if(task.kind==='outreach'){
+        requireThat(box&&!ledger.holds?.some(h=>h.key===keyOf(cmd.project,task.to)),
+          'This contact has ended participation in this project.')
+        const related=ledger.jobs.filter(j=>sameContact(j,cmd.project,task.to))
+        const ancestors:string[]=[]
+        if(task.replyTo){
+          const parent=related.find(j=>j.id===task.replyTo)
+          requireThat(parent?.receipt?.reply?.followup&&parent.receipt.from===box.from&&
+            parent.phase==='accepted'&&parent.until>due&&parent.task.kind==='outreach'&&parent.task.to===task.to,
+            'Ask only when the participant has invited a follow-up.')
+          ancestors.push(...parent.receipt.ancestors,wireId(parent.id,box.from),parent.receipt.reply.mid)
+          until=Math.min(until,parent.until)
+        }else requireThat(!related.some(j=>j.receipt?.reply),'Use the invitation to follow up on the original reply.')
+        receipt={from:box.from,ancestors,seen:[]}
         requireThat(box?.from===status.sender?.from&&ledger.jobs.every(j=>j.task.kind!=='outreach'||
           !(j.phase==='uncertain'||j.task.to===task.to&&j.task.body===task.body&&j.phase!=='cancelled'&&j.phase!=='expired')),
           'Check prior delivery before authorizing another message.')
+        const previous=related.find(j=>j.id===task.replyTo)?.receipt?.reply
+        if(previous)previous.followup=false
       }
       ledger.jobs.push({project:cmd.project,id:randomUUID(),phase:'queued',task,steps:[],at:time,due,
         roles:task.kind==='schedule'?status.local:undefined,mail:box?.version,calls:0,threadSize:scope.threadSize,
-        seal:scope.seal,deadline:Math.min(scope.until,due+hour),until:scope.until})
+        seal:scope.seal,receipt,deadline:Math.min(until,due+hour),until})
     }else{
-      shape(cmd,'id,op,project,token')
       const j=ledger.jobs.find(j=>j.project===cmd.project&&j.id===cmd.id)
       requireThat(j)
-      if(cmd.op==='remove'&&!pending(j))ledger.jobs=ledger.jobs.filter(row=>row!==j)
+      if(cmd.op==='previewReply'||cmd.op==='importReply'){
+        requireThat(j.phase==='accepted')
+        return importReply(cmd,j,current)
+      }
+      shape(cmd,'id,op,project,token')
+      if(cmd.op==='stopMail'&&j.phase==='accepted'&&j.receipt&&!j.receipt.ended)closeContact(j,'withdrawn')
+      else if(cmd.op==='remove'&&!pending(j)){
+        if(j.receipt?.reply)closeContact(j,'withdrawn')
+        ledger.jobs=ledger.jobs.filter(row=>row!==j)
+      }
       else if(cmd.op==='cancel'&&pending(j))stop(j,'cancelled')
       else if(cmd.op==='pause'&&j.task.kind==='schedule'&&['queued','running'].includes(j.phase))stop(j,'paused')
       else if(cmd.op==='resume'&&j.phase==='paused')j.phase='queued'
@@ -161,7 +253,8 @@ export function execution(host:Host){
       if(task.kind==='outreach'){
         const box=host.outbox?.()
         requireThat(box&&box.version===j.mail&&box.recipients.includes(task.to))
-        await box.send({to:task.to,subject:task.subject,body:task.body},j.id,signal)
+        const thread=j.receipt?.ancestors
+        await box.send({to:task.to,subject:task.subject,body:task.body,...(thread?.length&&{thread})},j.id,signal,valid)
         requireThat(valid())
         j.phase='accepted'
       }else if(task.kind==='research'){
@@ -196,8 +289,9 @@ export function execution(host:Host){
           else j.phase='queued'
         }finally{signal.removeEventListener('abort',abort);await agent.close()}
       }
-    }catch{
-      if(j.phase==='running')stop(j,'failed')
+    }catch(error){
+      if(j.phase==='running'&&error instanceof BeforeHandoff)j.phase='failed'
+      else if(j.phase==='running')stop(j,'failed')
     }finally{
       active=undefined
       if(!closed){reconcile();save()}
@@ -215,6 +309,6 @@ export function execution(host:Host){
     timer=setInterval(()=>{try{void tick()?.catch(()=>{closed=true})}catch{closed=true}},2000).unref()
   }
   return {change,snapshot,tick,start,reconcile,
-    clear(){active?.control.abort();ledger.jobs=[];save()},
+    clear(){active?.control.abort();ledger.jobs=[];delete ledger.holds;save()},
     async close(){closed=true;clearInterval(timer);active?.control.abort();await busy}}
 }

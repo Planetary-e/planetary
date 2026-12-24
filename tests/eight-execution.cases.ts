@@ -179,9 +179,12 @@ test('Only public indexes receive the query, with redirects and arbitrary result
   try{
     const path=join(dir,'outreach.json')
     writeFileSync(path,JSON.stringify({host:'relay.example.test',from:alexAddress,user:'dummy',password:'fake',recipients:[samAddress]}),{mode:0o600})
-    assert.equal(personalMail(dir)?.from,alexAddress)
+    const dummy=async()=>{throw Error('No Keychain access during tests')}
+    assert.equal(personalMail(dir,dummy),undefined)
+    writeFileSync(path,JSON.stringify({host:'relay.example.test',from:alexAddress,user:'dummy',recipients:[samAddress]}))
+    assert.equal(personalMail(dir,dummy)?.from,alexAddress)
     chmodSync(path,0o644)
-    assert.equal(personalMail(dir),undefined)
+    assert.equal(personalMail(dir,dummy),undefined)
   }finally{rmSync(dir,{recursive:true})}
 })
 
@@ -191,7 +194,9 @@ test('Mac actions use the private desktop revision and loopback mail, preserve r
   process.env.PLANETARY_RUNTIME=root
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
   const received:string[]=[]
-  const box=mailbox(async (letter,_,signal)=>{
+  let messageId=''
+  const box=mailbox(async (letter,id,signal)=>{
+    messageId=id
     assert.equal(letter.to,samAddress)
     assert.equal(letter.subject,email.subject)
     const result=await correspond(letter.body,signal,question=>{received.push(question);return 'Friday works.'})
@@ -239,6 +244,11 @@ test('Mac actions use the private desktop revision and loopback mail, preserve r
     assert.equal(received.length,0)
     await press('Send email')
     await page.getByText('Accepted by mail server').waitFor()
+    const eml=Buffer.from(['From: '+samAddress,'To: '+alexAddress,'Message-ID: <test-1@example.test>',
+      'In-Reply-To: <'+messageId+'@example.test>','Content-Type: text/plain','','Friday works. You may save this and ask one follow-up.'].join('\r\n'))
+    await page.locator('.execution input[type=file]').setInputFiles({name:'Friday.eml',mimeType:'message/rfc822',buffer:eml})
+    await press('They permit saving and one follow-up')
+    await page.getByText('Private reply · '+samAddress).waitFor()
     await page.goto('about:blank')
     await app.close()
     app=await start()
@@ -246,6 +256,14 @@ test('Mac actions use the private desktop revision and loopback mail, preserve r
     await press('Project actions')
     await page.getByText('Accepted by mail server').waitFor()
     await page.getByText(source.title).waitFor()
+    await press('Write follow-up')
+    assert(await page.getByLabel('Recipient',{exact:true}).isDisabled())
+    assert.equal(await page.getByRole('textbox',{name:'Subject',exact:true}).inputValue(),'Re: '+email.subject)
+    await press('Back')
+    await page.getByText('End participation').click()
+    await press('Remove replies and stop contact')
+    await page.getByText(/Withdrawn · Replies removed/).waitFor()
+    assert(!await page.getByText(/Friday works/).count())
     assert.deepEqual(received,[email.body])
   }finally{
     await browser.close()

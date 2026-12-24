@@ -1,13 +1,17 @@
-import {readFileSync,lstatSync} from 'node:fs'
+import {readFileSync,openSync,fstatSync,closeSync,constants} from 'node:fs'
+import {execFile} from 'node:child_process'
+import {promisify} from 'node:util'
+import {shape} from '../tools/contract.ts'
+import {isMessageId,isMessageBody} from '../mail.ts'
+import {mailId,wireId} from './mail-reply.ts'
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import nodemailer from 'nodemailer'
 import {requireThat,line} from '../policy.ts'
-import {isMessageBody} from '../mail.ts'
 
 export type Source={title:string,url:string,summary:string}
-export type Letter={to:string,subject:string,body:string}
-export type Outbox={from:string,recipients:string[],version:string,send:(letter:Letter,id:string,signal:AbortSignal)=>Promise<void>}
+export type Letter={to:string,subject:string,body:string,thread?:string[]}
+export type Outbox={from:string,recipients:string[],version:string,send:(letter:Letter,id:string,signal:AbortSignal,current?:()=>boolean)=>Promise<void>}
 export type Catalog='Wikipedia'|'Crossref'
 export type Lookup=(catalog:Catalog,query:string,signal:AbortSignal)=>Promise<Source[]>
 const plain=(text:unknown,n:number)=>typeof text==='string'?text.slice(0,8000)
@@ -60,31 +64,58 @@ export function address(value:unknown){
   return email
 }
 
-// Only the owner can provision a relay and individual contacts outside the
-// workspace. Re-read before dispatch so removing or changing it revokes work.
-export function personalMail(root:string):Outbox|undefined{
+type Credential=(service:string,account:string,signal:AbortSignal)=>Promise<string>
+const keychain:Credential=async(service,account,signal)=>{
+  requireThat(process.platform==='darwin')
+  const result=await promisify(execFile)('/usr/bin/security',
+    ['find-generic-password','-s',service,'-a',account,'-w'],
+    {shell:false,env:{PATH:'/usr/bin:/bin'},maxBuffer:4096,timeout:12000,signal})
+  return result.stdout.replace(/\r?\n$/u,'')
+}
+
+export class BeforeHandoff extends Error {}
+
+// Polling reads only non-secret settings. Recheck the file and live permission
+// after any Keychain prompt, immediately before starting the mail transport.
+export function personalMail(root:string,credential:Credential=keychain):Outbox|undefined{
   try{
-    const file=join(root,'outreach.json')
-    const stat=lstatSync(file)
-    requireThat(stat.isFile()&&stat.nlink===1&&stat.size<=16384&&!(stat.mode&0o077)&&stat.uid===process.getuid?.())
-    const raw=readFileSync(file,'utf8')
-    const {host,from,user,password,recipients}=JSON.parse(raw)
-    requireThat(typeof host==='string'&&/^(?:[a-z0-9-]+\.)+[a-z]{2,63}$/i.test(host)&&
-      typeof user==='string'&&user&&typeof password==='string'&&password&&Array.isArray(recipients)&&recipients.length<=64)
+    if(credential===keychain&&process.platform!=='darwin')return
+    const fd=openSync(join(root,'outreach.json'),constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK)
+    let raw:string
+    try{
+      const stat=fstatSync(fd)
+      requireThat(stat.isFile()&&stat.nlink===1&&stat.size<=16384&&!(stat.mode&0o077)&&stat.uid===process.getuid?.())
+      raw=readFileSync(fd,'utf8')
+    }finally{closeSync(fd)}
+    const settings=JSON.parse(raw)
+    shape(settings,'from,host,recipients,user')
+    const {host,from,user,recipients}=settings
+    requireThat(typeof host==='string'&&host.length<=253&&/^(?:[a-z0-9-]+\.)+[a-z]{2,63}$/.test(host)&&
+      typeof user==='string'&&user===line(user,254)&&!user.startsWith('-')&&Array.isArray(recipients)&&recipients.length<=64)
     const sender=address(from),allowed=recipients.map(address)
-    return {from:sender,recipients:allowed,version:createHash('sha256').update(raw).digest('hex'),
-      async send(letter,id,signal){
-        requireThat(allowed.includes(address(letter.to))&&isMessageBody(letter.body))
+    const version=createHash('sha256').update('keychain-v1\n'+raw).digest('hex')
+    return {from:sender,recipients:allowed,version,
+      async send(letter,id,signal,current=()=>true){
+        let pass:string
+        try{
+          signal.throwIfAborted()
+          requireThat(isMessageId(id)&&allowed.includes(address(letter.to))&&isMessageBody(letter.body))
+          if(letter.thread)requireThat(letter.thread.length&&letter.thread.every(mid=>mailId.test(mid)))
+          pass=await credential('org.planetary-e.owner.preview.smtp.'+host,user,signal)
+          signal.throwIfAborted()
+          requireThat(pass&&!/[\x00-\x1f\x7f]/u.test(pass)&&personalMail(root,credential)?.version===version&&current())
+        }catch{throw new BeforeHandoff('Mail settings or Keychain access unavailable.')}
         const transport=nodemailer.createTransport({host,port:465,secure:true,tls:{rejectUnauthorized:true,minVersion:'TLSv1.2'},
-          connectionTimeout:8000,greetingTimeout:8000,socketTimeout:12000,disableFileAccess:true,disableUrlAccess:true,auth:{user,pass:password}})
-        signal.throwIfAborted()
+          connectionTimeout:8000,greetingTimeout:8000,socketTimeout:12000,disableFileAccess:true,disableUrlAccess:true,auth:{user,pass}})
         const stop=()=>transport.close()
         signal.addEventListener('abort',stop,{once:true})
         try{
           const info=await transport.sendMail({envelope:{from:sender,to:[letter.to]},from:sender,to:letter.to,
-            messageId:'<'+id+'@'+sender.split('@')[1]+'>',subject:line(letter.subject,160),text:letter.body})
+            messageId:wireId(id,sender),subject:line(letter.subject,160),text:letter.body,
+            ...(letter.thread&&{inReplyTo:letter.thread.at(-1),references:letter.thread})})
           requireThat(info.accepted.length===1&&!info.rejected.length)
-        }finally{signal.removeEventListener('abort',stop);stop()}
+        }catch{throw Error('Mail handoff uncertain.')}
+        finally{signal.removeEventListener('abort',stop);stop()}
       }}
   }catch{return}
 }
