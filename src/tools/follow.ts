@@ -38,11 +38,16 @@ export async function evaluate(method:Method,signalsIn:Signal[],signal?:AbortSig
 
 // Check the whole finite vocabulary in isolation plus local examples.
 // Passing says nothing about extracting facts from natural language.
-export async function validate(method:Method,examples:Example[],signal?:AbortSignal){
+export async function validate(method:Method,examples:Example[],signal?:AbortSignal,revision?:Example){
   requireThat(Array.isArray(examples)&&examples.length>=2&&examples.length<=512)
-  const local=examples.map(checked)
+  const change=revision&&checked(revision)
+  const local=examples.map(checked).filter(x=>x.signal!==change?.signal)
   const labels=await evaluate(method,[...signals],signal)
   for(const s of signals){
+    if(s===change?.signal){
+      requireThat(labels[signals.indexOf(s)]===change.label)
+      continue
+    }
     const same=local.filter(r=>r.signal===s)
     if(!same.length)continue
     const expected=same.every(r=>r.label===same[0].label)?same[0].label:'review'
@@ -50,7 +55,7 @@ export async function validate(method:Method,examples:Example[],signal?:AbortSig
     requireThat(result===expected||result==='review'&&same.length===1,
       'The proposed method disagrees with local decisions.')
   }
-  return signals.length+local.length
+  return signals.length+local.length+(change?1:0)
 }
 
 export type Fact={source:string,project:string,person:string,item:string,direction:'me'|'them',

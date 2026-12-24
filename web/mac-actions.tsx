@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useImperativeHandle,useRef,useState,type Ref} from 'react'
 import {createPortal} from 'react-dom'
 import type {Preview} from '../src/eight/mail-reply.ts'
 import type {NodeSession} from './mac-agent.tsx'
@@ -6,6 +6,8 @@ import type {execution,Task} from '../src/eight/execution.ts'
 import type {Proposal} from '../src/eight/mac-roles.ts'
 import type {Catalog} from '../src/eight/project-tools.ts'
 import {SymbolIcon} from './mac-art.tsx'
+import {Follow,type FollowOpen,type Intent} from './mac-follow.tsx'
+import type {Action} from '../src/eight/follow.ts'
 import {ProjectLimits} from './mac-limits.tsx'
 import {Negotiation,NegotiationCheck} from './mac-negotiation.tsx'
 
@@ -13,8 +15,9 @@ type List=ReturnType<ReturnType<typeof execution>['snapshot']>
 const names={research:'Web research',outreach:'Email',schedule:'Local work'}
 const phases={queued:'Scheduled',running:'In progress',paused:'Paused',done:'Ready',failed:'Couldn’t finish',
   attention:'Needs review',accepted:'Accepted by mail server',uncertain:'Delivery uncertain',cancelled:'Cancelled',expired:'Expired'}
-type Props={node:NodeSession,project:string,seed:string,insert?:(text:string)=>void}
-export function ProjectActions({node,project,seed,insert}:Props){
+type Props={openFollow:Ref<FollowOpen>,node:NodeSession,project:string,seed:string,insert?:(text:string)=>void}
+export function ProjectActions({openFollow,node,project,seed,insert}:Props){
+  const [followView,showFollow]=useState<{intent:Intent,clear?:()=>void}>()
   const [list,set]=useState<List>()
   const [mode,choose]=useState<Proposal>()
   const [error,warn]=useState('')
@@ -41,14 +44,14 @@ export function ProjectActions({node,project,seed,insert}:Props){
       const data=await response.json()
       if(!response.ok||data.project!==project)throw Error(data.error||'Open this project again.')
       if(seq===stamp.current){
-        const {review:pending,...current}=data
+        const {review:pending,blank,...current}=data
         set(current)
         if(command){
           choose(undefined)
           review(undefined)
           include(false)
         }
-        if(pending&&dialog.current?.open)return pending as Preview
+        return {blank:blank as string|undefined,current:current as List,pending:pending as Preview|undefined}
       }
     }catch(e){
       if(seq===stamp.current){
@@ -58,6 +61,23 @@ export function ProjectActions({node,project,seed,insert}:Props){
       }
     }finally{if(command)wait(false)}
   }
+  async function saveMethod(id:string,token:string){
+    const data=await load({op:'exportFollow',id,approved:true},token)
+    if(!data?.blank||!dialog.current?.open)return
+    const a=document.createElement('a')
+    a.download='follow-up-method.json'
+    const url=URL.createObjectURL(new Blob([data.blank],{type:'application/json'}))
+    a.href=url
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(url),30000)
+  }
+  async function tryMethod(file:File,token:string){
+    try{
+      if(!file.size||file.size>512||!file.name.toLowerCase().endsWith('.json'))throw Error()
+      const contents=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer())
+      if(dialog.current?.open)await apply({kind:'import',file:contents},token)
+    }catch{warn('Choose a blank follow-up method (.json) up to 512 bytes.')}
+  }
   async function read(id:string,file:File){
     const token=list?.token
     if(!token||!file.name.toLowerCase().endsWith('.eml')||!file.size||file.size>49152){
@@ -66,7 +86,7 @@ export function ProjectActions({node,project,seed,insert}:Props){
     }
     const raw=btoa(String.fromCharCode(...new Uint8Array(await file.arrayBuffer())))
     const data=await load({op:'previewReply',id,raw},token)
-    if(data&&dialog.current?.open)review({...data,id,raw,token})
+    if(data?.pending&&dialog.current?.open)review({...data.pending,id,raw,token})
   }
   function saveReply(decision:'record'|'followup'|'declined'|'withdrawn'){
     if(!preview)return
@@ -83,8 +103,26 @@ export function ProjectActions({node,project,seed,insert}:Props){
     warn('')
     consent.current=undefined
     dialog.current?.showModal()
-    void load()
+    return load()
   }
+  async function apply(action:Action,token:string,clear?:()=>void){
+    const data=await load({op:'follow',approved:true,action},token)
+    if(data?.current.follow){
+      clear?.()
+      if(dialog.current?.open)showFollow({intent:{kind:'view'}})
+    }
+  }
+  useImperativeHandle(openFollow,()=>async(intent,clear)=>{
+    if(busy||dialog.current?.open)return
+    choose(undefined)
+    showFollow({intent,clear})
+    const data=await openActions()
+    if(intent.kind==='view'&&dialog.current?.open&&data?.current.follow&&!data.current.follow.paused)
+      if(intent.question){
+        const result=await load({op:'outstanding',approved:true,question:intent.question},data.current.token)
+        if(result)clear()
+      }else await apply({kind:'run'},data.current.token,clear)
+  })
   function select(kind:Proposal,value=''){
     follow(undefined)
     review(undefined)
@@ -138,16 +176,20 @@ export function ProjectActions({node,project,seed,insert}:Props){
   const action=mode==='outreach'?'Send email':mode==='research'?'Search':'Run locally'
   const allowed=mode==='outreach'?list?.sender&&to&&subject.trim():mode==='schedule'?list?.local:true
   return <>
-    <button className="light" onClick={()=>{choose(undefined);openActions()}} aria-label="Project actions">
+    <button className="light" onClick={()=>{showFollow(undefined);choose(undefined);openActions()}} aria-label="Project actions">
       Actions{jobs.length>0&&' · '+jobs.length}</button>
-    {createPortal(<dialog className="mac-panel execution" ref={dialog} aria-label="Project actions" onClose={()=>{choose(undefined);review(undefined)}}>
+    {createPortal(<dialog className="mac-panel execution" ref={dialog} aria-label={followView?'Follow-ups':'Project actions'} onClose={()=>{if(!dialog.current?.open){choose(undefined);review(undefined);showFollow(undefined)}}}>
       <div className="mac-content">
-        <div className="mac-heading"><h2>{mode?names[mode]:'Project actions'}</h2>
-          <button aria-label="Close actions" onClick={()=>dialog.current?.close()}><SymbolIcon name="close"/></button>
+        <div className="mac-heading"><h2>{followView?'Follow-ups':mode?names[mode]:'Project actions'}</h2>
+          <button disabled={busy} aria-label="Close actions" onClick={()=>dialog.current?.close()}><SymbolIcon name="close"/></button>
         </div>
         {error&&<p role="alert">{error}</p>}
         <fieldset disabled={busy||!list} className="interaction ob ob-column">
-          {mode?<div className="exec-form">
+          {followView?list?.follow?<Follow key={list.token} view={list.follow} intent={followView.intent}
+            save={id=>void saveMethod(id,list.token)} trial={file=>void tryMethod(file,list.token)}
+            back={()=>showFollow(undefined)} act={action=>void apply(action,list.token,
+              action.kind===followView.intent.kind?followView.clear:undefined)}/>:
+            !error&&<small>{list?'Follow-ups are unavailable here.':'Checking this project…'}</small>:mode?<div className="exec-form">
             {mode==='research'&&<label>Search in
               <select value={catalog} onChange={e=>source(e.target.value as Catalog)}><option>Wikipedia</option><option>Crossref</option></select>
               <small>Only your query goes to {catalog}. The site also sees your connection. Use public terms.</small></label>}
@@ -173,7 +215,7 @@ export function ProjectActions({node,project,seed,insert}:Props){
               <button className="primary" disabled={!!stale||!list||!text.trim()||!allowed||!Number.isFinite(due)}
                 onClick={approve}>{date?'Schedule '+names[mode].toLowerCase():action}</button></div>
           </div>:<>
-            <div className="exec-buttons">{(['research','outreach','schedule'] as const).map(kind=>
+            <div className="exec-buttons">{list?.follow&&<button onClick={()=>showFollow({intent:{kind:'view'}})}>Follow-ups</button>}{(['research','outreach','schedule'] as const).map(kind=>
               <button onClick={()=>select(kind,kind==='outreach'?seed:'')} key={kind}>{names[kind]}</button>)}</div>
             {!jobs.length&&<p>Look up public sources, send an approved message or set work aside for later. Results stay on this Mac for up to seven days.</p>}
             {list&&negotiation&&<Negotiation settings={negotiation}

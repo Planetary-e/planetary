@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 10 · Private follow-ups
+
+[Follow-through](alpha-10.md) connects the project composer and headless agent to the same device-local operation. Two reviewed examples can yield an inspectable proposal with separate activation, expiry and reversal. The synthetic Mac service test covers a restart, source attribution, blank copy review and project separation. Real loopback SMTP carried a fictional delivery, correction and withdrawal. After restart the linked item remained absent. Free-text interpretation and adoption remain human tasks. [EXP-149](experiments/EXP-149.md) tied last-label lookup on new work and lost in practice. ChatGPT preflight stopped before prompts. No provider comparison or cost advantage is established.
+
 ## Alpha 9 · Checking offers in the Mac app
 
 [Decision 120](decisions/120-mac-negotiation.md) brings the price and request tradeoff to [project conversations](mac-app.md#checking-offers). The two model adapters received scripted replies. Both produced the same €290 workshop estimate and an unsent draft in five role calls each. A browser test exposed a stale revision immediately after a reply. Actions now refreshes before approval. Two completed checks trigger a reversible suggestion. Native WebKit verified opt-in, restart, restoration and forgetting without a model. No live negotiation, efficiency gain or human outcome is claimed. The exact counts artifact remains pending and the sequence version remains retired.

@@ -1,5 +1,7 @@
 # Planetary
 
+**[Alpha 10 preview](docs/alpha-10.md)** · Ask who is waiting, review corrections and reuse a private rule. Start with fictional entries and no AI.
+
 **[Alpha 9 preview](docs/alpha-9.md)** · Review contributions by email, set optional project limits or run the fictional network study. Independent dialogue is a local engineering trial. Physical phone access remains disabled.
 
 **[Alpha 8 · Choose how to get help](docs/alpha-8.md)** · Use the [Mac app](docs/mac-app.md) for a background personal node with project conversations and optional local Gemma, or run `npm run alpha:8` for the fictional owner workspace. Start without AI, choose help for one job and approve only the text you want to share. Review [provider eligibility](docs/alpha-8-providers.md) before connecting. No account or model weights are required.

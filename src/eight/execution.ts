@@ -1,4 +1,4 @@
-import {panel,references,refresh,revise,type Book,type Action} from './follow.ts'
+import {approvedCopy,panel,references,refresh,revise,type Book,type Action} from './follow.ts'
 import {review,version as adviceVersion,type Mode,type Learning,type Estimate} from './negotiation.ts'
 import {createHash,randomUUID} from 'node:crypto'
 import {hour,line,requireThat} from '../policy.ts'
@@ -225,6 +225,13 @@ export function execution(host:Host){
   function change(cmd:Command,current:()=>boolean=()=>true){
     const status=snapshot(),time=now()
     requireThat(!closed&&cmd.project&&cmd.project===status.project&&cmd.token===status.token,'Work changed. Review it again.')
+    if(cmd.op==='exportFollow'){
+      shape(cmd,'approved,id,op,project,token')
+      const book=ledger.books?.find(b=>b.project===cmd.project)
+      requireThat(cmd.approved===true&&current()&&host.state().personal&&inspect(host.state(),cmd.project,time)&&
+        book&&book.active&&cmd.id===book.active.id)
+      return {...status,blank:approvedCopy(book,time)}
+    }
     if(cmd.op==='follow')return follow(cmd,current)
     if(cmd.op==='negotiation'){
       shape(cmd,'approved,mode,op,project,token,version')
