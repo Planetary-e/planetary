@@ -1,3 +1,4 @@
+import {panel,references,refresh,revise,type Book,type Action} from './follow.ts'
 import {review,version as adviceVersion,type Mode,type Learning,type Estimate} from './negotiation.ts'
 import {createHash,randomUUID} from 'node:crypto'
 import {hour,line,requireThat} from '../policy.ts'
@@ -17,9 +18,9 @@ export type Task=
 type Phase='queued'|'running'|'paused'|'done'|'accepted'|'uncertain'|'failed'|'attention'|'cancelled'|'expired'
 type Job={id:string,project:string,task:Task,phase:Phase,at:number,due:number,until:number,deadline:number,reason?:string,
   seal:string,roles?:Assignments,mail?:string,receipt?:Receipt,steps:ProjectTurn[],sources?:Source[],calls:number,threadSize:number}
-type Ledger=Accounts & {stamp:number,jobs:Job[],learning?:Learning[],holds?:{key:string,until:number}[]}
+type Ledger=Accounts & {stamp:number,jobs:Job[],books?:Book[],learning?:Learning[],holds?:{key:string,until:number}[]}
 type Command={op:string,token:string,project:string,approved?:true,limits?:Limits,task?:Task,due?:number,id?:string,
-  mode?:Mode,version?:string,raw?:string,decision?:'record'|'followup'|'declined'|'withdrawn',attachment?:boolean}
+  action?:Action,mode?:Mode,version?:string,raw?:string,decision?:'record'|'followup'|'declined'|'withdrawn',attachment?:boolean}
 type Host={state:()=>Workspace,roles:()=>Assignments|undefined,available:()=>boolean,
   storage:{read:()=>Ledger|undefined,save:(ledger:Ledger)=>void},clock?:()=>number,
   lookup?:Lookup,outbox?:()=>Outbox|undefined,worker?:()=>ReturnType<typeof nodeAgent>}
@@ -71,7 +72,7 @@ export function execution(host:Host){
   // Remove inputs and outputs if their project scope changes. Keep only a
   // non-content receipt for potentially dispatched mail.
   function reconcile(){
-    if(!ledger.learning?.length&&!ledger.jobs.length&&!ledger.holds?.length&&!ledger.budgets?.length)return
+    if(!ledger.books?.length&&!ledger.learning?.length&&!ledger.jobs.length&&!ledger.holds?.length&&!ledger.budgets?.length)return
     const time=now(),state=host.state()
     let changed=resources.prune(state.goals.map(g=>g.id))
     const rollback=time<ledger.stamp
@@ -110,6 +111,15 @@ export function execution(host:Host){
       }
       return true
     })
+    if(ledger.books){
+      const size=ledger.books.length
+      ledger.books=ledger.books.filter(book=>{
+        if(rollback||!state.personal||book.until<=time||!state.goals.some(g=>g.id===book.project&&!g.closed))return false
+        if(refresh(book,references(state,book.project,ledger.jobs,time)))changed=true
+        return true
+      })
+      changed||=size!==ledger.books.length
+    }
     if(changed)save()
   }
   for(const j of ledger.jobs)if(j.phase==='running'){
@@ -126,7 +136,10 @@ export function execution(host:Host){
     const local=roles&&!hybrid(roles)?roles:undefined
     const sender=box&&{from:box.from,recipients:box.recipients}
     const learned=ledger.learning?.find(e=>e.project===project)
-    return {project,local,sender,negotiation:scope||learned?{...review(learned),paused:!scope}:undefined,
+    const book=ledger.books?.find(b=>b.project===project)
+    return {project,local,sender,
+      follow:project&&(scope||book)?panel(book,references(state,project,ledger.jobs,now()),!scope):undefined,
+      negotiation:scope||learned?{...review(learned),paused:!scope}:undefined,
       token:hash([version,scope&&scope.seal,local,box?.version]),
       resources:project?resources.status(project):undefined,
       jobs:ledger.jobs.filter(j=>j.project===project).map(({seal,mail,roles,receipt,...item})=>structuredClone({...item,
@@ -190,9 +203,29 @@ export function execution(host:Host){
     save()
     return snapshot()
   }
+  async function follow(cmd:Command,current:()=>boolean){
+    shape(cmd,'action,approved,op,project,token')
+    const {action,project}=cmd
+    const state=host.state(),time=now()
+    requireThat(cmd.approved===true&&action&&state.personal&&current())
+    const prior=ledger.books?.find(b=>b.project===project)
+    requireThat(inspect(state,project,time)||prior&&['clear','retire','stopLearning','disable','forget'].includes(action.kind))
+    const result=await revise(prior,project,time,references(state,project,ledger.jobs,time),action)
+    // An isolated trial may overlap expiry, a new reply, project switch
+    // or revocation. Never commit a stale result, even after a restart.
+    const live=snapshot()
+    requireThat(!closed&&current()&&live.project===project&&live.token===cmd.token&&time<=now()&&
+      (!result||now()<result.until&&!refresh(result,references(host.state(),project,ledger.jobs,now()))),
+      'Work changed. Review it again.')
+    const others=(ledger.books??[]).filter(b=>b.project!==project)
+    ledger.books=result?[...others,result]:others
+    save()
+    return snapshot()
+  }
   function change(cmd:Command,current:()=>boolean=()=>true){
     const status=snapshot(),time=now()
     requireThat(!closed&&cmd.project&&cmd.project===status.project&&cmd.token===status.token,'Work changed. Review it again.')
+    if(cmd.op==='follow')return follow(cmd,current)
     if(cmd.op==='negotiation'){
       shape(cmd,'approved,mode,op,project,token,version')
       const mode=cmd.mode,scope=inspect(host.state(),cmd.project,time)
@@ -363,6 +396,6 @@ export function execution(host:Host){
       ledger.learning=ledger.learning.filter(e=>e.project!==project)
       save()
     },
-    clear(){active?.control.abort();ledger.jobs=[];delete ledger.holds;delete ledger.learning;delete ledger.budgets;save()},
+    clear(){active?.control.abort();ledger.jobs=[];delete ledger.holds;delete ledger.books;delete ledger.learning;delete ledger.budgets;save()},
     async close(){closed=true;clearInterval(timer);active?.control.abort();await busy}}
 }

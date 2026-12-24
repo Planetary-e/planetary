@@ -1,10 +1,13 @@
+import {classify} from './follow-program.ts'
 import { parentPort, workerData } from 'node:worker_threads'
 import { interpret, parseProgram, scalar } from './program.ts'
 import { validate, type Plan } from './contract.ts'
 
 // The worker loads only the fixed interpreter. Program text is never
 // compiled as JavaScript. No owner record, key, credential or endpoint.
-if(Object.hasOwn(workerData,'expression')){
+if(Object.hasOwn(workerData,'cases')){
+  parentPort!.postMessage(classify(workerData.cases,workerData.inputs))
+}else if(Object.hasOwn(workerData,'expression')){
   parentPort!.postMessage(scalar(workerData.expression,workerData.rows))
 }else{
   const {program,plans,revision}=workerData

@@ -1,0 +1,28 @@
+[
+  [
+    ["open","open","done","open"],
+    ["open","open","defer","done","review"],
+    [null,null,"open","defer","open"],
+    [null,"open","done","review"],
+    [null,"open","open",null,"done"],
+    [null,"done","defer","open",null],
+    ["done","open","review","open"],
+    ["open",null,"open","open","defer"],
+    [null,null,"done","review","open"],
+    [null,"defer","done","open",null],
+    [null,null,"open","open","done","review","defer",null,"open",null]
+  ],
+  [
+    ["review","open","done","open"],
+    [null,"open","review","done",null],
+    ["review","open","review","review"],
+    [null,"done","done","open","review"],
+    ["review","open",null,"review",null],
+    ["open","review","done",null],
+    ["review","open","done","review"],
+    ["review",null,"open","review","review"],
+    ["review","done",null,null],
+    ["review",null,"review","done",null],
+    ["done",null,"review","review",null,null,"review","review","open",null]
+  ]
+]

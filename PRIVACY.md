@@ -4,6 +4,8 @@
 
 ## Tools derived from interactions · Design requirements
 
+[Follow-through](docs/decisions/122-follow-through.md) stores owner-entered follow-ups, decisions and optional rules in the encrypted device execution ledger for up to seven days. They stay outside model history and project backups. Linking a document, note or email gives the operation a local reference. Only unlinked owner decisions are eligible examples. Removing the source invalidates its linked entries. A person manually copying someone else's words into an owner note defeats that separation. Use only fictional information. Clearing follow-ups leaves original documents and correspondence under their own retention rules.
+
 For [executable knowledge](docs/crystallization.md), distinguish permission to read source material, learn a method, run it, expose a result, contact someone and distribute a copy. Default to denial outside the approved purpose. Treat imported methods, generated code, documents and guest submissions as untrusted. Enforce limits outside model output and interface code. Isolate execution and deny ambient access to files, network, credentials and other relationships.
 
 A blank copy must be built from approved structure. Inspect constants, examples, prompts, metadata, logs and outputs for embedded private facts. Exclude identities, records, grants and secrets. Test with distinct synthetic markers per participant. Reject unknown dependencies, excess privileges and silent updates. Recheck authorization before release, including queued actions.

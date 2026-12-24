@@ -179,7 +179,19 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           shape(data,'command,revision')
           requireThat(!active&&!res.destroyed&&connections?.state().mode==='off')
           res.setHeader('Content-Type','application/json')
-          const result=await queue.change(command,()=>!closed&&!active&&!res.destroyed&&expected===revision&&connections?.state().mode==='off')
+          const current=()=>!closed&&!active&&!res.destroyed&&expected===revision&&connections?.state().mode==='off'
+          if(command.op==='outstanding'&&agent){
+            shape(command,'approved,op,project,question,token')
+            const {project,token,approved,question}=command
+            const groups=await agent.outstanding(question,async()=>{
+              const result=await queue.change({op:'follow',action:{kind:'run'},project,token,approved},current)
+              requireThat(result.follow)
+              return result.follow
+            },current)
+            res.end(JSON.stringify({...queue.snapshot(),groups}))
+            return
+          }
+          const result=await queue.change(command,current)
           if(command.op==='negotiation')agent?.status()
           res.end(JSON.stringify(result))
           return
