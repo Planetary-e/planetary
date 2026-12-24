@@ -1,5 +1,7 @@
 # Reproducible evaluation
 
+[Python tool creation](../docs/experiments/EXP-156.md) extends the personal tool checks. Use `npm run test:alpha:10` for the [Monty adapter cases](../tests/ten-python.cases.ts) and `node scripts/ten-software-grade.ts --python` for successful tools, output matches, authoring requests and offline latency. Compare the archived JavaScript arm without the flag. Keep the failed brief in the denominator.
+
 [Analysis instruments](../docs/experiments/EXP-153.md) use the same Doer loop for initial and fresh work. Run [offline arithmetic and owner checks](../tests/ten-sheet.cases.ts) and [guest checks](../tests/ten-blank.cases.ts). Keep numerical accuracy, coverage, label validity and narrative usefulness separate.
 
 For [executable knowledge](../RESEARCH.md#testing-executable-knowledge), distinguish a hand-written control from a method produced through experience. Record the version, creation and upkeep costs, matched cases and behavior after disabling the method. Report guest outcomes separately. This is a proposed comparison with no new benchmark result.

@@ -5,11 +5,11 @@ import {requireThat} from '../src/policy.ts'
 type Ask=(prompt:{messages:{content:string}[],response_format:{json_schema:{schema:object}}})=>Promise<{raw:string,input:number,output:number}>
 const fields={doer:['action','proposal','evidence','question','next'],reviewer:['decision','feedback']}
 // Only the construction brief and sample cross this boundary, never the evaluator.
-export async function software(ask:Ask){
+export async function software(ask:Ask,python=false){
   const cases:{objective:string,sample:object}[]=frozen('blind','9d729577c5b5334aaf9608d5127cc00bc827983b3d89026271b9ede7c554af33')
   requireThat(cases.length===5)
   for(const [index,{objective,sample}] of cases.entries()){
-    const message=objective+' Example input '+JSON.stringify(sample)
+    const message=(python?'Use Python for this tool. ':'')+objective+' Example input '+JSON.stringify(sample)
     const start=performance.now(),usage={input:0,output:0,calls:0}
     const signal=AbortSignal.timeout(600000)
     try{

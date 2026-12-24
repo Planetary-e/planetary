@@ -1,0 +1,115 @@
+[
+  {
+    "index": 0,
+    "input": 33047,
+    "output": 753,
+    "calls": 3,
+    "ms": 31660.175583,
+    "tool": {
+      "program": {
+        "version": 1,
+        "runtime": "monty-1",
+        "code": "def tool(data,state):\n    levels = data.get('levels', '')\n    floor = data.get('floor')\n    if not levels or floor is None:\n        return {'text':'all clear','state':{}}\n    best_start = 0\n    best_length = 0\n    length = 0\n    position = 0\n    for token in levels.split():\n        position += 1\n        if token == '-':\n            length = 0\n            continue\n        try:\n            value = int(token)\n        except ValueError:\n            length = 0\n            continue\n        if value < floor:\n            length += 1\n            if length > best_length:\n                best_length = length\n                best_start = position - length + 1\n        else:\n            length = 0\n    if best_length == 0:\n        return {'text':'all clear','state':{}}\n    return {'text':'frames ' + str(best_start) + '-' + str(best_start + best_length - 1),'state':{}}",
+        "name": "dim_frames",
+        "fields": {
+          "levels": "string",
+          "floor": "number"
+        }
+      },
+      "example": {
+        "levels": "80 38 29 - 70",
+        "floor": 40
+      },
+      "text": "frames 2-3"
+    }
+  },
+  {
+    "index": 1,
+    "input": 33125,
+    "output": 544,
+    "calls": 3,
+    "ms": 26878.258040999997,
+    "tool": {
+      "program": {
+        "version": 1,
+        "runtime": "monty-1",
+        "code": "def tool(data,state):\n    values = state.copy()\n    values.update(data)\n    cards = values.get('cards')\n    across = values.get('across')\n    down = values.get('down')\n    spoil = values.get('spoil')\n    spare = values.get('spare')\n    for number in [cards, across, down, spoil]:\n        if not isinstance(number, int) or isinstance(number, bool):\n            return {'text':'change grid','state':values}\n    if cards < 1 or across < 1 or down < 1 or spoil < 0 or not isinstance(spare, bool):\n        return {'text':'change grid','state':values}\n    usable = across * down - spoil\n    if usable <= 0:\n        return {'text':'change grid','state':values}\n    sheets = (cards + usable - 1) // usable\n    if spare:\n        sheets += 1\n    unused = sheets * usable - cards\n    return {'text':f'sheets needed {sheets}, {unused} unused','state':values}",
+        "name": "art_cards",
+        "fields": {
+          "cards": "number",
+          "across": "number",
+          "down": "number",
+          "spoil": "number",
+          "spare": "boolean"
+        }
+      },
+      "example": {
+        "cards": 45,
+        "across": 3,
+        "down": 4,
+        "spoil": 2,
+        "spare": false
+      },
+      "text": "sheets needed 5, 5 unused"
+    }
+  },
+  {
+    "index": 2,
+    "input": 55371,
+    "output": 1137,
+    "calls": 5,
+    "ms": 52029.343334,
+    "tool": null,
+    "failed": true
+  },
+  {
+    "index": 3,
+    "input": 32996,
+    "output": 557,
+    "calls": 3,
+    "ms": 24822.820542,
+    "tool": {
+      "program": {
+        "version": 1,
+        "runtime": "monty-1",
+        "code": "def tool(data,state):\n    guide = data.get('guide', '')\n    motif = data.get('motif', '')\n    result = 'unknown motif'\n    code = ''\n    if isinstance(guide, str) and isinstance(motif, str) and motif:\n        query = motif.casefold()\n        for line in guide.splitlines():\n            parts = line.split('=')\n            if len(parts) != 2 or not parts[1] or parts[0].casefold() != query:\n                continue\n            if code and code != parts[1]:\n                return {'text': 'check guide', 'state': {}}\n            code = parts[1]\n        if code:\n            result = 'use ' + code\n    return {'text': result, 'state': {}}",
+        "name": "Tintes de escenario",
+        "fields": {
+          "guide": "string",
+          "motif": "string"
+        }
+      },
+      "example": {
+        "guide": "Foam=QX\nCopper=YX",
+        "motif": "foam"
+      },
+      "text": "use QX"
+    }
+  },
+  {
+    "index": 4,
+    "input": 32987,
+    "output": 430,
+    "calls": 3,
+    "ms": 23877.977124999976,
+    "tool": {
+      "program": {
+        "version": 1,
+        "runtime": "monty-1",
+        "code": "def tool(data,state):\n    replies = list(state.get('replies', []))\n    action = data.get('action')\n    if action == 'undo':\n        if replies:\n            replies.pop()\n    elif action == 'add':\n        low = data.get('low')\n        high = data.get('high')\n        if type(low) == int and type(high) == int and low <= high:\n            replies.append([low, high])\n    if replies:\n        lower = max([r[0] for r in replies])\n        upper = min([r[1] for r in replies])\n        result = str(upper) + ' cm' if lower <= upper else 'no overlap'\n    else:\n        result = 'awaiting replies'\n    return {'text': result + ', replies ' + str(len(replies)), 'state': {'replies': replies}}",
+        "name": "mural_width",
+        "fields": {
+          "action": "string",
+          "low": "number",
+          "high": "number"
+        }
+      },
+      "example": {
+        "action": "add",
+        "low": 80,
+        "high": 130
+      },
+      "text": "130 cm, replies 1"
+    }
+  }
+]

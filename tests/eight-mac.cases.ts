@@ -141,7 +141,7 @@ test('Mac workspace · separate projects, current records, recovery controls and
   }
 })
 
-test('personal composer runs ChatGPT through the same agent, local tool, revisions and project history', {timeout:process.env.PLANETARY_TEST_MODELS?160000:30000},async()=>{
+test('personal composer runs ChatGPT through the same agent, local tool, revisions and project history', {timeout:process.env.PLANETARY_TEST_MODELS?160000:40000},async()=>{
   const root=realpathSync(mkdtempSync(join(tmpdir(),'planetary-plan-ui-')))
   const before=process.env.PLANETARY_RUNTIME
   process.env.PLANETARY_RUNTIME=root
@@ -162,6 +162,14 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
           const prompt=input.text
           if(prompt.includes('Optional sixth field commitment')){
             const {objective}=JSON.parse(prompt.split('\n').at(-1)!)
+            if(objective==='Build a Python tool for batch means.'){
+              const {software}=JSON.parse(prompt.split('\n').at(-1)!)
+              if(software)assert.equal(software.text,'3.0')
+              return {text:JSON.stringify(software?
+                {action:'answer',proposal:'Review the batch means tool in Actions.',evidence:'Example mean 3',next:'none',question:'none'}:
+                {action:'build',proposal:'def tool(data,state):\n    xs=[float(x) for x in data["batch"].split(",")]\n    return {"text":str(sum(xs)/len(xs)),"state":state}',
+                  next:'Batch mean',evidence:'{"batch":"1,5"}',question:'python'}),input:20,output:12}
+            }
             if(objective==='Make a counting tool.'){
               const {software}=JSON.parse(prompt.split('\n').at(-1)!)
               if(software)assert.equal(software.text,'4')
@@ -543,6 +551,24 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
       await tool.waitFor({state:'hidden'})
       await press('Close actions')
       assert.equal(requests.length,70)
+      await field.fill('Build a Python tool for batch means.')
+      await field.press('Enter')
+      await page.getByText('Review the batch means tool in Actions.',{exact:true}).first().waitFor({timeout:8000})
+      await press('Project actions')
+      await page.getByText(/New tool · Preview · Python/).waitFor()
+      await press('Keep this tool')
+      const pick=tool.getByLabel('Load file for batch')
+      await pick.setInputFiles({name:'large.csv',mimeType:'text/csv',buffer:Buffer.alloc(8200)})
+      await tool.getByRole('alert').waitFor()
+      await pick.setInputFiles({name:'batch.csv',mimeType:'text/csv',buffer:Buffer.from('871,873,875')})
+      await tool.getByRole('alert').waitFor({state:'hidden'})
+      await press('Run and save locally')
+      await tool.getByText('873.0',{exact:true}).waitFor()
+      await tool.getByText('Saved data and code').click()
+      await press('Delete all versions and data')
+      await tool.waitFor({state:'hidden'})
+      await press('Close actions')
+      assert.equal(requests.length,75)
       await field.fill('')
     }
     await press('Custom')
@@ -592,7 +618,7 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     await press('Unlink this workspace')
     await page.getByText('No account connected.').waitFor()
     assert(!linked)
-    assert.equal(requests.length,process.env.PLANETARY_TEST_MODELS?38:70)
+    assert.equal(requests.length,process.env.PLANETARY_TEST_MODELS?38:75)
   }finally{
     await app.close()
     await browser.close()

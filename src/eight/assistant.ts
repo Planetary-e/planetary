@@ -269,7 +269,7 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
         if(fields.software!==undefined){
           requireThat(chatSend&&!fields.analysis)
           const {program,example}=fields.software
-          const checked=await previewSoftware(program.code,program.name,example,signal)
+          const checked=await previewSoftware(program.code,program.name,example,signal,program.runtime)
           requireThat(JSON.stringify(checked)===JSON.stringify(fields.software))
         }
         if(fields.analysis!==undefined){

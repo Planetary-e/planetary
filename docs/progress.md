@@ -1,12 +1,16 @@
 # Engineering progress
 
+## Alpha 10 · Python tools in the personal workspace
+
+[EXP-156](experiments/EXP-156.md) produced four Python programs and one failed attempt. Reuse passed 20 of 25 checks versus 25 for the archived JavaScript arm. JavaScript remains the default. [Personal projects](alpha-10.md#reuse-a-small-program) can load small fictional CSV and text files directly into either kind of approved tool. A provider double exercised the interface. The temporary Mac build ran both interpreters. Shared executable imports remain blocked.
+
 ## Alpha 10 · Guardian for shared tools
 
 The [personal workspace](alpha-10.md#check-a-shared-calculation) can issue and independently check a signed table. [EXP-155](experiments/EXP-155.md) exercised the same controls across two isolated owners over loopback Resonance. A valid but misleading calculation passed one example. A better sample exposed it. An explicit local block preserves a different previous version for recovery. General code imports stay disabled.
 
 ## Alpha 10 · Generated tools with private state
 
-[EXP-154](experiments/EXP-154.md) passed 25 independent checks across five small programs after 19 Astra requests. Reuse required no inference. A Python fixture continued one generated register. Only the JavaScript adapter accepts generated functions. The [Mac preview](alpha-10.md#reuse-a-small-program) remains fictional and owner-only.
+[EXP-154](experiments/EXP-154.md) passed 25 independent checks across five small programs after 19 Astra requests. Reuse required no inference. A Python fixture continued one generated register. At that stage only the JavaScript adapter accepted generated functions. The [Mac preview](alpha-10.md#reuse-a-small-program) remains fictional and owner-only.
 
 ## Alpha 10 · A question can leave a working tool
 

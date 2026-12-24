@@ -42,7 +42,9 @@ try {
   cpSync('web/dist',join(root,'web/dist'),{recursive:true})
   const lock=JSON.parse(readFileSync('package-lock.json','utf8'))
   for (const [dir,pkg] of Object.entries(lock.packages)) {
-    if (!dir || pkg.dev) continue
+    // The Python adapter always loads WASM. Never ship native Monty or WASI filesystem bindings.
+    if (!dir || pkg.dev || dir.startsWith('node_modules/@pydantic/monty-') ||
+        dir.startsWith('node_modules/@bytecodealliance/jco-node-fs')) continue
     assert(dir.startsWith('node_modules/')&&!dir.includes('..'))
     assert.equal(JSON.parse(readFileSync(join(dir,'package.json'),'utf8')).version,pkg.version)
     cpSync(dir,join(root,dir),{recursive:true,filter:path=>!lstatSync(path).isSymbolicLink()})
@@ -55,7 +57,9 @@ try {
       "import {preview} from './src/tools/software.ts'",
       "const tool=await preview('(input,state)=>({text:input.key,state})','Demo',{key:'OK'})",
       "if(tool.text!=='OK')throw Error('Packaged tool failed')",
-      "console.log('PASS packaged tool')"
+      "const py=await preview('def tool(data,state): return {\"text\":data[\"key\"],\"state\":state}','Demo',{key:'OK'},undefined,'monty-1')",
+      "if(py.text!=='OK')throw Error('Packaged Python tool failed')",
+      "console.log('PASS packaged tools')"
     ].join('\n')],{cwd:root,timeout:10000})
     for (const phase of ['start','resume']) run(exe,[join(scratch,'fictional'),phase],{timeout:50000})
     run(exe,[join(scratch,'windows'),'windows'],{timeout:50000})

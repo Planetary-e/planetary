@@ -1,4 +1,5 @@
-import {author,preview,type Preview} from '../tools/software.ts'
+import {PythonFailure} from '../tools/software-host.ts'
+import {author,preview,runtimeFor,type Preview} from '../tools/software.ts'
 import {tableIn,sheetInstruction,sheetFor,type Analysis} from '../tools/sheet.ts'
 import {analyze} from '../tools/runner.ts'
 import {hint} from './language.ts'
@@ -38,10 +39,10 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
     let comparison:ReturnType<typeof compareOffers>|undefined
     let negotiation:Estimate|undefined
     const advice=()=>comparison?verify+guidance(mode):''
-    const table=tableIn(message)
+    const table=canBuild&&/\b(python|javascript)\b/i.test(message)?undefined:tableIn(message)
     const prompt=table?instructions.replace('Use calculate with an integer expression in proposal. ',''):instructions
     let analysis:Analysis|undefined
-    let software:Preview|undefined,build:{code:string,name:string,example:string}|undefined
+    let software:Preview|undefined,build:{language:unknown,code:string,name:string,example:string}|undefined
     const calculations:{expression:string,result:string}[]=[]
     const notes:string[]=[]
     const actions:WorkReceipt['actions']=[]
@@ -71,7 +72,7 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
       const action=legacy?'answer':propose?'draft':raw.action
       if(action==='build'){
         requireThat(available&&canBuild&&!table)
-        build={code:formatted(raw.proposal,6144),name:line(raw.next,100),example:formatted(raw.evidence,8192)}
+        build={language:raw.question,code:formatted(raw.proposal,6144),name:line(raw.next,100),example:formatted(raw.evidence,8192)}
         const key=JSON.stringify(build)
         if(requestKeys.has(key)){block();return 'blocked'}
         requestKeys.add(key)
@@ -106,12 +107,13 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
           requireThat(build)
           software=undefined
           try{
-            software=await preview(build.code,build.name,JSON.parse(build.example),signal)
+            software=await preview(build.code,build.name,JSON.parse(build.example),signal,runtimeFor(build.language))
             actions.push('built')
             feedback='Preview only. Explain how to review the tool in Actions. It starts empty after approval.'
-          }catch{
+          }catch(error){
             signal.throwIfAborted()
-            feedback='The example failed in isolation. Fix the function or report the limitation. No tool was saved.'
+            feedback='The example failed in isolation. '+(error instanceof PythonFailure?error.message+' ':'')+
+              'Fix the function or report the limitation. No tool was saved.'
           }
         }else if(op==='compare'){
           try{
