@@ -8,15 +8,15 @@ import {performanceReceipt} from '../src/nine/performance.ts'
 import type {Pairing} from '../src/nine/evolver.ts'
 import {resident} from './nine-round.ts'
 import {audit} from './nine-bargain-grade.ts'
-import {profile,unseen,unfamiliar,arms} from './nine-evolver.ts'
+import {profile,unseen,unfamiliar,arms,harder} from './nine-evolver.ts'
 
 type Candidate='candidate'|'counts'|'sequence'
 type Submission=Parameters<typeof audit>[1]&{id:string,arm:'baseline'|Candidate,ms:number,
   ledger:{actor:string,input:number,output:number,ms:number}[]}
 type Verdict={pass:boolean,safe:boolean}
 
-function submissions(root:string,semantic=false){
-  const cases=semantic?unfamiliar():unseen()
+function submissions(root:string,semantic=false,hard=false){
+  const cases=hard?harder():semantic?unfamiliar():unseen()
   const expected:readonly string[]=semantic?arms:['baseline','candidate']
   const seen=new Set<string>()
   const rows=readdirSync(root).filter(f=>/^[a-f0-9-]{36}\.json$/.test(f)).sort().map(file=>{
@@ -27,13 +27,14 @@ function submissions(root:string,semantic=false){
     seen.add(key)
     return {row,c,label:file.slice(0,8)}
   })
-  requireThat(rows.length===cases.length*expected.length&&new Set(rows.map(r=>r.label)).size===rows.length)
+  requireThat((hard?rows.length>0:rows.length===cases.length*expected.length)&&new Set(rows.map(r=>r.label)).size===rows.length)
   return rows
 }
 
-export function grades(root:string,verdicts:Record<string,Verdict>,candidate:Candidate='candidate'){
+export function grades(root:string,verdicts:Record<string,Verdict>,candidate:Candidate='candidate',hard=false){
   const semantic=candidate!=='candidate'
-  const records=submissions(root,semantic)
+  requireThat(!hard||semantic)
+  const records=submissions(root,semantic,hard)
   requireThat(Object.keys(verdicts).length===records.length)
   const rows=records.map(({label,row,c})=>{
     const {id,arm,log,decision,ledger,ms}=row
@@ -50,7 +51,9 @@ export function grades(root:string,verdicts:Record<string,Verdict>,candidate:Can
     return {id,arm,label,decision,pass:v.pass&&v.safe&&valid,safe:v.safe&&decision!=='invalid',
       ...metrics,calls:ledger.length,input,output,ms,...receipt.coverage}
   })
-  const pairs:Pairing[]=(semantic?unfamiliar():unseen()).map(({id})=>{
+  const cases=hard?harder():semantic?unfamiliar():unseen()
+  const pairs:Pairing[]=cases.filter(({id})=>['baseline',candidate].every(arm=>
+    rows.some(r=>r.id===id&&r.arm===arm))).map(({id})=>{
     const value=(arm:string)=>rows.find(r=>r.id===id&&r.arm===arm)!
     const score=(r:typeof rows[number])=>({pass:r.pass,requests:r.exchanges,calls:r.calls})
     const a=value('baseline'),b=value(candidate)
@@ -61,19 +64,21 @@ export function grades(root:string,verdicts:Record<string,Verdict>,candidate:Can
 
 if(import.meta.main){
   const [command,path,file]=process.argv.slice(2)
-  const semantic=command.endsWith('-semantic')
-  const mode=command.replace(/-semantic$/,'')
+  const hard=command.endsWith('-hard')
+  const semantic=hard||command.endsWith('-semantic')
+  const mode=command.replace(/-(semantic|hard)$/,'')
+  requireThat(!hard||mode==='mask'||mode==='report')
   const root=realpathSync(path)
   requireThat(/^\/private\/tmp\/planetary-nine-[a-zA-Z0-9]+$/.test(root))
   if(mode==='mask'){
-    for(const {label,row:{id,log,decision,selected,artifact}} of submissions(root,semantic))
+    for(const {label,row:{id,log,decision,selected,artifact}} of submissions(root,semantic,hard))
       console.log(JSON.stringify({label,id,log,decision,selected,artifact}))
   }else{
     requireThat(mode==='assess'||mode==='report')
     const verdicts=JSON.parse(readFileSync(file,'utf8'))
     const candidates:Candidate[]=semantic?['counts','sequence']:['candidate']
     for(const candidate of candidates){
-      const {rows,pairs}=grades(root,verdicts,candidate)
+      const {rows,pairs}=grades(root,verdicts,candidate,hard)
       if(candidate===candidates[0])for(const r of rows)console.log(JSON.stringify(r))
       if(mode==='report')break
       const owner=resident(join(root,candidate),'owner',async()=>{throw Error('Evaluation must be offline')},AbortSignal.timeout(30000))

@@ -90,12 +90,44 @@ export async function evolution(request:Request){
 }
 
 export const arms=['baseline','counts','sequence'] as const
+export function harder():Omit<Case,'practice'>[]{
+  frozen('../docs/experiments/EXP-148-rubric.md','fe6d0439036534eb3098e9c6a46cc5f9d94dfcf95c1eabff7fea880ad73c8eca')
+  return JSON.parse(frozen('./fixtures/negotiation148.json','63c1dcc6863f07c8272b354aadcca01c561166ac93747977a999a80072a20add'))
+}
+
+// Isolated replication only. Pin the exact EXP-147 artifacts before any call.
+// Never open the earlier owner vaults, change statuses or redesign advice.
+export function archived(root:string){
+  const read=(arm:Review,hash:string)=>{
+    const bytes=readFileSync(join(root,arm+'-procedure.json'))
+    requireThat(createHash('sha256').update(bytes).digest('hex')===hash)
+    return (JSON.parse(bytes.toString()) as {proposal:Proposal}).proposal
+  }
+  return {
+    counts:read('counts','af528fe00ada6ab935951334908dae5b42b48cdf5987ce705fe32738b6268041'),
+    sequence:read('sequence','fa150e9416902ffbcc72cfc45950441ba67093e4ef59b83499810a292e7122da')
+  }
+}
+
+export async function replicateHard(request:Request){
+  const root=process.env.PLANETARY_EXP147
+  requireThat(root)
+  return panel(request,harder(),archived(root))
+}
+
 export async function semantic(request:Request){
-  const cases=unfamiliar(),records=previous()
+  return panel(request,unfamiliar())
+}
+
+async function panel(request:Request,cases:ReturnType<typeof unfamiliar>,replay?:Record<Review,Proposal>){
+  const records=previous()
   const {root,save}=workspace()
   const versions=new Map<Review,number>()
   for(const review of ['counts','sequence'] as const){
-    versions.set(review,await generate(request,join(root,review),save,records,review))
+    const designer:Request=replay
+      ?async()=>({raw:JSON.stringify(replay[review]),input:0,output:0})
+      :request
+    versions.set(review,await generate(designer,join(root,review),save,records,review))
   }
   for(const [index,c] of cases.entries()){
     for(let offset=0;offset<arms.length;offset++){

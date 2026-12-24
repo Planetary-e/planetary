@@ -2,6 +2,8 @@
 
 ## Alpha 9 · Negotiation Evolver
 
+[EXP-148](experiments/EXP-148.md#partial-results) completed six live Astra negotiations over loopback Resonance. Counts solved both completed cases while unchanged and sequence each solved one. The decisive difference was the fifth request in Chorus. Fold was interrupted and usage reached the approved cutoff. Half the panel remains ungraded. No general efficiency or quality gain is established and no advice was activated.
+
 [EXP-147](experiments/EXP-147.md#results) completed 12 blinded fictional negotiations using ChatGPT Astra and loopback Resonance. Unchanged, counts and sequence each passed 4/4. Counts used 20 exchanges against 23 but its three agreements totaled €18 more in fictional fees. Its efficiency gain hinged on one case. It remains pending replication. Sequence was retired. Neither procedure entered ordinary negotiation after restart. Next compare a simple stop at first agreement on fresh cases with explicit cost and burden preferences.
 
 [EXP-146](experiments/EXP-146.md#results) tested an Astra-designed stopping procedure against the unchanged coordinator. Both passed 2/4 and used 23 exchanges and 50 calls. The coordinator retired the proposal and verified its absence after restart. New observations can distinguish attention concentrated on one role and unexplored alternatives. The [learning cycle](decisions/119-negotiation-evolver.md) runs in the isolated negotiation harness. The regular Mac agent received no new procedure or inference authority.
