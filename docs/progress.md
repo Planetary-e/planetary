@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 11 · Request an answer or exchange a method
+
+[Two loopback rehearsals](alpha-11-exchange.md) isolated each owner in a separate process. They checked one remote total and a signed blank calculation revised by the receiving node. Approval and adaptation were scripted. No shared records, physical network, new inference or general remote execution service.
+
 ## Alpha 11 · Three independent professions
 
 [EXP-158](experiments/EXP-158.md) freezes 36 owner turns and separate checks. Both the spreadsheet proxy and handwritten views matched six exact sets. Unchanged views failed all three requirement changes. No live discovery, productivity or economic conclusion.
