@@ -10,7 +10,7 @@ For product decisions use the [shared goal comparison](../docs/shared-goal.md). 
 
 ## Owner inference and qualification
 
-[Follow-through v1](../docs/experiments/EXP-149.md) extends the owner group. Run `npm run test:alpha:10` (includes project isolation, SMTP withdrawal and browser rollback) and `node --experimental-transform-types scripts/ten-evaluate.ts`. Track exact projects, decisions left for review, bad silent decisions, scope violations, validation work and resource use. This is an offline component study. Keep all existing references.
+[Follow-through v1](../docs/experiments/EXP-149.md) extends the owner group. Run `npm run test:alpha:10` (includes project isolation, SMTP withdrawal and browser rollback) and `node --experimental-transform-types scripts/ten-evaluate.ts`. Track exact projects, decisions left for review, bad silent decisions, scope violations, validation work and resource use. This is an offline component study. Keep all existing references. For [blank method exchange](../docs/alpha-10-transfer.md) run `npm run test:alpha:10:transfer` on a prepared Mac. Track recipient-side checks, unauthorized payloads, retirement and skipped transport separately.
 
 [Mac negotiation checks](../docs/decisions/120-mac-negotiation.md) extend this group. Run `npm run test:alpha:8` and `npm run test:mac` with test models unset. The same scripted offers exercise both routes in [node cases](../tests/eight-node.cases.ts). Check the €290 feasible pair against the €310 alternative, remaining requests, stale grants and zero sends. A scripted comparison costs one extra Doer turn. Run `node --test tests/evaluation.test.ts` for comparator checks. No change to a live quality baseline.
 

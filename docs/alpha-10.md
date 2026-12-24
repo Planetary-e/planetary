@@ -1,5 +1,7 @@
 # Alpha 10 · Who is waiting?
 
+A separate [local two-node trial](alpha-10-transfer.md) exercises the same definition across Resonance. It uses synthetic owners, process isolation and real loopback transport.
+
 Use fictional material in a personal project on the [Mac](mac-app.md). Leave inference and mail off for this first exercise. The result is a project view over entries you saved. It has no access to an inbox, no automatic document extraction and no account dependency.
 
 ## Try it in one project
