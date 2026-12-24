@@ -1,5 +1,6 @@
+import {ToolLibrary} from './mac-library.tsx'
 import {followIntent,type FollowOpen} from './mac-follow.tsx'
-import {ProjectActions,type TableOpen,type Wording} from './mac-actions.tsx'
+import {ProjectActions,type ToolEntry,type TableOpen,type Wording} from './mac-actions.tsx'
 import {useMacChat} from './mac-chat.tsx'
 import {ModelChoices} from './mac-models.tsx'
 import {hybrid,localNames,localModel,macRoles} from '../src/eight/mac-roles.ts'
@@ -18,7 +19,7 @@ type Props=Omit<ObjectiveProps,'send'>&{
   node?:NodeSession,info?:Assistance,reply?:Reply,connected:boolean,clearTemporary:()=>void,
   send:(action:ObjectiveAction|AssistAction)=>Promise<boolean|undefined>
 }
-type Page='today'|'new'|'project'
+type Page='tools'|'createTool'|'today'|'new'|'project'
 const icons:Glyph[]=['sun','leaf','box','flower','file']
 const scene=new URL('./landscape.svg',import.meta.url).href
 const portrait=new URL('./ines.svg',import.meta.url).href
@@ -35,6 +36,7 @@ export function MacWorkspace(props:Props){
   const {view,send,busy,info,connected,clearTemporary,node}=props
   const {current:w,goals}=view
   const [page,go]=useState<Page>(node&&w?'project':'today')
+  const [entry,showTool]=useState<ToolEntry>()
   const [panel,setPanel]=useState<Panel>()
   const [collapsed,collapse]=useState(false)
   const [menu,toggle]=useState(false)
@@ -73,7 +75,7 @@ export function MacWorkspace(props:Props){
   const [submitted,setSubmitted]=useState<{goal:string,cloud:boolean}>()
   const job=work&&work.id===local.job?.project?local.job:undefined
   const ask=node?usingPlan?planning:undefined:roles.find(r=>r.role===(choice||'planning'))
-  const key=work?.id??'home'
+  const key=work?.id??(page==='createTool'?'createTool':'home')
   const text=drafts[key]??''
   const edit=(value:string)=>setDrafts(d=>({...d,[key]:value}))
   const direct=useMacChat({id:usingPlan?planning?.selected?.id:undefined,project:work?.id,
@@ -130,6 +132,7 @@ export function MacWorkspace(props:Props){
     setPanel(undefined)
   }
   function navigate(to:Page){
+    showTool(undefined)
     if(props.reply?.result)clearTemporary()
     toggle(false)
     more(false)
@@ -138,6 +141,14 @@ export function MacWorkspace(props:Props){
     search('')
     link(false)
     go(to)
+  }
+  async function launch(tool:ToolEntry){
+    if(w?.id===tool.project||await send({kind:'open',id:tool.project}))showTool(tool)
+  }
+  function createTool(){
+    navigate('createTool')
+    setDrafts(d=>({...d,createTool:d.createTool||'Build a reusable tool that '}))
+    requestAnimationFrame(()=>field.current?.focus())
   }
   async function select(id:string){
     if(w?.id===id||await send({kind:'open',id}))navigate('project')
@@ -214,7 +225,7 @@ export function MacWorkspace(props:Props){
   }
   async function submit(){
     const value=oneLine(text)
-    if(!value||busy)return
+    if(!value||busy||page==='createTool'&&value==='Build a reusable tool that')return
     if(privateTable){
       table.current?.(text,()=>setDrafts(d=>d[key]===text?{...d,[key]:''}:d))
       return
@@ -298,13 +309,13 @@ export function MacWorkspace(props:Props){
           const label=localModel(id)?localNames[id].split(' ')[0]:info?.candidates.find(r=>r.id===id)?.name??'External'
           return key[0].toUpperCase()+key.slice(1)+' · '+label
         }).join('   /   ')}{mixed&&' · Review each external step.'}</>:'Custom paused. Check the models in Custom.':
-        useLocal?work?'Gemma uses this goal, the latest exchange and available project notes and drafts.':'Gemma works on this Mac.':'AI is off. You can still work on your projects.'}</small>}
+        useLocal?work?'Gemma uses this goal, up to two recent exchanges and available project notes and drafts.':'Gemma works on this Mac.':'AI is off. You can still work on your projects.'}</small>}
     {!node&&ask&&<small>Only this message goes to {ask.current?.name} after approval.</small>}
   </div>
   const brand=<button className="brand" onClick={()=>navigate('today')}><Mark/>Planetary</button>
   const now=new Date()
   const greeting=now.getHours()<12?'morning':now.getHours()<18?'afternoon':'evening'
-  const heading=welcome?'What would you like to accomplish?':today?'Good '+greeting+(node?'':', Inés'):'What’s your next goal?'
+  const heading=page==='createTool'?'What should your tool do?':welcome?'What would you like to accomplish?':today?'Good '+greeting+(node?'':', Inés'):'What’s your next goal?'
   return <>
     <div className="mac-ui">
       {!panel&&<Status {...props}/>}
@@ -318,6 +329,7 @@ export function MacWorkspace(props:Props){
               <button onClick={()=>open('search')}><Icon name="search"/>Search <kbd className="end">⌘ K</kbd></button>
               <button className={page==='today'?'active':''} onClick={()=>navigate('today')}><Icon name="home"/>Today
                 {!!pending.length&&<span className="count end">{pending.length}</span>}</button>
+              {node&&!connected&&<button className={page==='tools'?'active':''} onClick={()=>navigate('tools')}><Icon name="apps"/>Tools &amp; apps</button>}
               <button onClick={()=>open('people')}><Icon name="people"/>People</button>
               <button onClick={()=>open('memory')}><Icon name="book"/>Memory</button>
               <div className="navhead">Projects</div>
@@ -337,7 +349,10 @@ export function MacWorkspace(props:Props){
             <div id="mobile"><button className="icon" aria-label="Show sidebar" title="Show sidebar (⌃⌘S)" aria-controls="rail" onClick={rail}><Icon name="menu"/></button>
               {brand}<button className="icon" aria-label="Settings" onClick={()=>open('settings')}><Icon name="gear"/></button></div>
             {connected&&<button className="session" onClick={()=>open('people')}>Active collaboration · Review or end session <Icon name="right"/></button>}
-            {work?<><header className="bar">
+            {page==='tools'&&node&&!connected?<><ToolLibrary key={node.revision} node={node} goals={goals} create={createTool} open={launch} opened={entry?.id}/>
+              {entry&&entry.project===w?.id&&!w.closed&&<ProjectActions key={entry.id} entry={entry} closeTool={()=>showTool(undefined)}
+                openTable={table} openFollow={follow} showWording={showWording} node={node} project={w.id} seed=""/>}
+            </>:work?<><header className="bar">
               <ProjectIcon index={goals.findIndex(g=>g.id===work.id)}/><h2 className="grow ell" title={work.goal}>{work.goal}</h2>
               {node&&!connected&&!work.closed&&<ProjectActions openTable={table} showWording={showWording} openFollow={follow} key={work.id} node={node} project={work.id}
                 seed={work.thread?.at(-1)?.answer??''} insert={!text&&!local.running?resume:undefined}/>}

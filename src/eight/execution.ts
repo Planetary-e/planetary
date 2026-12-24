@@ -257,6 +257,26 @@ export function execution(host:Host){
     ledger.shelves=next?[...others,next]:others
     save()
   }
+  // The owner index is a projection. Never return definitions, state, inputs,
+  // outputs, thread messages or an execution token for another project.
+  function library(){
+    reconcile()
+    const time=now(),state=host.state()
+    const entries:{id:string,project:string,kind:'software'|'sheet',name:string,review:boolean,learned:boolean,runs:number,until:number}[]=[]
+    for(const shelf of ledger.shelves??[]){
+      const project=shelf.project
+      const scope=inspect(state,project,time)
+      if(!scope||time>=scope.until)continue
+      for(const slot of ['offer','active'] as const){
+        const software=shelf.software?.[slot],sheet=shelf[slot],review=slot==='offer'
+        if(software)entries.push({project,review,kind:'software',id:software.id,name:software.program.name,
+          learned:!!software.learnedFrom,runs:software.runs,until:software.until})
+        if(sheet)entries.push({project,review,kind:'sheet',id:sheet.id,name:sheet.program.labels[0]||'Table analysis',
+          learned:false,runs:sheet.runs,until:sheet.until})
+      }
+    }
+    return entries
+  }
   function occupied(project:string){
     reconcile()
     const shelf=ledger.shelves?.find(s=>s.project===project)
@@ -484,7 +504,7 @@ export function execution(host:Host){
       save()
     }}
   }
-  return {change,occupied,proposeTool,proposeSheet:proposeTool,snapshot,tick,start,reconcile,meter:resources.run,negotiation,
+  return {change,library,occupied,proposeTool,proposeSheet:proposeTool,snapshot,tick,start,reconcile,meter:resources.run,negotiation,
     forgetNegotiation(project:string){
       if(!ledger.learning?.some(e=>e.project===project))return
       ledger.learning=ledger.learning.filter(e=>e.project!==project)

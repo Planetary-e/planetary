@@ -21,8 +21,12 @@ const clean=(s:string)=>s.normalize('NFKC').trim().replace(/\s+/gu,' ').toLowerC
 function contains(text:string,part:string){
   const value=clean(part)
   if(!value)return false
-  const escaped=value.replace(/[.*+?^\${}()|[\]\\]/g,'\\$&')
-  return new RegExp('(?<![\\p{L}\\p{N}_.,+\\-])'+escaped+'(?![\\p{L}\\p{N}_]|[.,]\\d)','u').test(clean(text))
+  const haystack=clean(text)
+  for(let pos=haystack.indexOf(value);pos>=0;pos=haystack.indexOf(value,pos+1)){
+    if(/[\p{L}\p{N}_.,+\-]$/u.test(haystack.slice(0,pos)))continue
+    if(!/^(?:[\p{L}\p{N}_]|[.,]\d)/u.test(haystack.slice(pos+value.length)))return true
+  }
+  return false
 }
 
 export async function replay(pair:ProjectTurn[],message:string,code:string,name:string,examples:Inputs[],signal:AbortSignal){
@@ -37,7 +41,9 @@ export async function replay(pair:ProjectTurn[],message:string,code:string,name:
     const result=await execute(proposed.program,input,{},signal)
     requireThat(!Object.keys(result.state).length)
     if(i<2){
-      requireThat(contains(pair[i].answer,result.text))
+      // A quoted or negated answer can contain a correct-looking substring.
+      // Decline the shortcut when the prior reply needs interpretation.
+      requireThat(clean(pair[i].answer)===clean(result.text))
       answers.add(clean(result.text))
     }else requireThat(result.text===proposed.text)
   }

@@ -43,7 +43,9 @@ export async function modify(prior:Shelf|undefined,project:string,action:Softwar
       delete book.previous
     }else{
       requireThat(action.kind==='run'&&active.fingerprint===digest(active.program),'This tool changed. Review a new version.')
-      active.result=await execute(active.program,action.input,active.result?.state??{})
+      const result=await execute(active.program,action.input,active.result?.state??{})
+      requireThat(!active.learnedFrom||!Object.keys(result.state).length,'This tool tried to retain unexpected data. Nothing was saved.')
+      active.result=result
       active.runs++
     }
   }

@@ -81,7 +81,14 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
           feedback='No further repeat checks. Answer directly.'
           return 'build'
         }
-        build={language:raw.question,code:formatted(raw.proposal,6144),name:line(raw.next,100),example:formatted(raw.evidence,8192)}
+        try{
+          build={language:raw.question,code:formatted(raw.proposal,6144),name:line(raw.next,100),example:formatted(raw.evidence,8192)}
+        }catch(error){
+          if(raw.question!=='repeat')throw error
+          tools=false
+          feedback='The proposed method could not be checked. Answer directly.'
+          return 'build'
+        }
         const key=JSON.stringify(build)
         if(requestKeys.has(key)){block();return 'blocked'}
         requestKeys.add(key)
