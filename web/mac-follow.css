@@ -1,7 +1,7 @@
 .execution .follow{display:grid;gap:14px;min-width:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overflow-wrap:anywhere}
 .execution .follow p,.execution .follow h3,.execution .follow ul{margin:0}
 .execution .follow ul{padding-left:20px}
-.execution .follow-method summary{cursor:pointer;color:#285d47;padding:5px 0}
+.execution .follow-discovery summary,.execution .follow-method summary{cursor:pointer;color:#285d47;padding:5px 0}
 .execution .follow-method section{margin-top:8px}
 .execution .follow .follow-suggestion{background:#e8f4eb}
 .execution .follow .follow-pair{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}

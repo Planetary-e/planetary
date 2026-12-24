@@ -119,7 +119,9 @@ export function ProjectActions({showWording,openFollow,node,project,seed,insert}
   }
   useEffect(()=>{
     const method=list?.follow
-    if(method?.enabled&&method.active?.wording?.length)showWording({project,frames:method.active.wording})
+    const frames=method?.enabled?[...method.active?.wording??[]]:[]
+    if(method?.usingShortcut&&method.shortcut)frames.push(method.shortcut.rule)
+    if(frames.length)showWording({project,frames})
     else showWording()
     return ()=>showWording()
   },[project,list?.token,showWording])
@@ -180,6 +182,7 @@ export function ProjectActions({showWording,openFollow,node,project,seed,insert}
   },[mode,list])
   const stale=mode&&list&&consent.current&&consent.current!==list.token
   const negotiation=list?.project===project?list.negotiation:undefined
+  const shortcut=list?.follow?.shortcut&&!list.follow.usingShortcut
   const jobs=list?.jobs??[]
   const due=date?new Date(date).getTime():0
   function approve(){
@@ -195,7 +198,7 @@ export function ProjectActions({showWording,openFollow,node,project,seed,insert}
   const allowed=mode==='outreach'?list?.sender&&to&&subject.trim():mode==='schedule'?list?.local:true
   return <>
     <button className="light" onClick={()=>{showFollow(undefined);choose(undefined);openActions()}} aria-label="Project actions">
-      Actions{jobs.length>0&&' · '+jobs.length}</button>
+      Actions{jobs.length>0&&' · '+jobs.length}{shortcut&&' · New shortcut'}</button>
     {createPortal(<dialog className="mac-panel execution" ref={dialog} aria-label={followView?'Follow-ups':'Project actions'} onClose={()=>{if(!dialog.current?.open){choose(undefined);review(undefined);showFollow(undefined);displayScan(undefined)}}}>
       <div className="mac-content">
         <div className="mac-heading"><h2>{followView?'Follow-ups':mode?names[mode]:'Project actions'}</h2>
@@ -235,7 +238,7 @@ export function ProjectActions({showWording,openFollow,node,project,seed,insert}
               <button className="primary" disabled={!!stale||!list||!text.trim()||!allowed||!Number.isFinite(due)}
                 onClick={approve}>{date?'Schedule '+names[mode].toLowerCase():action}</button></div>
           </div>:<>
-            <div className="exec-buttons">{list?.follow&&<button onClick={()=>showFollow({intent:{kind:'view'}})}>Follow-ups</button>}{(['research','outreach','schedule'] as const).map(kind=>
+            <div className="exec-buttons">{list?.follow&&<button onClick={()=>showFollow({intent:{kind:'view'}})}>{shortcut?'Review shortcut':'Follow-ups'}</button>}{(['research','outreach','schedule'] as const).map(kind=>
               <button onClick={()=>select(kind,kind==='outreach'?seed:'')} key={kind}>{names[kind]}</button>)}</div>
             {!jobs.length&&<p>Look up public sources, send an approved message or set work aside for later. Results stay on this Mac for up to seven days.</p>}
             {list&&negotiation&&<Negotiation settings={negotiation}

@@ -20,6 +20,20 @@ Ask “Who is waiting on me?” in a personal project. Review suggestions from y
 
 To try learning, enable it under **How I sort follow-ups** in a new fictional project. Enter “Follow-up: I earmarked the leaflet for Erin.” Review the suggestion. Choose **I owe**, enter “Erin” and “leaflet”, select a promise, then **Keep open and learn from my own wording in this project** and save. Repeat with “Follow-up: I earmarked the display for Lina.” Review the proposed expression and choose **Use in this project**. Try “I earmarked the portfolio for Inga.” Check the suggested fields, then disable the method. Test the same phrase with the explicit “Follow-up:” prefix to keep it local even when unrecognized. Only explicitly taught unlinked wording can create a pattern. [See the measured limits](experiments/EXP-150.md).
 
+## Discover a shortcut from chat
+
+In a personal project, choose **Actions → Follow-ups → Find shortcuts in my messages → Look for shortcuts here**. This optional permission covers recent project messages for up to seven days. No separate teaching or examples to fill in. In ordinary conversations with your already authorized ChatGPT Doer, try fictional sentences such as the following in separate turns.
+
+- “I earmarked the poster for Uma. Help me plan the handover.”
+- “I earmarked the bell for Rita. Help me plan the handover.”
+- “I earmarked the lamp for Beto. Help me plan the handover.”
+
+Actual ChatGPT turns use your subscription. The offline browser test uses a fictional provider. The Doer may omit a suggestion. The app only proposes a shortcut when it has three consistent interpretations with distinct names and items. Nothing is adopted just because the model suggested it.
+
+When **Actions · New shortcut** appears, open **Review shortcut → How I checked it**. Read the examples. Choose **Use shortcut** or **Dismiss**. With the example above, try “I earmarked the manuscript for Nia.” Check for **Review follow-ups on this Mac** before sending. If it says **Send to ChatGPT**, the shortcut did not match. You can use the private “Follow-up:” prefix instead. Matching wording can also help during local source review. No automatic messages to other people.
+
+Choose **Remove shortcut** to return to the ordinary reader. Editing and saving a mistaken shortcut suggestion removes that shortcut too. **Stop looking and forget shortcuts** ends observation and leaves the original conversation alone. This is separate from the manual sorting rules. For a reproducible no-inference check see [EXP-151](experiments/EXP-151.md).
+
 ## Someone else can correct the record
 
 Use the [ordinary email route](alpha-9-mail.md) with a loopback test mailbox only. For example, “Can I mark the workshop cable returned? You can correct me or decline. May I keep the reply privately for this project for up to seven days? Reply here to withdraw.” The recipient can correct the record or stop requests without joining. Send one reviewed message to an authorized address. Link the accepted message when saving the follow-up. Import only an authorized direct plain-text reply. Check its author and meaning yourself. A recorded correction returns that entry to review, even after delivery. A recorded decline or withdrawal removes linked items and blocks renewed outreach under the existing contact policy. No automatic reply, tracking or invitation. Until you record the change the app cannot know it happened.

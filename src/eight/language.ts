@@ -113,17 +113,24 @@ export function readSentence(text:string,learned:Frame[]=[]):{result:Reading,use
   if(!eligible(s))return cue.test(s)||unsafe.test(s)?review:skip
   const hits=learned.flatMap(f=>matchFrame(f,s)??[])
   if(hits.length>1)return review
+  let uncertain=false
   for(const [pattern,direction,signal,flip] of forms){
     const m=pattern.exec(timed(s))
     if(!m)continue
     const name=m[flip?2:1],item=article(m[flip?1:2])
+    // A past verb can introduce a future obligation. A clause in the
+    // object is evidence against treating the whole phrase as delivered.
+    if(signal==='delivered'&&/\b(?:I|we|you|they|he|she|that|will|would|shall|must|promise|assurance|commitment|agreement|pledge|undertaking|intention|to)\b/i.test(item)){
+      uncertain=true
+      continue
+    }
     if(!valid(name,item))return review
     const result={person:name,item,direction,signal}
     if(hits.length&&JSON.stringify(result)!==JSON.stringify(hits[0]))return review
     return {result,used:false}
   }
   if(hits.length)return {result:hits[0],used:true}
-  return cue.test(s)?review:skip
+  return uncertain||cue.test(s)?review:skip
 }
 
 // A model can point at two spans in the owner's current request. Never take

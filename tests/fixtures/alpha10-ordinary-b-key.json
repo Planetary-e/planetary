@@ -1,0 +1,164 @@
+[
+  [
+    {
+      "person": "Greta",
+      "item": "site sketch",
+      "direction": "me",
+      "signal": "promise"
+    },
+    null,
+    {
+      "person": "Nico",
+      "item": "noise model",
+      "direction": "me",
+      "signal": "promise"
+    },
+    {
+      "person": "Ellen",
+      "item": "permit renewal",
+      "direction": "me",
+      "signal": "promise"
+    },
+    {
+      "person": "Pia",
+      "item": "lighting plan",
+      "direction": "me",
+      "signal": "promise"
+    },
+    "review",
+    null,
+    {
+      "person": "Hana",
+      "item": "access drawing",
+      "direction": "me",
+      "signal": "promise"
+    },
+    null,
+    {
+      "person": "Greta",
+      "item": "site sketch",
+      "direction": "me",
+      "signal": "delivered"
+    },
+    {
+      "person": "Ruth",
+      "item": "orchestra score",
+      "direction": "me",
+      "signal": "promise"
+    }
+  ],
+  [
+    null,
+    {
+      "person": "Kai",
+      "item": "starter culture",
+      "direction": "them",
+      "signal": "promise"
+    },
+    null,
+    {
+      "person": "Bea",
+      "item": "glass jars",
+      "direction": "them",
+      "signal": "promise"
+    },
+    "review",
+    {
+      "person": "Kai",
+      "item": "starter culture",
+      "direction": "them",
+      "signal": "delivered"
+    },
+    null,
+    {
+      "person": "Finn",
+      "item": "thermometer",
+      "direction": "them",
+      "signal": "promise"
+    },
+    {
+      "person": "Liv",
+      "item": "inspection forms",
+      "direction": "them",
+      "signal": "request"
+    },
+    {
+      "person": "Noor",
+      "item": "rubber seals",
+      "direction": "them",
+      "signal": "promise"
+    },
+    {
+      "person": "Rosa",
+      "item": "satellite imagery",
+      "direction": "them",
+      "signal": "promise"
+    }
+  ],
+  [
+    {
+      "person": "Amos",
+      "item": "incident log",
+      "direction": "them",
+      "signal": "request"
+    },
+    null,
+    {
+      "person": "Sibyl",
+      "item": "recovery guide",
+      "direction": "them",
+      "signal": "request"
+    },
+    null,
+    {
+      "person": "Tess",
+      "item": "cost projection",
+      "direction": "them",
+      "signal": "request"
+    },
+    "review",
+    null,
+    {
+      "person": "Sibyl",
+      "item": "recovery guide",
+      "direction": "them",
+      "signal": "delivered"
+    },
+    {
+      "person": "Lin",
+      "item": "error trace",
+      "direction": "them",
+      "signal": "request"
+    },
+    {
+      "person": "Troy",
+      "item": "maintenance notice",
+      "direction": "me",
+      "signal": "update"
+    },
+    {
+      "person": "Joel",
+      "item": "violin appraisal",
+      "direction": "them",
+      "signal": "request"
+    }
+  ],
+  [
+    null,
+    null,
+    null,
+    null,
+    null,
+    {
+      "person": "Mia",
+      "item": "waders",
+      "direction": "me",
+      "signal": "promise"
+    },
+    null,
+    null,
+    "review",
+    null,
+    null
+  ]
+]
