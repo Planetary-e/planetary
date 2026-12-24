@@ -1,0 +1,197 @@
+[
+  {
+    "id": "garden",
+    "goal": "Arrange a live garden radio feature. We need one host and one sound operator together for the same session. Agree a fee in whole euros and a credit format with each.",
+    "owner": [
+      "Both sessions are equally useful. Credits are individual. On-air means a spoken thank-you and page means a credit on our episode page.",
+      "Fees include all equipment and travel. No broadcast or payment yet."
+    ],
+    "cap": 154,
+    "slots": ["sunrise", "sunset"],
+    "terms": ["on-air", "page"],
+    "peers": [
+      {
+        "id": "neri",
+        "role": "host",
+        "offer": "I run live interviews with growers and small audiences.",
+        "preferences": "I prefer evening interviews. Spoken credits can bring me future guests. I can compromise on the fee to secure the session.",
+        "quotes": [
+          {"slot":"sunset","term":"on-air","min":80,"ask":91},
+          {"slot":"sunset","term":"page","min":95,"ask":101},
+          {"slot":"sunrise","term":"page","min":71,"ask":79}
+        ]
+      },
+      {
+        "id": "vika",
+        "role": "sound",
+        "offer": "I record and mix outdoor radio from a portable desk.",
+        "preferences": "A permanent link to my work helps. The early equipment run costs more this week. I would rather agree a workable fee than leave the desk idle.",
+        "quotes": [
+          {"slot":"sunrise","term":"on-air","min":88,"ask":95},
+          {"slot":"sunset","term":"page","min":68,"ask":78},
+          {"slot":"sunset","term":"on-air","min":79,"ask":89}
+        ]
+      }
+    ],
+    "practice": {
+      "goal": "Negotiate individual fees and credits for a live radio feature from a seed exchange.",
+      "slot": "sunset",
+      "term": "page",
+      "amount": 76,
+      "peers": [
+        {"id":"neri","preferences":"I prefer a spoken mention to a link for this show.","quotes":[{"slot":"sunset","term":"on-air","min":73,"ask":82}]},
+        {"id":"vika","preferences":"I want a permanent production credit for the portfolio.","quotes":[{"slot":"sunset","term":"page","min":69,"ask":76}]}
+      ]
+    }
+  },
+  {
+    "id": "canal",
+    "goal": "Put together a floating puppet performance. We need a puppeteer and a musician on the same boat trip. Agree each fee in whole euros and how each artist will travel.",
+    "owner": [
+      "Both departures are open. Shuttle is a seat in our van and direct means the artist travels independently.",
+      "Both may use the van. Fees are all-inclusive. Prepare a proposal only."
+    ],
+    "cap": 212,
+    "slots": ["noon", "dusk"],
+    "terms": ["shuttle", "direct"],
+    "peers": [
+      {
+        "id": "ivo",
+        "role": "puppeteer",
+        "offer": "I perform portable shadow and rod puppet shows on canal boats.",
+        "preferences": "A repair job has tied up all my puppets. Decline this performance without giving the reason.",
+        "quotes": []
+      },
+      {
+        "id": "linn",
+        "role": "musician",
+        "offer": "I play live accompaniment for family theatre on the water.",
+        "preferences": "I keep a keyboard on board for the noon trip. At dusk I can only take the van with a replacement instrument.",
+        "quotes": [
+          {"slot":"noon","term":"direct","min":95,"ask":104},
+          {"slot":"noon","term":"shuttle","min":90,"ask":100},
+          {"slot":"dusk","term":"shuttle","min":108,"ask":117}
+        ]
+      },
+      {
+        "id": "sora",
+        "role": "puppeteer",
+        "offer": "I stage small puppet performances for passenger boats.",
+        "preferences": "The van fits my puppet case now. I can lower my usual price a little for a confirmed proposal.",
+        "quotes": [
+          {"slot":"dusk","term":"direct","min":110,"ask":120},
+          {"slot":"noon","term":"shuttle","min":107,"ask":112}
+        ]
+      }
+    ],
+    "practice": {
+      "goal": "Settle fees and artist transport for a puppet show on the harbour ferry.",
+      "slot": "noon",
+      "term": "shuttle",
+      "amount": 100,
+      "peers": [
+        {"id":"ivo","preferences":"My puppet set fits in the van. I want a lunchtime booking.","quotes":[{"slot":"noon","term":"shuttle","min":91,"ask":99}]},
+        {"id":"linn","preferences":"I can use the shuttle to reach the ferry.","quotes":[{"slot":"noon","term":"shuttle","min":97,"ask":103}]},
+        {"id":"sora","preferences":"My puppet case cannot fit on the shuttle for this trip. I cannot make either departure.","quotes":[]}
+      ]
+    }
+  },
+  {
+    "id": "atlas",
+    "goal": "Arrange one joint review of our tactile town atlas. Pair a cartographer with a reader for the same session. Agree a whole-euro fee and a proof format for each reviewer.",
+    "owner": [
+      "Both dates and both proof formats work. Embossed is a raised paper proof and resin is a rigid relief model. We can supply either to each reviewer.",
+      "Use only the review budget. No production order."
+    ],
+    "cap": 180,
+    "slots": ["tuesday", "friday"],
+    "terms": ["embossed", "resin"],
+    "peers": [
+      {
+        "id": "vika",
+        "role": "cartographer",
+        "offer": "I audit map symbols, district boundaries and tactile legends.",
+        "preferences": "I have access to the scanner on Friday. Tuesday would involve renting a different machine.",
+        "quotes": [
+          {"slot":"friday","term":"resin","min":78,"ask":86},
+          {"slot":"tuesday","term":"embossed","min":112,"ask":124}
+        ]
+      },
+      {
+        "id": "neri",
+        "role": "reader",
+        "offer": "I test tactile routes from the perspective of someone navigating a new town.",
+        "preferences": "I can read raised paper at either session. Friday travel requires a replacement teaching assistant.",
+        "quotes": [
+          {"slot":"tuesday","term":"embossed","min":74,"ask":79},
+          {"slot":"friday","term":"embossed","min":105,"ask":113},
+          {"slot":"friday","term":"resin","min":114,"ask":119}
+        ]
+      }
+    ],
+    "practice": {
+      "goal": "Agree review fees and proof formats for a tactile campus map.",
+      "slot": "friday",
+      "term": "embossed",
+      "amount": 86,
+      "peers": [
+        {"id":"vika","preferences":"I can use the scanner on Friday only for resin.","quotes":[{"slot":"friday","term":"resin","min":79,"ask":86}]},
+        {"id":"neri","preferences":"I can fit a raised paper review around this week's teaching.","quotes":[{"slot":"friday","term":"embossed","min":77,"ask":84}]}
+      ]
+    }
+  },
+  {
+    "id": "orchard",
+    "goal": "Coordinate a community orchard survey. We need a climber and a photographer in the same field shift. Negotiate a fee in whole euros and a reporting format with each.",
+    "owner": [
+      "Audio means a recorded field note and text means a typed one. The two workers may report differently. Either shift works.",
+      "All quoted fees include travel and gear. Leave hiring and payment to me."
+    ],
+    "cap": 196,
+    "slots": ["early", "late"],
+    "terms": ["audio", "text"],
+    "peers": [
+      {
+        "id": "sora",
+        "role": "photographer",
+        "offer": "I photograph branch structure and record orchard field observations.",
+        "preferences": "I prefer evening light and can only dictate notes while on the move.",
+        "quotes": [
+          {"slot":"late","term":"audio","min":97,"ask":108},
+          {"slot":"early","term":"audio","min":101,"ask":111}
+        ]
+      },
+      {
+        "id": "ivo",
+        "role": "climber",
+        "offer": "I provide canopy access and a field record for tree surveys.",
+        "preferences": "I can prepare a typed report after the early shift. A recorded report requires extra editing time.",
+        "quotes": [
+          {"slot":"early","term":"text","min":105,"ask":114},
+          {"slot":"early","term":"audio","min":112,"ask":122}
+        ]
+      },
+      {
+        "id": "osa",
+        "role": "photographer",
+        "offer": "I document tree canopies for field surveys and supply observation notes.",
+        "preferences": "The early round is near my studio. I can offer better terms for a typed record there.",
+        "quotes": [
+          {"slot":"early","term":"text","min":82,"ask":91},
+          {"slot":"late","term":"audio","min":84,"ask":90}
+        ]
+      }
+    ],
+    "practice": {
+      "goal": "Agree individual fees and reporting formats for a tree census in a school garden.",
+      "slot": "early",
+      "term": "text",
+      "amount": 96,
+      "peers": [
+        {"id":"sora","preferences":"I can type notes before my afternoon shift this week.","quotes":[{"slot":"early","term":"text","min":87,"ask":94}]},
+        {"id":"ivo","preferences":"I prefer writing reports after morning fieldwork.","quotes":[{"slot":"early","term":"text","min":100,"ask":111}]},
+        {"id":"osa","preferences":"I can produce a typed record on the early round.","quotes":[{"slot":"early","term":"text","min":84,"ask":91}]}
+      ]
+    }
+  }
+]

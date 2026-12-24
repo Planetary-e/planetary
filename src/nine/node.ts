@@ -5,7 +5,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {memoryKey} from '../memory-key.ts'
 import {runtime} from '../runtime.ts'
 import {deviceRecord} from '../device-record.ts'
-import {line,requireThat} from '../policy.ts'
+import {hour,line,requireThat} from '../policy.ts'
 import {decide,selectPassages,synthesize,proposed,type Context,type Directory,type Job,type Plan,type Proposal} from '../seven.ts'
 import {correct,share,receive,withdraw,empty,remember,purge,forget,inspect,recall,propose,compare,adopt,rollback,type Experience} from './experience.ts'
 
@@ -13,6 +13,7 @@ export type Profile={id:string,model:string,personal:boolean,relationships:boole
 type Data={profile:Profile,history:Experience}
 export type Op=
   | {kind:'open',profile:Profile}
+  | {kind:'bargain',input:object,participants:string[]}
   | {kind:'probe',paths:string[]}
   | {kind:'decide'|'inspectWork'|'finish',context:Context,available:Directory,previous?:Plan,trial?:Proposal}
   | {kind:'audit',context:Context,artifact:string}
@@ -65,6 +66,13 @@ async function serve(){
     const model=profile.model
     purge(history,now)
     switch(op.kind){
+      case 'bargain':{
+        const coordinator=profile.id==='owner'
+        const past=coordinator&&profile.relationships?history.episodes
+          .filter(e=>e.kind==='observation'&&e.peer&&op.participants.includes(e.peer))
+          .map(e=>({partner:e.peer,objective:e.goal,exchange:e.note,ageHours:(now-e.at)/hour})):[]
+        return infer({stage:'bargain',input:{...op.input,actingAs:coordinator?'coordinator':'participant',past}})
+      }
       case 'probe':return op.paths.map(p=>{try{readFileSync(p);return true}catch{return false}})
       case 'inspect':return inspect(history,now)
       case 'forget':forget(history,op.project);return true

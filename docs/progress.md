@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 9 · Negotiation
+
+[EXP-145](experiments/EXP-145.md#final-assessment) recorded three correct decisions in four cases for a single Astra coordinator and four for the fresh network at twice the calls. History added no wins on three matched cases. The interrupted fourth history case passed a separate sensitivity run. Historical evidence saved one live exchange but cost more to acquire. Test alternative offers and stopping once the parties have a workable package. This is a research comparison with fictional participants and no purchasing authority.
+
 ## Alpha 9 · Evidence collection and synthesis
 
 [EXP-144](experiments/EXP-144.md) found the same completion rate with one Astra reader given the network’s final evidence, both on eight familiar tasks and four new ones. The fresh network obtained missing facts on three of the four new projects. The initial-information control appropriately withheld those three answers. No first-contact gains appeared with memory, relationships or generated advice. Compare the cost of obtaining evidence under equal outreach authority next.
