@@ -257,6 +257,11 @@ export function execution(host:Host){
     ledger.shelves=next?[...others,next]:others
     save()
   }
+  function occupied(project:string){
+    reconcile()
+    const shelf=ledger.shelves?.find(s=>s.project===project)
+    return !!(shelf?.software||shelf?.active||shelf?.offer)
+  }
   function proposeTool(project:string,turn:ProjectTurn,analysis:Analysis|ProgramPreview){
     reconcile()
     const time=now(),state=host.state(),scope=inspect(state,project,time)
@@ -265,7 +270,17 @@ export function execution(host:Host){
     const prior=ledger.shelves?.find(x=>x.project===project)
     if('example' in analysis){
       requireThat(turn.work?.actions.includes('built'))
-      storeShelf(project,propose(prior,project,fingerprint(turn),turn.at,analysis,scope.until))
+      let until=scope.until
+      if(analysis.learnedFrom){
+        if(occupied(project))return
+        const turns=scope.view.current!.thread!
+        for(const id of analysis.learnedFrom){
+          const t=turns.find(t=>fingerprint(t)===id)
+          if(!t||t.at+168*hour<=time)return
+          until=Math.min(until,t.at+168*hour)
+        }
+      }
+      storeShelf(project,propose(prior,project,fingerprint(turn),turn.at,analysis,until))
     }else storeShelf(project,stage(prior,project,turn,analysis,scope.until))
   }
   async function sheet(cmd:Command,current:()=>boolean){
@@ -469,7 +484,7 @@ export function execution(host:Host){
       save()
     }}
   }
-  return {change,proposeTool,proposeSheet:proposeTool,snapshot,tick,start,reconcile,meter:resources.run,negotiation,
+  return {change,occupied,proposeTool,proposeSheet:proposeTool,snapshot,tick,start,reconcile,meter:resources.run,negotiation,
     forgetNegotiation(project:string){
       if(!ledger.learning?.some(e=>e.project===project))return
       ledger.learning=ledger.learning.filter(e=>e.project!==project)

@@ -5,7 +5,7 @@ import {digest} from '../tools/runner.ts'
 import {execute,type Definition,type Inputs,type Preview,type Result} from '../tools/software.ts'
 import type {Shelf} from './sheets.ts'
 
-type Instance={id:string,fingerprint:string,program:Definition,source:string,until:number,runs:number,result?:Result}
+type Instance={learnedFrom?:string[],id:string,fingerprint:string,program:Definition,source:string,until:number,runs:number,result?:Result}
 export type SoftwareBook={offer?:(Instance&{example:Inputs,text:string}),active?:Instance,previous?:Instance}
 export type SoftwareAction={kind:'adopt'|'undo'|'forget'|'dismiss'|'reset',id:string}|{kind:'run',id:string,input:Inputs}
 
