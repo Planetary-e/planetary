@@ -176,3 +176,14 @@ test('Clarification does not disclose notes without a fresh, scoped first-party 
   p.release({id:'ana',position:'clarify',passages:['What time?']},'What time?')
   assert.throws(()=>p.ask('ana','Which time?',grant.passages))
 })
+
+test('A local grant cannot authorize a ChatGPT study and vice versa',()=>{
+  const remote:Consent={...consent,localInference:false,chatGPTResearch:true}
+  const research=(g:Consent)=>allowance('demo',goal,[g],demoLimits,()=>1,'chatgpt-research')
+  assert.throws(()=>research(consent).verify('ana'))
+  assert.throws(()=>allowance('demo',goal,[remote],demoLimits,()=>1).verify('ana'))
+  const active=research(remote)
+  active.verify('ana')
+  active.revoke('ana')
+  assert.throws(()=>active.verify('ana'))
+})

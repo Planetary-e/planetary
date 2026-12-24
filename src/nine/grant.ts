@@ -3,8 +3,8 @@ import type {Evidence} from '../seven.ts'
 
 export type Limits={calls?:number,tokens?:number,ms:number,messages:number,contacts:number,concurrency:1,euros:0}
 export type Consent={id:string,project:string,objective:string,until:number,approved:true,accept:true,
-  localInference:true,answers?:string[],actions:('request'|'followup'|'clarify'|'contribute'|'decline')[],passages:string[],rounds:number}
-export function allowance(project:string,objective:string,terms:Consent[],limits:Limits,clock=Date.now){
+  localInference:boolean,chatGPTResearch?:true,answers?:string[],actions:('request'|'followup'|'clarify'|'contribute'|'decline')[],passages:string[],rounds:number}
+export function allowance(project:string,objective:string,terms:Consent[],limits:Limits,clock=Date.now,destination:'local'|'chatgpt-research'='local'){
   const issued=clock(),grants=new Map(terms.map(g=>[g.id,structuredClone(g)]))
   const used={calls:0,tokens:0,messages:0,contacts:0,active:0,euros:0}
   const revoked=new Set<string>(),sent=new Map<string,string[]>(),pending=new Set<string>()
@@ -21,7 +21,8 @@ export function allowance(project:string,objective:string,terms:Consent[],limits
   function live(id:string){
     check()
     const g=grants.get(id)
-    requireThat(g&&g.project===project&&g.objective===objective&&g.approved===true&&g.accept===true&&g.localInference===true&&
+    requireThat(g&&g.project===project&&g.objective===objective&&g.approved===true&&g.accept===true&&
+      (destination==='local'?g.localInference===true:destination==='chatgpt-research'&&g.chatGPTResearch===true)&&
       !revoked.has(id)&&last<g.until,'Conversation needs permission.')
     return g
   }

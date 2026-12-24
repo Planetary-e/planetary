@@ -14,7 +14,13 @@ Use the [Mac app](mac-app.md) with a disposable fictional workspace. Keep **Loca
 
 A guest who wants a node can install their own copy and start a blank project. They can choose a fresh summary of their own material. Never copy a thread, contact profile, previous permissions, model login or backups into a new identity. No invitation or registration is required to remain an email participant. Automatic guest migration is unavailable.
 
-## Reproduce the network exercise
+## Current network evaluation
+
+[EXP-143](experiments/EXP-143.md) uses ChatGPT subscription research sessions at high effort for all model decisions. The network, permissions and transport remain on the host. This requires explicit authorization for the published synthetic fixtures. Running normal tests never starts this external study.
+
+## Historical local reproduction
+
+Local model experiments are paused. The following commands document EXP-142 for reproducibility. Use the test command alone for offline engineering checks.
 
 This research path uses only fictional grants. It does not open the personal Mac workspace or handle real email. Run from the Planetary repository with Node 24, the installed dependencies and the [Alpha 7](alpha-7.md) local model and Resonance prerequisites. Use an existing dependency directory outside either checkout. On the prepared Mac the commands are
 

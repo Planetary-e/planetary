@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-143](EXP-143.md) evaluates the same fresh network on the frozen Alpha 9 cases using only ChatGPT inference.
+
 [EXP-142](EXP-142.md) tests inference-driven collaboration, independent reading of actual proposals and transfer after repeated work.
 
 [EXP-141](EXP-141.md) compares Pi, DeepSeek Harness and their composition using the same model decisions. It tests a stopping rule on fresh work.
