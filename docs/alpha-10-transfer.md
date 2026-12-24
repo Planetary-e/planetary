@@ -14,6 +14,10 @@ npm run test:alpha:10:transfer
 
 [The trial](../tests/ten-transfer.local.mjs) uses two [isolated owner processes](../scripts/ten-transfer-node.mjs) with separate temporary encrypted SQLite stores, software test keys and distinct model settings. Neither worker can open the other database or the evaluation key. The synthetic supervisor knows both fixtures, simulates approvals and manages the transport. It is trusted. The sandbox permits access to the shared interpreter and the two public arithmetic definitions imported by Toolsmith. During development, denying those definitions prevented the worker from starting. The exception for these two files applies only to the transfer trial.
 
+## Signed table exchange
+
+The fourth case in [EXP-155](experiments/EXP-155.md) sends the same blank calculation with an ML-DSA-65 signature. A synthetic supervisor supplies a separately compared signing code and fresh test results. The fixed host checks provenance and all results before the receiver can adopt it. The release packet is 7,411 bytes. Definitions above the existing 8,192-byte channel limit are rejected. No chunking, larger quotas or Resonance changes.
+
 ## What crosses the boundary
 
 1. The source owner reviews eight examples. The [project logic](../src/eight/follow.ts) induces four rules from these decisions. The receiving owner reviews six different items, one per signal. No signal repeats there, so local synthesis produces no proposal.

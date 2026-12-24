@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 10 · Guardian for shared tools
+
+The [personal workspace](alpha-10.md#check-a-shared-calculation) can issue and independently check a signed table. [EXP-155](experiments/EXP-155.md) exercised the same controls across two isolated owners over loopback Resonance. A valid but misleading calculation passed one example. A better sample exposed it. An explicit local block preserves a different previous version for recovery. General code imports stay disabled.
+
 ## Alpha 10 · Generated tools with private state
 
 [EXP-154](experiments/EXP-154.md) passed 25 independent checks across five small programs after 19 Astra requests. Reuse required no inference. A Python fixture continued one generated register. Only the JavaScript adapter accepts generated functions. The [Mac preview](alpha-10.md#reuse-a-small-program) remains fictional and owner-only.

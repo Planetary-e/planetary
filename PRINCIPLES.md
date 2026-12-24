@@ -30,4 +30,6 @@ Measure whether people achieve an agreed result and whether the effort is worthw
 
 Owners can choose local, cloud, distributed or hybrid inference, change providers or work without AI. Preserve authorized memories, relationships and methods across changes. Recheck capabilities and permissions before reuse. An owner’s provider preference confers no rights over another person’s information.
 
+**Intelligence can be shared. Authority cannot be inherited.** Treat every tool as untrusted, even one a trusted agent produced. The receiving node controls what the tool can see and do. A signature, a passing test or an approval cannot extend those limits. [Guardian for tools](docs/decisions/128-guardian.md) applies this rule to shared calculations.
+
 Every node must support [essential operations without AI](docs/decisions/112-sovereign-core.md). A model can propose a contact, a memory or an action. The people involved decide what may be shared or done. Their nodes enforce those decisions even when the model fails or disappears.

@@ -12,7 +12,7 @@ People can take part directly. Those who choose an agent should be able to teach
 
 ## The crystallization of intelligence
 
-One unfamiliar problem can justify creating software. Experience can show when to keep it. A useful instrument may serve an agent privately, help its owner, let a guest participate, support another independent agent or help a group work together. Sharing a method gives nobody automatic access to the information that shaped it.
+One unfamiliar problem can justify creating software. Experience can show when to keep it. A useful instrument may serve an agent privately, help its owner, let a guest participate, support another independent agent or help a group work together. Sharing a method gives nobody automatic access to the information that shaped it. Each recipient decides whether to use it and keeps control over its authority.
 
 People pass on knowledge through the tools they make. Planetary should let a person and their agent turn a repeatable part of working together into a reliable instrument. A useful method can outlast a conversation, a project or a model. Save judgment for the parts that still need it.
 

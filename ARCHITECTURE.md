@@ -1,5 +1,7 @@
 # Architecture and privacy
 
+[Guardian for tools](docs/decisions/128-guardian.md) checks signed arithmetic definitions at the host boundary. The owner verifies the issuing key independently and supplies the expected result. The host checks the grammar, complete sample outputs, version, expiry and local authority. Signed tools gain no callbacks, data grants or model access. The [transfer experiment](docs/experiments/EXP-155.md) is separate from the Mac file workflow.
+
 [Toolsmith programs](docs/decisions/127-portable-tools.md) use the existing personal project execution ledger. A generated function receives only explicit inputs and its own state. The host renders fields, validates results and controls persistence, approvals and rollback. QuickJS is the first adapter.
 
 [Table programs](docs/decisions/126-table-tools.md) extend the Doer calculation action in the shared Pi loop. Generated expressions run in the existing Toolsmith worker and the host rechecks them before projecting results. The owner can approve reuse through the Mac project. The same interpreter can power a downloadable guest copy. See [EXP-153](docs/experiments/EXP-153.md).
