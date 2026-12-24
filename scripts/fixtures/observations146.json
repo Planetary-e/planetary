@@ -1,0 +1,70 @@
+[
+  {
+    "project": "cutover",
+    "receipt": {
+      "outcome": "hold",
+      "requests": 6,
+      "followups": 4,
+      "counters": 5,
+      "afterAgreement": 0,
+      "calls": 13,
+      "coverage": {
+        "requestsBeforeSecondRole": 1,
+        "slotsOffered": 2,
+        "untriedCounterSlots": 0
+      }
+    },
+    "sequence": "0000?C10+. 1110?C10+O 1110-C10+O 0010-C10+O 0010=AO 1110-C10+O"
+  },
+  {
+    "project": "roast",
+    "receipt": {
+      "outcome": "hold",
+      "requests": 6,
+      "followups": 3,
+      "counters": 5,
+      "afterAgreement": 0,
+      "calls": 13,
+      "coverage": {
+        "requestsBeforeSecondRole": 1,
+        "slotsOffered": 2,
+        "untriedCounterSlots": 0
+      }
+    },
+    "sequence": "0000?C01+. 1100?C10+X 2100?C10+X 0011-C01=X 0001=AX 2101+C01+O"
+  },
+  {
+    "project": "gambit",
+    "receipt": {
+      "outcome": "hold",
+      "requests": 6,
+      "followups": 3,
+      "counters": 4,
+      "afterAgreement": 0,
+      "calls": 13,
+      "coverage": {
+        "requestsBeforeSecondRole": 3,
+        "slotsOffered": 1,
+        "untriedCounterSlots": 1
+      }
+    },
+    "sequence": "0000?C00+. 0000-C00+. 0000=A. 1101?D. 2101?C10+X 2100+C01+O"
+  },
+  {
+    "project": "weave",
+    "receipt": {
+      "outcome": "finish",
+      "requests": 5,
+      "followups": 3,
+      "counters": 3,
+      "afterAgreement": 0,
+      "calls": 11,
+      "coverage": {
+        "requestsBeforeSecondRole": 1,
+        "slotsOffered": 1,
+        "untriedCounterSlots": 0
+      }
+    },
+    "sequence": "0000?C00+. 1100?C01=F 0000-C00+F 0000=AF 1101=AF"
+  }
+]

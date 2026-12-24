@@ -21,3 +21,7 @@ A hand-written stop check is simpler but would test developer judgment. Generati
 ## Review
 
 The integrated research route uses synthetic counterparties and a trusted broker on one Mac. Inspect each candidate against new work. Require independent replication and review of the destination workflow before enabling any new default. Unattended access to the owner's subscription or personal projects remains outside this decision.
+
+## EXP-147 extension
+
+Counts remain the default. In the [synthetic follow-up](../experiments/EXP-147.md), a grant can additionally permit a short categorical record of visible bids and replies in order. A separate design grant must specify sequence review to use retained events. Codes are reassigned per negotiation. Keep exact values and identifying text out of the projection. Reject malformed or inconsistent counts. Treat sequences as potentially identifying and apply normal expiry and forgetting to both evidence and dependent advice. Hidden feasibility analysis belongs to offline evaluation alone. No change to owner defaults or contact limits.

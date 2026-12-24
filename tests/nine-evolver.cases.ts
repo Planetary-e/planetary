@@ -71,7 +71,7 @@ test('verified advisory changes require exact owner approval, stay scoped and st
   assert.equal(guidance(state,now,model),undefined)
 })
 
-test('recurring behavior leads to a pending design, isolation, adoption and reversal across restarts',{
+for(const sequence of [false,true])test('pending design, isolation, adoption and reversal across restarts with '+(sequence?'events':'counts'),{
   skip:process.platform!=='darwin'||!process.env.RESONANCE_DEPENDENCIES
 }, async()=>{
   const {learningProject}=await import('../scripts/nine-learning.ts')
@@ -99,9 +99,12 @@ test('recurring behavior leads to a pending design, isolation, adoption and reve
   }
   const run=(id:string)=>learningProject({id,goal:'A synthetic negotiation',owner:['Private input'],
     peers,terms:['report'],slots:['first'],cap:36},home,mock,{
-    approved:true,until,project:id,design:{approved:true,until,request:async job=>{
+    approved:true,until,project:id,...(sequence&&{retainSequence:true}),design:{
+      approved:true,until,...(sequence&&{review:'sequence'}),request:async job=>{
       designs++
       assert.equal(job.stage,'evolve')
+      const rows=(job.input as {experience:{events?:unknown[]}[]}).experience
+      assert.ok(rows.every(r=>sequence?r.events?.length===3:r.events===undefined))
       assert.doesNotMatch(JSON.stringify(job.input),/Private|"first"|testcase/)
       return {raw:JSON.stringify(proposal),input:1,output:1}
     }}})

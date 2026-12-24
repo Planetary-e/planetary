@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-147](EXP-147.md) compares sequence-aware and counts-only Evolver designs with the unchanged coordinator. All three passed 4/4. The counts procedure saved three requests and remains pending. The sequence procedure was retired.
+
 [EXP-146](EXP-146.md) tests one Astra-generated procedure on four fresh paired negotiations.
 
 [EXP-145](EXP-145.md) compares one Astra coordinator and two networks bargaining under private terms, with [case-level measurements](EXP-145.csv).

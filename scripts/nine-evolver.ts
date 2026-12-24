@@ -32,35 +32,77 @@ export function training(){
 }
 
 export const profile={id:'owner',model:'gpt-6.3-astra-high',personal:false,relationships:false,methods:true}
-export async function evolution(request:Request){
+function workspace(){
   process.umask(0o077)
   const root=mkdtempSync('/private/tmp/planetary-nine-')
   console.log('Private evolution trial',root)
-  const home=join(root,'candidate')
   const save=(file:string,row:object)=>writeFileSync(join(root,file+'.json'),JSON.stringify(row),{flag:'wx'})
+  return {root,save}
+}
+type Review='counts'|'sequence'
+type RecordEntry={project:string,receipt:Receipt,sequence?:string}
+export function previous():RecordEntry[]{
+  return JSON.parse(frozen('./fixtures/observations146.json','7f5424758f4b463cff75c37901d347d4547d2e19ea8fcbc1659b3e96f4ee9b7c'))
+}
+export function unfamiliar():Omit<Case,'practice'>[]{
+  frozen('../docs/experiments/EXP-147-rubric.md','2bebb53392c6199b277d63dc7d098c4c940d9d0ea882299c29a5fa47e92854be')
+  return JSON.parse(frozen('./fixtures/negotiation147.json','5e3a616832cf5c798ecf0a75e8e0200eabe98acea1d6c9693ea4721422cb3aaa'))
+}
+
+async function generate(request:Request,home:string,save:ReturnType<typeof workspace>['save'],
+    records:RecordEntry[],review?:Review){
+  const prefix=review?review+'-':''
   const start=Date.now(),signal=AbortSignal.timeout(120000)
   const node=resident(home,'owner',async job=>{
     requireThat(job.stage==='evolve')
     const {raw,input,output}=await request(job,signal)
-    save('design-usage',{input,output,ms:Date.now()-start})
+    save(prefix+'design-usage',{input,output,ms:Date.now()-start})
     return answer(job,raw)
   },signal)
   let trial:number
   try{
     await node.run({kind:'open',profile},start)
-    for(const entry of training()){
-      await node.run({kind:'observe',...entry,approved:true,until:start+168*hour},start)
+    for(const {project,receipt,sequence} of records){
+      await node.run({kind:'observe',project,receipt,approved:true,
+        ...(review==='sequence'&&{sequence,retainSequence:true}),until:start+168*hour},start)
     }
-    const candidate=await node.run<{version:number,proposal:Proposal}>({kind:'design',approved:true},start)
+    const candidate=await node.run<{version:number,proposal:Proposal}>({kind:'design',approved:true,review},start)
     requireThat(candidate)
-    save('procedure',candidate)
+    save(prefix+'procedure',candidate)
     trial=candidate.version
     console.log('Pending procedure',trial)
   }finally{await node.close()}
+  return trial
+}
+
+export async function evolution(request:Request){
+  const {root,save}=workspace()
+  const home=join(root,'candidate')
+  const trial=await generate(request,home,save,training())
   for(const [index,c] of unseen().entries()){
     for(const test of (index%2?[true,false]:[false,true])){
       const arm=test?'candidate':'baseline'
       const row=await play(c,'network',test?home:join(root,'fresh',c.id),request,test?{trial}:undefined)
+      save(randomUUID(),{arm,id:c.id,...row})
+      console.log(index+1,arm,row.log.length,'exchanges',row.ledger.length,'calls',row.ms,'ms')
+    }
+  }
+}
+
+export const arms=['baseline','counts','sequence'] as const
+export async function semantic(request:Request){
+  const cases=unfamiliar(),records=previous()
+  const {root,save}=workspace()
+  const versions=new Map<Review,number>()
+  for(const review of ['counts','sequence'] as const){
+    versions.set(review,await generate(request,join(root,review),save,records,review))
+  }
+  for(const [index,c] of cases.entries()){
+    for(let offset=0;offset<arms.length;offset++){
+      const arm=arms[(index+offset)%arms.length]
+      const row=arm==='baseline'
+        ?await play(c,'network',join(root,'fresh',c.id),request)
+        :await play(c,'network',join(root,arm),request,{trial:versions.get(arm)!})
       save(randomUUID(),{arm,id:c.id,...row})
       console.log(index+1,arm,row.log.length,'exchanges',row.ledger.length,'calls',row.ms,'ms')
     }
