@@ -68,7 +68,8 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
       const action=legacy?'answer':propose?'draft':raw.action
       if(action==='calculate'||action==='read'||action==='compare'){
         if(!available||action==='read'&&!search){block();return 'blocked'}
-        argument=line(raw.proposal,action==='compare'?600:action==='calculate'&&table?2000:160)
+        argument=action==='calculate'&&table&&typeof raw.proposal==='string'&&raw.proposal.trimStart().startsWith('[')?
+          formatted(raw.proposal,2000):line(raw.proposal,action==='compare'?600:160)
         const key=action+':'+argument.toLowerCase().replace(/\s+/gu,'')
         if(requestKeys.has(key)){
           tools=false

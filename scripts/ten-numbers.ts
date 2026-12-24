@@ -39,6 +39,10 @@ export async function numbers(ask:Ask){
           usage.calls++
           const reply=await ask({messages:[{content:[instructions,format[role],data].join('\n')}],response_format:{json_schema:{schema}}})
           usage.input+=reply.input;usage.output+=reply.output
+          if(role==='doer'){
+            const {action,proposal}=JSON.parse(reply.raw)
+            console.error(JSON.stringify({index,operation:action==='calculate'?'calculate':'other',bytes:Buffer.byteLength(proposal),multipleLines:proposal.includes('\n')}))
+          }
           return reply.raw
         }})
       const output=answer.work?.sheet
