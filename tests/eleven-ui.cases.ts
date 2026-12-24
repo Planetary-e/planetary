@@ -20,7 +20,7 @@ function proposal(i:number){
   return {action:'build',question:'records',next:names[i],proposal:JSON.stringify(definition),evidence:JSON.stringify(example)}
 }
 
-async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count:()=>number)=>Promise<void>){
+async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count:()=>number,owner:string)=>Promise<void>){
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
   const dir=realpathSync(mkdtempSync(join(tmpdir(),'eleven-ui-')))
   const before=process.env.PLANETARY_RUNTIME
@@ -77,7 +77,7 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
       await press('Close actions')
     }
     await make(0)
-    await run(page,make,()=>calls)
+    await run(page,make,()=>calls,app.url)
     assert.deepEqual(errors,[])
   }finally{
     await app.close()
@@ -151,7 +151,7 @@ test('Interactive tools · same project, isolated records, migration, correction
 })
 
 test('Guest · an isolated browser submits only the authorized fields, owner reviews before saving',{timeout:40000},async()=>{
-  await rehearsal(async(page,_,count)=>{
+  await rehearsal(async(page,_,count,owner)=>{
     const calls=count()
     const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
     await press('Tools & apps')
@@ -164,6 +164,13 @@ test('Guest · an isolated browser submits only the authorized fields, owner rev
     const link=await page.getByRole('link',{name:'Open guest form'}).getAttribute('href')
     const code=await page.locator('.record-request code').innerText()
     assert(link&&new URL(link).hostname==='127.0.0.1'&&new URL(link).origin!==new URL(page.url()).origin)
+    async function approved(url:string,token=new URL(owner).hash.slice(1)){
+      const response=await fetch(new URL('/api/guest-link',owner),{headers:{authorization:'Bearer '+token,'x-planetary-guest':url}})
+      return response.status
+    }
+    assert.equal(await approved(link),204)
+    assert.equal(await approved(link,'wrong'),403)
+    assert.equal(await approved(link+'a'),403)
     const visitor=await page.context().browser()!.newPage({viewport:{width:375,height:720}})
     await visitor.route('**/*',route=>new URL(route.request().url()).origin===new URL(link).origin?route.continue():route.abort())
     try{
@@ -176,6 +183,7 @@ test('Guest · an isolated browser submits only the authorized fields, owner rev
       assert.equal(await visitor.locator('[name=alias]').count(),0)
       await visitor.getByRole('combobox',{name:'urgent'}).selectOption('yes')
       await visitor.getByRole('button',{name:'Send response'}).click()
+      assert.equal(await approved(link),403)
       await visitor.getByText('Create my own version').click()
       await visitor.getByLabel('Short answer').fill('Your answer')
       await visitor.getByText('Blank structure').click()
