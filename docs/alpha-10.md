@@ -1,5 +1,13 @@
 # Alpha 10 · Instruments for people and agents
 
+## Reuse a small program
+
+In a personal Mac project with an authorized ChatGPT connection, try a fictional request such as “Make a reusable tool to record which bin each costume belongs in. I want to add, move and look up a costume by name.” The agent can propose a tool. Open **Actions** to inspect the example and source. **Keep this tool** starts with no records. Enter your own fictional values and choose **Run and save locally**. Later runs use no inference. Ask for a replacement in conversation by describing the behavior you want.
+
+Under **Saved data and code**, inspect the state, restore the previous version if present, or remove the tool. A replacement starts empty. Restoring it also restores the old data snapshot. The current version and its edits are discarded on rollback. Clearing data also deletes the rollback copy. Tools last at most seven days and depend on the originating project turn. The conversation remains if you delete the tool.
+
+This [experimental runtime](decisions/127-portable-tools.md) supports up to five scalar fields, 8 KiB of input JSON, 16 KiB of private state and 4 KiB of result text. No guest sharing, accounts, remote actions or package downloads. Use [offline replay](experiments/EXP-154.md#reproduce-offline) to try the five archived examples without an account.
+
 ## Turn a question into a tool
 
 ### Try the real generated program without an account

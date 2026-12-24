@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 10 · Generated tools with private state
+
+[EXP-154](experiments/EXP-154.md) passed 25 independent checks across five small programs after 19 Astra requests. Reuse required no inference. A Python fixture continued one generated register. Only the JavaScript adapter accepts generated functions. The [Mac preview](alpha-10.md#reuse-a-small-program) remains fictional and owner-only.
+
 ## Alpha 10 · A question can leave a working tool
 
 [Project tools for numbers](alpha-10.md#turn-a-question-into-a-tool) let the Doer create and execute a program from one question, the owner keep it and a guest use a blank offline version. [EXP-153](experiments/EXP-153.md) verified 283 numeric entries and a 213-byte transfer over loopback Resonance. Three runs stopped early. During the completed comparison, fresh reasoning reached the study ceiling on one case. A period error disqualified two reused metrics. The app now shows the input scope and changes labels to formula descriptions when the row count changes. The next comparison needs equivalent interpretation and a checked spreadsheet. The desktop provider test remains separate from live research.
