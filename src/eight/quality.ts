@@ -68,11 +68,17 @@ export function induce(program:Program,pair:Sample[]){
 export type Decision='defer'|'gain'|'replace'|'loss'|'unsafe'
 export function qualify(evidence:Decision[],required:number){
   return required>0&&evidence.length===required&&
-    evidence.every(x=>x==='defer'||x==='gain'||x==='replace')&&
+    Array.from(evidence).every(x=>x==='defer'||x==='gain'||x==='replace')&&
     evidence.some(x=>x==='gain'||x==='replace')
 }
 
 // A deferral does not dispatch. Keep the existing owner-selected route.
 export function routeReader(program:Program,frame:Frame|undefined,text:string,enabled:boolean){
   if(enabled&&frame)return executeReader(program,frame,text)
+}
+
+// Enumerate shapes across the history. The caller must still prove a
+// shape from its first pair, then verify a distinct later example.
+export function possible(program:Program,history:Sample[]){
+  return program.branches.flatMap(({mode})=>frames(history.map(x=>({...x,sentence:sentence(x.sentence,mode)}))))
 }

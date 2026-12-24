@@ -1,13 +1,14 @@
 import {followQuestion} from '../src/eight/follow-intent.ts'
 import {useState} from 'react'
-import {literal,readWording,type Frame} from '../src/eight/language.ts'
+import {localReading,type PersonalRule} from '../src/eight/designed-reader.ts'
+import {literal,readWording} from '../src/eight/language.ts'
 import type {Action,Panel,Candidate,Scan} from '../src/eight/follow.ts'
 import type {Signal,Label} from '../src/tools/follow.ts'
 import {SymbolIcon as Icon} from './mac-art.tsx'
 import './mac-follow.css'
 
 type Add=Extract<Action,{kind:'add'}>
-export type Intent=Add|{kind:'read',text:string}|{kind:'view',question?:string}|{kind:'teach',text:string}
+export type Intent=Add|{kind:'read',text:string,reviewOnly?:true,tested?:true}|{kind:'view',question?:string}|{kind:'teach',text:string}
 export type FollowOpen=(intent:Intent,clear:()=>void)=>void
 type Act=(action:Action)=>void
 type Row=Panel['rows'][number]
@@ -18,7 +19,7 @@ const size=(s:string)=>new TextEncoder().encode(s.trim()).byteLength
 
 // Deliberately narrow local commands. Statements open an editable preview.
 // Neither message text nor a model output can approve a method or send mail.
-export function followIntent(message:string,wording:Frame[]=[]):Intent|undefined{
+export function followIntent(message:string,wording:PersonalRule[]=[]):Intent|undefined{
   const text=message.trim().replace(/\s+/gu,' ').replace(/^please /i,'')
   if(followQuestion(text))return {kind:'view',question:text}
   if(/^(?:(?:keep|leave) (?:progress )?updates? open|review (?:progress )?updates?|(?:exclude|review|defer|hide) paused (?:requests|items))[.!?]?$/i.test(text))
@@ -26,9 +27,13 @@ export function followIntent(message:string,wording:Frame[]=[]):Intent|undefined
   const manual=/^follow[- ]?up:\s*(.+)$/i.exec(text)
   if(manual)return {kind:'read',text:manual[1]}
   const match=literal(message)
-  const {result}=readWording(message,wording)
+  const {result}=readWording(message,[])
   if(match&&result&&result!=='review')return {kind:'add',...match}
   if(match||result&&result!=='review')return {kind:'read',text}
+  if(localReading(message,wording))return {kind:'read',text:message.trim(),tested:true}
+  // Preserve the old private destination. No implicit disclosure when a
+  // former shortcut fails qualification or cannot cover the full wording.
+  if(readWording(message,wording.map(x=>x.rule)).used)return {kind:'read',text,reviewOnly:true}
 }
 
 function Capture({initial,sources,act,cancel,example,shortcut}:{shortcut?:string,example?:string,initial:Add,sources:Panel['sources'],act:Act,cancel:()=>void}){
@@ -187,6 +192,8 @@ function Shortcut({view,act}:{view:Panel,act:Act}){
       <strong>{usingShortcut?'Your shortcut':'I noticed a pattern in three messages'}</strong>
       <p>{f.before}{f.first==='person'?'[Name]':'[item]'}{f.between}{f.first==='person'?'[item]':'[Name]'}{f.after}</p>
       <p>{f.direction==='me'?'Your turn':'Their turn'} · {signals[f.signal]}. Matching messages open a private suggestion on this Mac. Nothing gets saved or sent automatically.</p>
+      <small>{shortcut.tested?'In a test of seven messages, this shortcut matched ChatGPT on three and left four to ChatGPT. You choose what to send.':
+        'Private review only. This shortcut has not passed the comparison with direct AI. It won’t interpret saved messages automatically.'}</small>
       <details>
         <summary>How I checked it</summary>
         <small>The first two messages suggested this pattern. It matched the interpretation of a third. Those interpretations can be wrong.</small>

@@ -1,3 +1,6 @@
+import {tested} from './reader-evidence.ts'
+import {designed} from './designed-reader.ts'
+import {executeReader,induce,possible} from './quality.ts'
 // The only inputs are current, authorized owner turns. Neither the stored
 // conversation nor the model gets to install code or choose an action.
 import {hint,learnWording,readWording,type Frame,type Hint,type Sample} from './language.ts'
@@ -7,7 +10,7 @@ export type Observation={id:string,content?:string,hint?:Hint,until:number,finge
 type Trial={rule:Frame,proof:string[],id:string}
 export type Discovery={skipped:string[],active?:Trial,withdrawn?:true}
 type Evidence={sample:Sample,ref:string}
-export type Offer=Trial&{examples:Sample[]}
+export type Offer=Trial&{examples:Sample[],tested:boolean}
 
 function example(src:Observation):Evidence|undefined{
   const {content:text,hint:span}=src
@@ -33,16 +36,19 @@ export function discover(sources:Observation[],state:Discovery,existing:Frame[]=
   if(observations.length<3)return
   // Enumerate possible shapes without the last observation. Below, each
   // must be reproducible from its first two hits alone, before its third.
-  const candidates=state.active?[state.active.rule]:
-    learnWording(observations.slice(0,-1).map(x=>x.sample)).filter(rule=>
-      !state.skipped.includes(identity(rule))&&!existing.some(f=>identity(f)===identity(rule)))
+  const history=observations.slice(0,-1).map(x=>x.sample)
+  const candidates=state.active?[state.active.rule]:[
+    ...possible(designed,history).filter(tested),...learnWording(history).filter(f=>!tested(f))
+  ].filter(rule=>!state.skipped.includes(identity(rule))&&!existing.some(f=>identity(f)===identity(rule)))
   for(const rule of candidates){
+    const qualified=tested(rule)
     const matches:Evidence[]=[]
     let conflict=false
     for(const event of observations){
       const s=event.sample
-      const {used,result}=readWording(s.sentence,[rule])
-      if(!used)continue
+      const legacy=qualified?undefined:readWording(s.sentence,[rule])
+      const result=qualified?executeReader(designed,rule,s.sentence):legacy?.used?legacy.result:undefined
+      if(result===undefined)continue
       if(!result||result==='review'||result.direction!==s.direction||result.signal!==s.signal||
         result.person!==s.person||result.item!==s.item.replace(/^(?:the|an?) /i,'')){
         conflict=true
@@ -53,11 +59,12 @@ export function discover(sources:Observation[],state:Discovery,existing:Frame[]=
     }
     if(conflict||matches.length<3)continue
     const examples=matches.slice(0,3).map(m=>m.sample)
-    if(!learnWording(examples.slice(0,2)).some(f=>digest(f)===digest(rule)))continue
+    const pair=examples.slice(0,2)
+    if(!(qualified?induce(designed,pair):learnWording(pair)).some(f=>digest(f)===digest(rule)))continue
     const proof=matches.slice(0,3).map(m=>m.ref)
-    const id=digest(['private-wording-v1',rule,proof])
+    const id=digest(qualified?['reader-1',designed,rule,proof]:['private-wording-v1',rule,proof])
     if(state.active&&id!==state.active.id)continue
-    return {rule,id,proof,examples}
+    return {rule,id,proof,examples,tested:qualified}
   }
 }
 

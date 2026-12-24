@@ -1,4 +1,4 @@
-import type {Frame} from '../src/eight/language.ts'
+import type {PersonalRule} from '../src/eight/designed-reader.ts'
 import {useEffect,useImperativeHandle,useRef,useState,type Ref} from 'react'
 import {createPortal} from 'react-dom'
 import type {Preview} from '../src/eight/mail-reply.ts'
@@ -16,7 +16,7 @@ type List=ReturnType<ReturnType<typeof execution>['snapshot']>
 const names={research:'Web research',outreach:'Email',schedule:'Local work'}
 const phases={queued:'Scheduled',running:'In progress',paused:'Paused',done:'Ready',failed:'Couldn’t finish',
   attention:'Needs review',accepted:'Accepted by mail server',uncertain:'Delivery uncertain',cancelled:'Cancelled',expired:'Expired'}
-export type Wording={project:string,frames:Frame[]}
+export type Wording={project:string,frames:PersonalRule[]}
 type Props={showWording:(x?:Wording)=>void,openFollow:Ref<FollowOpen>,node:NodeSession,project:string,seed:string,insert?:(text:string)=>void}
 export function ProjectActions({showWording,openFollow,node,project,seed,insert}:Props){
   const [followView,showFollow]=useState<{intent:Intent,clear?:()=>void}>()
@@ -118,9 +118,7 @@ export function ProjectActions({showWording,openFollow,node,project,seed,insert}
     }
   }
   useEffect(()=>{
-    const method=list?.follow
-    const frames=method?.enabled?[...method.active?.wording??[]]:[]
-    if(method?.usingShortcut&&method.shortcut)frames.push(method.shortcut.rule)
+    const frames=list?.follow?.readers??[]
     if(frames.length)showWording({project,frames})
     else showWording()
     return ()=>showWording()

@@ -86,7 +86,10 @@ export function MacWorkspace(props:Props){
     else if(!submitted.cloud&&useLocal)void local.ask(work.id,submitted.goal)
   },[submitted,busy,work?.id])
   const chatting=!!job&&local.canTalk
-  const intent=node&&work&&!connected&&!work.closed?followIntent(text,wording?.project===work.id?wording.frames:[]):undefined
+  const [normal,setNormal]=useState<{project:string,text:string}>()
+  useEffect(()=>setNormal(undefined),[key,text])
+  const bypass=normal?.project===key&&normal.text===text
+  const intent=node&&work&&!connected&&!work.closed&&!bypass?followIntent(text,wording?.project===work.id?wording.frames:[]):undefined
   const action=intent?'Review follow-ups on this Mac':usingPlan?direct.ready?'Send to ChatGPT':work?'Use ChatGPT':'Start project':chatting?'Ask the Talker':useLocal?custom?'Ask with Custom':'Ask Gemma on this Mac':!work?'Start project':ask?'Review request':'Continue'
   const placeholder=chatting?'Ask about progress or a term…':!work?'What would you like to accomplish?':useLocal?'Message Planetary…':ask?'What would you like help with?':'Ask about your records or add a next step…'
 
@@ -265,7 +268,11 @@ export function MacWorkspace(props:Props){
       {roles.map(r=><button key={r.role} className="quiet" onClick={()=>{choose(r.role);more(false)}}>{r.label}</button>)}
     </div>}
     {local.error&&<small role="alert">{local.error}</small>}
-    {intent?<small>Follow-ups · Private on this Mac. No AI or messages to others.</small>:usingPlan?direct.footer:chatting?<small>Quick replies leave the current task unchanged. Stop to change the request.</small>:
+    {intent?.kind==='read'&&(intent.reviewOnly||intent.tested)?<small>
+      {intent.tested?'Tested shortcut · Private on this Mac.':'Private preview only · Check the details yourself.'}
+      {(usingPlan||useLocal)&&!local.running&&<button className="quiet" onClick={()=>setNormal({project:key,text})}>
+        {usingPlan?'Use ChatGPT instead':'Use chat instead'}</button>}
+    </small>:intent?<small>Follow-ups · Private on this Mac. No AI or messages to others.</small>:usingPlan?direct.footer:chatting?<small>Quick replies leave the current task unchanged. Stop to change the request.</small>:
       node&&!connected&&<small>{cloud?'ChatGPT paused. Select it again to check access.':
         custom&&assigned?node.enabled?<>{macRoles.map(key=>{
           const id=assigned[key]
