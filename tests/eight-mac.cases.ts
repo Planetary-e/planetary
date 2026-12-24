@@ -162,6 +162,13 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
           const prompt=input.text
           if(prompt.includes('Optional sixth field commitment')){
             const {objective}=JSON.parse(prompt.split('\n').at(-1)!)
+            if(objective==='Make a counting tool.'){
+              const {software}=JSON.parse(prompt.split('\n').at(-1)!)
+              if(software)assert.equal(software.text,'4')
+              return {text:JSON.stringify(software?
+                {action:'answer',proposal:'Review the counter in Actions.',evidence:'Example result 4',next:'none',question:'none'}:
+                {action:'build',proposal:'({step},{n=0})=>({text:String(n+step),state:{n:n+step}})',next:'Counter',evidence:'{"step":4}',question:'none'}),input:20,output:12}
+            }
             if(objective.startsWith('Check my figures,')){
               const {analysis}=JSON.parse(prompt.split('\n').at(-1)!)
               if(analysis)assert.deepEqual(analysis.results,[[8,15],[23]])
@@ -500,6 +507,22 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
       await page.getByText('Tools for your numbers',{exact:true}).waitFor()
       await press('Close actions')
       assert.equal(requests.length,65)
+      await field.fill('Make a counting tool.')
+      await field.press('Enter')
+      await page.getByText('Review the counter in Actions.',{exact:true}).first().waitFor({timeout:8000})
+      await press('Project actions')
+      await press('Keep this tool')
+      const tool=page.getByRole('region',{name:'Saved tool'})
+      for(const value of [3,6]){
+        await tool.getByLabel('step').fill('3')
+        await press('Run and save locally')
+        await tool.getByText(String(value),{exact:true}).waitFor()
+      }
+      await tool.getByText('Saved data and code').click()
+      await press('Delete all versions and data')
+      await tool.waitFor({state:'hidden'})
+      await press('Close actions')
+      assert.equal(requests.length,70)
       await field.fill('')
     }
     await press('Custom')
@@ -549,7 +572,7 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     await press('Unlink this workspace')
     await page.getByText('No account connected.').waitFor()
     assert(!linked)
-    assert.equal(requests.length,process.env.PLANETARY_TEST_MODELS?38:65)
+    assert.equal(requests.length,process.env.PLANETARY_TEST_MODELS?38:70)
   }finally{
     await app.close()
     await browser.close()

@@ -247,7 +247,7 @@ export function execution(host:Host){
     ledger.shelves=next?[...others,next]:others
     save()
   }
-  function proposeSheet(project:string,turn:ProjectTurn,analysis:Analysis|ProgramPreview){
+  function proposeTool(project:string,turn:ProjectTurn,analysis:Analysis|ProgramPreview){
     reconcile()
     const time=now(),state=host.state(),scope=inspect(state,project,time)
     requireThat(!closed&&scope&&state.selected===project&&time>=turn.at&&time<turn.at+168*hour&&
@@ -458,7 +458,7 @@ export function execution(host:Host){
       save()
     }}
   }
-  return {change,proposeSheet,snapshot,tick,start,reconcile,meter:resources.run,negotiation,
+  return {change,proposeTool,proposeSheet:proposeTool,snapshot,tick,start,reconcile,meter:resources.run,negotiation,
     forgetNegotiation(project:string){
       if(!ledger.learning?.some(e=>e.project===project))return
       ledger.learning=ledger.learning.filter(e=>e.project!==project)

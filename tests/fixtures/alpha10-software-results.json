@@ -1,0 +1,132 @@
+[
+  {
+    "index": 0,
+    "input": 54777,
+    "output": 854,
+    "calls": 5,
+    "ms": 46255.532666,
+    "tool": {
+      "program": {
+        "version": 1,
+        "runtime": "quickjs-1",
+        "code": "(input,state)=>{const levels=input?.levels,floor=input?.floor;let best=0,end=0,run=0;if(typeof levels==='string'&&Number.isInteger(floor)){const frames=levels.trim().split(/\\s+/);for(let i=0;i<frames.length;i++){const v=frames[i];run=/^[+-]?\\d+$/.test(v)&&Number(v)<floor?run+1:0;if(run>best){best=run;end=i+1;}}}return {text:best?'frames '+(end-best+1)+'-'+end:'all clear',state:{}}}",
+        "name": "Dim Streak Finder",
+        "fields": {
+          "levels": "string",
+          "floor": "number"
+        }
+      },
+      "example": {
+        "levels": "80 38 29 - 70",
+        "floor": 40
+      },
+      "text": "frames 2-3"
+    }
+  },
+  {
+    "index": 1,
+    "input": 55037,
+    "output": 519,
+    "calls": 5,
+    "ms": 34840.28804099999,
+    "tool": {
+      "program": {
+        "version": 1,
+        "runtime": "quickjs-1",
+        "code": "(input,state)=>{const {cards,across,down,spoil,spare}=input||{};if(![cards,across,down,spoil].every(Number.isSafeInteger)||cards<1||across<1||down<1||spoil<0||typeof spare!=='boolean')return {text:'change grid',state:{}};const capacity=BigInt(across)*BigInt(down)-BigInt(spoil);if(capacity<=0n)return {text:'change grid',state:{}};const needed=BigInt(cards);const sheets=(needed+capacity-1n)/capacity+(spare?1n:0n);return {text:`sheets needed ${sheets}, ${sheets*capacity-needed} unused`,state:{}}}",
+        "name": "Card Sheets",
+        "fields": {
+          "cards": "number",
+          "across": "number",
+          "down": "number",
+          "spoil": "number",
+          "spare": "boolean"
+        }
+      },
+      "example": {
+        "cards": 45,
+        "across": 3,
+        "down": 4,
+        "spoil": 2,
+        "spare": false
+      },
+      "text": "sheets needed 5, 5 unused"
+    }
+  },
+  {
+    "index": 2,
+    "input": 32863,
+    "output": 700,
+    "calls": 3,
+    "ms": 33557.131666999994,
+    "tool": {
+      "program": {
+        "version": 1,
+        "runtime": "quickjs-1",
+        "code": "(input,state)=>{const {action,prop,shelf}=input||{};let entries=Array.isArray(state?.entries)?state.entries.slice():[];const i=entries.findIndex(e=>e[0]===prop);if(typeof prop==='string'){if(action==='place'&&typeof shelf==='string'&&shelf.length>0){if(i<0)entries.push([prop,shelf]);else entries[i]=[prop,shelf]}else if(action==='remove'&&i>=0)entries.splice(i,1)}const found=entries.find(e=>e[0]===prop);return {text:(found?'on '+found[1]:'unlisted')+', '+entries.length+' stored',state:{entries}}}",
+        "name": "Props",
+        "fields": {
+          "action": "string",
+          "prop": "string",
+          "shelf": "string"
+        }
+      },
+      "example": {
+        "action": "place",
+        "prop": "Comet",
+        "shelf": "T4"
+      },
+      "text": "on T4, 1 stored"
+    }
+  },
+  {
+    "index": 3,
+    "input": 32859,
+    "output": 460,
+    "calls": 3,
+    "ms": 24639.880124999996,
+    "tool": {
+      "program": {
+        "version": 1,
+        "runtime": "quickjs-1",
+        "code": "(input,state)=>{const result=text=>({text,state:{}});if(typeof input?.guide!=='string'||typeof input?.motif!=='string')return result('unknown motif');const motif=input.motif.trim().toLowerCase();if(!motif)return result('unknown motif');const codes=new Set();for(const line of input.guide.split(/\\r\\n|\\r|\\n/)){const parts=line.split('=');if(parts.length!==2)continue;const name=parts[0].trim().toLowerCase(),code=parts[1].trim();if(name===motif&&code)codes.add(code)}return result(codes.size===0?'unknown motif':codes.size>1?'check guide':'use '+[...codes][0])}",
+        "name": "DyeCode",
+        "fields": {
+          "guide": "string",
+          "motif": "string"
+        }
+      },
+      "example": {
+        "guide": "Foam=QX\nCopper=YX",
+        "motif": "foam"
+      },
+      "text": "use QX"
+    }
+  },
+  {
+    "index": 4,
+    "input": 32814,
+    "output": 412,
+    "calls": 3,
+    "ms": 22986.609915999987,
+    "tool": {
+      "program": {
+        "version": 1,
+        "runtime": "quickjs-1",
+        "code": "(input,state)=>{const replies=Array.isArray(state?.replies)?state.replies.slice():[];const {action,low,high}=input||{};if(action==='undo'){replies.pop()}else if(action==='add'&&Number.isSafeInteger(low)&&Number.isSafeInteger(high)&&low<=high){replies.push([low,high])}let lo=-Infinity,hi=Infinity;for(const [a,b] of replies){lo=Math.max(lo,a);hi=Math.min(hi,b)}const result=!replies.length?'awaiting replies':lo>hi?'no overlap':hi+' cm';return {text:result+', replies '+replies.length,state:{replies}}}",
+        "name": "Ancho del mural",
+        "fields": {
+          "action": "string",
+          "low": "number",
+          "high": "number"
+        }
+      },
+      "example": {
+        "action": "add",
+        "low": 80,
+        "high": 130
+      },
+      "text": "130 cm, replies 1"
+    }
+  }
+]

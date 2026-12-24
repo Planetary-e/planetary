@@ -116,7 +116,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
     }
     thread.push(turn)
     store.saveWorkspace(state)
-    if(analysis)queue?.proposeSheet(project,turn,analysis)
+    if(analysis)queue?.proposeTool(project,turn,analysis)
   }
   function localStatus(){
     const job=agent?.status()

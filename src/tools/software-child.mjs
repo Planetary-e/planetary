@@ -2,6 +2,7 @@
 import variant from '@jitl/quickjs-wasmfile-release-sync'
 import {newQuickJSWASMModuleFromVariant} from 'quickjs-emscripten-core'
 
+process.stdin.setEncoding('utf8')
 let request=''
 for await(const chunk of process.stdin)request+=chunk
 const {code,input,state}=JSON.parse(request)

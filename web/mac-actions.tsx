@@ -268,7 +268,7 @@ export function ProjectActions({openTable,showWording,openFollow,node,project,se
           </div>:<>
             <div className="exec-buttons">{list?.follow&&<button onClick={()=>showFollow({intent:{kind:'view'}})}>{shortcut?'Review shortcut':'Follow-ups'}</button>}{(['research','outreach','schedule'] as const).map(kind=>
               <button onClick={()=>select(kind,kind==='outreach'?seed:'')} key={kind}>{names[kind]}</button>)}</div>
-            {list?.software&&<SoftwarePanel key={list.token} book={list.software}
+            {list?.software&&<SoftwarePanel key={'software-'+list.token} book={list.software}
               act={software=>void load({op:'software',software,approved:true},list.token)}/>}
             {list?.sheet&&<SheetPanel key={list.token} view={list.sheet} act={sheet=>void analyze(sheet,list.token)}/>}
             {!jobs.length&&!list?.software&&!list?.sheet?.offer&&!list?.sheet?.active&&<p>Look up public sources, send an approved message or set work aside for later. Results stay on this Mac for up to seven days.</p>}
