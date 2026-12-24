@@ -1,5 +1,7 @@
 # Planetary vocabulary
 
+[Toolsmith discovery v1 and Tools & apps v1](decisions/130-tool-library.md) connect recurring requests to reviewed programs. The Doer proposes, the host replays and the owner decides. Measure useful proposals, unnecessary ones, performance on new inputs and disclosure between projects.
+
 [Monty adapter v1](decisions/129-python-tools.md) executes owner-only Python tools in WebAssembly. Toolsmith can propose them. The host enforces input, storage, resource and project limits. Measure complete tools, replay time, failed runs and disclosures in [EXP-156](experiments/EXP-156.md).
 
 A [table program](decisions/126-table-tools.md) is a bounded set of formulas written by the Doer for the current inputs. A blank copy carries the calculations and column count. The recipient supplies the meaning, data and local approval.

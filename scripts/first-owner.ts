@@ -144,7 +144,8 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         return
       }
       const local=agent&&path==='/api/agent'
-      const executing=queue&&path==='/api/execution'
+      const library=path==='/api/tools'&&req.method==='GET'
+      const executing=queue&&(path==='/api/execution'||library)
       const objectives=alpha4&&path==='/api/objectives'
       const managing=connections&&path==='/api/connections'
       const recovery=alpha4&&!pair&&path==='/api/recovery'&&req.method==='POST'
@@ -155,7 +156,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
       if(executing&&req.method==='GET'){
         requireThat(req.headers['x-planetary-revision']===revision&&connections?.state().mode==='off')
         res.setHeader('Content-Type','application/json')
-        res.end(JSON.stringify(queue.snapshot()))
+        res.end(JSON.stringify(library?queue.library():queue.snapshot()))
         return
       }
       if(local&&req.method==='GET'){
@@ -217,7 +218,8 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
             prepare()
           }else{
             if(command.kind==='ask')requireThat(!!command.chat===!!eight?.status().config.macChat)
-            agent.submit(command,desktop(display(state,now)),current,roles,record,meter,command.kind==='ask'?queue?.negotiation(command.project):undefined)
+            agent.submit(command,desktop(display(state,now)),current,roles,record,meter,command.kind==='ask'?queue?.negotiation(command.project):undefined,
+              'project',command.kind==='ask'&&queue?.occupied(command.project))
           }
           res.setHeader('Content-Type','application/json')
           res.end(JSON.stringify(localStatus()))

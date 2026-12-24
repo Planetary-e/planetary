@@ -1,5 +1,13 @@
 # Alpha 10 · Instruments for people and agents
 
+## Tools & apps
+
+Open **Tools & apps** in the personal workspace sidebar. Search by tool or project. **For your review** holds proposals. **Ready to use** opens a saved program or analysis table with its original project selected. You can run tools locally, inspect their data and remove them. Use **New tool** to describe a new program in conversation. It keeps a separate draft from the home composer.
+
+You can also just work. Try three fictional requests in one fresh project with an authorized assistant. Ask each time for the box count alone. First pack 37 journals at 8 per box, then 71 at 12 and finally 91 at 15. The assistant can notice the repeat, test its own program against the first two answers and propose a reusable calculator. Check the preview and choose **Keep this tool** or **Dismiss tool**. Try 97 at 12 to check for 9 boxes.
+
+Suggestions are optional. A different answer format or an existing tool can prevent discovery. A project can keep one general program and one table, each with a previous version. The library collects them across projects. The [source and expiry rules](decisions/130-tool-library.md) still apply. Use only fictional examples. The [trial](experiments/EXP-157.md) used scripted prior answers and real model reasoning for the latest request.
+
 ## Check a shared calculation
 
 For a fictional rehearsal with two projects, start with a locally created and approved table tool. The [Guardian checks](decisions/128-guardian.md) run without inference.

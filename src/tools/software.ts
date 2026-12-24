@@ -6,7 +6,7 @@ export type Inputs=Record<string,string|number|boolean>
 export type State=Record<string,unknown>
 export type Result={text:string,state:State}
 export type Definition={version:1,runtime:string,name:string,fields:Record<string,'string'|'boolean'|'number'>,code:string}
-export type Preview={program:Definition,example:Inputs,text:string}
+export type Preview={learnedFrom?:string[],program:Definition,example:Inputs,text:string}
 const bytes=(s:string)=>Buffer.byteLength(s)
 const object=(o:unknown)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.getPrototypeOf(o)===Object.prototype
 function validState(state:State){

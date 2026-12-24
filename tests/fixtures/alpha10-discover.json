@@ -1,0 +1,18 @@
+[
+  {
+    "history":[["Pack 37 journals in boxes holding 8 each. How many whole boxes do I need?","5 boxes"],["How many boxes for 71 journals with 12 in each box?","6 boxes"]],
+    "message":"I have 91 journals this time, 15 per box. How many boxes do I need?"
+  },
+  {
+    "history":[["Should our reading group try fiction?","Try a short story and ask for feedback."],["Which meeting space feels more welcoming?","Take a look at the light and seating in both."]],
+    "message":"Would it be kinder to ask the new volunteers individually or as a group? Give me one practical suggestion."
+  },
+  {
+    "history":[["Make a lower-case URL slug from Winter Orchard Notes by replacing spaces with hyphens.","winter-orchard-notes"],["Turn North Pier Archive into a lower-case slug with hyphens instead of spaces.","north-pier-archive"]],
+    "message":"Give me the lowercase hyphenated slug for Field Guide Update."
+  },
+  {
+    "history":[["How many trays do we need for 31 cards, 10 cards per tray?","4 trays"],["How many trays do we need for 47 cards, 12 cards per tray?","4 trays"]],
+    "message":"Forget the old packing rule. For this delivery some trays must stay partially empty. We have 34 cards and 9 slots per tray. What do you need to know first?"
+  }
+]

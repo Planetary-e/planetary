@@ -67,6 +67,7 @@ export function SoftwarePanel({book,act}:{book:SoftwareBook,act:(action:Software
     {offer&&<section className="project-sheet" aria-label="Proposed tool">
       <small>New tool · Preview · {language(offer.program.runtime)}</small>
       <strong>{offer.program.name}</strong>
+      {offer.learnedFrom&&<p>You’ve done similar work three times. This version matched two earlier answers. Check the example before keeping it.</p>}
       <details>
         <summary>Example inputs and code</summary>
         <pre>{JSON.stringify(offer.example,null,2)}</pre>
@@ -87,6 +88,7 @@ export function SoftwarePanel({book,act}:{book:SoftwareBook,act:(action:Software
       <ToolForm key={active.id} active={active} act={act}/>
       <details>
         <summary>Saved data and code</summary>
+        {active.learnedFrom&&<small>Suggested after two matching earlier results in this project.</small>}
         <pre>{JSON.stringify(active.result?.state??{},null,2)}</pre>
         <pre>{active.program.code}</pre>
         <small>Only these inputs and this tool’s saved data are used. Removing a tool leaves the conversation in place.</small>

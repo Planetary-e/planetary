@@ -5,7 +5,7 @@ import {digest} from '../tools/runner.ts'
 import {execute,type Definition,type Inputs,type Preview,type Result} from '../tools/software.ts'
 import type {Shelf} from './sheets.ts'
 
-type Instance={id:string,fingerprint:string,program:Definition,source:string,until:number,runs:number,result?:Result}
+type Instance={learnedFrom?:string[],id:string,fingerprint:string,program:Definition,source:string,until:number,runs:number,result?:Result}
 export type SoftwareBook={offer?:(Instance&{example:Inputs,text:string}),active?:Instance,previous?:Instance}
 export type SoftwareAction={kind:'adopt'|'undo'|'forget'|'dismiss'|'reset',id:string}|{kind:'run',id:string,input:Inputs}
 
@@ -43,7 +43,9 @@ export async function modify(prior:Shelf|undefined,project:string,action:Softwar
       delete book.previous
     }else{
       requireThat(action.kind==='run'&&active.fingerprint===digest(active.program),'This tool changed. Review a new version.')
-      active.result=await execute(active.program,action.input,active.result?.state??{})
+      const result=await execute(active.program,action.input,active.result?.state??{})
+      requireThat(!active.learnedFrom||!Object.keys(result.state).length,'This tool tried to retain unexpected data. Nothing was saved.')
+      active.result=result
       active.runs++
     }
   }

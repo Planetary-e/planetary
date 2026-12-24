@@ -32,7 +32,7 @@ export function pruneShelf(shelf:Shelf,thread:ProjectTurn[],time:number){
   for(const key of ['active','previous','offer'] as const){
     const book=shelf.software
     const tool=book?.[key]
-    if(book&&tool&&(tool.until<=time||!thread.some(t=>fingerprint(t)===tool.source))){
+    if(book&&tool&&(tool.until<=time||[tool.source,...tool.learnedFrom??[]].some(id=>!thread.some(t=>fingerprint(t)===id)))){
       delete book[key]
       changed=true
     }

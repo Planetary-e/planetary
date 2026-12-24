@@ -22,8 +22,9 @@ const phases={queued:'Scheduled',running:'In progress',paused:'Paused',done:'Rea
   attention:'Needs review',accepted:'Accepted by mail server',uncertain:'Delivery uncertain',cancelled:'Cancelled',expired:'Expired'}
 export type Wording={project:string,frames:PersonalRule[]}
 export type TableOpen=(csv:string,clear:()=>void)=>void
-type Props={openTable:Ref<TableOpen>,showWording:(x?:Wording)=>void,openFollow:Ref<FollowOpen>,node:NodeSession,project:string,seed:string,insert?:(text:string)=>void}
-export function ProjectActions({openTable,showWording,openFollow,node,project,seed,insert}:Props){
+export type ToolEntry=ReturnType<ReturnType<typeof execution>['library']>[number]
+type Props={entry?:ToolEntry,closeTool?:()=>void,openTable:Ref<TableOpen>,showWording:(x?:Wording)=>void,openFollow:Ref<FollowOpen>,node:NodeSession,project:string,seed:string,insert?:(text:string)=>void}
+export function ProjectActions({entry,closeTool,openTable,showWording,openFollow,node,project,seed,insert}:Props){
   const [followView,showFollow]=useState<{intent:Intent,clear?:()=>void}>()
   const [reading,displayScan]=useState<{token:string,result:Scan}>()
   const [list,set]=useState<List>()
@@ -213,6 +214,9 @@ export function ProjectActions({openTable,showWording,openFollow,node,project,se
   useEffect(()=>{
     if(mode&&list&&!consent.current)consent.current=list.token
   },[mode,list])
+  useEffect(()=>{
+    if(entry&&!dialog.current?.open)dialog.current?.showModal()
+  },[entry?.id])
   const stale=mode&&list&&consent.current&&consent.current!==list.token
   const negotiation=list?.project===project?list.negotiation:undefined
   const shortcut=list?.follow?.shortcut&&!list.follow.usingShortcut
@@ -226,6 +230,23 @@ export function ProjectActions({openTable,showWording,openFollow,node,project,se
   }
   function useResult(value:string){
     if(insert){insert(value.replace(/\s+/gu,' ').trim());dialog.current?.close()}
+  }
+  if(entry){
+    const book=list?.[entry.kind]
+    const current=book?.active?.id===entry.id||book?.offer?.id===entry.id
+    return createPortal(<dialog className="mac-panel execution" ref={dialog} aria-label="Tool details" onClose={closeTool}>
+      <div className="mac-content">
+        <div className="mac-heading"><h2>{entry.name}</h2>
+          <button disabled={busy} aria-label="Close tool" onClick={()=>dialog.current?.close()}><SymbolIcon name="close"/></button>
+        </div>
+        {error?<p role="alert">{error}</p>:!list?<p>Opening tool…</p>:!current?<p>This version is no longer available.</p>:
+          <fieldset disabled={busy} className="interaction ob ob-column">
+            {entry.kind==='software'&&list.software&&<SoftwarePanel key={list.token} book={list.software}
+              act={software=>void load({op:'software',software,approved:true},list.token)}/>}
+            {entry.kind==='sheet'&&list.sheet&&<SheetPanel key={list.token} view={list.sheet} act={sheet=>void analyze(sheet,list.token)}/>}
+          </fieldset>}
+      </div>
+    </dialog>,document.body)
   }
   const action=mode==='outreach'?'Send email':mode==='research'?'Search':'Run locally'
   const allowed=mode==='outreach'?list?.sender&&to&&subject.trim():mode==='schedule'?list?.local:true

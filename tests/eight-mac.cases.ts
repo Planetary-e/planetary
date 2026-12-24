@@ -141,12 +141,13 @@ test('Mac workspace · separate projects, current records, recovery controls and
   }
 })
 
-test('personal composer runs ChatGPT through the same agent, local tool, revisions and project history', {timeout:process.env.PLANETARY_TEST_MODELS?160000:40000},async()=>{
+test('personal composer runs ChatGPT through the same agent, local tool, revisions and project history', {timeout:process.env.PLANETARY_TEST_MODELS?160000:55000},async()=>{
   const root=realpathSync(mkdtempSync(join(tmpdir(),'planetary-plan-ui-')))
   const before=process.env.PLANETARY_RUNTIME
   process.env.PLANETARY_RUNTIME=root
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
   const requests:string[]=[]
+  const boxes=JSON.parse(readFileSync(new URL('./fixtures/alpha10-discover-results.json',import.meta.url),'utf8'))[0].tool
   const answers=['Check opening times.','Leave at nine.','Bring a notebook.','Start with the trail.',
     'Invite everyone.', 'Invite five organizers to try Planetary together on Friday and report how many respond.']
   let linked=false
@@ -162,6 +163,18 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
           const prompt=input.text
           if(prompt.includes('Optional sixth field commitment')){
             const {objective}=JSON.parse(prompt.split('\n').at(-1)!)
+            if(objective.startsWith('Pack journals')){
+              const {history,software}=JSON.parse(prompt.split('\n').at(-1)!)
+              const repeat=objective.includes('91 journals')
+              if(repeat&&!software){
+                assert.equal(history.length,2)
+                assert(prompt.includes('proactively build'))
+                return {text:JSON.stringify({action:'build',question:'repeat',next:boxes.program.name,proposal:boxes.program.code,
+                  evidence:JSON.stringify([{journals:37,capacity:8},{journals:71,capacity:12},boxes.example])}),input:20,output:12}
+              }
+              return {text:JSON.stringify({action:'answer',evidence:'Rounded up.',question:'none',next:'none',
+                proposal:repeat?software.text:objective.includes('37 journals')?'5 boxes':'6 boxes'}),input:20,output:12}
+            }
             if(objective==='Build a Python tool for batch means.'){
               const {software}=JSON.parse(prompt.split('\n').at(-1)!)
               if(software)assert.equal(software.text,'3.0')
@@ -224,6 +237,13 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'Sidebar.png')})
     const composer=page.locator('.compose textarea')
     await composer.fill('Draft before my first project')
+    await press('Tools & apps')
+    await page.getByText('Make a familiar task easier').waitFor()
+    await press('New tool')
+    await page.getByText('What should your tool do?').waitFor()
+    assert.equal(await composer.inputValue(),'Build a reusable tool that ')
+    await press('Today')
+    assert.equal(await composer.inputValue(),'Draft before my first project')
     await press('Hide sidebar')
     await sidebar.waitFor({state:'hidden'})
     await press('Show sidebar')
@@ -564,11 +584,46 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
       await tool.getByRole('alert').waitFor({state:'hidden'})
       await press('Run and save locally')
       await tool.getByText('873.0',{exact:true}).waitFor()
+      await press('Close actions')
+      assert.equal(requests.length,75)
+      await press('New project')
+      for(const [journals,capacity,n] of [[37,8,5],[71,12,6],[91,15,7]]){
+        await field.fill('Pack journals for dispatch. '+journals+' journals, '+capacity+' per box. How many boxes?')
+        await field.press('Enter')
+        await page.getByText(n+' boxes',{exact:true}).first().waitFor({timeout:8000})
+      }
+      const calls=requests.length
+      await press('Tools & apps')
+      const box=page.locator('.instrument').filter({hasText:'Box calculator'})
+      const batch=page.locator('.instrument').filter({hasText:'Batch mean'})
+      await box.getByText(/From repeated work/).waitFor()
+      await batch.waitFor()
+      if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'library.png')})
+      await page.setViewportSize({width:375,height:740})
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+      assert(await box.locator('strong').evaluate(el=>el.clientWidth>=140&&el.clientHeight<60))
+      if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'library-mobile.png')})
+      await page.setViewportSize({width:1100,height:740})
+      await page.getByLabel('Find a tool or project').fill('journals')
+      await batch.waitFor({state:'hidden'})
+      await box.click()
+      await press('Keep this tool')
+      await tool.getByLabel('journals').fill('97')
+      await tool.getByLabel('capacity').fill('12')
+      await press('Run and save locally')
+      await tool.getByText('9 boxes',{exact:true}).waitFor()
+      await press('Close tool')
+      await page.getByLabel('Find a tool or project').fill('')
+      await batch.click()
+      await tool.getByText('873.0',{exact:true}).waitFor()
       await tool.getByText('Saved data and code').click()
       await press('Delete all versions and data')
       await tool.waitFor({state:'hidden'})
-      await press('Close actions')
-      assert.equal(requests.length,75)
+      await press('Close tool')
+      await batch.waitFor({state:'hidden'})
+      assert.equal(requests.length,calls)
+      assert(!requests.some(r=>r.includes('871,873,875')))
+      await press('New project')
       await field.fill('')
     }
     await press('Custom')
@@ -618,7 +673,7 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     await press('Unlink this workspace')
     await page.getByText('No account connected.').waitFor()
     assert(!linked)
-    assert.equal(requests.length,process.env.PLANETARY_TEST_MODELS?38:75)
+    assert.equal(requests.length,process.env.PLANETARY_TEST_MODELS?38:88)
   }finally{
     await app.close()
     await browser.close()

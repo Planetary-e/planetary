@@ -647,3 +647,35 @@ test('Both provider routes can repair a Python tool using a closed error categor
   assert.match(remoteInputs[3],/Check field names/)
   assert(!JSON.stringify([localInputs,remoteInputs]).includes('guest detail'))
 })
+
+test('Repeated work uses the same checked proposal on either authorized route',async t=>{
+  const goal='Review dispatch quantities'
+  const state=await change(fresh(now,true),{kind:'new',goal,criterion:''},now,signal)
+  const view=display(state,now)
+  const at=Date.now()-100
+  const history=[{message:'Double 21 units',answer:'42 units',at},{message:'Double 17 units',answer:'34 units',at:at+1}]
+  const responses=[
+    {mode:'delegate',reply:'Checking.'},{route:'local',question:''},
+    {action:'build',question:'repeat',next:'Double',proposal:'({units})=>({text:2*units+" units",state:{}})',
+      evidence:'[{"units":21},{"units":17},{"units":19}]'},
+    {action:'answer',proposal:'38 units',evidence:'Double nineteen.',question:'none',next:'none'},
+    {decision:'accept',feedback:'none'}
+  ]
+  const {localInputs,remoteInputs,local,remote,id}=await scriptedPair(t,view,responses)
+  const cmd=ask(state.selected!,'Double 19 units')
+  const other=structuredClone(view)
+  view.current!.thread=history.map(t=>({...t,source:'local'}))
+  other.current!.thread=history.map(t=>({...t,source:'chatgpt',route:id}))
+  const chat={id,project:cmd.project,brief:cmd.message,text:conversationText(cmd.message,id,other.current!.thread).text,
+    mode:'enable',approved:true,own:true,allowance:true} as const
+  local.submit(cmd,view,()=>true)
+  remote.submit({...cmd,chat},other,()=>true,allRoles(id))
+  const [a,b]=await Promise.all([settled(local),settled(remote)])
+  assert.match(localInputs[2].instructions,/proactively build/)
+  assert.match(remoteInputs[2],/proactively build/)
+  for(const item of [a,b]){
+    assert.equal(item.outcome?.work?.software?.learnedFrom?.length,2)
+    assert.equal(item.outcome?.work?.software?.text,'38 units')
+  }
+  assert.deepEqual(a.outcome?.work?.software?.program,b.outcome?.work?.software?.program)
+})
