@@ -1,3 +1,4 @@
+import type {Frame} from '../src/eight/language.ts'
 import {useEffect,useImperativeHandle,useRef,useState,type Ref} from 'react'
 import {createPortal} from 'react-dom'
 import type {Preview} from '../src/eight/mail-reply.ts'
@@ -7,7 +8,7 @@ import type {Proposal} from '../src/eight/mac-roles.ts'
 import type {Catalog} from '../src/eight/project-tools.ts'
 import {SymbolIcon} from './mac-art.tsx'
 import {Follow,type FollowOpen,type Intent} from './mac-follow.tsx'
-import type {Action} from '../src/eight/follow.ts'
+import type {Action,Scan} from '../src/eight/follow.ts'
 import {ProjectLimits} from './mac-limits.tsx'
 import {Negotiation,NegotiationCheck} from './mac-negotiation.tsx'
 
@@ -15,9 +16,11 @@ type List=ReturnType<ReturnType<typeof execution>['snapshot']>
 const names={research:'Web research',outreach:'Email',schedule:'Local work'}
 const phases={queued:'Scheduled',running:'In progress',paused:'Paused',done:'Ready',failed:'Couldn’t finish',
   attention:'Needs review',accepted:'Accepted by mail server',uncertain:'Delivery uncertain',cancelled:'Cancelled',expired:'Expired'}
-type Props={openFollow:Ref<FollowOpen>,node:NodeSession,project:string,seed:string,insert?:(text:string)=>void}
-export function ProjectActions({openFollow,node,project,seed,insert}:Props){
+export type Wording={project:string,frames:Frame[]}
+type Props={showWording:(x?:Wording)=>void,openFollow:Ref<FollowOpen>,node:NodeSession,project:string,seed:string,insert?:(text:string)=>void}
+export function ProjectActions({showWording,openFollow,node,project,seed,insert}:Props){
   const [followView,showFollow]=useState<{intent:Intent,clear?:()=>void}>()
+  const [reading,displayScan]=useState<{token:string,result:Scan}>()
   const [list,set]=useState<List>()
   const [mode,choose]=useState<Proposal>()
   const [error,warn]=useState('')
@@ -44,7 +47,9 @@ export function ProjectActions({openFollow,node,project,seed,insert}:Props){
       const data=await response.json()
       if(!response.ok||data.project!==project)throw Error(data.error||'Open this project again.')
       if(seq===stamp.current){
-        const {review:pending,blank,...current}=data
+        const {review:pending,blank,scan,...current}=data
+        if(scan)displayScan({token:current.token,result:scan})
+        else displayScan(old=>old?.token===current.token&&!command?old:undefined)
         set(current)
         if(command){
           choose(undefined)
@@ -112,17 +117,27 @@ export function ProjectActions({openFollow,node,project,seed,insert}:Props){
       if(dialog.current?.open)showFollow({intent:{kind:'view'}})
     }
   }
-  useImperativeHandle(openFollow,()=>async(intent,clear)=>{
+  useEffect(()=>{
+    const method=list?.follow
+    if(method?.enabled&&method.active?.wording?.length)showWording({project,frames:method.active.wording})
+    else showWording()
+    return ()=>showWording()
+  },[project,list?.token,showWording])
+  async function openLocal(intent:Intent,clear:()=>void){
     if(busy||dialog.current?.open)return
     choose(undefined)
+    displayScan(undefined)
     showFollow({intent,clear})
     const data=await openActions()
+    if(intent.kind==='read'&&dialog.current?.open&&data?.current.follow&&!data.current.follow.paused)
+      await load({op:'scanFollow',approved:true,target:'draft',draft:intent.text},data.current.token)
     if(intent.kind==='view'&&dialog.current?.open&&data?.current.follow&&!data.current.follow.paused)
       if(intent.question){
         const result=await load({op:'outstanding',approved:true,question:intent.question},data.current.token)
         if(result)clear()
       }else await apply({kind:'run'},data.current.token,clear)
-  })
+  }
+  useImperativeHandle(openFollow,()=>openLocal)
   function select(kind:Proposal,value=''){
     follow(undefined)
     review(undefined)
@@ -142,9 +157,12 @@ export function ProjectActions({openFollow,node,project,seed,insert}:Props){
       choose(undefined)
       openActions()
     }
+    const reviewFollow=()=>void openLocal({kind:'view',question:'Show follow-ups'},()=>{})
+    window.addEventListener('planetary-follow-review',reviewFollow)
     window.addEventListener('planetary-inbox',inbox)
     window.addEventListener('planetary-proposal',show)
     return ()=>{
+      window.removeEventListener('planetary-follow-review',reviewFollow)
       window.removeEventListener('planetary-inbox',inbox)
       window.removeEventListener('planetary-proposal',show)
     }
@@ -178,7 +196,7 @@ export function ProjectActions({openFollow,node,project,seed,insert}:Props){
   return <>
     <button className="light" onClick={()=>{showFollow(undefined);choose(undefined);openActions()}} aria-label="Project actions">
       Actions{jobs.length>0&&' · '+jobs.length}</button>
-    {createPortal(<dialog className="mac-panel execution" ref={dialog} aria-label={followView?'Follow-ups':'Project actions'} onClose={()=>{if(!dialog.current?.open){choose(undefined);review(undefined);showFollow(undefined)}}}>
+    {createPortal(<dialog className="mac-panel execution" ref={dialog} aria-label={followView?'Follow-ups':'Project actions'} onClose={()=>{if(!dialog.current?.open){choose(undefined);review(undefined);showFollow(undefined);displayScan(undefined)}}}>
       <div className="mac-content">
         <div className="mac-heading"><h2>{followView?'Follow-ups':mode?names[mode]:'Project actions'}</h2>
           <button disabled={busy} aria-label="Close actions" onClick={()=>dialog.current?.close()}><SymbolIcon name="close"/></button>
@@ -186,9 +204,11 @@ export function ProjectActions({openFollow,node,project,seed,insert}:Props){
         {error&&<p role="alert">{error}</p>}
         <fieldset disabled={busy||!list} className="interaction ob ob-column">
           {followView?list?.follow?<Follow key={list.token} view={list.follow} intent={followView.intent}
+            scan={reading?.token===list.token?reading.result:undefined}
+            find={target=>void load({op:'scanFollow',approved:true,target},list.token)}
             save={id=>void saveMethod(id,list.token)} trial={file=>void tryMethod(file,list.token)}
-            back={()=>showFollow(undefined)} act={action=>void apply(action,list.token,
-              action.kind===followView.intent.kind?followView.clear:undefined)}/>:
+            back={()=>{displayScan(undefined);showFollow(undefined)}} act={action=>void apply(action,list.token,
+              action.kind===followView.intent.kind||action.kind==='add'&&followView.intent.kind==='read'&&!action.source?followView.clear:undefined)}/>:
             !error&&<small>{list?'Follow-ups are unavailable here.':'Checking this project…'}</small>:mode?<div className="exec-form">
             {mode==='research'&&<label>Search in
               <select value={catalog} onChange={e=>source(e.target.value as Catalog)}><option>Wikipedia</option><option>Crossref</option></select>

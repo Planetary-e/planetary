@@ -254,7 +254,7 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
           return extra.map(n=>n.text)
         }
         const {engine,done}=specialists(infer,read,c=>{item.specialist=c})
-        const workLoop=projectWork(message,op=>{item.operation=op},search,learning?.mode)
+        const workLoop=projectWork(message,op=>{item.operation=op},search,learning?.mode,!!chat&&chat.mode!=='once')
         const result=await dispatch({talker:engine('talker'),judge:engine('judge'),doer:engine('doer'),reviewer:engine('reviewer')},
           read,signal,stage=>{item.stage=stage;item.operation=undefined},item.id,undefined,{message,work:workLoop,reply(text){read();item.talker=text}})
         read()

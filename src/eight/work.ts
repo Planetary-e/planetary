@@ -1,3 +1,4 @@
+import {hint} from './language.ts'
 import {compareOffers,guidance,type Mode,type Estimate} from './negotiation.ts'
 import {draftBytes} from '../objective/contract.ts'
 import {calculate} from '../task-tool.ts'
@@ -28,7 +29,7 @@ function formatted(value:unknown,limit:number){
 const optional=(s:unknown,n:number)=>s===undefined||s===''||typeof s==='string'&&/^none[.]?$/i.test(s.trim())?
   undefined:line(s,n)
 
-export function projectWork(message:string,activity:(op:Operation)=>void,search?: (query:string)=>string[],mode:Mode='off'):DraftWork{
+export function projectWork(message:string,activity:(op:Operation)=>void,search?: (query:string)=>string[],mode:Mode='off',readCommitment=false):DraftWork{
   return async({send,signal,check,evidence,route})=>{
     const followup=message===evidence.objective?'':' Do only the Current request. Prior messages are background. Prefer the owner-edited draft.'
     let comparison:ReturnType<typeof compareOffers>|undefined
@@ -41,7 +42,7 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
     const requestKeys=new Set<string>(),drafts=new Set<string>()
     let tools=true,feedback:string|undefined,argument=''
     let candidate:{proposal:string,evidence:string,question:string,next?:string}|undefined
-    let propose:Proposal|undefined
+    let propose:Proposal|undefined,followHint:WorkReceipt['followHint']
     let kind:'draft'|'answer'='answer',outcome:Outcome|undefined,phase:'blocked'|'complete'='blocked'
     const data=()=>JSON.stringify({...evidence,knowledge:[...evidence.knowledge,...notes],
       ...(calculations.length&&{calculations}),comparison,candidate,...(propose&&{propose}),feedback})
@@ -55,6 +56,8 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
       const raw=JSON.parse(await send('doer',drafts.size?'revision':'draft',
         {work:true,instructions:instructions+(available?compare:'')+advice()+followup+options,data:data()}))
       // Existing engines can still return their three-field answer.
+      followHint=readCommitment?hint(message,raw.commitment,true):undefined
+      if(readCommitment)delete raw.commitment
       const legacy=raw.action===undefined
       exact(raw,legacy?'evidence,proposal,question':'action,evidence,next,proposal,question')
       propose=['research','outreach','schedule'].includes(raw.action)?raw.action:undefined
@@ -130,7 +133,7 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
       }
       phase='complete'
       outcome={route,text:candidate.proposal,evidence:candidate.evidence,question:optional(candidate.question,320),
-        work:{kind,...(negotiation&&{negotiation}),...(propose&&{propose}),next:candidate.next,actions}}
+        work:{kind,...(followHint&&{followHint}),...(negotiation&&{negotiation}),...(propose&&{propose}),next:candidate.next,actions}}
     })
     requireThat(outcome)
     return outcome

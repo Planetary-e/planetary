@@ -294,7 +294,12 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
     }
     const format=specialist?'Return only JSON with a single string field finding.':schema[key]+
       (instructions.includes(' For a distinct expert question you may set ')?' The consult option described above is also valid.':'')
-    const text=[instructions,format,JSON.stringify(fields)].join('\n')
+    const base=[instructions,format,JSON.stringify(fields)].join('\n')
+    // The existing Doer request only. Preserve the old disclosure and byte ceiling.
+    const extra=' Optional sixth field commitment only for one explicit current obligation in objective. Use an object with person and item copied verbatim, direction (me if I owe, them if they owe) and signal (promise, request, update, delivered or paused). Omit if ambiguous, hypothetical, cancelled or only in history.'
+    const text=chatSend&&chatSend.mode!=='once'&&key==='doer'&&!specialist&&
+      (input as {work?:boolean}).work&&Buffer.byteLength(base+extra)<=24576?
+      [instructions,format+extra,JSON.stringify(fields)].join('\n'):base
     requireThat(Buffer.byteLength(text)<=(chatSend?24576:4096)&&!mentionsParticipant(text)&&!view.current.replies.some(x=>x.contribution&&
       text.normalize('NFKC').toLowerCase().includes(x.contribution.normalize('NFKC').toLowerCase())),
       'This request contains participant information or is too long.')

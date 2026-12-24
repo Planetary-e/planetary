@@ -1,4 +1,4 @@
-import {approvedCopy,panel,references,refresh,revise,type Book,type Action} from './follow.ts'
+import {approvedCopy,scan,panel,references,refresh,revise,type Book,type Action} from './follow.ts'
 import {review,version as adviceVersion,type Mode,type Learning,type Estimate} from './negotiation.ts'
 import {createHash,randomUUID} from 'node:crypto'
 import {hour,line,requireThat} from '../policy.ts'
@@ -20,7 +20,7 @@ type Job={id:string,project:string,task:Task,phase:Phase,at:number,due:number,un
   seal:string,roles?:Assignments,mail?:string,receipt?:Receipt,steps:ProjectTurn[],sources?:Source[],calls:number,threadSize:number}
 type Ledger=Accounts & {stamp:number,jobs:Job[],books?:Book[],learning?:Learning[],holds?:{key:string,until:number}[]}
 type Command={op:string,token:string,project:string,approved?:true,limits?:Limits,task?:Task,due?:number,id?:string,
-  action?:Action,mode?:Mode,version?:string,raw?:string,decision?:'record'|'followup'|'declined'|'withdrawn',attachment?:boolean}
+  target?:string,draft?:string,action?:Action,mode?:Mode,version?:string,raw?:string,decision?:'record'|'followup'|'declined'|'withdrawn',attachment?:boolean}
 type Host={state:()=>Workspace,roles:()=>Assignments|undefined,available:()=>boolean,
   storage:{read:()=>Ledger|undefined,save:(ledger:Ledger)=>void},clock?:()=>number,
   lookup?:Lookup,outbox?:()=>Outbox|undefined,worker?:()=>ReturnType<typeof nodeAgent>}
@@ -128,6 +128,9 @@ export function execution(host:Host){
   }
   reconcile()
   if(ledger.jobs.length||ledger.budgets?.length)save()
+  function revision(seal:unknown,local:Assignments|undefined,mail:string|undefined,sources:ReturnType<typeof references>){
+    return hash([version,seal,local,mail,sources.map(s=>s.fingerprint)])
+  }
   function snapshot(){
     reconcile()
     const state=host.state(),project=state.selected
@@ -137,10 +140,11 @@ export function execution(host:Host){
     const sender=box&&{from:box.from,recipients:box.recipients}
     const learned=ledger.learning?.find(e=>e.project===project)
     const book=ledger.books?.find(b=>b.project===project)
+    const sources=project&&(scope||book)?references(state,project,ledger.jobs,now()):[]
     return {project,local,sender,
-      follow:project&&(scope||book)?panel(book,references(state,project,ledger.jobs,now()),!scope):undefined,
+      follow:project&&(scope||book)?panel(book,sources,!scope):undefined,
       negotiation:scope||learned?{...review(learned),paused:!scope}:undefined,
-      token:hash([version,scope&&scope.seal,local,box?.version]),
+      token:revision(scope&&scope.seal,local,box?.version,sources),
       resources:project?resources.status(project):undefined,
       jobs:ledger.jobs.filter(j=>j.project===project).map(({seal,mail,roles,receipt,...item})=>structuredClone({...item,
         received:receipt&&{from:receipt.from,ended:receipt.ended,reply:receipt.reply&&{
@@ -225,6 +229,15 @@ export function execution(host:Host){
   function change(cmd:Command,current:()=>boolean=()=>true){
     const status=snapshot(),time=now()
     requireThat(!closed&&cmd.project&&cmd.project===status.project&&cmd.token===status.token,'Work changed. Review it again.')
+    if(cmd.op==='scanFollow'){
+      shape(cmd,cmd.target==='draft'?'approved,draft,op,project,target,token':'approved,op,project,target,token')
+      const state=host.state()
+      requireThat(cmd.approved===true&&current()&&state.personal&&inspect(state,cmd.project,time)&&typeof cmd.target==='string')
+      const result=scan(ledger.books?.find(b=>b.project===cmd.project),references(state,cmd.project,ledger.jobs,time),cmd.target,cmd.draft)
+      const live=snapshot()
+      requireThat(current()&&live.token===cmd.token&&live.project===cmd.project)
+      return {...live,scan:result}
+    }
     if(cmd.op==='exportFollow'){
       shape(cmd,'approved,id,op,project,token')
       const book=ledger.books?.find(b=>b.project===cmd.project)
@@ -256,7 +269,8 @@ export function execution(host:Host){
       requireThat(scope&&cmd.approved===true&&cmd.task&&typeof due==='number'&&Number.isSafeInteger(due)&&
         due>=time&&due<scope.until&&ledger.jobs.length<50,'Choose a future time before sources expire, within seven days. Remove old work if the list is full.')
       const box=cmd.task.kind==='outreach'?host.outbox?.():undefined
-      if(box)requireThat(hash([version,scope.seal,status.local,box.version])===status.token)
+      if(box)requireThat(revision(scope.seal,status.local,box.version,
+        references(host.state(),cmd.project,ledger.jobs,now()))===status.token)
       const task=taskSpec(cmd.task,box)
       requireThat(task.kind!=='schedule'||status.local,'Choose an available local model for all roles to schedule work.')
       let receipt:Receipt|undefined,until=scope.until

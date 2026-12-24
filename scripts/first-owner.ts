@@ -188,7 +188,9 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
               requireThat(result.follow)
               return result.follow
             },current)
-            res.end(JSON.stringify({...queue.snapshot(),groups}))
+            const status=queue.snapshot()
+            const found=await queue.change({op:'scanFollow',approved,token:status.token,project,target:'messages'},current)
+            res.end(JSON.stringify({...found,groups}))
             return
           }
           const result=await queue.change(command,current)

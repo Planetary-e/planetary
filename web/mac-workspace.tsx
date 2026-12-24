@@ -1,5 +1,5 @@
 import {followIntent,type FollowOpen} from './mac-follow.tsx'
-import {ProjectActions} from './mac-actions.tsx'
+import {ProjectActions,type Wording} from './mac-actions.tsx'
 import {useMacChat} from './mac-chat.tsx'
 import {ModelChoices} from './mac-models.tsx'
 import {hybrid,localNames,localModel,macRoles} from '../src/eight/mac-roles.ts'
@@ -39,6 +39,7 @@ export function MacWorkspace(props:Props){
   const [drafts,setDrafts]=useState<Record<string,string>>({})
   const [choice,choose]=useState('')
   const [extras,more]=useState(false)
+  const [wording,showWording]=useState<Wording>()
   const follow=useRef<FollowOpen>(null)
   const field=useRef<HTMLTextAreaElement>(null)
   const first=!goals.length
@@ -85,7 +86,7 @@ export function MacWorkspace(props:Props){
     else if(!submitted.cloud&&useLocal)void local.ask(work.id,submitted.goal)
   },[submitted,busy,work?.id])
   const chatting=!!job&&local.canTalk
-  const intent=node&&work&&!connected&&!work.closed?followIntent(text):undefined
+  const intent=node&&work&&!connected&&!work.closed?followIntent(text,wording?.project===work.id?wording.frames:[]):undefined
   const action=intent?'Review follow-ups on this Mac':usingPlan?direct.ready?'Send to ChatGPT':work?'Use ChatGPT':'Start project':chatting?'Ask the Talker':useLocal?custom?'Ask with Custom':'Ask Gemma on this Mac':!work?'Start project':ask?'Review request':'Continue'
   const placeholder=chatting?'Ask about progress or a term…':!work?'What would you like to accomplish?':useLocal?'Message Planetary…':ask?'What would you like help with?':'Ask about your records or add a next step…'
 
@@ -312,7 +313,7 @@ export function MacWorkspace(props:Props){
             {connected&&<button className="session" onClick={()=>open('people')}>Active collaboration · Review or end session <Icon name="right"/></button>}
             {work?<><header className="bar">
               <ProjectIcon index={goals.findIndex(g=>g.id===work.id)}/><h2 className="grow ell" title={work.goal}>{work.goal}</h2>
-              {node&&!connected&&!work.closed&&<ProjectActions openFollow={follow} key={work.id} node={node} project={work.id}
+              {node&&!connected&&!work.closed&&<ProjectActions showWording={showWording} openFollow={follow} key={work.id} node={node} project={work.id}
                 seed={work.thread?.at(-1)?.answer??''} insert={!text&&!local.running?resume:undefined}/>}
               <button className="icon" aria-label="Project people"  onClick={()=>open('people')}><Icon name="people"/></button>
               <button className="light" onClick={()=>open('plan')}><Icon name="plan"/>Plan</button>
