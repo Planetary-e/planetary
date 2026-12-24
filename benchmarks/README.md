@@ -1,5 +1,7 @@
 # Reproducible evaluation
 
+[Analysis instruments](../docs/experiments/EXP-153.md) use the same Doer loop for initial and fresh work. Run [offline arithmetic and owner checks](../tests/ten-sheet.cases.ts) and [guest checks](../tests/ten-blank.cases.ts). Keep numerical accuracy, coverage, label validity and narrative usefulness separate.
+
 For [executable knowledge](../RESEARCH.md#testing-executable-knowledge), distinguish a hand-written control from a method produced through experience. Record the version, creation and upkeep costs, matched cases and behavior after disabling the method. Report guest outcomes separately. This is a proposed comparison with no new benchmark result.
 
 The [loop comparison](../docs/experiments/EXP-141.md) includes [per-case measurements](loop-screen-v1.json) and an [offline report](../scripts/loops/README.md).

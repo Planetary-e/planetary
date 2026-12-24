@@ -6,6 +6,10 @@ Product direction · 24 December 2026 · [Decision 121](decisions/121-crystalliz
 
 Think of a calculator. People discovered a method, checked it and built it into an instrument. Later generations can use the method without deriving it each time. A tool preserves part of what its makers learned. It can also preserve a mistake. Planetary should let people and agents accumulate, question and improve that kind of knowledge together.
 
+## A newly encountered need can be enough
+
+A question about unfamiliar numbers may justify writing an instrument immediately. It might calculate once and disappear. When the method is useful again, its owner can keep it, ask for a revision or offer someone a blank copy. [The first implementation](alpha-10.md#turn-a-question-into-a-tool) shares operations between agent execution, an owner view and a guest file. A future client assistant built from authorized materials would additionally need audience-specific access, evidence checks, escalation, maintenance and a supported channel. Giving someone software, letting them call a service and granting them access to private knowledge are separate decisions.
+
 ## From conversation to capability
 
 Consider a practitioner who works with clients and occasionally consults another professional. Each client has a separate relationship with the practitioner. Being shown together in the practitioner's private overview gives them no visibility into each other. A client asking a question, a colleague advising and a group making a decision each call for different rights and responsibilities.

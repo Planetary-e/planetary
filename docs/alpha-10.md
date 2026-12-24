@@ -1,4 +1,45 @@
-# Alpha 10 · Who is waiting?
+# Alpha 10 · Instruments for people and agents
+
+## Turn a question into a tool
+
+### Try the real generated program without an account
+
+Run `node --experimental-transform-types scripts/ten-kit.ts` from the repository root with Node 24. Open **Calculation.html** in the printed temporary directory. Select **Open numeric CSV** (the file picker) and **Example-1.csv**. Select **Calculate**. The first series ends at −4,705 and the second result is 58,745. Open **Example-2.csv** for the same fictional company with a thirteenth month. Its latest result is 8,780. The sum of 67,525 now spans thirteen months. Examples 3 and 4 belong to different fictional companies. No model or network is needed.
+
+This is the actual program from [EXP-153](experiments/EXP-153.md). Its columns are month number, revenue, payroll, advertising and rent in that order. Amounts are fictional whole euros. The definition omits those names, the rows and all original labels. The guest can review calculations, supply their own numbers and keep the file. Only share a file you trust. There is no remote recall.
+
+### Create a new tool in the Mac app
+
+In a personal project with an authorized assistant, paste the question and table together. This uses the selected inference service. Use fictional material only. The table counts toward the 1,200-character composer limit in an existing project.
+
+```text
+Help me understand how my company is performing, identify what is going wrong and determine what I should do next. Fictional monthly figures in euros.
+period,revenue,payroll,advertising,rent
+1,43120,24800,4080,4820
+2,44790,24800,4360,4820
+3,42865,25150,3850,4820
+4,46575,25150,6510,4820
+5,45690,25150,8250,4820
+6,45840,25800,9710,4820
+7,49210,25800,11730,5090
+8,48160,25800,13850,5090
+9,50135,26550,15625,5090
+10,52490,26550,19420,5090
+11,50820,26550,22390,5090
+12,51895,26550,24960,5090
+```
+
+The agent can choose to calculate, answer directly or ask a question. If the Reviewer accepts an analysis, open **Actions · New tool**. Review the formulas, units and period. Choose **Use this tool** or **Dismiss tool**. To change it, ask for the revised calculation with the table again. A new approved version retains one previous version.
+
+- To calculate privately, paste just a matching numeric CSV with its header into the project composer and check for **Run table on this Mac**. Alternatively use **Actions → Try new numbers** for up to 120 rows. The last saved results are replaced. Reuse does not generate advice.
+- **Manage tool** restores or disables the active version. **Forget tool and results** removes all versions. The existing conversation and downloaded copies remain. The ledger expires within seven days.
+- **Share a blank copy** downloads an offline HTML page. The recipient may choose **Keep a blank copy** to copy the definition. In their own project they can use **Actions → Tools for your numbers → Bring a tool from someone else**, provide their own sample CSV and check the preview. The kit includes **Definition.json** for the same purpose. Reject any incorrect mapping. The optional Resonance exercise is separate from Mac file exchange.
+
+### Verify with synthetic inputs
+
+Run `npm run test:alpha:10` with local Chromium, then `node --experimental-transform-types --test --test-name-pattern='personal composer' tests/eight-mac.cases.ts`. Unset model test flags. For independent processes on macOS, follow the [transfer setup](alpha-10-transfer.md) and run `npm run test:alpha:10:transfer`. The table case uses the same pinned Resonance channel, disposable processes and synthetic approvals. No live subscription is involved.
+
+## Who is waiting?
 
 A separate [local two-node trial](alpha-10-transfer.md) exercises the same definition across Resonance. It uses synthetic owners, process isolation and real loopback transport.
 
