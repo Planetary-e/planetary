@@ -219,7 +219,8 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           }else{
             if(command.kind==='ask')requireThat(!!command.chat===!!eight?.status().config.macChat)
             agent.submit(command,desktop(display(state,now)),current,roles,record,meter,command.kind==='ask'?queue?.negotiation(command.project):undefined,
-              'project',command.kind==='ask'&&queue?.occupied(command.project))
+              'project',command.kind==='ask'&&queue?.occupied(command.project),
+              command.kind==='ask'?queue?.findPrograms(command.project):undefined)
           }
           res.setHeader('Content-Type','application/json')
           res.end(JSON.stringify(localStatus()))
@@ -358,6 +359,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           clearPending()
           try{
             const signal=AbortSignal.any([control.signal,AbortSignal.timeout(60000)])
+            queue?.revokeGuest()
             await connections.apply(command,display(state,now),signal)
             requireThat(!signal.aborted&&revision===issued)
           }catch(error){if(control.signal.aborted)await connections.close();throw error}

@@ -1,0 +1,187 @@
+import {useState} from 'react'
+import type {Invitation as Guest} from '../src/eight/record-guest.ts'
+import type {SoftwareBook, SoftwareAction} from '../src/eight/software.ts'
+import type {Inputs, Definition} from '../src/tools/software.ts'
+import {layout,projectRows,records} from '../src/tools/record-view.ts'
+import {SymbolIcon as Icon} from './mac-art.tsx'
+import './mac-records.css'
+
+export type {Guest}
+type Props={active:NonNullable<SoftwareBook['active']>,act:(action:SoftwareAction)=>void,guest?:Guest,draft?:(value:string)=>void}
+const label=(key:string)=>key.replace(/_/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^[a-z]/,s=>s.toUpperCase())
+const display=(value:Inputs[string])=>typeof value==='boolean'?value?'Yes':'No':String(value)
+function disclosure(fields:Definition['fields'],guest:string[]){
+  return guest.map(k=>label(k)+' ('+{string:'text',number:'number',boolean:'yes or no'}[fields[k]]+')').join(', ')
+}
+
+export function RecordPreview({offer}:{offer:NonNullable<SoftwareBook['offer']>}){
+  const spec=layout(offer.program)
+  return <>
+    <p>{spec.purpose}</p>
+    <div className="record-tabs">{spec.views.map((v,i)=><span key={i}>{v.title}</span>)}</div>
+    {spec.guest&&<small>You can ask for {disclosure(offer.program.fields,spec.guest)}. Keeping this tool sends nothing.</small>}
+  </>
+}
+
+function downloadEmail(email:string){
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([email],{type:'message/rfc822'}))
+  a.download='test-request.eml'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+
+function Invitation({active,act,guest,fields,review}:{fields:string[],review:()=>void}&Props){
+  const [notice,warn]=useState('')
+  const id=active.id
+  async function load(file:File){
+    try{
+      if(!file.size||file.size>49152||!file.name.toLowerCase().endsWith('.eml'))throw Error()
+      const raw=btoa(String.fromCharCode(...new Uint8Array(await file.arrayBuffer())))
+      act({kind:'reply',id,raw})
+    }catch{warn('Choose a test reply in .eml format up to 48 KB.')}
+  }
+  if(guest&&guest.id!==id)return <small>Finish the current guest request before opening another one.</small>
+  if(!guest)return <details className="record-invite">
+    <summary><Icon name="mail"/> Ask for an update</summary>
+    <form className="exec-form" onSubmit={event=>{
+      event.preventDefault()
+      const data=new FormData(event.currentTarget)
+      act({kind:'invite',id,to:String(data.get('to')),question:String(data.get('question')).trim(),blank:data.has('blank')})
+    }}>
+      <small>Local rehearsal only. No email will be sent. Your guest can respond by test email or fill out a form on this Mac.</small>
+      <label>Test recipient<input type="email" placeholder="person@example.test" name="to" required pattern="[A-Za-z0-9._+\-]{1,48}@example\.test" title="Use a fictional address ending in @example.test"/></label>
+      <label>Question<input name="question" placeholder="What would you like to ask?" required pattern=".*\S.*" maxLength={240}/></label>
+      <small>The form shows your question and asks for {disclosure(active.program.fields,fields)}. Your records stay private.</small>
+      <label className="record-check"><input type="checkbox" name="blank"/>Allow the guest to try a blank example</label>
+      <button type="submit">Prepare test request</button>
+    </form>
+  </details>
+  const received=!!guest.reply||!!guest.body
+  return <section className="record-request" aria-label="Guest request">
+    <strong>{received?'Response to review':'Waiting for a response'}</strong>
+    <small>{guest.to} · Until {new Date(guest.until).toLocaleString()}</small>
+    <p>{guest.question}</p>
+    {received?<>
+      <small>Unverified response. Check the sender and complete any missing information.</small>
+      {guest.body&&<p className="tool-output">{guest.body}</p>}
+      {guest.reply&&<Values row={guest.reply}/>}
+      <button onClick={review}>Review and add</button>
+    </>:<>
+      <div className="exec-buttons">
+        <button onClick={()=>downloadEmail(guest.email)}>Download test email</button>
+        <a href={guest.url} target="_blank" rel="noopener noreferrer">Open guest form</a>
+      </div>
+      <div>Access code <code>{guest.pin}</code></div>
+      <small>Keep this code separate from the invitation. The email omits it.</small>
+      <label>Load a test email reply
+        <input type="file" accept=".eml" onChange={event=>{
+          const file=event.target.files?.[0]
+          event.target.value=''
+          if(file)void load(file)
+        }}/>
+      </label>
+      {notice&&<p role="alert">{notice}</p>}
+    </>}
+    <button className="sheet-forget" onClick={()=>act({kind:'revoke',id})}>{received?'Discard response':'Revoke request'}</button>
+  </section>
+}
+
+function Values({row}:{row:Inputs}){
+  return <dl className="record-data">{Object.entries(row).map(([field,value])=>
+    <div key={field}><dt>{label(field)}</dt><dd dir="auto">{display(value)}</dd></div>)}</dl>
+}
+function Editor({active,act,index,initial,cancel,guest}:{initial:Inputs,index?:number,cancel:()=>void}&Props){
+  return <form className="exec-form record-editor" onSubmit={event=>{
+    event.preventDefault()
+    const data=new FormData(event.currentTarget)
+    const input=Object.fromEntries(Object.entries(active.program.fields).map(([key,type])=>{
+      const value=String(data.get(key))
+      return [key,type==='boolean'?value==='yes':type==='number'?Number(value):value.trim()]
+    }))
+    act(index===undefined?{kind:'run',id:active.id,input}:{kind:'edit',id:active.id,index,input})
+  }}>
+    {guest?.body&&<><small>Check the reply and enter only what belongs here.</small><p className="tool-output">{guest.body}</p></>}
+    {Object.entries(active.program.fields).map(([key,type],i)=><label key={key}>{label(key)}
+      {type==='boolean'?<select name={key} required autoFocus={!i} defaultValue={initial[key]===undefined?'':initial[key]?'yes':'no'}>
+        <option value="">Choose…</option><option value="yes">Yes</option><option value="no">No</option>
+      </select>:type==='string'?<textarea name={key} rows={2} maxLength={500} required autoFocus={!i}
+        defaultValue={String(initial[key]??'')}/>:<input name={key} type="number" step="any"
+        defaultValue={String(initial[key]??'')} autoFocus={!i} required/>}
+    </label>)}
+    <div className="exec-buttons"><button type="button" onClick={cancel}>Cancel</button>
+      <button className="primary" type="submit">{index===undefined?'Save entry':'Save changes'}</button></div>
+  </form>
+}
+
+function Revision({active,draft}:Props){
+  const {name,fields}=active.program
+  const spec=layout(active.program)
+  const base='Update my records tool '+JSON.stringify(name)+'. Keep the same name and fields ('+
+    Object.entries(fields).map(([field,type])=>field+' '+type).join(', ')+'). '
+  const views=spec.views.map(v=>v.title+' shows '+v.show.join(', ')+
+    (v.where?' where '+v.where.field+' '+v.where.op+' '+JSON.stringify(v.where.value):'')+
+    (v.groupBy?' grouped by '+v.groupBy:'')).join('. ')
+  const full=base+views+'. '+(spec.guest?'Guest fields are '+spec.guest.join(', ')+'. ':'')
+  const concise=full.length>950
+  const prompt=(concise?base:full)+'Change this view so that '
+  return <div className="record-revision">
+    <button disabled={!draft} onClick={()=>draft?.(prompt)}><Icon name="note"/>Change this view</button>
+    <small>{!draft?'Finish your current message or task first.':concise?
+      'Draft the name and field types. Describe your layout in the message.':
+      'Draft the name, fields and layout without your entries. Review before sending.'}</small>
+  </div>
+}
+
+export function Records({active,act,guest,draft}:Props){
+  const [choice,choose]=useState(0)
+  const [query,search]=useState('')
+  const [edit,write]=useState<{index?:number,initial:Inputs}>()
+  const [deleting,confirm]=useState<number>()
+  const spec=layout(active.program)
+  const state=active.result?.state??{}
+  const rows=records(active.program,state)
+  const all={title:'All entries',rows,groupBy:undefined}
+  const views=[all,...projectRows(active.program,state)]
+  const selected=views[choice]??all
+  const request=guest?.id===active.id
+  const items=selected.rows.map((row,index)=>({row,index}))
+    .filter(({row})=>Object.values(row).some(value=>display(value).toLowerCase().includes(query.trim().toLowerCase())))
+  const groups=new Map<string,typeof items>()
+  for(const item of items){
+    const title=selected.groupBy?display(item.row[selected.groupBy]):''
+    if(!groups.has(title))groups.set(title,[])
+    groups.get(title)!.push(item)
+  }
+  return <div className="records">
+    <p>{spec.purpose}</p>
+    {edit?<Editor active={active} act={act} guest={request?guest:undefined} {...edit} cancel={()=>write(undefined)}/>:<>
+      {spec.guest&&<Invitation active={active} act={act} guest={guest} fields={spec.guest}
+        review={()=>write({initial:guest?.reply??{}})}/>}
+      <div role="group" aria-label="Views" className="record-tabs">
+        {views.map(({title,rows},i)=><button key={i} aria-pressed={i===choice} onClick={()=>{choose(i);search('');confirm(undefined)}}>
+          {title} <span>{rows.length}</span></button>)}
+      </div>
+      <div className="record-bar">
+        {!!rows.length&&<input type="search" aria-label="Search this view" placeholder="Search this view" value={query} onChange={e=>{search(e.target.value);confirm(undefined)}}/>}
+        {!guest&&<button className="primary" onClick={()=>write({initial:{}})}><Icon name="plus"/>Add entry</button>}
+      </div>
+      {!items.length?<small role="status">{!rows.length?'Your first entry will appear here.':query?'No matches in this view.':'No entries in this view yet.'}</small>:
+        <div className="record-list">
+          {Array.from(groups,([title,entries])=><div key={title}>
+            {title&&<h3>{title} · {entries.length}</h3>}
+            {entries.map(({row,index})=><div className="record-row" key={index}>
+              <Values row={row}/>
+              {!guest&&selected===all&&<div className="exec-buttons">
+                {deleting===index?<><span>Remove this entry?</span><button onClick={()=>confirm(undefined)}>Cancel</button>
+                  <button className="sheet-forget" onClick={()=>act({kind:'remove',id:active.id,index})}>Yes, remove</button></>:
+                  <><button onClick={()=>write({index,initial:row})}>Edit</button>
+                    <button className="sheet-forget" onClick={()=>confirm(index)}>Remove</button></>}
+              </div>}
+            </div>)}
+          </div>)}
+        </div>}
+      {guest?<small>Changing tools or projects ends the test request. Review or revoke it first.</small>:<Revision active={active} act={act} draft={draft}/>}
+    </>}
+  </div>
+}

@@ -1,9 +1,11 @@
 import {useRef,useState} from 'react'
+import {RelatedTools} from './mac-related.tsx'
+import {Records,RecordPreview,type Guest} from './mac-records.tsx'
 import type {SoftwareBook,SoftwareAction} from '../src/eight/software.ts'
 import type {Inputs} from '../src/tools/software.ts'
 
 function language(runtime:string){
-  return runtime==='monty-1'?'Python · Monty':runtime==='quickjs-1'?'JavaScript · QuickJS':'Unavailable runtime'
+  return runtime==='records-1'?'Interactive view':runtime==='monty-1'?'Python · Monty':runtime==='quickjs-1'?'JavaScript · QuickJS':'Unavailable runtime'
 }
 
 function ToolForm({active,act}:{active:NonNullable<SoftwareBook['active']>,act:(action:SoftwareAction)=>void}){
@@ -61,43 +63,68 @@ function ToolForm({active,act}:{active:NonNullable<SoftwareBook['active']>,act:(
   </form>
 }
 
-export function SoftwarePanel({book,act}:{book:SoftwareBook,act:(action:SoftwareAction)=>void}){
-  const {offer,active,previous}=book
+type Props={book:SoftwareBook,act:(action:SoftwareAction)=>void,guest?:Guest,selected?:string,draft?:(value:string)=>void}
+
+const keyOf=(name:string)=>name.normalize('NFKC').trim().toLowerCase()
+export function SoftwarePanel({book,act,guest,selected,draft}:Props){
+  const {offer}=book
+  const tools=[book,...book.others??[]]
+  const previous=offer&&tools.find(t=>t.active&&keyOf(t.active.program.name)===keyOf(offer.program.name))?.active
   return <>
-    {offer&&<section className="project-sheet" aria-label="Proposed tool">
+    {offer&&(!selected||selected===offer.id)&&<section className="project-sheet" aria-label="Proposed tool">
       <small>New tool · Preview · {language(offer.program.runtime)}</small>
       <strong>{offer.program.name}</strong>
+      {offer.origin&&<small>Blank copy from another project. Its entries expire if the original is removed or rolled back past this version.</small>}
       {offer.learnedFrom&&<p>You’ve done similar work three times. This version matched two earlier answers. Check the example before keeping it.</p>}
+      {offer.program.runtime==='records-1'&&<RecordPreview offer={offer}/>}
       <details>
         <summary>Example inputs and code</summary>
         <pre>{JSON.stringify(offer.example,null,2)}</pre>
         <pre>{offer.program.code}</pre>
       </details>
       <small>Example output · Unverified</small><p className="tool-output">{offer.text}</p>
-      <small>The example ran twice. Check the result before relying on it. Start empty and save changes in this project on this Mac until {new Date(offer.until).toLocaleDateString()} at the latest.</small>
-      {active&&<small>Replaces {active.program.name}. You can restore that version.</small>}
+      <small>The example ran twice. Check the result before relying on it. This project keeps data on this Mac until {new Date(offer.until).toLocaleString()} at the latest.</small>
+      {previous&&<small>Updates {previous.program.name}. {offer.program.runtime==='records-1'?'Keep the same fields to carry your entries forward.':'The new version starts with empty data.'} You can restore the previous version.</small>}
+      {previous&&!previous.origin&&previous.program.runtime==='records-1'&&
+        <strong>Existing copies in other projects keep their own layout and entries.</strong>}
       <div className="exec-buttons">
         <button onClick={()=>act({kind:'adopt',id:offer.id})}>Keep this tool</button>
         <button onClick={()=>act({kind:'dismiss',id:offer.id})}>Dismiss tool</button>
       </div>
     </section>}
-    {active&&<section className="project-sheet" aria-label="Saved tool">
-      <strong>{active.program.name}</strong>
-      <small>{language(active.program.runtime)} · {active.runs} runs · Available until {new Date(active.until).toLocaleString()} at the latest</small>
-      {active.result&&<><small>Tool output · Cannot approve actions</small><p role="status" className="tool-output">{active.result.text}</p></>}
-      <ToolForm key={active.id} active={active} act={act}/>
-      <details>
-        <summary>Saved data and code</summary>
-        {active.learnedFrom&&<small>Suggested after two matching earlier results in this project.</small>}
-        <pre>{JSON.stringify(active.result?.state??{},null,2)}</pre>
-        <pre>{active.program.code}</pre>
-        <small>Only these inputs and this tool’s saved data are used. Removing a tool leaves the conversation in place.</small>
-        <div className="exec-buttons">
-          <button onClick={()=>act({kind:'undo',id:active.id})}>{previous?'Restore '+previous.program.name:'Disable this tool'}</button>
-          <button onClick={()=>act({kind:'reset',id:active.id})}>Clear data and previous version</button>
-          <button className="sheet-forget" onClick={()=>act({kind:'forget',id:active.id})}>Delete all versions and data</button>
-        </div>
-      </details>
-    </section>}
+    {tools.map(({active,previous})=>active&&(!selected||selected===active.id)&&
+      <section key={active.id} className="project-sheet" aria-label="Saved tool">
+        {!selected&&<strong>{active.program.name}</strong>}
+        {active.disabled?<div className="exec-status"><strong>Paused</strong>
+          <button onClick={()=>act({kind:'toggle',id:active.id})}>Resume tool</button></div>:
+          active.program.runtime==='records-1'?
+            <>
+              <Records active={active} act={act} guest={guest} draft={draft}/>
+              {!guest&&<RelatedTools active={active} book={book} act={act}/>}
+            </>:
+            <>
+              {active.result&&<><small>Tool output · Cannot approve actions</small><p role="status" className="tool-output">{active.result.text}</p></>}
+              <ToolForm key={active.id} active={active} act={act}/>
+            </>}
+        {active.origin&&<small>Copy · Removing or replacing the original also removes this copy and its entries.</small>}
+        <small>{language(active.program.runtime)} · {active.runs} {active.runs===1?'run':'runs'} · Available until {new Date(active.until).toLocaleString()} at the latest</small>
+        <details>
+          <summary>Saved data and code</summary>
+          <small>Version {active.edition??1}{active.ms!==undefined&&' · '+Math.ceil(active.ms)+' ms total processing time'}</small>
+          {active.learnedFrom&&active.program.runtime!=='records-1'&&<small>Suggested after two matching earlier results in this project.</small>}
+          <pre>{JSON.stringify(active.result?.state??{},null,2)}</pre>
+          <pre>{active.program.code}</pre>
+          <small>Only these inputs and this tool’s saved data are used. Removing a tool leaves the conversation in place.</small>
+          {!active.origin&&active.program.runtime==='records-1'&&
+            <strong>Deleting or replacing this tool also deletes its blank copies in other projects and their saved entries.</strong>}
+          <div className="exec-buttons">
+            {!active.disabled&&<button onClick={()=>act({kind:'toggle',id:active.id})}>Pause tool</button>}
+            {previous&&!active.origin&&active.program.runtime==='records-1'&&<small>Restoring removes copies made from this version, including their entries.</small>}
+            {previous&&<button onClick={()=>act({kind:'undo',id:active.id})}>Restore {previous.program.name}</button>}
+            <button onClick={()=>act({kind:'reset',id:active.id})}>Clear data and previous version</button>
+            <button className="sheet-forget" onClick={()=>act({kind:'forget',id:active.id})}>Delete all versions and data</button>
+          </div>
+        </details>
+      </section>)}
   </>
 }

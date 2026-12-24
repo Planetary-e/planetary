@@ -10,6 +10,7 @@
   "scripts": {
     "build:mac": "npm run build && node macos/build.mjs",
     "install:mac": "npm run build:mac && swift macos/install.swift",
+    "test:alpha:11": "vite build web && node --experimental-transform-types --test tests/eleven-*.cases.ts",
     "test:alpha:10:transfer": "node --experimental-transform-types --test tests/ten-transfer.local.mjs",
     "test:alpha:10": "vite build web && node --experimental-transform-types --test tests/ten-*.cases.ts",
     "test:mac": "npm run build && node macos/build.mjs --test",

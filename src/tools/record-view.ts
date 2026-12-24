@@ -1,0 +1,78 @@
+import type {Definition,Inputs,State} from './software.ts'
+import {line,requireThat} from '../policy.ts'
+import {shape} from './contract.ts'
+
+export const recordInstructions='For repeatable structured entries consider question records instead. Each input appends one record. Same evidence format (nonempty text up to 500 characters). Put JSON in proposal: {"purpose":"short purpose and limits","views":[{"title":"short name","show":["field"]}]}. 1-6 views. Optional keys per view: groupBy (one shown field), where: {field,op,value} for is, contains (text), before or atLeast (numbers). Optional top-level guest: array of field names suitable for an external person to fill. No permissions or messages. Use neutral field names and examples without identifying data. Reuse an existing tool when sufficient. To revise a view keep the name and field types identical. Never claim an installation or send. '
+
+type Condition={field:string,op:'is'|'contains'|'before'|'atLeast',value:Inputs[string]}
+export type View={title:string,show:string[],where?:Condition,groupBy?:string}
+export type Layout={purpose:string,views:View[],guest?:string[]}
+
+// The same finite grammar is interpreted by the host and the trusted React UI.
+// No arbitrary expressions, markup, URLs, callbacks or other project identifiers.
+export function layout(program:Definition){
+  requireThat(program.runtime==='records-1')
+  const spec:Layout=JSON.parse(program.code)
+  shape(spec,spec?.guest===undefined?'purpose,views':'guest,purpose,views')
+  line(spec.purpose,240)
+  requireThat(!/\p{Cf}/u.test(spec.purpose+line(program.name,100)))
+  const field=(k:string)=>typeof k==='string'&&Object.hasOwn(program.fields,k)
+  function columns(list:string[]){
+    requireThat(Array.isArray(list)&&list.length>0&&list.length<=5&&new Set(list).size===list.length&&list.every(field))
+  }
+  if(spec.guest!==undefined)columns(spec.guest)
+  requireThat(Array.isArray(spec.views)&&spec.views.length>0&&spec.views.length<=6)
+  const titles=new Set<string>()
+  for(const view of spec.views){
+    shape(view,(view?.groupBy===undefined?'':'groupBy,')+'show,title'+(view?.where===undefined?'':',where'))
+    const title=line(view.title,64)
+    requireThat(!titles.has(title)&&! /\p{Cf}/u.test(title))
+    titles.add(title)
+    columns(view.show)
+    if(view.groupBy!==undefined)requireThat(view.show.includes(view.groupBy))
+    if(view.where!==undefined){
+      shape(view.where,'field,op,value')
+      const {field:k,op,value}=view.where
+      requireThat(field(k)&&typeof value===program.fields[k])
+      if(typeof value==='string')line(value,120)
+      if(typeof value==='number')requireThat(Number.isFinite(value))
+      requireThat(op==='is'||op==='contains'&&typeof value==='string'||
+        (op==='before'||op==='atLeast')&&typeof value==='number')
+    }
+  }
+  return spec
+}
+
+export function checkedInput(fields:Definition['fields'],input:Inputs){
+  requireThat(input&&Object.getPrototypeOf(input)===Object.prototype&&Object.keys(input).length===Object.keys(fields).length)
+  for(const [k,type] of Object.entries(fields)){
+    const v=input[k]
+    requireThat(Object.hasOwn(input,k)&&typeof v===type&&
+      (typeof v==='string'?v.trim()&&v.length<=500&&!/[\x00-\x08\x0b-\x1f\x7f\p{Cf}]/u.test(v):
+        typeof v==='number'?Number.isFinite(v):typeof v==='boolean'),'Check the missing or invalid fields.')
+  }
+}
+
+export function records(program:Definition,state:State):Inputs[]{
+  const rows=state.rows
+  if(!Object.keys(state).length)return []
+  shape(state,'rows')
+  requireThat(Array.isArray(rows)&&rows.length<=100)
+  for(const row of rows)checkedInput(program.fields,row)
+  return rows
+}
+
+export function projectRows(program:Definition,state:State){
+  const rows=records(program,state)
+  return layout(program).views.map(({title,show,where,groupBy})=>{
+    const visible=rows.filter(row=>{
+      if(!where)return true
+      const {field,op,value}=where,v=row[field]
+      if(op==='is')return v===value
+      if(op==='contains')return String(v).toLowerCase().includes(String(value).toLowerCase())
+      return op==='before'?v<value:v>=value
+    }).map(row=>Object.fromEntries(show.map(k=>[k,row[k]])) as Inputs)
+    if(groupBy)visible.sort((a,b)=>String(a[groupBy]).localeCompare(String(b[groupBy])))
+    return {title,rows:visible,groupBy}
+  })
+}

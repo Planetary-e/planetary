@@ -1,0 +1,230 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {mkdtempSync,readFileSync,realpathSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {chromium,type Page} from 'playwright'
+import {firstOwner} from '../scripts/first-owner.ts'
+import {probe,roleProbe} from '../src/eight/qualification.ts'
+
+// A scripted author checks the actual app and local execution. No inference or external delivery.
+const original='Make a tool to collect weekly answers.'
+const requests=[original,'Give me a second tool to find unavailable rooms.','Group weekly answers by urgency.']
+const names=['Weekly answers','Room availability','Weekly answers']
+function proposal(i:number){
+  const example=i===1?{alias:'Fictional',answer:'No news'}:{alias:'Fictional',answer:'No news',urgent:false}
+  const views=i===1?[{title:'Unavailable',show:['answer'],where:{field:'answer',op:'contains',value:'unavailable'}}]:[
+    {title:'Urgent',show:['alias','answer'],where:{field:'urgent',op:'is',value:true}},
+    ...(i===2?[{title:'By urgency',show:['alias','urgent'],groupBy:'urgent'}]:[])]
+  const definition={purpose:'Review fictional updates.',views,...(i!==1&&{guest:['answer','urgent']})}
+  return {action:'build',question:'records',next:names[i],proposal:JSON.stringify(definition),evidence:JSON.stringify(example)}
+}
+
+async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count:()=>number)=>Promise<void>){
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  const dir=realpathSync(mkdtempSync(join(tmpdir(),'eleven-ui-')))
+  const before=process.env.PLANETARY_RUNTIME
+  process.env.PLANETARY_RUNTIME=dir
+  let calls=0
+  const app=await firstOwner(undefined,true,{},undefined,{},undefined,{
+    device:{os:'darwin',arch:'arm64',cpu:'fixture',ram:16,free:8,accelerator:'test',local:[]},
+    macConnection:()=>({status:()=>({state:'authorized',profile:'fixture',models:['sample'],displayNames:{sample:'Synthetic'}}),
+      async start(){throw Error()},async discover(){return ['sample']},
+      async generate(input){
+        calls++
+        const prompt=input.text
+        const fixed=prompt===probe('planning')?'{"answer":"10:20","evidence":["A","B","C"]}':
+          prompt===probe('understanding')?'{"answer":"wording","evidence":["B"]}':
+          prompt===probe('classification')?'{"answer":"compare","evidence":["B"]}':
+          prompt===roleProbe('verification')?'{"answer":"contradicted","evidence":["A","C"]}':
+          prompt.includes('mode (chat or delegate)')?'{"mode":"delegate","reply":"I’ll check."}':
+          prompt.includes('route (local')?'{"route":"local","question":""}':
+          prompt.includes('Return only JSON with decision')?'{"decision":"accept","feedback":"none"}':''
+        if(fixed)return {text:fixed,input:20,output:12}
+        const {objective,software}=JSON.parse(prompt.split('\n').at(-1)!)
+        const index=requests.indexOf(objective)
+        assert(index>=0)
+        const text=JSON.stringify(software?
+          {action:'answer',proposal:'Ready to review '+index+'.',question:'none',next:'none',evidence:'Example checked'}:
+          proposal(index))
+        return {text,input:20,output:12}
+      },async disconnect(){throw Error()},forget(){throw Error()},close(){}}),
+  },true)
+  try{
+    const page=await browser.newPage({viewport:{width:1100,height:800}})
+    page.setDefaultTimeout(7500)
+    const errors:string[]=[]
+    page.on('pageerror',err=>errors.push(err.message))
+    await page.route('**/*',route=>new URL(route.request().url()).origin===new URL(app.url).origin?route.continue():route.abort())
+    await page.addInitScript(()=>Object.defineProperty(window,'webkit',{value:{messageHandlers:{planetarySignIn:{postMessage(){throw Error()}}}}}))
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    await page.goto(app.url)
+    await press('ChatGPT')
+    await press('Use my existing Planetary sign-in')
+    await page.getByLabel(/I use a personal plan/).check()
+    await press('Approve once')
+    await page.getByText('ChatGPT subscription is ready.').waitFor()
+    await press('Close')
+    const make=async(index:number)=>{
+      const field=page.locator('.compose textarea')
+      await field.fill(requests[index])
+      await field.press('Enter')
+      if(index===0)await press('Use ChatGPT and send')
+      await page.getByText('Ready to review '+index+'.',{exact:true}).first().waitFor()
+      await press('Project actions')
+      await press('Keep this tool')
+      await page.getByRole('region',{name:'Proposed tool'}).waitFor({state:'hidden'})
+      await press('Close actions')
+    }
+    await make(0)
+    await run(page,make,()=>calls)
+    assert.deepEqual(errors,[])
+  }finally{
+    await app.close()
+    await browser.close()
+    if(before===undefined)delete process.env.PLANETARY_RUNTIME
+    else process.env.PLANETARY_RUNTIME=before
+    rmSync(dir,{recursive:true,force:true})
+  }
+}
+
+test('Interactive tools · same project, isolated records, migration, correction and pause',{timeout:45000},async()=>{
+  await rehearsal(async(page,make,count)=>{
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    const input=page.getByRole('textbox',{name:'Alias',exact:true})
+    await press('Tools & apps')
+    await page.locator('.instrument').filter({hasText:/^Weekly answers/}).click()
+    await press('Add entry')
+    await input.fill('Fictional One')
+    await page.getByRole('textbox',{name:'Answer',exact:true}).fill('Room unavailable')
+    await page.getByRole('combobox',{name:'Urgent',exact:true}).selectOption('yes')
+    await press('Save entry')
+    await press('Urgent 1')
+    await page.getByText('Room unavailable',{exact:true}).waitFor()
+    await page.getByLabel('Search this view').fill('Absent')
+    await page.getByText('No matches in this view.').waitFor()
+    const before=count()
+    await press('Change this view')
+    const composer=page.locator('.compose textarea')
+    const draft=await composer.inputValue()
+    assert(draft.includes(names[0])&&draft.includes('Urgent shows')&&draft.includes('urgent boolean'))
+    assert(!draft.includes('Fictional One')&&!draft.includes('Room unavailable'))
+    assert.equal(before,count())
+    await make(1)
+    await press('Tools & apps')
+    await page.locator('.instrument').filter({hasText:names[1]}).click()
+    assert(!await page.locator('dialog[open]').getByText('Fictional One').count())
+    await press('Close tool')
+    await page.locator('#rail .project').filter({hasText:original}).click()
+    await make(2)
+    const calls=count()
+    await page.reload()
+    await press('Tools & apps')
+    await page.locator('.instrument').filter({hasText:/^Weekly answers/}).click()
+    await page.getByText('Combine with another view',{exact:true}).click()
+    await press('Urgent → Room availability · Unavailable')
+    const linked=page.locator('section.record-list')
+    await linked.getByText('Room unavailable',{exact:true}).waitFor()
+    assert(!await linked.getByText('Fictional One').count())
+    await press('Unlink view')
+    await linked.waitFor({state:'hidden'})
+    await press('By urgency 1')
+    await page.getByText('Fictional One',{exact:true}).waitFor()
+    await press('All entries 1')
+    await press('Edit')
+    await input.fill('Fictional Two')
+    await press('Save changes')
+    await page.getByText('Fictional Two',{exact:true}).waitFor()
+    for(const width of [1100,375]){
+      await page.setViewportSize({width,height:760})
+      assert(await page.evaluate(()=>[...document.querySelectorAll('dialog[open],.records')].every(el=>el.scrollWidth<=el.clientWidth+1)))
+      if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'records-'+width+'.png')})
+    }
+    await page.getByText('Saved data and code').click()
+    await press('Pause tool')
+    await press('Resume tool')
+    await press('Remove')
+    await press('Yes, remove')
+    await page.getByText('Your first entry will appear here.').waitFor()
+    assert.equal(count(),calls)
+  })
+})
+
+test('Guest · an isolated browser submits only the authorized fields, owner reviews before saving',{timeout:40000},async()=>{
+  await rehearsal(async(page,_,count)=>{
+    const calls=count()
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    await press('Tools & apps')
+    await page.locator('.instrument').filter({hasText:/^Weekly answers/}).click()
+    await page.getByText('Ask for an update',{exact:true}).click()
+    await page.getByLabel('Test recipient').fill('reader@example.test')
+    await page.getByLabel('Question',{exact:true}).fill('Anything new about room bookings?')
+    await page.getByLabel('Allow the guest to try a blank example').check()
+    await press('Prepare test request')
+    const link=await page.getByRole('link',{name:'Open guest form'}).getAttribute('href')
+    const code=await page.locator('.record-request code').innerText()
+    assert(link&&new URL(link).hostname==='127.0.0.1'&&new URL(link).origin!==new URL(page.url()).origin)
+    const visitor=await page.context().browser()!.newPage({viewport:{width:375,height:720}})
+    await visitor.route('**/*',route=>new URL(route.request().url()).origin===new URL(link).origin?route.continue():route.abort())
+    try{
+      visitor.setDefaultTimeout(5000)
+      await visitor.goto(link)
+      assert(!(await visitor.locator('body').innerText()).includes('bookings'))
+      await visitor.getByLabel('Access code').fill(code)
+      await visitor.getByRole('button',{name:'Continue'}).click()
+      await visitor.getByLabel('answer',{exact:true}).fill('Pending <b>confirmation</b>')
+      assert.equal(await visitor.locator('[name=alias]').count(),0)
+      await visitor.getByRole('combobox',{name:'urgent'}).selectOption('yes')
+      await visitor.getByRole('button',{name:'Send response'}).click()
+      await visitor.getByText('Create my own version').click()
+      await visitor.getByLabel('Short answer').fill('Your answer')
+      await visitor.getByText('Blank structure').click()
+      assert.deepEqual(JSON.parse(await visitor.locator('pre').innerText()),{field1:'string',field2:'boolean'})
+    }finally{await visitor.close();await page.bringToFront()}
+    await page.getByText('Response to review').waitFor()
+    await page.getByRole('button',{name:'All entries 0'}).waitFor()
+    await press('Review and add')
+    assert.equal(await page.getByRole('textbox',{name:'Answer',exact:true}).inputValue(),'Pending <b>confirmation</b>')
+    await page.getByRole('textbox',{name:'Alias',exact:true}).fill('Fictional Three')
+    await press('Save entry')
+    await press('Urgent 1')
+    await page.getByText('Fictional Three',{exact:true}).waitFor()
+    assert.equal(await page.locator('.record-row b').count(),0)
+    assert.equal(count(),calls)
+  })
+})
+
+test('Guest · test mail separates the code and preserves an ambiguous reply for review',{timeout:35000},async()=>{
+  await rehearsal(async(page,_,count)=>{
+    const calls=count()
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    await press('Tools & apps')
+    await page.locator('.instrument').filter({hasText:/^Weekly answers/}).click()
+    await page.getByText('Ask for an update',{exact:true}).click()
+    await page.getByLabel('Test recipient').fill('reader@example.test')
+    await page.getByLabel('Question',{exact:true}).fill('Can you attend?')
+    await press('Prepare test request')
+    const downloading=page.waitForEvent('download')
+    await press('Download test email')
+    const file=await downloading
+    const raw=readFileSync(await file.path(),'utf8')
+    await file.delete()
+    const code=await page.locator('.record-request code').innerText()
+    assert(!raw.includes(code)&&raw.includes('Can you attend?')&&raw.includes('reader@example.test'))
+    const message=raw.match(/^Message-ID: (.+)$/m)![1]
+    const from=raw.match(/^From: (.+)$/m)![1]
+    const body='Perhaps. I can check on Friday.'
+    const reply=['From: reader@example.test','To: '+from,'In-Reply-To: '+message,'Message-ID: <next@example.test>',
+      'Subject: Re: A question for you','Content-Type: text/plain; charset=utf-8','',body,''].join('\r\n')
+    await page.getByLabel('Load a test email reply').setInputFiles({name:'reply.eml',mimeType:'message/rfc822',buffer:Buffer.from(reply)})
+    await page.getByText(body,{exact:true}).waitFor()
+    await press('Review and add')
+    await page.getByText(body,{exact:true}).waitFor()
+    assert.equal(await page.getByRole('textbox',{name:'Answer',exact:true}).inputValue(),'')
+    await press('Cancel')
+    await press('Discard response')
+    await page.getByText('Ask for an update',{exact:true}).waitFor()
+    await page.getByRole('button',{name:'All entries 0'}).waitFor()
+    assert.equal(count(),calls)
+  })
+})
