@@ -10,7 +10,7 @@ import {authorize} from '../src/policy.ts'
 import {digest} from '../src/tools/runner.ts'
 import {pack,synthesize,unpack,validate} from '../src/tools/follow.ts'
 import {revise,importTrial} from '../src/eight/follow.ts'
-import {followExchange} from '../src/tools/follow-exchange.mjs'
+import {followExchange,sheetExchange} from '../src/tools/follow-exchange.mjs'
 
 const examples=[
   {signal:'promise',label:'open'},{signal:'request',label:'open'},
@@ -174,6 +174,66 @@ test('Independent owners · discover, validate, reject, adopt, use and retire a 
     }
     t.diagnostic(JSON.stringify({packets:packets.length,bytes:Buffer.byteLength(file),checks:review.checks,
       elapsedMs:Date.now()-now,inferenceCalls:0,guestContacts:1,guestReplies:1}))
+  }finally{
+    await Promise.all([peer.close(),owner.close()])
+    rmSync(root,{recursive:true,force:true})
+  }
+})
+
+test('Two isolated owners exchange the actual Astra analysis program without the labels or either table',
+  {skip:!checkout||!deps||process.platform!=='darwin',timeout:60000},async t=>{
+  const root=mkdtempSync('/private/tmp/planetary-ten-table-')
+  const stop=AbortSignal.timeout(55000)
+  const open=name=>isolatedNode(join(root,name),async()=>assert.fail('Forbidden inference'),stop,'ten')
+  const peer=open('peer')
+  let owner=open('owner')
+  const program=JSON.parse(readFileSync(new URL('./fixtures/alpha10-instrument.json',import.meta.url)))
+  const run=(node,action)=>node.run({kind:'sheet',name:node===peer?'peer':'owner',approved:true,action},Date.now())
+  const packets=[]
+  try{
+    const peerCSV=program.columns.join(',')+'\n1,16123,2000,1100,200\n2,15462,3000,1200,300'
+    const offer=await peer.run({kind:'sheet',name:'peer',approved:true,program,csv:peerCSV},Date.now())
+    assert(!offer.active)
+    const source=await run(peer,{kind:'adopt',id:offer.offer})
+    const {blank}=await run(peer,{kind:'export',id:source.active})
+    const id=digest(blank)
+    let received
+    await localChannel(checkout,deps)(async channel=>{
+      const session=sheetExchange({...channel,send(from,packet,expires){
+        packets.push(packet)
+        return channel.send(from,packet,expires)
+      }})
+      await session.seek(grant(session,'seek'))
+      await session.offer(id,grant(session,'offer',id))
+      const release=grant(session,'release',id),inspect=grant(session,'inspect',id)
+      await assert.rejects(session.release(blank,release,{...inspect,revoked:true}))
+      await assert.rejects(session.release(JSON.stringify(program),release,inspect))
+      received=await session.release(blank,release,inspect)
+    },stop)
+    assert.equal(packets.length,3)
+    assert.deepEqual(packets[2],{file:blank})
+    assert.deepEqual(JSON.parse(received),{version:1,width:5,formulas:program.formulas})
+    const csv='batch,sales,wages,marketing,lease\n1,9500,2000,1200,500\n2,7100,2500,1400,800'
+    for(const text of [...program.labels,...program.columns,'16123','15462','9500','7100','wages',source.active])
+      assert(!JSON.stringify(packets).includes(text))
+    const trial=await run(owner,{kind:'import',blank:received,csv})
+    assert(!trial.active)
+    assert.notEqual(trial.pid,source.pid)
+    assert.notEqual(trial.offer,source.active)
+    assert.deepEqual(trial.results[0],[5800,2400])
+    assert.deepEqual(trial.results[1],[8200])
+    await run(owner,{kind:'dismiss',id:trial.offer})
+    const local=await run(owner,{kind:'import',blank:received,csv})
+    assert.notEqual(local.offer,trial.offer)
+    await run(owner,{kind:'adopt',id:local.offer})
+    await run(peer,{kind:'forget',id:source.active})
+    await owner.close()
+    owner=open('owner')
+    const after=await run(owner,{kind:'run',id:local.offer,csv:csv+'\n3,6800,2500,1400,800'})
+    assert.deepEqual(after.results[0],[5800,2400,2100])
+    assert.deepEqual(after.results[1],[10300])
+    assert(!(await run(owner,{kind:'undo',id:local.offer})).active)
+    t.diagnostic(JSON.stringify({packets:packets.length,bytes:Buffer.byteLength(blank),inferenceCalls:0}))
   }finally{
     await Promise.all([peer.close(),owner.close()])
     rmSync(root,{recursive:true,force:true})

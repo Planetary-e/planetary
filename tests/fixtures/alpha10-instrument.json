@@ -1,0 +1,33 @@
+{
+  "columns": [
+    "period",
+    "revenue",
+    "payroll",
+    "advertising",
+    "rent"
+  ],
+  "labels": [
+    "Resultado mensual",
+    "Resultado anual",
+    "Ingresos anuales",
+    "Publicidad anual",
+    "Margen mensual",
+    "Cambio ingresos",
+    "Cambio publicidad",
+    "Cambio otros costes",
+    "Publicidad maxima sin perdidas",
+    "Cambio resultado"
+  ],
+  "formulas": [
+    "$2 $3 - $4 - $5 -",
+    "@1 sum",
+    "$2 sum",
+    "$4 sum",
+    "@1 $2 /",
+    "$2 last $2 first -",
+    "$4 last $4 first -",
+    "$3 last $3 first - $5 last + $5 first -",
+    "$2 $3 - $5 -",
+    "@1 last @1 first -"
+  ]
+}
