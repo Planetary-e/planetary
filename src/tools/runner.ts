@@ -1,3 +1,4 @@
+import {blankOf,type Table,type Sheet,type Analysis} from './sheet.ts'
 import {parseMethod,signals,type Signal,type Method,type Label} from './follow-program.ts'
 import { certified,checkInput,formula,type Operation } from './calculations.ts'
 import { Worker } from 'node:worker_threads'
@@ -101,8 +102,6 @@ export async function evaluate(program:Program,revision:Revision,signal?:AbortSi
     'This program failed independent checks. It was not installed.')
   return {cases:results.length,work:results.reduce((n,r)=>n+r.work,0)}
 }
-
-import {blankOf,type Table,type Sheet,type Analysis} from './sheet.ts'
 
 export async function analyze(program:Sheet,table:Table,signal?:AbortSignal):Promise<Analysis>{
   const snapshot=structuredClone({program,table})

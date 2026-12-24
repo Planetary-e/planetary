@@ -131,3 +131,51 @@ test('Removing a source, closing a project or turning the clock back withdraws i
     await a.queue.close()
   }
 })
+
+test('New row count keeps the original scope visible and no silent relabeling on rollback',async()=>{
+  const a=await node()
+  const id=await a.offer()
+  await a.apply({kind:'adopt',id})
+  await a.apply({kind:'run',id,csv:csv+'\n4,1,1'})
+  const result=a.status().sheet!.active!
+  assert.equal(result.initialRows,3)
+  assert.equal(result.rows,4)
+  assert.deepEqual(result.results[1],[581])
+  await a.queue.close()
+})
+
+test('Frozen Astra program and fresh comparators independently reproduce every displayed number',async()=>{
+  const {readFileSync}=await import('node:fs')
+  const read=(name:string)=>JSON.parse(readFileSync(new URL('./fixtures/alpha10-'+name+'.json',import.meta.url),'utf8'))
+  const tables=read('numbers'),key=read('numbers-key'),original=read('instrument')
+  let checked=0
+  for(const entry of read('numbers-results')){
+    if(entry.failed)continue
+    const index=entry.case-1,t=tables[index],truth=key[index]
+    const {results}=await analyze(entry.program??original,t)
+    // Separate arithmetic reconstructed from the six successful outputs.
+    // These checks run after inference and are never in the agent process.
+    const col=(i:number):number[]=>t.rows.map((r:number[])=>r[i])
+    const [income,wages,ads,rent]=[1,2,3,4].map(col)
+    const total=(a:number[])=>a.reduce((s,n)=>s+n,0)
+    const change=(a:number[])=>a.at(-1)!-a[0]
+    const fixed=wages.map((w,i)=>w+rent[i])
+    const costs=ads.map((x,i)=>x+fixed[i])
+    const net=income.map((x,i)=>x-costs[i])
+    const margin=net.map((x,i)=>x/income[i])
+    assert.equal(total(net),truth.netResult)
+    assert.equal(total(income),truth.totalRevenue)
+    assert.equal(net.at(-1),truth.latestNetResult)
+    assert.equal(total(costs),truth.totalExpenses)
+    assert.equal(total(net.slice(-3))-total(net.slice(0,3)),truth.netResultChangeLastThreeVsFirstThree)
+    const expected=!entry.program?[net,[total(net)],[total(income)],[total(ads)],margin,[change(income)],
+      [change(ads)],[change(fixed)],income.map((x,i)=>x-fixed[i]),[change(net)]]:
+      entry.case===3?[costs,net,[total(income)],[total(net)],margin,[change(income)],[change(wages)],
+        [change(ads)],fixed,[-net.at(-1)!/income.at(-1)!]]:
+        [net,[total(income)],[total(net)],[total(net)/total(income)],margin,wages.map((w,i)=>w/income[i]),
+          [change(income)/income[0]],[change(wages)/wages[0]],[change(ads)],costs]
+    assert.deepEqual(results,expected)
+    checked+=results.flat().length
+  }
+  assert.equal(checked,283)
+})

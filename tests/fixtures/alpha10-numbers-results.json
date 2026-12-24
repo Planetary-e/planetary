@@ -1,0 +1,125 @@
+[
+  {
+    "case": 1,
+    "arm": "fresh",
+    "ms": 54380.285,
+    "calls": 3,
+    "input": 33992,
+    "output": 1691
+  },
+  {
+    "case": 2,
+    "arm": "reuse",
+    "ms": 35.935,
+    "calls": 0,
+    "input": 0,
+    "output": 0
+  },
+  {
+    "case": 2,
+    "arm": "fresh",
+    "ms": 66481.934,
+    "calls": 4,
+    "input": 46046,
+    "output": 2131,
+    "failed": "study ceiling"
+  },
+  {
+    "case": 3,
+    "arm": "reuse",
+    "ms": 40.798,
+    "calls": 0,
+    "input": 0,
+    "output": 0
+  },
+  {
+    "case": 3,
+    "arm": "fresh",
+    "ms": 42003.228,
+    "calls": 3,
+    "input": 34057,
+    "output": 1263,
+    "program": {
+      "columns": [
+        "period",
+        "revenue",
+        "payroll",
+        "advertising",
+        "rent"
+      ],
+      "labels": [
+        "Monthly expenses",
+        "Monthly operating result",
+        "Annual revenue",
+        "Annual operating result",
+        "Monthly operating margin",
+        "Revenue change",
+        "Payroll change",
+        "Advertising change",
+        "Fixed monthly costs",
+        "Revenue growth to break even"
+      ],
+      "formulas": [
+        "$3 $4 + $5 +",
+        "$2 @1 -",
+        "$2 sum",
+        "@2 sum",
+        "@2 $2 /",
+        "$2 last $2 first -",
+        "$3 last $3 first -",
+        "$4 last $4 first -",
+        "$3 $5 +",
+        "@1 last $2 last - $2 last /"
+      ]
+    }
+  },
+  {
+    "case": 4,
+    "arm": "blank",
+    "ms": 40.595,
+    "calls": 0,
+    "input": 0,
+    "output": 0
+  },
+  {
+    "case": 4,
+    "arm": "fresh",
+    "ms": 42427.375,
+    "calls": 3,
+    "input": 34073,
+    "output": 1237,
+    "program": {
+      "columns": [
+        "period",
+        "revenue",
+        "payroll",
+        "advertising",
+        "rent"
+      ],
+      "labels": [
+        "Monthly operating result",
+        "Annual revenue",
+        "Annual operating result",
+        "Annual operating margin",
+        "Monthly operating margin",
+        "Payroll share of revenue",
+        "Revenue growth",
+        "Payroll growth",
+        "Advertising change",
+        "Monthly break even revenue"
+      ],
+      "formulas": [
+        "$2 $3 - $4 - $5 -",
+        "$2 sum",
+        "@1 sum",
+        "@3 @2 /",
+        "@1 $2 /",
+        "$3 $2 /",
+        "$2 last $2 first - $2 first /",
+        "$3 last $3 first - $3 first /",
+        "$4 last $4 first -",
+        "$3 $4 + $5 +"
+      ]
+    }
+  }
+]

@@ -45,9 +45,9 @@ export async function numbers(ask:Ask){
           }
           return reply.raw
         }})
-      const output=answer.work?.sheet
-      if(index===0)original=output?.program
-      console.log(JSON.stringify({index,arm:'fresh',...usage,ms:performance.now()-start,output,answer:answer.text,accepted:!!answer.work?.actions.includes('reviewed')}))
+      const programOutput=answer.work?.sheet
+      if(index===0)original=programOutput?.program
+      console.log(JSON.stringify({index,arm:'fresh',...usage,ms:performance.now()-start,programOutput,answer:answer.text,accepted:!!answer.work?.actions.includes('reviewed')}))
     }catch(error){
       console.log(JSON.stringify({index,arm:'fresh',...usage,ms:performance.now()-start,failed:true}))
       if(!(error instanceof Error&&error.message==='Study ceiling'))throw error
