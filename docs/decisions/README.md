@@ -131,6 +131,7 @@
 | [127](127-portable-tools.md) | Synthetic preview | Separate tool inputs, state and permissions from execution language |
 | [128](128-guardian.md) | Synthetic preview | Check a signed calculation locally and contain mistaken approvals |
 | [129](129-python-tools.md) | Synthetic preview | Run generated Python in a restricted WebAssembly worker with local file inputs |
+| [130](130-tool-library.md) | Synthetic preview | Discover repeated work and open approved tools from one owner library |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

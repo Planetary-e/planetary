@@ -1,5 +1,7 @@
 # Architecture and privacy
 
+[Tool discovery](docs/decisions/130-tool-library.md) runs in the foreground work loop. A proposed repeat operation must reproduce earlier outputs before review. The desktop library indexes tool metadata across eligible projects. Opening a tool returns to its original project controls.
+
 [Guardian for tools](docs/decisions/128-guardian.md) checks signed arithmetic definitions at the host boundary. The owner verifies the issuing key independently and supplies the expected result. The host checks the grammar, complete sample outputs, version, expiry and local authority. Signed tools gain no callbacks, data grants or model access. The [transfer experiment](docs/experiments/EXP-155.md) is separate from the Mac file workflow.
 
 [Toolsmith programs](docs/decisions/127-portable-tools.md) use the existing personal project execution ledger. A generated function receives only explicit inputs and its own state. The host renders fields, validates results and controls persistence, approvals and rollback. QuickJS is the default. [Monty](docs/decisions/129-python-tools.md) runs a Python subset in WebAssembly. Both use a disposable child. Only the host can select installed adapters or read a file the owner chooses.

@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 10 · Discover tools in ordinary work
+
+The personal workspace now has a [Tools & apps page](alpha-10.md#tools--apps). In [EXP-157](experiments/EXP-157.md) Astra proposed two programs, skipped two controls and produced four correct results on fresh inputs through offline execution. The initial exchanges were scripted. A separate browser rehearsal exercised search, review, local use and project isolation. [Decision 130](decisions/130-tool-library.md) keeps approval, retention and rollback in the project.
+
 ## Alpha 10 · Python tools in the personal workspace
 
 [EXP-156](experiments/EXP-156.md) produced four Python programs and one failed attempt. Reuse passed 20 of 25 checks versus 25 for the archived JavaScript arm. JavaScript remains the default. [Personal projects](alpha-10.md#reuse-a-small-program) can load small fictional CSV and text files directly into either kind of approved tool. A provider double exercised the interface. The temporary Mac build ran both interpreters. Shared executable imports remain blocked.
