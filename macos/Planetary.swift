@@ -323,7 +323,7 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String,
                   completionHandler: @escaping (URL?) -> Void) {
         let panel = NSSavePanel()
-        panel.nameFieldStringValue = suggestedFilename == "follow-up-method.json" ? suggestedFilename :
+        panel.nameFieldStringValue = ["follow-up-method.json", "planetary-tool.html"].contains(suggestedFilename) ? suggestedFilename :
             (suggestedFilename.hasSuffix(".txt") ? "planetary-objective.txt" : "backup.planetary")
         panel.beginSheetModal(for: window) { answer in completionHandler(answer == .OK ? panel.url : nil) }
     }

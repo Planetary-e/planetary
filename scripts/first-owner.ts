@@ -108,8 +108,12 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
     const row=state?.goals.find(g=>g.id===project)
     requireThat(state?.personal&&row&&state.selected===project&&!row.closed)
     const thread=row.thread??=[]
+    // Tool state is device-only, outside the transcript and portable backup.
+    const analysis=turn.work?.sheet
+    if(turn.work)delete turn.work.sheet
     thread.push(turn)
     store.saveWorkspace(state)
+    if(analysis)queue?.proposeSheet(project,turn,analysis)
   }
   function localStatus(){
     const job=agent?.status()

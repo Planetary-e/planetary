@@ -1,3 +1,5 @@
+import {pruneShelf,sheetChange,sheetView,stage,type Shelf,type SheetAction} from './sheets.ts'
+import type {Analysis} from '../tools/sheet.ts'
 import {approvedCopy,scan,panel,references,refresh,revise,type Book,type Action} from './follow.ts'
 import {review,version as adviceVersion,type Mode,type Learning,type Estimate} from './negotiation.ts'
 import {createHash,randomUUID} from 'node:crypto'
@@ -18,9 +20,9 @@ export type Task=
 type Phase='queued'|'running'|'paused'|'done'|'accepted'|'uncertain'|'failed'|'attention'|'cancelled'|'expired'
 type Job={id:string,project:string,task:Task,phase:Phase,at:number,due:number,until:number,deadline:number,reason?:string,
   seal:string,roles?:Assignments,mail?:string,receipt?:Receipt,steps:ProjectTurn[],sources?:Source[],calls:number,threadSize:number}
-type Ledger=Accounts & {stamp:number,jobs:Job[],books?:Book[],learning?:Learning[],holds?:{key:string,until:number}[]}
+type Ledger=Accounts & {stamp:number,jobs:Job[],shelves?:Shelf[],books?:Book[],learning?:Learning[],holds?:{key:string,until:number}[]}
 type Command={op:string,token:string,project:string,approved?:true,limits?:Limits,task?:Task,due?:number,id?:string,
-  target?:string,draft?:string,action?:Action,mode?:Mode,version?:string,raw?:string,decision?:'record'|'followup'|'declined'|'withdrawn',attachment?:boolean}
+  sheet?:SheetAction,target?:string,draft?:string,action?:Action,mode?:Mode,version?:string,raw?:string,decision?:'record'|'followup'|'declined'|'withdrawn',attachment?:boolean}
 type Host={state:()=>Workspace,roles:()=>Assignments|undefined,available:()=>boolean,
   storage:{read:()=>Ledger|undefined,save:(ledger:Ledger)=>void},clock?:()=>number,
   lookup?:Lookup,outbox?:()=>Outbox|undefined,worker?:()=>ReturnType<typeof nodeAgent>}
@@ -72,7 +74,7 @@ export function execution(host:Host){
   // Remove inputs and outputs if their project scope changes. Keep only a
   // non-content receipt for potentially dispatched mail.
   function reconcile(){
-    if(!ledger.books?.length&&!ledger.learning?.length&&!ledger.jobs.length&&!ledger.holds?.length&&!ledger.budgets?.length)return
+    if(!ledger.shelves?.length&&!ledger.books?.length&&!ledger.learning?.length&&!ledger.jobs.length&&!ledger.holds?.length&&!ledger.budgets?.length)return
     const time=now(),state=host.state()
     let changed=resources.prune(state.goals.map(g=>g.id))
     const rollback=time<ledger.stamp
@@ -111,6 +113,16 @@ export function execution(host:Host){
       }
       return true
     })
+    if(ledger.shelves){
+      const size=ledger.shelves.length
+      ledger.shelves=ledger.shelves.filter(shelf=>{
+        const goal=state.goals.find(g=>g.id===shelf.project)
+        if(rollback||!state.personal||!goal||goal.closed)return false
+        if(pruneShelf(shelf,goal.thread??[],time))changed=true
+        return !!(shelf.active||shelf.offer)
+      })
+      changed||=size!==ledger.shelves.length
+    }
     if(ledger.books){
       const size=ledger.books.length
       ledger.books=ledger.books.filter(book=>{
@@ -142,6 +154,7 @@ export function execution(host:Host){
     const book=ledger.books?.find(b=>b.project===project)
     const sources=project&&(scope||book)?references(state,project,ledger.jobs,now()):[]
     return {project,local,sender,
+      sheet:scope?sheetView(ledger.shelves?.find(x=>x.project===project)):undefined,
       follow:project&&(scope||book)?panel(book,sources,!scope):undefined,
       negotiation:scope||learned?{...review(learned),paused:!scope}:undefined,
       token:revision(scope&&scope.seal,local,box?.version,sources),
@@ -226,9 +239,36 @@ export function execution(host:Host){
     save()
     return snapshot()
   }
+  function storeShelf(project:string,next?:Shelf){
+    const others=(ledger.shelves??[]).filter(s=>s.project!==project)
+    ledger.shelves=next?[...others,next]:others
+    save()
+  }
+  function proposeSheet(project:string,turn:ProjectTurn,analysis:Analysis){
+    reconcile()
+    const time=now(),state=host.state(),scope=inspect(state,project,time)
+    requireThat(!closed&&scope&&state.selected===project&&time>=turn.at&&time<turn.at+168*hour&&
+      scope.until>time&&turn.work?.actions.includes('reviewed'))
+    const prior=ledger.shelves?.find(x=>x.project===project)
+    storeShelf(project,stage(prior,project,turn,analysis,scope.until))
+  }
+  async function sheet(cmd:Command,current:()=>boolean){
+    shape(cmd,'approved,op,project,sheet,token')
+    const time=now(),scope=inspect(host.state(),cmd.project,time)
+    requireThat(current()&&cmd.approved===true&&cmd.sheet&&scope&&time<scope.until)
+    const prior=ledger.shelves?.find(x=>x.project===cmd.project)
+    const {next,blank}=await sheetChange(prior,cmd.project,cmd.sheet,scope.until)
+    const live=snapshot()
+    requireThat(!closed&&current()&&live.token===cmd.token&&live.project===cmd.project&&
+      now()>=time&&now()<scope.until,'The project changed. Check the tool again.')
+    if(blank)return {...live,blank}
+    storeShelf(cmd.project,next)
+    return snapshot()
+  }
   function change(cmd:Command,current:()=>boolean=()=>true){
     const status=snapshot(),time=now()
     requireThat(!closed&&cmd.project&&cmd.project===status.project&&cmd.token===status.token,'Work changed. Review it again.')
+    if(cmd.op==='sheet')return sheet(cmd,current)
     if(cmd.op==='scanFollow'){
       shape(cmd,cmd.target==='draft'?'approved,draft,op,project,target,token':'approved,op,project,target,token')
       const state=host.state()
@@ -411,12 +451,12 @@ export function execution(host:Host){
       save()
     }}
   }
-  return {change,snapshot,tick,start,reconcile,meter:resources.run,negotiation,
+  return {change,proposeSheet,snapshot,tick,start,reconcile,meter:resources.run,negotiation,
     forgetNegotiation(project:string){
       if(!ledger.learning?.some(e=>e.project===project))return
       ledger.learning=ledger.learning.filter(e=>e.project!==project)
       save()
     },
-    clear(){active?.control.abort();ledger.jobs=[];delete ledger.holds;delete ledger.books;delete ledger.learning;delete ledger.budgets;save()},
+    clear(){active?.control.abort();ledger.jobs=[];delete ledger.holds;delete ledger.shelves;delete ledger.books;delete ledger.learning;delete ledger.budgets;save()},
     async close(){closed=true;clearInterval(timer);active?.control.abort();await busy}}
 }

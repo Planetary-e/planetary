@@ -1,5 +1,5 @@
 import {followIntent,type FollowOpen} from './mac-follow.tsx'
-import {ProjectActions,type Wording} from './mac-actions.tsx'
+import {ProjectActions,type TableOpen,type Wording} from './mac-actions.tsx'
 import {useMacChat} from './mac-chat.tsx'
 import {ModelChoices} from './mac-models.tsx'
 import {hybrid,localNames,localModel,macRoles} from '../src/eight/mac-roles.ts'
@@ -22,6 +22,9 @@ type Page='today'|'new'|'project'
 const icons:Glyph[]=['sun','leaf','box','flower','file']
 const scene=new URL('./landscape.svg',import.meta.url).href
 const portrait=new URL('./ines.svg',import.meta.url).href
+// Reserve bare numeric tables for local use even if the last tool
+// expired or the view is refreshing. Only a separate question uses chat.
+const numericTable=(s:string)=>/^[a-zA-Z]\w*(?: *, *[a-zA-Z]\w*)+ *\r?\n[\d+.-]/.test(s.trim())
 const oneLine=(s:string)=>s.trim().replace(/\s*\n\s*/g,' ')
 
 function ProjectIcon({index}:{index:number}){
@@ -40,6 +43,8 @@ export function MacWorkspace(props:Props){
   const [choice,choose]=useState('')
   const [extras,more]=useState(false)
   const [wording,showWording]=useState<Wording>()
+  const table=useRef<TableOpen>(null)
+  const [pasteWarning,showWarning]=useState(false)
   const follow=useRef<FollowOpen>(null)
   const field=useRef<HTMLTextAreaElement>(null)
   const first=!goals.length
@@ -90,7 +95,8 @@ export function MacWorkspace(props:Props){
   useEffect(()=>setNormal(undefined),[key,text])
   const bypass=normal?.project===key&&normal.text===text
   const intent=node&&work&&!connected&&!work.closed&&!bypass?followIntent(text,wording?.project===work.id?wording.frames:[]):undefined
-  const action=intent?'Review follow-ups on this Mac':usingPlan?direct.ready?'Send to ChatGPT':work?'Use ChatGPT':'Start project':chatting?'Ask the Talker':useLocal?custom?'Ask with Custom':'Ask Gemma on this Mac':!work?'Start project':ask?'Review request':'Continue'
+  const privateTable=node&&work&&!connected&&!work.closed&&numericTable(text)
+  const action=privateTable?'Run table on this Mac':intent?'Review follow-ups on this Mac':usingPlan?direct.ready?'Send to ChatGPT':work?'Use ChatGPT':'Start project':chatting?'Ask the Talker':useLocal?custom?'Ask with Custom':'Ask Gemma on this Mac':!work?'Start project':ask?'Review request':'Continue'
   const placeholder=chatting?'Ask about progress or a term…':!work?'What would you like to accomplish?':useLocal?'Message Planetary…':ask?'What would you like help with?':'Ask about your records or add a next step…'
 
   async function chatGPT(){
@@ -209,6 +215,10 @@ export function MacWorkspace(props:Props){
   async function submit(){
     const value=oneLine(text)
     if(!value||busy)return
+    if(privateTable){
+      table.current?.(text,()=>setDrafts(d=>d[key]===text?{...d,[key]:''}:d))
+      return
+    }
     if(intent){
       follow.current?.(intent,()=>setDrafts(d=>d[key]===text?{...d,[key]:''}:d))
       return
@@ -242,7 +252,15 @@ export function MacWorkspace(props:Props){
   }
   const composer=<div className="compose">
     <textarea ref={field} rows={1} aria-label={work?'Project message':'Start a new project'} placeholder={placeholder}
-      value={text} onFocus={useLocal?local.prepare:undefined} onChange={e=>edit(e.target.value)} autoComplete="off" spellCheck={false}
+      value={text} onFocus={useLocal?local.prepare:undefined} onChange={e=>{showWarning(false);edit(e.target.value)}}
+      onPaste={e=>{
+        const area=e.currentTarget
+        const value=e.clipboardData.getData('text/plain').replace(/\r\n/g,'\n')
+        if(value.length+text.length-(area.selectionEnd-area.selectionStart)>area.maxLength){
+          e.preventDefault()
+          showWarning(true)
+        }
+      }} autoComplete="off" spellCheck={false}
       maxLength={chatting?400:work?1200:600} onKeyDown={e=>{
         if(e.key==='Enter'&&!e.nativeEvent.isComposing&&!e.shiftKey){e.preventDefault();void submit()}
       }}/>
@@ -268,7 +286,8 @@ export function MacWorkspace(props:Props){
       {roles.map(r=><button key={r.role} className="quiet" onClick={()=>{choose(r.role);more(false)}}>{r.label}</button>)}
     </div>}
     {local.error&&<small role="alert">{local.error}</small>}
-    {intent?.kind==='read'&&(intent.reviewOnly||intent.tested)?<small>
+    {pasteWarning&&<small role="alert">That paste would be cut off. Nothing was pasted. Use a smaller sample or run an approved tool in Actions.</small>}
+    {privateTable?<small>Only on this Mac · Use the approved project tool</small>:intent?.kind==='read'&&(intent.reviewOnly||intent.tested)?<small>
       {intent.tested?'Tested shortcut · Private on this Mac.':'Private preview only · Check the details yourself.'}
       {(usingPlan||useLocal)&&!local.running&&<button className="quiet" onClick={()=>setNormal({project:key,text})}>
         {usingPlan?'Use ChatGPT instead':'Use chat instead'}</button>}
@@ -320,7 +339,7 @@ export function MacWorkspace(props:Props){
             {connected&&<button className="session" onClick={()=>open('people')}>Active collaboration · Review or end session <Icon name="right"/></button>}
             {work?<><header className="bar">
               <ProjectIcon index={goals.findIndex(g=>g.id===work.id)}/><h2 className="grow ell" title={work.goal}>{work.goal}</h2>
-              {node&&!connected&&!work.closed&&<ProjectActions showWording={showWording} openFollow={follow} key={work.id} node={node} project={work.id}
+              {node&&!connected&&!work.closed&&<ProjectActions openTable={table} showWording={showWording} openFollow={follow} key={work.id} node={node} project={work.id}
                 seed={work.thread?.at(-1)?.answer??''} insert={!text&&!local.running?resume:undefined}/>}
               <button className="icon" aria-label="Project people"  onClick={()=>open('people')}><Icon name="people"/></button>
               <button className="light" onClick={()=>open('plan')}><Icon name="plan"/>Plan</button>
