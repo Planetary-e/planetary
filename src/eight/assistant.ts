@@ -1,3 +1,5 @@
+import {tableIn,sheetFor} from '../tools/sheet.ts'
+import {analyze} from '../tools/runner.ts'
 import {compareOffers} from './negotiation.ts'
 import {calculate} from '../task-tool.ts'
 import {ProjectLimit,type Meter} from './project-budget.ts'
@@ -262,7 +264,17 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
       requireThat(fields.objective===message&&Array.isArray(fields.knowledge)&&!fields.knowledge.length)
       if(key==='judge')shape(fields,'knowledge,objective')
       else {
-        requireThat(Object.keys(fields).every(k=>['objective','knowledge','candidate','feedback','calculations','comparison','propose'].includes(k)))
+        requireThat(Object.keys(fields).every(k=>['objective','knowledge','candidate','feedback','calculations','comparison','propose','analysis'].includes(k)))
+        if(fields.analysis!==undefined){
+          // Reproduce every output against the exact already authorized
+          // message. Never project a stored table or private tool into chat.
+          const table=tableIn(message)
+          const {labels,formulas}=fields.analysis.program
+          requireThat(table&&Array.isArray(labels)&&Array.isArray(formulas))
+          const argument=JSON.stringify(labels.map((label:string,i:number)=>[label,formulas[i]]))
+          const verified=await analyze(sheetFor(argument,table),table,signal)
+          requireThat(JSON.stringify(verified)===JSON.stringify(fields.analysis))
+        }
         if(fields.comparison!==undefined){
           const c=fields.comparison
           requireThat(typeof c?.argument==='string'&&Buffer.byteLength(c.argument)<=600&&

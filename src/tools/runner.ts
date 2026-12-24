@@ -101,3 +101,17 @@ export async function evaluate(program:Program,revision:Revision,signal?:AbortSi
     'This program failed independent checks. It was not installed.')
   return {cases:results.length,work:results.reduce((n,r)=>n+r.work,0)}
 }
+
+import {blankOf,type Table,type Sheet,type Analysis} from './sheet.ts'
+
+export async function analyze(program:Sheet,table:Table,signal?:AbortSignal):Promise<Analysis>{
+  const snapshot=structuredClone({program,table})
+  requireThat(JSON.stringify(snapshot.program.columns)===JSON.stringify(snapshot.table.columns),
+    'Keep exactly the same column names and order.')
+  const sheet=blankOf(snapshot.program)
+  const results=await runWorker<number[][]>({sheet,table:snapshot.table},signal)
+  signal?.throwIfAborted()
+  requireThat(results.length===sheet.formulas.length&&results.every(row=>
+    (row.length===1||row.length===snapshot.table.rows.length)&&row.every(Number.isFinite)))
+  return {program:snapshot.program,results}
+}
