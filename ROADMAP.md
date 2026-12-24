@@ -4,7 +4,7 @@
 
 ## Alpha 9 · Network intelligence
 
-[Trial and first week](docs/alpha-9.md) · Verify source attribution and recover missed obligations before promoting automatic outreach. Compare the same model with personal memory alone and with relationship context. Verify that fewer contacts preserve outcomes. Keep imported email out of inference and review device enrollment separately.
+[Trial and first week](docs/alpha-9.md) · Verify source attribution and recover missed obligations before promoting automatic outreach. [EXP-142](docs/experiments/EXP-142.md) found better source coverage but more unwanted outreach. Next compare a direct answer from the owner's evidence with a network request justified by a specific missing fact. Test on new work. Keep imported email out of inference and review device enrollment separately.
 
 ## Alpha 8 · Universal onboarding
 

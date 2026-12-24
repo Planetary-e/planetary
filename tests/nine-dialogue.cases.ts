@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {mkdtempSync,readFileSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
 import {allowance,type Consent} from '../src/nine/grant.ts'
-import {authorizedReading,project,initial,demoLimits,resident,type World} from '../scripts/nine-round.ts'
+import {replyOptions,authorizedReading,project,initial,demoLimits,resident,type World} from '../scripts/nine-round.ts'
 import type {Infer} from '../src/seven.ts'
 
 const goal='Arrange a demonstration.'
@@ -49,7 +49,7 @@ const local=process.platform==='darwin'&&!!process.env.RESONANCE_CHECKOUT&&!!pro
 test('Real isolated workers and transport, scripted dialogue, introduction, withdrawal and restart',{skip:!local},async()=>{
   const root=mkdtempSync('/private/tmp/planetary-nine-')
   const signal=AbortSignal.timeout(120000),now=Date.now()
-  const world:World={id:'demo',domain:'test',goal,owner:['Owner only'],peers:[
+  const world:World={id:'demo',domain:'test',goal,owner:['Owner only','Noon is possible.'],peers:[
     {id:'ana',offer:'Introductions',passages:['First terms'],private:['Never show']},
     {id:'bea',offer:'Available for a demo',passages:['Withdrawn terms'],private:['Never show']}
   ],guest:{id:'guest',offer:'Timing',reply:'Noon works.'},change:{after:'bea',withdraw:'bea',update:'Changed.'}}
@@ -65,7 +65,10 @@ test('Real isolated workers and transport, scripted dialogue, introduction, with
         if(sequence.length===3)assert(data.includes('Available for a demo'))
         return {plan:'Go',next:sequence.shift()!,missing:'Time',why:'Need timing'}
       case 'outreach':return {one:'Which time '+(++asked)+'?'}
-      case 'offer':return id==='ana'&&asked===1?{position:'clarify',documents:''}:{position:'contribute',documents:id==='ana'?'2':'1'}
+      case 'offer':
+        if(id==='owner')return {position:'contribute',documents:'1'}
+        assert.equal(data.includes('Noon is possible.'),id==='ana'&&asked>1)
+        return id==='ana'&&asked===1?{position:'clarify',documents:''}:{position:'contribute',documents:id==='ana'?'2':'1'}
       case 'inspect':return {next:'finish'}
       case 'deliver':
         assert(!data.includes('Available for a demo')&&!data.includes('Withdrawn terms')&&data.includes('Noon works.')&&data.includes('Changed.'))
@@ -76,7 +79,7 @@ test('Real isolated workers and transport, scripted dialogue, introduction, with
     }
   }
   try{
-    const r=await project(world,{...initial,introduction:{via:'ana',subject:'bea',approved:true}},
+    const r=await project(world,{...initial,answers:[{project:world.id,goal,recipient:'ana',until:now+60000,approved:true,passages:['Noon is possible.']}],introduction:{via:'ana',subject:'bea',approved:true}},
       {root,now,signal,infer,model:()=>'scripted',tokens:()=>0,limits:demoLimits})
     assert.equal(r.stop,'finish')
     assert(finished)
@@ -157,4 +160,19 @@ test('Cancellation reaches the active inference call before another project can 
     assert.equal(result.used.active,0)
     assert.equal(result.artifact,'')
   }finally{rmSync(root,{recursive:true,force:true})}
+})
+
+test('Clarification does not disclose notes without a fresh, scoped first-party grant',()=>{
+  const world:World={id:'demo',goal,domain:'test',owner:['Owner fact'],peers:[{id:'ana',offer:'Tools',passages:['Ana fact'],private:[]}],
+    change:{after:'ana',update:'New owner terms'}}
+  const grant={approved:true as const,project:'demo',goal,recipient:'ana',until:5,passages:['Owner fact']}
+  assert.deepEqual(replyOptions(grant,world,'ana',undefined,1),['Owner fact'])
+  for(const wrong of [{project:'other'},{recipient:'other'},{until:1},{passages:['Ana fact']},{passages:['New owner terms']}]){
+    assert.throws(()=>replyOptions({...grant,...wrong},world,'ana',undefined,1))
+  }
+  assert.deepEqual(replyOptions({...grant,passages:['New owner terms']},world,'ana',world.change!.update,1),['New owner terms'])
+  const p=session()
+  p.ask('ana','Can you advise?')
+  p.release({id:'ana',position:'clarify',passages:['What time?']},'What time?')
+  assert.throws(()=>p.ask('ana','Which time?',grant.passages))
 })

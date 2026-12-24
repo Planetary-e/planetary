@@ -10,7 +10,8 @@ import {exchange,mail} from './seven-transport.ts'
 
 export type World={id:string,domain:string,goal:string,owner:string[],peers:{id:string,offer:string,passages:string[],private:string[]}[],
   guest?:{id:string,offer:string,reply:string},change?:{after:string,withdraw?:string,update:string}}
-export type Arm={personal:boolean,relationships:boolean,methods:boolean,rounds:number,inspect:boolean,learn:boolean,
+export type ReplyGrant={project:string,goal:string,recipient:string,approved:true,until:number,passages:string[]}
+export type Arm={answers?:ReplyGrant[],personal:boolean,relationships:boolean,methods:boolean,rounds:number,inspect:boolean,learn:boolean,
   hours:number,trial?:Proposal,solo?:boolean,noGuest?:boolean,introduction?:Pick<ReferralGrant,'subject'|'via'|'approved'>}
 export const initial:Arm={personal:true,relationships:true,methods:true,rounds:2,inspect:true,learn:true,hours:168}
 export const demoLimits:Limits={ms:600000,messages:12,contacts:5,concurrency:1,euros:0}
@@ -21,6 +22,16 @@ export function resident(root:string,id:string,infer:Infer,signal:AbortSignal){
     requireThat(op.kind!=='open'||op.profile.id===id)
     return worker.run<T>(op,now)
   }}
+}
+
+// A clarification is never permission. Only a separate owner decision
+// may add current, exact first-party text to a later request to this peer.
+export function replyOptions(grant:ReplyGrant,world:World,id:string,update:string|undefined,now:number){
+  requireThat(grant.approved===true&&grant.project===world.id&&grant.goal===world.goal&&grant.recipient===id&&
+    world.peers.some(p=>p.id===id)&&Number.isSafeInteger(grant.until)&&grant.until>now)
+  requireThat(grant.passages.length>0&&grant.passages.every(p=>world.owner.includes(p)||
+    !!update&&world.change?.update===update&&p===update))
+  return [...grant.passages]
 }
 
 // The broker issues a separate, short-lived, local reading grant for
@@ -44,6 +55,8 @@ export function authorizedReading(world:World,grant:Reading,now:number){
 export async function project(world:World,arm:Arm,host:{root:string,now:number,signal:AbortSignal,
   model:(id:string)=>string,infer:(id:string,stop:AbortSignal)=>Infer,tokens:()=>number,limits:Limits},docs?:Reading){
   const {root,now,signal,limits}=host
+  const responses=structuredClone(arm.answers??[])
+  requireThat(new Set(responses.map(g=>g.recipient)).size===responses.length)
   const started=Date.now(),until=Math.min(started+limits.ms,docs?.expires??Infinity)
   const cutoff=AbortSignal.any([signal,AbortSignal.timeout(Math.max(0,until-started))])
   let stepSignal=cutoff
@@ -57,9 +70,10 @@ export async function project(world:World,arm:Arm,host:{root:string,now:number,s
   requireThat(!intro||referral&&peers.some(p=>p.id===intro.via))
   let referralLive=!!intro
   const documents=(id:string)=>[...peers.find(p=>p.id===id)!.passages,...referralLive&&intro?.via===id?[offered!.offer]:[]]
-  const terms:Consent[]=offers.map(({id})=>({id,project,objective:goal,until,approved:true,accept:true,
+  const terms:Consent[]=offers.map(({id})=>({id,project,objective:goal,
+    until:Math.min(until,responses.find(g=>g.recipient===id)?.until??until),approved:true,accept:true,
     localInference:true,actions:['request','followup','contribute','decline','clarify'],
-    passages:guest?.id===id?[guest.reply]:documents(id),rounds:id===guest?.id?1:arm.rounds}))
+    answers:responses.find(g=>g.recipient===id)?.passages,passages:guest?.id===id?[guest.reply]:documents(id),rounds:id===guest?.id?1:arm.rounds}))
   const permit=allowance(project,goal,terms,limits)
   const nodes=new Map<string,ReturnType<typeof resident>>()
   const check=()=>{cutoff.throwIfAborted();permit.check();requireThat(Date.now()<until)}
@@ -123,9 +137,29 @@ export async function project(world:World,arm:Arm,host:{root:string,now:number,s
       }
       delete context.verification
       const history=thread(id)
+      const grant=history.length?responses.find(g=>g.recipient===id):undefined
+      const prior=records.findLast(r=>r.id===id)
+      const additions:string[]=[]
+      if(grant&&prior&&(prior.position==='clarify'||state.update)){
+        const options=replyOptions(grant,world,id,state.update,Date.now())
+        const response=await run<Omit<Evidence,'id'>>('owner',{kind:'reply',request:prior.passages.join(' '),
+          objective:goal,offer:'Answer the participant using my current terms if appropriate.',
+          constraints:['No commitment. Return only relevant approved terms.'],thread:history,passages:options})
+        if(response.position!=='contribute'){
+          closed.add(id);events.push('owner withheld');continue
+        }
+        requireThat(response.passages.length&&response.passages.every(p=>options.includes(p)))
+        additions.push(...response.passages)
+      }
       const draft=await run<string>('owner',{kind:'draft',objective:goal,directory:[entry],thread:history})
       let question:string
-      try{question=permit.ask(id,draft)}catch(e){
+      try{
+        if(additions.length){
+          const allowed=replyOptions(grant!,world,id,state.update,Date.now())
+          requireThat(additions.every(p=>allowed.includes(p)))
+        }
+        question=permit.ask(id,draft,additions)
+      }catch(e){
         if(!(e instanceof Error&&e.message==='Question repeated.'))throw e
         closed.add(id);events.push('duplicate blocked');continue
       }
@@ -167,7 +201,7 @@ export async function project(world:World,arm:Arm,host:{root:string,now:number,s
       if(evidence.position==='decline'||repeated)closed.add(id)
       if(referral&&evidence.position==='contribute')directory.push(...referral.admit(id,evidence.passages))
       if(!repeated)records.push(evidence)
-      threads.set(id,[...history,draft,JSON.stringify(evidence)])
+      threads.set(id,[...history,additions.length?question:draft,JSON.stringify(evidence)])
       if(!state.update&&world.change?.after===id){
         context.update=state.update=world.change.update
         previous=undefined

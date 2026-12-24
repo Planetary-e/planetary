@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-142](EXP-142.md) tests inference-driven collaboration, independent reading of actual proposals and transfer after repeated work.
+
 [EXP-141](EXP-141.md) compares Pi, DeepSeek Harness and their composition using the same model decisions. It tests a stopping rule on fresh work.
 
 [EXP-140](EXP-140.md) gives a technician one optional clarification and checks whether a guest's test email changes the feasible outcome.

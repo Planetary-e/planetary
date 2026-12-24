@@ -2,7 +2,7 @@
 
 ## Alpha 9 · Independent network trial
 
-[Trial guide](alpha-9.md) · Mac owners can review direct email replies and set optional project limits. The isolated research network exercises multi-turn consultation, project-specific learning and a review before delivery. A matched exploratory study uses the [frozen protocol](alpha-9-protocol.md). The first automatic passes failed independent reading. No learning improvement or real-world deployment is established.
+[Trial guide](alpha-9.md) · Mac owners can review direct email replies and set optional project limits. The isolated research network exercises multi-turn consultation, project-specific learning and a review before delivery. [EXP-142](experiments/EXP-142.md) applied the [frozen protocol](alpha-9-protocol.md) in exploratory quick mode. Relationships improved one collaborative answer and lost one solo pass. The fresh network gave both solo answers without extra contact. Keep automatic outreach experimental and check the actual recommendation against each participant’s conditions.
 
 ## Mac packaging · One installed application
 

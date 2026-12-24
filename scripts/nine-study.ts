@@ -4,12 +4,17 @@ import {createHash} from 'node:crypto'
 import {hour,requireThat} from '../src/policy.ts'
 import type {Evidence,Proposal} from '../src/seven.ts'
 import {demoLimits,initial,project,resident,type Arm,type Reading,type World} from './nine-round.ts'
+import {practiceSnapshot,rehearsal} from './nine-adoption.ts'
 import {local} from './nine.ts'
 import {grade} from '../benchmarks/nine/study-grade.ts'
 import {mail} from './seven-transport.ts'
 import {allowsOutreach} from './seven-grant.ts'
 
 const flags=process.argv.slice(2)
+const sourceFlag=flags.at(-2)
+const adoption=sourceFlag==='--adoption'?flags.splice(-2)[1]:undefined
+const diagnostic=sourceFlag==='--diagnostic'?flags.splice(-2)[1]:undefined
+requireThat(!(adoption||diagnostic)||flags.every(f=>['--synthetic-only','--quick'].includes(f)))
 requireThat(flags[0]==='--synthetic-only'&&flags.every(f=>['--synthetic-only','--quick','--primary','--day','--controls-only'].includes(f)))
 const controls=flags.includes('--controls-only')
 requireThat(!controls||!flags.includes('--primary')&&!flags.includes('--day'))
@@ -31,7 +36,7 @@ const cold={...base,personal:false,relationships:false}
 function save(name:string,data:object){
   writeFileSync(join(root,name+'.json'),JSON.stringify(data),{flag:'wx'})
 }
-save('settings',{quick,hours,start,model:model.model(),startup:model.startup,limits:demoLimits,flags})
+save('settings',{quick,hours,start,model:model.model(),startup:model.startup,limits:demoLimits,flags:adoption||diagnostic?[...flags,sourceFlag]:flags})
 let now=start
 async function ready(){
   if(!model.interrupted())return
@@ -90,6 +95,31 @@ async function checklist(w:World){
   return {entries,update}
 }
 try{
+  if(diagnostic){
+    const snapshot=practiceSnapshot(diagnostic,home,model.model())
+    for(const entry of bank('practice'))snapshot.file(entry.id+'-practice')
+    snapshot.copy()
+    now=snapshot.now
+    const selected=bank('transfer').find(w=>w.id==='oven')
+    requireThat(selected)
+    await ablate(selected)
+  }else if(adoption){
+    const active=await rehearsal(adoption,home,model.model())
+    now=active.now
+    try{
+      for(const w of bank('transfer')){
+        // Use the identical prompt position as the shadow, after reopening
+        // and verifying the persisted decision. Do not inject a second copy.
+        const trial=await active.read()
+        requireThat(trial)
+        await evaluate(w,'F',{...base,trial})
+      }
+    }finally{await active.rollback();save('rollback',{verified:true})}
+  }else await ordinary()
+  save('complete',{elapsed:Date.now()-start,calls:model.ledger.length})
+}finally{await model.close()}
+
+async function ordinary(){
   let trial:Proposal|undefined
   if(!controls)for(const [i,w] of bank('practice').entries()){
     now=start+i*12*hour
@@ -113,13 +143,15 @@ try{
     if(c.artifact&&c.records.every(r=>r.position==='contribute'))await evaluate(current(c.update),'replay',cold,permit(c.records,c.update))
     else save(w.id+'-omitted',{reason:'No finished exchange or not all material approved for replay.'})
     if(controls)continue
-    await evaluate(w,'no-personal',{...base,personal:false})
-    await evaluate(w,'one-round',{...base,rounds:1})
-    await evaluate(w,'no-review',{...base,inspect:false})
-    if(w.id==='oven'){
-      await evaluate(w,'introduction',{...base,introduction:{via:'linn',subject:'sora',approved:true}})
-      await evaluate({...w,peers:w.peers.filter(p=>p.id!=='sora')},'no-introduction',base)
-    }
+    await ablate(w)
   }
-  save('complete',{elapsed:Date.now()-start,calls:model.ledger.length})
-}finally{await model.close()}
+}
+async function ablate(w:World){
+  await evaluate(w,'no-personal',{...base,personal:false})
+  await evaluate(w,'one-round',{...base,rounds:1})
+  await evaluate(w,'no-review',{...base,inspect:false})
+  if(w.id==='oven'){
+    await evaluate(w,'introduction',{...base,introduction:{via:'linn',subject:'sora',approved:true}})
+    await evaluate({...w,peers:w.peers.filter(p=>p.id!=='sora')},'no-introduction',base)
+  }
+}
