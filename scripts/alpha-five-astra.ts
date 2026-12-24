@@ -74,6 +74,9 @@ async function isolated(root:string,job:{messages:{content:string}[],response_fo
   const events=res.stdout.trim().split('\n').filter(Boolean).map(s=>JSON.parse(s))
   const rows=events.filter(e=>e.type==='item.completed'&&e.item.type==='agent_message')
   const u=events.find(e=>e.type==='turn.completed')?.usage
+  if(process.argv[2]==='ten-numbers')console.error(JSON.stringify({messages:rows.length,
+    other:events.filter(e=>e.item&&!['agent_message','reasoning'].includes(e.item.type)).length,
+    input:u?.input_tokens,output:u?.output_tokens,complete:!!u}))
   requireThat(rows.length===1&&u&&
     events.every(e=>!e.item||['agent_message','reasoning'].includes(e.item.type))&&
     [u.input_tokens,u.output_tokens].every(x=>Number.isSafeInteger(x)&&x>0),'Incomplete isolated run')
@@ -170,7 +173,7 @@ if(import.meta.main){
         const {numbers}=await import('./ten-numbers.ts')
         let attempts=0
         await numbers(async job=>{
-          requireThat(++attempts<=14)
+          requireThat(++attempts<=13)
           await check(root)
           return isolated(root,job,AbortSignal.timeout(120000))
         })

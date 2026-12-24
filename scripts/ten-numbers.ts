@@ -37,7 +37,7 @@ export async function numbers(ask:Ask){
           const required=fields[role]
           const schema={type:'object',additionalProperties:false,required,properties:Object.fromEntries(required.map(x=>[x,{type:'string'}]))}
           usage.calls++
-          const reply=await ask({messages:[{content:[instructions,format[role],data].join('\n')}],response_format:{json_schema:{schema}}})
+          const reply=await ask({messages:[{content:['This is a single internal inference step. Return exactly one JSON answer. No commentary or tool calls. The host executes the action field after receiving the answer.',instructions,format[role],data].join('\n')}],response_format:{json_schema:{schema}}})
           usage.input+=reply.input;usage.output+=reply.output
           if(role==='doer'){
             const {action,proposal}=JSON.parse(reply.raw)
