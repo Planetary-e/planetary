@@ -41,6 +41,7 @@ async function act(op,now){
     vault.save({name:op.name,sheetTrial:true,shelf,until})
     // Only the synthetic supervisor sees observations for grading.
     return {pid:process.pid,offer:shelf?.offer?.id,active:shelf?.active?.id,
+      publisher:shelf?.guard?.issuer?.pin,edition:shelf?.active?.seal?.edition,
       results:(shelf?.offer??shelf?.active)?.results,blank}
   }
   if(op.kind==='open'){

@@ -1,3 +1,4 @@
+import {ReceiveTable} from './mac-guardian.tsx'
 import {useState} from 'react'
 import type {SheetAction,SheetView} from '../src/eight/sheets.ts'
 import {parseBlank,parseCSV} from '../src/tools/sheet.ts'
@@ -56,17 +57,17 @@ function Numbers({act,active}:Pick<Props,'act'>&{active?:Card}){
     }else{
       let width:number
       try{width=parseBlank(blank).width}
-      catch{return warn('Copy the blank definition from the offline page, including both braces.')}
+      catch{return warn('Use a blank formula definition, including both braces.')}
       if(columns.length!==width)return warn('This tool needs '+width+' columns in the original order.')
       act({kind:'import',blank,csv})
     }
   }
   return <details>
-    <summary>{active?'Try new numbers':'Bring a tool from someone else'}</summary>
+    <summary>{active?'Try new numbers':'Enter unsigned formulas'}</summary>
     <div className="sheet-entry">
       {active?<><small>Paste a complete table with these columns in order. This replaces the current result locally, without AI.</small>
         <code>{active.program.columns.join(',')}</code></>:<>
-        <small>Copy the blank definition from their offline tool. Use your own sample rows with the same column order. Check the preview before you adopt it.</small>
+        <small>Use only formulas you can check yourself. No sender verification. Never open an unfamiliar HTML attachment.</small>
         <label>Blank definition<textarea spellCheck={false} rows={2} value={blank} onChange={e=>{warn('');definition(e.target.value)}}/></label>
       </>}
       <label>{active?'New CSV':'Your CSV'}<textarea spellCheck={false} rows={4} value={csv}
@@ -77,20 +78,38 @@ function Numbers({act,active}:Pick<Props,'act'>&{active?:Card}){
   </details>
 }
 
-export function SheetPanel({view:{active,offer,previous},act}:Props){
+export function SheetPanel({view:{active,offer,previous,publisher,signedUntil,blockedUntil},act}:Props){
   const card=offer??active
+  const protections=<>
+    {signedUntil&&<small>Signed imports only until {new Date(signedUntil).toLocaleString()}. This Mac keeps signing codes and edition numbers to stop replays, even after forgetting the tool.</small>}
+    {blockedUntil&&<small>Blocked formula fingerprints stay here until {new Date(blockedUntil).toLocaleString()} at the latest, even after forgetting the tool.</small>}
+  </>
   if(!card)return <details className="project-sheet">
     <summary>Tools for your numbers</summary>
     <section>
       <small>Ask a question in chat and paste a numeric CSV at the end, starting with the column names. Your assistant can propose a reusable tool. Use fictional data only.</small>
-      <Numbers act={act}/>
+      {protections}
+      {previous&&<details><summary>Review previous tool</summary>
+        <Report card={previous}/>
+        <button onClick={()=>act({kind:'restore',id:previous.id})}>Restore previous tool</button>
+        <button onClick={()=>act({kind:'forget',id:previous.id})}>Forget tool and results</button>
+      </details>}
+      <ReceiveTable act={act}/>
+      {!signedUntil&&<Numbers act={act}/>}
     </section>
   </details>
   return <section className="project-sheet" aria-label="Analysis tool">
     <div className="exec-status">
       <strong>{offer?'Review this tool':'Your analysis tool'}</strong>
-      <small>{card.origin==='import'?'Imported':'Created by your agent'} · {offer?'Preview':card.runs+(card.runs===1?' run':' runs')}</small>
+      <small>{card.seal?'Signed · edition '+card.seal.edition:card.origin==='import'?'Unsigned':'Created by your agent'} · {offer?'Preview':card.runs+(card.runs===1?' run':' runs')}</small>
     </div>
+    {card.seal&&<>
+      <small>Signing code matched. Your sample passed. Only numeric calculations on this Mac. Check the formulas before relying on them.</small>
+      <details><summary>Source and version</summary><code>{card.seal.pin}</code>
+        <p>Formula fingerprint</p><code>{card.seal.hash}</code>
+        <p>Expires by {new Date(card.until).toLocaleString()}</p>
+      </details>
+    </>}
     <Report card={card}/>
     {offer&&<>
       <small>Check the meaning of each calculation. {active?'Using this version keeps your current tool available for rollback. ':''}
@@ -100,21 +119,33 @@ export function SheetPanel({view:{active,offer,previous},act}:Props){
         <button className="primary" onClick={()=>act({kind:'adopt',id:offer.id})}>Use this tool</button>
       </div>
     </>}
-    {active&&<>
-      {offer&&<details><summary>Current tool</summary><Report card={active}/></details>}
+    {active&&!offer&&<>
       <Numbers active={active} act={act}/>
-      <details>
+      {!active.seal&&<details>
         <summary>Share a blank copy</summary>
         <div className="sheet-entry">
+          {active.origin==='agent'&&<>
+            <small>A signed file includes only formulas, input width, key and release information. It can reveal your method and link releases from this project. Downloaded copies cannot be recalled.</small>
+            <button onClick={()=>act({kind:'publish',id:active.id})}>Download signed table</button>
+          </>}
           <small>Download an offline page with the current formulas. It excludes names, labels and data. Its recipient can keep it and calculate with their own numbers. Nothing is sent.</small>
           <button onClick={()=>act({kind:'export',id:active.id})}>Download offline tool</button>
         </div>
-      </details>
+      </details>}
+      {publisher&&active.origin==='agent'&&<div className="sheet-entry">
+        <small>Send this signing code separately over a trusted channel.</small><code>{publisher}</code>
+      </div>}
     </>}
+    {card.origin==='import'&&<details>
+      <summary>Block this formula</summary>
+      <small>Remove this calculation and prevent the same formula from returning here for seven days. The local block records its fingerprint.</small>
+      <button onClick={()=>act({kind:'block',id:card.id})}>Block for seven days</button>
+    </details>}
     <details>
       <summary>Manage tool</summary>
       <div className="sheet-entry">
-        {active&&<>
+        {protections}
+        {active&&!offer&&<>
           <small>Current tool expires {new Date(active.until).toLocaleString()}.</small>
           {previous&&<details><summary>Previous version</summary><Report card={previous}/></details>}
           <button onClick={()=>act({kind:'undo',id:active.id})}>{previous?'Restore previous tool':'Disable tool'}</button>
@@ -123,6 +154,7 @@ export function SheetPanel({view:{active,offer,previous},act}:Props){
         <button className="sheet-forget" onClick={()=>act({kind:'forget',id:active?.id??card.id})}>Forget tool and results</button>
       </div>
     </details>
-    {!offer&&<Numbers act={act}/>}
+    {!offer&&<ReceiveTable act={act}/>}
+    {!offer&&!signedUntil&&!active?.seal&&<Numbers act={act}/>}
   </section>
 }

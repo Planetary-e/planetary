@@ -169,6 +169,7 @@ The Judge recommends a route. The Reviewer evaluates a draft. The owner decides 
 
 ## Processes
 
+- **[Guardian for tools](decisions/128-guardian.md)** — local checks around shared calculations and personal software. It checks signed releases, limits execution, preserves review and enforces local blocks. It uses no inference.
 - **Guardian v1** — verifies one owner-authorized reasoning request and checks the result before local use. It cannot grant permissions or send peer messages. [Decision 050](decisions/050-sovereign-reasoning.md) lists its failure and quality indicators.
 
 These names describe work performed by models, people or software. Only some workflows use each process. For example, a team can review an offer without running the four-role delegation loop.

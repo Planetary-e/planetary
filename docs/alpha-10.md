@@ -1,5 +1,31 @@
 # Alpha 10 · Instruments for people and agents
 
+## Check a shared calculation
+
+For a fictional rehearsal with two projects, start with a locally created and approved table tool. The [Guardian checks](decisions/128-guardian.md) run without inference.
+
+1. In **Actions → Share a blank copy**, select **Download signed table**. Send only the JSON file to the intended recipient. Give them the full signing code through a separate trusted channel. The file reveals the formulas, width, signing key, edition and time window. Anyone with a copy can forward it.
+2. In the receiving project, open **Actions → Tools for your numbers → Check a signed tool**. Choose the JSON file and paste the independently obtained code. Avoid unsolicited executables, HTML attachments or instructions to install a package.
+3. Enter a fictional CSV with different rows and independently calculated answers. For a tool that multiplies units by price and then totals the products, enter the following sample.
+
+```csv
+units,price
+2,3
+5,7
+```
+
+The expected results have one line per output.
+
+```text
+6,35
+41
+```
+
+4. Choose **Check before adding**. Inspect the formula and results before choosing **Use this tool**. A key match only identifies a publisher key. A passing example can miss important errors. Choose **Dismiss tool** if unsure.
+5. Under **Block this formula** you can remove it and refuse the same formula here for seven days. If a distinct previous version remains, inspect it and explicitly restore it. Forgetting removes the tool and results. Limited replay and block records remain for up to seven days. A block cannot remove other people's copies.
+
+Only signed arithmetic definitions use this workflow. The separate [Resonance rehearsal](alpha-10-transfer.md) simulates two owners. The Mac app uses local file exchange.
+
 ## Reuse a small program
 
 In a personal Mac project with an authorized ChatGPT connection, try a fictional request such as “Make a reusable tool to record which bin each costume belongs in. I want to add, move and look up a costume by name.” The agent can propose a tool. Open **Actions** to inspect the example and source. **Keep this tool** starts with no records. Enter your own fictional values and choose **Run and save locally**. Later runs use no inference. Ask for a replacement in conversation by describing the behavior you want.
@@ -41,7 +67,7 @@ The agent can choose to calculate, answer directly or ask a question. If the Rev
 
 - To calculate privately, paste just a matching numeric CSV with its header into the project composer and check for **Run table on this Mac**. Alternatively use **Actions → Try new numbers** for up to 120 rows. The last saved results are replaced. Reuse does not generate advice.
 - **Manage tool** restores or disables the active version. **Forget tool and results** removes all versions. The existing conversation and downloaded copies remain. The ledger expires within seven days.
-- **Share a blank copy** downloads an offline HTML page. The recipient may choose **Keep a blank copy** to copy the definition. In their own project they can use **Actions → Tools for your numbers → Bring a tool from someone else**, provide their own sample CSV and check the preview. The kit includes **Definition.json** for the same purpose. Reject any incorrect mapping. The optional Resonance exercise is separate from Mac file exchange.
+- **Share a blank copy** downloads an offline HTML page. Only use offline HTML from a source you have independently verified. Prefer signed JSON for new exchanges. The recipient may choose **Keep a blank copy** to copy the definition. In their own project they can use **Actions → Tools for your numbers → Enter unsigned formulas** for independently understood expressions in projects without a signed restriction, provide their own sample CSV and check the preview. The kit includes **Definition.json** for the same purpose. Reject any incorrect mapping. The optional Resonance exercise is separate from Mac file exchange.
 
 ### Verify with synthetic inputs
 

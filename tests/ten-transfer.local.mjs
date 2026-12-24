@@ -10,7 +10,7 @@ import {authorize} from '../src/policy.ts'
 import {digest} from '../src/tools/runner.ts'
 import {pack,synthesize,unpack,validate} from '../src/tools/follow.ts'
 import {revise,importTrial} from '../src/eight/follow.ts'
-import {followExchange,sheetExchange} from '../src/tools/follow-exchange.mjs'
+import {followExchange,sheetExchange,signedSheetExchange} from '../src/tools/follow-exchange.mjs'
 
 const examples=[
   {signal:'promise',label:'open'},{signal:'request',label:'open'},
@@ -234,6 +234,61 @@ test('Two isolated owners exchange the actual Astra analysis program without the
     assert.deepEqual(after.results[1],[10300])
     assert(!(await run(owner,{kind:'undo',id:local.offer})).active)
     t.diagnostic(JSON.stringify({packets:packets.length,bytes:Buffer.byteLength(blank),inferenceCalls:0}))
+  }finally{
+    await Promise.all([peer.close(),owner.close()])
+    rmSync(root,{recursive:true,force:true})
+  }
+})
+
+test('Guardian · signed calculation over Resonance, isolated acceptance, restart and local blocking',
+  {skip:!checkout||!deps||process.platform!=='darwin',timeout:60000},async t=>{
+  const root=mkdtempSync('/private/tmp/planetary-ten-guardian-')
+  const stop=AbortSignal.timeout(55000)
+  const open=name=>isolatedNode(join(root,name),async()=>assert.fail('Forbidden inference'),stop,'ten')
+  const peer=open('peer')
+  let owner=open('owner')
+  const program=JSON.parse(readFileSync(new URL('./fixtures/alpha10-instrument.json',import.meta.url)))
+  const run=(node,action)=>node.run({kind:'sheet',name:node===peer?'peer':'owner',approved:true,action},Date.now())
+  const packets=[]
+  try{
+    const peerCSV=program.columns.join(',')+'\n1,16123,2000,1100,200\n2,15462,3000,1200,300'
+    const offer=await peer.run({kind:'sheet',name:'peer',approved:true,program,csv:peerCSV},Date.now())
+    const source=await run(peer,{kind:'adopt',id:offer.offer})
+    // The supervisor simulates the owners comparing the full code out of band.
+    const {blank:file,publisher:pin}=await run(peer,{kind:'publish',id:source.active})
+    assert.equal(pin.length,43)
+    let received
+    await localChannel(checkout,deps)(async channel=>{
+      const session=signedSheetExchange({...channel,send(from,packet,expires){
+        packets.push(packet)
+        return channel.send(from,packet,expires)
+      }},pin)
+      const id=digest(file)
+      await session.seek(grant(session,'seek'))
+      await session.offer(id,grant(session,'offer',id))
+      const release=grant(session,'release',id),inspect=grant(session,'inspect',id)
+      await assert.rejects(session.release(file,release,{...inspect,revoked:true}))
+      await assert.rejects(session.release(file.replace('$2','$3'),release,inspect))
+      assert.equal(packets.length,2)
+      received=await session.release(file,release,inspect)
+    },stop)
+    assert.equal(packets.length,3)
+    const pkg=JSON.parse(received)
+    assert.deepEqual(pkg.tool,{version:1,width:5,formulas:program.formulas})
+    assert.deepEqual(Object.keys(pkg),['profile','key','edition','issued','until','tool','signature'])
+    const csv='batch,sales,wages,marketing,lease\n1,9500,2000,1200,500\n2,7100,2500,1400,800'
+    const trial=await run(owner,{kind:'receive',file:received,pin,csv,
+      expected:[[5800,2400],[8200],[16600],[2600],[5800/9500,2400/7100],[-2400],[200],[800],[7000,3800],[-3400]]})
+    assert(!trial.active)
+    assert.notEqual(source.pid,trial.pid)
+    const active=await run(owner,{kind:'adopt',id:trial.offer})
+    assert.equal(active.edition,1)
+    await owner.close()
+    owner=open('owner')
+    const after=await run(owner,{kind:'run',id:trial.offer,csv:csv+'\n3,6800,2500,1400,800'})
+    assert.deepEqual(after.results[1],[10300])
+    assert(!(await run(owner,{kind:'block',id:trial.offer})).active)
+    t.diagnostic(JSON.stringify({packets:packets.length,bytes:Buffer.byteLength(JSON.stringify(packets[2])),inferenceCalls:0}))
   }finally{
     await Promise.all([peer.close(),owner.close()])
     rmSync(root,{recursive:true,force:true})

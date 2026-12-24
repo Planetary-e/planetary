@@ -12,7 +12,7 @@ export function SoftwarePanel({book,act}:{book:SoftwareBook,act:(action:Software
         <pre>{JSON.stringify(offer.example,null,2)}</pre>
         <pre>{offer.program.code}</pre>
       </details>
-      <p className="work-text">{offer.text}</p>
+      <small>Example output · Unverified</small><p className="tool-output">{offer.text}</p>
       <small>The example ran twice. Check the result before relying on it. Start empty and save changes in this project on this Mac until {new Date(offer.until).toLocaleDateString()} at the latest.</small>
       {active&&<small>Replaces {active.program.name}. You can restore that version.</small>}
       <div className="exec-buttons">
@@ -23,7 +23,7 @@ export function SoftwarePanel({book,act}:{book:SoftwareBook,act:(action:Software
     {active&&<section className="project-sheet" aria-label="Saved tool">
       <strong>{active.program.name}</strong>
       <small>On this Mac · {active.runs} runs · Available until {new Date(active.until).toLocaleString()} at the latest</small>
-      {active.result&&<p role="status" className="work-text">{active.result.text}</p>}
+      {active.result&&<><small>Tool output · Cannot approve actions</small><p role="status" className="tool-output">{active.result.text}</p></>}
       <form className="sheet-entry" onSubmit={event=>{
         event.preventDefault()
         const data=new FormData(event.currentTarget)

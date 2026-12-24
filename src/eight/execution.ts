@@ -119,9 +119,19 @@ export function execution(host:Host){
       const size=ledger.shelves.length
       ledger.shelves=ledger.shelves.filter(shelf=>{
         const goal=state.goals.find(g=>g.id===shelf.project)
-        if(rollback||!state.personal||!goal||goal.closed)return false
+        if(!state.personal||!goal||goal.closed)return false
+        if(rollback){
+          // A clock correction invalidates grants, never a local block.
+          if(!shelf.guard)return false
+          delete shelf.active
+          delete shelf.offer
+          delete shelf.previous
+          delete shelf.software
+          delete shelf.guard.issuer
+          changed=true
+        }
         if(pruneShelf(shelf,goal.thread??[],time))changed=true
-        return !!(shelf.active||shelf.offer||shelf.software)
+        return !!(shelf.active||shelf.previous||shelf.offer||shelf.software||shelf.guard)
       })
       changed||=size!==ledger.shelves.length
     }
@@ -264,13 +274,14 @@ export function execution(host:Host){
     requireThat(current()&&cmd.approved===true&&scope&&time<scope.until)
     const prior=ledger.shelves?.find(x=>x.project===cmd.project)
     const {next,blank}=cmd.op==='software'?await modify(prior,cmd.project,cmd.software!):
-      await sheetChange(prior,cmd.project,cmd.sheet!,scope.until)
+      await sheetChange(prior,cmd.project,cmd.sheet!,scope.until,time)
     const live=snapshot()
     requireThat(!closed&&current()&&live.token===cmd.token&&live.project===cmd.project&&
       now()>=time&&now()<scope.until,'The project changed. Check the tool again.')
-    if(blank)return {...live,blank}
+    if(blank&&cmd.sheet?.kind==='export')return {...live,blank}
+    if(cmd.sheet?.kind==='receive')requireThat(next?.offer&&now()<next.offer.until)
     storeShelf(cmd.project,next)
-    return snapshot()
+    return blank?{...snapshot(),blank}:snapshot()
   }
   function change(cmd:Command,current:()=>boolean=()=>true){
     const status=snapshot(),time=now()

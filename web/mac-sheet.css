@@ -16,3 +16,6 @@
 .execution .project-sheet .primary{margin-top:6px}
 @media(max-width:480px){.execution .sheet-values dt{flex-basis:100%}.execution .sheet-values dd{width:100%;justify-content:space-between}.execution .project-sheet textarea{font-size:16px}}
 .execution .project-sheet pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:16rem;overflow:auto;font-size:13px}
+.execution .project-sheet .sheet-entry input{min-width:0;max-width:100%;display:block;box-sizing:border-box}
+.execution .project-sheet .sheet-entry label{min-width:0}
+.execution .project-sheet .tool-output{border-inline-start:3px solid #6c8376;padding:8px 12px;white-space:pre-wrap;unicode-bidi:plaintext;background:white}

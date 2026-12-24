@@ -1,7 +1,7 @@
 import {probe,roleProbe} from '../src/eight/qualification.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {mkdtempSync,realpathSync,rmSync} from 'node:fs'
+import {mkdtempSync,readFileSync,realpathSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {chromium} from 'playwright'
@@ -502,8 +502,28 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
       const download=page.waitForEvent('download')
       await press('Download offline tool')
       assert.equal((await download).suggestedFilename(),'planetary-tool.html')
+      const signedDownload=page.waitForEvent('download')
+      await press('Download signed table')
+      const signed=await signedDownload
+      assert.equal(signed.suggestedFilename(),'planetary-table.json')
+      const pin=await page.locator('.sheet-entry code').filter({hasText:/^[a-zA-Z0-9_-]{43}$/}).innerText()
+      const buffer=readFileSync(await signed.path())
+      assert(!buffer.includes('boxes')&&!buffer.includes('PRIVATE KEY'))
       await page.getByText('Manage tool',{exact:true}).click()
       await press('Disable tool')
+      await page.getByText('Tools for your numbers',{exact:true}).waitFor()
+      await page.getByText('Tools for your numbers',{exact:true}).click()
+      await page.getByText('Check a signed tool',{exact:true}).click()
+      await page.getByLabel('Signed table',{exact:true}).setInputFiles({name:'table.json',mimeType:'application/json',buffer})
+      await page.getByLabel('Sender’s signing code').fill(pin)
+      await page.getByLabel('Your own test CSV').fill('units,price\n2,3\n5,7')
+      await page.getByLabel('Expected results').fill('6,35\n41')
+      await press('Check before adding')
+      await page.getByText(/Signing code matched/).waitFor()
+      await press('Use this tool')
+      await page.getByText('Your analysis tool',{exact:true}).waitFor()
+      await page.getByText('Block this formula',{exact:true}).click()
+      await press('Block for seven days')
       await page.getByText('Tools for your numbers',{exact:true}).waitFor()
       await press('Close actions')
       assert.equal(requests.length,65)
