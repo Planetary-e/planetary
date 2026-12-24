@@ -189,9 +189,11 @@
     "@deepseek-ai/dsh-tools": "0.3.0-rc.4",
     "@earendil-works/pi-agent-core": "1.11.0",
     "@earendil-works/pi-ai": "1.11.0",
+    "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
     "nodemailer": "10.6.7",
     "openai": "7.74.0",
     "postal-mime": "4.2.1",
+    "quickjs-emscripten-core": "0.32.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "smtp-server": "3.21.12"

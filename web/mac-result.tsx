@@ -17,7 +17,7 @@ export function WorkResult({text,work}:{text:string,work?:WorkReceipt}){
   if(work?.kind!=='draft')return <><p className="work-text">{text}</p>{check}{specialists}</>
   const revisions=work.actions.filter(a=>a==='reviewed').length-1
   const actions=[work.actions.includes('searched')&&'Searched project notes',
-    work.actions.includes('calculated')&&'Used calculator',revisions>0&&'Revised','Reviewed'].filter(Boolean)
+    work.actions.includes('built')&&'Tested example',work.actions.includes('calculated')&&'Used calculator',revisions>0&&'Revised','Reviewed'].filter(Boolean)
   return <section className="work-result" aria-label="Project draft">
     <div className="work-head"><strong>Draft</strong><small>{actions.join(' · ')}</small></div>
     <p className="work-text">{text}</p>

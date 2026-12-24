@@ -1,0 +1,42 @@
+[
+  {
+    "objective": "Make a reusable interactive tool for spotting streaks of dim frames in a film scan. I enter levels as a space-separated string of integer brightness readings in order and floor as an integer. A dash in levels marks a missing frame and breaks a streak. Find the longest consecutive run strictly below floor, preferring the earliest on ties. Count positions from 1, including missing frames. Reply only 'frames X-Y' with inclusive positions, even for one frame, or 'all clear' if there is no such run.",
+    "sample": {
+      "levels": "80 38 29 - 70",
+      "floor": 40
+    }
+  },
+  {
+    "objective": "Make a reusable interactive calculator for printing identical art cards. I'll change cards (quantity needed), across and down (grid dimensions per sheet), spoil (unusable slots per sheet) and spare (boolean). With spare true, include one extra full sheet after rounding up. All numbers are positive integers except spoil can be zero. Reply only 'sheets needed N, M unused' with unused counting all usable slots left after printing, including spares. If spoil reaches or exceeds the grid capacity, reply only 'change grid'.",
+    "sample": {
+      "cards": 45,
+      "across": 3,
+      "down": 4,
+      "spoil": 2,
+      "spare": false
+    }
+  },
+  {
+    "objective": "Make a reusable interactive tool to track my puppet theatre props between turns. I enter action, prop and shelf. Start with an empty private register. For action 'place', add the prop or replace its shelf. For 'remove', erase just that prop. For 'find', leave the register alone. Only 'place' uses shelf. Reply only with the prop's location after the action, 'on SHELF' or 'unlisted' if absent, followed by ', N stored' counting distinct props now registered. Prop labels are exact strings.",
+    "sample": {
+      "action": "place",
+      "prop": "Comet",
+      "shelf": "T4"
+    }
+  },
+  {
+    "objective": "Make a reusable interactive tool that answers which dye code to use for a stage backdrop. Each turn I provide the entire authorized guide as a multiline string with one motif=code per line, plus motif as my query. Match whole motif names without regard to case. Reply only 'use CODE' if all matching lines agree, 'check guide' if their codes conflict or 'unknown motif' if none match. Codes are uppercase. Never retain or use a previous guide or guess from similar names.",
+    "sample": {
+      "guide": "Foam=QX\nCopper=YX",
+      "motif": "foam"
+    }
+  },
+  {
+    "objective": "Make a reusable interactive tool for a group choosing a mural width. One operator enters anonymous replies in order. With action 'add', save one acceptable range from low to high in whole cm, inclusive. With action 'undo', discard only the most recent remaining reply and ignore low and high. Keep the replies between turns. Report the widest width everyone accepts as 'N cm', or 'no overlap' if impossible, or 'awaiting replies' if empty. Append ', replies K' in all cases. Use only this format.",
+    "sample": {
+      "action": "add",
+      "low": 80,
+      "high": 130
+    }
+  }
+]

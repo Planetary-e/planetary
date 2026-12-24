@@ -31,7 +31,7 @@ for(const plugin of [Models,Sessions,Data,Projections,System,Tools,Native,Agents
 const agent=await ctx.agentLoop.create('turn',{})
 const goal=ctx.goals.create(agent,{objective:'Prepare and check the private result for this turn'})
 const ref={id:goal.id,revision:goal.revision}
-const names=['compare','calculate','read','review']
+const names=['build','compare','calculate','read','review']
 let step=0,expected
 const text=value=>[{type:'text',text:value}]
 ctx.tools.guard(exec=>{

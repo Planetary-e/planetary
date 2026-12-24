@@ -10,9 +10,9 @@ export type SheetView={active?:Card,offer?:Card,previous?:Card}
 export type SheetAction={kind:'adopt'|'undo'|'forget'|'export'|'dismiss',id:string}|
   {kind:'run',id:string,csv:string}|{kind:'import',blank:string,csv:string}
 type Stored=Card&{source?:string}
-export type Shelf={project:string,active?:Stored,offer?:Stored,previous?:Stored}
+export type Shelf={project:string,software?:import('./software.ts').SoftwareBook,active?:Stored,offer?:Stored,previous?:Stored}
 
-const fingerprint=(turn:ProjectTurn)=>digest([turn.at,turn.source,turn.message,turn.answer])
+export const fingerprint=(turn:ProjectTurn)=>digest([turn.at,turn.source,turn.message,turn.answer])
 export function stage(prior:Shelf|undefined,project:string,turn:ProjectTurn,analysis:Analysis,until:number):Shelf{
   const table=tableIn(turn.message)
   requireThat(table&&JSON.stringify(table.columns)===JSON.stringify(analysis.program.columns))
@@ -24,11 +24,21 @@ export function stage(prior:Shelf|undefined,project:string,turn:ProjectTurn,anal
 export function pruneShelf(shelf:Shelf,thread:ProjectTurn[],time:number){
   let changed=false
   for(const key of ['active','previous','offer'] as const){
+    const book=shelf.software
+    const tool=book?.[key]
+    if(book&&tool&&(tool.until<=time||!thread.some(t=>fingerprint(t)===tool.source))){
+      delete book[key]
+      changed=true
+    }
     const c=shelf[key]
     if(c&&(c.until<=time||c.origin==='agent'&&!thread.some(t=>fingerprint(t)===c.source))){
       delete shelf[key]
       changed=true
     }
+  }
+  if(!shelf.software?.active){
+    if(shelf.software?.offer)delete shelf.software.previous
+    else delete shelf.software
   }
   if(!shelf.active)delete shelf.previous
   return changed
@@ -65,7 +75,7 @@ export async function sheetChange(prior:Shelf|undefined,project:string,action:Sh
   requireThat(typeof action.id==='string')
   if(action.kind==='forget'){
     requireThat((active??offer)?.id===action.id)
-    return {next:undefined}
+    return {next:next.software?{project,software:next.software}:undefined}
   }
   if(action.kind==='adopt'||action.kind==='dismiss'){
     requireThat(offer&&offer.id===action.id)
@@ -90,5 +100,5 @@ export async function sheetChange(prior:Shelf|undefined,project:string,action:Sh
       active.runs++
     }
   }
-  return {next:next.active||next.offer?next:undefined}
+  return {next:next.active||next.offer||next.software?next:undefined}
 }

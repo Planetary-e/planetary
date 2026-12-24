@@ -1,3 +1,4 @@
+import {preview as previewSoftware,author} from '../tools/software.ts'
 import {tableIn,sheetFor} from '../tools/sheet.ts'
 import {analyze} from '../tools/runner.ts'
 import {compareOffers} from './negotiation.ts'
@@ -264,7 +265,13 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
       requireThat(fields.objective===message&&Array.isArray(fields.knowledge)&&!fields.knowledge.length)
       if(key==='judge')shape(fields,'knowledge,objective')
       else {
-        requireThat(Object.keys(fields).every(k=>['objective','knowledge','candidate','feedback','calculations','comparison','propose','analysis'].includes(k)))
+        requireThat(Object.keys(fields).every(k=>['objective','knowledge','candidate','feedback','calculations','comparison','propose','analysis','software'].includes(k)))
+        if(fields.software!==undefined){
+          requireThat(chatSend&&!fields.analysis)
+          const {program,example}=fields.software
+          const checked=await previewSoftware(program.code,program.name,example,signal)
+          requireThat(JSON.stringify(checked)===JSON.stringify(fields.software))
+        }
         if(fields.analysis!==undefined){
           // Reproduce every output against the exact already authorized
           // message. Never project a stored table or private tool into chat.
@@ -294,7 +301,7 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
       talker:'Return only JSON with exactly two string fields mode (chat or delegate) and reply (at most 240 characters).',
       judge:'Return only JSON with exactly two string fields route (local, memory, owner, peer, compute, permission or stop) and question (at most 240 characters).',
       doer:(input as {work?:boolean}).work?
-        'Return only JSON with five string fields action (answer, draft, calculate, compare, read, research, outreach or schedule), proposal (finished work under 3000 UTF-8 bytes or just the tool argument), evidence (under 300 bytes), question (under 200 characters or none), next (under 160 characters or none).':
+        (instructions.includes(author)?'For build use the five fields as specified above. Otherwise ':'')+'Return only JSON with five string fields action (answer, draft, calculate, compare, read, research, outreach or schedule), proposal (finished work under 3000 UTF-8 bytes or just the tool argument), evidence (under 300 bytes), question (under 200 characters or none), next (under 160 characters or none).':
         'Return only JSON with string fields proposal, evidence and question (none if absent). Each field must be under 600 UTF-8 bytes.',
       reviewer:'Return only JSON with decision (accept, revise or ask) and feedback (a short string under 280 UTF-8 bytes, or none).'
     }

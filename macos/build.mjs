@@ -51,6 +51,12 @@ try {
   run('/usr/bin/codesign',['--force','--sign','-',app])
   run('/usr/bin/codesign',['--verify','--deep','--strict',app])
   if(test){
+    run(node,['--input-type=module','-e',[
+      "import {preview} from './src/tools/software.ts'",
+      "const tool=await preview('(input,state)=>({text:input.key,state})','Demo',{key:'OK'})",
+      "if(tool.text!=='OK')throw Error('Packaged tool failed')",
+      "console.log('PASS packaged tool')"
+    ].join('\n')],{cwd:root,timeout:10000})
     for (const phase of ['start','resume']) run(exe,[join(scratch,'fictional'),phase],{timeout:50000})
     run(exe,[join(scratch,'windows'),'windows'],{timeout:50000})
     for (const phase of ['negotiation','negotiation-resume']) run(exe,[join(scratch,'negotiation'),phase],{timeout:50000})

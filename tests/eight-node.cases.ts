@@ -590,3 +590,31 @@ test('Advice applies only after a valid check and a revoked trial cannot finish 
     }finally{await node.close()}
   }
 })
+
+test('Personal providers get the same build and review contract with synthetic model replies',async t=>{
+  const goal='Make a reusable tool to count the letters in a word.'
+  const state=await change(fresh(now,true),{kind:'new',goal,criterion:''},now,signal)
+  const view=display(state,now)
+  view.current!.thread=[]
+  const responses=[
+    {mode:'delegate',reply:'Checking.'},{route:'local',question:''},
+    {action:'build',proposal:'({word},state)=>({text:String(word.length),state})',evidence:'{"word":"tree"}',question:'none',next:'Counter'},
+    {action:'answer',proposal:'Review the example in Actions.',evidence:'Four letters.',question:'none',next:'none'},
+    {decision:'accept',feedback:'none'}
+  ]
+  const {localInputs,remoteInputs,local,remote,id}=await scriptedPair(t,view,responses)
+  const cmd=ask(state.selected!,goal)
+  const chat={id,project:cmd.project,brief:goal,text:conversationText(goal,id,[]).text,
+    mode:'enable',approved:true,own:true,allowance:true} as const
+  local.submit(cmd,view,()=>true)
+  remote.submit({...cmd,chat},view,()=>true,allRoles(id))
+  const [a,b]=await Promise.all([settled(local),settled(remote)])
+  assert.equal(a.outcome?.work?.software?.text,'4')
+  assert.deepEqual(a.outcome,b.outcome)
+  assert.equal(localInputs.length,5)
+  assert(JSON.stringify(formatJob(localInputs[2]).response_format).includes('"build"'))
+  for(const [index,input] of localInputs.entries()){
+    assert(remoteInputs[index].startsWith(input.instructions+'\n'))
+    assert.equal(remoteInputs[index].split('\n').at(-1),input.data)
+  }
+})

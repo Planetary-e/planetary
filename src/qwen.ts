@@ -261,7 +261,8 @@ function format(input:unknown, config:Reasoning,collaboration=false) {
   const { instructions,data } = job
   const planning = independent || mode==='artifact' || mode==='objective' || mode==='example' || mode==='triage' || mode==='advice' || mode==='work' || mode==='detailed' || mode==='prioritized' || mode==='reflection'
   const limit = collaboration?24000:planning ? briefBytes + (config.loop ? 7200 : 3600) : 3600
-  requireThat(typeof instructions==='string' && Buffer.byteLength(instructions)<=1800 &&
+  const authoring=mode==='work'&&typeof instructions==='string'&&instructions.includes(' To create a reusable interactive tool use build ')
+  requireThat(typeof instructions==='string' && Buffer.byteLength(instructions)<=(authoring?2500:1800) &&
     typeof data==='string' && Buffer.byteLength(data)<=limit &&
     !instructions.includes('<|') && !data.includes('<|'))
   const properties = mode in outputs ? outputs[mode as keyof typeof outputs] : schemas[mode as keyof typeof schemas]
@@ -270,8 +271,9 @@ function format(input:unknown, config:Reasoning,collaboration=false) {
   const fields=mode==='choose'?{...outputs.choose,next:{type:'string',enum:[...permitted.map((id:string)=>'ask_'+id),'finish','ask_owner','abstain']}}:properties
   const key=({work:'action',greeting:'mode',reflection:'decision',triage:'route'} as Record<string,string>)[mode]
   const lookup=fields as Record<string,{type:string,enum?:string[]}>
-  const extended=key&&instructions.includes(' For a distinct expert question you may set ')?
-    {...fields,[key]:{...lookup[key],enum:[...lookup[key].enum!,'consult']}}:fields
+  const consult=key&&instructions.includes(' For a distinct expert question you may set ')
+  const extended=consult||authoring?
+    {...fields,[key]:{...lookup[key],enum:[...lookup[key].enum!,...(consult?['consult']:[]),...(authoring?['build']:[])]}}:fields
   const schema = { type:'object',properties:extended,required:Object.keys(fields),additionalProperties:false }
   return {
     messages:[{role:'system',content:instructions+' Return only JSON matching this schema. '+JSON.stringify(schema)},

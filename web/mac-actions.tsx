@@ -1,3 +1,4 @@
+import {SoftwarePanel} from './mac-software.tsx'
 import type {PersonalRule} from '../src/eight/designed-reader.ts'
 import {useEffect,useImperativeHandle,useRef,useState,type Ref} from 'react'
 import {createPortal} from 'react-dom'
@@ -225,7 +226,7 @@ export function ProjectActions({openTable,showWording,openFollow,node,project,se
   const allowed=mode==='outreach'?list?.sender&&to&&subject.trim():mode==='schedule'?list?.local:true
   return <>
     <button className="light" onClick={()=>{showFollow(undefined);choose(undefined);openActions()}} aria-label="Project actions">
-      Actions{jobs.length>0&&' · '+jobs.length}{list?.sheet?.offer&&' · New tool'}{shortcut&&' · New shortcut'}</button>
+      Actions{jobs.length>0&&' · '+jobs.length}{(list?.software?.offer||list?.sheet?.offer)&&' · New tool'}{shortcut&&' · New shortcut'}</button>
     {createPortal(<dialog className="mac-panel execution" ref={dialog} aria-label={followView?'Follow-ups':'Project actions'} onClose={()=>{if(!dialog.current?.open){choose(undefined);review(undefined);showFollow(undefined);displayScan(undefined)}}}>
       <div className="mac-content">
         <div className="mac-heading"><h2>{followView?'Follow-ups':mode?names[mode]:'Project actions'}</h2>
@@ -267,8 +268,10 @@ export function ProjectActions({openTable,showWording,openFollow,node,project,se
           </div>:<>
             <div className="exec-buttons">{list?.follow&&<button onClick={()=>showFollow({intent:{kind:'view'}})}>{shortcut?'Review shortcut':'Follow-ups'}</button>}{(['research','outreach','schedule'] as const).map(kind=>
               <button onClick={()=>select(kind,kind==='outreach'?seed:'')} key={kind}>{names[kind]}</button>)}</div>
+            {list?.software&&<SoftwarePanel key={'software-'+list.token} book={list.software}
+              act={software=>void load({op:'software',software,approved:true},list.token)}/>}
             {list?.sheet&&<SheetPanel key={list.token} view={list.sheet} act={sheet=>void analyze(sheet,list.token)}/>}
-            {!jobs.length&&!list?.sheet?.offer&&!list?.sheet?.active&&<p>Look up public sources, send an approved message or set work aside for later. Results stay on this Mac for up to seven days.</p>}
+            {!jobs.length&&!list?.software&&!list?.sheet?.offer&&!list?.sheet?.active&&<p>Look up public sources, send an approved message or set work aside for later. Results stay on this Mac for up to seven days.</p>}
             {list&&negotiation&&<Negotiation settings={negotiation}
               insert={insert?useResult:undefined}
               change={mode=>void load({op:'negotiation',mode,approved:true,version:negotiation.version},list.token)}/>}
