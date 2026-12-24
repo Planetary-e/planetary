@@ -1,3 +1,4 @@
+import {inspectFile} from './guardian.ts'
 import {parseBlank} from './sheet.ts'
 import {randomUUID} from 'node:crypto'
 import {authorize,requireThat} from '../policy.ts'
@@ -63,4 +64,15 @@ function exchange(channel,purpose,canonicalize){
       requireThat(answer.file===canonical)
       return answer.file
     }}
+}
+
+// Inspect the signature and the independently supplied publisher code
+// before release. Local validation and adoption are separate decisions.
+export function signedSheetExchange(channel,pin){
+  requireThat(typeof pin==='string'&&pin.length===43)
+  return exchange(channel,'signed blank table v1',file=>{
+    inspectFile(file,Date.now(),pin)
+    requireThat(Buffer.byteLength(JSON.stringify({file}))<=8192)
+    return file
+  })
 }
