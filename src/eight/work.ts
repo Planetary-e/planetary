@@ -38,6 +38,7 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
     let negotiation:Estimate|undefined
     const advice=()=>comparison?verify+guidance(mode):''
     const table=tableIn(message)
+    const prompt=table?instructions.replace('Use calculate with an integer expression in proposal. ',''):instructions
     let analysis:Analysis|undefined
     const calculations:{expression:string,result:string}[]=[]
     const notes:string[]=[]
@@ -58,7 +59,7 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
       const available=tools
       const options=available?(search?' You may also choose read and put search terms in proposal for confirmed project notes.':' No note search.'):' All tools are now closed. Finish now.'
       const raw=JSON.parse(await send('doer',drafts.size?'revision':'draft',
-        {work:true,instructions:instructions+(available?compare:'')+advice()+followup+options+(available&&table?sheetInstruction:''),data:data()}))
+        {work:true,instructions:prompt+(available?compare:'')+advice()+followup+options+(available&&table?sheetInstruction:''),data:data()}))
       // Existing engines can still return their three-field answer.
       followHint=readCommitment?hint(message,raw.commitment,true):undefined
       if(readCommitment)delete raw.commitment

@@ -1,7 +1,7 @@
 import {frozen} from './ten-language.ts'
 import {projectWork} from '../src/eight/work.ts'
 import {analyze} from '../src/tools/runner.ts'
-import {blankOf,parseBlank,type Table,type Sheet} from '../src/tools/sheet.ts'
+import {blankOf,parseBlank,tableIn,type Table,type Sheet} from '../src/tools/sheet.ts'
 import {requireThat} from '../src/policy.ts'
 
 type Ask=(prompt:{messages:{content:string}[],response_format:{json_schema:{schema:object}}})=>Promise<{raw:string,input:number,output:number}>
@@ -26,7 +26,7 @@ export async function numbers(ask:Ask){
       console.log(JSON.stringify({index,arm:shared?'blank':'reuse',output,ms:performance.now()-start,calls:0}))
     }
     const message=[objective,'Fictional monthly figures in euros.',table.columns.join(','),...table.rows.map(x=>x.join(','))].join(' ')
-    requireThat(message.length<=1200)
+    requireThat(message.length<=1200&&JSON.stringify(tableIn(message))===JSON.stringify(table))
     const start=performance.now(),usage={input:0,output:0,calls:0}
     const signal=AbortSignal.timeout(480000)
     try{

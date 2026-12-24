@@ -170,7 +170,7 @@ if(import.meta.main){
         const {numbers}=await import('./ten-numbers.ts')
         let attempts=0
         await numbers(async job=>{
-          requireThat(++attempts<=15)
+          requireThat(++attempts<=14)
           await check(root)
           return isolated(root,job,AbortSignal.timeout(120000))
         })

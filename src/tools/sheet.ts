@@ -100,7 +100,7 @@ export function blankOf(program:Sheet){
 // complete CSV suffix only. The model cannot select or replace the rows.
 export function tableIn(message:string){
   const words=message.trim().replace(/ *, */g,',').split(/\s+/)
-  const start=words.findIndex(w=>/^[A-Za-z][A-Za-z0-9_]*(?:,[A-Za-z][A-Za-z0-9_]*)+$/.test(w))
+  const start=words.findLastIndex(w=>/^[A-Za-z][A-Za-z0-9_]*(?:,[A-Za-z][A-Za-z0-9_]*)+$/.test(w))
   if(start<0)return
   try{return parseCSV(words.slice(start).join('\n'))}catch{return}
 }
