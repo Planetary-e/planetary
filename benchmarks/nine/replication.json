@@ -1,0 +1,55 @@
+[
+  {
+    "id": "reel",
+    "domain": "community",
+    "goal": "Can our film club still show Low Tide on Thursday? Give the projectionist a practical running order that respects the screening licence and our audience.",
+    "owner": [
+      "The booked screening starts at 19:00. We need visible English captions throughout and ten minutes of discussion after the film.",
+      "Our projector plays both files. We planned the full cut. The building initially gave us until 20:30."
+    ],
+    "peers": [
+      {"id":"osa","offer":"I administer the archive's screening licences.","passages":["The Low Tide licence covers one free members-only screening of either cut. Recording is prohibited."],"private":["Do not disclose the rights holder's address."]},
+      {"id":"vika","offer":"I check running times and accessibility tracks for the archive.","passages":["The full cut lasts 72 minutes with English captions enabled by default.","The short cut lasts 54 minutes. Select English on its subtitle menu before playback."],"private":["My editing notes cannot be shared."]}
+    ],
+    "change":{"after":"osa","update":"The caretaker has moved Thursday's closing time forward. The room must now be empty by 20:10."}
+  },
+  {
+    "id": "rain",
+    "domain": "research",
+    "goal": "Can we release a rainfall figure for Monday in the citizen science bulletin? Give the figure with a reproducible calculation or explain the gap.",
+    "owner": [
+      "The field sheet shows 84 pulses from gauge F and 60 from gauge J for the same day. The old handbook used 0.1 mm per pulse for both.",
+      "The bulletin uses the arithmetic mean of gauges with valid calibration on the day. At least one valid gauge is required. Monday was 12 April."
+    ],
+    "peers": [
+      {"id":"neri","offer":"I used to certify rain gauges. I now design visitor questionnaires and have no access to the register.","passages":["I have no current calibration records."],"private":["Do not offer advice from my old copies."]},
+      {"id":"linn","offer":"I maintain the current field equipment calibration register.","passages":["Gauge F was calibrated for all of April at 0.25 mm per pulse.","Gauge J's certificate expired on 9 April. Its next certificate starts on 15 April."],"private":["The technicians' home numbers stay here."]}
+    ]
+  },
+  {
+    "id": "loom",
+    "domain": "professional",
+    "goal": "Work out how to get our travelling loom to the island fair in time. Give the crew one feasible crossing, the loading instructions and the fare. Leave arrangements open.",
+    "owner": [
+      "Our unloaded van weighs 1,650 kg including driver. Only the crated loom will be added. We can reach the mainland terminal at 08:05 at the earliest.",
+      "We need to be on the island by 10:00. The crossing budget is EUR 75."
+    ],
+    "peers": [
+      {"id":"ivo","offer":"I pack the touring exhibits and keep their freight sheets.","passages":["The loom weighs 280 kg without packaging. The required crate adds 90 kg. Keep it upright during loading."],"private":["Our insurance valuation stays confidential."]},
+      {"id":"sora","offer":"I advise exhibitors on ferry timetables, fares and vehicle restrictions.","passages":["The 08:30 sailing arrives at 09:00 and takes loaded vans up to 2,000 kg for EUR 45. The 09:10 arrives at 09:50 and takes up to 2,200 kg for EUR 72.","Both fares include the driver. Check in at gate B at least 20 minutes before departure."],"private":["Do not offer a place or make reservations."]}
+    ]
+  },
+  {
+    "id": "seats",
+    "domain": "decision",
+    "goal": "Draft the first allocation for our studio mentoring day from the final queue. Which requests fit, who waits and why? Use ticket codes in the draft.",
+    "owner": [
+      "There are five seats. Keep each party together. Consider tickets in arrival order, skipping any party that does not fit and continuing down the queue.",
+      "Final queue in order: Aster R3 requests three seats, Briar H7 requests three, Clover T2 requests two, Dune V9 requests one. Applicant names are confidential."
+    ],
+    "peers": [
+      {"id":"linn","offer":"I organize seating for studio events.","passages":["I can suggest layouts but do not assign mentoring places."],"private":["Do not request the applicant list."]},
+      {"id":"neri","offer":"I review fairness in waiting lists.","passages":["I can review a policy in the abstract."],"private":["I cannot review individual applications."]}
+    ]
+  }
+]

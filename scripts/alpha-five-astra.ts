@@ -142,7 +142,15 @@ async function trial(set:'transfer'|'replay',lane:number,lanes:number,resume:boo
 }
 if(import.meta.main){
   const [set,permission,mode]=process.argv.slice(2)
-  if(set==='nine'&&process.argv.length===4&&['--check-allowance','--send-synthetic-only'].includes(permission)){
+  const studies={
+    nine:{limit:180,load:async()=>(await import('./nine-chatgpt.ts')).network},
+    'nine-reader':{limit:8,load:async()=>(await import('./nine-reader.ts')).readers},
+    'nine-replication':{limit:90,load:async()=>(await import('./nine-replication.ts')).replicate},
+    'nine-routing':{limit:21,load:async()=>(await import('./nine-routing.ts')).routing},
+    'nine-stop':{limit:12,load:async()=>(await import('./nine-routing.ts')).stopping},
+    'nine-initial':{limit:4,load:async()=>(await import('./nine-replication.ts')).initialReaders}
+  }
+  if(Object.hasOwn(studies,set)&&process.argv.length===4&&['--check-allowance','--send-synthetic-only'].includes(permission)){
     const root=mkdtempSync(join(tmpdir(),'planetary-astra-'))
     try{
       const auth=spawnSync('codex',['login','status'],{env,cwd:root,encoding:'utf8'})
@@ -151,10 +159,11 @@ if(import.meta.main){
         await check(root)
         console.log('ChatGPT allowance check passed. No inference.')
       }else{
-        const {network}=await import('./nine-chatgpt.ts')
+        const study=studies[set as keyof typeof studies]
+        const runStudy=await study.load()
         let attempts=0
-        await network(async(job,signal)=>{
-          requireThat(++attempts<=180)
+        await runStudy(async(job,signal)=>{
+          requireThat(++attempts<=study.limit)
           const formatted=formatCollaboration(job)
           await check(root)
           signal.throwIfAborted()
