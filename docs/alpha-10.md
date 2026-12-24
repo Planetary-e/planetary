@@ -24,13 +24,15 @@ To try learning, enable it under **How I sort follow-ups** in a new fictional pr
 
 In a personal project, choose **Actions → Follow-ups → Find shortcuts in my messages → Look for shortcuts here**. This optional permission covers recent project messages for up to seven days. No separate teaching or examples to fill in. In ordinary conversations with your already authorized ChatGPT Doer, try fictional sentences such as the following in separate turns.
 
-- “I earmarked the poster for Uma. Help me plan the handover.”
-- “I earmarked the bell for Rita. Help me plan the handover.”
-- “I earmarked the lamp for Beto. Help me plan the handover.”
+- “Jan took on the job of getting me the desk. Help me check delivery.”
+- “Eva took on the job of getting me the reel. Help me check delivery.”
+- “Ted took on the job of getting me the radio. Help me check delivery.”
 
 Actual ChatGPT turns use your subscription. The offline browser test uses a fictional provider. The Doer may omit a suggestion. The app only proposes a shortcut when it has three consistent interpretations with distinct names and items. Nothing is adopted just because the model suggested it.
 
-When **Actions · New shortcut** appears, open **Review shortcut → How I checked it**. Read the examples. Choose **Use shortcut** or **Dismiss**. With the example above, try “I earmarked the manuscript for Nia.” Check for **Review follow-ups on this Mac** before sending. If it says **Send to ChatGPT**, the shortcut did not match. You can use the private “Follow-up:” prefix instead. Matching wording can also help during local source review. No automatic messages to other people.
+When **Actions · New shortcut** appears, open **Review shortcut → How I checked it**. Read the examples. Choose **Use shortcut** or **Dismiss**. With the example above, try “Olga took on the job of getting me the safety vest.” Check for **Review follow-ups on this Mac** before sending. If it says **Send to ChatGPT**, the shortcut did not match. You can use the private “Follow-up:” prefix instead. A tested shortcut should show Olga and the safety vest under **Their turn**. Check before saving.
+
+Try adding “if available” at the end. The tested shortcut should step aside. If you see **Use ChatGPT instead**, choosing it just returns the draft to ordinary chat. Check the destination before pressing Send. The private preview for other approved wording such as “I earmarked” remains available even when [comparison evidence](experiments/EXP-152.md) is insufficient. Only tested shortcuts can supply a new interpretation during saved-source review. No automatic messages to other people.
 
 Choose **Remove shortcut** to return to the ordinary reader. Editing and saving a mistaken shortcut suggestion removes that shortcut too. **Stop looking and forget shortcuts** ends observation and leaves the original conversation alone. This is separate from the manual sorting rules. For a reproducible no-inference check see [EXP-151](experiments/EXP-151.md).
 

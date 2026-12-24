@@ -157,8 +157,8 @@ if(import.meta.main){
     'nine-initial':{limit:4,load:async()=>(await import('./nine-replication.ts')).initialReaders}
   }
   const ordinary=set==='ten-ordinary'||set==='ten-ordinary-b'
-  const language=ordinary||set==='ten-language'||set==='ten-replication'
-  if((language||Object.hasOwn(studies,set))&&process.argv.length===4&&['--check-allowance','--send-synthetic-only'].includes(permission)){
+  const language=ordinary||set==='ten-parity'||set==='ten-language'||set==='ten-replication'
+  if((language||set==='ten-design'||Object.hasOwn(studies,set))&&process.argv.length===4&&['--check-allowance','--send-synthetic-only'].includes(permission)){
     const root=mkdtempSync(join(tmpdir(),'planetary-astra-'))
     try{
       const auth=spawnSync('codex',['login','status'],{env,cwd:root,encoding:'utf8'})
@@ -166,11 +166,19 @@ if(import.meta.main){
       if(permission==='--check-allowance'){
         await check(root)
         console.log('ChatGPT allowance check passed. No inference.')
+      }else if(set==='ten-design'){
+        const {design}=await import('./ten-design.ts')
+        const {compileReader}=await import('../src/eight/quality.ts')
+        const start=performance.now()
+        await check(root)
+        const {raw,input,output}=await isolated(root,design,AbortSignal.timeout(120000))
+        console.log(JSON.stringify({input,output,ms:Math.round(performance.now()-start),program:compileReader(JSON.parse(raw))}))
       }else if(language){
-        const study=ordinary?(await import('./ten-ordinary.ts')).ordinary:(await import('./ten-semantic.ts')).study
+        const study=set==='ten-parity'?(await import('./ten-parity.ts')).parity:
+          ordinary?(await import('./ten-ordinary.ts')).ordinary:(await import('./ten-semantic.ts')).study
         let attempts=0
         await study(async job=>{
-          requireThat(++attempts<=(ordinary?44:set==='ten-replication'?24:48))
+          requireThat(++attempts<=(set==='ten-parity'?40:ordinary?44:set==='ten-replication'?24:48))
           await check(root)
           return isolated(root,job,AbortSignal.timeout(120000))
         },set==='ten-replication'||set==='ten-ordinary-b')

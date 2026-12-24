@@ -2,6 +2,8 @@
 
 [Alpha 10](docs/alpha-10.md) tests whether repeated decisions justify a reusable method. Keep the checklist path. Next compare against simple lookup on noisy material and include the effort of reviewing inputs.
 
+[EXP-152](docs/experiments/EXP-152.md) matched the direct answer on a small transfer set. Next measure how often a shortcut replaces a whole request in continuous work, how often it interrupts a conversation and whether a simpler rule would work as well.
+
 After [automatic discovery](docs/experiments/EXP-151.md), prioritize whether ordinary conversations yield reliable evidence. Measure unnecessary interruptions, corrections and time saved before broadening execution authority.
 
 **Agreed December 12, 2026 and expanded December 13.** Help people without technical expertise achieve something together, even when they start without knowing who can help. The planning horizon is approximately 18 months from kickoff. Workstreams overlap. Timing, community selection and thresholds depend on evidence and team capacity.

@@ -1,3 +1,5 @@
+import {tested} from './reader-evidence.ts'
+import {localReading,type PersonalRule} from './designed-reader.ts'
 import {discover,dismiss,type Discovery,type Offer} from './discovery.ts'
 import {learnWording,readWording,suggestion,type Frame,type Hint,type Reading} from './language.ts'
 import {randomUUID} from 'node:crypto'
@@ -21,7 +23,7 @@ export type Action=
 export type Version={wording?:Frame[],origin?:'copy'|'owner'|'observed',id:string,number:number,rules:Example[],checks:number}
 type Row={id:string,person:string,item:string,direction:'me'|'them',signal:Signal,label:Label,
   source:string,at:number,manual:boolean,linked:boolean}
-export type Panel={observing?:true,shortcut?:Offer,usingShortcut?:true,withdrawn?:true,rows:Row[],sources:{id:string,title:string}[],active?:Version,pending?:Version,previous?:Version,
+export type Panel={readers:PersonalRule[],observing?:true,shortcut?:Offer,usingShortcut?:true,withdrawn?:true,rows:Row[],sources:{id:string,title:string}[],active?:Version,pending?:Version,previous?:Version,
   enabled:boolean,learning:boolean,examples:number,runs:number,until?:number,paused:boolean}
 type RecordRow=Row&{sample?:string,link?:string,fingerprint?:string,judged?:true}
 export type Book={discovery?:Discovery,project:string,rows:RecordRow[],until:number,learning:boolean,enabled:boolean,
@@ -82,14 +84,21 @@ export function refresh(book:Book,sources:Source[]){
 }
 export type Candidate={shortcut?:string,quote:string,via:string,source?:string,title:string,result:Reading}
 export type Scan={candidates:Candidate[],omitted:boolean,examined:number}
+function readers(book?:Book,shortcut?:Offer):PersonalRule[]{
+  const rules=book?.enabled&&book.learning?[...book.active?.wording??[]]:[]
+  if(shortcut)rules.push(shortcut.rule)
+  return rules.map(rule=>({rule,tested:tested(rule)}))
+}
 export function scan(book:Book|undefined,sources:Source[],target:string,draft?:string):Scan{
   const lines=target==='draft'?[{id:'',title:'Your words',content:text(draft!,480),hint:undefined}]:
     target==='messages'?sources.filter(s=>s.id.startsWith('turn-')).reverse():
       sources.filter(s=>s.id===target&&s.content)
   requireThat(target==='messages'||lines.length===1,'Select a current note or document.')
-  const wording=book?.enabled&&book.learning?[...book.active?.wording??[]]:[]
   const shortcut=book?.discovery?.active&&discover(sources,book.discovery)
-  if(shortcut)wording.push(shortcut.rule)
+  const rules=readers(book,shortcut)
+  // Older owner-approved wording stays available during explicit private
+  // review. It can never displace an interpretation in a background scan.
+  const manual=target==='draft'?rules.filter(x=>!x.tested).map(x=>x.rule):[]
   const candidates:Candidate[]=[]
   let examined=0
   for(const src of lines){
@@ -98,8 +107,20 @@ export function scan(book:Book|undefined,sources:Source[],target:string,draft?:s
       if(examined>=120||candidates.length>=24)return {candidates,examined,omitted:true}
       examined++
       if(Buffer.byteLength(quote)>480)return {candidates,examined,omitted:true}
-      const {result,via}=suggestion(quote,wording,excerpts.length===1?src.hint:undefined,true)
-      const used=shortcut&&via==='Your wording'&&readWording(quote,[shortcut.rule]).used
+      const span=excerpts.length===1?src.hint:undefined
+      const local=localReading(quote,rules)
+      let {result,via}=suggestion(quote,manual,span,true)
+      if(local){
+        if((result&&result!=='review'&&(result.person!==local.result.person||result.item!==local.result.item||
+          result.direction!==local.result.direction||result.signal!==local.result.signal))||via==='Disagreement'){
+          result='review';via='Disagreement'
+        }else{
+          result=local.result
+          via='Tested shortcut'
+        }
+      }
+      const used=shortcut&&(via==='Tested shortcut'&&local?.matched===shortcut.rule||
+        via==='Your wording'&&readWording(quote,[shortcut.rule]).used)
       if(result||target==='draft')candidates.push({quote,via,title:src.title,...(src.id&&{source:src.id}),
         ...(used&&{shortcut:shortcut.id}),result})
     }
@@ -111,8 +132,10 @@ function examples(b:Book){
 }
 export function panel(book:Book|undefined,sources:Source[],paused:boolean):Panel{
   const d=book?.discovery
-  return structuredClone({...(d&&{observing:true as const,withdrawn:d.withdrawn,
-    ...(!paused&&{shortcut:discover(sources,d,book.active?.wording),usingShortcut:d.active?true as const:undefined})}),
+  const shortcut=d&&!paused?discover(sources,d,book.active?.wording):undefined
+  return structuredClone({readers:paused?[]:readers(book,d?.active?shortcut:undefined),
+    ...(d&&{observing:true as const,withdrawn:d.withdrawn,
+      ...(!paused&&{shortcut,usingShortcut:d.active?true as const:undefined})}),
     sources:paused?[]:sources.map(({id,title})=>({id,title})),
     rows:!book||paused?[]:book.rows.map(({link,fingerprint,judged,sample,...row})=>row),
     enabled:!!book?.enabled&&!paused,learning:!!book?.learning,examples:book?.learning?examples(book).length:0,

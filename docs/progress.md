@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 10 · Preserve direct answer quality
+
+[Decision 125](decisions/125-quality.md) ties tested shortcuts to exact wording, meaning, program version and separate owner approval. [EXP-152](experiments/EXP-152.md) found 11/12 correct on transfer for both the hybrid and direct Astra, against 7/12 for the prior reader. Three correct readings ran locally. Nine used the same paired Astra responses. All 41 research calls were consumed. The Mac composer now distinguishes tested shortcuts from private previews and lets the owner choose ordinary chat before submitting. Browser checks use a fictional provider. Actual savings and sustained performance remain open.
+
 ## Alpha 10 · Ordinary work can suggest a shortcut
 
 [Message shortcuts](alpha-10.md#discover-a-shortcut-from-chat) use existing Doer hints without a separate teaching step. Each project can opt in, inspect three examples and accept a reversible proposal. [EXP-151](experiments/EXP-151.md) found two correct transfers in the first series but a false delivery from the old parser. After adding a guard, the new series improved from 1/4 to 2/4 with learning and produced no false clear proposals. Fresh Astra got 4/4 on both transfer sets. The local grammar still missed two opportunities even with perfect labels. Next measure how often real conversational work yields a useful hint. Keep the synthetic Mac provider test distinct from the 88 isolated live extraction calls.

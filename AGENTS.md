@@ -14,6 +14,8 @@ Read [Decision 121](docs/decisions/121-crystallization.md) and [How experience b
 
 For new executable methods, test agent use without a UI, owner correction, permission denial, unseen cases and rollback. For shared methods, test isolation and a useful guest path without enrollment. State whether a method was hand-written, suggested, generated, validated or independently reused. Keep proposed behavior distinct from measured results. This direction leaves current experiment restrictions in force.
 
+For [tested shortcuts](docs/decisions/125-quality.md), run `npm run test:alpha:10` and the offline personal composer check in [EXP-152](docs/experiments/EXP-152.md). Keep the direct baseline paired, report deferrals and reject any wrong replacement. Version interpreter changes and requalify on independent cases. Never use live research as a routine test.
+
 ## Default product priority
 
 For current inference experiments use [ChatGPT research](docs/experiments/EXP-143.md) only. Local AI testing is paused by the owner, including Gemma and Qwen. Keep historical results and the product's local option available. Do not start a local model for a baseline, a role or a fallback. Run deterministic tests and transport checks without model execution. Stop on unavailable included usage. No paid fallback, live owner data or silent provider changes.

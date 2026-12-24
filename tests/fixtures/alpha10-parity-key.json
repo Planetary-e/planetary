@@ -1,0 +1,200 @@
+[
+  [
+    {
+      "person": "Maja",
+      "item": "projector",
+      "direction": "me",
+      "signal": "promise"
+    },
+    {
+      "person": "Leon",
+      "item": "extension cable",
+      "direction": "me",
+      "signal": "promise"
+    },
+    {
+      "person": "Sadie",
+      "item": "folding chairs",
+      "direction": "me",
+      "signal": "promise"
+    },
+    {
+      "person": "Hugo",
+      "item": "floor lamps",
+      "direction": "me",
+      "signal": "promise"
+    },
+    null,
+    {
+      "person": "Jonas",
+      "item": "guest list",
+      "direction": "them",
+      "signal": "delivered"
+    },
+    {
+      "person": "Edda",
+      "item": "microphone stand",
+      "direction": "me",
+      "signal": "promise"
+    },
+    {
+      "person": "Farah",
+      "item": "emergency blankets",
+      "direction": "me",
+      "signal": "promise"
+    },
+    "review",
+    null
+  ],
+  [
+    {
+      "person": "Luis",
+      "item": "piano bench",
+      "direction": "them",
+      "signal": "promise"
+    },
+    {
+      "person": "Neve",
+      "item": "drum kit",
+      "direction": "them",
+      "signal": "promise"
+    },
+    {
+      "person": "Erik",
+      "item": "sheet music",
+      "direction": "them",
+      "signal": "promise"
+    },
+    {
+      "person": "Violet",
+      "item": "tuning fork",
+      "direction": "them",
+      "signal": "promise"
+    },
+    {
+      "person": "Sofia",
+      "item": "rehearsal calendar",
+      "direction": "me",
+      "signal": "promise"
+    },
+    {
+      "person": "Anita",
+      "item": "spare strings",
+      "direction": "them",
+      "signal": "delivered"
+    },
+    {
+      "person": "Felix",
+      "item": "guitar case",
+      "direction": "them",
+      "signal": "promise"
+    },
+    {
+      "person": "Klara",
+      "item": "fire safety certificate",
+      "direction": "them",
+      "signal": "promise"
+    },
+    null,
+    null
+  ],
+  [
+    {
+      "person": "Bess",
+      "item": "original manuscript",
+      "direction": "them",
+      "signal": "request"
+    },
+    {
+      "person": "Marc",
+      "item": "publishing rights",
+      "direction": "them",
+      "signal": "request"
+    },
+    {
+      "person": "Rani",
+      "item": "annotated proofs",
+      "direction": "them",
+      "signal": "request"
+    },
+    {
+      "person": "Bruno",
+      "item": "library catalogue",
+      "direction": "them",
+      "signal": "request"
+    },
+    {
+      "person": "Clara",
+      "item": "restoration grant",
+      "direction": "them",
+      "signal": "request"
+    },
+    null,
+    {
+      "person": "Sam",
+      "item": "introduction",
+      "direction": "me",
+      "signal": "update"
+    },
+    {
+      "person": "Gustav",
+      "item": "planning exemption",
+      "direction": "them",
+      "signal": "request"
+    },
+    {
+      "person": "Nina",
+      "item": "overnight parking permits",
+      "direction": "them",
+      "signal": "request"
+    },
+    "review"
+  ],
+  [
+    {
+      "person": "Robin",
+      "item": "seed potatoes",
+      "direction": "me",
+      "signal": "promise"
+    },
+    {
+      "person": "Alice",
+      "item": "mulch",
+      "direction": "me",
+      "signal": "promise"
+    },
+    {
+      "person": "Dirk",
+      "item": "greenhouse film",
+      "direction": "me",
+      "signal": "promise"
+    },
+    null,
+    {
+      "person": "Elise",
+      "item": "irrigation tubing",
+      "direction": "me",
+      "signal": "promise"
+    },
+    {
+      "person": "Stef",
+      "item": "soil meter",
+      "direction": "me",
+      "signal": "promise"
+    },
+    null,
+    {
+      "person": "Carlos",
+      "item": "replacement brake pads",
+      "direction": "me",
+      "signal": "promise"
+    },
+    "review",
+    {
+      "person": "Iris",
+      "item": "chain",
+      "direction": "me",
+      "signal": "promise"
+    }
+  ]
+]

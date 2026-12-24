@@ -14,6 +14,8 @@ For product decisions use the [shared goal comparison](../docs/shared-goal.md). 
 
 [Private wording](../docs/experiments/EXP-150.md) adds three offline sentence banks. Score the proposed person, direction, item and signal together, with separate review, missed, unsafe and rollback counts. Keep raw research outputs separate from what was available for review.
 
+[Direct quality comparison](../docs/experiments/EXP-152.md) measures exact replacements, paired losses and deferrals. The offline checks in [ten-quality](../tests/ten-quality.cases.ts) replay the local decisions. Keep live usage separate from projected savings.
+
 [Ordinary messages](../docs/experiments/EXP-151.md) compare discovery without owner-provided labels to disabled and reversed execution. Run the existing Alpha 10 suite and the Mac composer test. Live extraction is separate and consumes included quota.
 
 [Mac negotiation checks](../docs/decisions/120-mac-negotiation.md) extend this group. Run `npm run test:alpha:8` and `npm run test:mac` with test models unset. The same scripted offers exercise both routes in [node cases](../tests/eight-node.cases.ts). Check the €290 feasible pair against the €310 alternative, remaining requests, stale grants and zero sends. A scripted comparison costs one extra Doer turn. Run `node --test tests/evaluation.test.ts` for comparator checks. No change to a live quality baseline.
