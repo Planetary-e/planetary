@@ -144,6 +144,16 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         return
       }
       const local=agent&&path==='/api/agent'
+      // Native guest handoff. The URL is never used as a fetch destination.
+      if(path==='/api/guest-link'&&req.method==='GET'){
+        const authorized=queue&&!active&&connections?.state().mode==='off'&&
+          req.headers.authorization==='Bearer '+token&&typeof req.headers['x-planetary-guest']==='string'
+        const grant=authorized?queue?.snapshot().guest:undefined
+        res.writeHead(grant&&!grant.reply&&!grant.body&&grant.url===req.headers['x-planetary-guest']?204:403,
+          {'Cache-Control':'no-store'})
+        res.end()
+        return
+      }
       const library=path==='/api/tools'&&req.method==='GET'
       const executing=queue&&(path==='/api/execution'||library)
       const objectives=alpha4&&path==='/api/objectives'

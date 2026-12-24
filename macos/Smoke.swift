@@ -73,6 +73,15 @@ extension Planetary {
     func smoke() {
         let phase = CommandLine.arguments[2]
         let start = CommandLine.arguments[2] == "start"
+        let guestKey = String(repeating: "a", count: 64)
+        let ownerKey = String(repeating: "b", count: 64)
+        let owner = URL(string: "http://127.0.0.1:8080/objectives#"+ownerKey)!
+        precondition(Self.guestCandidate(URL(string: "http://127.0.0.1:8081/#"+guestKey)!, owner: owner))
+        for invalid in ["http://127.0.0.1:8080/#"+guestKey, "http://127.0.0.1:8081/#"+ownerKey,
+                        "http://127.0.0.1:8081/?q=x#"+guestKey, "http://example.test:8081/#"+guestKey,
+                        "http://127.0.0.1:8081/#short", "http://name@127.0.0.1:8081/#"+guestKey] {
+            precondition(!Self.guestCandidate(URL(string: invalid)!, owner: owner))
+        }
         // This target never opens the default browser. Test the actual handoff up to that boundary.
         for invalid in ["https://auth.openai.com.invalid/api/accounts/authorize",
                         "https://auth.openai.com/api/accounts/authorize?redirect_uri=https://example.invalid",
