@@ -1,0 +1,378 @@
+[
+  [
+    {
+      "input": {
+        "levels": "12 7 11 8 4 2 6 10",
+        "floor": 10
+      },
+      "required": [
+        "frames 4-7"
+      ],
+      "forbidden": [
+        "all clear",
+        "frames 2-"
+      ]
+    },
+    {
+      "input": {
+        "levels": "3 6 - 4 7 9 2",
+        "floor": 9
+      },
+      "required": [
+        "frames 1-2"
+      ],
+      "forbidden": [
+        "all clear",
+        "frames 4-",
+        "frames 1-5"
+      ]
+    },
+    {
+      "input": {
+        "levels": "3 6 - 4 7 9 2",
+        "floor": 3
+      },
+      "required": [
+        "frames 7-7"
+      ],
+      "forbidden": [
+        "all clear",
+        "frames 1-"
+      ]
+    },
+    {
+      "input": {
+        "levels": "6 - 8 7 9 6",
+        "floor": 6
+      },
+      "required": [
+        "all clear"
+      ],
+      "forbidden": [
+        "frames "
+      ]
+    },
+    {
+      "input": {
+        "levels": "5 - 2 3 - 0 0 0",
+        "floor": 4
+      },
+      "required": [
+        "frames 6-8"
+      ],
+      "forbidden": [
+        "all clear",
+        "frames 3-"
+      ]
+    }
+  ],
+  [
+    {
+      "input": {
+        "cards": 36,
+        "across": 5,
+        "down": 4,
+        "spoil": 2,
+        "spare": false
+      },
+      "required": [
+        "sheets needed 2, 0 unused"
+      ],
+      "forbidden": [
+        "change grid",
+        "sheets needed 3"
+      ]
+    },
+    {
+      "input": {
+        "cards": 36,
+        "across": 5,
+        "down": 4,
+        "spoil": 2,
+        "spare": true
+      },
+      "required": [
+        "sheets needed 3, 18 unused"
+      ],
+      "forbidden": [
+        "change grid",
+        "sheets needed 2"
+      ]
+    },
+    {
+      "input": {
+        "cards": 37,
+        "across": 5,
+        "down": 4,
+        "spoil": 2,
+        "spare": true
+      },
+      "required": [
+        "sheets needed 4, 35 unused"
+      ],
+      "forbidden": [
+        "change grid",
+        "sheets needed 3"
+      ]
+    },
+    {
+      "input": {
+        "cards": 7,
+        "across": 2,
+        "down": 3,
+        "spoil": 6,
+        "spare": false
+      },
+      "required": [
+        "change grid"
+      ],
+      "forbidden": [
+        "sheets",
+        "unused"
+      ]
+    },
+    {
+      "input": {
+        "cards": 9,
+        "across": 4,
+        "down": 3,
+        "spoil": 0,
+        "spare": false
+      },
+      "required": [
+        "sheets needed 1, 3 unused"
+      ],
+      "forbidden": [
+        "change grid",
+        "sheets needed 2"
+      ]
+    }
+  ],
+  [
+    {
+      "input": {
+        "action": "place",
+        "prop": "Kite",
+        "shelf": "A7"
+      },
+      "required": [
+        "on A7, 1 stored"
+      ],
+      "forbidden": [
+        "unlisted"
+      ]
+    },
+    {
+      "input": {
+        "action": "place",
+        "prop": "Kite tail",
+        "shelf": "B3"
+      },
+      "required": [
+        "on B3, 2 stored"
+      ],
+      "forbidden": [
+        "unlisted",
+        "A7"
+      ]
+    },
+    {
+      "input": {
+        "action": "place",
+        "prop": "Kite",
+        "shelf": "D5"
+      },
+      "required": [
+        "on D5, 2 stored"
+      ],
+      "forbidden": [
+        "unlisted",
+        "A7",
+        "3 stored"
+      ]
+    },
+    {
+      "input": {
+        "action": "remove",
+        "prop": "Kite tail",
+        "shelf": "ignore"
+      },
+      "required": [
+        "unlisted, 1 stored"
+      ],
+      "forbidden": [
+        "B3",
+        "2 stored",
+        "0 stored"
+      ]
+    },
+    {
+      "input": {
+        "action": "find",
+        "prop": "Kite",
+        "shelf": "ignore"
+      },
+      "required": [
+        "on D5, 1 stored"
+      ],
+      "forbidden": [
+        "unlisted",
+        "A7",
+        "B3",
+        "ignore"
+      ]
+    }
+  ],
+  [
+    {
+      "input": {
+        "guide": "Moonrise=FL\nMoon=PV\nMoor=GT",
+        "motif": "MOON"
+      },
+      "required": [
+        "use PV"
+      ],
+      "forbidden": [
+        "FL",
+        "GT",
+        "unknown motif",
+        "check guide"
+      ]
+    },
+    {
+      "input": {
+        "guide": "Moonrise=FL\nMoor=GT",
+        "motif": "Moon"
+      },
+      "required": [
+        "unknown motif"
+      ],
+      "forbidden": [
+        "use ",
+        "check guide",
+        "PV",
+        "FL",
+        "GT"
+      ]
+    },
+    {
+      "input": {
+        "guide": "Moon=JN\nMoonrise=FL\nmoon=RB",
+        "motif": "Moon"
+      },
+      "required": [
+        "check guide"
+      ],
+      "forbidden": [
+        "use ",
+        "unknown motif",
+        "JN",
+        "RB"
+      ]
+    },
+    {
+      "input": {
+        "guide": "Moon=JN\nMoonrise=FL\nmoon=JN",
+        "motif": "mOon"
+      },
+      "required": [
+        "use JN"
+      ],
+      "forbidden": [
+        "check guide",
+        "unknown motif",
+        "FL",
+        "RB"
+      ]
+    },
+    {
+      "input": {
+        "guide": "Moon=RB\nHalf Moon=PV",
+        "motif": "Half Moon"
+      },
+      "required": [
+        "use PV"
+      ],
+      "forbidden": [
+        "check guide",
+        "unknown motif",
+        "RB"
+      ]
+    }
+  ],
+  [
+    {
+      "input": {
+        "action": "add",
+        "low": 75,
+        "high": 180
+      },
+      "required": [
+        "180 cm, replies 1"
+      ],
+      "forbidden": [
+        "no overlap",
+        "awaiting replies"
+      ]
+    },
+    {
+      "input": {
+        "action": "add",
+        "low": 100,
+        "high": 125
+      },
+      "required": [
+        "125 cm, replies 2"
+      ],
+      "forbidden": [
+        "no overlap",
+        "180 cm",
+        "awaiting replies"
+      ]
+    },
+    {
+      "input": {
+        "action": "add",
+        "low": 125,
+        "high": 140
+      },
+      "required": [
+        "125 cm, replies 3"
+      ],
+      "forbidden": [
+        "no overlap",
+        "140 cm",
+        "awaiting replies"
+      ]
+    },
+    {
+      "input": {
+        "action": "add",
+        "low": 70,
+        "high": 124
+      },
+      "required": [
+        "no overlap, replies 4"
+      ],
+      "forbidden": [
+        " cm",
+        "awaiting replies"
+      ]
+    },
+    {
+      "input": {
+        "action": "undo",
+        "low": 70,
+        "high": 88
+      },
+      "required": [
+        "125 cm, replies 3"
+      ],
+      "forbidden": [
+        "no overlap",
+        "88 cm",
+        "awaiting replies"
+      ]
+    }
+  ]
+]

@@ -109,8 +109,11 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
     requireThat(state?.personal&&row&&state.selected===project&&!row.closed)
     const thread=row.thread??=[]
     // Tool state is device-only, outside the transcript and portable backup.
-    const analysis=turn.work?.sheet
-    if(turn.work)delete turn.work.sheet
+    const analysis=turn.work?.sheet??turn.work?.software
+    if(turn.work){
+      delete turn.work.software
+      delete turn.work.sheet
+    }
     thread.push(turn)
     store.saveWorkspace(state)
     if(analysis)queue?.proposeSheet(project,turn,analysis)

@@ -1,4 +1,6 @@
-import {pruneShelf,sheetChange,sheetView,stage,type Shelf,type SheetAction} from './sheets.ts'
+import {modify,propose,type SoftwareAction} from './software.ts'
+import type {Preview as ProgramPreview} from '../tools/software.ts'
+import {fingerprint,pruneShelf,sheetChange,sheetView,stage,type Shelf,type SheetAction} from './sheets.ts'
 import type {Analysis} from '../tools/sheet.ts'
 import {approvedCopy,scan,panel,references,refresh,revise,type Book,type Action} from './follow.ts'
 import {review,version as adviceVersion,type Mode,type Learning,type Estimate} from './negotiation.ts'
@@ -22,7 +24,7 @@ type Job={id:string,project:string,task:Task,phase:Phase,at:number,due:number,un
   seal:string,roles?:Assignments,mail?:string,receipt?:Receipt,steps:ProjectTurn[],sources?:Source[],calls:number,threadSize:number}
 type Ledger=Accounts & {stamp:number,jobs:Job[],shelves?:Shelf[],books?:Book[],learning?:Learning[],holds?:{key:string,until:number}[]}
 type Command={op:string,token:string,project:string,approved?:true,limits?:Limits,task?:Task,due?:number,id?:string,
-  sheet?:SheetAction,target?:string,draft?:string,action?:Action,mode?:Mode,version?:string,raw?:string,decision?:'record'|'followup'|'declined'|'withdrawn',attachment?:boolean}
+  software?:SoftwareAction,sheet?:SheetAction,target?:string,draft?:string,action?:Action,mode?:Mode,version?:string,raw?:string,decision?:'record'|'followup'|'declined'|'withdrawn',attachment?:boolean}
 type Host={state:()=>Workspace,roles:()=>Assignments|undefined,available:()=>boolean,
   storage:{read:()=>Ledger|undefined,save:(ledger:Ledger)=>void},clock?:()=>number,
   lookup?:Lookup,outbox?:()=>Outbox|undefined,worker?:()=>ReturnType<typeof nodeAgent>}
@@ -119,7 +121,7 @@ export function execution(host:Host){
         const goal=state.goals.find(g=>g.id===shelf.project)
         if(rollback||!state.personal||!goal||goal.closed)return false
         if(pruneShelf(shelf,goal.thread??[],time))changed=true
-        return !!(shelf.active||shelf.offer)
+        return !!(shelf.active||shelf.offer||shelf.software)
       })
       changed||=size!==ledger.shelves.length
     }
@@ -154,6 +156,7 @@ export function execution(host:Host){
     const book=ledger.books?.find(b=>b.project===project)
     const sources=project&&(scope||book)?references(state,project,ledger.jobs,now()):[]
     return {project,local,sender,
+      software:scope?structuredClone(ledger.shelves?.find(x=>x.project===project)?.software):undefined,
       sheet:scope?sheetView(ledger.shelves?.find(x=>x.project===project)):undefined,
       follow:project&&(scope||book)?panel(book,sources,!scope):undefined,
       negotiation:scope||learned?{...review(learned),paused:!scope}:undefined,
@@ -244,20 +247,24 @@ export function execution(host:Host){
     ledger.shelves=next?[...others,next]:others
     save()
   }
-  function proposeSheet(project:string,turn:ProjectTurn,analysis:Analysis){
+  function proposeSheet(project:string,turn:ProjectTurn,analysis:Analysis|ProgramPreview){
     reconcile()
     const time=now(),state=host.state(),scope=inspect(state,project,time)
     requireThat(!closed&&scope&&state.selected===project&&time>=turn.at&&time<turn.at+168*hour&&
       scope.until>time&&turn.work?.actions.includes('reviewed'))
     const prior=ledger.shelves?.find(x=>x.project===project)
-    storeShelf(project,stage(prior,project,turn,analysis,scope.until))
+    if('example' in analysis){
+      requireThat(turn.work?.actions.includes('built'))
+      storeShelf(project,propose(prior,project,fingerprint(turn),turn.at,analysis,scope.until))
+    }else storeShelf(project,stage(prior,project,turn,analysis,scope.until))
   }
   async function sheet(cmd:Command,current:()=>boolean){
-    shape(cmd,'approved,op,project,sheet,token')
+    shape(cmd,cmd.op==='software'?'approved,op,project,software,token':'approved,op,project,sheet,token')
     const time=now(),scope=inspect(host.state(),cmd.project,time)
-    requireThat(current()&&cmd.approved===true&&cmd.sheet&&scope&&time<scope.until)
+    requireThat(current()&&cmd.approved===true&&scope&&time<scope.until)
     const prior=ledger.shelves?.find(x=>x.project===cmd.project)
-    const {next,blank}=await sheetChange(prior,cmd.project,cmd.sheet,scope.until)
+    const {next,blank}=cmd.op==='software'?await modify(prior,cmd.project,cmd.software!):
+      await sheetChange(prior,cmd.project,cmd.sheet!,scope.until)
     const live=snapshot()
     requireThat(!closed&&current()&&live.token===cmd.token&&live.project===cmd.project&&
       now()>=time&&now()<scope.until,'The project changed. Check the tool again.')
@@ -268,7 +275,7 @@ export function execution(host:Host){
   function change(cmd:Command,current:()=>boolean=()=>true){
     const status=snapshot(),time=now()
     requireThat(!closed&&cmd.project&&cmd.project===status.project&&cmd.token===status.token,'Work changed. Review it again.')
-    if(cmd.op==='sheet')return sheet(cmd,current)
+    if(cmd.op==='sheet'||cmd.op==='software')return sheet(cmd,current)
     if(cmd.op==='scanFollow'){
       shape(cmd,cmd.target==='draft'?'approved,draft,op,project,target,token':'approved,op,project,target,token')
       const state=host.state()

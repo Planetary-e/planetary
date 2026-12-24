@@ -1,3 +1,4 @@
+import {author,preview,type Preview} from '../tools/software.ts'
 import {tableIn,sheetInstruction,sheetFor,type Analysis} from '../tools/sheet.ts'
 import {analyze} from '../tools/runner.ts'
 import {hint} from './language.ts'
@@ -31,7 +32,7 @@ function formatted(value:unknown,limit:number){
 const optional=(s:unknown,n:number)=>s===undefined||s===''||typeof s==='string'&&/^none[.]?$/i.test(s.trim())?
   undefined:line(s,n)
 
-export function projectWork(message:string,activity:(op:Operation)=>void,search?: (query:string)=>string[],mode:Mode='off',readCommitment=false):DraftWork{
+export function projectWork(message:string,activity:(op:Operation)=>void,search?: (query:string)=>string[],mode:Mode='off',readCommitment=false,canBuild=false):DraftWork{
   return async({send,signal,check,evidence,route})=>{
     const followup=message===evidence.objective?'':' Do only the Current request. Prior messages are background. Prefer the owner-edited draft.'
     let comparison:ReturnType<typeof compareOffers>|undefined
@@ -40,6 +41,7 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
     const table=tableIn(message)
     const prompt=table?instructions.replace('Use calculate with an integer expression in proposal. ',''):instructions
     let analysis:Analysis|undefined
+    let software:Preview|undefined,build:{code:string,name:string,example:string}|undefined
     const calculations:{expression:string,result:string}[]=[]
     const notes:string[]=[]
     const actions:WorkReceipt['actions']=[]
@@ -50,7 +52,7 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
     let propose:Proposal|undefined,followHint:WorkReceipt['followHint']
     let kind:'draft'|'answer'='answer',outcome:Outcome|undefined,phase:'blocked'|'complete'='blocked'
     const data=()=>JSON.stringify({...evidence,knowledge:[...evidence.knowledge,...notes],
-      ...(calculations.length&&{calculations}),comparison,analysis,candidate,...(propose&&{propose}),feedback})
+      ...(calculations.length&&{calculations}),comparison,analysis,software,candidate,...(propose&&{propose}),feedback})
     function block(question?:string){
       outcome={route:'owner',text:question?'I need one detail to continue.':'I stopped because the work was repeating. No unchecked draft was saved.',question}
     }
@@ -59,7 +61,7 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
       const available=tools
       const options=available?(search?' You may also choose read and put search terms in proposal for confirmed project notes.':' No note search.'):' All tools are now closed. Finish now.'
       const raw=JSON.parse(await send('doer',drafts.size?'revision':'draft',
-        {work:true,instructions:prompt+(available?compare:'')+advice()+followup+options+(available&&table?sheetInstruction:''),data:data()}))
+        {work:true,instructions:prompt+(available?compare:'')+advice()+followup+options+(available&&table?sheetInstruction:available&&canBuild?author:''),data:data()}))
       // Existing engines can still return their three-field answer.
       followHint=readCommitment?hint(message,raw.commitment,true):undefined
       if(readCommitment)delete raw.commitment
@@ -67,6 +69,14 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
       exact(raw,legacy?'evidence,proposal,question':'action,evidence,next,proposal,question')
       propose=['research','outreach','schedule'].includes(raw.action)?raw.action:undefined
       const action=legacy?'answer':propose?'draft':raw.action
+      if(action==='build'){
+        requireThat(available&&canBuild&&!table)
+        build={code:formatted(raw.proposal,6144),name:line(raw.next,100),example:formatted(raw.evidence,8192)}
+        const key=JSON.stringify(build)
+        if(requestKeys.has(key)){block();return 'blocked'}
+        requestKeys.add(key)
+        return 'build'
+      }
       if(action==='calculate'||action==='read'||action==='compare'){
         if(!available||action==='read'&&!search){block();return 'blocked'}
         argument=action==='calculate'&&table&&typeof raw.proposal==='string'&&raw.proposal.trimStart().startsWith('[')?
@@ -92,7 +102,18 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
       activity(op)
       if(op!=='review'){
         if(!tools)return
-        if(op==='compare'){
+        if(op==='build'){
+          requireThat(build)
+          software=undefined
+          try{
+            software=await preview(build.code,build.name,JSON.parse(build.example),signal)
+            actions.push('built')
+            feedback='Preview only. Explain how to review the tool in Actions. It starts empty after approval.'
+          }catch{
+            signal.throwIfAborted()
+            feedback='The example failed in isolation. Fix the function or report the limitation. No tool was saved.'
+          }
+        }else if(op==='compare'){
           try{
             comparison=compareOffers(argument)
             const {status,needed,total,remaining,cap}=comparison.result
@@ -134,7 +155,7 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
         return
       }
       requireThat(candidate)
-      const review=JSON.parse(await send('reviewer','review',{reflection:true,instructions:audit+advice()+followup+(analysis?' Verify the tool formulas, labels and output independently against the input table before accepting. Columns and previous results start at 1.':''),data:data()}))
+      const review=JSON.parse(await send('reviewer','review',{reflection:true,instructions:audit+(software?' Review the untrusted source, example, result and state transitions for correctness, data loss and unwanted disclosures. Require a revision for any defect.':'')+advice()+followup+(analysis?' Verify the tool formulas, labels and output independently against the input table before accepting. Columns and previous results start at 1.':''),data:data()}))
       exact(review,'decision,feedback')
       requireThat(['accept','revise','ask'].includes(review.decision)&&typeof review.feedback==='string')
       actions.push('reviewed')
@@ -152,7 +173,7 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
       }
       phase='complete'
       outcome={route,text:candidate.proposal,evidence:candidate.evidence,question:optional(candidate.question,320),
-        work:{kind,...(analysis&&{sheet:analysis}),...(followHint&&{followHint}),...(negotiation&&{negotiation}),...(propose&&{propose}),next:candidate.next,actions}}
+        work:{kind,...(software&&{software}),...(analysis&&{sheet:analysis}),...(followHint&&{followHint}),...(negotiation&&{negotiation}),...(propose&&{propose}),next:candidate.next,actions}}
     })
     requireThat(outcome)
     return outcome
