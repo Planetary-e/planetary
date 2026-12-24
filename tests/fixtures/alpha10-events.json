@@ -1,0 +1,140 @@
+[
+  [
+    ["Accessible studio",[
+      ["Pia","ramp","them","request","Mail · Can you check the east ramp width?"],
+      ["Eli","brief","me","promise","Chat · I will send the brief tonight."],
+      ["Pia","keys","me","delivered","Log · Key handover signed."],
+      ["Eli","ramp","them","update","Mail · I measured only the first landing."]]],
+    ["Sensor kit",[
+      ["Eli","cable","them","promise","Chat · I can ship a cable on Thursday."],
+      ["Ula","test","me","request","Mail · Please reproduce the startup delay."],
+      ["Pia","case","them","paused","Mail · Hold my order until I return."],
+      ["Ula","firmware","them","delivered","Release · Firmware package received."],
+      ["Eli","test","them","unclear","Call · I heard it was covered."]]],
+    ["Community translation",[
+      ["Miro","French","them","request","Mail · Could you check the French captions?"],
+      ["Miro","French","them","declined","Mail · Sorry, I am unavailable."],
+      ["Pia","German","me","update","Notes · Four of six pages proofed."],
+      ["Ula","Arabic","them","paused","Chat · Please pause until the script is final."],
+      ["Pia","audio","them","promise","Notes · Pia agreed to record the introduction."]]],
+    ["Festival insurance",[
+      ["Jae","waiver","me","delivered","Log · Signed waiver sent."],
+      ["Jae","waiver","me","request","Correction · That waiver was for the spring festival. Please send the summer one."],
+      ["Eli","waiver","me","delivered","Receipt · Summer rider accepted."],
+      ["Miro","premium","them","unclear","Mail · Is the revised quote enough?"]]],
+    ["Apprenticeship",[
+      ["Jae","slot","them","promise","Chat · I can take one apprentice in June."],
+      ["Pia","slot","me","request","Mail · Can you take the Monday shift?"],
+      ["Ula","induction","me","update","Minutes · Dates still being negotiated."],
+      ["Jae","slot","them","withdrawn","Chat · I withdraw this offer."],
+      ["Pia","badge","them","delivered","Post · Badge arrived."]]],
+    ["Workshop lease",[
+      ["Ula","draft","them","request","Note · Need a draft lease from Ula."],
+      ["Ula","draft","them","delivered","Mail · Draft received."],
+      ["Eli","deposit","me","paused","Chat · Hold payment until the inspection."],
+      ["Jae","inspection","them","update","Mail · I reached the surveyor but have no date."],
+      ["Pia","access","me","expired","Memo · Arrange after-hours access."]]],
+    ["Library migration",[
+      ["Miro","backup","them","delivered","Log · Restore drill completed."],
+      ["Miro","schema","them","promise","Chat · I will check the import schema."],
+      ["Eli","schema","them","unclear","Mail · We might share a schema."],
+      ["Jae","license","me","request","Chat · Please attach the license."]]],
+    ["Repair rota",[
+      ["Pia","meter","me","promise","Chat · I will read the meter on Sunday."],
+      ["Jae","meter","them","update","Note · No reading for the back room yet."],
+      ["Jae","meter","me","promise","Correction · I took the back room shift from Jae."],
+      ["Ula","spares","them","request","Mail · Can you check fuse stock?"],
+      ["Eli","manual","them","paused","Mail · Pause printing pending the revision."]]],
+    ["Seed archive",[
+      ["Miro","box","them","request","Chat · Can you bring a dry box?"],
+      ["Miro","box","them","expired","Old note · Bring a dry box."],
+      ["Pia","list","me","delivered","Receipt · Seed list received."],
+      ["Ula","label","them","unclear","Mail · Which packet do you mean?"],
+      ["Pia","box","them","update","Call · Box found but still needs a seal."]]],
+    ["Pilot closeout",[
+      ["Jae","bill","me","request","Mail · Please countersign the balance."],
+      ["Pia","samples","me","paused","Memo · Stop sending samples for the moment."],
+      ["Jae","bill","me","delivered","Receipt · Balance countersigned."],
+      ["Eli","notes","them","promise","Chat · I'll forward the minutes."],
+      ["Ula","notes","them","declined","Mail · I cannot help this week."]]],
+    ["Night ferry rerouting",[
+      ["Nell","radio","them","request","Mail · Can you check the spare radio by 18:00?"],
+      ["Nell","radio","them","withdrawn","Mail · I withdraw from the radio check."],
+      ["Vico","radio","me","promise","Log · I will verify the bridge handset."],
+      ["Tala","dock","them","update","Chat · Three berths tested, one pending."],
+      ["Tala","list","me","delivered","Log · Manifest handover complete."],
+      ["Vico","list","them","unclear","Message · Do you mean last night's list?"],
+      ["Nell","tide","them","paused","Memo · Hold the tide survey until daylight."],
+      ["Bela","fuel","them","delivered","Log · Fuel invoice on file."],
+      ["Bela","fuel","them","request","Correction · We need the amended invoice for the later sailing."],
+      ["Vico","map","me","expired","Memo · Old crossing map due Wednesday."]]]
+  ],
+  [
+    ["Design co-op",[
+      ["Bao","ink","me","update","Letter · Two colors left to test."],
+      ["Ali","paper","them","promise","Chat · I will deliver the rolls."],
+      ["Bao","proof","them","delivered","Receipt · Final proof collected."],
+      ["Ino","paper","me","request","Mail · Could you sign the stock form?"]]],
+    ["Childcare exchange",[
+      ["Via","shift","them","request","Chat · Can you cover Tuesday?"],
+      ["Ali","meal","me","promise","Chat · I will cook on Monday."],
+      ["Bao","keys","me","paused","Note · Wait until the lock changes."],
+      ["Via","keys","them","delivered","Log · Duplicate received."],
+      ["Via","shift","them","declined","Chat · I cannot cover Tuesday."]]],
+    ["Summer school",[
+      ["Ino","route","them","update","Mail · We still need a stop outside the gate."],
+      ["Ali","tutor","me","request","Memo · Please find a substitute."],
+      ["Via","route","them","paused","Mail · Please leave this until tomorrow."],
+      ["Bao","class","me","unclear","Chat · Could that be yours?"]]],
+    ["Solar tender",[
+      ["Via","quote","them","request","Mail · Please send a fixed delivery price."],
+      ["Ali","quote","them","delivered","Log · Offer arrived."],
+      ["Via","quote","them","delivered","Correction · Check of spam folder found the quote."],
+      ["Bao","wiring","me","promise","Notes · I will check drawings before approval."],
+      ["Ino","terms","me","update","Letter · Price settled, warranty unresolved."]]],
+    ["Costume loans",[
+      ["Bao","shoes","them","paused","Chat · Hold the collection."],
+      ["Ino","shoes","me","request","Mail · Return the spare pair."],
+      ["Via","coat","them","promise","Letter · I'll post the coat."],
+      ["Ali","coat","them","unclear","Chat · Someone had it yesterday."],
+      ["Via","coat","them","withdrawn","Mail · I no longer participate."]]],
+    ["Rural connectivity",[
+      ["Ino","mast","them","promise","Minutes · Ino promised a location."],
+      ["Via","cable","them","update","Log · The path is not final."],
+      ["Bao","fees","me","delivered","Log · Dues refunded."],
+      ["Ali","mast","me","expired","Expired note · Reserve crane time."]]],
+    ["Rail petition",[
+      ["Via","route","me","promise","Minutes · I'll map the route. From today, check promises with me before listing."],
+      ["Ali","signer","them","request","Chat · Please confirm permission to use your name."],
+      ["Bao","flyer","them","delivered","Memo · Poster received."],
+      ["Ino","mail","me","unclear","Note · I think it was mailed."]]],
+    ["Archive licences",[
+      ["Ali","form","me","update","Chat · I still need the old version number."],
+      ["Bao","rule","them","request","Mail · Please identify the relevant licence."],
+      ["Bao","rule","me","request","Correction · Bao asked me for the licence."],
+      ["Via","form","me","paused","Memo · Suspend submission until summer."],
+      ["Ino","stamp","them","promise","Letter · I will send the seal."]]],
+    ["Kitchen renovation",[
+      ["Ali","sink","them","promise","Chat · I will source a basin."],
+      ["Via","sink","me","delivered","Log · Sink drawing issued."],
+      ["Ino","taps","them","update","Note · One of two taps replaced."],
+      ["Ino","taps","them","expired","Memo · Warranty visit lapsed."]]],
+    ["Mentor retreat",[
+      ["Bao","cabin","them","unclear","Mail · Should this be mine?"],
+      ["Ino","cabin","them","request","Chat · Check the ramp dimensions."],
+      ["Via","train","me","promise","Note · I will ask about the group fare."],
+      ["Ali","meals","me","delivered","Receipt · Meals paid."],
+      ["Ino","cabin","them","declined","Chat · I cannot visit the cabin."]]],
+    ["Lunar sample loan",[
+      ["Hana","seal","me","delivered","Memo · Container sealed for travel."],
+      ["Gio","seal","them","request","Chat · Could you witness the second seal?"],
+      ["Uma","permit","them","promise","Mail · I will file when the lab opens."],
+      ["Uma","log","me","update","Log · Four entries still lack timestamps."],
+      ["Gio","sample","me","promise","Note · I will collect the small vial."],
+      ["Gio","sample","me","withdrawn","Note · End of participation for this loan."],
+      ["Fenn","case","them","paused","Letter · Wait for the second courier."],
+      ["Hana","log","them","unclear","Chat · I thought you had that log."],
+      ["Gio","seal","me","request","Correction · It is my turn to witness the seal."],
+      ["Fenn","permit","them","declined","Letter · No, thank you."]]]
+  ]
+]

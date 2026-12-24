@@ -1,3 +1,5 @@
+import {followQuestion} from './follow-intent.ts'
+import type {Panel} from './follow.ts'
 import type {Mode,Estimate} from './negotiation.ts'
 import {specialists} from './specialists.ts'
 import {projectWork} from './work.ts'
@@ -288,5 +290,18 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
     }
     cleanup=run().catch(()=>{item.error='The worker stopped.'}).finally(()=>{cleanup=undefined;controller=undefined})
   }
-  return {status,submit,discard,prewarm,async whenIdle(){await cleanup},async close(){discard();await cleanup;await draining}}
+  // A read of the owner's current work never enters model history. The
+  // host supplies one version-bound capability, not a handle to the ledger.
+  async function outstanding(question:string,run:()=>Promise<Panel>,current:()=>boolean){
+    requireThat(current()&&followQuestion(line(question,160)))
+    const view=await run()
+    requireThat(current()&&!view.paused)
+    const groups={mine:[] as string[],theirs:[] as string[],review:[] as string[]}
+    for(const row of view.rows){
+      if(row.label==='review')groups.review.push(row.id)
+      if(row.label==='open')groups[row.direction==='me'?'mine':'theirs'].push(row.id)
+    }
+    return groups
+  }
+  return {outstanding,status,submit,discard,prewarm,async whenIdle(){await cleanup},async close(){discard();await cleanup;await draining}}
 }

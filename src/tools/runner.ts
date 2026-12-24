@@ -1,3 +1,4 @@
+import {parseMethod,signals,type Signal,type Method,type Label} from './follow-program.ts'
 import { certified,checkInput,formula,type Operation } from './calculations.ts'
 import { Worker } from 'node:worker_threads'
 import { createHash } from 'node:crypto'
@@ -38,6 +39,15 @@ export async function calculate(operation:Operation,rows:number[][],signal?:Abor
   requireThat(results.length===batch.length&&results.every((n,i)=>certified(operation,batch[i],n)),
     'This calculation failed its independent check. No result was applied.')
   return results
+}
+
+export async function runCases(program:Method,inputs:Signal[],signal?:AbortSignal){
+  requireThat(Array.isArray(inputs)&&inputs.length<=128&&inputs.every(x=>signals.includes(x)))
+  const cases=parseMethod(program)
+  const labels=await runWorker<Label[]>({cases,inputs},signal)
+  signal?.throwIfAborted()
+  requireThat(Array.isArray(labels)&&labels.length===inputs.length)
+  return labels
 }
 
 async function runWorker<T>(workerData:object,signal?:AbortSignal){
