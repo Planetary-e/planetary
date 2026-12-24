@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 10 · From sentences to follow-ups
+
+[Decision 123](decisions/123-language.md) connects recent owner messages, selected sources and an optional Doer hint to the existing review. Two personal examples can teach a private expression. [EXP-150](experiments/EXP-150.md) found a costly validation mistake. The first filter sent 19 correct fresh interpretations to review without their fields. The revision retained 22/22 in a separate series. One pattern recognized a new commitment without inference. No measured improvement from adding examples to Astra or evidence of net human savings.
+
 ## Alpha 10 · Private follow-ups
 
 [Follow-through](alpha-10.md) connects the project composer and headless agent to the same device-local operation. Two reviewed examples can yield an inspectable proposal with separate activation, expiry and reversal. The synthetic Mac service test covers a restart, source attribution, blank copy review and project separation. Real loopback SMTP carried a fictional delivery, correction and withdrawal. After restart the linked item remained absent. Free-text interpretation and adoption remain human tasks. [EXP-149](experiments/EXP-149.md) tied last-label lookup on new work and lost in practice. ChatGPT preflight stopped before prompts. No provider comparison or cost advantage is established.

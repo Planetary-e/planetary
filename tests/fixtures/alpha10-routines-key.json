@@ -1,0 +1,28 @@
+[
+  [
+    { "person": "Vera", "item": "stage curtains", "direction": "me", "signal": "promise" },
+    { "person": "Gus", "item": "guest list", "direction": "me", "signal": "promise" },
+    null,
+    "review",
+    { "person": "Etta", "item": "interval music", "direction": "me", "signal": "promise" },
+    { "person": "Ned", "item": "lighting plan", "direction": "them", "signal": "promise" },
+    null,
+    { "person": "Rosa", "item": "numbered tickets", "direction": "me", "signal": "promise" },
+    { "person": "Liv", "item": "cue cards", "direction": "me", "signal": "request" },
+    { "person": "Max", "item": "cast photos", "direction": "me", "signal": "delivered" },
+    { "person": "Ines", "item": "campsite reservation", "direction": "me", "signal": "promise" }
+  ],
+  [
+    { "person": "Tom", "item": "jam recipe", "direction": "them", "signal": "request" },
+    { "person": "Cleo", "item": "jar labels", "direction": "them", "signal": "request" },
+    null,
+    { "person": "Uma", "item": "batch numbers", "direction": "them", "signal": "update" },
+    { "person": "Finn", "item": "sugar invoice", "direction": "them", "signal": "request" },
+    "review",
+    { "person": "Nico", "item": "stock count", "direction": "me", "signal": "request" },
+    null,
+    { "person": "Ed", "item": "pear order", "direction": "them", "signal": "request" },
+    { "person": "Hana", "item": "carton template", "direction": "them", "signal": "request" },
+    { "person": "Raf", "item": "episode artwork", "direction": "them", "signal": "request" }
+  ]
+]

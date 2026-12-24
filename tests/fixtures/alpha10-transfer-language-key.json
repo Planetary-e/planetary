@@ -1,0 +1,28 @@
+[
+  [
+    { "person": "Fran", "item": "tide charts", "direction": "them", "signal": "promise" },
+    null,
+    { "person": "Bo", "item": "tow rope", "direction": "them", "signal": "promise" },
+    { "person": "Noor", "item": "life jackets", "direction": "me", "signal": "promise" },
+    { "person": "Wynn", "item": "bilge pump", "direction": "them", "signal": "promise" },
+    "review",
+    null,
+    { "person": "Ari", "item": "sail battens", "direction": "them", "signal": "promise" },
+    { "person": "Mae", "item": "deck cover", "direction": "me", "signal": "update" },
+    null,
+    { "person": "Jules", "item": "dough hooks", "direction": "them", "signal": "promise" }
+  ],
+  [
+    { "person": "Marin", "item": "book cradles", "direction": "me", "signal": "request" },
+    { "person": "Sid", "item": "cotton gloves", "direction": "me", "signal": "request" },
+    { "person": "Clea", "item": "catalogue cards", "direction": "them", "signal": "request" },
+    null,
+    { "person": "Dana", "item": "replacement endpapers", "direction": "me", "signal": "request" },
+    { "person": "Lenny", "item": "leather binding", "direction": "me", "signal": "paused" },
+    { "person": "Lee", "item": "archival boxes", "direction": "me", "signal": "delivered" },
+    { "person": "Robin", "item": "brass clasps", "direction": "me", "signal": "request" },
+    "review",
+    { "person": "Bram", "item": "linen thread", "direction": "me", "signal": "promise" },
+    null
+  ]
+]

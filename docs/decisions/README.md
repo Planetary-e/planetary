@@ -124,6 +124,7 @@
 | [120](120-mac-negotiation.md) | Mac preview | Compare proposed terms and try reversible project advice |
 | [121](121-crystallization.md) | Proposed direction | Preserve repeatable knowledge as tools for agents, owners and guests |
 | [122](122-follow-through.md) | Synthetic preview | Learn and validate a private follow-up rule from repeated decisions |
+| [123](123-language.md) | Synthetic preview | Learn private wording from reviewed examples |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

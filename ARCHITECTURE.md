@@ -2,6 +2,8 @@
 
 [Follow-through v1](docs/decisions/122-follow-through.md) lets the agent reconcile owner-reviewed evidence with an optional case program. The existing Toolsmith worker sees only typed signals and clauses. Project identity, provenance, decisions and withdrawal remain on the host. See the [offline comparison](docs/experiments/EXP-149.md).
 
+[Private wording](docs/decisions/123-language.md) adds a bounded project reader before reconciliation. Reviewed personal examples can supply literal patterns for future sentences. An optional hint in the existing Doer response proposes source spans. The local host checks the spans and keeps all changes to commitments behind owner review.
+
 [Decision 118](docs/decisions/118-network-dialogue.md) separates network participants from internal specialists. A local broker mediates isolated owners, exact evidence release and actual loopback delivery. The personal Mac dispatcher enforces optional project limits. The study is a separate synthetic execution path.
 
 The [personal Mac node](docs/decisions/117-mac-node.md) runs one shared dispatcher for all model configurations. Roles can ask isolated specialists for findings. The local service owns tool access, cancellation, authority checks and the encrypted [project actions](docs/mac-app.md#project-actions) queue. No model can issue a dispatch grant.

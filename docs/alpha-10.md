@@ -2,7 +2,7 @@
 
 A separate [local two-node trial](alpha-10-transfer.md) exercises the same definition across Resonance. It uses synthetic owners, process isolation and real loopback transport.
 
-Use fictional material in a personal project on the [Mac](mac-app.md). Leave inference and mail off for this first exercise. The result is a project view over entries you saved. It has no access to an inbox, no automatic document extraction and no account dependency.
+Use fictional material in a personal project on the [Mac](mac-app.md). Leave inference and mail off for this first exercise. The result is a project view over entries you saved. You can check one selected project source locally without an account or inbox access.
 
 ## Try it in one project
 
@@ -13,6 +13,12 @@ Use fictional material in a personal project on the [Mac](mac-app.md). Leave inf
 5. Link a separate item to a fictional document, confirmed project note or authorized email through **Source**. Only use information you can retain here. Linked items stay out of learning. Removing or expiring a source removes the linked item. A source label shows where to look. It does not verify the statement.
 
 To correct the person or description, forget the entry and enter the corrected one. Editing teaching evidence can invalidate prior methods. Retiring removes versions and stops learning while keeping row decisions. Explicitly enabling learning again can derive a new version from retained decisions. **Clear follow-ups and rules** clears this project’s book. Original sources have separate controls. The device-local book expires together within seven days from its creation. Editing and restoring never renew it. It is outside portable project backups.
+
+## Find and teach a phrase
+
+Ask “Who is waiting on me?” in a personal project. Review suggestions from your last seven days of eligible project messages. You can also check a selected document or confirmed project note in Follow-ups. Check the source against later corrections. A scan stops at 120 sentences, 24 suggestions or an excerpt over 480 bytes. It can miss obligations even on short text. An authorized persistent ChatGPT Doer turn may suggest fields from the same message. Asking for the list never initiates a model request.
+
+To try learning, enable it under **How I sort follow-ups** in a new fictional project. Enter “Follow-up: I earmarked the leaflet for Erin.” Review the suggestion. Choose **I owe**, enter “Erin” and “leaflet”, select a promise, then **Keep open and learn from my own wording in this project** and save. Repeat with “Follow-up: I earmarked the display for Lina.” Review the proposed expression and choose **Use in this project**. Try “I earmarked the portfolio for Inga.” Check the suggested fields, then disable the method. Test the same phrase with the explicit “Follow-up:” prefix to keep it local even when unrecognized. Only explicitly taught unlinked wording can create a pattern. [See the measured limits](experiments/EXP-150.md).
 
 ## Someone else can correct the record
 

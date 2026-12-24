@@ -1,0 +1,28 @@
+[
+  [
+    { "person": "Jun", "item": "spare easel", "direction": "me", "signal": "promise" },
+    { "person": "Kira", "item": "stall map", "direction": "them", "signal": "request" },
+    null,
+    { "person": "Pia", "item": "price boards", "direction": "them", "signal": "update" },
+    "review",
+    { "person": "Dev", "item": "cash box", "direction": "me", "signal": "delivered" },
+    { "person": "Nell", "item": "bunting", "direction": "me", "signal": "paused" },
+    null,
+    { "person": "Fern", "item": "canopy", "direction": "them", "signal": "promise" },
+    { "person": "Mina", "item": "vendor list", "direction": "me", "signal": "request" },
+    { "person": "Rudy", "item": "chalkboard menu", "direction": "me", "signal": "promise" }
+  ],
+  [
+    { "person": "Bea", "item": "replacement lens", "direction": "them", "signal": "delivered" },
+    null,
+    { "person": "Lyle", "item": "reel numbers", "direction": "them", "signal": "promise" },
+    "review",
+    { "person": "Eli", "item": "transcript", "direction": "me", "signal": "update" },
+    { "person": "Anya", "item": "sound mix", "direction": "them", "signal": "paused" },
+    { "person": "Kit", "item": "crew photo", "direction": "them", "signal": "request" },
+    null,
+    { "person": "Tess", "item": "location permits", "direction": "me", "signal": "promise" },
+    { "person": "Omar", "item": "tripod", "direction": "me", "signal": "request" },
+    { "person": "Yara", "item": "boom pole", "direction": "me", "signal": "request" }
+  ]
+]

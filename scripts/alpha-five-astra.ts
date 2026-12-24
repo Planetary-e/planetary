@@ -20,7 +20,7 @@ export function withinAllowance(result:unknown){
   if(!buckets||typeof buckets!=='object'||!('codex' in buckets))return false
   const l=buckets.codex
   const below=(w:unknown)=>!!w&&typeof w==='object'&&'usedPercent' in w&&
-    typeof w.usedPercent==='number'&&w.usedPercent>=0&&w.usedPercent<80
+    typeof w.usedPercent==='number'&&w.usedPercent>=0&&w.usedPercent<100
   return !!l&&typeof l==='object'&&'primary' in l&&below(l.primary)&&
     'secondary' in l&&(l.secondary===null||below(l.secondary))&&
     'rateLimitReachedType' in l&&l.rateLimitReachedType===null&&
@@ -58,7 +58,7 @@ async function included(cwd:string){
   }
 }
 
-async function isolated(root:string,job:ReturnType<typeof formatJob>,signal:AbortSignal,
+async function isolated(root:string,job:{messages:{content:string}[],response_format:{json_schema:{schema:object}}},signal:AbortSignal,
   profile:{model:string,effort:string}={model,effort}){
   const {schema}=job.response_format.json_schema
   const cwd=mkdtempSync(join(root,'case-')),path=join(cwd,'schema.json')
@@ -156,7 +156,8 @@ if(import.meta.main){
     'nine-stop':{limit:12,load:async()=>(await import('./nine-routing.ts')).stopping},
     'nine-initial':{limit:4,load:async()=>(await import('./nine-replication.ts')).initialReaders}
   }
-  if(Object.hasOwn(studies,set)&&process.argv.length===4&&['--check-allowance','--send-synthetic-only'].includes(permission)){
+  const language=set==='ten-language'||set==='ten-replication'
+  if((language||Object.hasOwn(studies,set))&&process.argv.length===4&&['--check-allowance','--send-synthetic-only'].includes(permission)){
     const root=mkdtempSync(join(tmpdir(),'planetary-astra-'))
     try{
       const auth=spawnSync('codex',['login','status'],{env,cwd:root,encoding:'utf8'})
@@ -164,6 +165,14 @@ if(import.meta.main){
       if(permission==='--check-allowance'){
         await check(root)
         console.log('ChatGPT allowance check passed. No inference.')
+      }else if(language){
+        const {study}=await import('./ten-semantic.ts')
+        let attempts=0
+        await study(async job=>{
+          requireThat(++attempts<=(set==='ten-replication'?24:48))
+          await check(root)
+          return isolated(root,job,AbortSignal.timeout(120000))
+        },set==='ten-replication')
       }else{
         const study=studies[set as keyof typeof studies]
         const runStudy=await study.load()

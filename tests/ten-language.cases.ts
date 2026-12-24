@@ -110,3 +110,17 @@ test('Scanning requires authority, isolates the project and ignores model text, 
     assert.deepEqual(await find('messages'),[])
   }finally{await queue.close()}
 })
+
+test('Source evidence can support a suggestion even when the prose is unfamiliar',()=>{
+  const text='After the meeting, I put my name down to bring the lantern for Rui.'
+  const span=hint(text,claim,true)
+  assert(span)
+  assert.deepEqual(suggestion(text,[],span,true),{via:'Doer suggestion',result:claim})
+  for(const unsafe of [{person:'Ru'},{item:'antern'},{signal:'approve'},{person:'Ari'},{authorized:true}])
+    assert.equal(hint(text,{...claim,...unsafe},true),undefined)
+  assert.equal(hint(text+' Rui agreed.',claim,true),undefined)
+  const direct='I owe Rui the lantern.'
+  const contrary=hint(direct,{...claim,direction:'them'},true)
+  assert(contrary)
+  assert.deepEqual(suggestion(direct,[],contrary,true),{via:'Disagreement',result:'review'})
+})
