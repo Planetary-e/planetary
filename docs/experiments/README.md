@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-152](EXP-152.md) compares an Astra-composed reader with direct Astra. Three of twelve transfer messages could be answered locally. One expression failed to qualify.
+
 [EXP-151](EXP-151.md) tests discovery from ordinary owner messages across two independently authored banks with model hints, an unadapted reader and rollback.
 
 [EXP-149](EXP-149.md) compares a synthesized decision table with a fixed rule, last-label memory and rollback across two independent fictional histories. Simpler lookup won during practice and tied on unfamiliar work.

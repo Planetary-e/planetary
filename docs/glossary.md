@@ -1,5 +1,7 @@
 # Planetary vocabulary
 
+A [tested shortcut](decisions/125-quality.md) is a project expression that also has independent comparison evidence for its precise meaning and reader version. It can suggest a follow-up locally. Only the owner can approve it or save a commitment.
+
 [Follow-through v1 and Toolsmith case programs](decisions/122-follow-through.md) define the personal reconciliation operation and its bounded executable form. Compare verified obligations, remaining reviews, wrong closures and cost against simple coordination.
 
 A [message shortcut](decisions/124-ordinary.md) is a private expression with two variable fields discovered in project conversations. It suggests who owes what. The owner decides whether to save the entry.
