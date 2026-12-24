@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 10 · Ordinary work can suggest a shortcut
+
+[Message shortcuts](alpha-10.md#discover-a-shortcut-from-chat) use existing Doer hints without a separate teaching step. Each project can opt in, inspect three examples and accept a reversible proposal. [EXP-151](experiments/EXP-151.md) found two correct transfers in the first series but a false delivery from the old parser. After adding a guard, the new series improved from 1/4 to 2/4 with learning and produced no false clear proposals. Fresh Astra got 4/4 on both transfer sets. The local grammar still missed two opportunities even with perfect labels. Next measure how often real conversational work yields a useful hint. Keep the synthetic Mac provider test distinct from the 88 isolated live extraction calls.
+
 ## Alpha 10 · From sentences to follow-ups
 
 [Decision 123](decisions/123-language.md) connects recent owner messages, selected sources and an optional Doer hint to the existing review. Two personal examples can teach a private expression. [EXP-150](experiments/EXP-150.md) found a costly validation mistake. The first filter sent 19 correct fresh interpretations to review without their fields. The revision retained 22/22 in a separate series. One pattern recognized a new commitment without inference. No measured improvement from adding examples to Astra or evidence of net human savings.

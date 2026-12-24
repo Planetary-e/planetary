@@ -2,6 +2,8 @@
 
 ## Alpha 10 preview
 
+Under **Actions → Follow-ups → Find shortcuts in my messages**, choose **Look for shortcuts here** once for a fictional project. If three grounded messages agree, **Actions → Review shortcut** shows the examples and lets you adopt or dismiss the pattern. [Walkthrough and limits](alpha-10.md#discover-a-shortcut-from-chat).
+
 Ask “Who is waiting on me?” to review recent project messages locally. You can check one document or note, inspect the source and teach the project your own phrasing. Use fictional information. Suggestions can miss commitments.
 
 In a project, type “I owe Ada the draft” or open **Actions → Follow-ups**. [Try the full example](alpha-10.md) with fictional information. Learning is optional.

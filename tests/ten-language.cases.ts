@@ -124,3 +124,9 @@ test('Source evidence can support a suggestion even when the prose is unfamiliar
   assert(contrary)
   assert.deepEqual(suggestion(direct,[],contrary,true),{via:'Disagreement',result:'review'})
 })
+
+test('A past report of a future undertaking is not evidence of delivery',()=>{
+  assert.equal(readSentence("I gave Petra my word I'd bring the stage curtain.").result,'review')
+  assert.equal(readSentence('I sent Rui my assurance that we will supply equipment.').result,'review')
+  assert.deepEqual(readSentence('I sent Rui the lantern.').result,{...claim,signal:'delivered'})
+})

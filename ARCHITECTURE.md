@@ -4,6 +4,8 @@
 
 [Private wording](docs/decisions/123-language.md) adds a bounded project reader before reconciliation. Reviewed personal examples can supply literal patterns for future sentences. An optional hint in the existing Doer response proposes source spans. The local host checks the spans and keeps all changes to commitments behind owner review.
 
+[Message shortcuts](docs/decisions/124-ordinary.md) reuse that reader. Project permission allows local discovery from existing owner turns. The host checks a proposed expression against a third turn before offering it. Approval binds the exact expression to its evidence. Deleting that evidence withdraws the expression. No new model calls or background process.
+
 [Decision 118](docs/decisions/118-network-dialogue.md) separates network participants from internal specialists. A local broker mediates isolated owners, exact evidence release and actual loopback delivery. The personal Mac dispatcher enforces optional project limits. The study is a separate synthetic execution path.
 
 The [personal Mac node](docs/decisions/117-mac-node.md) runs one shared dispatcher for all model configurations. Roles can ask isolated specialists for findings. The local service owns tool access, cancellation, authority checks and the encrypted [project actions](docs/mac-app.md#project-actions) queue. No model can issue a dispatch grant.

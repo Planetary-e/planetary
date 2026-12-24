@@ -31,10 +31,12 @@ export function followIntent(message:string,wording:Frame[]=[]):Intent|undefined
   if(match||result&&result!=='review')return {kind:'read',text}
 }
 
-function Capture({initial,sources,act,cancel,example}:{example?:string,initial:Add,sources:Panel['sources'],act:Act,cancel:()=>void}){
+function Capture({initial,sources,act,cancel,example,shortcut}:{shortcut?:string,example?:string,initial:Add,sources:Panel['sources'],act:Act,cancel:()=>void}){
   const [draft,edit]=useState(initial)
   const [teach,remember]=useState(false)
   const {direction,person,item,signal,source}=draft
+  const changed=shortcut&&(person.trim()!==initial.person||item.trim()!==initial.item||
+    direction!==initial.direction||signal!==initial.signal)
   const canTeach=example&&!source&&['request','promise','update'].includes(signal)&&
     person&&item&&example.includes(person)&&example.includes(item)
   const long=size(person)>80||size(item)>240
@@ -60,11 +62,12 @@ function Capture({initial,sources,act,cancel,example}:{example?:string,initial:A
       Keep open and learn from my own wording in this project</label>}
     {example&&<small>Only teach your own fictional sentence. It stays here until the method or its evidence is removed or expires.</small>}
     <small>{source?'Link only with permission. This entry stays out of learning.':'Use your own fictional summary. Leave private replies out.'}</small>
+    {changed&&<small role="status">Saving this correction will remove the shortcut that suggested it.</small>}
     {long&&<small role="alert">Shorten the name or description.</small>}
     <div className="exec-buttons">
       <button onClick={cancel}>Cancel</button>
       <button className="primary" disabled={!size(item)||!size(person)||long} onClick={()=>act({kind:'add',person:person.trim(),item:item.trim(),
-        direction,signal,...(source&&{source}),...(canTeach&&teach&&{sample:example})})}>Save follow-up</button>
+        direction,signal,...(changed&&{rejectShortcut:shortcut}),...(source&&{source}),...(canTeach&&teach&&{sample:example})})}>Save follow-up</button>
     </div>
   </section>
 }
@@ -179,7 +182,7 @@ function Shortcut({view,act}:{view:Panel,act:Act}){
   </details>
   const f=shortcut?.rule
   return <section aria-label="Message shortcuts" className={shortcut&&!usingShortcut?'follow-suggestion':''}>
-    {withdrawn&&<small role="status">I removed a shortcut because its evidence changed or expired.</small>}
+    {withdrawn&&<small role="status">I removed a shortcut after a correction or a change in its evidence.</small>}
     {shortcut&&f?<>
       <strong>{usingShortcut?'Your shortcut':'I noticed a pattern in three messages'}</strong>
       <p>{f.before}{f.first==='person'?'[Name]':'[item]'}{f.between}{f.first==='person'?'[item]':'[Name]'}{f.after}</p>
@@ -256,7 +259,7 @@ export function Follow({view,act,intent,back,save,trial,scan,find}:Copies&{scan?
       {view.observing&&<button onClick={()=>act({kind:'stopObserving'})}>Stop looking and forget shortcuts</button>}</>:<>
       {!add&&<Reader view={view} scan={scan} find={find} open={review}/>}
       {add&&evidence&&<p>“{evidence.quote}”</p>}
-      {add?<Capture example={view.learning&&!evidence?.source?evidence?.quote:undefined} initial={add} sources={view.sources} act={act} cancel={()=>{adding(undefined);select(undefined)}}/>:<div className="exec-buttons">
+      {add?<Capture shortcut={evidence?.shortcut} example={view.learning&&!evidence?.source?evidence?.quote:undefined} initial={add} sources={view.sources} act={act} cancel={()=>{adding(undefined);select(undefined)}}/>:<div className="exec-buttons">
         <button onClick={()=>adding({kind:'add',direction:'me',person:'',item:'',signal:'promise'})}>Add follow-up</button>
         <button onClick={()=>act({kind:'run'})}>Check again</button>
       </div>}

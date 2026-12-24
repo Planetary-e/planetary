@@ -1,5 +1,5 @@
 import {discover,dismiss,type Discovery,type Offer} from './discovery.ts'
-import {learnWording,suggestion,type Frame,type Hint,type Reading} from './language.ts'
+import {learnWording,readWording,suggestion,type Frame,type Hint,type Reading} from './language.ts'
 import {randomUUID} from 'node:crypto'
 import {hour,line,requireThat} from '../policy.ts'
 import {shape} from '../tools/contract.ts'
@@ -9,7 +9,7 @@ import {pack,unpack,resolve,synthesize,validate,type Signal,type Label,type Meth
 import type {Workspace} from '../objective/workspace.ts'
 
 export type Action=
- | {kind:'add',person:string,item:string,direction:'me'|'them',signal:Signal,source?:string,sample?:string}
+ | {kind:'add',person:string,item:string,direction:'me'|'them',signal:Signal,source?:string,sample?:string,rejectShortcut?:string}
  | {kind:'correct',id:string,signal:Signal,label:Label}
  | {kind:'forget',id:string}
  | {kind:'import',file:string}
@@ -80,7 +80,7 @@ export function refresh(book:Book,sources:Source[]){
   })
   return changed
 }
-export type Candidate={quote:string,via:string,source?:string,title:string,result:Reading}
+export type Candidate={shortcut?:string,quote:string,via:string,source?:string,title:string,result:Reading}
 export type Scan={candidates:Candidate[],omitted:boolean,examined:number}
 export function scan(book:Book|undefined,sources:Source[],target:string,draft?:string):Scan{
   const lines=target==='draft'?[{id:'',title:'Your words',content:text(draft!,480),hint:undefined}]:
@@ -88,7 +88,8 @@ export function scan(book:Book|undefined,sources:Source[],target:string,draft?:s
       sources.filter(s=>s.id===target&&s.content)
   requireThat(target==='messages'||lines.length===1,'Select a current note or document.')
   const wording=book?.enabled&&book.learning?[...book.active?.wording??[]]:[]
-  if(book?.discovery?.active&&discover(sources,book.discovery))wording.push(book.discovery.active.rule)
+  const shortcut=book?.discovery?.active&&discover(sources,book.discovery)
+  if(shortcut)wording.push(shortcut.rule)
   const candidates:Candidate[]=[]
   let examined=0
   for(const src of lines){
@@ -98,7 +99,9 @@ export function scan(book:Book|undefined,sources:Source[],target:string,draft?:s
       examined++
       if(Buffer.byteLength(quote)>480)return {candidates,examined,omitted:true}
       const {result,via}=suggestion(quote,wording,excerpts.length===1?src.hint:undefined,true)
-      if(result||target==='draft')candidates.push({quote,via,title:src.title,...(src.id&&{source:src.id}),result})
+      const used=shortcut&&via==='Your wording'&&readWording(quote,[shortcut.rule]).used
+      if(result||target==='draft')candidates.push({quote,via,title:src.title,...(src.id&&{source:src.id}),
+        ...(used&&{shortcut:shortcut.id}),result})
     }
   }
   return {candidates,examined,omitted:false}
@@ -213,7 +216,15 @@ export async function revise(original:Book|undefined,project:string,now:number,s
       delete b.discovery
       break
     case 'add':{
-      shape(a,a.sample!==undefined?'direction,item,kind,person,sample,signal':a.source===undefined?'direction,item,kind,person,signal':'direction,item,kind,person,signal,source')
+      const fields=a.sample!==undefined?'direction,item,kind,person,sample,signal':a.source===undefined?
+        'direction,item,kind,person,signal':'direction,item,kind,person,signal,source'
+      shape(a,a.rejectShortcut===undefined?fields:fields.replace('person,','person,rejectShortcut,'))
+      if(a.rejectShortcut!==undefined){
+        const d=b.discovery
+        requireThat(d?.active&&d.active.id===a.rejectShortcut)
+        dismiss(d,d.active.rule)
+        d.withdrawn=true
+      }
       const person=text(a.person,80),item=text(a.item,240)
       requireThat(b.rows.length<128&&signals.includes(a.signal)&&(a.direction==='me'||a.direction==='them'))
       requireThat(!b.rows.some(r=>r.person===person&&r.item===item),'Review the existing item for this person first.')

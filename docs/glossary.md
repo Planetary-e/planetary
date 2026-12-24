@@ -2,6 +2,8 @@
 
 [Follow-through v1 and Toolsmith case programs](decisions/122-follow-through.md) define the personal reconciliation operation and its bounded executable form. Compare verified obligations, remaining reviews, wrong closures and cost against simple coordination.
 
+A [message shortcut](decisions/124-ordinary.md) is a private expression with two variable fields discovered in project conversations. It suggests who owes what. The owner decides whether to save the entry.
+
 **[Crystallization](crystallization.md)** is the process of turning the repeatable part of an interaction into a tested, reversible operation. **Executable knowledge** is the resulting method. **Liquid software** describes how people and agents can reshape their tools as the work changes. These terms describe a design direction. They identify no new deployed component.
 
 **[Mac node v1](decisions/117-mac-node.md)** runs the owner service and one local agent request independently of window visibility. It may return suggestions, never grant permission or send a proposed message. Measure hidden-window completion, latency, model calls, stale releases and project isolation.

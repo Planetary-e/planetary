@@ -108,3 +108,21 @@ test('Removal, conflicting interpretations, time reversal and expiry revoke acti
     }finally{p.end()}
   }
 })
+
+test('Saving an owner correction retires only the matching discovery in the same revision',async()=>{
+  const p=await project()
+  try{
+    p.seed()
+    await p.act({kind:'observeMessages'})
+    const id=p.view().shortcut!.id
+    await p.act({kind:'acceptShortcut',id})
+    const update={kind:'add' as const,person:'Mayra',item:'tray',direction:'them' as const,signal:'promise' as const}
+    await assert.rejects(p.act({...update,rejectShortcut:'wrong'}))
+    assert(p.view().usingShortcut&&!p.view().rows.length)
+    await p.act({...update,rejectShortcut:id})
+    p.restart()
+    assert(!p.view().shortcut&&p.view().withdrawn)
+    assert.equal(p.view().rows[0].direction,'them')
+    assert.equal(await p.check(),null)
+  }finally{p.end()}
+})
