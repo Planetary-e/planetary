@@ -156,7 +156,7 @@ if(import.meta.main){
     'nine-stop':{limit:12,load:async()=>(await import('./nine-routing.ts')).stopping},
     'nine-initial':{limit:4,load:async()=>(await import('./nine-replication.ts')).initialReaders}
   }
-  const language=set==='ten-language'||set==='ten-replication'
+  const language=set==='ten-ordinary'||set==='ten-language'||set==='ten-replication'
   if((language||Object.hasOwn(studies,set))&&process.argv.length===4&&['--check-allowance','--send-synthetic-only'].includes(permission)){
     const root=mkdtempSync(join(tmpdir(),'planetary-astra-'))
     try{
@@ -166,10 +166,10 @@ if(import.meta.main){
         await check(root)
         console.log('ChatGPT allowance check passed. No inference.')
       }else if(language){
-        const {study}=await import('./ten-semantic.ts')
+        const study=set==='ten-ordinary'?(await import('./ten-ordinary.ts')).ordinary:(await import('./ten-semantic.ts')).study
         let attempts=0
         await study(async job=>{
-          requireThat(++attempts<=(set==='ten-replication'?24:48))
+          requireThat(++attempts<=(set==='ten-ordinary'?44:set==='ten-replication'?24:48))
           await check(root)
           return isolated(root,job,AbortSignal.timeout(120000))
         },set==='ten-replication')

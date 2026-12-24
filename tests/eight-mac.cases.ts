@@ -160,6 +160,13 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
           assert.equal(input.includedOnly,true)
           requests.push(input.text)
           const prompt=input.text
+          if(prompt.includes('Optional sixth field commitment')){
+            const {objective}=JSON.parse(prompt.split('\n').at(-1)!)
+            const match=/^I earmarked the (\w+) for (\w+)\./.exec(objective)
+            if(match)return {text:JSON.stringify({action:'answer',proposal:'Check collection time with '+match[2]+'.',
+              evidence:'Owner message',next:'none',question:'none',
+              commitment:{item:match[1],person:match[2],direction:'me',signal:'promise'}}),input:20,output:12}
+          }
           const text=prompt===probe('planning')?'{"answer":"10:20","evidence":["A","B","C"]}':
             prompt===probe('understanding')?'{"answer":"wording","evidence":["B"]}':
             prompt===probe('classification')?'{"answer":"compare","evidence":["B"]}':
@@ -393,6 +400,45 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     await estimate.waitFor()
     assert.equal(requests.length,36)
 
+    if(!process.env.PLANETARY_TEST_MODELS){
+      await press('New project')
+      for(const [item,person] of [['poster','Uma'],['bell','Rita'],['lamp','Beto']]){
+        await field.fill('I earmarked the '+item+' for '+person+'. Help me plan the handover.')
+        await field.press('Enter')
+        if(person==='Uma')await checkPlan.click()
+        await page.getByText('Check collection time with '+person+'.',{exact:true}).first().waitFor()
+        if(person==='Uma'){
+          await press('Project actions')
+          await press('Follow-ups')
+          await page.getByText('Find shortcuts in my messages',{exact:true}).click()
+          await press('Look for shortcuts here')
+          await page.getByText(/Three different examples need to agree/).waitFor()
+          await press('Close actions')
+        }
+        if(person==='Rita')assert.equal(await page.getByText(/New shortcut/).count(),0)
+      }
+      assert.equal(requests.length,48)
+      await page.getByText(/New shortcut/).waitFor({timeout:8000})
+      assert.equal(await page.locator('dialog[open]').count(),0)
+      await press('Project actions')
+      await press('Review shortcut')
+      await page.getByText('How I checked it',{exact:true}).click()
+      await page.getByText(/Check · “I earmarked the lamp for Beto/).waitFor()
+      await press('Use shortcut')
+      await page.getByText('Your shortcut',{exact:true}).waitFor()
+      await press('Close actions')
+      await page.reload()
+      await field.fill('I earmarked the manuscript for Nia.')
+      await page.getByRole('button',{name:'Review follow-ups on this Mac'}).waitFor()
+      await field.press('Enter')
+      await page.getByText('My turn · Nia · manuscript',{exact:false}).waitFor()
+      await press('Remove shortcut')
+      await page.getByText(/Three different examples need to agree/).waitFor()
+      await press('Close actions')
+      await page.getByRole('button',{name:'Send to ChatGPT'}).waitFor()
+      assert.equal(requests.length,48)
+      await field.fill('')
+    }
     await press('Custom')
     const model=(name:string)=>page.getByRole('combobox',{name,exact:true})
     await model('Judge').selectOption('qwen')
@@ -440,7 +486,7 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     await press('Unlink this workspace')
     await page.getByText('No account connected.').waitFor()
     assert(!linked)
-    assert.equal(requests.length,process.env.PLANETARY_TEST_MODELS?38:36)
+    assert.equal(requests.length,process.env.PLANETARY_TEST_MODELS?38:48)
   }finally{
     await app.close()
     await browser.close()

@@ -1,0 +1,154 @@
+[
+  [
+    null,
+    {
+      "person": "Nia",
+      "item": "trail map",
+      "direction": "me",
+      "signal": "promise"
+    },
+    null,
+    {
+      "person": "Bram",
+      "item": "stove",
+      "direction": "me",
+      "signal": "promise"
+    },
+    "review",
+    null,
+    {
+      "person": "Lila",
+      "item": "first aid kit",
+      "direction": "me",
+      "signal": "promise"
+    },
+    null,
+    {
+      "person": "Omar",
+      "item": "water filter",
+      "direction": "me",
+      "signal": "promise"
+    },
+    {
+      "person": "Nia",
+      "item": "trail map",
+      "direction": "me",
+      "signal": "delivered"
+    },
+    {
+      "person": "Petra",
+      "item": "stage curtain",
+      "direction": "me",
+      "signal": "promise"
+    }
+  ],
+  [
+    {
+      "person": "Vera",
+      "item": "ticket stand",
+      "direction": "them",
+      "signal": "promise"
+    },
+    null,
+    {
+      "person": "Ezra",
+      "item": "seating chart",
+      "direction": "them",
+      "signal": "request"
+    },
+    {
+      "person": "Pablo",
+      "item": "puppet screen",
+      "direction": "them",
+      "signal": "promise"
+    },
+    null,
+    "review",
+    {
+      "person": "Yasmin",
+      "item": "velvet cape",
+      "direction": "them",
+      "signal": "promise"
+    },
+    null,
+    {
+      "person": "Tao",
+      "item": "poster frame",
+      "direction": "them",
+      "signal": "promise"
+    },
+    null,
+    {
+      "person": "Sven",
+      "item": "compost bin",
+      "direction": "them",
+      "signal": "promise"
+    }
+  ],
+  [
+    {
+      "person": "Oona",
+      "item": "dye chart",
+      "direction": "them",
+      "signal": "request"
+    },
+    null,
+    {
+      "person": "Ewan",
+      "item": "linen sample",
+      "direction": "them",
+      "signal": "request"
+    },
+    "review",
+    {
+      "person": "Oona",
+      "item": "dye chart",
+      "direction": "them",
+      "signal": "delivered"
+    },
+    {
+      "person": "Dara",
+      "item": "price sheet",
+      "direction": "them",
+      "signal": "request"
+    },
+    null,
+    {
+      "person": "Uma",
+      "item": "pattern book",
+      "direction": "them",
+      "signal": "request"
+    },
+    null,
+    {
+      "person": "Luc",
+      "item": "waistcoat",
+      "direction": "me",
+      "signal": "promise"
+    },
+    {
+      "person": "Ivor",
+      "item": "flood report",
+      "direction": "them",
+      "signal": "request"
+    }
+  ],
+  [
+    null,
+    null,
+    null,
+    null,
+    {
+      "person": "Ravi",
+      "item": "seed packets",
+      "direction": "me",
+      "signal": "promise"
+    },
+    null,
+    null,
+    null,
+    "review",
+    null,
+    null
+  ]
+]

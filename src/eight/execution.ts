@@ -213,7 +213,7 @@ export function execution(host:Host){
     const state=host.state(),time=now()
     requireThat(cmd.approved===true&&action&&state.personal&&current())
     const prior=ledger.books?.find(b=>b.project===project)
-    requireThat(inspect(state,project,time)||prior&&['clear','retire','stopLearning','disable','forget'].includes(action.kind))
+    requireThat(inspect(state,project,time)||prior&&['clear','retire','stopLearning','disable','forget','undoShortcut','stopObserving'].includes(action.kind))
     const result=await revise(prior,project,time,references(state,project,ledger.jobs,time),action)
     // An isolated trial may overlap expiry, a new reply, project switch
     // or revocation. Never commit a stale result, even after a restart.

@@ -170,6 +170,36 @@ function Method({view,act,teaching,save,trial}:Copies&{view:Panel,act:Act,teachi
   </>
 }
 
+function Shortcut({view,act}:{view:Panel,act:Act}){
+  const {shortcut,observing,usingShortcut,withdrawn}=view
+  if(!observing)return <details className="follow-discovery">
+    <summary>Find shortcuts in my messages</summary>
+    <p>Look for repeated commitments in my recent project messages using suggestions already made in chat. Check up to 40 messages from the last seven days on this Mac. No extra AI requests. I’ll review each shortcut before use.</p>
+    <button onClick={()=>act({kind:'observeMessages'})}>Look for shortcuts here</button>
+  </details>
+  const f=shortcut?.rule
+  return <section aria-label="Message shortcuts" className={shortcut&&!usingShortcut?'follow-suggestion':''}>
+    {withdrawn&&<small role="status">I removed a shortcut because its evidence changed or expired.</small>}
+    {shortcut&&f?<>
+      <strong>{usingShortcut?'Your shortcut':'I noticed a pattern in three messages'}</strong>
+      <p>{f.before}{f.first==='person'?'[Name]':'[item]'}{f.between}{f.first==='person'?'[item]':'[Name]'}{f.after}</p>
+      <p>{f.direction==='me'?'Your turn':'Their turn'} · {signals[f.signal]}. Matching messages open a private suggestion on this Mac. Nothing gets saved or sent automatically.</p>
+      <details>
+        <summary>How I checked it</summary>
+        <small>The first two messages suggested this pattern. It matched the interpretation of a third. Those interpretations can be wrong.</small>
+        {shortcut.examples.map((e,i)=><p key={i}>{i===2?'Check':'Example'} · “{e.sentence}”</p>)}
+      </details>
+      <div className="exec-buttons">
+        {usingShortcut?<button onClick={()=>act({kind:'undoShortcut'})}>Remove shortcut</button>:<>
+          <button onClick={()=>act({kind:'skipShortcut',id:shortcut.id})}>Dismiss</button>
+          <button className="primary" onClick={()=>act({kind:'acceptShortcut',id:shortcut.id})}>Use shortcut</button>
+        </>}
+      </div>
+    </>:<small>Looking for repeated wording in this project. Three different examples need to agree.</small>}
+    <button className="forget" onClick={()=>act({kind:'stopObserving'})}>Stop looking and forget shortcuts</button>
+  </section>
+}
+
 function Reader({view,scan,find,open}:{view:Panel,scan?:Scan,find:(target:string)=>void,open:(x:Candidate)=>void}){
   const [target,pick]=useState('messages')
   const sources=view.sources.filter(s=>s.id.startsWith('doc-')||s.id.startsWith('note-'))
@@ -221,7 +251,9 @@ export function Follow({view,act,intent,back,save,trial,scan,find}:Copies&{scan?
       <button onClick={back}><Icon name="back"/> Actions</button>
       <small>Private to this project · No one contacted</small>
     </div>
-    {view.paused?<p>Resume this project before working on follow-ups.</p>:<>
+    {!add&&view.shortcut&&<Shortcut view={view} act={act}/>}
+    {view.paused?<><p>Resume this project before working on follow-ups.</p>
+      {view.observing&&<button onClick={()=>act({kind:'stopObserving'})}>Stop looking and forget shortcuts</button>}</>:<>
       {!add&&<Reader view={view} scan={scan} find={find} open={review}/>}
       {add&&evidence&&<p>“{evidence.quote}”</p>}
       {add?<Capture example={view.learning&&!evidence?.source?evidence?.quote:undefined} initial={add} sources={view.sources} act={act} cancel={()=>{adding(undefined);select(undefined)}}/>:<div className="exec-buttons">
@@ -229,6 +261,7 @@ export function Follow({view,act,intent,back,save,trial,scan,find}:Copies&{scan?
         <button onClick={()=>act({kind:'run'})}>Check again</button>
       </div>}
       {!rows.length&&!add&&<p>Try “I owe Ada the draft” or “Ben owes me the budget” in project chat. Try “Follow-up: I promised to send Bea the agenda” for other wording. Come back with “Who’s waiting on me?”</p>}
+      {!add&&!view.shortcut&&<Shortcut view={view} act={act}/>}
       <Method save={save} trial={trial} view={view} act={act} teaching={intent.kind==='teach'?intent.text:undefined}/>
       {group('Needs review',r=>r.label==='review')}
       {group('Waiting on me',r=>r.label==='open'&&r.direction==='me')}

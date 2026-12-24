@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {literal,readSentence,frames,learnWording,readWording,type Sample,type Reading} from '../src/eight/language.ts'
 
-function frozen(name:string,hash:string){
+export function frozen(name:string,hash:string){
   const file=readFileSync(new URL('../tests/fixtures/alpha10-'+name+'.json',import.meta.url))
   assert.equal(createHash('sha256').update(file).digest('hex'),hash)
   return JSON.parse(file.toString())
