@@ -2,6 +2,14 @@
 
 **Design goal awaiting verification.** Privacy limits visible content. Anonymity protects identity against a specified observer. Unlinkability limits the ability to connect actions. State the observer, data, duration and evidence for each claim. Network anonymity remains unproven in the pilot.
 
+## Tools derived from interactions · Design requirements
+
+For [executable knowledge](docs/crystallization.md), distinguish permission to read source material, learn a method, run it, expose a result, contact someone and distribute a copy. Default to denial outside the approved purpose. Treat imported methods, generated code, documents and guest submissions as untrusted. Enforce limits outside model output and interface code. Isolate execution and deny ambient access to files, network, credentials and other relationships.
+
+A blank copy must be built from approved structure. Inspect constants, examples, prompts, metadata, logs and outputs for embedded private facts. Exclude identities, records, grants and secrets. Test with distinct synthetic markers per participant. Reject unknown dependencies, excess privileges and silent updates. Recheck authorization before release, including queued actions.
+
+Bind guest access to the intended recipient, purpose and lifetime. Test forwarded links, previews, cross-client reads, expired access and withdrawal after restart or rollback. Avoid hidden tracking. Explain what recipients keep once a copy leaves the node. Revocation can stop future authorized access but cannot recall an independent copy.
+
 ## Alpha 8 · Optional assistance
 
 [Setup](docs/alpha-8.md) starts with no disclosure or extra spending. Opening a sign-in link shares registration and connection details with OpenAI. Discovery uses a separate account request. A model receives the exact approved brief or synthetic test and provider metadata. Names and copied replies can be sensitive even in a short summary. Use only your own fictional text. Pseudonyms do not establish anonymity. Sharing and spending declarations require the owner to check the facts. Planetary cannot see the provider’s credit controls.

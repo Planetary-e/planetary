@@ -12,6 +12,8 @@
 
 Planetary is an open-source project to help people find one another, agree on what each will contribute and follow through. People can work directly or choose a personal agent that learns how they like to work. Each owner chooses how their agent runs.
 
+**[How experience becomes a tool](docs/crystallization.md)** · Our design direction lets a personal agent turn repeated work into a tested capability. It might help the agent alone, give the owner a new way to work or let a guest contribute without joining. See [Decision 121](docs/decisions/121-crystallization.md).
+
 [Personal intelligence belongs to people](MISSION.md#personal-intelligence-belongs-to-people). Changing or losing an AI provider must leave people free to keep their work and continue cooperating. The [local independence rehearsal](docs/experiments/EXP-135.md) passed all five steps with fictional owners. The [owner workspace](docs/alpha-7.md#back-up-or-restore) can move selected work once using an encrypted file, separate code and two current local records. [Backups survive routine edits](docs/experiments/EXP-137.md) and can include later task progress by choice.
 
 An optional [separate recovery station](docs/alpha-7.md#recovery-after-device-loss) supports device-loss rehearsal. [EXP-138](docs/experiments/EXP-138.md) used a real Mac Secure Enclave, an emulated TPM and an isolated Linux replacement.

@@ -16,6 +16,16 @@ The [personal Mac node](docs/decisions/117-mac-node.md) runs one shared dispatch
 
 The [Planetary glossary](docs/glossary.md) names the people, agent roles, processes and shared services in the prototype.
 
+## Executable knowledge · Proposed design
+
+[Decision 121](docs/decisions/121-crystallization.md) treats a capability as an operation with a contract. The harness selects it. An agent, owner view, guest page or peer request can invoke the same operation through separately authorized paths. The node resolves identity, scope, current consent, budgets and permissible outputs on each call. Views receive only their allowed projection. Keep model selection separate from execution.
+
+Start with composition of approved operations over typed inputs. Describe the method's purpose, origin, version, assumptions, input and output types, dependencies, effects, limits, examples and failure behavior. Keep the definition separate from records, credentials and grants. Unknown cases return for review. A pure calculation must never acquire a side effect through a new caller.
+
+The proposed lifecycle runs from observed repetition through reuse search, proposal, isolated trial, review, activation and monitoring to revision, consolidation or retirement. Pin versions and preserve evidence for corrections. Revalidate after changes. Roll back behavior without rewinding consent or rewriting historical results. Defer arbitrary generated code until isolation, resource controls and review are demonstrated.
+
+Planetary owns validation, execution and delegation. Use the [Resonance boundary](docs/resonance-integration.md) for permitted discovery and transport. A remote offer can expose a result without shipping code. A transferable definition needs its own review. Neither requires shared state or a common inference provider.
+
 ## Personal continuity
 
 [Decision 107](docs/decisions/107-conditions.md) adds an optional one-call second opinion on two explicit claims in the four existing checks. The local node validates scope, applies the saved processing choice, combines the two answers and identifies one unresolved claim when possible. The offline allocation study cannot select a live provider.

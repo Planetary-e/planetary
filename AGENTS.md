@@ -8,6 +8,12 @@ Read [engineering progress](docs/progress.md) before resuming the local network.
 2. When asked to start development without a specific priority, consult [N-000](ROADMAP.md#first-priority-n-000) and [Decision 005](docs/decisions/005-network-first.md). Prioritize both participants' experiences. P-001 is an optional engineering exercise. For other tasks, follow the explicit request.
 3. Run `python3 scripts/check.py` from the root and record pre-existing failures. The check requires only Python 3.10+ and the standard library. The production language remains open.
 
+## When work repeats
+
+Read [Decision 121](docs/decisions/121-crystallization.md) and [How experience becomes a tool](docs/crystallization.md) for changes to the harness, tools, memory, sharing or participant experience. Identify the recurring operation, who benefits and what still needs judgment. Look for an existing capability first. Explain when ordinary coordination is simpler.
+
+For new executable methods, test agent use without a UI, owner correction, permission denial, unseen cases and rollback. For shared methods, test isolation and a useful guest path without enrollment. State whether a method was hand-written, suggested, generated, validated or independently reused. Keep proposed behavior distinct from measured results. This direction leaves current experiment restrictions in force.
+
 ## Default product priority
 
 For current inference experiments use [ChatGPT research](docs/experiments/EXP-143.md) only. Local AI testing is paused by the owner, including Gemma and Qwen. Keep historical results and the product's local option available. Do not start a local model for a baseline, a role or a fallback. Run deterministic tests and transport checks without model execution. Stop on unavailable included usage. No paid fallback, live owner data or silent provider changes.

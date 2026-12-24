@@ -10,6 +10,14 @@ A team could build software across continents. Neighbours could restore a garden
 
 People can take part directly. Those who choose an agent should be able to teach it how they work and take that experience with them when they change models. We judge progress by what people accomplish, whose time it takes and whether everyone keeps meaningful control. Collective intelligence is one possible outcome of repeated cooperation.
 
+## The crystallization of intelligence
+
+People pass on knowledge through the tools they make. Planetary should let a person and their agent turn a repeatable part of working together into a reliable instrument. A useful method can outlast a conversation, a project or a model. Save judgment for the parts that still need it.
+
+An agent might use that instrument privately, a client might answer through it and another person might adapt a blank version with permission. Each person keeps control of their own information. The invitation to discover Planetary comes from the usefulness of the interaction itself.
+
+Our aim is to expand what people can do alone and together. We will test whether [turning experience into tools](docs/crystallization.md) saves effort on familiar work and builds capacity for new challenges.
+
 ## Personal intelligence belongs to people
 
 People may rent computing power. What they learn through Planetary must remain theirs to inspect, correct, take with them and use again, within the permissions of everyone who contributed.
