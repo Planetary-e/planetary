@@ -1,0 +1,17 @@
+.execution .follow{display:grid;gap:14px;min-width:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overflow-wrap:anywhere}
+.execution .follow p,.execution .follow h3,.execution .follow ul{margin:0}
+.execution .follow ul{padding-left:20px}
+.execution .follow-method summary{cursor:pointer;color:#285d47;padding:5px 0}
+.execution .follow-method section{margin-top:8px}
+.execution .follow .follow-suggestion{background:#e8f4eb}
+.execution .follow .follow-pair{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.execution .follow .follow-group{background:white;border:1px solid #dfe7df;border-radius:16px;gap:0;padding:16px}
+.execution .follow-group h3{font-size:16px;color:#24513e;padding-bottom:3px}
+.execution .follow-group[aria-label="Needs review"] h3{color:#784912}
+.execution .follow-entry{display:grid;gap:5px;padding:12px 0;border-bottom:1px solid #e6e9e5}
+.execution .follow-entry:last-child{padding-bottom:0;border-bottom:0}
+.execution .follow-entry .exec-status>div{flex:1;min-width:10ch}
+.execution .follow .forget{background:none;color:#883c29;padding-inline:0}
+.execution .follow button{cursor:pointer}
+.execution .follow button .i{vertical-align:middle}
+@media(max-width:480px){.execution .follow .follow-pair{grid-template-columns:minmax(0,1fr)}}

@@ -10,6 +10,7 @@ export type Action=
  | {kind:'add',person:string,item:string,direction:'me'|'them',signal:Signal,source?:string}
  | {kind:'correct',id:string,signal:Signal,label:Label}
  | {kind:'forget',id:string}
+ | {kind:'import',file:string}
  | {kind:'teach',text:string}
  | {kind:'activate',id:string}
  | {kind:'run'|'learn'|'disable'|'enable'|'rollback'|'retire'|'stopLearning'|'discard'|'clear'}
@@ -104,8 +105,7 @@ async function propose(b:Book,edit?:Example){
   if(same(b.pending,proposed))return
   // An owner revision changes future defaults only. Test the changed
   // class against that instruction. Earlier decisions remain on their rows.
-  const tests=edit?[...data.filter(x=>x.signal!==edit.signal),edit,edit]:data
-  const checks=await validate(proposed,tests)
+  const checks=await validate(proposed,data,undefined,edit)
   const number=++b.serial
   b.pending={origin:edit?'owner':'observed',id:digest([b.project,number,pack(proposed)]),number,rules:proposed.rules,checks}
 }
@@ -183,6 +183,9 @@ export async function revise(original:Book|undefined,project:string,now:number,s
       delete b.pending
       b.enabled=true
       break
+    case 'import':
+      shape(a,'file,kind')
+      return importTrial(b,a.file,now)
     case 'teach':
       shape(a,'kind,text')
       requireThat(b.learning&&(b.active||b.pending),'Review two similar items and enable learning first.')
@@ -191,7 +194,7 @@ export async function revise(original:Book|undefined,project:string,now:number,s
     default:
       shape(a,'kind')
       switch(a.kind){
-        case 'run':break
+        case 'run':if(!original)return undefined;break
         case 'learn':requireThat(!b.learning);b.learning=true;await propose(b);break
         case 'discard':requireThat(b.pending);delete b.pending;break
         case 'disable':requireThat(b.enabled);b.enabled=false;break

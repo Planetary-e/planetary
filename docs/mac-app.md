@@ -1,5 +1,9 @@
 # Planetary for Mac · Alpha 8 preview
 
+## Alpha 10 preview
+
+In a project, type “I owe Ada the draft” or open **Actions → Follow-ups**. [Try the full example](alpha-10.md) with fictional information. Learning is optional.
+
 Open **Planetary** in your home Applications folder. Use fictional information only. One owner has a separate conversation for each project. No account or model is required.
 
 ## Alpha 9 preview

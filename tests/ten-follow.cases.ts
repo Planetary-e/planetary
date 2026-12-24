@@ -72,6 +72,7 @@ test('Exact approval, atomic invalidation, evidence retraction and rollback with
   assert.throws(()=>approvedCopy(f.book(),f.now))
   await f.act({kind:'enable'})
   await f.act({kind:'teach',text:'Please review progress updates.'})
+  assert.equal(f.view().pending!.checks,7) // Six signals and one owner instruction
   await assert.rejects(f.act({kind:'activate',id:first.id}))
   await f.act({kind:'activate',id:f.view().pending!.id})
   assert.equal(f.view().rows.find(r=>r.id===id)!.label,'review')

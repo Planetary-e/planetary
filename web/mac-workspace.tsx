@@ -1,3 +1,4 @@
+import {followIntent,type FollowOpen} from './mac-follow.tsx'
 import {ProjectActions} from './mac-actions.tsx'
 import {useMacChat} from './mac-chat.tsx'
 import {ModelChoices} from './mac-models.tsx'
@@ -38,6 +39,7 @@ export function MacWorkspace(props:Props){
   const [drafts,setDrafts]=useState<Record<string,string>>({})
   const [choice,choose]=useState('')
   const [extras,more]=useState(false)
+  const follow=useRef<FollowOpen>(null)
   const field=useRef<HTMLTextAreaElement>(null)
   const first=!goals.length
   const local=useNodeAgent(node)
@@ -83,7 +85,8 @@ export function MacWorkspace(props:Props){
     else if(!submitted.cloud&&useLocal)void local.ask(work.id,submitted.goal)
   },[submitted,busy,work?.id])
   const chatting=!!job&&local.canTalk
-  const action=usingPlan?direct.ready?'Send to ChatGPT':work?'Use ChatGPT':'Start project':chatting?'Ask the Talker':useLocal?custom?'Ask with Custom':'Ask Gemma on this Mac':!work?'Start project':ask?'Review request':'Continue'
+  const intent=node&&work&&!connected&&!work.closed?followIntent(text):undefined
+  const action=intent?'Review follow-ups on this Mac':usingPlan?direct.ready?'Send to ChatGPT':work?'Use ChatGPT':'Start project':chatting?'Ask the Talker':useLocal?custom?'Ask with Custom':'Ask Gemma on this Mac':!work?'Start project':ask?'Review request':'Continue'
   const placeholder=chatting?'Ask about progress or a term…':!work?'What would you like to accomplish?':useLocal?'Message Planetary…':ask?'What would you like help with?':'Ask about your records or add a next step…'
 
   async function chatGPT(){
@@ -202,6 +205,10 @@ export function MacWorkspace(props:Props){
   async function submit(){
     const value=oneLine(text)
     if(!value||busy)return
+    if(intent){
+      follow.current?.(intent,()=>setDrafts(d=>d[key]===text?{...d,[key]:''}:d))
+      return
+    }
     if(chatting){
       if(await local.talk(value))edit('')
       return
@@ -250,14 +257,14 @@ export function MacWorkspace(props:Props){
       <button className="privacy" title="Assistance & privacy" aria-label="Assistance & privacy" onClick={()=>open('access')}>
         <Icon name="lock"/>{!node&&<span>{ask?'Review before sharing':'Private on this Mac'}</span>}
       </button>
-      <button className="send end"  aria-label={action} title={action} disabled={!text.trim()||direct.reviewing||local.running&&!chatting} onClick={submit}><Icon name="up"/></button>
+      <button className="send end"  aria-label={action} title={action} disabled={!text.trim()||!intent&&(direct.reviewing||local.running&&!chatting)} onClick={submit}><Icon name="up"/></button>
     </div>
     {!node&&extras&&roles.length>0&&<div className="btns">
       <button className="quiet" onClick={()=>{choose('records');more(false)}}>My records</button>
       {roles.map(r=><button key={r.role} className="quiet" onClick={()=>{choose(r.role);more(false)}}>{r.label}</button>)}
     </div>}
     {local.error&&<small role="alert">{local.error}</small>}
-    {usingPlan?direct.footer:chatting?<small>Quick replies leave the current task unchanged. Stop to change the request.</small>:
+    {intent?<small>Follow-ups · Private on this Mac. No AI or messages to others.</small>:usingPlan?direct.footer:chatting?<small>Quick replies leave the current task unchanged. Stop to change the request.</small>:
       node&&!connected&&<small>{cloud?'ChatGPT paused. Select it again to check access.':
         custom&&assigned?node.enabled?<>{macRoles.map(key=>{
           const id=assigned[key]
@@ -305,7 +312,7 @@ export function MacWorkspace(props:Props){
             {connected&&<button className="session" onClick={()=>open('people')}>Active collaboration · Review or end session <Icon name="right"/></button>}
             {work?<><header className="bar">
               <ProjectIcon index={goals.findIndex(g=>g.id===work.id)}/><h2 className="grow ell" title={work.goal}>{work.goal}</h2>
-              {node&&!connected&&!work.closed&&<ProjectActions key={work.id} node={node} project={work.id}
+              {node&&!connected&&!work.closed&&<ProjectActions openFollow={follow} key={work.id} node={node} project={work.id}
                 seed={work.thread?.at(-1)?.answer??''} insert={!text&&!local.running?resume:undefined}/>}
               <button className="icon" aria-label="Project people"  onClick={()=>open('people')}><Icon name="people"/></button>
               <button className="light" onClick={()=>open('plan')}><Icon name="plan"/>Plan</button>
