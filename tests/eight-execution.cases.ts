@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {chromium} from 'playwright'
 import {execution,type Task} from '../src/eight/execution.ts'
+import {budget,type Limits,type Accounts} from '../src/eight/project-budget.ts'
 import {allLocal} from '../src/eight/mac-roles.ts'
 import {nodeAgent} from '../src/eight/node-agent.ts'
 import {searchIndex,personalMail,type Outbox} from '../src/eight/project-tools.ts'
@@ -33,9 +34,128 @@ async function fixture(options:Partial<Host>={}){
   const job=()=>status().jobs.at(-1)!
   const add=(task:Task,due=0)=>queue.change({op:'add',task,approved:true,due,project,token:status().token})
   const control=(op:string)=>queue.change({op,id:job().id,project,token:status().token})
-  return {state,project,storage,status,job,add,control,tick:()=>queue.tick(),advance:(n:number)=>{time+=n},
+  const limit=(limits:Limits)=>queue.change({op:'limits',project,token:status().token,limits,approved:true})
+  return {state,project,storage,status,job,add,control,limit,tick:()=>queue.tick(),advance:(n:number)=>{time+=n},
     now:()=>time,get queue(){return queue},restart:async()=>{await queue.close();queue=create()}}
 }
+
+test('Owner limits count attempts per objective before dispatch and preserve consent on extension',async()=>{
+  let emails=0,searches=0
+  const box=mailbox(async()=>{emails++})
+  box.recipients.push('elsewhere@example.test')
+  const f=await fixture({outbox:()=>box,lookup:async()=>{searches++;return [source]}})
+  assert.throws(()=>f.limit({calls:-1}))
+  assert.throws(()=>f.limit({emails:1.5}))
+  assert.throws(()=>f.limit({approveMail:true} as Limits))
+  const stale={op:'limits',project:f.project,token:f.status().token,limits:{},approved:true} as const
+  assert.throws(()=>f.queue.change({...stale,approved:undefined}))
+  f.limit({searches:0,people:1,emails:1})
+  assert.throws(()=>f.queue.change(stale))
+  f.add(research)
+  await f.tick()
+  assert.equal(searches,0)
+  assert.equal(f.job().phase,'paused')
+  f.limit({searches:1,people:1,emails:1})
+  await f.tick()
+  assert.equal(searches,0)
+  f.control('resume')
+  await f.tick()
+  assert.equal(searches,1)
+  f.add(email)
+  await f.tick()
+  f.control('remove')
+  await f.restart()
+  f.add({...email,body:'Please confirm the date.'})
+  await f.tick()
+  assert.equal(f.job().phase,'paused')
+  assert.equal(emails,1)
+  f.limit({emails:3,people:1})
+  f.control('resume')
+  await f.tick()
+  assert.equal(emails,2)
+  f.add({...email,to:'elsewhere@example.test'})
+  await f.tick()
+  assert.equal(f.job().phase,'paused')
+  assert.equal(emails,2)
+  assert.equal(f.status().resources?.usage.people,1)
+  f.control('cancel')
+  f.state.goals=[]
+  f.queue.reconcile()
+  assert.deepEqual(f.storage.read()!.budgets,[])
+})
+
+test('Scheduled local inference stops inside a step and resumes from reviewed checkpoints only',async()=>{
+  let calls=0
+  const f=await fixture({worker:()=>nodeAgent(async(_signal,meter)=>({async close(){},async choose(input){
+    calls++
+    meter!.completed++
+    meter!.promptTokens+=30
+    meter!.completionTokens+=20
+    const job=input as {greeting?:true,triage?:true,work?:true}
+    if(job.greeting)return '{"mode":"delegate","reply":"Working."}'
+    if(job.triage)return '{"route":"local","question":""}'
+    if(job.work)return JSON.stringify({action:'draft',proposal:'An outline for discussion.',evidence:'Draft.',
+      question:'none',next:'Prepare an invitation.'})
+    return '{"decision":"accept","feedback":"none"}'
+  }}))})
+  f.limit({calls:2})
+  f.add(schedule)
+  await f.tick()
+  assert.equal(calls,2)
+  assert.equal(f.job().phase,'paused')
+  assert.equal(f.job().steps.length,0)
+  assert.match(f.job().reason!,/call limit/)
+  await f.restart()
+  f.limit({calls:12,tokens:120})
+  f.control('resume')
+  await f.tick()
+  assert.equal(calls,3)
+  assert.equal(f.status().resources?.usage.tokens,150)
+  assert.match(f.job().reason!,/Token threshold/)
+  f.limit({review:true})
+  f.control('resume')
+  await f.tick()
+  assert.equal(calls,7)
+  assert.equal(f.job().phase,'paused')
+  assert.equal(f.job().steps.length,1)
+  assert.match(f.job().reason!,/Review this step/)
+})
+
+test('Concurrency, uncertain usage, elapsed time and external restrictions are independent per project',async()=>{
+  const store:Accounts={}
+  let time=10
+  const b=budget(store,()=>time,()=>{})
+  b.configure('a',{minutes:1,localAI:true})
+  await assert.rejects(b.run('a','external',signal,async()=>assert.fail()),/on-device/)
+  await b.run('a','local',signal,async()=>{
+    await assert.rejects(b.run('a','search',signal,async()=>assert.fail()),/in progress/)
+    await b.run('b','external',signal,async(_,report)=>report(2,3))
+    time+=60001
+  })
+  await assert.rejects(b.run('a','local',signal,async()=>assert.fail()),/Time limit/)
+  assert.equal(b.status('b').usage.tokens,5)
+  b.configure('a',{tokens:500})
+  await assert.rejects(b.run('a','local',signal,async()=>assert.fail()),/unavailable/)
+  b.configure('a',{})
+  await b.run('a','local',signal,async(_,report)=>report(10,15))
+  assert.equal(b.status('a').usage.calls,2)
+})
+
+test('A crash during inference preserves the reservation and stops timed work until extended',async()=>{
+  const state:Accounts={}
+  const b=budget(state,()=>10,()=>{})
+  b.configure('goal',{minutes:4})
+  const pending=await b.run('goal','local',signal,async()=>structuredClone(state))
+  const restored=budget(pending,()=>11,()=>{})
+  const {usage}=restored.status('goal')
+  assert.equal(usage.calls,1)
+  assert.equal(usage.interrupted,1)
+  assert.equal(usage.unknown,1)
+  await assert.rejects(restored.run('goal','local',signal,async()=>assert.fail()),/Time limit/)
+  restored.configure('goal',{minutes:5})
+  await restored.run('goal','local',signal,async(_,report)=>report(1,2))
+  assert.equal(restored.status('goal').usage.calls,2)
+})
 
 test('Exact mail approval survives restart, rejects replay and cannot be redirected',async()=>{
   const sent:string[]=[]
@@ -231,6 +351,10 @@ test('Mac actions use the private desktop revision and loopback mail, preserve r
     await page.goto(app.url)
     const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
     await press('Project actions')
+    await page.locator('.project-limits summary').click()
+    await page.getByLabel('Web searches',{exact:true}).fill('1')
+    await press('Save limits')
+    await page.getByText('Project limits · On',{exact:true}).waitFor()
     await press('Web research')
     await page.getByRole('textbox',{name:'Web research'}).fill(research.query)
     await press('Search')
@@ -256,6 +380,8 @@ test('Mac actions use the private desktop revision and loopback mail, preserve r
     await press('Project actions')
     await page.getByText('Accepted by mail server').waitFor()
     await page.getByText(source.title).waitFor()
+    await page.getByText('Project limits · Limit reached',{exact:true}).click()
+    assert.equal(await page.getByLabel('Web searches',{exact:true}).inputValue(),'1')
     await press('Write follow-up')
     assert(await page.getByLabel('Recipient',{exact:true}).isDisabled())
     assert.equal(await page.getByRole('textbox',{name:'Subject',exact:true}).inputValue(),'Re: '+email.subject)

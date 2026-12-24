@@ -308,3 +308,9 @@
 .execution fieldset .primary:hover{background:#0b422e}
 .execution section{padding:12px;background:#fafbf8;border-radius:12px}
 .execution fieldset button:disabled{opacity:.5}
+.execution .project-limits summary{cursor:pointer;font-size:15px;padding:8px 0}
+.execution .project-limits label{display:flex;align-items:center;justify-content:space-between;font-size:15px}
+.execution .project-limits label small{display:block;font-weight:400}
+.execution .project-limits input[type=number]{box-sizing:border-box;width:8em;max-width:45%;padding:8px;border:1px solid #bacdc1;border-radius:10px;font:inherit}
+.execution .project-limits label.project-switch{justify-content:start}
+.execution .project-limits input[type=checkbox]{width:18px;height:18px;flex-shrink:0;accent-color:#14553f}

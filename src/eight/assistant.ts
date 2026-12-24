@@ -1,4 +1,5 @@
 import {calculate} from '../task-tool.ts'
+import {ProjectLimit,type Meter} from './project-budget.ts'
 import {hybrid,localModel,macRoles,roleTasks,conversationText,reviewedBrief,type Assignments,type RoleTask} from './mac-roles.ts'
 import {shape} from '../tools/contract.ts'
 import {createHash,randomUUID} from 'node:crypto'
@@ -60,7 +61,7 @@ function task(role:Responsibility,brief?:string){
   requireThat(!mentionsParticipant(brief),'Remove participant names and contributions. Only your own information can be used.')
   return reviewedBrief(roleLabels[role],brief)
 }
-export function assistant(root:string,store:Store,setup:Setup={}){
+export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Meter|undefined){
   const device=setup.device??inspectDevice(root)
   const own=setup.chat??chatgpt(root)
   let chat=own
@@ -307,7 +308,7 @@ export function assistant(root:string,store:Store,setup:Setup={}){
       const check=await run({op:'checkRole',role,id},view,signal)
       signal.throwIfAborted()
       requireThat(check.preview&&pending===check.preview&&config===configAtStart)
-      await run(approve(check.preview),view,signal)
+      await run(approve(check.preview),view,signal,undefined,true)
       signal.throwIfAborted()
     }
     requireThat(evidence(r,role,rolePolicy(role)).usable,
@@ -325,7 +326,7 @@ export function assistant(root:string,store:Store,setup:Setup={}){
       return {text:answer.result.text,usage:config.log[0],needsCheck}
     }finally{if(pending===p)discard()}
   }
-  async function run(cmd:Command,view:ObjectiveView,signal:AbortSignal,agent?:Preview):Promise<Reply>{
+  async function run(cmd:Command,view:ObjectiveView,signal:AbortSignal,agent?:Preview,projectCheck=false):Promise<Reply>{
     signal.throwIfAborted()
     const prior=pending
     discard()
@@ -463,6 +464,8 @@ export function assistant(root:string,store:Store,setup:Setup={}){
         requireThat(prior&&prior.ticket===cmd.ticket&&cmd.approved===true&&Date.now()>=issued&&performance.now()<deadline&&Date.now()<prior.until,'Review this request again.')
         const {resource:r,role,phase,text}=prior
         const active=resources().find(x=>x.id===r.id)
+        if(phase==='project'||projectCheck)requireThat(view.current&&!view.current.closed&&
+          (phase!=='project'||prior.project===view.current.id),'Open the original project and review this request again.')
         requireThat(!prior.agent||agent===prior)
         const selectedPolicy=prior.agent||prior.roleCheck?rolePolicy(role):prior.enableChat?planningPreferences():policy(r,role)
         requireThat(active&&eligible(selectedPolicy,r,role)&&(r.source==='device'||cmd.allowance===true))
@@ -471,9 +474,15 @@ export function assistant(root:string,store:Store,setup:Setup={}){
         const item:Trial={...r,role,at,phase,ms:0}
         let result:Reply['result']
         try{
-          const answer=r.source==='device'?await local(r.model,text,limited):
-            r.source==='server'?await server!.generate(r.model,text,limited):
-            await chat.generate({model:r.model,text,profile:chat.status().profile!,signal:limited,includedOnly:true})
+          const generate=(s:AbortSignal)=>r.source==='device'?local(r.model,text,s):
+            r.source==='server'?server!.generate(r.model,text,s):
+            chat.generate({model:r.model,text,profile:chat.status().profile!,signal:s,includedOnly:true})
+          const charge=(phase==='project'||projectCheck)&&meter?.()
+          const answer=charge&&view.current?await charge(view.current.id,r.source==='device'?'local':'external',limited,async(s,report)=>{
+            const value=await generate(s)
+            report(value.input,value.output)
+            return value
+          }):await generate(limited)
           limited.throwIfAborted()
           requireThat(Date.now()>=at&&performance.now()<deadline&&Date.now()<prior.until&&resources().some(x=>x.id===r.id)&&typeof answer.text==='string'&&
             answer.text.trim()&&answer.text.length<=8000&&[answer.input,answer.output].every(n=>n===undefined||Number.isSafeInteger(n)&&n>=0))
@@ -481,7 +490,7 @@ export function assistant(root:string,store:Store,setup:Setup={}){
           item.output=answer.output
           if(phase!=='project')item.grade=grade(role,answer.text,phase)
           else result={text:answer.text,at,source:r.source}
-        }catch{item.failed=true}
+        }catch(error){if(error instanceof ProjectLimit)throw error;item.failed=true}
         if(prior.agent||prior.roleCheck)signal.throwIfAborted()
         item.ms=Date.now()-at
         // The size of the activity list must not decide when a long run

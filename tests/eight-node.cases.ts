@@ -1,5 +1,6 @@
 import {allRoles,conversationText} from '../src/eight/mac-roles.ts'
 import {assistant,type Command} from '../src/eight/assistant.ts'
+import {budget} from '../src/eight/project-budget.ts'
 import {macPlan} from '../src/eight/mac-plan.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -311,6 +312,7 @@ test('Local AI and ChatGPT hand the same goal, drafts and revisions to the same 
     {decision:'accept',feedback:'none'}
   ]
   const localInputs:{instructions:string,data:string}[]=[],remoteInputs:string[]=[]
+  const resources=budget({},Date.now,()=>{})
   const local=nodeAgent(async()=>({async close(){},async choose(input){
     localInputs.push(input as typeof localInputs[number])
     return JSON.stringify(responses[localInputs.length-1])
@@ -329,7 +331,7 @@ test('Local AI and ChatGPT hand the same goal, drafts and revisions to the same 
         remoteInputs.push(input.text)
         return {text:JSON.stringify(responses[remoteInputs.length-1]),input:20,output:12}
       }}
-  })
+  },()=>resources.run)
   const remote=nodeAgent(async()=>{throw Error('Local fallback')},undefined,router.agentRequest,router.authorizeChat)
   t.after(async()=>{await local.close();await remote.close();router.close()})
   const run=(cmd:Command)=>router.run(cmd,view,signal)
@@ -359,6 +361,18 @@ test('Local AI and ChatGPT hand the same goal, drafts and revisions to the same 
   assert.equal(remote.status()?.externalCalls,108)
   assert.deepEqual(remote.status()?.outcome,local.status()?.outcome)
   assert.deepEqual(Object.keys(remote.status()!.steps!),Object.keys(local.status()!.steps!))
+  assert.equal(resources.status(cmd.project).usage.calls,108)
+  assert.equal(resources.status(cmd.project).usage.tokens,108*32)
+  resources.configure(cmd.project,{calls:108})
+  remote.submit({...cmd,previous:remote.status()!.id,chat},view,()=>true,allRoles(id))
+  await remote.whenIdle()
+  assert.equal(remoteInputs.length,108)
+  assert.equal(remote.status()?.limited,true)
+  assert.match(remote.status()!.error!,/call limit/)
+  const pending=(await run({op:'preview',role:'planning',phase:'project',id,brief:goal})).preview!
+  const other={...view,current:{...view.current!,id:'unlimited-project'}}
+  await assert.rejects(router.run({op:'approve',ticket:pending.ticket,approved:true,allowance:true,own:true},other,signal),/original project/)
+  assert.equal(remoteInputs.length,108)
 })
 
 test('Pi and DeepSeek use real operations, validate revisions and preserve a private deliverable',async t=>{
