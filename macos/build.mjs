@@ -42,8 +42,9 @@ try {
   cpSync('web/dist',join(root,'web/dist'),{recursive:true})
   const lock=JSON.parse(readFileSync('package-lock.json','utf8'))
   for (const [dir,pkg] of Object.entries(lock.packages)) {
-    // The Python adapter always loads WASM. Never ship platform-native Monty binaries.
-    if (!dir || pkg.dev || dir.startsWith('node_modules/@pydantic/monty-')) continue
+    // The Python adapter always loads WASM. Never ship native Monty or WASI filesystem bindings.
+    if (!dir || pkg.dev || dir.startsWith('node_modules/@pydantic/monty-') ||
+        dir.startsWith('node_modules/@bytecodealliance/jco-node-fs')) continue
     assert(dir.startsWith('node_modules/')&&!dir.includes('..'))
     assert.equal(JSON.parse(readFileSync(join(dir,'package.json'),'utf8')).version,pkg.version)
     cpSync(dir,join(root,dir),{recursive:true,filter:path=>!lstatSync(path).isSymbolicLink()})

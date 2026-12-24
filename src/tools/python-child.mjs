@@ -1,5 +1,5 @@
 // Fixed adapter. The WASM worker has no mounts, host functions or delegated OS.
-import {Monty} from '@pydantic/monty/wasm'
+import {Monty,MontyError} from '@pydantic/monty/wasm'
 
 process.stdin.setEncoding('utf8')
 let request=''
@@ -17,5 +17,12 @@ try{
     })
     if(typeof result!=='string')throw Error()
     process.stdout.write(result)
+  }catch(error){
+    // Report only a small, closed category. Guest exception text may contain inputs.
+    const type=error instanceof MontyError?error.exception.typeName:''
+    process.exitCode=type==='SyntaxError'?20:
+      ['ImportError','ModuleNotFoundError','NameError','AttributeError'].includes(type)?21:
+      ['ValueError','TypeError','KeyError','IndexError','ZeroDivisionError'].includes(type)?22:
+      ['TimeoutError','MemoryError','RecursionError'].includes(type)?23:1
   }finally{await session.close()}
 }finally{await pool.close()}

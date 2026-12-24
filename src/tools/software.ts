@@ -38,7 +38,7 @@ function validate(program:Definition,input:Inputs){
 }
 
 const defaultRuntime='quickjs-1'
-export const author=' To create a reusable interactive tool use build with question set to python (for analysis, Monty subset, math/json only, def tool(data,state): returning {"text":"...","state":{...}}) or javascript (one function expression (data,state)=>({text:"...",state:{...}})). Put pure code under 6000 bytes in proposal, no markdown, APIs, time or random. Set next to its short name, evidence to a JSON string containing one realistic example input object (1-5 simple ASCII field names, max 24 chars, string/number/boolean values, defines field types). State starts as {} and carries over. Handle missing data. After preview answer separately or correct the tool.'
+export const author=' To create a reusable interactive tool use build with question set to python (when requested, Monty subset, math/json only, def tool(data,state): returning {"text":"...","state":{...}}) or javascript (default, one function expression (data,state)=>({text:"...",state:{...}})). Put pure code under 6000 bytes in proposal, no markdown, APIs, time or random. Set next to its short name, evidence to a JSON string containing one realistic example input object (1-5 simple ASCII field names, max 24 chars, string/number/boolean values, defines field types). State starts as {} and carries over. Handle missing data. After preview answer separately or correct the tool.'
 
 export function runtimeFor(language:unknown){
   requireThat(typeof language==='string')

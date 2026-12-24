@@ -7,6 +7,15 @@ const runtimes=new Map([
   ['monty-1',{file:'python-child.mjs',modules:['@pydantic/monty','@opentelemetry','@bytecodealliance/preview2-shim'],flags:['--allow-worker']}]
 ])
 
+const failures=new Map([
+  [20,'Check Python syntax and indentation.'],
+  [21,'Use only supported Python names and methods. Prefer built-ins over imports.'],
+  [22,'Check field names, value types, missing entries and division by zero.'],
+  [23,'Reduce the amount of work or memory required.']
+])
+
+export class PythonFailure extends Error {}
+
 // Only installed host adapters can execute a definition. Nothing in a tool
 // supplies a command, package, permission, storage path or host callback.
 export async function run(runtime:string,request:string,signal:AbortSignal){
@@ -17,9 +26,9 @@ export async function run(runtime:string,request:string,signal:AbortSignal){
   const child=spawn(process.execPath,['--permission',...adapter.flags,'--max-old-space-size=64',...paths.map(p=>'--allow-fs-read='+p),paths[0]],{
     cwd:paths[1],env:{},stdio:['pipe','pipe','ignore'],signal,killSignal:'SIGKILL'
   })
-  const finished=new Promise<boolean>(resolve=>{
-    child.once('error',()=>resolve(false))
-    child.once('close',code=>resolve(code===0))
+  const finished=new Promise<number|null>(resolve=>{
+    child.once('error',()=>resolve(null))
+    child.once('close',resolve)
   })
   child.stdin.on('error',()=>child.kill('SIGKILL'))
   child.stdin.end(request)
@@ -31,7 +40,10 @@ export async function run(runtime:string,request:string,signal:AbortSignal){
       requireThat(size<=32768)
       chunks.push(part)
     }
-    requireThat(await finished,'This tool did not finish safely. Nothing was saved.')
+    const code=await finished
+    const hint=runtime==='monty-1'&&code!==null&&failures.get(code)
+    if(hint)throw new PythonFailure(hint)
+    requireThat(code===0,'This tool did not finish safely. Nothing was saved.')
     return Buffer.concat(chunks).toString('utf8')
   }finally{if(child.exitCode===null)child.kill('SIGKILL')}
 }
