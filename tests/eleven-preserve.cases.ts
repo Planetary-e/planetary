@@ -2,9 +2,10 @@ import {pastedRows} from '../src/tools/pasted-rows.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {projectWork} from '../src/eight/work.ts'
-import {batch,reviewView,recent} from '../src/eight/tool-discovery.ts'
+import {blankView,batch,reviewView,recent} from '../src/eight/tool-discovery.ts'
 import type {ProjectTurn} from '../src/eight/mac-roles.ts'
-import {projectRows} from '../src/tools/record-view.ts'
+import {formatJob} from '../src/qwen.ts'
+import {suggestBlank,suggestView,projectRows} from '../src/tools/record-view.ts'
 import {personal} from '../scripts/eleven-personal.ts'
 import {controls,owners} from '../scripts/eleven-preserve.ts'
 
@@ -97,4 +98,33 @@ test('Plain tabular conversations retain identifiers and replay the same approve
     assert.equal(batch('Question '+text),undefined)
   }
   await assert.rejects(reviewView(turns,question(3).replace('X3,3','X3,3kg'),'X3',JSON.stringify(rule),signal))
+})
+
+test('A proposed blank view never receives guest authority, records, executable content or side effects',async()=>{
+  const idea={name:'Open loans',fields:{item:'string',returned:'boolean'},field:'returned',op:'is',value:false}
+  const create=(spec:object)=>blankView(pair,JSON.stringify(spec),signal)
+  const tool=await create(idea)
+  const contains=await create({...idea,field:'item',op:'contains',value:'a'})
+  assert.equal(contains.program.runtime,'records-1')
+  assert.deepEqual(tool.example,{item:'Example',returned:false})
+  assert.equal(tool.learnedFrom?.length,2)
+  assert.equal(JSON.parse(tool.program.code).guest,undefined)
+  assert(!JSON.stringify(tool).includes('X1'))
+  for(const unsafe of [{guest:['item']},{fields:{returned:'boolean'}},{code:'bad'},{records:[]},{value:1},{op:'eval'},
+    {fields:{constructor:'string',returned:'boolean'}},{name:'x'.repeat(310)}]){
+    await assert.rejects(create({...idea,...unsafe}))
+  }
+  await assert.rejects(blankView(pair,JSON.stringify(idea),AbortSignal.abort()))
+})
+
+test('Optional feedback preserves the specialist choice only on an authorized reviewer request',()=>{
+  for(const prompt of [suggestBlank,suggestView]){
+    for(const consult of [true,false]){
+      const instructions=prompt+(consult?' For a distinct expert question you may set decision to consult.':'')
+      const job=formatJob({reflection:true,instructions,data:'{}'})
+      const props=JSON.parse(JSON.stringify(job.response_format.json_schema.schema.properties))
+      assert.equal(props.decision.enum.includes('consult'),consult)
+      assert.match(props.feedback.description,/optional view/)
+    }
+  }
 })

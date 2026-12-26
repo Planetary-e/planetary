@@ -1,4 +1,4 @@
-import {recordInstructions,suggestView} from './tools/record-view.ts'
+import {recordInstructions,suggestBlank,suggestView} from './tools/record-view.ts'
 import { limits,outputs,prompt,type Job } from './seven.ts'
 // A private, short-lived inference process. No caller-supplied path, URL or model.
 import { createHash, randomUUID, randomBytes } from 'node:crypto'
@@ -264,9 +264,9 @@ function format(input:unknown, config:Reasoning,collaboration=false) {
   const limit = collaboration?24000:planning ? briefBytes + (config.loop ? 7200 : 3600) : 3600
   const authoring=mode==='work'&&typeof instructions==='string'&&instructions.includes(' To create a reusable interactive tool use build ')
   // Count the fixed record grammar once, outside the existing variable budget.
-  const suggest=mode==='reflection'&&typeof instructions==='string'&&instructions.includes(suggestView)
+  const suggest=mode==='reflection'&&typeof instructions==='string'&&[suggestView,suggestBlank].find(s=>instructions.includes(s))
   const grammar=authoring&&instructions.includes(recordInstructions)?Buffer.byteLength(recordInstructions):
-    suggest?Buffer.byteLength(suggestView):0
+    suggest?Buffer.byteLength(suggest):0
   requireThat(typeof instructions==='string' && Buffer.byteLength(instructions)<=grammar+(authoring?2500:1800) &&
     typeof data==='string' && Buffer.byteLength(data)<=limit &&
     !instructions.includes('<|') && !data.includes('<|'))
@@ -277,9 +277,9 @@ function format(input:unknown, config:Reasoning,collaboration=false) {
   const key=({work:'action',greeting:'mode',reflection:'decision',triage:'route'} as Record<string,string>)[mode]
   const lookup=fields as Record<string,{type:string,enum?:string[]}>
   const consult=key&&instructions.includes(' For a distinct expert question you may set ')
-  const extended=suggest?{...fields,feedback:string('On accept give the optional view as a JSON string or none. Otherwise give one correction or question.')}:
-    consult||authoring?
+  const choices=consult||authoring?
     {...fields,[key]:{...lookup[key],enum:[...lookup[key].enum!,...(consult?['consult']:[]),...(authoring?['build']:[])]}}:fields
+  const extended=suggest?{...choices,feedback:string('On accept give the optional view as a JSON string or none. Otherwise give one correction, question or authorized specialist brief.')} :choices
   const schema = { type:'object',properties:extended,required:Object.keys(fields),additionalProperties:false }
   return {
     messages:[{role:'system',content:instructions+' Return only JSON matching this schema. '+JSON.stringify(schema)},

@@ -3,7 +3,7 @@ import type {Invitation as Guest} from '../src/eight/record-guest.ts'
 import type {SoftwareBook, SoftwareAction} from '../src/eight/software.ts'
 import type {Inputs, Definition} from '../src/tools/software.ts'
 import {pastedRows} from '../src/tools/pasted-rows.ts'
-import {layout,projectRows,records,firstViewChange} from '../src/tools/record-view.ts'
+import {blankPurpose,layout,projectRows,records,firstViewChange} from '../src/tools/record-view.ts'
 import {SymbolIcon as Icon} from './mac-art.tsx'
 import './mac-records.css'
 
@@ -39,6 +39,7 @@ export function RecordPreview({offer,previous}:{offer:NonNullable<SoftwareBook['
   const spec=layout(offer.program)
   return <>
     <p>{spec.purpose}</p>
+    {spec.purpose===blankPurpose&&<small>Fields · {disclosure(offer.program.fields,Object.keys(offer.program.fields))}</small>}
     <div className="record-tabs">{spec.views.map((v,i)=><span key={i}>{v.title}</span>)}</div>
     {spec.views.map(({title,where})=>where&&<small key={title}>
       <strong>{title}</strong> · {label(where.field)} {{is:'is',atLeast:'is at least',before:'is below',contains:'contains'}[where.op]} {display(where.value)}
