@@ -220,8 +220,9 @@ function discovered(){
     assert.equal(digest(row.tool.program),'11e12c780979dff5bb612af72f95e7c331809f8077e3bfb1781db8682502fb78')
     return row.tool.program
   }
-  return {version:1,runtime:'records-1',name:'Replay',fields:{a:'string',b:'string',c:'number',d:'string',e:'boolean'},
-    code:JSON.stringify({purpose:'Blank control.',views:[{title:'Result',show:['a','b','c','d','e'],where:{field:'c',op:'atLeast',value:1}}]})}
+  return {version:1,runtime:'records-1',
+    code:JSON.stringify({purpose:'Blank control.',views:[{title:'Result',show:['a','b','c','d','e'],where:{field:'c',op:'atLeast',value:1}}]}),
+    name:'Replay',fields:{a:'string',b:'string',c:'number',d:'string',e:'boolean'}}
 }
 
 test('Two owners · inspect and adopt a reviewed projection without donor data',{skip,timeout:35000},async t=>{
