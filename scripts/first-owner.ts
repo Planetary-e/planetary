@@ -86,7 +86,10 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
       revision=randomUUID()
     }
   })
-  const queue=personal?execution({...actions,state:()=>workspace()!,roles:assignments,storage:store.executionStore(),
+  const queue=personal?execution({...actions,chatRoute:()=>{
+    const s=eight?.status()
+    return s&&!s.unavailable&&s.config.macChat&&s.config.prefs.share!=='public'?s.config.routes.planning?.id:undefined
+  },state:()=>workspace()!,roles:assignments,storage:store.executionStore(),
     available:()=>!closed&&!active&&connections?.state().mode==='off'&&(!agent?.status()||agent.status()?.ms!==undefined)}):undefined
   meter=queue?.meter
   const attached=()=>({connections:connections?.state(),paired:(pair||connections?.session())?true:undefined})
@@ -239,7 +242,8 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
               updates?.finish(turn)
             },meter,command.kind==='ask'?queue?.negotiation(command.project):undefined,
               'project',command.kind==='ask'&&queue?.occupied(command.project,repeating),
-              command.kind==='ask'?queue?.findPrograms(command.project):undefined,updates?.updates)
+              command.kind==='ask'?queue?.findPrograms(command.project):undefined,updates?.updates,
+              command.kind==='ask'&&command.chat&&queue?.quickReplies(command.project,command.chat.id))
           }
           res.setHeader('Content-Type','application/json')
           res.end(JSON.stringify(localStatus()))

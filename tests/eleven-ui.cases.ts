@@ -72,6 +72,16 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
           const feedback=third?JSON.stringify({name:'Light parcels',id:'parcel',field:'mass',op:'before',value:4}):'none'
           return {text:JSON.stringify({decision:'accept',feedback}),input:20,output:12}
         }
+        if(initial===-3&&prompt.includes('single self-contained text transformation')){
+          const fields=JSON.parse(prompt.split('\n').at(-1)!)
+          assert(!prompt.includes('distinct expert question'))
+          if(fields.message==='Translate to Spanish: winter'){
+            assert.deepEqual(Object.keys(fields),['message'])
+            return {text:JSON.stringify({mode:'consult',reply:'Ask another model.'}),input:20,output:12}
+          }
+          assert.deepEqual(fields,{message:'Translate to Spanish: apple'})
+          return {text:JSON.stringify({mode:'chat',reply:'Manzana.'}),input:20,output:12}
+        }
         const fixed=prompt===probe('planning')?'{"answer":"10:20","evidence":["A","B","C"]}':
           prompt===probe('understanding')?'{"answer":"wording","evidence":["B"]}':
           prompt===probe('classification')?'{"answer":"compare","evidence":["B"]}':
@@ -81,6 +91,11 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
           prompt.includes('Return only JSON with decision')?'{"decision":"accept","feedback":"none"}':''
         if(fixed)return {text:fixed,input:20,output:12}
         const {objective,software}=JSON.parse(prompt.split('\n').at(-1)!)
+        if(initial===-3){
+          const proposal=objective==='Prepare a sentence about fruit.'?'Pears grow on trees.':
+            objective==='Translate to Spanish: winter'?'Invierno.':objective==='No, use the plural form.'?'Inviernos.':objective==='Translate to Spanish: peach'?'Melocotones.':'Uva.'
+          return {text:JSON.stringify({action:'answer',proposal,question:'none',next:'none',evidence:'Example'}),input:20,output:12}
+        }
         if(initial===-2){
           const proposal=['The scarf.','The umbrella.','Only the hat.','The book.','Nothing further.'][[...notes,...edits].indexOf(objective)]
           assert(proposal)
@@ -441,4 +456,37 @@ test('Conversation · review a blank suggestion without importing the people or 
     await page.getByText('Suggest updates from chat',{exact:true}).waitFor()
     assert.equal(count()-before,20)
   },-2)
+})
+
+test('Quick replies · one short edit, correction restores review, owner can revert',{timeout:45000},async()=>{
+  await rehearsal(async(page,_,count)=>{
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    async function send(text:string,answer:string,expected:number,first=false){
+      const start=count()
+      const field=page.locator('.compose textarea')
+      await field.fill(text)
+      await field.press('Enter')
+      if(first)await press('Use ChatGPT and send')
+      await page.getByText(answer,{exact:true}).first().waitFor()
+      assert.equal(count()-start,expected)
+    }
+    await send('Prepare a sentence about fruit.','Pears grow on trees.',4,true)
+    await press('Project actions')
+    await page.getByText('Quick replies · Off',{exact:true}).click()
+    await press('Try quick replies')
+    await page.getByText('Quick replies · On',{exact:true}).waitFor()
+    await press('Close actions')
+    await send('Translate to Spanish: apple','Manzana.',1)
+    await send('Translate to Spanish: winter','Invierno.',4)
+    await send('No, use the plural form.','Inviernos.',4)
+    await send('Translate to Spanish: peach','Melocotones.',4)
+    await press('Project actions')
+    await page.getByText('Quick replies · On',{exact:true}).waitFor()
+    const restore=page.getByRole('button',{name:'Restore standard replies'})
+    if(!await restore.isVisible())await page.getByText('Quick replies · On',{exact:true}).click()
+    await press('Restore standard replies')
+    await page.getByText('Quick replies · Off',{exact:true}).waitFor()
+    await press('Close actions')
+    await send('Translate to Spanish: grape','Uva.',4)
+  },-3)
 })

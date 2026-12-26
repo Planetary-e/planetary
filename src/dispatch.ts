@@ -64,6 +64,15 @@ export function answerChat(raw:string){
   requireThat(['chat','delegate'].includes(result.mode)&&typeof result.reply==='string')
   if(result.mode==='chat')return line(result.reply.replace(/\s+/gu,' '),320)
 }
+// A refused or malformed shortcut falls through to the Judge. This only
+// handles returned data. Transport failures and cancellation still stop work.
+function quickAnswer(raw:string){
+  try{
+    const reply=JSON.parse(raw)
+    exact(reply,'mode,reply')
+    if(reply.mode==='chat'&&typeof reply.reply==='string'&&usable(reply.reply))return reply.reply as string
+  }catch{return}
+}
 const guidance={
   stop:'I paused this request. Nothing was sent or changed.',
   permission:'This would require a separate owner decision. No action was taken.',
@@ -109,12 +118,10 @@ export async function dispatch(agents:Agents,read:()=>Evidence,signal:AbortSigna
         if(simple)job.instructions=concise
         if(review)job.instructions+=' This turn needs review. Always delegate and leave reply empty.'
         const raw=await send('talker','intake',job)
-        const intakeReply=JSON.parse(raw)
-        const unusable=simple&&intakeReply?.mode==='chat'&&typeof intakeReply.reply==='string'&&!usable(intakeReply.reply)
-        const reply=unusable?undefined:answerChat(raw)
+        const reply=simple?quickAnswer(raw):answerChat(raw)
         if(reply&&!review&&!original.knowledge.length&&(!talker||talker.message===original.objective))return {route:'talk',text:reply}
         if(talker&&!reply&&!simple){
-          const text=intakeReply.reply.replace(/\s+/gu,' ').trim()
+          const text=JSON.parse(raw).reply.replace(/\s+/gu,' ').trim()
           if(text&&text.length<=240)talker.reply(text)
         }
         queue.push({type:'judgment.request',evidence:original})
