@@ -4,6 +4,8 @@
 
 ## Tools derived from interactions · Design requirements
 
+[Guest forms](docs/decisions/131-record-views.md) use a separate loopback origin. Disclosure of a form, entry review, project reuse and permission to show a blank example are separate choices. The guest has no record-reading operation.
+
 [Tools & apps](docs/decisions/130-tool-library.md) is a private index on the owner's desktop. Tool titles can reveal project details. Its search stays local. Repeated work can be detected from two recent eligible exchanges in the same project. ChatGPT uses only exchanges already in the authorized route history. One-time sharing does not qualify. Removing a supporting turn withdraws its dependent suggestion or tool.
 
 [Personal programs](docs/decisions/129-python-tools.md) run on explicit input and their own project state. The authorized model can see the creation request, code, example and preview during review. Loading a local CSV or text file into a saved tool fills a field. Running it can retain any of those values in the result and state for up to seven days. The file path and subsequent runs are outside the model conversation. Use fictional data only. Deleting the tool leaves the original conversation.

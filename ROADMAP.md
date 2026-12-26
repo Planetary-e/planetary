@@ -1,5 +1,7 @@
 # Product roadmap · Network first
 
+[Alpha 11](docs/alpha-11.md) tests whether repeat work justifies a shared interaction. Validate discovery, correction and recovery before daily use.
+
 After [the first generated analysis](docs/experiments/EXP-153.md), test when changing data invalidates an assumption. Compare a checked spreadsheet, fresh analysis and an approved program with fresh interpretation under equivalent budgets. Keep arbitrary packages, model downloads, hosted services and knowledge-backed client agents separate until each has a safe deployment path.
 
 [Alpha 10](docs/alpha-10.md) tests whether repeated decisions justify a reusable method. Keep the checklist path. Next compare against simple lookup on noisy material and include the effort of reviewing inputs.

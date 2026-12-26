@@ -38,7 +38,7 @@ export function ToolLibrary({node,goals,open,create,opened}:Props){
         <Icon name="right"/>
         <strong>{t.name}</strong>
         <span className="ell">{project(t)}</span>
-        <small>{review?t.learned?'From repeated work':'New suggestion':t.runs===0?'Ready for a first run':t.runs===1?'1 run':t.runs+' runs'} · <span style={{whiteSpace:'nowrap'}}>Until {new Date(t.until).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></small>
+        <small>{review?t.learned?'From repeated work':'New suggestion':t.disabled?'Paused':t.runs===0?'Ready for a first run':t.runs===1?'1 run':t.runs+' runs'} · <span style={{whiteSpace:'nowrap'}}>Until {new Date(t.until).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></small>
       </button>)}</div>
     </section>
   }

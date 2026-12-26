@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 11 · Record views and guest review
+
+The [personal workspace](alpha-11.md) can retain multiple local programs, update compatible views, and collect one limited response. Synthetic browser checks used a provider double. A separate service check exercised ordinary test mail. No real participant, automatic delivery or measured human benefit.
+
 ## Alpha 10 · Discover tools in ordinary work
 
 The personal workspace now has a [Tools & apps page](alpha-10.md#tools--apps). In [EXP-157](experiments/EXP-157.md) Astra proposed two programs, skipped two controls and produced four correct results on fresh inputs through offline execution. The initial exchanges were scripted. A separate browser rehearsal exercised search, review, local use and project isolation. [Decision 130](decisions/130-tool-library.md) keeps approval, retention and rollback in the project.

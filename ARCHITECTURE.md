@@ -1,5 +1,7 @@
 # Architecture and privacy
 
+[Record views](docs/decisions/131-record-views.md) extend the personal execution ledger with versioned installations, typed projections and isolated guest review.
+
 [Tool discovery](docs/decisions/130-tool-library.md) runs in the foreground work loop. A proposed repeat operation must reproduce earlier outputs before review. The desktop library indexes tool metadata across eligible projects. Opening a tool returns to its original project controls.
 
 [Guardian for tools](docs/decisions/128-guardian.md) checks signed arithmetic definitions at the host boundary. The owner verifies the issuing key independently and supplies the expected result. The host checks the grammar, complete sample outputs, version, expiry and local authority. Signed tools gain no callbacks, data grants or model access. The [transfer experiment](docs/experiments/EXP-155.md) is separate from the Mac file workflow.

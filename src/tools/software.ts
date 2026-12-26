@@ -1,3 +1,5 @@
+import {recordInstructions} from './record-view.ts'
+import {append} from './records.ts'
 import {run} from './software-host.ts'
 import {requireThat} from '../policy.ts'
 import {shape} from './contract.ts'
@@ -38,11 +40,12 @@ function validate(program:Definition,input:Inputs){
 }
 
 const defaultRuntime='quickjs-1'
-export const author=' To create a reusable interactive tool use build with question set to python (when requested, Monty subset, math/json only, def tool(data,state): returning {"text":"...","state":{...}}) or javascript (default, one function expression (data,state)=>({text:"...",state:{...}})). Put pure code under 6000 bytes in proposal, no markdown, APIs, time or random. Set next to its short name, evidence to a JSON string containing one realistic example input object (1-5 simple ASCII field names, max 24 chars, string/number/boolean values, defines field types). State starts as {} and carries over. Handle missing data. After preview answer separately or correct the tool.'
+export const author=' To create a reusable interactive tool use build with question set to python (when requested, Monty subset, math/json only, def tool(data,state): returning {"text":"...","state":{...}}) or javascript (default, one function expression (data,state)=>({text:"...",state:{...}})). Put pure code under 6000 bytes in proposal, no markdown, APIs, time or random. Set next to its short name, evidence to a JSON string containing one realistic example input object (1-5 simple ASCII field names, max 24 chars, string/number/boolean values, defines field types). State starts as {} and carries over. Handle missing data. ' + recordInstructions + 'After preview answer separately or correct the tool.'
 
 export function runtimeFor(language:unknown){
   requireThat(typeof language==='string')
   switch(language.trim().toLowerCase()){
+    case 'records':return 'records-1'
     case 'python':return 'monty-1'
     case '':case 'none':case 'javascript':return defaultRuntime
     default:throw Error('Unsupported tool language.')
@@ -55,6 +58,7 @@ export async function execute(program:Definition,input:Inputs,state:State,signal
   const timeout=AbortSignal.timeout(3000)
   const stop=signal?AbortSignal.any([signal,timeout]):timeout
   stop.throwIfAborted()
+  if(program.runtime==='records-1')return append(program,input,state)
   const raw=await run(program.runtime,JSON.stringify({code:program.code,input,state}),stop)
   stop.throwIfAborted()
   const result=JSON.parse(raw)
