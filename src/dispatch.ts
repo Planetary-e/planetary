@@ -1,3 +1,4 @@
+import {decide,decision,finish,type Strategy} from './eight/strategy.ts'
 import {concise,usable,type Effort} from './eight/effort.ts'
 import { conversation,localDelivery,type Agents,type Engine,type Progress,type Role,type Stage } from './agent-messages.ts'
 export type { Agents,Engine,Progress,Role,Stage } from './agent-messages.ts'
@@ -19,7 +20,7 @@ export type Outcome={route:Route|'talk'|'tool',text:string,evidence?:string,ques
 type Evidence={objective:string,knowledge:string[]}
 export type DraftWork=(turn:{
   send:(role:'doer'|'reviewer',stage:Stage,input:object)=>Promise<string>,signal:AbortSignal,
-  check:()=>void,evidence:Evidence,route:'local'|'memory'
+  check:()=>void,evidence:Evidence,route:'local'|'memory',candidate?:string
 })=>Promise<Outcome>
 export function intake(objective:string){
   return {intake:true,data:JSON.stringify({objective}),instructions:
@@ -93,7 +94,7 @@ type Message={type:'task.request',objective:string}|{type:'judgment.request',evi
 // address or a tool command. Each role gets its own projection of the task.
 export async function dispatch(agents:Agents,read:()=>Evidence,signal:AbortSignal,
   progress:(stage:Stage)=>void,task?:string,authorized?:AuthorizedDraft,
-  talker?:{message:string,reply:(text:string)=>void,work?:DraftWork,effort?:Effort,handoff?:'status'|'details'}):Promise<Outcome>{
+  talker?:{message:string,reply:(text:string)=>void,work?:DraftWork,strategy?:Strategy,effort?:Effort,handoff?:'status'|'details'}):Promise<Outcome>{
   const request=conversation(localDelivery(agents),signal,task)
   signal.throwIfAborted()
   const original=read(),frozen=JSON.stringify(original)
@@ -109,6 +110,10 @@ export async function dispatch(agents:Agents,read:()=>Evidence,signal:AbortSigna
     check()
     return result
   }
+  // Only an explicit host configuration can skip intake. Never reuse
+  // a draft release or expose extra knowledge to a different role.
+  const strategy=talker?.work&&!authorized&&!original.knowledge.length&&
+    talker.message===original.objective&&!talker.effort?talker.strategy:undefined
   const queue:Message[]=[{type:'task.request',objective:original.objective}]
   while(queue.length){
     const message=queue.shift()!
@@ -117,6 +122,10 @@ export async function dispatch(agents:Agents,read:()=>Evidence,signal:AbortSigna
       case 'task.request':{
         const result=calculate(message.objective)
         if(result && !original.knowledge.length){progress('tool');check();return result}
+        if(strategy){
+          queue.push({type:'judgment.request',evidence:original})
+          break
+        }
         const job=talker?conversationIntake(talker.message,!!talker.work):intake(message.objective)
         const simple=talker?.work&&talker.effort==='short'&&talker.message===original.objective&&!original.knowledge.length
         const review=talker?.effort&&talker.effort!=='ordinary'&&!simple
@@ -133,9 +142,19 @@ export async function dispatch(agents:Agents,read:()=>Evidence,signal:AbortSigna
         break
       }
       case 'judgment.request':{
-        const details=!!talker?.work&&(!!talker.effort||talker.handoff==='details')
-        const job=triage(message.evidence,!!talker?.work,details)
-        const {route,question}=parseRoute(await send('judge','judgment',job),details)
+        const details=!!strategy||!!talker?.work&&(!!talker.effort||talker.handoff==='details')
+        const job=strategy?decide(frozen):triage(message.evidence,!!talker?.work,details)
+        let raw=await send('judge','judgment',job)
+        if(strategy){
+          const first=decision(raw)
+          if(first.family){
+            if(finish(strategy,first.family,first.answer,original.objective))
+              return {route:'talk',text:first.answer}
+            return talker!.work!({send,signal,check,evidence:original,route:'local',candidate:first.answer})
+          }
+          raw=first.handoff!
+        }
+        const {route,question}=parseRoute(raw,details)
         // A compute recommendation alone has no authority. The optional
         // capability is held by the local caller, never by the message.
         if(authorized&&task&&(route==='compute'||(route==='local'&&authorized.requestedByOwner===true))){
