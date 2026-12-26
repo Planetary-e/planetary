@@ -129,7 +129,7 @@ export async function reviewView(pair:ProjectTurn[],message:string,answer:string
 // hypothesis only. Test the interpreter on neutral data, never inferred facts.
 export async function blankView(pair:ProjectTurn[],feedback:string,signal:AbortSignal){
   signal.throwIfAborted()
-  requireThat(pair.length===2&&Buffer.byteLength(feedback)<=400)
+  requireThat(pair.length===2&&Buffer.byteLength(feedback)<280)
   const spec=JSON.parse(feedback)
   shape(spec,'field,fields,name,op,value')
   const {name,fields,field,op,value}=spec

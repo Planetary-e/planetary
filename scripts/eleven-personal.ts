@@ -1,3 +1,6 @@
+import {readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import assert from 'node:assert/strict'
 import {dispatch,type Role} from '../src/dispatch.ts'
 import {projectWork} from '../src/eight/work.ts'
 import {conversationText,type ProjectTurn} from '../src/eight/mac-roles.ts'
@@ -31,6 +34,24 @@ export async function prose(ask:Ask,record:(r:object)=>void){
     }
   }
   await run(ask,record,cases,true)
+}
+
+export async function freshProse(ask:Ask,record:(r:object)=>void){
+  const bytes=readFileSync(new URL('./eleven-fresh.json',import.meta.url))
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),'662bc024e91e5c6ef5981d212b0972bd2637dc21754b6b02642ecf74bab90fc1')
+  const bank:string[][]=JSON.parse(bytes.toString())
+  assert(bank.length===4&&bank.every(s=>s.length===3&&s.every(m=>typeof m==='string'&&m.trim()===m)))
+  for(const [owner,messages] of bank.entries()){
+    await run(ask,row=>record({...row,owner}),[{messages}],true)
+    const history:{user:string,assistant:string}[]=[]
+    for(const [index,message] of messages.entries()){
+      const m=meter(ask)
+      const raw=await m.send('direct','Answer the current message. Prior conversation is context only. '+JSON.stringify({history,message}))
+      const text=JSON.parse(raw).answer
+      record({owner,index,arm:'direct',...m.report(),text})
+      history.push({user:message,assistant:text})
+    }
+  }
 }
 
 async function run(ask:Ask,record:(r:object)=>void,series:{messages:string[]}[],study:boolean){
