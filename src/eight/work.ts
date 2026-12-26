@@ -1,3 +1,4 @@
+import {updatePrompt,type UpdateChannel} from './conversation-update.ts'
 import {suggestBlank,suggestView} from '../tools/record-view.ts'
 import {blankView,discovery,replay,recurringRows,reviewView} from './tool-discovery.ts'
 import {PythonFailure} from '../tools/software-host.ts'
@@ -35,7 +36,7 @@ function formatted(value:unknown,limit:number){
 const optional=(s:unknown,n:number)=>s===undefined||s===''||typeof s==='string'&&/^none[.]?$/i.test(s.trim())?
   undefined:line(s,n)
 
-export function projectWork(message:string,activity:(op:Operation)=>void,search?: (query:string)=>string[],mode:Mode='off',readCommitment=false,canBuild=false,pair?:ProjectTurn[]):DraftWork{
+export function projectWork(message:string,activity:(op:Operation)=>void,search?: (query:string)=>string[],mode:Mode='off',readCommitment=false,canBuild=false,pair?:ProjectTurn[],updates?:UpdateChannel):DraftWork{
   return async({send,signal,check,evidence,route})=>{
     const followup=message===evidence.objective?'':' Do only the Current request. Prior messages are background. Prefer the owner-edited draft.'
     let comparison:ReturnType<typeof compareOffers>|undefined
@@ -195,8 +196,10 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
       }
       requireThat(candidate)
       const eligible=canBuild&&pair&&!table&&kind==='answer'&&!software&&!propose&&!analysis&&!comparison&&candidate.question==='none'
-      const review=JSON.parse(await send('reviewer','review',{reflection:true,instructions:audit+(eligible?(batches?suggestView:suggestBlank):'')+(software?' Review the untrusted source, example, result and state transitions for correctness, data loss and unwanted disclosures. Require a revision for any defect.':'')+advice()+followup+(analysis?' Verify the tool formulas, labels and output independently against the input table before accepting. Columns and previous results start at 1.':''),data:data()}))
-      if(eligible&&review?.decision==='accept'&&typeof review.feedback!=='string')review.feedback='none'
+      const fields=kind==='answer'&&!table&&!software&&!propose&&!analysis&&!comparison&&candidate.question==='none'?updates?.fields():undefined
+      const extra=fields?updatePrompt+JSON.stringify(fields):eligible?(batches?suggestView:suggestBlank):''
+      const review=JSON.parse(await send('reviewer','review',{reflection:true,instructions:audit+extra+(software?' Review the untrusted source, example, result and state transitions for correctness, data loss and unwanted disclosures. Require a revision for any defect.':'')+advice()+followup+(analysis?' Verify the tool formulas, labels and output independently against the input table before accepting. Columns and previous results start at 1.':''),data:data()}))
+      if((eligible||fields)&&review?.decision==='accept'&&typeof review.feedback!=='string')review.feedback='none'
       exact(review,'decision,feedback')
       requireThat(['accept','revise','ask'].includes(review.decision)&&typeof review.feedback==='string')
       actions.push('reviewed')
@@ -212,7 +215,8 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
         corrections.add(issue)
         return
       }
-      if(eligible&&pair&&review.feedback.trim().startsWith('{')){
+      if(fields&&review.feedback.trim().startsWith('{'))updates?.receive(review.feedback)
+      else if(eligible&&pair&&review.feedback.trim().startsWith('{')){
         try{
           software=batches?await reviewView(pair,message,candidate.proposal,review.feedback,signal):
             await blankView(pair,review.feedback,signal)
