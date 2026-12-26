@@ -31,7 +31,7 @@ import type {Calibration,Strategy} from '../src/eight/strategy.ts'
 
 export const compare:Run=async(ask,record,model)=>{
   const bank:{messages:string[]}[]=load('./eleven-strategy.json','057dfb82245ea322fdad99f3d599452f4d872e06fb827a8ed3c8db60342e4f1a')
-  const profile:Calibration=load('../benchmarks/eleven-calibration.json','pending')
+  const profile:Calibration=load('../benchmarks/eleven-calibration.json','4b10885041ca36dac687147d86d59f728dbbcd5c4cb0b6592b59a19fe16e94fa')
   const arms=['direct','standard','fixed','learned'],route='research'
   for(const [owner,{messages}] of bank.entries()){
     for(let i=0;i<arms.length;i++){
