@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-161](EXP-161.md) pairs direct Astra and Planetary on sixteen selections and tests three unsolicited views offline.
+
 [EXP-160](EXP-160.md) replays an Astra-authored kit return form. A guest updates one existing entry after owner review.
 
 [EXP-159](EXP-159.md) separates live discovery from assisted creation. Direct Astra answered all twelve fresh queries. Generated filters covered six and answered those six locally.

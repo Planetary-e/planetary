@@ -1,0 +1,71 @@
+[
+  {
+    "owner": 0,
+    "fields": {
+      "id": "string",
+      "topic": "string",
+      "desk": "string",
+      "hours": "number"
+    },
+    "view": {
+      "title": "Office desk messages",
+      "show": [
+        "id",
+        "topic",
+        "desk",
+        "hours"
+      ],
+      "where": {
+        "field": "desk",
+        "op": "is",
+        "value": "office"
+      }
+    }
+  },
+  {
+    "owner": 1,
+    "fields": {
+      "id": "string",
+      "part": "string",
+      "balance": "number",
+      "pack": "number"
+    },
+    "view": {
+      "title": "Low Balance Bins",
+      "show": [
+        "id",
+        "part",
+        "balance",
+        "pack"
+      ],
+      "where": {
+        "field": "balance",
+        "op": "before",
+        "value": 9
+      }
+    }
+  },
+  {
+    "owner": 2,
+    "fields": {
+      "id": "string",
+      "lab": "string",
+      "uploaded": "boolean",
+      "replicated": "boolean"
+    },
+    "view": {
+      "title": "Unreplicated results",
+      "show": [
+        "id",
+        "lab",
+        "uploaded",
+        "replicated"
+      ],
+      "where": {
+        "field": "replicated",
+        "op": "is",
+        "value": false
+      }
+    }
+  }
+]
