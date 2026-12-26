@@ -18,7 +18,7 @@ test('Blank filter · only the approved projection, types and scalar check cross
   const input={reference:'Receiver',quantity:1}
   for(const change of [{show:[0,0]},{column:2},{types:['text','number']},{value:NaN},{op:'contains'},
     {value:'Donor'},{version:2},{guest:['pieces']},{authority:true},{script:'abc'}]){
-    await assert.rejects(inspectView({...rule,...change},input))
+    await assert.rejects(inspectView({...rule,...change} as typeof rule,input))
   }
   await assert.rejects(inspectView(rule,{quantity:1,reference:'Receiver'}))
   const local=await inspectView(rule,input)
