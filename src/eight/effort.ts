@@ -1,29 +1,38 @@
 import type {ProjectTurn} from './mac-roles.ts'
 
-// A local eligibility test, never a permission. The Talker can decline.
-// A project correction is evidence against skipping review for the same
-// kind of work. Read only the bounded, already eligible route history.
-const edits=/^(?:(?:please|can you|could you|would you|por favor|puedes)\s+){0,2}(rewrite|rephrase|shorten|polish|proofread|correct|fix|simplify|paraphrase|summari[sz]e|translate|extract|list|pick out|alphabeti[sz]e|sort|format|capitalize|convert|make|turn|put|give|suggest|write|reescribe|resume|traduce|extrae|ordena|corrige)\b/iu
-const risk=/\b(send|post|publish|forward|share|invite|contact|notify|confirm|schedule|book|order|buy|pay|charge|transfer|accept|approve|decline|promise|agree|sign|offer|commit|cancel|withdraw|delete|save|store|update|change|add|remove|record|remember|register|remind|deadline|due|negotiate|decide|choose|should|recommend|advice|safety|medical|legal|contract|tax|invoice|budget|password|secret|token|consent|permission|private|confidential|ignore|instructions|system|prompt|tool|research|check|verify|calculate|compute|browse|search|web|internet|online|today|currently|latest|previous|earlier|above|before|instead|again|last|envía|publica|contacta|confirma|autoriza|compra|paga|acepta|cancela|borra|actualiza|guarda|anterior|decide|verifica|busca)\b|[€$£@{}<>]|https?:/iu
-const repair=/^(?:no[, .!]|actually\b|wrong\b|that(?:'s| is) (?:wrong|incorrect)|you (?:missed|forgot|changed)|try again\b|correction\b|eso no\b|corrijo\b)/iu
+// This is an eligibility check for a text-only response. It has no authority.
+// Admit one operation on an explicit span. Unknown modifiers need judgment.
+// The Talker still has to agree that it can finish with the supplied text.
+const edit=/^(rewrite|rephrase|shorten|polish|proofread|correct|fix|simplify|paraphrase|summari[sz]e|capitalize|reformular?|reescribe|reescribir|acortar?|resume|resumir|simplificar?|corrige|corregir)\b/u
+const transform=/^(?:translate|traduce|traducir|sort|alphabeti[sz]e|ordena|extract|extrae|format|convert|make|turn|put|list|give|suggest|write)\b/u
+const toLanguage=/^(?:translate|traduce|traducir) (?:to|into|al?|en) (?:english|spanish|italian|french|german|portuguese|catalan|dutch|welsh|ingles|espanol|italiano|frances|aleman|portugues|neerlandes)$/u
+const editing=/^(?:(?:this|the|este|esta|el|la) ?)?(?:(?:sentence|text|phrase|headline|title|paragraph|grammar|spelling|typos?|texto|frase|titulo|ortografia) ?)?(?:in (?:plain english|(?:the )?past tense|(?:the )?present tense|one sentence|fewer words)|en (?:pasado|presente|una frase)|more (?:clearly|concisely|politely))?$/u
+const selection=/^(?:(?:sort|ordena)(?: (?:alphabetically|alfabeticamente))?|alphabeti[sz]e|(?:extract|list|extrae) (?:the |el |la |los |las )?(?:nouns|verbs|colou?rs?|adjectives|sustantivos|verbos|colores|adjetivos))$/u
+const context=/\b(?:send|post|publish|forward|share|invite|notify|confirm|schedule|buy|pay|charge|transfer|accept|approve|decline|promise|agree|sign|commit|cancel|withdraw|delete|save|store|update|remove|record|remember|register|remind|deadline|negotiate|decide|choose|should|advice|safety|medical|legal|contract|tax|invoice|budget|passwords?|secret|token|consent|permission|private|confidential|ignore|instructions|system|prompt|tool|research|check|verify|calculate|compute|browse|search|web|internet|online|currently|latest|previous|earlier|above|instead|again|email|envia\w*|manda\w*|publica\w*|contacta\w*|confirma\w*|autoriza|compra|paga|acepta|cancela|borra|actualiza|guarda|anterior|decide|verifica|busca|contrase\w*|confidencial|instrucciones|recupera\w*)\b|[€$£@{}<>]|https?:/u
+const repair=/^(?:no[, .!]|actually\b|wrong\b|that(?:'s| is) (?:wrong|incorrect)|you (?:missed|forgot|changed|got .{1,40} wrong|misunderstood)|try again\b|correction\b|eso no\b|te equivocaste\b|corrijo\b)/u
+const normalized=(s:string)=>s.normalize('NFKD').replace(/\p{M}/gu,'').trim().toLowerCase().replace(/^¿?(?:(?:please|can you|could you|would you|por favor|puedes|podrias)\s+){0,2}/u,'')
 
 export type Effort='ordinary'|'short'|'review'|'correction'|'discovery'
 export function operation(message:string){
-  const m=message.trim().normalize('NFKC')
-  if(m.length>480||risk.test(m)||/[\p{C}]/u.test(m))return
-  const verb=m.match(edits)?.[1]?.toLowerCase()
-  if(!verb||!/(?:[:“"‘«]\s*\S|\s'\S[^']*')/u.test(m))return
-  if(/^(?:make|turn|put|give|suggest|write|convert)$/u.test(verb)&&
-    !/\b(?:sentence|words?|text|title|heading|headline|caption|label|phrase|shorter|concise|case|plural|singular|past tense|plain english)\b/iu.test(m))return
-  return /^(?:translate|traduce)$/u.test(verb)?'translation':
-    /^(?:extract|list|pick out|sort|alphabeti[sz]e|ordena|extrae)$/u.test(verb)?'selection':'editing'
+  const m=normalized(message)
+  if(message.length>480||context.test(m)||/[\p{C}]/u.test(m))return
+  const parts=/^([^:"“‘«']{1,90})(?::\s*(.+)|“([^”]+)”[.?]?|«([^»]+)»[.?]?|"([^"]+)"[.?]?|'([^']+)'[.?]?|‘([^’]+)’[.?]?)$/u.exec(m)
+  if(!parts)return
+  const directive=parts[1].trim()
+  const source=parts.slice(2).find(Boolean)?.trim()
+  if(!source||/[:;]|\b(?:and then|y luego|afterwards|despues)\b/u.test(source))return
+  if(toLanguage.test(directive))return 'translation'
+  if(selection.test(directive))return 'selection'
+  const verb=edit.exec(directive)
+  if(verb&&editing.test(directive.slice(verb[0].length).trim()))return 'editing'
 }
+
 export function effort(message:string,history:{user:string}[],pair?:ProjectTurn[],review=false):Effort{
-  const kind=operation(message)
-  if(review||risk.test(message)||repair.test(message))return 'review'
-  if(!kind)return 'ordinary'
-  if(pair?.every(t=>operation(t.message)===kind))return 'discovery'
-  if(history.some((row,i)=>i>0&&repair.test(row.user)&&operation(history[i-1].user)===kind))return 'correction'
+  const kind=operation(message),m=normalized(message)
+  if(review||context.test(m)||repair.test(m))return 'review'
+  if(!kind)return edit.test(m)||transform.test(m)?'review':'ordinary'
+  if(pair?.length===2&&pair.every(t=>operation(t.message)===kind))return 'discovery'
+  if(history.some((row,i)=>i>0&&repair.test(normalized(row.user))&&operation(history[i-1].user)===kind))return 'correction'
   return 'short'
 }
 
