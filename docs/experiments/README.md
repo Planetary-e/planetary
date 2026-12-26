@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-160](EXP-160.md) replays an Astra-authored kit return form. A guest updates one existing entry after owner review.
+
 [EXP-159](EXP-159.md) separates live discovery from assisted creation. Direct Astra answered all twelve fresh queries. Generated filters covered six and answered those six locally.
 
 [EXP-158](EXP-158.md) compares editable records with a spreadsheet filter across three fictional professions.

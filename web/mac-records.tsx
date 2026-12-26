@@ -88,6 +88,8 @@ function Invitation({active,act,guest,fields,review}:{fields:string[],review:()=
       {guest.body&&<p className="tool-output">{guest.body}</p>}
       {guest.reply&&<Values row={guest.reply}/>}
       <button onClick={review}>Review and add</button>
+      {records(active.program,active.result?.state??{}).length>0&&
+        <small>Updating something already here? Choose the entry in All entries and review the change.</small>}
     </>:<>
       <div className="exec-buttons">
         <button onClick={()=>downloadEmail(guest.email)}>Download test email</button>
@@ -122,6 +124,11 @@ function Editor({active,act,index,initial,cancel,guest}:{initial:Inputs,index?:n
     }))
     act(index===undefined?{kind:'run',id:active.id,input}:{kind:'edit',id:active.id,index,input})
   }}>
+    {guest&&index!==undefined&&<>
+      <strong>Check the existing entry before saving</strong>
+      <Values row={records(active.program,active.result?.state??{})[index]}/>
+      {guest.reply&&<small>The proposed changes below include the guest’s unverified answers. Check that you picked the right entry.</small>}
+    </>}
     {guest?.body&&<><small>Check the reply and enter only what belongs here.</small><p className="tool-output">{guest.body}</p></>}
     {Object.entries(active.program.fields).map(([key,type],i)=><label key={key}>{label(key)}
       {type==='boolean'?<select name={key} required autoFocus={!i} defaultValue={initial[key]===undefined?'':initial[key]?'yes':'no'}>
@@ -193,6 +200,8 @@ export function Records({active,act,guest,draft}:Props){
             {title&&<h3>{title} · {entries.length}</h3>}
             {entries.map(({row,index})=><div className="record-row" key={index}>
               <Values row={row}/>
+              {request&&selected===all&&(guest.reply||guest.body)&&
+                <button onClick={()=>write({index,initial:{...row,...guest.reply}})}>Review update</button>}
               {!guest&&selected===all&&<div className="exec-buttons">
                 {deleting===index?<><span>Remove this entry?</span><button onClick={()=>confirm(undefined)}>Cancel</button>
                   <button className="sheet-forget" onClick={()=>act({kind:'remove',id:active.id,index})}>Yes, remove</button></>:

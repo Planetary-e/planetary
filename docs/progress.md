@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 11 · A generated guest interaction
+
+[EXP-160](experiments/EXP-160.md) used an explicit workshop request. Astra composed two views and a guest field. In the local replay, owner review changed the outstanding count from two to one without adding a duplicate. Four live authoring calls, no inference at reuse, no real participants.
+
 ## Alpha 11 · Live discovery and reuse
 
 [EXP-159](experiments/EXP-159.md) found one exact record view in six scored discovery positions. With typed evidence and explicit assistance, three of six succeeded. Only the manufacturing owner completed both versions and undo. One projected filter crossed a real local channel with independent validation. The owner can preview changes to first-view membership before adoption. Paused record updates require resuming the tool. No controlled personal deployment has begun.
