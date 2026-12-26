@@ -212,6 +212,8 @@ test('Guest · an isolated browser submits only the authorized fields, owner rev
       assert.equal(await visitor.locator('[name=alias]').count(),0)
       await visitor.getByRole('combobox',{name:'urgent'}).selectOption('yes')
       await visitor.getByRole('button',{name:'Send response'}).click()
+      // A click can finish before the guest POST arrives at the server.
+      await visitor.getByRole('status').filter({hasText:'Your response is waiting for review'}).waitFor()
       assert.equal(await approved(link),403)
       await visitor.getByText('Create my own version').click()
       await visitor.getByLabel('Short answer').fill('Your answer')
