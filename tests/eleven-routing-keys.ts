@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 
 const studies={
+  strategy: [8,2,8,'e8bef0a6ada319ce3e6d6b9563ccba7a35fe2773f2fe43d84d8634f6cabe701c'],
   routing:  [4,3,5,'0cae7aa9d966b7c035965dc5b0e629d13dd63f3a174ae07d9aa329b171478518'],
   confirm:  [4,2,4,'567c600d8f2dee5b35ed36b3e2ae26e6ecf358db6b4533c1061859f27d57a17e'],
   handoffs: [6,3,12,'5cf6dee6f5197c45239ec049566c229fda47fdbf52f7bea18bbd4e73cc0ab5f5'],
