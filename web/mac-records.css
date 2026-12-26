@@ -32,3 +32,6 @@
 .execution .record-change p{margin:4px 0}
 .execution .record-change summary{cursor:pointer;color:#155a40;font-weight:600}
 .execution .record-change details>div{margin-top:12px}
+.execution .record-paste .exec-form{padding:14px;background:#f3f7f1;border-radius:12px}
+.execution .record-paste code{display:block;overflow-wrap:anywhere;font-size:14px}
+.execution .record-paste textarea{width:100%;box-sizing:border-box;font:inherit;tab-size:5}
