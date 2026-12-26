@@ -7,7 +7,7 @@ import {conversationText,type ProjectTurn} from './mac-roles.ts'
 import {fingerprint} from './sheets.ts'
 
 // A chance to consider repetition. The Doer decides whether the job is stable.
-export const discovery=' If the last two exchanges and this request repeat one deterministic transformation with new values, consider a reusable shortcut only if you can preserve the requested answer. Skip ambiguous, changing or judgment tasks. For this unsolicited offer use JavaScript, question "repeat", evidence a JSON string of [prior1Inputs,prior2Inputs,currentInputs] in order. Use literal values from each request. Return just the result as in prior answers, empty state. Still answer the current question.'
+export const discovery=' If the last two exchanges and this request repeat one deterministic transformation with new values, proactively build before answering, even if no tool was requested. Skip ambiguous, changing or judgment tasks. For this unsolicited offer use JavaScript, question "repeat", evidence a JSON string of [prior1Inputs,prior2Inputs,currentInputs] in order. Use literal values from each request. Return just the result as in prior answers, empty state. Still answer the current question.'
 
 export function recent(thread:ProjectTurn[],message:string,now:number,route?:string){
   const pair=thread.slice(-2)
