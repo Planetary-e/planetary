@@ -8,7 +8,7 @@ import {projectWork} from './work.ts'
 import type {Operation} from './pi-loop.ts'
 import {focus} from '../objective/selection.ts'
 import {randomUUID} from 'node:crypto'
-import {turnText,allLocal,hybrid,localModel,localNames,type Assignments,type LocalModel,type ProjectTurn} from './mac-roles.ts'
+import {turnText,isHandoff,allLocal,hybrid,localModel,localNames,type Assignments,type LocalModel,type ProjectTurn} from './mac-roles.ts'
 import type {AgentRequest,Approval,Preview,ChatSend} from './assistant.ts'
 import {dispatch,type Role,type Engine,type Stage,type Outcome} from '../dispatch.ts'
 import {Blocked,requireThat,line} from '../policy.ts'
@@ -282,7 +282,7 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
         if(item.externalCalls&&result.route==='compute')result.text='I stopped here. No further model was contacted.'
         if(item.externalCalls&&result.route==='stop')result.text='I paused this request. No further action was taken.'
         if((!mixed||chat)&&record){
-          record(item.project,{message,...(result.work&&{work:result.work}),answer:[result.text,result.question].filter(Boolean).join(' '),
+          record(item.project,{message,...(isHandoff(result.route)&&{paused:true}),...(result.work&&{work:result.work}),answer:[result.text,result.question].filter(Boolean).join(' '),
             at:started,...(chat&&item.externalCalls?{source:'chatgpt' as const,...(chat.mode!=='once'?{route:chat.id}:{})}:
             {source:'local' as const,draftAt:work!.localDraft?.at,
               sources:[...new Set([...(saved?.sources??[]),...item.sources])]})})

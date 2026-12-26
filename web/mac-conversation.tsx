@@ -81,7 +81,7 @@ export function Conversation({activeTurn,agent,activity,local,work:w,view,query,
           {(i>0||turn.message!==w.goal)&&<div className="bubble">{turn.message}</div>}
           <div className="answer"><Mark/><div className="grow">
             <WorkResult work={turn.work} text={turn.answer}/>
-            <small>{turn.source==='chatgpt'?'ChatGPT':'On this Mac'}</small>{pin(turn.at)}
+            <small>{turn.source==='chatgpt'?'ChatGPT':'On this Mac'}</small>{!turn.paused&&pin(turn.at)}
           </div></div>
         </div>)}
       {query&&<div className="bubble">{query}</div>}

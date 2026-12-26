@@ -27,7 +27,9 @@ export function reviewedBrief(label:string,brief:string){
 export type Consultation={id:string,role:Role,goal:string}
 export type Proposal='research'|'outreach'|'schedule'
 export type WorkReceipt={software?:import('../tools/software.ts').Preview,sheet?:import('../tools/sheet.ts').Analysis,followHint?:import('./language.ts').Hint,negotiation?:import('./negotiation.ts').Estimate,consultations?:Consultation[],propose?:Proposal,kind:'answer'|'draft',next?:string,actions:('built'|'searched'|'calculated'|'reviewed')[]}
+export const isHandoff=(route:string)=>route==='owner'||route==='peer'||route==='permission'
 export type ProjectTurn={
+  paused?:true,
   work?:WorkReceipt,
   message:string,answer:string,at:number,source:'chatgpt'|'local',route?:string,
   sources?:string[],draftAt?:number

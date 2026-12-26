@@ -549,7 +549,7 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
         shape(cmd,'at,kind,project')
         if(cmd.at===null)delete row.planTurn
         else{
-          requireThat(!row.closed&&row.thread?.some(t=>t.at===cmd.at))
+          requireThat(!row.closed&&row.thread?.some(t=>t.at===cmd.at&&!t.paused))
           row.planTurn=cmd.at
         }
       }

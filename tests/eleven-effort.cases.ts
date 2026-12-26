@@ -190,3 +190,20 @@ test('A handoff is never an action, a grant or an executable message',async()=>{
     await assert.rejects(run(request))
   assert.equal((await run({route:'permission',question:''})).question,'Review and approve the action separately.')
 })
+
+test('A pending decision stays out of project plans and model metadata',async()=>{
+  const at=Date.now()
+  const signal=new AbortController().signal
+  const state=await change(fresh(at,true),{kind:'new',goal:'Arrange collection',criterion:''},at,signal)
+  const project=state.selected!
+  const thread:ProjectTurn[]=[
+    {at,source:'chatgpt',route:'route',paused:true,message:'Collect this.',answer:'Which destination?'},
+    {at:at+1,source:'chatgpt',route:'route',message:'Draft a plan.',answer:'Compare two quotes.'}
+  ]
+  state.goals[0].thread=thread
+  await assert.rejects(change(state,{kind:'pinPlan',at,project},at+2,signal))
+  const next=await change(state,{kind:'pinPlan',at:at+1,project},at+2,signal)
+  assert.equal(next.goals[0].planTurn,at+1)
+  assert.deepEqual(JSON.parse(conversationText('Next step?', 'route',thread).text).history[0],
+    {user:thread[0].message,assistant:thread[0].answer})
+})
