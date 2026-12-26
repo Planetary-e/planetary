@@ -1,3 +1,4 @@
+import {sameFields,layout} from '../tools/record-view.ts'
 import {preview as previewBlank} from '../tools/software.ts'
 import {blankProgram} from './related.ts'
 import {digest} from '../tools/runner.ts'
@@ -315,9 +316,10 @@ export function execution(host:Host){
     return slots(ledger.shelves?.find(s=>s.project===project)?.software).flatMap(({active})=>
       active&&!active.disabled?[{name:active.program.name,fields:active.program.fields,runtime:active.program.runtime}]:[])
   }
-  function occupied(project:string){
+  function occupied(project:string,records=false){
     reconcile()
     const shelf=ledger.shelves?.find(s=>s.project===project)
+    if(records)return !!(shelf?.software?.offer||shelf?.offer||slots(shelf?.software).length>=8)
     return !!(shelf?.software||shelf?.active||shelf?.offer)
   }
   function proposeTool(project:string,turn:ProjectTurn,analysis:Analysis|ProgramPreview){
@@ -335,7 +337,17 @@ export function execution(host:Host){
         digest([analysis.program.fields,JSON.parse(analysis.program.code)])))return
       let until=scope.until
       if(analysis.learnedFrom){
-        if(occupied(project))return
+        const isView=analysis.program.runtime==='records-1'
+        if(occupied(project,isView))return
+        if(isView&&prior?.software){
+          // Never update a named installation by inference or offer a renamed
+          // duplicate filter. The local inventory is not sent to chat.
+          if(matching(prior.software,analysis.program.name))return
+          const where=layout(analysis.program).views[0].where
+          if(!where||slots(prior.software).some(({active})=>active&&sameFields(active.program,analysis.program)&&
+            layout(active.program).views.some(v=>v.where?.field===where.field&&
+              v.where.op===where.op&&v.where.value===where.value)))return
+        }
         const turns=scope.view.current!.thread!
         for(const id of analysis.learnedFrom){
           const t=turns.find(t=>fingerprint(t)===id)

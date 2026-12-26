@@ -1,0 +1,72 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {projectWork} from '../src/eight/work.ts'
+import {reviewView,recent} from '../src/eight/tool-discovery.ts'
+import type {ProjectTurn} from '../src/eight/mac-roles.ts'
+import {projectRows} from '../src/tools/record-view.ts'
+import {personal} from '../scripts/eleven-personal.ts'
+import {controls,owners} from '../scripts/eleven-preserve.ts'
+
+const rule={name:'Light parcels',id:'parcel',field:'mass',op:'before',value:4}
+function turn(n:number):ProjectTurn{
+  const a=[{parcel:'X'+n,mass:n},{parcel:'Y'+n,mass:6+n}]
+  return {at:n,answer:'X'+n,message:'Check these '+JSON.stringify(a),route:'approved',source:'chatgpt'}
+}
+const signal=new AbortController().signal
+const pair=[turn(1),turn(2)],message=turn(3).message
+async function review(feedback:string,answer='X3',sources:ProjectTurn[]=pair){
+  const steps:string[]=[]
+  const result=await projectWork(message,()=>{},undefined,'off',false,true,sources)({
+    signal,check:()=>{},route:'local',evidence:{objective:message,knowledge:[]},
+    async send(role){
+      steps.push(role)
+      return JSON.stringify(role==='doer'?{action:'answer',proposal:answer,evidence:'none',question:'none',next:'none'}:
+        {decision:'accept',feedback})
+    }
+  })
+  assert.deepEqual(steps,['doer','reviewer'])
+  assert.equal(result.text,answer)
+  return result.work?.software
+}
+test('An accepted answer survives an invalid, ambiguous or absent optional proposal',async()=>{
+  for(const feedback of ['none','{invalid',JSON.stringify({...rule,guest:['mass']}),JSON.stringify({...rule,op:'eval'}),
+    JSON.stringify({...rule,value:3}),JSON.stringify({...rule,id:'unknown'}),JSON.stringify({...rule,name:'x'.repeat(300)})]){
+    assert.equal(await review(feedback),undefined)
+  }
+  assert.equal(await review(JSON.stringify(rule),'X3 and maybe Y3'),undefined)
+  assert.equal(await review(JSON.stringify(rule),'X3',[{...turn(1),answer:'Y1'},turn(2)]),undefined)
+})
+test('A proposal replays three distinct inputs and leaves the new operation empty and private',async()=>{
+  const tool=await review(JSON.stringify(rule))
+  assert.equal(tool?.program.runtime,'records-1')
+  assert.equal(tool.learnedFrom?.length,2)
+  assert.deepEqual(tool.example,{parcel:'Example',mass:0})
+  assert(!JSON.stringify(tool).includes('X1'))
+  assert.deepEqual(projectRows(tool.program,{rows:[{parcel:'Fresh',mass:3},{parcel:'At boundary',mass:4}]})[0].rows,
+    [{parcel:'Fresh',mass:3}])
+  assert(!recent(pair,message,3,'other'))
+  assert(!recent(pair,message,8*86400000,'approved'))
+  const cancelled=AbortSignal.abort()
+  await assert.rejects(reviewView(pair,message,'X3',JSON.stringify(rule),cancelled))
+})
+test('The study stops at unavailable usage and never discloses a previous owner',async()=>{
+  for(const trial of [controls,personal]){
+    let calls=0
+    await assert.rejects(trial(async job=>{
+      assert(job.messages[0].content.includes(trial===controls?owners()[0].messages[0]:JSON.stringify(owners()[0].messages[0])))
+      calls++
+      throw Error('Unavailable')
+    },()=>{}),/Unavailable/)
+    assert.equal(calls,1)
+  }
+})
+test('A malformed optional feedback object cannot block a valid acceptance',async()=>{
+  assert.equal(await review(rule as unknown as string),undefined)
+})
+test('Empty batches must be explicit, unambiguous and consistent with the proposed filter',async()=>{
+  const text='Which? '+JSON.stringify([{parcel:'X4',mass:4},{parcel:'Y4',mass:9}])
+  const tool=await reviewView(pair,text,'NONE',JSON.stringify(rule),signal)
+  assert(tool.learnedFrom)
+  await assert.rejects(reviewView(pair,text.replace('X4','NONE'),'NONE',JSON.stringify(rule),signal))
+  await assert.rejects(reviewView(pair,text.replace('mass":4','mass":1'),'NONE',JSON.stringify(rule),signal))
+})

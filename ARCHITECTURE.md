@@ -1,5 +1,7 @@
 # Architecture and privacy
 
+[Answer preservation](docs/decisions/132-preserve-answers.md) allows the existing Reviewer to propose a record filter after accepting a response. The host checks it against three exchanges before any owner review.
+
 [Record views](docs/decisions/131-record-views.md) extend the personal execution ledger with versioned installations, typed projections and isolated guest review.
 
 [Tool discovery](docs/decisions/130-tool-library.md) runs in the foreground work loop. A proposed repeat operation must reproduce earlier outputs before review. The desktop library indexes tool metadata across eligible projects. Opening a tool returns to its original project controls.
