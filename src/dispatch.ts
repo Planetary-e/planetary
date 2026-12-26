@@ -1,3 +1,4 @@
+import {concise,usable,type Effort} from './eight/effort.ts'
 import { conversation,localDelivery,type Agents,type Engine,type Progress,type Role,type Stage } from './agent-messages.ts'
 export type { Agents,Engine,Progress,Role,Stage } from './agent-messages.ts'
 import type {WorkReceipt} from './eight/mac-roles.ts'
@@ -78,7 +79,7 @@ type Message={type:'task.request',objective:string}|{type:'judgment.request',evi
 // address or a tool command. Each role gets its own projection of the task.
 export async function dispatch(agents:Agents,read:()=>Evidence,signal:AbortSignal,
   progress:(stage:Stage)=>void,task?:string,authorized?:AuthorizedDraft,
-  talker?:{message:string,reply:(text:string)=>void,work?:DraftWork}):Promise<Outcome>{
+  talker?:{message:string,reply:(text:string)=>void,work?:DraftWork,effort?:Effort}):Promise<Outcome>{
   const request=conversation(localDelivery(agents),signal,task)
   signal.throwIfAborted()
   const original=read(),frozen=JSON.stringify(original)
@@ -102,11 +103,18 @@ export async function dispatch(agents:Agents,read:()=>Evidence,signal:AbortSigna
       case 'task.request':{
         const result=calculate(message.objective)
         if(result && !original.knowledge.length){progress('tool');check();return result}
-        const raw=await send('talker','intake',talker?conversationIntake(talker.message,!!talker.work):intake(message.objective))
-        const reply=answerChat(raw)
-        if(reply&&!original.knowledge.length&&(!talker||talker.message===original.objective))return {route:'talk',text:reply}
-        if(talker&&!reply){
-          const text=JSON.parse(raw).reply.replace(/\s+/gu,' ').trim()
+        const job=talker?conversationIntake(talker.message,!!talker.work):intake(message.objective)
+        const simple=talker?.work&&talker.effort==='short'&&talker.message===original.objective&&!original.knowledge.length
+        const review=talker?.effort&&talker.effort!=='ordinary'&&!simple
+        if(simple)job.instructions=concise
+        if(review)job.instructions+=' This turn needs review. Always delegate and leave reply empty.'
+        const raw=await send('talker','intake',job)
+        const intakeReply=JSON.parse(raw)
+        const unusable=simple&&intakeReply?.mode==='chat'&&typeof intakeReply.reply==='string'&&!usable(intakeReply.reply)
+        const reply=unusable?undefined:answerChat(raw)
+        if(reply&&!review&&!original.knowledge.length&&(!talker||talker.message===original.objective))return {route:'talk',text:reply}
+        if(talker&&!reply&&!simple){
+          const text=intakeReply.reply.replace(/\s+/gu,' ').trim()
           if(text&&text.length<=240)talker.reply(text)
         }
         queue.push({type:'judgment.request',evidence:original})
