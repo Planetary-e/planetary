@@ -161,7 +161,7 @@ if(import.meta.main){
   }
   const ordinary=set==='ten-ordinary'||set==='ten-ordinary-b'
   const language=ordinary||set==='ten-parity'||set==='ten-language'||set==='ten-replication'
-  if((language||set==='eleven-next'||set==='eleven-compare'||set==='eleven-discovery'||set==='ten-software'||set==='ten-python'||set==='ten-discover'||set==='ten-numbers'||set==='ten-design'||Object.hasOwn(studies,set))&&process.argv.length===4&&['--check-allowance','--send-synthetic-only'].includes(permission)){
+  if((language||set==='eleven-guest'||set==='eleven-next'||set==='eleven-compare'||set==='eleven-discovery'||set==='ten-software'||set==='ten-python'||set==='ten-discover'||set==='ten-numbers'||set==='ten-design'||Object.hasOwn(studies,set))&&process.argv.length===4&&['--check-allowance','--send-synthetic-only'].includes(permission)){
     const root=mkdtempSync(join(tmpdir(),'planetary-astra-'))
     try{
       const auth=spawnSync('codex',['login','status'],{env,cwd:root,encoding:'utf8'})
@@ -178,11 +178,12 @@ if(import.meta.main){
           await check(root)
           return isolated(root,job,AbortSignal.timeout(120000))
         },row=>console.log(JSON.stringify(row)))
-      }else if(set==='eleven-discovery'){
-        const {pilot}=await import('./eleven-discovery.ts')
+      }else if(set==='eleven-discovery'||set==='eleven-guest'){
+        const {pilot,guestTrial}=await import('./eleven-discovery.ts')
+        const trial=set==='eleven-guest'?guestTrial:pilot
         let attempts=0
-        await pilot(async job=>{
-          requireThat(++attempts<=48)
+        await trial(async job=>{
+          requireThat(++attempts<=(set==='eleven-guest'?5:48))
           await check(root)
           return isolated(root,job,AbortSignal.timeout(120000))
         },row=>console.log(JSON.stringify(row)))

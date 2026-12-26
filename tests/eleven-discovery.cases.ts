@@ -28,3 +28,23 @@ test('Discovery screening · provider unavailability stops all subsequent owners
   await assert.rejects(pilot(async()=>{calls++;throw Error('No allowance')},()=>{}),/No allowance/)
   assert.equal(calls,1)
 })
+
+test('Guest authoring · one explicit request without history, records or a predetermined structure',async()=>{
+  const {guestTrial,guestObjective}=await import('../scripts/eleven-discovery.ts')
+  let calls=0
+  await guestTrial(async job=>{
+    const data=JSON.parse(job.messages[0].content.split('\n').at(-1)!)
+    assert.equal(data.objective,guestObjective)
+    assert.deepEqual(data.history,[])
+    assert.deepEqual(data.knowledge,[])
+    calls++
+    const raw=JSON.stringify(data.candidate?{decision:'accept',feedback:'none'}:
+      {action:'answer',proposal:'Please confirm what information the borrower may see.',evidence:'none',question:'none',next:'none'})
+    return {raw,input:1,output:1}
+  },result=>assert.equal(Reflect.get(result,'tool'),null))
+  assert.equal(calls,2)
+})
+
+// Before seeing the answer, require a private reference, one guest boolean,
+// an outstanding-only first view, no contact, manual review and fresh entries.
+// No developer repair or retry if the agent returns a different kind of tool.
