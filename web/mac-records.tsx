@@ -2,7 +2,7 @@ import {useState} from 'react'
 import type {Invitation as Guest} from '../src/eight/record-guest.ts'
 import type {SoftwareBook, SoftwareAction} from '../src/eight/software.ts'
 import type {Inputs, Definition} from '../src/tools/software.ts'
-import {layout,projectRows,records} from '../src/tools/record-view.ts'
+import {layout,projectRows,records,firstViewChange} from '../src/tools/record-view.ts'
 import {SymbolIcon as Icon} from './mac-art.tsx'
 import './mac-records.css'
 
@@ -14,11 +14,32 @@ function disclosure(fields:Definition['fields'],guest:string[]){
   return guest.map(k=>label(k)+' ('+{string:'text',number:'number',boolean:'yes or no'}[fields[k]]+')').join(', ')
 }
 
-export function RecordPreview({offer}:{offer:NonNullable<SoftwareBook['offer']>}){
+type Installation=NonNullable<SoftwareBook['active']>
+function ChangePreview({previous,program}:{previous:Installation,program:Definition}){
+  const state=previous.result?.state??{}
+  const rows=records(previous.program,state)
+  const {added,removed,total}=firstViewChange(previous.program,program,state)
+  if(!rows.length)return null
+  return <section className="record-change" aria-label="Update preview">
+    <strong>{rows.length===1?'Your entry stays saved.':'All '+rows.length+' entries stay saved.'}</strong>
+    <p>The first view will show {total} of {rows.length}.</p>
+    {added.length+removed.length===0?<small>The same entries will appear in the first view.</small>:
+      <details>
+        <summary>{added.length} entering · {removed.length} leaving</summary>
+        {[added,removed].map((set,i)=>set.length>0&&<div key={i}>
+          <strong>{i?'Leaving the first view':'Entering the first view'}</strong>
+          {set.map(index=><Values key={index} row={rows[index]}/>)}
+        </div>)}
+      </details>}
+  </section>
+}
+
+export function RecordPreview({offer,previous}:{offer:NonNullable<SoftwareBook['offer']>,previous?:Installation}){
   const spec=layout(offer.program)
   return <>
     <p>{spec.purpose}</p>
     <div className="record-tabs">{spec.views.map((v,i)=><span key={i}>{v.title}</span>)}</div>
+    {previous&&<ChangePreview previous={previous} program={offer.program}/>}
     {spec.guest&&<small>You can ask for {disclosure(offer.program.fields,spec.guest)}. Keeping this tool sends nothing.</small>}
   </>
 }

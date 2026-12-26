@@ -72,6 +72,11 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
       if(index===0)await press('Use ChatGPT and send')
       await page.getByText('Ready to review '+index+'.',{exact:true}).first().waitFor()
       await press('Project actions')
+      if(index===2){
+        const changes=page.getByRole('region',{name:'Update preview'})
+        await changes.getByText('Your entry stays saved.').waitFor()
+        await changes.getByText('The first view will show 1 of 1.').waitFor()
+      }
       await press('Keep this tool')
       await page.getByRole('region',{name:'Proposed tool'}).waitFor({state:'hidden'})
       await press('Close actions')

@@ -28,3 +28,7 @@
 .execution .record-revision{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .execution .record-revision small{flex:1 1 11rem}
 .execution .records .record-editor textarea{font:inherit;margin:0}
+.execution .record-change{padding:14px;border-radius:12px;background:#f3f7f1;overflow-wrap:anywhere}
+.execution .record-change p{margin:4px 0}
+.execution .record-change summary{cursor:pointer;color:#155a40;font-weight:600}
+.execution .record-change details>div{margin-top:12px}
