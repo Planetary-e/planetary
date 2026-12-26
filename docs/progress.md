@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 11 · Live discovery and reuse
+
+[EXP-159](experiments/EXP-159.md) found one exact record view in six scored discovery positions. With typed evidence and explicit assistance, three of six succeeded. Only the manufacturing owner completed both versions and undo. One projected filter crossed a real local channel with independent validation. The owner can preview changes to first-view membership before adoption. Paused record updates require resuming the tool. No controlled personal deployment has begun.
+
 ## Alpha 11 · Request an answer or exchange a method
 
 [Two loopback rehearsals](alpha-11-exchange.md) isolated each owner in a separate process. They checked one remote total and a signed blank calculation revised by the receiving node. Approval and adaptation were scripted. No shared records, physical network, new inference or general remote execution service.
