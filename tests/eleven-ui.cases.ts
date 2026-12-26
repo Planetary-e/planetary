@@ -113,7 +113,7 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
           proposal(index))
         return {text,input:20,output:12}
       },async disconnect(){throw Error()},forget(){throw Error()},close(){}}),
-  },true)
+  },true,initial===-3?{rehearseQuickReplies:true}:{})
   try{
     const page=await browser.newPage({viewport:{width:1100,height:800}})
     page.setDefaultTimeout(7500)
@@ -141,6 +141,8 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
         await changes.getByText('Your entry stays saved.').waitFor()
         await changes.getByText('The first view will show 1 of 1.').waitFor()
       }
+      await page.getByRole('button',{name:'Keep this tool',exact:true}).waitFor()
+      assert.equal(await page.getByText(/^Quick replies ·/).count(),0)
       await press('Keep this tool')
       await page.getByRole('region',{name:'Proposed tool'}).waitFor({state:'hidden'})
       await press('Close actions')

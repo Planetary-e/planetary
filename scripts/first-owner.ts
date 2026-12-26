@@ -28,7 +28,7 @@ import { runtime,nodeDirectory,writeLauncher } from '../src/runtime.ts'
 import { changeStudy,preview,studyView,type Pending,type PersonalResult } from '../src/tools/personal-advice.ts'
 import { change,display,expiration,fresh,type Services } from '../src/objective/workspace.ts'
 
-export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:Services={},pair?:Consultation,options?:Options,draftEngine?:DraftEngine,setup?:Setup,personal=false,actions:Pick<Parameters<typeof execution>[0],'outbox'|'lookup'|'worker'>={}) {
+export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:Services={},pair?:Consultation,options?:Options,draftEngine?:DraftEngine,setup?:Setup,personal=false,actions:Pick<Parameters<typeof execution>[0],'outbox'|'lookup'|'worker'>&{rehearseQuickReplies?:true}={}) {
   requireThat(!options||alpha4&&!pair)
   const comparison=privateComparison()
   const name='first-owner'
@@ -87,6 +87,9 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
     }
   })
   const queue=personal?execution({...actions,chatRoute:()=>{
+    // EXP-166 missed the quality gate. Only the injected browser rehearsal
+    // enables this setting. No HTTP, environment or saved preference switch.
+    if(!actions.rehearseQuickReplies)return undefined
     const s=eight?.status()
     return s&&!s.unavailable&&s.config.macChat&&s.config.prefs.share!=='public'?s.config.routes.planning?.id:undefined
   },state:()=>workspace()!,roles:assignments,storage:store.executionStore(),
