@@ -135,6 +135,7 @@
 | [131](131-record-views.md) | Synthetic preview | Compose record views and review a guest submission locally |
 | [132](132-preserve-answers.md) | Synthetic preview | Preserve the accepted answer while checking an optional record filter |
 | [133](133-blank-suggestions.md) | Synthetic preview | Offer a private blank view from conversation with explicit uncertainty |
+| [134](134-conversation-updates.md) | Synthetic preview | Owner-reviewed chat updates and separately approved filter repairs |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 
