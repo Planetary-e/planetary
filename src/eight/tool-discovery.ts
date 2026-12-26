@@ -7,7 +7,7 @@ import {conversationText,type ProjectTurn} from './mac-roles.ts'
 import {fingerprint} from './sheets.ts'
 
 // A chance to consider repetition. The Doer decides whether the job is stable.
-export const discovery=' If the last two exchanges and this request repeat one deterministic transformation with new values, proactively build before answering, even if no tool was requested. Skip ambiguous, changing or judgment tasks. For this unsolicited offer use JavaScript, question "repeat", evidence a JSON string of [prior1Inputs,prior2Inputs,currentInputs] in order. Use literal values from each request. Return just the result as in prior answers, empty state. Still answer the current question.'
+export const discovery=' If the last two exchanges and this request repeat one deterministic scalar calculation with new values, proactively build before answering. For ordinary operational updates answer first without building. Skip ambiguous, changing or judgment tasks. For this unsolicited offer use JavaScript, question "repeat", evidence a JSON string of [prior1Inputs,prior2Inputs,currentInputs] in order. Use literal values from each request. Return just the result as in prior answers, empty state. Still answer the current question.'
 
 export function recent(thread:ProjectTurn[],message:string,now:number,route?:string){
   const pair=thread.slice(-2)
@@ -143,7 +143,7 @@ export async function blankView(pair:ProjectTurn[],feedback:string,signal:AbortS
   const tool=await preview(code,name,example,signal,'records-1')
   // An accepted suggestion must be able to separate at least two inputs.
   const other=typeof value==='boolean'?!value:typeof value==='number'?
-    value+(op==='before'||op==='atLeast'?-1:1):value==='A'?'B':'A'
+    value+(op==='before'||op==='atLeast'?-1:1):String(value).toLowerCase()==='a'?'B':'A'
   const rows=[{...example,[field]:value},{...example,[field]:other}]
   requireThat(projectRows(tool.program,{rows})[0].rows.length===1)
   signal.throwIfAborted()

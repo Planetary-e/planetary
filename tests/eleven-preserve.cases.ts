@@ -4,7 +4,8 @@ import assert from 'node:assert/strict'
 import {projectWork} from '../src/eight/work.ts'
 import {blankView,batch,reviewView,recent} from '../src/eight/tool-discovery.ts'
 import type {ProjectTurn} from '../src/eight/mac-roles.ts'
-import {projectRows} from '../src/tools/record-view.ts'
+import {formatJob} from '../src/qwen.ts'
+import {suggestBlank,suggestView,projectRows} from '../src/tools/record-view.ts'
 import {personal} from '../scripts/eleven-personal.ts'
 import {controls,owners} from '../scripts/eleven-preserve.ts'
 
@@ -103,6 +104,8 @@ test('A proposed blank view never receives guest authority, records, executable 
   const idea={name:'Open loans',fields:{item:'string',returned:'boolean'},field:'returned',op:'is',value:false}
   const create=(spec:object)=>blankView(pair,JSON.stringify(spec),signal)
   const tool=await create(idea)
+  const contains=await create({...idea,field:'item',op:'contains',value:'a'})
+  assert.equal(contains.program.runtime,'records-1')
   assert.deepEqual(tool.example,{item:'Example',returned:false})
   assert.equal(tool.learnedFrom?.length,2)
   assert.equal(JSON.parse(tool.program.code).guest,undefined)
@@ -112,4 +115,16 @@ test('A proposed blank view never receives guest authority, records, executable 
     await assert.rejects(create({...idea,...unsafe}))
   }
   await assert.rejects(blankView(pair,JSON.stringify(idea),AbortSignal.abort()))
+})
+
+test('Optional feedback preserves the specialist choice only on an authorized reviewer request',()=>{
+  for(const prompt of [suggestBlank,suggestView]){
+    for(const consult of [true,false]){
+      const instructions=prompt+(consult?' For a distinct expert question you may set decision to consult.':'')
+      const job=formatJob({reflection:true,instructions,data:'{}'})
+      const props=JSON.parse(JSON.stringify(job.response_format.json_schema.schema.properties))
+      assert.equal(props.decision.enum.includes('consult'),consult)
+      assert.match(props.feedback.description,/optional view/)
+    }
+  }
 })
