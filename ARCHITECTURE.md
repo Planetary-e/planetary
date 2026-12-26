@@ -1,5 +1,7 @@
 # Architecture and privacy
 
+[Quick replies](docs/decisions/135-quick-replies.md) are an experiment inside the same dispatcher. The personal node chooses whether to offer the Talker a bounded text edit. Only an inert reply can finish there. Other requests can reach the Judge, Doer, Reviewer and existing tools. A project preference confers no authority. See the [failed parser comparison](docs/experiments/EXP-165.md) and [targeted trial](docs/experiments/EXP-166.md).
+
 [Conversation updates](docs/decisions/134-conversation-updates.md) use the existing Reviewer and record interpreter. A project session carries a revocable field disclosure grant. Only a reviewed edit reaches the ledger. A rule repair has its own version-bound approval.
 
 [Answer preservation](docs/decisions/132-preserve-answers.md) allows the existing Reviewer to propose a record filter after accepting a response. For typed batches the host checks it against three exchanges. For ordinary conversation the Reviewer may instead compose a [blank private view](docs/decisions/133-blank-suggestions.md). It carries no claim of historical correctness and requires owner review.

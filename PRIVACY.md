@@ -4,6 +4,8 @@
 
 ## Tools derived from interactions · Design requirements
 
+The [quick reply experiment](docs/decisions/135-quick-replies.md) uses the already authorized ChatGPT route. The Talker receives role instructions and the current message. Locally, recent corrections in up to twelve eligible exchanges can request additional review. A handoff can use the usual conversation context. The answer remains in project history and may be included in later authorized calls. Restoring standard replies changes future routing and does not erase the conversation or recall a disclosure.
+
 [Suggest updates from chat](docs/decisions/134-conversation-updates.md) can disclose field names and types to the selected ChatGPT route. These names can reveal sensitive context. The app supplies no saved rows through this feature. Messages and ordinary shared conversation history can already contain the same facts. Stop suggestions to cancel pending work. Previously sent data cannot be recalled. Saving links the entry to the message. Removing an entry source withdraws the row. Removing a message that defines a tool or its rule can remove the whole tool and its records.
 
 [Guest forms](docs/decisions/131-record-views.md) use a separate loopback origin. Disclosure of a form, entry review, project reuse and permission to show a blank example are separate choices. The guest has no record-reading operation.

@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 11 · How much work should a reply take?
+
+The first policy in [EXP-165](experiments/EXP-165.md) saved no calls. Two phrase parsers rejected most unfamiliar edits. In the narrower [EXP-166](experiments/EXP-166.md) the Talker completed four edits directly and the Judge provided more specific handoffs. Adaptive Planetary passed 7/8 in 12 calls, standard Planetary 4/8 in 24, direct Astra 8/8 in 8. The Spanish request to deliver a notice lost an answer against direct. [Decision 135](decisions/135-quick-replies.md) holds the control in the synthetic rehearsal only. No live actions, learned policy or demonstrated improvement in autonomous tool discovery.
+
 ## Alpha 11 · Entries from conversation
 
 [Decision 134](decisions/134-conversation-updates.md) lets the owner enable chat updates for one compatible tool. [EXP-164](experiments/EXP-164.md) recorded eight correct updates and two appropriate abstentions on two predefined views with simulated approval. Both routes passed 10/10 answer checks. Direct Astra was 3.35 times as fast. The device can now propose a separate rule change for the earlier stale caption example. That check uses hand-written logic. Test discovery and continued use together on unfamiliar ordinary conversations before judging payback.
