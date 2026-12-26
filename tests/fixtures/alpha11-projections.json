@@ -1,0 +1,8 @@
+[
+  {"owner":0,"day":23,"rule":null},
+  {"owner":0,"day":25,"rule":{"version":1,"types":["string","string","string","number","string"],"show":[0,3,1,2,4],"column":3,"op":"atLeast","value":14}},
+  {"owner":1,"day":23,"rule":{"version":1,"types":["string","string","number","string","boolean"],"show":[0,1,2,3,4],"column":2,"op":"atLeast","value":1}},
+  {"owner":1,"day":25,"rule":{"version":1,"types":["string","string","number","string","boolean"],"show":[0,1,2,3,4],"column":4,"op":"is","value":true}},
+  {"owner":2,"day":23,"rule":null},
+  {"owner":2,"day":25,"rule":null}
+]
