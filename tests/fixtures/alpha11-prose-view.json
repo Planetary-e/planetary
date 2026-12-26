@@ -1,0 +1,18 @@
+{
+  "program": {
+    "version": 1,
+    "runtime": "records-1",
+    "code": "{\"purpose\":\"A possible pattern in recent messages. Enter facts yourself. No past answers or entries have been verified.\",\"views\":[{\"title\":\"Caption assignments\",\"show\":[\"item\",\"language\",\"onDisplay\"],\"where\":{\"field\":\"language\",\"op\":\"is\",\"value\":\"Welsh\"}}]}",
+    "name": "Caption assignments",
+    "fields": {
+      "item": "string",
+      "language": "string",
+      "onDisplay": "boolean"
+    }
+  },
+  "example": {
+    "item": "Example",
+    "language": "Example",
+    "onDisplay": false
+  }
+}

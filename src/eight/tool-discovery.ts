@@ -131,14 +131,15 @@ export async function blankView(pair:ProjectTurn[],feedback:string,signal:AbortS
   signal.throwIfAborted()
   requireThat(pair.length===2&&Buffer.byteLength(feedback)<280)
   const spec=JSON.parse(feedback)
-  shape(spec,'field,fields,name,op,value')
-  const {name,fields,field,op,value}=spec
+  shape(spec,spec?.groupBy===undefined?'field,fields,name,op,value':'field,fields,groupBy,name,op,value')
+  const {name,fields,field,op,value,groupBy}=spec
   requireThat(fields&&typeof fields==='object'&&!Array.isArray(fields)&&
     typeof field==='string'&&Object.hasOwn(fields,field)&&typeof name==='string'&&name.trim()&&
     Object.values(fields).every(t=>t==='string'||t==='number'||t==='boolean'))
   const show=Object.keys(fields)
   requireThat(show.length>=2&&show.length<=5)
-  const code=JSON.stringify({purpose:blankPurpose,views:[{title:name,show,where:{field,op,value}}]})
+  requireThat(groupBy===undefined||typeof groupBy==='string'&&show.includes(groupBy)&&groupBy!==field)
+  const code=JSON.stringify({purpose:blankPurpose,views:[{title:name,show,where:{field,op,value},groupBy}]})
   const example=Object.fromEntries(show.map(k=>[k,fields[k]==='boolean'?false:fields[k]==='number'?0:'Example']))
   const tool=await preview(code,name,example,signal,'records-1')
   // An accepted suggestion must be able to separate at least two inputs.

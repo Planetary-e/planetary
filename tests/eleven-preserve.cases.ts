@@ -110,7 +110,7 @@ test('A proposed blank view never receives guest authority, records, executable 
   assert.equal(tool.learnedFrom?.length,2)
   assert.equal(JSON.parse(tool.program.code).guest,undefined)
   assert(!JSON.stringify(tool).includes('X1'))
-  for(const unsafe of [{guest:['item']},{fields:{returned:'boolean'}},{code:'bad'},{records:[]},{value:1},{op:'eval'},
+  for(const unsafe of [{groupBy:'unknown'},{groupBy:'returned'},{groupBy:null},{guest:['item']},{fields:{returned:'boolean'}},{code:'bad'},{records:[]},{value:1},{op:'eval'},
     {fields:{constructor:'string',returned:'boolean'}},{name:'x'.repeat(310)}]){
     await assert.rejects(create({...idea,...unsafe}))
   }
