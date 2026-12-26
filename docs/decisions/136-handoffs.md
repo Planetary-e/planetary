@@ -17,3 +17,7 @@ No automatic approval or resumption. A reply is another message, subject to norm
 ## Alternative and evidence
 
 Having the model report execution would couple a factual status to an uncertain classification. The host can report the pause even when the question is incomplete. A more useful model question and shorter answers are separate decisions with independent requirements in [EXP-167](../experiments/EXP-167.md). Do not extend this receipt to work already submitted to a tool or to uncertain delivery without checking its actual result. A simple direct draft remains appropriate when the owner needs no execution or retained project.
+
+## Review
+
+[EXP-167](../experiments/EXP-167.md) reached every required review but missed one content check. Retain the standard Judge in ordinary projects. Keep the proposed multi-part clarification and quick reply policy in the injected rehearsal. The receipt and editable draft are independent of these decisions.

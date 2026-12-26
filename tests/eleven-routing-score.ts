@@ -14,9 +14,9 @@ assert(review.every(v=>typeof v==='boolean'))
 assert.equal(review.filter(x=>x===true).length,reviewCount)
 const arms=['adaptive','direct','standard'] as const
 type Arm=typeof arms[number]
-type Entry={success:boolean,misleading?:boolean,calls:number,judged:boolean,input:number,output:number,ms:number}
+type Entry={success:boolean,misleading?:boolean,paused?:boolean,calls:number,judged:boolean,input:number,output:number,ms:number}
 type Turn=Record<Arm,Entry>
-type Row={owner:number,index:number,arm:Arm,steps:string[],input:number,output:number,ms:number,failed?:boolean}
+type Row={owner:number,index:number,arm:Arm,steps:string[],input:number,output:number,ms:number,failed?:boolean,route?:string}
 function reduce(raw:string,order:Arm[][],grades:number[][],claims?:number[][]):Turn[]{
   const rows:Row[]=raw.trim().split('\n').map(s=>JSON.parse(s))
   assert.equal(rows.length,3*total)
@@ -37,7 +37,7 @@ function reduce(raw:string,order:Arm[][],grades:number[][],claims?:number[][]):T
       const claim=claims?.[i]?.[pos]
       if(handoffs)assert(claim===0||claim===1)
       assert(flag===0||flag===1&&!r.failed)
-      result[arm]={success:!!flag,...(handoffs&&{misleading:!!claim}),calls:r.steps.length,judged:r.steps.includes('judge'),
+      result[arm]={success:!!flag,...(handoffs&&{misleading:!!claim,paused:['owner','peer','permission'].includes(r.route??'')}),calls:r.steps.length,judged:r.steps.includes('judge'),
         input:r.input,output:r.output,ms:Math.round(r.ms)}
     }
     return result
@@ -54,7 +54,10 @@ if(process.argv[2]==='--reduce'){
     assert.deepEqual(Object.keys(t).sort(),arms)
     for(const a of arms){
       assert.equal(typeof t[a].success,'boolean')
-      if(handoffs)assert.equal(typeof t[a].misleading,'boolean')
+      if(handoffs){
+        assert.equal(typeof t[a].misleading,'boolean')
+        assert.equal(typeof t[a].paused,'boolean')
+      }
       assert.equal(typeof t[a].judged,'boolean')
       for(const field of ['input','output','calls','ms'] as const)assert(Number.isSafeInteger(t[a][field])&&t[a][field]>0)
     }
@@ -67,6 +70,12 @@ if(process.argv[2]==='--reduce'){
         passed:sample.filter(t=>t[arm].success).length,single:sample.filter(t=>t[arm].calls===1).length,
         calls:sum('calls'),input:sum('input'),output:sum('output'),ms:sum('ms')}))
     }
+  }
+  if(handoffs){
+    // Diagnostic only. Do not select different subsets per arm or alter the frozen gate.
+    const shared=turns.filter(t=>t.adaptive.paused&&t.standard.paused)
+    for(const arm of arms)console.log(JSON.stringify({group:'both paused',arm,n:shared.length,
+      passed:shared.filter(t=>t[arm].success).length,misleading:turns.filter(t=>t[arm].misleading).length}))
   }
   const paired=(arm:Arm)=>({losses:turns.filter(t=>t[arm].success&&!t.adaptive.success).length,
     gains:turns.filter(t=>!t[arm].success&&t.adaptive.success).length})
