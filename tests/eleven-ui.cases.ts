@@ -11,6 +11,11 @@ import {probe,roleProbe} from '../src/eight/qualification.ts'
 // A scripted author checks the actual app and local execution. No inference or external delivery.
 const pastes=[1,2,3].map(n=>'Which parcels weigh below four? Just references.\nparcel,mass\nPX'+n+','+n+'\nPY'+n+','+(n+6))
 const batches=pastes.map(s=>s.replaceAll('\n',' '))
+const notes=[
+  'A red scarf was handed in at reception. What still needs collecting?',
+  'A grey umbrella turned up and the scarf went back. What remains here?',
+  'The umbrella was collected. A hat just arrived. What is still here?'
+]
 const original='Make a tool to collect weekly answers.'
 const requests=[original,'Give me a second tool to find unavailable rooms.','Group weekly answers by urgency.',guestObjective]
 const names=['Weekly answers','Room availability','Weekly answers']
@@ -44,6 +49,14 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
         const prompt=input.text
         const qualifying=[probe('planning'),probe('understanding'),probe('classification'),roleProbe('verification')].includes(prompt)
         if(!qualifying)calls++
+        if(initial===-2&&prompt.includes('Return only JSON with decision')){
+          const {objective}=JSON.parse(prompt.split('\n').at(-1)!)
+          const third=objective===notes[2]
+          assert.equal(prompt.includes('propose a blank private tool'),third)
+          const feedback=third?JSON.stringify({name:'Awaiting collection',fields:{item:'string',collected:'boolean'},
+            field:'collected',op:'is',value:false}):'none'
+          return {text:JSON.stringify({decision:'accept',feedback}),input:20,output:12}
+        }
         if(initial===-1&&prompt.includes('Return only JSON with decision')){
           const {objective,history}=JSON.parse(prompt.split('\n').at(-1)!)
           const third=objective===batches[2]
@@ -61,6 +74,11 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
           prompt.includes('Return only JSON with decision')?'{"decision":"accept","feedback":"none"}':''
         if(fixed)return {text:fixed,input:20,output:12}
         const {objective,software}=JSON.parse(prompt.split('\n').at(-1)!)
+        if(initial===-2){
+          const proposal=['The scarf.','The umbrella.','Only the hat.'][notes.indexOf(objective)]
+          assert(proposal)
+          return {text:JSON.stringify({action:'answer',proposal,evidence:'Desk notes',question:'none',next:'none'}),input:20,output:12}
+        }
         if(initial===-1){
           const n=batches.indexOf(objective)+1
           assert(n)
@@ -362,4 +380,34 @@ test('Unsolicited view · the third answer arrives unchanged and the optional fi
     await press('Close actions')
     assert.equal(count()-before,12)
   },-1)
+})
+
+test('Conversation · review a blank suggestion without importing the people or facts in the messages',{timeout:45000},async()=>{
+  await rehearsal(async(page,_,count)=>{
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    const before=count()
+    for(const [index,note] of notes.entries()){
+      const composer=page.locator('.compose textarea')
+      await composer.fill(note)
+      await composer.press('Enter')
+      if(!index)await press('Use ChatGPT and send')
+      await page.getByText(['The scarf.','The umbrella.','Only the hat.'][index],{exact:true}).first().waitFor()
+    }
+    await page.getByText(/Actions.*Review suggestion/).first().waitFor()
+    await press('Project actions')
+    const offer=page.getByRole('region',{name:'Proposed tool'})
+    await offer.locator('p').filter({hasText:'No past answers or entries have been verified'}).waitFor()
+    const details=await offer.innerText()
+    assert(details.includes('Fields · Item (text), Collected (yes or no)'))
+    assert(!/matched three answers|scarf|umbrella|hat\./i.test(details))
+    await press('Keep this tool')
+    await page.getByText('Your first entry will appear here.').waitFor()
+    await press('Check a spreadsheet')
+    const range=page.locator('.record-paste')
+    await range.locator('textarea').fill('item\tcollected\nTorch\tyes\nBook\tno')
+    await range.getByText('Awaiting collection · 1 of 2').waitFor()
+    await range.getByText('Book',{exact:true}).waitFor()
+    await press('Close actions')
+    assert.equal(count()-before,12)
+  },-2)
 })
