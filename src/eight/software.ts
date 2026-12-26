@@ -8,7 +8,7 @@ import {records,checkedInput,sameFields} from '../tools/record-view.ts'
 import {summarize} from '../tools/records.ts'
 import type {Shelf} from './sheets.ts'
 
-export type Instance={learnedFrom?:string[],id:string,fingerprint:string,program:Definition,source:string,until:number,runs:number,result?:Result,
+export type Instance={rowSources?:string[][],learnedFrom?:string[],id:string,fingerprint:string,program:Definition,source:string,until:number,runs:number,result?:Result,
   disabled?:boolean,ms?:number,edition?:number,ancestors?:string[],link?:Link,origin?:string}
 type Slot={active?:Instance,previous?:Instance}
 export type SoftwareBook=Slot&{chat?:import('./record-assist.ts').AssistView,targets?:{id:string,goal:string}[],offer?:(Instance&{repairOf?:string,example:Inputs,text:string}),others?:Slot[]}
@@ -37,6 +37,8 @@ function moveRecords(from:Instance,to:Instance){
     'Keep the same fields to update this view, or use another name for a separate tool.')
   if(from.result)to.result=summarize(to.program,records(from.program,from.result.state))
   else delete to.result
+  if(from.rowSources)to.rowSources=structuredClone(from.rowSources)
+  else delete to.rowSources
   to.until=Math.min(from.until,to.until)
   if(from.learnedFrom?.length)to.learnedFrom=[...new Set([...to.learnedFrom??[],...from.learnedFrom])]
 }
@@ -65,6 +67,7 @@ export async function modify(prior:Shelf|undefined,project:string,action:Softwar
           fresh.learnedFrom=[...new Set([old.source,...old.learnedFrom??[]].filter(id=>id!==old.origin))]
           // A view change never snapshots a second copy of deleted rows.
           delete old.result
+          delete old.rowSources
         }
         fresh.edition=(old.edition??1)+1
         slot.previous=old
@@ -100,6 +103,7 @@ export async function modify(prior:Shelf|undefined,project:string,action:Softwar
       active.disabled=!active.disabled
     }else if(action.kind==='reset'){
       delete active.result
+      delete active.rowSources
       delete slot.previous
     }else{
       requireThat(!active.disabled)
@@ -111,13 +115,17 @@ export async function modify(prior:Shelf|undefined,project:string,action:Softwar
         if(action.kind==='edit'){
           checkedInput(active.program.fields,action.input)
           rows[action.index]=structuredClone(action.input)
-        }else rows.splice(action.index,1)
+        }else{
+          rows.splice(action.index,1)
+          active.rowSources?.splice(action.index,1)
+        }
         active.result=summarize(active.program,rows)
       }else{
         requireThat(action.kind==='run')
         const result=await execute(active.program,action.input,active.result?.state??{})
         requireThat(active.program.runtime==='records-1'||!active.learnedFrom||!Object.keys(result.state).length,
           'This tool tried to retain unexpected data. Nothing was saved.')
+        if(active.program.runtime==='records-1')active.rowSources?.push([])
         active.result=result
       }
       active.runs++

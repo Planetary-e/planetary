@@ -12,7 +12,7 @@ The existing Reviewer may attach one typed proposal to an accepted answer. The o
 
 Keep the grant and pending proposal in memory. Recheck the project, installation, expiry, provider route, last message, ledger revision and record state. Stopping the grant aborts attached work including a pending consultation. It cannot retract data already sent. A competing manual edit ends the session. A new recorded turn clears the pending proposal. Restart requires fresh opt-in.
 
-Saving uses the existing record operations and binds the installation to the supporting turn. The earliest expiry still wins. Losing a supporting message can remove the whole dependent tool, including earlier rows. This coarse dependency is a reason to keep the preview synthetic.
+Saving uses the existing record operations. Each entry keeps fingerprints of its source turns across revisions and rollback. Losing one withdraws the dependent row, including later corrections. The earliest expiry still wins. Losing a message that defines a tool or adopted rule can remove the whole installation. This remaining limitation is a reason to keep the preview synthetic.
 
 ## Checking the tool
 

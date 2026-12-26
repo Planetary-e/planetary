@@ -232,7 +232,7 @@ function ConversationUpdates({active,act,chat}:Props){
         <button onClick={()=>act({kind:'ignoreUpdate',id})}>Discard suggestion</button>
         <button className="primary" onClick={()=>act({kind:'applyUpdate',id})}>Save suggested entry</button>
       </div>
-      <small>Another message will clear this suggestion. Removing a message used to save an entry removes the whole tool and its records.</small>
+      <small>Another message will clear this suggestion. Removing a source message removes its entry. Removing a message that defines the tool or its rule can remove the whole tool.</small>
     </div>:<strong>Chat suggestions on · {chat.cloud?'ChatGPT':'This Mac'}</strong>}
     <button onClick={()=>act({kind:'unwatch',id})}>Stop suggestions</button>
   </section>

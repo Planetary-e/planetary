@@ -87,7 +87,11 @@ export function recordAssist(changed:()=>void){
     const {next}=await modify(prior,project,index===undefined?{kind:'run',id,input}:{kind:'edit',id,index,input})
     const updated=slots(next?.software).find(s=>s.active?.id===id)?.active
     requireThat(updated&&next?.software)
-    updated.learnedFrom=[...new Set([...updated.learnedFrom??[],p.source])]
+    const rows=records(updated.program,updated.result!.state)
+    const sources=updated.rowSources??=rows.map(()=>[])
+    const at=index??rows.length-1
+    requireThat(sources.length===rows.length)
+    sources[at]=[...new Set([...sources[at],p.source])]
     updated.until=Math.min(updated.until,p.at+168*hour)
     if(!next.software.offer&&!next.offer){
       const before=index===undefined?undefined:records(old.program,old.result!.state)[index]

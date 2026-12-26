@@ -55,7 +55,7 @@ The check uses the chosen view on the pasted range alone. Closing clears the pre
 
 In the same project and with the original provider, open a record tool whose first field is a text identifier. Choose **Suggest updates from chat**, inspect the fields and select **Enable suggestions**. Use fictional details only. If your fields are item and collected, try “Book arrived at reception and still needs collecting.” Then look for **Review update** in Actions. Compare the proposed entry with your message. Save it before sending the next message.
 
-Try “Book was collected.” Check the old and new values. The saved row stays in **All entries**. A conflicting view may need a separate rule change. Inspect every entry entering or leaving the view. Restoring a rule keeps the latest rows. You can also edit them manually. **Stop suggestions** ends this session. Restarting clears unsaved suggestions. Removing supporting messages can remove the tool and its data.
+Try “Book was collected.” Check the old and new values. The saved row stays in **All entries**. A conflicting view may need a separate rule change. Inspect every entry entering or leaving the view. Restoring a rule keeps the latest rows. You can also edit them manually. **Stop suggestions** ends this session. Restarting clears unsaved suggestions. Removing an entry source removes that entry. Removing tool or rule sources can remove the tool and its data.
 
 [EXP-164](experiments/EXP-164.md) tested pre-approved three-field views with explicit identifiers. It does not show that the agent can reliably discover an appropriate tool on its own.
 

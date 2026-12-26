@@ -1,3 +1,5 @@
+import {records} from '../tools/record-view.ts'
+import {summarize} from '../tools/records.ts'
 import {pack,slots,type Instance} from './software.ts'
 import {admit,checkAnswers,inspectFile,lifetime,permitted,pruneGuard,publish,remember,type Guard,type Seal} from '../tools/guardian.ts'
 import {randomUUID} from 'node:crypto'
@@ -38,13 +40,29 @@ export function pruneShelf(shelf:Shelf,thread:ProjectTurn[],time:number,origins=
     }
   }
   if(shelf.software){
+    const retained=new Set(thread.map(fingerprint))
     const live=(tool?:Instance)=>{
       if(!tool)return false
-      if(tool.until>time&&(!tool.origin||origins.has(tool.origin))&&[tool.source,...tool.learnedFrom??[]].every(id=>id===tool.origin||thread.some(t=>fingerprint(t)===id)))return true
+      if(tool.until>time&&(!tool.origin||origins.has(tool.origin))&&[tool.source,...tool.learnedFrom??[]].every(id=>id===tool.origin||retained.has(id)))return true
       changed=true
       return false
     }
-    const list=slots(shelf.software).filter(s=>live(s.active))
+    // Record evidence only governs the row it contributed to. An edit
+    // inherits the original sources so deleting evidence never restores it.
+    const list=slots(shelf.software).filter(({active})=>{
+      if(!active||!live(active))return false
+      const sources=active.rowSources
+      if(!sources)return true
+      const rows=records(active.program,active.result?.state??{})
+      if(rows.length!==sources.length){changed=true;return false}
+      const keep=sources.map(set=>set.every(id=>retained.has(id)))
+      if(keep.includes(false)){
+        active.result=summarize(active.program,rows.filter((_,i)=>keep[i]))
+        active.rowSources=sources.filter((_,i)=>keep[i])
+        changed=true
+      }
+      return true
+    })
     for(const slot of list)if(!live(slot.previous))delete slot.previous
     const offer=shelf.software.offer
     const stale=offer?.repairOf&&!list.some(s=>digest(s.active)===offer.repairOf)

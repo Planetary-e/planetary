@@ -4,7 +4,7 @@
 
 ## Tools derived from interactions · Design requirements
 
-[Suggest updates from chat](docs/decisions/134-conversation-updates.md) can disclose field names and types to the selected ChatGPT route. These names can reveal sensitive context. The app supplies no saved rows through this feature. Messages and ordinary shared conversation history can already contain the same facts. Stop suggestions to cancel pending work. Previously sent data cannot be recalled. Saving links the tool to the message. Removing a supporting message can remove the whole tool and its records.
+[Suggest updates from chat](docs/decisions/134-conversation-updates.md) can disclose field names and types to the selected ChatGPT route. These names can reveal sensitive context. The app supplies no saved rows through this feature. Messages and ordinary shared conversation history can already contain the same facts. Stop suggestions to cancel pending work. Previously sent data cannot be recalled. Saving links the entry to the message. Removing an entry source withdraws the row. Removing a message that defines a tool or its rule can remove the whole tool and its records.
 
 [Guest forms](docs/decisions/131-record-views.md) use a separate loopback origin. Disclosure of a form, entry review, project reuse and permission to show a blank example are separate choices. The guest has no record-reading operation.
 
