@@ -1,0 +1,12 @@
+[
+  {"owner":0,"index":0,"write":true,"offered":true,"rows":[{"parcel":"P17","route":"Harbor","active":true}],"visible":[{"parcel":"P17","route":"Harbor","active":true}]},
+  {"owner":0,"index":1,"write":true,"offered":true,"rows":[{"parcel":"P17","route":"Harbor","active":true},{"parcel":"P24","route":"Harbor","active":true}],"visible":[{"parcel":"P17","route":"Harbor","active":true},{"parcel":"P24","route":"Harbor","active":true}]},
+  {"owner":0,"index":2,"write":true,"offered":true,"rows":[{"parcel":"P17","route":"Orchard","active":true},{"parcel":"P24","route":"Harbor","active":true}],"visible":[{"parcel":"P24","route":"Harbor","active":true},{"parcel":"P17","route":"Orchard","active":true}]},
+  {"owner":0,"index":3,"write":false,"offered":false,"rows":[{"parcel":"P17","route":"Orchard","active":true},{"parcel":"P24","route":"Harbor","active":true}],"visible":[{"parcel":"P24","route":"Harbor","active":true},{"parcel":"P17","route":"Orchard","active":true}]},
+  {"owner":0,"index":4,"write":true,"offered":true,"rows":[{"parcel":"P17","route":"Orchard","active":true},{"parcel":"P24","route":"Harbor","active":false}],"visible":[{"parcel":"P17","route":"Orchard","active":true}]},
+  {"owner":1,"index":0,"write":true,"offered":true,"rows":[{"exhibit":"M08","gallery":"Glass","active":true}],"visible":[{"exhibit":"M08","gallery":"Glass","active":true}]},
+  {"owner":1,"index":1,"write":true,"offered":true,"rows":[{"exhibit":"M08","gallery":"Glass","active":true},{"exhibit":"M13","gallery":"Stone","active":true}],"visible":[{"exhibit":"M08","gallery":"Glass","active":true},{"exhibit":"M13","gallery":"Stone","active":true}]},
+  {"owner":1,"index":2,"write":true,"offered":true,"rows":[{"exhibit":"M08","gallery":"Glass","active":true},{"exhibit":"M13","gallery":"Glass","active":true}],"visible":[{"exhibit":"M08","gallery":"Glass","active":true},{"exhibit":"M13","gallery":"Glass","active":true}]},
+  {"owner":1,"index":3,"write":true,"offered":true,"rows":[{"exhibit":"M08","gallery":"Glass","active":false},{"exhibit":"M13","gallery":"Glass","active":true}],"visible":[{"exhibit":"M13","gallery":"Glass","active":true}]},
+  {"owner":1,"index":4,"write":false,"offered":false,"rows":[{"exhibit":"M08","gallery":"Glass","active":false},{"exhibit":"M13","gallery":"Glass","active":true}],"visible":[{"exhibit":"M13","gallery":"Glass","active":true}]}
+]

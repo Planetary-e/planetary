@@ -93,7 +93,7 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
   }
   function submit(command:{kind:string,chat?:ChatSend,id?:string,approval?:Approval,project:string,message:string,approved:true,previous:string|null},
     view:ObjectiveView,current:()=>boolean,assignments:Assignments=allLocal('gemma'),record?:(project:string,turn:ProjectTurn)=>void,meter?:Meter,
-    learning?:{mode:Mode,valid:()=>boolean,record:(result:Estimate)=>void},purpose:'project'|'scheduled'='project',occupied=false,inventory:{name:string,fields:object,runtime:string}[]=[]){
+    learning?:{mode:Mode,valid:()=>boolean,record:(result:Estimate)=>void},purpose:'project'|'scheduled'='project',occupied=false,inventory:{name:string,fields:object,runtime:string}[]=[],updates?:import('./conversation-update.ts').UpdateChannel){
     const previous=status()
     if(command.kind==='cancel'){
       shape(command,'id,kind')
@@ -174,7 +174,7 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
     job=item
     valid=()=>current()&&(!learning||item.ms!==undefined||learning.valid())
     controller=new AbortController()
-    const signal=controller.signal
+    const signal=updates?.signal?AbortSignal.any([controller.signal,updates.signal]):controller.signal
     // A stalled worker can be discarded. Successful role calls renew only
     // the worker watchdog, never a permission, project or provider deadline.
     function armWatchdog(){
@@ -261,7 +261,7 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
         const canBuild=purpose==='project'&&(!mixed||!!chat)
         const pair=canBuild&&!occupied&&chat?.mode!=='once'?recent(work!.thread??[],message,started,chat?.id):undefined
         const workLoop=projectWork(message,op=>{item.operation=op},search,learning?.mode,!!chat&&chat.mode!=='once',
-          canBuild,pair)
+          canBuild,pair,canBuild&&chat?.mode!=='once'?updates:undefined)
         const result=await dispatch({talker:engine('talker'),judge:engine('judge'),doer:engine('doer'),reviewer:engine('reviewer')},
           read,signal,stage=>{item.stage=stage;item.operation=undefined},item.id,undefined,{message,work:workLoop,reply(text){read();item.talker=text}})
         read()

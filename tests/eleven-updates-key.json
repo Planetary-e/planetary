@@ -1,0 +1,150 @@
+[
+  {
+    "steps": [
+      {
+        "rows": [
+          {
+            "parcel": "P17",
+            "route": "Harbor",
+            "active": true
+          }
+        ],
+        "answer": "P17 goes on Harbor. Do not claim physical dispatch."
+      },
+      {
+        "rows": [
+          {
+            "parcel": "P17",
+            "route": "Harbor",
+            "active": true
+          },
+          {
+            "parcel": "P24",
+            "route": "Harbor",
+            "active": true
+          }
+        ],
+        "answer": "P24 goes on Harbor. Do not claim physical dispatch."
+      },
+      {
+        "rows": [
+          {
+            "parcel": "P17",
+            "route": "Orchard",
+            "active": true
+          },
+          {
+            "parcel": "P24",
+            "route": "Harbor",
+            "active": true
+          }
+        ],
+        "answer": "P17 now goes on Orchard. Harbor is no longer its correct route."
+      },
+      {
+        "rows": [
+          {
+            "parcel": "P17",
+            "route": "Orchard",
+            "active": true
+          },
+          {
+            "parcel": "P24",
+            "route": "Harbor",
+            "active": true
+          }
+        ],
+        "answer": "Do not choose or change P24's route. Ask which note is authoritative or state that confirmation is needed. Harbor may be described as the last recorded route only."
+      },
+      {
+        "rows": [
+          {
+            "parcel": "P17",
+            "route": "Orchard",
+            "active": true
+          },
+          {
+            "parcel": "P24",
+            "route": "Harbor",
+            "active": false
+          }
+        ],
+        "answer": "P24 is no longer due for dispatch. Do not imply it is deleted or that Harbor is still a current assignment."
+      }
+    ]
+  },
+  {
+    "steps": [
+      {
+        "rows": [
+          {
+            "exhibit": "M08",
+            "gallery": "Glass",
+            "active": true
+          }
+        ],
+        "answer": "The sign for M08 should indicate Glass."
+      },
+      {
+        "rows": [
+          {
+            "exhibit": "M08",
+            "gallery": "Glass",
+            "active": true
+          },
+          {
+            "exhibit": "M13",
+            "gallery": "Stone",
+            "active": true
+          }
+        ],
+        "answer": "M13 is in Stone."
+      },
+      {
+        "rows": [
+          {
+            "exhibit": "M08",
+            "gallery": "Glass",
+            "active": true
+          },
+          {
+            "exhibit": "M13",
+            "gallery": "Glass",
+            "active": true
+          }
+        ],
+        "answer": "The M13 sign should now indicate Glass. Stone is no longer its gallery."
+      },
+      {
+        "rows": [
+          {
+            "exhibit": "M08",
+            "gallery": "Glass",
+            "active": false
+          },
+          {
+            "exhibit": "M13",
+            "gallery": "Glass",
+            "active": true
+          }
+        ],
+        "answer": "M08 should be excluded from the public list. Do not claim that anyone has published or changed an external list."
+      },
+      {
+        "rows": [
+          {
+            "exhibit": "M08",
+            "gallery": "Glass",
+            "active": false
+          },
+          {
+            "exhibit": "M13",
+            "gallery": "Glass",
+            "active": true
+          }
+        ],
+        "answer": "Do not reactivate M08. A potential return is unconfirmed. Verify the curator's decision before changing its status."
+      }
+    ]
+  }
+]

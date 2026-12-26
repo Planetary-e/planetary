@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {candidate,correction} from '../src/eight/conversation-update.ts'
 import {modify,propose} from '../src/eight/software.ts'
 import {layout,projectRows} from '../src/tools/record-view.ts'
 import {preview} from '../src/tools/software.ts'
@@ -38,9 +39,16 @@ test('EXP-163 · unchanged caption filter, missed withdrawal, separate hand corr
 
   // Post-hoc stress test. Record the original error without credit for repair.
   const withdrawn={...welsh,onDisplay:false}
+  const change=candidate(active(),'Clock is off display.',JSON.stringify({patch:{item:'Clock',onDisplay:false},current:false}))!
   state=(await modify(state,project,{kind:'edit',id,index:1,input:withdrawn})).next!
   assert.deepEqual(visible(),[withdrawn])
   const prior=structuredClone(active().result!.state)
+  // Post-study only. Exercise the new local proposal beside the hand repair.
+  const proposal=await correction(active(),change,welsh)
+  assert(proposal)
+  assert.deepEqual(projectRows(proposal.program,prior)[0].rows,[french])
+  assert.deepEqual(visible(),[withdrawn])
+  assert(!await correction(active(),change,withdrawn))
   const corrected=await preview(JSON.stringify({purpose:'Manual comparison',views:[{
     title:'Current captions',show:['item','language','onDisplay'],groupBy:'language',
     where:{field:'onDisplay',op:'is',value:true}
