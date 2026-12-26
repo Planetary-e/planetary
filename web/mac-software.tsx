@@ -79,7 +79,9 @@ export function SoftwarePanel({book,act,guest,selected,draft}:Props){
       <small>{previous?'Update':'New tool'} · Preview · {language(offer.program.runtime)}</small>
       <strong>{offer.program.name}</strong>
       {offer.origin&&<small>Blank copy from another project. Its entries expire if the original is removed or rolled back past this version.</small>}
-      {offer.learnedFrom&&<p>You’ve done similar work three times. This version matched two earlier answers. Check the example before keeping it.</p>}
+      {offer.learnedFrom&&<p>{offer.program.runtime==='records-1'?
+        'This filter matched three answers in this conversation. Check the rule before keeping it. No entries are copied.':
+        'You’ve done similar work three times. This version matched two earlier answers. Check the example before keeping it.'}</p>}
       {offer.program.runtime==='records-1'&&<RecordPreview offer={offer} previous={blocked?undefined:previous}/>}
       <details>
         <summary>Example inputs and code</summary>

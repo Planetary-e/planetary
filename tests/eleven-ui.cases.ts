@@ -9,6 +9,8 @@ import {firstOwner} from '../scripts/first-owner.ts'
 import {probe,roleProbe} from '../src/eight/qualification.ts'
 
 // A scripted author checks the actual app and local execution. No inference or external delivery.
+const batches=[1,2,3].map(n=>'Which parcels weigh below four? Just references. '+JSON.stringify(
+  [{parcel:'PX'+n,mass:n},{parcel:'PY'+n,mass:n+6}]))
 const original='Make a tool to collect weekly answers.'
 const requests=[original,'Give me a second tool to find unavailable rooms.','Group weekly answers by urgency.',guestObjective]
 const names=['Weekly answers','Room availability','Weekly answers']
@@ -39,8 +41,17 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
     macConnection:()=>({status:()=>({state:'authorized',profile:'fixture',models:['sample'],displayNames:{sample:'Synthetic'}}),
       async start(){throw Error()},async discover(){return ['sample']},
       async generate(input){
-        calls++
         const prompt=input.text
+        const qualifying=[probe('planning'),probe('understanding'),probe('classification'),roleProbe('verification')].includes(prompt)
+        if(!qualifying)calls++
+        if(initial===-1&&prompt.includes('Return only JSON with decision')){
+          const {objective,history}=JSON.parse(prompt.split('\n').at(-1)!)
+          const third=objective===batches[2]
+          assert.equal(prompt.includes('only on accept, consider'),third)
+          if(third)assert.deepEqual(history.map((h:{user:string})=>h.user),batches.slice(0,2))
+          const feedback=third?JSON.stringify({name:'Light parcels',id:'parcel',field:'mass',op:'before',value:4}):'none'
+          return {text:JSON.stringify({decision:'accept',feedback}),input:20,output:12}
+        }
         const fixed=prompt===probe('planning')?'{"answer":"10:20","evidence":["A","B","C"]}':
           prompt===probe('understanding')?'{"answer":"wording","evidence":["B"]}':
           prompt===probe('classification')?'{"answer":"compare","evidence":["B"]}':
@@ -50,6 +61,11 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
           prompt.includes('Return only JSON with decision')?'{"decision":"accept","feedback":"none"}':''
         if(fixed)return {text:fixed,input:20,output:12}
         const {objective,software}=JSON.parse(prompt.split('\n').at(-1)!)
+        if(initial===-1){
+          const n=batches.indexOf(objective)+1
+          assert(n)
+          return {text:JSON.stringify({action:'answer',proposal:'PX'+n,evidence:'none',question:'none',next:'none'}),input:20,output:12}
+        }
         const index=requests.indexOf(objective)
         assert(index>=0)
         const text=JSON.stringify(software?
@@ -89,7 +105,7 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
       await page.getByRole('region',{name:'Proposed tool'}).waitFor({state:'hidden'})
       await press('Close actions')
     }
-    await make(initial)
+    if(initial>=0)await make(initial)
     await run(page,make,()=>calls,app.url)
     assert.deepEqual(errors,[])
   }finally{
@@ -307,4 +323,28 @@ test('Astra kit tool · a private guest return updates one existing entry only a
     assert.equal(await page.getByText('Owner-only-17',{exact:true}).count(),0)
     assert.equal(count(),calls)
   },3)
+})
+
+test('Unsolicited view · the third answer arrives unchanged and the optional filter needs approval',{timeout:45000},async()=>{
+  await rehearsal(async(page,_,count)=>{
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    const before=count()
+    for(const [index,batch] of batches.entries()){
+      const composer=page.locator('.compose textarea')
+      await composer.fill(batch)
+      await composer.press('Enter')
+      if(!index)await press('Use ChatGPT and send')
+      await page.getByText('PX'+(index+1),{exact:true}).first().waitFor()
+    }
+    await page.getByText(/Actions.*Review suggestion/).first().waitFor()
+    assert.equal(count()-before,12)
+    await press('Project actions')
+    const offer=page.getByRole('region',{name:'Proposed tool'})
+    await offer.getByText('Light parcels',{exact:true}).first().waitFor()
+    assert((await offer.innerText()).includes('Mass is below 4'))
+    await press('Keep this tool')
+    await page.getByText('Your first entry will appear here.').waitFor()
+    await press('Close actions')
+    assert.equal(count()-before,12)
+  },-1)
 })

@@ -100,3 +100,7 @@ export function firstViewChange(from:Definition,to:Definition,state:State){
   })
   return {added,removed,total}
 }
+
+// A record operation is optional output from an already necessary review.
+// No extra call, ledger read, shared rows, arbitrary code or guest rights.
+export const suggestView=' After judging the answer independently, only on accept, consider whether the last two requests and this one repeatedly select items from structured records by the same explicit rule. Skip changing criteria, ambiguous or one-off tasks. If stable, put a compact JSON string in feedback with exactly name (short neutral tool title), id (identifier field), field (different filter field), op (is, atLeast, before or contains) and value (typed literal). Use original keys. Do not copy personal details or records. Otherwise feedback is none. Never change the answer to fit a rule.'
