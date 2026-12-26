@@ -53,6 +53,8 @@ The check uses the chosen view on the pasted range alone. Closing clears the pre
 
 ## Check the implementation
 
+[EXP-163](experiments/EXP-163.md) found one partially useful suggestion across three ordinary professional conversations. A displayed rule can ignore a field that the form collects. Try a cancellation and a correction before relying on any view.
+
 [EXP-161](experiments/EXP-161.md) preserved all sixteen direct answers on structured requests. Three unsolicited tools worked on new rows, with no evidence yet of a net time saving.
 
 [Two isolated nodes](alpha-11-exchange.md) can rehearse sending only a result or exchanging a checked arithmetic definition. This test is separate from the record form and requires a prepared Mac.
