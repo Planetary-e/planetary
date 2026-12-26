@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {specialists} from '../src/eight/specialists.ts'
 import {nodeAgent} from '../src/eight/node-agent.ts'
 import {display,change,fresh} from '../src/objective/workspace.ts'
 import {execution} from '../src/eight/execution.ts'
@@ -174,4 +175,15 @@ test('Restart restores approved records without the pending change or disclosure
   thread.splice(1,1)
   assert(!restored.snapshot().software)
   await restored.close()
+})
+
+test('A reviewer patch cannot become a specialist brief or consultation history',async()=>{
+  let calls=0
+  const loop=specialists(()=>({async choose(){
+    calls++
+    return JSON.stringify({decision:'consult',feedback:JSON.stringify({patch:{item:'Deck'},current:true})})
+  }}),()=>{},()=>assert.fail('Consultation disclosed'))
+  await assert.rejects(loop.engine('reviewer').choose({instructions:'Review',data:'{}'},new AbortController().signal),/specialist brief/)
+  assert.equal(calls,1)
+  assert.deepEqual(loop.done,[])
 })
