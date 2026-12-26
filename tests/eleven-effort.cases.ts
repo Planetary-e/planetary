@@ -104,3 +104,42 @@ test('Quick routing is project and model specific, owner controlled, device only
   assert(!queue.quickReplies(project,route))
   await queue.close()
 })
+
+test('A handoff can explain an approval boundary but cannot perform an action',async()=>{
+  const question='Which audience should receive the draft?'
+  const objective='Publish this: Saturday workshop'
+  const never:Engine={async choose(){assert.fail('Permission cannot start a worker')}}
+  for(const enabled of [false,true]){
+    const result=await dispatch({
+      talker:{async choose(){return '{"mode":"delegate","reply":""}'}},
+      judge:{async choose(){return JSON.stringify({route:'permission',question})}},
+      doer:never,reviewer:never
+    },()=>({objective,knowledge:[]}),new AbortController().signal,()=>{},undefined,undefined,{
+      message:objective,effort:enabled?effort(objective,[]):undefined,reply(){},
+      work:async()=>assert.fail('No work permitted')
+    })
+    assert.equal(result.route,'permission')
+    assert.match(result.text,/No action was taken/)
+    assert.equal(result.question,enabled?question:undefined)
+    assert(!result.work)
+  }
+})
+
+test('Cancellation and changed inputs discard even a complete Talker reply',async()=>{
+  for(const cancel of [true,false]){
+    const controller=new AbortController()
+    let objective=text
+    const never:Engine={async choose(){assert.fail('No further inference')}}
+    await assert.rejects(dispatch({
+      talker:{async choose(){
+        if(cancel)controller.abort()
+        else objective='Changed task'
+        return reply
+      }},
+      judge:never,doer:never,reviewer:never
+    },()=>({objective,knowledge:[]}),controller.signal,()=>{},undefined,undefined,{
+      message:text,effort:'short',reply(){assert.fail('Stale answer')},
+      work:async()=>assert.fail('Stale work')
+    }),cancel?/abort/i:/Inputs changed/)
+  }
+})
