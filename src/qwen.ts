@@ -1,4 +1,4 @@
-import {recordInstructions,suggestBlank,suggestView} from './tools/record-view.ts'
+import {updatePrompt,recordInstructions,suggestBlank,suggestView} from './tools/record-view.ts'
 import { limits,outputs,prompt,type Job } from './seven.ts'
 // A private, short-lived inference process. No caller-supplied path, URL or model.
 import { createHash, randomUUID, randomBytes } from 'node:crypto'
@@ -264,7 +264,7 @@ function format(input:unknown, config:Reasoning,collaboration=false) {
   const limit = collaboration?24000:planning ? briefBytes + (config.loop ? 7200 : 3600) : 3600
   const authoring=mode==='work'&&typeof instructions==='string'&&instructions.includes(' To create a reusable interactive tool use build ')
   // Count the fixed record grammar once, outside the existing variable budget.
-  const suggest=mode==='reflection'&&typeof instructions==='string'&&[suggestView,suggestBlank].find(s=>instructions.includes(s))
+  const suggest=mode==='reflection'&&typeof instructions==='string'&&[suggestView,suggestBlank,updatePrompt].find(s=>instructions.includes(s))
   const grammar=authoring&&instructions.includes(recordInstructions)?Buffer.byteLength(recordInstructions):
     suggest?Buffer.byteLength(suggest):0
   requireThat(typeof instructions==='string' && Buffer.byteLength(instructions)<=grammar+(authoring?2500:1800) &&

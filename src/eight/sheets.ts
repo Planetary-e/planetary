@@ -46,7 +46,10 @@ export function pruneShelf(shelf:Shelf,thread:ProjectTurn[],time:number,origins=
     }
     const list=slots(shelf.software).filter(s=>live(s.active))
     for(const slot of list)if(!live(slot.previous))delete slot.previous
-    shelf.software=pack(list,live(shelf.software.offer)?shelf.software.offer:undefined)
+    const offer=shelf.software.offer
+    const stale=offer?.repairOf&&!list.some(s=>digest(s.active)===offer.repairOf)
+    if(stale)changed=true
+    shelf.software=pack(list,!stale&&live(offer)?offer:undefined)
   }
   return changed
 }

@@ -1,5 +1,5 @@
-import {updatePrompt,type UpdateChannel} from './conversation-update.ts'
-import {suggestBlank,suggestView} from '../tools/record-view.ts'
+import type {UpdateChannel} from './conversation-update.ts'
+import {updatePrompt,suggestBlank,suggestView} from '../tools/record-view.ts'
 import {blankView,discovery,replay,recurringRows,reviewView} from './tool-discovery.ts'
 import {PythonFailure} from '../tools/software-host.ts'
 import {author,preview,runtimeFor,type Preview} from '../tools/software.ts'
@@ -202,6 +202,8 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
       if((eligible||fields)&&review?.decision==='accept'&&typeof review.feedback!=='string')review.feedback='none'
       exact(review,'decision,feedback')
       requireThat(['accept','revise','ask'].includes(review.decision)&&typeof review.feedback==='string')
+      if(fields&&review.decision!=='accept'&&/["']patch["']\s*:/i.test(review.feedback))
+        review.feedback='Clarify the facts before proposing a change.'
       actions.push('reviewed')
       const flaw=restatement(message,[...evidence.knowledge,...notes],candidate.proposal)
       if(review.decision==='ask'){block(line(review.feedback,320));return}

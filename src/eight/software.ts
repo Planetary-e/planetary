@@ -11,9 +11,9 @@ import type {Shelf} from './sheets.ts'
 export type Instance={learnedFrom?:string[],id:string,fingerprint:string,program:Definition,source:string,until:number,runs:number,result?:Result,
   disabled?:boolean,ms?:number,edition?:number,ancestors?:string[],link?:Link,origin?:string}
 type Slot={active?:Instance,previous?:Instance}
-export type SoftwareBook=Slot&{targets?:{id:string,goal:string}[],offer?:(Instance&{example:Inputs,text:string}),others?:Slot[]}
+export type SoftwareBook=Slot&{chat?:import('./record-assist.ts').AssistView,targets?:{id:string,goal:string}[],offer?:(Instance&{repairOf?:string,example:Inputs,text:string}),others?:Slot[]}
 export type GuestAction={kind:'invite',id:string,to:string,question:string,blank:boolean}|{kind:'reply',id:string,raw:string}|{kind:'revoke',id:string}
-export type SoftwareAction=GuestAction|{kind:'reuse',id:string,target:string}|{kind:'link',id:string,query:string,first:number,second:number}|{kind:'unlink',id:string}|{kind:'adopt'|'undo'|'forget'|'dismiss'|'reset'|'toggle',id:string}|
+export type SoftwareAction=import('./record-assist.ts').AssistAction|GuestAction|{kind:'reuse',id:string,target:string}|{kind:'link',id:string,query:string,first:number,second:number}|{kind:'unlink',id:string}|{kind:'adopt'|'undo'|'forget'|'dismiss'|'reset'|'toggle',id:string}|
   {kind:'run',id:string,input:Inputs}|{kind:'edit',id:string,index:number,input:Inputs}|{kind:'remove',id:string,index:number}
 
 // The primary slot stays readable by Alpha 10. Only the book has a pending review.
@@ -38,6 +38,7 @@ function moveRecords(from:Instance,to:Instance){
   if(from.result)to.result=summarize(to.program,records(from.program,from.result.state))
   else delete to.result
   to.until=Math.min(from.until,to.until)
+  if(from.learnedFrom?.length)to.learnedFrom=[...new Set([...to.learnedFrom??[],...from.learnedFrom])]
 }
 export async function modify(prior:Shelf|undefined,project:string,action:SoftwareAction):Promise<{next?:Shelf,blank?:never}>{
   requireThat(prior&&prior.project===project&&action)
@@ -50,8 +51,9 @@ export async function modify(prior:Shelf|undefined,project:string,action:Softwar
     requireThat(offer&&offer.id===action.id)
     if(action.kind==='adopt'){
       requireThat(offer.fingerprint===digest(offer.program))
-      const {example,text,...fresh}=offer
+      const {example,text,repairOf,...fresh}=offer
       const slot=list.find(s=>toolKey(s.active!.program.name)===toolKey(fresh.program.name))
+      if(repairOf)requireThat(slot?.active&&digest(slot.active)===repairOf,'These entries changed. Review the rule again.')
       if(slot?.active){
         const old=slot.active
         requireThat(!fresh.origin,'Choose a distinct name for this copy.')
@@ -123,6 +125,7 @@ export async function modify(prior:Shelf|undefined,project:string,action:Softwar
     }
   }
   for(const {active} of list)if(active?.link&&!list.some(s=>s.active?.id===active.link!.query))delete active.link
+  if(offer?.repairOf&&!list.some(s=>s.active&&digest(s.active)===offer!.repairOf))offer=undefined
   next.software=pack(list,offer)
   return {next:next.active||next.previous||next.offer||next.software||next.guard?next:undefined}
 }

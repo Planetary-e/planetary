@@ -5,9 +5,8 @@ import {preview,type Definition,type Inputs} from '../tools/software.ts'
 import {summarize} from '../tools/records.ts'
 import type {Instance} from './software.ts'
 
-export type UpdateChannel={fields:()=>Definition['fields']|undefined,receive:(feedback:string)=>void}
+export type UpdateChannel={signal?:AbortSignal,fields:()=>Definition['fields']|undefined,receive:(feedback:string)=>void}
 export type Change={input:Inputs,index?:number,visible:boolean,current:boolean}
-export const updatePrompt=' Independently review the answer first. On accept only, optionally suggest a single record change from the latest owner message. For an explicit new fact, correction or withdrawal, give feedback as a JSON string under 280 UTF-8 bytes with exactly patch (object using the fields below, including the first field as the exact identifier copied from the latest message) and current (boolean, whether the item is still in scope after the change). Use only stated facts. Include all known fields for a new item, only changed fields plus identifier for an edit. Mark a withdrawal inactive, retain the identifier. No guessing, instructions or actions. For uncertainty, questions without an update, multiple items or an unrelated request use none. Fields in order: '
 
 export function identity(fields:Definition['fields']){
   const key=Object.keys(fields)[0]
@@ -49,9 +48,9 @@ export function candidate(active:Instance,message:string,feedback:string):Change
 }
 
 // A repair is a separate, inspectable proposal, never a side effect of a save.
-// Preserve all other observed memberships. Abstain on ambiguous predicates.
-export async function correction(active:Instance,change:Change){
-  if(!change.visible||change.current||change.index===undefined)return
+// Never hide another visible row. Newly included groups need explicit review.
+export async function correction(active:Instance,change:Change,before:Inputs|undefined){
+  if(!before||!change.visible||change.current||change.index===undefined)return
   const {program}=active
   const spec=layout(program)
   const [first]=spec.views
@@ -59,10 +58,10 @@ export async function correction(active:Instance,change:Change){
   if(spec.views.length!==1||spec.guest||first.groupBy||!previous||previous.op!=='is'||
     program.fields[previous.field]!=='string'||!first.show.includes(previous.field))return
   const rows=records(program,active.result!.state)
-  if(rows.length<2)return
-  const options=Object.keys(program.fields).filter(k=>program.fields[k]==='boolean'&&change.input[k]===false&&
-    rows.some(r=>r[k]===true)&&rows.every((r,i)=>i===change.index||r[k]===(r[previous.field]===previous.value)))
-  if(options.length!==1)return
+  if(rows.length<2||before[previous.field]!==change.input[previous.field])return
+  const options=Object.keys(program.fields).filter(k=>program.fields[k]==='boolean'&&before[k]===true&&change.input[k]===false&&
+    rows.some(r=>r[k]===true)&&rows.every((r,i)=>i===change.index||r[previous.field]!==previous.value||r[k]===true))
+  if(options.length!==1||!first.show.includes(options[0]))return
   const view={title:'Current entries',show:first.show,groupBy:previous.field,where:{field:options[0],op:'is',value:true}}
   const code=JSON.stringify({purpose:'Suggested after an inactive entry stayed visible. Check the grouping and rule before accepting.',views:[view]})
   const example=Object.fromEntries(Object.entries(program.fields).map(([k,t])=>[k,t==='string'?'Example':t==='boolean'?false:0]))

@@ -8,7 +8,7 @@ import {SymbolIcon as Icon} from './mac-art.tsx'
 import './mac-records.css'
 
 export type {Guest}
-type Props={active:NonNullable<SoftwareBook['active']>,act:(action:SoftwareAction)=>void,guest?:Guest,draft?:(value:string)=>void}
+type Props={chat?:SoftwareBook['chat'],active:NonNullable<SoftwareBook['active']>,act:(action:SoftwareAction)=>void,guest?:Guest,draft?:(value:string)=>void}
 const label=(key:string)=>key.replace(/_/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^[a-z]/,s=>s.toUpperCase())
 const display=(value:Inputs[string])=>typeof value==='boolean'?value?'Yes':'No':String(value)
 function disclosure(fields:Definition['fields'],guest:string[]){
@@ -207,7 +207,38 @@ function Revision({active,draft}:Props){
   </div>
 }
 
-export function Records({active,act,guest,draft}:Props){
+function ConversationUpdates({active,act,chat}:Props){
+  const {id,program}=active
+  if(!chat?.eligible.includes(id)||chat.id&&chat.id!==id)return null
+  const fields=Object.keys(program.fields)
+  if(!chat.id)return <details className="record-change">
+    <summary>Suggest updates from chat</summary>
+    <p>{chat.cloud?'ChatGPT will receive these field names and types with your project messages.':'Your local model will use these fields with your project messages.'} This feature sends no saved rows. Details you type in chat still follow your chat settings.</p>
+    <strong>{disclosure(program.fields,fields)}</strong>
+    <p>Use {label(fields[0])} to match an entry. Review each suggestion before saving. Ends when you leave this project or restart.</p>
+    <button onClick={()=>act({kind:'watch',id})}>Enable suggestions</button>
+  </details>
+  const pending=chat.pending
+  const prior=pending?.index===undefined?undefined:records(program,active.result?.state??{})[pending.index]
+  return <section className="record-change" aria-label="Chat updates">
+    {pending?<div>
+      <strong>{prior?'Update this entry?':'Add this entry?'}</strong>
+      <p className="tool-output">{pending.message}</p>
+      {prior&&<><small>Before</small><Values row={prior}/></>}
+      <small>Proposed</small><Values row={pending.input}/>
+      <p>{pending.visible?'This will appear in':'This will be hidden from'} “{layout(program).views[0].title}”.</p>
+      {pending.visible!==pending.current&&<p role="alert">The view and the suggested status disagree. Check the rule before relying on this list. Saving changes only the entry.</p>}
+      <div className="exec-buttons">
+        <button onClick={()=>act({kind:'ignoreUpdate',id})}>Discard suggestion</button>
+        <button className="primary" onClick={()=>act({kind:'applyUpdate',id})}>Save suggested entry</button>
+      </div>
+      <small>Another message will clear this suggestion. Removing a message used to save an entry removes the whole tool and its records.</small>
+    </div>:<strong>Chat suggestions on · {chat.cloud?'ChatGPT':'This Mac'}</strong>}
+    <button onClick={()=>act({kind:'unwatch',id})}>Stop suggestions</button>
+  </section>
+}
+
+export function Records({active,act,guest,draft,chat}:Props){
   const [choice,choose]=useState(0)
   const [query,search]=useState('')
   const [edit,write]=useState<{index?:number,initial:Inputs}>()
@@ -230,7 +261,9 @@ export function Records({active,act,guest,draft}:Props){
   return <div className="records">
     <p>{spec.purpose}</p>
     {edit?<Editor active={active} act={act} guest={request?guest:undefined} {...edit} cancel={()=>write(undefined)}/>:<>
-      {spec.guest&&<Invitation active={active} act={act} guest={guest} fields={spec.guest}
+      {!guest&&<ConversationUpdates active={active} act={act} chat={chat}/>}
+      {spec.guest&&chat?.id&&<small>Stop chat suggestions before inviting a guest.</small>}
+      {spec.guest&&!chat?.id&&<Invitation active={active} act={act} guest={guest} fields={spec.guest}
         review={()=>write({initial:guest?.reply??{}})}/>}
       <div role="group" aria-label="Views" className="record-tabs">
         {views.map(({title,rows},i)=><button key={i} aria-pressed={i===choice} onClick={()=>{choose(i);search('');confirm(undefined)}}>
