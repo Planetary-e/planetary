@@ -1,6 +1,6 @@
 import {shape} from '../tools/contract.ts'
 import {pastedRows} from '../tools/pasted-rows.ts'
-import {projectRows} from '../tools/record-view.ts'
+import {blankPurpose,projectRows} from '../tools/record-view.ts'
 import {hour,requireThat} from '../policy.ts'
 import {execute,preview,type Definition,type Inputs} from '../tools/software.ts'
 import {conversationText,type ProjectTurn} from './mac-roles.ts'
@@ -122,5 +122,30 @@ export async function reviewView(pair:ProjectTurn[],message:string,answer:string
     excluded+=inputs.length-result.length
   }
   requireThat(distinct.size===3&&selected>0&&excluded>0)
+  return {...tool,learnedFrom:pair.map(fingerprint)}
+}
+
+// No corresponding source rows exist in ordinary prose. A proposal is a
+// hypothesis only. Test the interpreter on neutral data, never inferred facts.
+export async function blankView(pair:ProjectTurn[],feedback:string,signal:AbortSignal){
+  signal.throwIfAborted()
+  requireThat(pair.length===2&&Buffer.byteLength(feedback)<=400)
+  const spec=JSON.parse(feedback)
+  shape(spec,'field,fields,name,op,value')
+  const {name,fields,field,op,value}=spec
+  requireThat(fields&&typeof fields==='object'&&!Array.isArray(fields)&&
+    typeof field==='string'&&Object.hasOwn(fields,field)&&typeof name==='string'&&name.trim()&&
+    Object.values(fields).every(t=>t==='string'||t==='number'||t==='boolean'))
+  const show=Object.keys(fields)
+  requireThat(show.length>=2&&show.length<=5)
+  const code=JSON.stringify({purpose:blankPurpose,views:[{title:name,show,where:{field,op,value}}]})
+  const example=Object.fromEntries(show.map(k=>[k,fields[k]==='boolean'?false:fields[k]==='number'?0:'Example']))
+  const tool=await preview(code,name,example,signal,'records-1')
+  // An accepted suggestion must be able to separate at least two inputs.
+  const other=typeof value==='boolean'?!value:typeof value==='number'?
+    value+(op==='before'||op==='atLeast'?-1:1):value==='A'?'B':'A'
+  const rows=[{...example,[field]:value},{...example,[field]:other}]
+  requireThat(projectRows(tool.program,{rows})[0].rows.length===1)
+  signal.throwIfAborted()
   return {...tool,learnedFrom:pair.map(fingerprint)}
 }
