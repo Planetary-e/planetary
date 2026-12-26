@@ -15,7 +15,29 @@ For an existing record, choose **All entries** and **Review update** on the corr
 
 Keep the active project and local session open for this rehearsal. Invitations last at most 30 minutes and end on restart, lost scope or changes to the requested installation. Pending responses are volatile. The export contains an access link. Delete test downloads after the rehearsal. Nothing is sent to a real address. A desktop loopback link cannot reach a remote client. The Mac app checks the selected invitation with its local owner service before asking the default browser to open it. Native smoke tests cover URL screening. The browser test checks the service approval and guest exchange separately. Opening the physical browser from the installed app remains unverified. WhatsApp remains a separate workstream.
 
+## From an answer to a reusable view
+
+Try a fictional project with the same approved ChatGPT route. Ask “Which parcels weigh below four? Just references.” with each of these batches in three separate messages. This narrow preview needs structured rows in the conversation. These are sample inputs, separate from the study.
+
+```text
+[{"parcel":"A","mass":2},{"parcel":"B","mass":6}]
+[{"parcel":"C","mass":8},{"parcel":"D","mass":3}]
+[{"parcel":"E","mass":1},{"parcel":"F","mass":4}]
+```
+
+Read each answer in the conversation. If **Actions · Review suggestion** appears, open project actions and check the rule, especially whether four is included. Dismiss it if wrong. **Keep this tool** starts with no entries. Use **Check a spreadsheet** on an active records tool. Copy a range with its exact headers, for example the following tab-separated cells. With the intended rule only G should appear.
+
+```text
+parcel	mass
+G	3
+H	4
+```
+
+The check uses the chosen view on the pasted range alone. Closing clears the preview. It does not update saved entries, send messages, request inference or count as a saved run. Use plain cells, one row per line with no blanks, quoted cells or thousands separators. Pasting over 100 rows or 16 KB is refused. A saved tool can be paused or removed. If you already have this filter in a spreadsheet, keep using it.
+
 ## Check the implementation
+
+[EXP-161](experiments/EXP-161.md) preserved all sixteen direct answers on structured requests. Three unsolicited tools worked on new rows, with no evidence yet of a net time saving.
 
 [Two isolated nodes](alpha-11-exchange.md) can rehearse sending only a result or exchanging a checked arithmetic definition. This test is separate from the record form and requires a prepared Mac.
 
