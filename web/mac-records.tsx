@@ -41,8 +41,9 @@ export function RecordPreview({offer,previous}:{offer:NonNullable<SoftwareBook['
     <p>{spec.purpose}</p>
     {spec.purpose===blankPurpose&&<small>Fields · {disclosure(offer.program.fields,Object.keys(offer.program.fields))}</small>}
     <div className="record-tabs">{spec.views.map((v,i)=><span key={i}>{v.title}</span>)}</div>
-    {spec.views.map(({title,where})=>where&&<small key={title}>
+    {spec.views.map(({title,where,groupBy})=>where&&<small key={title}>
       <strong>{title}</strong> · {label(where.field)} {{is:'is',atLeast:'is at least',before:'is below',contains:'contains'}[where.op]} {display(where.value)}
+      {groupBy&&' · Group by '+label(groupBy)}
     </small>)}
     {previous&&<ChangePreview previous={previous} program={offer.program}/>}
     {spec.guest&&<small>You can ask for {disclosure(offer.program.fields,spec.guest)}. Keeping this tool sends nothing.</small>}

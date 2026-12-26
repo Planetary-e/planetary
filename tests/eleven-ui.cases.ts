@@ -54,7 +54,7 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
           const third=objective===notes[2]
           assert.equal(prompt.includes('propose a blank private tool'),third)
           const feedback=third?JSON.stringify({name:'Awaiting collection',fields:{item:'string',collected:'boolean'},
-            field:'collected',op:'is',value:false}):'none'
+            field:'collected',op:'is',value:false,groupBy:'item'}):'none'
           return {text:JSON.stringify({decision:'accept',feedback}),input:20,output:12}
         }
         if(initial===-1&&prompt.includes('Return only JSON with decision')){
@@ -398,6 +398,7 @@ test('Conversation · review a blank suggestion without importing the people or 
     const offer=page.getByRole('region',{name:'Proposed tool'})
     await offer.locator('p').filter({hasText:'No past answers or entries have been verified'}).waitFor()
     const details=await offer.innerText()
+    assert(details.includes('Group by Item'))
     assert(details.includes('Fields · Item (text), Collected (yes or no)'))
     assert(!/matched three answers|scarf|umbrella|hat\./i.test(details))
     await press('Keep this tool')
