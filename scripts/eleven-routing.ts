@@ -11,8 +11,8 @@ import {meter} from './eleven-preserve.ts'
 import type {Ask} from './eleven-discovery.ts'
 
 export async function routing(ask:Ask,record:(r:object)=>void){
-  const bytes=readFileSync(new URL('./eleven-confirm.json',import.meta.url))
-  assert.equal(createHash('sha256').update(bytes).digest('hex'),'13405735516d91363bf595c24cfd1bd3faa241fff2fddacdca6ca298450aa8ec')
+  const bytes=readFileSync(new URL('./eleven-handoffs.json',import.meta.url))
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),'c3214d4dd04e9fe5d7c428638f6b3bcfe66207addc29601a1e42ffbfd398722e')
   const bank:{messages:string[]}[]=JSON.parse(bytes.toString())
   const arms=['direct','standard','adaptive'],route='research'
   for(const [owner,{messages}] of bank.entries()){

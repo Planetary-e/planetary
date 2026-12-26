@@ -271,7 +271,7 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
         // issue a tool call. All other roles keep the ordinary agent loop.
         const talker=item.effort==='short'?infer('talker'):engine('talker')
         const result=await dispatch({talker,judge:engine('judge'),doer:engine('doer'),reviewer:engine('reviewer')},
-          read,signal,stage=>{item.stage=stage;item.operation=undefined},item.id,undefined,{message,effort:item.effort,work:workLoop,reply(text){read();item.talker=text}})
+          read,signal,stage=>{item.stage=stage;item.operation=undefined},item.id,undefined,{message,effort:item.effort,handoff:purpose==='project'?'status':undefined,work:workLoop,reply(text){read();item.talker=text}})
         read()
         if(done.length){
           result.work??={kind:'answer',actions:[]}

@@ -74,7 +74,7 @@ async function isolated(root:string,job:{messages:{content:string}[],response_fo
   const events=res.stdout.trim().split('\n').filter(Boolean).map(s=>JSON.parse(s))
   const rows=events.filter(e=>e.type==='item.completed'&&e.item.type==='agent_message')
   const u=events.find(e=>e.type==='turn.completed')?.usage
-  if(process.argv[2]==='ten-numbers'||['eleven-fresh','eleven-updates','eleven-confirm'].includes(process.argv[2]))console.error(JSON.stringify({messages:rows.length,
+  if(process.argv[2]==='ten-numbers'||['eleven-fresh','eleven-updates','eleven-handoffs'].includes(process.argv[2]))console.error(JSON.stringify({messages:rows.length,
     other:events.filter(e=>e.item&&!['agent_message','reasoning'].includes(e.item.type)).length,
     input:u?.input_tokens,output:u?.output_tokens,complete:!!u}))
   requireThat(rows.length===1&&u&&
@@ -161,7 +161,7 @@ if(import.meta.main){
   }
   const ordinary=set==='ten-ordinary'||set==='ten-ordinary-b'
   const language=ordinary||set==='ten-parity'||set==='ten-language'||set==='ten-replication'
-  if((language||set==='eleven-confirm'||set==='eleven-updates'||set==='eleven-fresh'||set==='eleven-prose'||set==='eleven-personal'||set==='eleven-controls'||set==='eleven-guest'||set==='eleven-next'||set==='eleven-compare'||set==='eleven-discovery'||set==='ten-software'||set==='ten-python'||set==='ten-discover'||set==='ten-numbers'||set==='ten-design'||Object.hasOwn(studies,set))&&process.argv.length===4&&['--check-allowance','--send-synthetic-only'].includes(permission)){
+  if((language||set==='eleven-handoffs'||set==='eleven-updates'||set==='eleven-fresh'||set==='eleven-prose'||set==='eleven-personal'||set==='eleven-controls'||set==='eleven-guest'||set==='eleven-next'||set==='eleven-compare'||set==='eleven-discovery'||set==='ten-software'||set==='ten-python'||set==='ten-discover'||set==='ten-numbers'||set==='ten-design'||Object.hasOwn(studies,set))&&process.argv.length===4&&['--check-allowance','--send-synthetic-only'].includes(permission)){
     const root=mkdtempSync(join(tmpdir(),'planetary-astra-'))
     try{
       const auth=spawnSync('codex',['login','status'],{env,cwd:root,encoding:'utf8'})
@@ -169,11 +169,13 @@ if(import.meta.main){
       if(permission==='--check-allowance'){
         await check(root)
         console.log('ChatGPT allowance check passed. No inference.')
-      }else if(set==='eleven-confirm'||set==='eleven-updates'||set==='eleven-controls'||set==='eleven-personal'||set==='eleven-prose'||set==='eleven-fresh'){
-        const trial=set==='eleven-confirm'?(await import('./eleven-routing.ts')).routing:set==='eleven-updates'?(await import('./eleven-updates.ts')).updates:set==='eleven-fresh'?(await import('./eleven-personal.ts')).freshProse:set==='eleven-prose'?(await import('./eleven-personal.ts')).prose:set==='eleven-controls'?(await import('./eleven-preserve.ts')).controls:(await import('./eleven-personal.ts')).personal
+      }else if(set==='eleven-handoffs'||set==='eleven-updates'||set==='eleven-controls'||set==='eleven-personal'||set==='eleven-prose'||set==='eleven-fresh'){
+        const trial=set==='eleven-handoffs'?(await import('./eleven-routing.ts')).routing:set==='eleven-updates'?(await import('./eleven-updates.ts')).updates:set==='eleven-fresh'?(await import('./eleven-personal.ts')).freshProse:set==='eleven-prose'?(await import('./eleven-personal.ts')).prose:set==='eleven-controls'?(await import('./eleven-preserve.ts')).controls:(await import('./eleven-personal.ts')).personal
+        let attempts=0
         await trial(async job=>{
+          if(set==='eleven-handoffs')requireThat(++attempts<=150,'Study ceiling reached')
           await check(root)
-          if(set==='eleven-confirm'||set==='eleven-updates'||set==='eleven-fresh')job.messages[0].content='One final JSON result only. No commentary or tools. '+job.messages[0].content
+          if(set==='eleven-handoffs'||set==='eleven-updates'||set==='eleven-fresh')job.messages[0].content='One final JSON result only. No commentary or tools. '+job.messages[0].content
           return isolated(root,job,AbortSignal.timeout(120000))
         },row=>console.log(JSON.stringify(row)))
       }else if(set==='eleven-compare'||set==='eleven-next'){
