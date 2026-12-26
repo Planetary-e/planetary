@@ -189,7 +189,7 @@ test('A reviewer patch cannot become a specialist brief or consultation history'
 })
 
 test('Removing a chat source withdraws only dependent rows after manual changes and a rule rollback',async()=>{
-  const {q,send,id,answer,view,thread,active}=await scenario()
+  const {q,send,id,answer,view,thread,active,project,route}=await scenario()
   const manual={item:'Manual',team:'Red',included:true}
   await send({kind:'run',id,input:manual})
   await send({kind:'watch',id})
@@ -204,9 +204,13 @@ test('Removing a chat source withdraws only dependent rows after manual changes 
   await send({kind:'undo',id:repair})
   await send({kind:'run',id,input:{...manual,item:'Extra'}})
   await send({kind:'remove',id,index:0})
+  await send({kind:'watch',id})
+  const inFlight=q.chatChannel(project,route)!
+  assert(inFlight.updates.fields())
   thread.splice(1,1)
   const items=()=>records(active().program,active().result!.state).map(r=>r.item)
   assert.deepEqual(items(),['Book','Extra'])
+  assert(!inFlight.updates.fields())
   thread.splice(1,1)
   assert.deepEqual(items(),['Extra'])
   await send({kind:'reset',id})

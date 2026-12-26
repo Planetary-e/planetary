@@ -57,9 +57,10 @@ export function recordAssist(changed:()=>void){
     let response:string|undefined
     const initial=live()
     if(!initial||session!==watch)return
+    const initialState=digest(initial)
     const valid=()=>{
       const active=live()
-      return session===watch&&active&&active.id===initial.id&&digest(active)===digest(initial)?active:undefined
+      return session===watch&&active&&active.id===initial.id&&digest(active)===initialState?active:undefined
     }
     const updates:UpdateChannel={signal:session.control.signal,fields:()=>valid()?.program.fields,receive:text=>{response=text}}
     return {updates,finish(turn:ProjectTurn){
