@@ -1,3 +1,4 @@
+import {decisionFormat} from './strategy.ts'
 import {preview as previewSoftware,author} from '../tools/software.ts'
 import {tableIn,sheetFor} from '../tools/sheet.ts'
 import {analyze} from '../tools/runner.ts'
@@ -311,7 +312,9 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
       const {history}=JSON.parse(chatSend.text)
       if(history.length)fields.history=history
     }
-    const format=specialist?'Return only JSON with a single string field finding.':schema[key]+
+    const directed=(input as {strategy?:boolean}).strategy===true
+    if(directed)requireThat(key==='judge'&&!specialist&&chatSend&&chatSend.mode!=='once'&&!chatSend.publicOnly)
+    const format=directed?decisionFormat:specialist?'Return only JSON with a single string field finding.':schema[key]+
       (instructions.includes(' For a distinct expert question you may set ')?' The consult option described above is also valid.':'')
     const base=[instructions,format,JSON.stringify(fields)].join('\n')
     // The existing Doer request only. Preserve the old disclosure and byte ceiling.

@@ -61,3 +61,20 @@ test('Strategy cannot grant permissions or promote an action to execution',async
   assert.deepEqual(guard.calls,['judge','reviewer'])
   assert(!guard.result.work?.propose)
 })
+
+test('Revocation or changed inputs during first judgment discard the candidate without review',async()=>{
+  for(const abort of [true,false]){
+    let message='Write a headline.'
+    const controller=new AbortController()
+    const never:Engine={async choose(){assert.fail('stale task continued')}}
+    await assert.rejects(dispatch({
+      talker:never,doer:never,reviewer:never,judge:{async choose(){
+        if(abort)controller.abort()
+        else message='New task.'
+        return choice('compose','Fictional headline')
+      }}
+    },()=>({objective:message,knowledge:[]}),controller.signal,()=>{},undefined,undefined,{
+      strategy:learned,message,reply(){assert.fail()},work:async()=>assert.fail()
+    }),abort?/abort/i:/Inputs changed/)
+  }
+})
