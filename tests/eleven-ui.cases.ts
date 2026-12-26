@@ -9,8 +9,8 @@ import {firstOwner} from '../scripts/first-owner.ts'
 import {probe,roleProbe} from '../src/eight/qualification.ts'
 
 // A scripted author checks the actual app and local execution. No inference or external delivery.
-const batches=[1,2,3].map(n=>'Which parcels weigh below four? Just references. '+JSON.stringify(
-  [{parcel:'PX'+n,mass:n},{parcel:'PY'+n,mass:n+6}]))
+const pastes=[1,2,3].map(n=>'Which parcels weigh below four? Just references.\nparcel,mass\nPX'+n+','+n+'\nPY'+n+','+(n+6))
+const batches=pastes.map(s=>s.replaceAll('\n',' '))
 const original='Make a tool to collect weekly answers.'
 const requests=[original,'Give me a second tool to find unavailable rooms.','Group weekly answers by urgency.',guestObjective]
 const names=['Weekly answers','Room availability','Weekly answers']
@@ -331,7 +331,7 @@ test('Unsolicited view · the third answer arrives unchanged and the optional fi
   await rehearsal(async(page,_,count)=>{
     const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
     const before=count()
-    for(const [index,batch] of batches.entries()){
+    for(const [index,batch] of pastes.entries()){
       const composer=page.locator('.compose textarea')
       await composer.fill(batch)
       await composer.press('Enter')
