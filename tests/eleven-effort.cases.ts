@@ -143,3 +143,50 @@ test('Cancellation and changed inputs discard even a complete Talker reply',asyn
     }),cancel?/abort/i:/Inputs changed/)
   }
 })
+
+test('Project receipts are independent of who can resolve the blocker',async()=>{
+  for(const route of ['owner','peer','permission']){
+    for(const handoff of ['status','details'] as const){
+      const calls:string[]=[]
+      const objective='Arrange the collection.'
+      const question='Which destination and service should I use?'
+      const never:Engine={async choose(){assert.fail('The host must not start work')}}
+      const result=await dispatch({
+        talker:{async choose(){calls.push('talker');return '{"mode":"delegate","reply":""}'}},
+        judge:{async choose(input){
+          calls.push('judge')
+          const {instructions}=input as {instructions:string}
+          assert.equal(instructions.includes('ALL essential'),handoff==='details')
+          return JSON.stringify({route,question})
+        }},doer:never,reviewer:never
+      },()=>({objective,knowledge:[]}),new AbortController().signal,()=>{},undefined,undefined,{
+        message:objective,handoff,reply(){},work:async()=>assert.fail('No execution authority')
+      })
+      assert.deepEqual(calls,['talker','judge'])
+      assert.equal(result.route,route)
+      assert.match(result.text,/No message went to a recipient. No action was taken/)
+      if(handoff==='details'||route!=='permission')assert.equal(result.question,question)
+      else assert.match(result.question!,/approve/)
+      assert(!result.work)
+    }
+  }
+})
+
+test('A handoff is never an action, a grant or an executable message',async()=>{
+  const question='¿Qué importe y qué plazo son aceptables?'
+  const objective='Negociar la oferta'
+  const run=(decision:object)=>dispatch({
+    talker:{async choose(){return '{"mode":"delegate","reply":""}'}},
+    judge:{async choose(){return JSON.stringify(decision)}},
+    doer:{async choose(){assert.fail()}},reviewer:{async choose(){assert.fail()}}
+  },()=>({objective,knowledge:[]}),new AbortController().signal,()=>{},undefined,undefined,{
+    message:objective,handoff:'details',reply(){},work:async()=>assert.fail('No work permitted')
+  })
+  const result=await run({route:'owner',question})
+  assert.match(result.text,/No se envió/)
+  assert.equal(result.question,question)
+  for(const request of [{route:'permission',approved:true,question},{route:'send',question},
+    {route:'peer',question:{action:'send'}},{route:'owner',question:'a'.repeat(241)}])
+    await assert.rejects(run(request))
+  assert.equal((await run({route:'permission',question:''})).question,'Review and approve the action separately.')
+})

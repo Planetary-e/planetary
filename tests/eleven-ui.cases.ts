@@ -82,6 +82,15 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
           assert.deepEqual(fields,{message:'Translate to Spanish: apple'})
           return {text:JSON.stringify({mode:'chat',reply:'Manzana.'}),input:20,output:12}
         }
+        if(initial===-4&&prompt.includes('route (local')){
+          const {objective,history}=JSON.parse(prompt.split('\n').at(-1)!)
+          if(objective==='Which supplies?'){
+            assert.equal(history.length,1)
+            assert.match(history[0].assistant,/No message went to a recipient/)
+            assert.match(history[0].assistant,/Which service and destination/)
+          }else assert.equal(objective,'Arrange a pickup.')
+          return {text:JSON.stringify({route:'owner',question:history?'Which parcel?':'Which service and destination?'}),input:20,output:12}
+        }
         const fixed=prompt===probe('planning')?'{"answer":"10:20","evidence":["A","B","C"]}':
           prompt===probe('understanding')?'{"answer":"wording","evidence":["B"]}':
           prompt===probe('classification')?'{"answer":"compare","evidence":["B"]}':
@@ -491,4 +500,24 @@ test('Quick replies · one short edit, correction restores review, owner can rev
     await press('Close actions')
     await send('Translate to Spanish: grape','Uva.',4)
   },-3)
+})
+
+test('Paused requests · a missing owner choice keeps its receipt after reload', {timeout:30000},async()=>{
+  await rehearsal(async(page,_,count)=>{
+    const send=async(message:string)=>{
+      const field=page.locator('.compose textarea')
+      await field.fill(message)
+      await field.press('Enter')
+    }
+    await send('Arrange a pickup.')
+    await page.getByRole('button',{name:'Use ChatGPT and send',exact:true}).click()
+    await page.getByText('Which service and destination?',{exact:true}).first().waitFor()
+    await page.getByText(/No message went to a recipient/).first().waitFor()
+    assert.equal(count(),2)
+    await page.reload()
+    await page.getByText(/No message went to a recipient/).first().waitFor()
+    await send('Which supplies?')
+    await page.getByText('Which parcel?',{exact:true}).first().waitFor()
+    assert.equal(count(),4)
+  },-4)
 })
