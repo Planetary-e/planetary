@@ -1,5 +1,7 @@
 # Privacy, anonymity and owner control
 
+The Mac [writing path](docs/decisions/141-writing.md) uses the same authorized ChatGPT conversation history. If a limited review response is incomplete, the current owner session may receive plain unverified text in job status. It is collapsed in the interface and excluded from project history, subsequent prompts and saved outcomes. Dismiss it to clear the job. Clearing a local job cannot recall an authorized request already processed by the provider.
+
 **Design goal awaiting verification.** Privacy limits visible content. Anonymity protects identity against a specified observer. Unlinkability limits the ability to connect actions. State the observer, data, duration and evidence for each claim. Network anonymity remains unproven in the pilot.
 
 ## Tools derived from interactions · Design requirements

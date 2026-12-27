@@ -116,3 +116,9 @@ The ordinary Mac app keeps the existing dispatcher. In the [synthetic comparison
 The [targeted review experiment](experiments/EXP-170.md) preserved all 24 clean answers but bypassed three of eight deliberately faulty drafts in a separate check. It remains disabled. The ordinary repetition check now allows a labeled extract to reuse the owner's wording. This helps keep requested headings and item names intact. It cannot certify which item belongs in which group.
 
 [EXP-171](experiments/EXP-171.md) compared three ChatGPT profiles on the same twelve fictional messages. Direct answers and minimal dispatch each passed 32 of 36 across models, with different errors. Ordinary dispatch passed 24, calibrated review 31 and Astra-authored guidance 29. Review of the exact first draft fixed one answer and lost two. No practice exemption fired. This remains a research comparison. The app keeps the same permissions, provider choices and ordinary execution.
+
+## Writing in a Mac project
+
+With an authorized ChatGPT conversation, try “Write a title for a neighbourhood book swap.” Then try “Translate the title into French.” The first decision can supply the wording. A simple creative answer can finish immediately. A translation gets a separate check. Open the response details to see the path. If an incomplete review leaves a temporary **Inspect unverified draft** option, check the text yourself. Use **Edit request** to try again or **Hide details** to discard it. It cannot become a plan or enter the next prompt automatically.
+
+The [writing decision](decisions/141-writing.md) describes the exclusions. Reproduce the synthetic Mac flow with `npm run test:alpha:11` using local Chromium and no model flags. The previous experimental routing policies remain disabled in ordinary use.

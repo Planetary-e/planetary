@@ -9,10 +9,10 @@ export const selectiveMethod=method+'-short-compose-1'
 type Family='edit'|'compose'
 export type Trial={id:string,family:Family,passed:boolean}
 export type Calibration={model:string,effort:string,method:string,trials:Trial[]}
-export type Strategy={model:string,effort:string,policy:'fixed'|'learned'|'selective'|'targeted'|'calibrated',profile?:Calibration,shortProfile?:Calibration}
+export type Strategy={model:string,effort:string,policy:'fixed'|'learned'|'selective'|'targeted'|'calibrated'|'writing',profile?:Calibration,shortProfile?:Calibration}
 
 export function qualified(s:Strategy,family:Family){
-  if(s.policy==='targeted'||s.policy==='calibrated')return false
+  if(s.policy==='writing'||s.policy==='targeted'||s.policy==='calibrated')return false
   if(s.policy==='fixed')return family==='edit'
   const narrow=s.policy==='selective'&&family==='compose'
   const p=narrow?s.shortProfile:s.profile
@@ -106,4 +106,27 @@ export function calibratedFocus(s:Strategy,family:Family|'verify',answer:string,
   const seen=p.trials.filter(t=>t.family===family)
   if(seen.length<2||new Set(p.trials.map(t=>t.id)).size!==p.trials.length||
       !seen.every(t=>t.id&&t.passed===true))return 'scope'
+}
+
+// The ordinary project path has no research profile. Let a writing request
+// start with useful text. Only short original wording may finish unchecked.
+const writing=/^(?:(?:please|can you|could you|por favor|puedes)\s+)?(?:write|draft|compose|rewrite|rephrase|translate|shorten|summarize|summarise|escribe|redacta|reescribe|reformula|traduce|acorta|resume (?:(?:este|esta|el|la|los|las) )?texto)\b/u
+const creative=/^(?:(?:please|can you|could you)\s+)?(?:write|compose|suggest) (?:a |an )?(?:short |catchy |creative )?(?:title|headline|caption|slogan|tagline|label|poem) (?:for|about) |^(?:(?:por favor|puedes)\s+)?(?:escribe|sugiere) (?:un |una )?(?:titulo|titular|lema|etiqueta|poema|pie de foto) (?:para|sobre) /u
+const normalize=(value:string)=>value.normalize('NFKD').replace(/\p{M}/gu,'').trim().toLowerCase()
+export function writingRequest(message:string){
+  const input=normalize(message)
+  return (writing.test(input)||creative.test(input))&&effort(message,[])!=='review'&&
+    !/\b(?:code|app|software|program|script|automation|workflow|form|spreadsheet|table|plan|project|partners?|colleague|client|supplier|owe|owed|codigo|programa|aplicacion|formulario|tabla|cliente|proveedor|debo|debe)\b/u.test(input)
+}
+
+export function writingFocus(family:Family|'verify',answer:string,message:string):Focus|undefined{
+  const reason=focusFor(family,answer,message)
+  if(reason)return reason
+  const input=normalize(message)
+  if(!creative.test(input))return 'scope'
+  const topic=input.replace(creative,'').replace(/[.!?]$/u,'')
+  if(!writingRequest(message)||!shortComposition(message,answer)||
+    !/^[\p{L} -]{2,100}$/u.test(topic)||/[\d@]/u.test(answer)||
+    /\b(?:and|then|also|review|explain|proof|correct\w*|according|based|using|from|this|that|above|below|it|y|luego|tambien|explica\w*|revisa\w*|segun|basad\w*|usando|corrige|est[aeo]|eso)\b/u.test(topic)||
+    effort(answer,[])==='review'||normalize(answer)===input)return 'scope'
 }

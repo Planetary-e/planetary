@@ -1,4 +1,4 @@
-import type {Strategy} from './strategy.ts'
+import {writingRequest,type Strategy} from './strategy.ts'
 import {tableIn} from '../tools/sheet.ts'
 import {corrected,effort,type Effort} from './effort.ts'
 import {recent} from './tool-discovery.ts'
@@ -6,7 +6,7 @@ import {followQuestion} from './follow-intent.ts'
 import type {Panel} from './follow.ts'
 import type {Mode,Estimate} from './negotiation.ts'
 import {specialists} from './specialists.ts'
-import {projectWork} from './work.ts'
+import {projectWork,InvalidReview} from './work.ts'
 import type {Operation} from './pi-loop.ts'
 import {focus} from '../objective/selection.ts'
 import {randomUUID} from 'node:crypto'
@@ -25,7 +25,7 @@ type Question={message:string,reply?:string,ms?:number}
 export type AgentJob={
   id:string,project:string,message:string,stage:Stage,until:number,started:number,
   strategy?:Strategy['policy'],effort?:Effort,specialist?:import('./mac-roles.ts').Consultation,operation?:Operation,talker?:string,talkerMs?:number,loadMs?:number,steps?:Partial<Record<Stage,number>>,
-  aside?:Question,earlier?:Question[],limited?:true,
+  uncheckedDraft?:string,aside?:Question,earlier?:Question[],limited?:true,
   waiting?:{preview:Preview,publicOnly:boolean},canTalk?:boolean,hybrid?:boolean,subscription?:boolean,
   models:Partial<Record<Role,string>>,externalCalls:number,checks?:number,usage:Usage,history:Turn[],sources:string[],outcome?:Outcome,error?:string,ms?:number
 }
@@ -253,6 +253,7 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
       return answer
     }})
     async function run(){
+      const {engine,done}=specialists(infer,read,c=>{item.specialist=c})
       try{
         const search=mixed||pool.length<=notes.length?undefined:(query:string)=>{
           read()
@@ -260,7 +261,6 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
           item.sources.push(...extra.map(n=>n.id))
           return extra.map(n=>n.text)
         }
-        const {engine,done}=specialists(infer,read,c=>{item.specialist=c})
         const canBuild=purpose==='project'&&(!mixed||!!chat)
         const pair=canBuild&&!occupied&&chat?.mode!=='once'?recent(work!.thread??[],message,started,chat?.id):undefined
         const workLoop=projectWork(message,op=>{item.operation=op},search,learning?.mode,!!chat&&chat.mode!=='once',
@@ -272,11 +272,15 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
         // The short route may answer or hand off. It cannot consult or
         // issue a tool call. All other roles keep the ordinary agent loop.
         const talker=item.effort==='short'?infer('talker'):engine('talker')
-        // An injected rehearsal only. Never transfer research qualification
-        // to an app route or suppress an active update or discovery opportunity.
-        const strategy=purpose==='project'&&chat&&chat.mode!=='once'&&!chat.publicOnly&&
-          !updates&&!pair&&!occupied&&!inventory.length&&!adaptive&&rehearsal&&
-          !tableIn(message)&&!corrected(message,JSON.parse(chat.text).history)?rehearsal(chat.id):undefined
+        // The Judge uses the same authorized thread as the Doer. A writing
+        // request never displaces a tool, correction or discovery opportunity.
+        let strategy:Strategy|undefined
+        if(purpose==='project'&&chat&&chat.mode!=='once'&&!chat.publicOnly&&
+          !updates&&!pair&&!occupied&&!inventory.length&&!adaptive&&!tableIn(message)&&
+          !corrected(message,JSON.parse(chat.text).history)){
+          if(rehearsal)strategy=rehearsal(chat.id)
+          else if(writingRequest(message))strategy={model:chat.id,effort:'provider-default',policy:'writing'}
+        }
         if(strategy){
           requireThat(strategy.model===chat?.id&&strategy.effort==='provider-default')
           item.strategy=strategy.policy
@@ -301,6 +305,11 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
         if(result.work?.negotiation)learning?.record(result.work.negotiation)
         item.outcome=result
       }catch(error){
+        if(error instanceof InvalidReview&&chat&&chat.mode!=='once'&&!chat.publicOnly&&
+          purpose==='project'&&!updates&&!occupied&&!inventory.length&&!done.length&&
+          !signal.aborted&&status()===item){
+          item.uncheckedDraft=error.draft
+        }
         if(error instanceof ProjectLimit)item.limited=true
         item.error=signal.aborted?'Work stopped or timed out.':error instanceof Blocked?error.message:
           'The selected model could not finish this step. Check its availability or try a shorter message.'
