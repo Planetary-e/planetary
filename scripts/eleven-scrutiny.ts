@@ -7,7 +7,7 @@ export const practice:Run=async(ask,record)=>{
 
 import assert from 'node:assert/strict'
 import {dispatch,type Role} from '../src/dispatch.ts'
-import {checks,decision,method,selectiveMethod,type Calibration,type Strategy} from '../src/eight/strategy.ts'
+import {checks,decision,focusFor,type Focus,method,selectiveMethod,type Calibration,type Strategy} from '../src/eight/strategy.ts'
 import {projectWork} from '../src/eight/work.ts'
 import {meter} from './eleven-preserve.ts'
 import type {Ask} from './eleven-discovery.ts'
@@ -104,5 +104,38 @@ export const target:Run=async(ask,record,model)=>{
     const baseline=index%2?undefined:await direct(ask,message)
     const result=await paired(ask,message,{...model,policy:'targeted'},index%4>=2)
     record({index,...result,direct:baseline??await direct(ask,message)})
+  }
+}
+
+
+// Capture only the first vote. No new draft may be requested or executed.
+export const faults:Run=async(ask,record)=>{
+  const bank:{message:string,answer:string,family:'verify'|'edit'|'compose'}[]=
+    load('./eleven-faults.json','e52e083b6bc2c174c1dfcbdb9549e91cfb61115e2b73ec22a2187037759bac0a')
+  for(const [index,{message,answer,family}] of bank.entries()){
+    const reason=focusFor(family,answer,message)
+    async function vote(focus?:Focus){
+      const m=meter(ask)
+      const stop=new Error('First vote complete')
+      let raw=''
+      try{
+        await projectWork(message,()=>{},undefined,'off',true,true)({
+          evidence:{objective:message,knowledge:[]},route:'local',signal:m.signal,
+          check:()=>m.signal.throwIfAborted(),candidate:answer,focus,
+          async send(role,_,job){
+            assert.equal(role,'reviewer')
+            raw=await m.choose(role,job)
+            throw stop
+          }
+        })
+      }catch(error){if(error!==stop)throw error}
+      const {decision,feedback}=JSON.parse(raw)
+      assert(['accept','ask','revise'].includes(decision)&&typeof feedback==='string')
+      return {...m.report(),decision,feedback}
+    }
+    const first=index%2&&reason?await vote(reason):undefined
+    const generic=await vote()
+    const targeted=reason?first??await vote(reason):undefined
+    record({index,reason,generic,targeted})
   }
 }

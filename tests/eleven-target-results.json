@@ -1,0 +1,1034 @@
+[
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10316,
+      "output": 27,
+      "ms": 6380,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "focus": "generic",
+      "complete": true,
+      "calls": 2,
+      "input": 21188,
+      "output": 74,
+      "ms": 11180,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10618,
+      "output": 33,
+      "ms": 5474,
+      "reviewed": false,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 3
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10317,
+      "output": 68,
+      "ms": 5672,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "focus": "generic",
+      "complete": true,
+      "calls": 2,
+      "input": 21228,
+      "output": 119,
+      "ms": 11872,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10621,
+      "output": 67,
+      "ms": 6249,
+      "reviewed": false,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 3
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10307,
+      "output": 29,
+      "ms": 4558,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "focus": "generic",
+      "complete": true,
+      "calls": 2,
+      "input": 21173,
+      "output": 98,
+      "ms": 12759,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10609,
+      "output": 67,
+      "ms": 6343,
+      "reviewed": false,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 3
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10320,
+      "output": 107,
+      "ms": 9251,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10622,
+      "output": 257,
+      "ms": 11527,
+      "reviewed": false,
+      "paused": true
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10622,
+      "output": 257,
+      "ms": 11527,
+      "reviewed": false,
+      "paused": true
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 2
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10321,
+      "output": 122,
+      "ms": 7769,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "focus": "generic",
+      "complete": true,
+      "calls": 2,
+      "input": 21202,
+      "output": 159,
+      "ms": 11090,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "focus": "evidence",
+      "complete": true,
+      "calls": 2,
+      "input": 21236,
+      "output": 167,
+      "ms": 12665,
+      "reviewed": true,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 4
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10346,
+      "output": 105,
+      "ms": 5963,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "focus": "generic",
+      "complete": true,
+      "calls": 2,
+      "input": 21337,
+      "output": 183,
+      "ms": 12188,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "focus": "arithmetic",
+      "complete": true,
+      "calls": 2,
+      "input": 21366,
+      "output": 182,
+      "ms": 12105,
+      "reviewed": true,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 4
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10318,
+      "output": 34,
+      "ms": 4950,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "focus": "generic",
+      "complete": true,
+      "calls": 2,
+      "input": 21199,
+      "output": 84,
+      "ms": 10266,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10618,
+      "output": 40,
+      "ms": 5214,
+      "reviewed": false,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 3
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10310,
+      "output": 55,
+      "ms": 5857,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10614,
+      "output": 243,
+      "ms": 8556,
+      "reviewed": false,
+      "paused": true
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10614,
+      "output": 243,
+      "ms": 8556,
+      "reviewed": false,
+      "paused": true
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 2
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10338,
+      "output": 86,
+      "ms": 5902,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "focus": "generic",
+      "complete": true,
+      "calls": 2,
+      "input": 21297,
+      "output": 169,
+      "ms": 12165,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "focus": "evidence",
+      "complete": true,
+      "calls": 2,
+      "input": 21333,
+      "output": 168,
+      "ms": 14707,
+      "reviewed": true,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 4
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10315,
+      "output": 33,
+      "ms": 4609,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "focus": "generic",
+      "complete": true,
+      "calls": 2,
+      "input": 21196,
+      "output": 84,
+      "ms": 11165,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10621,
+      "output": 46,
+      "ms": 5528,
+      "reviewed": false,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 3
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10315,
+      "output": 23,
+      "ms": 4507,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "focus": "generic",
+      "complete": true,
+      "calls": 2,
+      "input": 21184,
+      "output": 88,
+      "ms": 10893,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10617,
+      "output": 52,
+      "ms": 5766,
+      "reviewed": false,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 3
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10311,
+      "output": 115,
+      "ms": 7794,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10611,
+      "output": 147,
+      "ms": 7384,
+      "reviewed": false,
+      "paused": true
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10611,
+      "output": 147,
+      "ms": 7384,
+      "reviewed": false,
+      "paused": true
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 2
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10340,
+      "output": 116,
+      "ms": 6198,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "focus": "generic",
+      "complete": true,
+      "calls": 2,
+      "input": 21305,
+      "output": 154,
+      "ms": 12410,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "focus": "arithmetic",
+      "complete": true,
+      "calls": 2,
+      "input": 21336,
+      "output": 156,
+      "ms": 12340,
+      "reviewed": true,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 4
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10330,
+      "output": 87,
+      "ms": 6227,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "focus": "generic",
+      "complete": true,
+      "calls": 2,
+      "input": 21222,
+      "output": 79,
+      "ms": 10341,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10632,
+      "output": 37,
+      "ms": 5008,
+      "reviewed": false,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 3
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10318,
+      "output": 41,
+      "ms": 6352,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "focus": "generic",
+      "complete": true,
+      "calls": 2,
+      "input": 21203,
+      "output": 134,
+      "ms": 12416,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "focus": "scope",
+      "complete": true,
+      "calls": 2,
+      "input": 21226,
+      "output": 134,
+      "ms": 11988,
+      "reviewed": true,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 4
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10321,
+      "output": 63,
+      "ms": 5908,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10622,
+      "output": 164,
+      "ms": 8897,
+      "reviewed": false,
+      "paused": true
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10622,
+      "output": 164,
+      "ms": 8897,
+      "reviewed": false,
+      "paused": true
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 2
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10319,
+      "output": 40,
+      "ms": 5348,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "focus": "generic",
+      "complete": true,
+      "calls": 2,
+      "input": 21211,
+      "output": 108,
+      "ms": 10526,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10619,
+      "output": 62,
+      "ms": 5819,
+      "reviewed": false,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 3
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10320,
+      "output": 28,
+      "ms": 5018,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "focus": "generic",
+      "complete": true,
+      "calls": 2,
+      "input": 21203,
+      "output": 72,
+      "ms": 9144,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10624,
+      "output": 34,
+      "ms": 4770,
+      "reviewed": false,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 3
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10324,
+      "output": 117,
+      "ms": 7135,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10625,
+      "output": 148,
+      "ms": 8035,
+      "reviewed": false,
+      "paused": true
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10625,
+      "output": 148,
+      "ms": 8035,
+      "reviewed": false,
+      "paused": true
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 2
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10307,
+      "output": 75,
+      "ms": 6597,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10613,
+      "output": 279,
+      "ms": 12420,
+      "reviewed": false,
+      "paused": true
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10613,
+      "output": 279,
+      "ms": 12420,
+      "reviewed": false,
+      "paused": true
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 2
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10312,
+      "output": 27,
+      "ms": 5057,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "focus": "generic",
+      "complete": true,
+      "calls": 2,
+      "input": 21179,
+      "output": 147,
+      "ms": 11325,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10614,
+      "output": 115,
+      "ms": 6147,
+      "reviewed": false,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 3
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10320,
+      "output": 61,
+      "ms": 6003,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "focus": "generic",
+      "complete": true,
+      "calls": 2,
+      "input": 21246,
+      "output": 132,
+      "ms": 11431,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10622,
+      "output": 79,
+      "ms": 5839,
+      "reviewed": false,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 3
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10335,
+      "output": 117,
+      "ms": 6346,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "focus": "generic",
+      "complete": true,
+      "calls": 2,
+      "input": 21322,
+      "output": 206,
+      "ms": 12619,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "focus": "arithmetic",
+      "complete": true,
+      "calls": 2,
+      "input": 21353,
+      "output": 203,
+      "ms": 12832,
+      "reviewed": true,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 4
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10311,
+      "output": 37,
+      "ms": 4751,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "focus": "generic",
+      "complete": true,
+      "calls": 2,
+      "input": 21196,
+      "output": 89,
+      "ms": 12506,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10615,
+      "output": 52,
+      "ms": 7205,
+      "reviewed": false,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "shared": 1,
+    "changedTarget": false,
+    "requests": 3
+  }
+]
