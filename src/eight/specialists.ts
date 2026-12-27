@@ -6,6 +6,7 @@ import type {Consultation} from './mac-roles.ts'
 
 // The specialist inherits only the requesting role's model. Its context
 // contains one brief. No child is connected to the parent tool dispatcher.
+export const structuredReview=(text:string)=>/^\s*[{[]|["']patch["']\s*:/iu.test(text)
 const parts={
   talker:['mode','reply'],judge:['route','question'],doer:['action','proposal'],reviewer:['decision','feedback']
 } as const
@@ -31,6 +32,7 @@ export function specialists(infer:(role:Role)=>Engine,check:()=>void,progress:(c
         const request=JSON.parse(raw)
         if(request?.[decision]!=='consult')return raw
         const goal=line(request[field],200)
+        requireThat(role!=='reviewer'||!structuredReview(goal),'A structured review cannot be a specialist brief.')
         const key=fingerprint(goal)
         requireThat(key&&!seen.has(key)&&!/<\||<\/?think>/iu.test(goal),'A specialist was asked the same question again. Work stopped.')
         seen.add(key)

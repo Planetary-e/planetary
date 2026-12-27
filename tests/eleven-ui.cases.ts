@@ -11,6 +11,7 @@ import {probe,roleProbe} from '../src/eight/qualification.ts'
 // A scripted author checks the actual app and local execution. No inference or external delivery.
 const pastes=[1,2,3].map(n=>'Which parcels weigh below four? Just references.\nparcel,mass\nPX'+n+','+n+'\nPY'+n+','+(n+6))
 const batches=pastes.map(s=>s.replaceAll('\n',' '))
+const edits=['Book was left at reception. What still needs collection?', 'Book was collected. What should happen now?']
 const notes=[
   'A red scarf was handed in at reception. What still needs collecting?',
   'A grey umbrella turned up and the scarf went back. What remains here?',
@@ -51,6 +52,12 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
         if(!qualifying)calls++
         if(initial===-2&&prompt.includes('Return only JSON with decision')){
           const {objective}=JSON.parse(prompt.split('\n').at(-1)!)
+          if(edits.includes(objective)){
+            assert(prompt.includes('Fields in order: {"item":"string","collected":"boolean"}'))
+            const collected=objective===edits[1]
+            const feedback=JSON.stringify({patch:{item:'Book',collected},current:!collected})
+            return {text:JSON.stringify({decision:'accept',feedback}),input:20,output:12}
+          }
           const third=objective===notes[2]
           assert.equal(prompt.includes('propose a blank private tool'),third)
           const feedback=third?JSON.stringify({name:'Awaiting collection',fields:{item:'string',collected:'boolean'},
@@ -75,7 +82,7 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
         if(fixed)return {text:fixed,input:20,output:12}
         const {objective,software}=JSON.parse(prompt.split('\n').at(-1)!)
         if(initial===-2){
-          const proposal=['The scarf.','The umbrella.','Only the hat.'][notes.indexOf(objective)]
+          const proposal=['The scarf.','The umbrella.','Only the hat.','The book.','Nothing further.'][[...notes,...edits].indexOf(objective)]
           assert(proposal)
           return {text:JSON.stringify({action:'answer',proposal,evidence:'Desk notes',question:'none',next:'none'}),input:20,output:12}
         }
@@ -410,5 +417,28 @@ test('Conversation · review a blank suggestion without importing the people or 
     await range.getByText('Book',{exact:true}).waitFor()
     await press('Close actions')
     assert.equal(count()-before,12)
+    await press('Project actions')
+    await page.getByText('Suggest updates from chat',{exact:true}).click()
+    await press('Enable suggestions')
+    const updates=page.getByRole('region',{name:'Chat updates'})
+    await updates.getByText(/Chat suggestions on/).waitFor()
+    for(const [index,text] of edits.entries()){
+      await press('Close actions')
+      const composer=page.locator('.compose textarea')
+      await composer.fill(text)
+      await composer.press('Enter')
+      await page.getByText(/Actions.*Review update/).first().waitFor()
+      await press('Project actions')
+      await updates.getByText(index?'Update this entry?':'Add this entry?',{exact:true}).waitFor()
+      assert((await updates.innerText()).includes('Book'))
+      if(!index)await page.getByText('Your first entry will appear here.').waitFor()
+      await press('Save suggested entry')
+      await updates.getByText(/Chat suggestions on/).waitFor()
+      await press('Awaiting collection '+(1-index))
+      await press('All entries 1')
+    }
+    await press('Stop suggestions')
+    await page.getByText('Suggest updates from chat',{exact:true}).waitFor()
+    assert.equal(count()-before,20)
   },-2)
 })

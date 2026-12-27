@@ -1,3 +1,4 @@
+import {recordAssist} from './record-assist.ts'
 import {sameFields,layout} from '../tools/record-view.ts'
 import {preview as previewBlank} from '../tools/software.ts'
 import {blankProgram} from './related.ts'
@@ -70,6 +71,7 @@ export function execution(host:Host){
   let closed=false,version=randomUUID(),timer:NodeJS.Timeout|undefined
   const resources=budget(ledger,now,()=>host.storage.save(ledger))
   let guest:(Awaited<ReturnType<typeof invite>>&{project:string,seal:string})|undefined
+  const assist=recordAssist(()=>{version=randomUUID()})
   function revokeGuest(){
     guest?.close()
     guest=undefined
@@ -179,6 +181,17 @@ export function execution(host:Host){
   function revision(seal:unknown,local:Assignments|undefined,mail:string|undefined,sources:ReturnType<typeof references>){
     return hash([version,seal,local,mail,sources.map(s=>s.fingerprint)])
   }
+  function chatChannel(project:string,route:string){
+    reconcile()
+    const live=()=>{
+      const state=host.state()
+      const scope=state.selected===project&&inspect(state,project,now())
+      const book=scope?ledger.shelves?.find(s=>s.project===project)?.software:undefined
+      return assist.inspect(state.selected,host.roles(),book,scope?scope.view.current?.thread??[]:[],now()).active
+    }
+    if(project!==host.state().selected)return
+    return assist.channel(project,route,live)
+  }
   function snapshot(){
     reconcile()
     const state=host.state(),project=state.selected
@@ -191,6 +204,8 @@ export function execution(host:Host){
     const sources=project&&(scope||book)?references(state,project,ledger.jobs,now()):[]
     if(guest&&!guest.valid())revokeGuest()
     const software=scope?structuredClone(ledger.shelves?.find(x=>x.project===project)?.software):undefined
+    const chat=assist.inspect(project,roles,software,scope?scope.view.current?.thread??[]:[],now())
+    if(software&&chat.view.eligible.length)software.chat=chat.view
     if(software&&slots(software).some(s=>s.active?.program.runtime==='records-1')){
       software.targets=state.goals.filter(g=>g.id!==project&&!g.closed).map(({id,goal})=>({id,goal}))
     }
@@ -364,6 +379,29 @@ export function execution(host:Host){
     requireThat(current()&&cmd.approved===true&&scope&&time<scope.until)
     const prior=ledger.shelves?.find(x=>x.project===cmd.project)
     const action=cmd.op==='software'?cmd.software:undefined
+    if(action&&['watch','unwatch','ignoreUpdate','applyUpdate'].includes(action.kind)){
+      shape(action,'id,kind')
+      const chat=assist.inspect(cmd.project,host.roles(),prior?.software,scope.view.current?.thread??[],time)
+      if(action.kind==='watch'){
+        requireThat(!guest&&chat.route&&chat.view.eligible.includes(action.id)&&!chat.view.id)
+        const tool=slots(prior?.software).find(s=>s.active?.id===action.id)!.active!
+        assist.listen(cmd.project,action.id,chat.route,Math.min(scope.until,tool.until)-time)
+      }else{
+        requireThat(action.id===chat.view.id&&chat.active)
+        if(action.kind==='unwatch')assist.stop()
+        else if(action.kind==='ignoreUpdate')assist.ignore()
+        else{
+          requireThat(prior&&!guest&&chat.view.pending)
+          const next=await assist.apply(prior,cmd.project,action.id,time)
+          const live=snapshot()
+          requireThat(!closed&&current()&&live.token===cmd.token&&live.project===cmd.project&&
+            now()>=time&&now()<scope.until&&now()<chat.active.until,'Check the changed project again.')
+          storeShelf(cmd.project,next)
+          assist.ignore()
+        }
+      }
+      return snapshot()
+    }
     if(action?.kind==='reuse'){
       shape(action,'id,kind,target')
       const target=action.target
@@ -385,6 +423,7 @@ export function execution(host:Host){
       return snapshot()
     }
     if(action?.kind==='invite'){
+      requireThat(!snapshot().software?.chat?.id,'Stop chat suggestions before inviting a guest.')
       const active=slots(prior?.software).find(s=>s.active?.id===action.id)?.active
       requireThat(!guest&&active&&!active.disabled&&active.fingerprint===digest(active.program),
         'Close the previous invitation before starting another.')
@@ -423,6 +462,7 @@ export function execution(host:Host){
     if(blank&&cmd.sheet?.kind==='export')return {...live,blank}
     if(cmd.sheet?.kind==='receive')requireThat(next?.offer&&now()<next.offer.until)
     if(guest&&action?.id===guest.view.id)revokeGuest()
+    if(action&&action.id===live.software?.chat?.id)assist.stop()
     storeShelf(cmd.project,next)
     return blank?{...snapshot(),blank}:snapshot()
   }
@@ -612,12 +652,12 @@ export function execution(host:Host){
       save()
     }}
   }
-  return {change,library,revokeGuest,findPrograms,occupied,proposeTool,proposeSheet:proposeTool,snapshot,tick,start,reconcile,meter:resources.run,negotiation,
+  return {change,library,chatChannel,stopWatching:assist.stop,revokeGuest,findPrograms,occupied,proposeTool,proposeSheet:proposeTool,snapshot,tick,start,reconcile,meter:resources.run,negotiation,
     forgetNegotiation(project:string){
       if(!ledger.learning?.some(e=>e.project===project))return
       ledger.learning=ledger.learning.filter(e=>e.project!==project)
       save()
     },
-    clear(){revokeGuest();active?.control.abort();ledger.jobs=[];delete ledger.holds;delete ledger.shelves;delete ledger.books;delete ledger.learning;delete ledger.budgets;save()},
-    async close(){revokeGuest();closed=true;clearInterval(timer);active?.control.abort();await busy}}
+    clear(){assist.stop();revokeGuest();active?.control.abort();ledger.jobs=[];delete ledger.holds;delete ledger.shelves;delete ledger.books;delete ledger.learning;delete ledger.budgets;save()},
+    async close(){assist.stop();revokeGuest();closed=true;clearInterval(timer);active?.control.abort();await busy}}
 }

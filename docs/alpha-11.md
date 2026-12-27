@@ -51,6 +51,14 @@ H	4
 
 The check uses the chosen view on the pasted range alone. Closing clears the preview. It does not update saved entries, send messages, request inference or count as a saved run. Use plain cells, one row per line with no blanks, quoted cells or thousands separators. Pasting over 100 rows or 16 KB is refused. A saved tool can be paused or removed. If you already have this filter in a spreadsheet, keep using it.
 
+## Update a tool while talking
+
+In the same project and with the original provider, open a record tool whose first field is a text identifier. Choose **Suggest updates from chat**, inspect the fields and select **Enable suggestions**. Use fictional details only. If your fields are item and collected, try “Book arrived at reception and still needs collecting.” Then look for **Review update** in Actions. Compare the proposed entry with your message. Save it before sending the next message.
+
+Try “Book was collected.” Check the old and new values. The saved row stays in **All entries**. A conflicting view may need a separate rule change. Inspect every entry entering or leaving the view. Restoring a rule keeps the latest rows. You can also edit them manually. **Stop suggestions** ends this session. Restarting clears unsaved suggestions. Removing an entry source removes that entry. Removing tool or rule sources can remove the tool and its data.
+
+[EXP-164](experiments/EXP-164.md) tested pre-approved three-field views with explicit identifiers. It does not show that the agent can reliably discover an appropriate tool on its own.
+
 ## Check the implementation
 
 [EXP-163](experiments/EXP-163.md) found one partially useful suggestion across three ordinary professional conversations. A displayed rule can ignore a field that the form collects. Try a cancellation and a correction before relying on any view.
@@ -67,6 +75,7 @@ Use Node 24, installed dependencies and a local Chromium browser. Set CHROMIUM_P
 
 ```sh
 npm run build
+node tests/eleven-update-score.ts
 npm run test:alpha:11
 npm run test:alpha:10
 npm run test:mac

@@ -253,7 +253,7 @@ export function ProjectActions({entry,closeTool,openTable,showWording,openFollow
   const allowed=mode==='outreach'?list?.sender&&to&&subject.trim():mode==='schedule'?list?.local:true
   return <>
     <button className="light" onClick={()=>{showFollow(undefined);choose(undefined);openActions()}} aria-label="Project actions">
-      Actions{jobs.length>0&&' · '+jobs.length}{list?.software?.offer?.learnedFrom?' · Review suggestion':(list?.software?.offer||list?.sheet?.offer)&&' · New tool'}{shortcut&&' · New shortcut'}</button>
+      Actions{jobs.length>0&&' · '+jobs.length}{list?.software?.chat?.pending?' · Review update · Unsaved':list?.software?.offer?.learnedFrom?' · Review suggestion':(list?.software?.offer||list?.sheet?.offer)&&' · New tool'}{shortcut&&' · New shortcut'}</button>
     {createPortal(<dialog className="mac-panel execution" ref={dialog} aria-label={followView?'Follow-ups':'Project actions'} onClose={()=>{if(!dialog.current?.open){choose(undefined);review(undefined);showFollow(undefined);displayScan(undefined)}}}>
       <div className="mac-content">
         <div className="mac-heading"><h2>{followView?'Follow-ups':mode?names[mode]:'Project actions'}</h2>

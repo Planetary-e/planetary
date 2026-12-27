@@ -232,9 +232,14 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
             const view=desktop(display(state,now))
             const repeating=command.kind==='ask'&&typeof command.message==='string'&&
               recurringRows(view.current?.thread?.slice(-2)??[],command.message)
-            agent.submit(command,view,current,roles,record,meter,command.kind==='ask'?queue?.negotiation(command.project):undefined,
+            const updates=command.kind==='ask'&&command.chat?.mode!=='once'&&!command.chat?.publicOnly?
+              queue?.chatChannel(command.project,command.chat?.id??'local'):undefined
+            agent.submit(command,view,current,roles,(project,turn)=>{
+              record(project,turn)
+              updates?.finish(turn)
+            },meter,command.kind==='ask'?queue?.negotiation(command.project):undefined,
               'project',command.kind==='ask'&&queue?.occupied(command.project,repeating),
-              command.kind==='ask'?queue?.findPrograms(command.project):undefined)
+              command.kind==='ask'?queue?.findPrograms(command.project):undefined,updates?.updates)
           }
           res.setHeader('Content-Type','application/json')
           res.end(JSON.stringify(localStatus()))
@@ -254,6 +259,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           clearPending()
           try{
             const signal=AbortSignal.any([control.signal,AbortSignal.timeout(Math.min(120000,data.expires?data.expires-now:120000))])
+            if(!['status','models','server','feedback','preview','checkRole'].includes(command.request.op))queue?.stopWatching()
             const reply=await eight.run(command.request,desktop(display(state,now)),signal)
             requireThat(!closed&&!signal.aborted&&revision===issued&&(!data.expires||Date.now()<data.expires))
             res.setHeader('Content-Type','application/json')
@@ -373,6 +379,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           clearPending()
           try{
             const signal=AbortSignal.any([control.signal,AbortSignal.timeout(60000)])
+            queue?.stopWatching()
             queue?.revokeGuest()
             await connections.apply(command,display(state,now),signal)
             requireThat(!signal.aborted&&revision===issued)
@@ -410,6 +417,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
             if(command.kind==='clearThread')queue?.forgetNegotiation(command.project)
             if(command.kind==='erase'){queue?.clear();eight?.reset(true)}
             store.saveWorkspace(next)
+            if(state.selected!==workspace()?.selected)queue?.stopWatching()
             queue?.reconcile()
             if(command.kind==='letter'){
               letter=await correspond(command.question,signal)

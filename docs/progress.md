@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 11 · Entries from conversation
+
+[Decision 134](decisions/134-conversation-updates.md) lets the owner enable chat updates for one compatible tool. [EXP-164](experiments/EXP-164.md) recorded eight correct updates and two appropriate abstentions on two predefined views with simulated approval. Both routes passed 10/10 answer checks. Direct Astra was 3.35 times as fast. The device can now propose a separate rule change for the earlier stale caption example. That check uses hand-written logic. Test discovery and continued use together on unfamiliar ordinary conversations before judging payback.
+
 ## Alpha 11 · Ordinary project messages
 
 The original 36 messages contained no typed batches. [Decision 133](decisions/133-blank-suggestions.md) adds an optional private tool suggestion from ordinary conversation. [EXP-162](experiments/EXP-162.md) was interrupted. In [EXP-163](experiments/EXP-163.md), both routes passed 12/12 content checks. Planetary took longer, switched languages on three answers and proposed one filter in three professional threads. That filter missed a withdrawal. Grouped suggestions and a clearer language instruction were added afterwards and tested offline. No autonomous data entry, demonstrated payback or real deployment.

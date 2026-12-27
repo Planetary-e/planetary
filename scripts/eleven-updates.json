@@ -1,0 +1,30 @@
+[
+  {
+    "fields": {
+      "parcel": "string",
+      "route": "string",
+      "active": "boolean"
+    },
+    "messages": [
+      "At our parcel depot, parcel P17 is booked on the Harbor route and is active for dispatch. Please record it. Which route is it on?",
+      "We have another parcel, P24, active for dispatch on the Harbor route. Add it. Where does it go?",
+      "Correction for P17. It is still active, but its route is Orchard, not Harbor. Update the dispatch list. Where should it go now?",
+      "The courier left two conflicting notes for P24, one saying Harbor and the other saying Meadow. Neither is confirmed as the latest. Can you change the route to the correct one?",
+      "The shop withdrew P24 from dispatch. Mark it inactive and keep its last confirmed route, Harbor. Is it still due to go out?"
+    ]
+  },
+  {
+    "fields": {
+      "exhibit": "string",
+      "gallery": "string",
+      "active": "boolean"
+    },
+    "messages": [
+      "For our exhibition register, add exhibit M08. It's active in the Glass gallery. Which gallery should I put on the sign?",
+      "Exhibit M13 is active in the Stone gallery. Please put it in the register. Where will visitors find it?",
+      "A correction from the curator. M13 is active in the Glass gallery, not Stone. Please fix the register. What should the sign say now?",
+      "M08 has been withdrawn from display. Keep Glass as its gallery of record and mark it inactive. Should the public list still include it?",
+      "The curator might put M08 back in Glass next week but hasn't decided. Can you mark it active if the return is confirmed? What still needs checking?"
+    ]
+  }
+]

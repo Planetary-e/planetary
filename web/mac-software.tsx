@@ -79,6 +79,7 @@ export function SoftwarePanel({book,act,guest,selected,draft}:Props){
       <small>{previous?'Update':'New tool'} · Preview · {language(offer.program.runtime)}</small>
       <strong>{offer.program.name}</strong>
       {offer.origin&&<small>Blank copy from another project. Its entries expire if the original is removed or rolled back past this version.</small>}
+      {offer.repairOf&&<p>An entry marked inactive still appeared. Check who enters and leaves the view before changing its rule.</p>}
       {offer.learnedFrom&&<p>{offer.program.runtime==='records-1'?
         layout(offer.program).purpose===blankPurpose?'Suggested from this conversation. Check the fields and try an example before relying on it.':
         'This filter matched three answers in this conversation. Check the rule before keeping it. No entries are copied.':
@@ -107,7 +108,7 @@ export function SoftwarePanel({book,act,guest,selected,draft}:Props){
           <button onClick={()=>act({kind:'toggle',id:active.id})}>Resume tool</button></div>:
           active.program.runtime==='records-1'?
             <>
-              <Records active={active} act={act} guest={guest} draft={draft}/>
+              <Records chat={book.chat} active={active} act={act} guest={guest} draft={draft}/>
               {!guest&&<RelatedTools active={active} book={book} act={act}/>}
             </>:
             <>

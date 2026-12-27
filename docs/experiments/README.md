@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-164](EXP-164.md) checks two five-turn conversations against saved state, including inactive entries.
+
 [EXP-163](EXP-163.md) compares ordinary conversation with direct Astra and replays one partially useful unsolicited filter. [EXP-162](EXP-162.md) stopped on an incomplete provider result.
 
 [EXP-161](EXP-161.md) pairs direct Astra and Planetary on sixteen selections and tests three unsolicited views offline.
