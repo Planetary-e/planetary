@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 11 · When the first answer is wrong
+
+[EXP-170](experiments/EXP-170.md) recorded 24/24 across direct Astra (24 calls), generic review (42) and targeted review (30). All first drafts were correct. On a separate bank of scripted drafts, generic review detected 8/8 errors and targeted review 5/8. All three losses bypassed review. [Decision 139](decisions/139-targeted-verification.md) keeps targeting in research. A subsequent offline rule restores review for edits and additional claims. The shared repetition check now accepts the EXP-169 labeled handover. It still misses many paraphrases.
+
 ## Alpha 11 · Did review change the answer?
 
 [EXP-169](experiments/EXP-169.md) graded the same candidates before and after review. Direct Astra and both policies passed 17/20, with different misses. Selective review saved two calls against fixed, still using 32 against 20 direct. Twelve of thirteen reviewed drafts survived unchanged. The other was correct until the local repetition guard rejected a labeled extraction. No repairs. [Decision 138](decisions/138-selective-review.md) keeps the change research-only. No change to ordinary Mac use.

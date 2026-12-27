@@ -112,3 +112,5 @@ A guest can remain a guest. A returning participant needs a fresh grant. A blank
 The ordinary Mac app keeps the existing dispatcher. In the [synthetic comparison](experiments/EXP-168.md), letting the Judge answer a simple edit or ask for missing details on the first call improved results over ordinary routing. A second call checked every private composition. The cost exceeded the target and calibration added no measured benefit. There is no setting to enable this experiment in the app.
 
 [Selective review](experiments/EXP-169.md) saved two of thirteen reviews on new tasks. The combined review process lost a correct answer and fixed none. Direct inference was cheaper with the same overall score. Review rules remain experimental.
+
+The [targeted review experiment](experiments/EXP-170.md) preserved all 24 clean answers but bypassed three of eight deliberately faulty drafts in a separate check. It remains disabled. The ordinary repetition check now allows a labeled extract to reuse the owner's wording. This helps keep requested headings and item names intact. It cannot certify which item belongs in which group.

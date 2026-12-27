@@ -68,3 +68,10 @@ test('After EXP-170B both languages send receipts and exact transformations to r
   assert.equal(focusFor('edit','A / C / B','Join A, B and C.'),'scope')
   assert.equal(focusFor('compose','jardin','Pasa a minúsculas JARDÍN.'),'scope')
 })
+
+test('Post-trial safeguard probes measure routing only',async()=>{
+  const {load}=await import('../scripts/eleven-strategy.ts')
+  const rows=load('../tests/eleven-safeguards-key.json','0fccadfd25761191d45908f73ba39d7357788b2e6c7d590f9e692ffc93837d31')
+  for(const {message,answer,family,review} of rows)
+    assert.equal(!!focusFor(family,answer,message),review)
+})
