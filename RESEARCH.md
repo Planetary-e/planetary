@@ -6,6 +6,8 @@
 
 ## Testing executable knowledge
 
+[EXP-163](docs/experiments/EXP-163.md) found one unsolicited filter in three ordinary professional conversations. It missed a withdrawal despite matching the first two new examples. Evaluate state changes and exceptions separately from initial correctness.
+
 [EXP-161](docs/experiments/EXP-161.md) separates immediate answer quality, spontaneous offers and subsequent local execution. Four roles preserved all sixteen answers on small structured tasks at four times the call count.
 
 [EXP-159](docs/experiments/EXP-159.md) measures actual discovery and reuse with Astra. Direct answers were more reliable. The verified filters handled new entries without inference.

@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 11 · Ordinary project messages
+
+The original 36 messages contained no typed batches. [Decision 133](decisions/133-blank-suggestions.md) adds an optional private tool suggestion from ordinary conversation. [EXP-162](experiments/EXP-162.md) was interrupted. In [EXP-163](experiments/EXP-163.md), both routes passed 12/12 content checks. Planetary took longer, switched languages on three answers and proposed one filter in three professional threads. That filter missed a withdrawal. Grouped suggestions and a clearer language instruction were added afterwards and tested offline. No autonomous data entry, demonstrated payback or real deployment.
+
 ## Alpha 11 · Preserve the answer and reuse the operation
 
 [EXP-161](experiments/EXP-161.md) recorded 16/16 exact for both direct Astra and full dispatch. Three unsolicited suggestions worked on new batches after simulated approval. Direct inference took about a quarter of the time. Owners can check fresh spreadsheet cells locally without adding entries. [Try the synthetic example](alpha-11.md#from-an-answer-to-a-reusable-view). Unstructured discovery and real savings remain open.

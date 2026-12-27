@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-163](EXP-163.md) compares ordinary conversation with direct Astra and replays one partially useful unsolicited filter. [EXP-162](EXP-162.md) stopped on an incomplete provider result.
+
 [EXP-161](EXP-161.md) pairs direct Astra and Planetary on sixteen selections and tests three unsolicited views offline.
 
 [EXP-160](EXP-160.md) replays an Astra-authored kit return form. A guest updates one existing entry after owner review.
