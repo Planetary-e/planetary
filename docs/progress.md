@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 11 · What can the first response finish?
+
+[EXP-168](experiments/EXP-168.md) tested [first decisions](decisions/137-first-decision.md) in eight fictional two-turn projects. Fixed and calibrated policies each passed 16/16 with 20 calls. Direct Astra passed 15/16 in 16 calls and ordinary Planetary passed 8/16 in 50. Both policies paused on all eight sensitive or uncertain turns. Calibration produced the same review choices as the fixed rule. Both missed the efficiency target. The Mac rehearsal remains injected only. No live adoption, cross-model result or demonstrated learning advantage.
+
 ## Alpha 11 · Paused requests
 
 [Decision 136](decisions/136-handoffs.md) keeps the execution status and available question together through conversation, draft saving and reload. [EXP-167](experiments/EXP-167.md) measured 17/18 passes for adaptive Planetary and direct Astra, 10/18 for the previous dispatcher. The adaptive version used 41 calls against 58 standard and 18 direct. All missed the next verification step in the same quote comparison. The experimental Judge and quick replies remain withheld. The Mac status change has separate offline coverage.

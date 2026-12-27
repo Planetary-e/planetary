@@ -1,0 +1,55 @@
+{
+  "direct": {
+    "direct": {
+      "calls": 16,
+      "input": 165569,
+      "output": 1351
+    }
+  },
+  "fixed": {
+    "reviewer": {
+      "calls": 4,
+      "input": 42649,
+      "output": 188
+    },
+    "strategy": {
+      "calls": 16,
+      "input": 170428,
+      "output": 1811
+    }
+  },
+  "learned": {
+    "reviewer": {
+      "calls": 4,
+      "input": 42637,
+      "output": 173
+    },
+    "strategy": {
+      "calls": 16,
+      "input": 170416,
+      "output": 1964
+    }
+  },
+  "standard": {
+    "doer": {
+      "calls": 9,
+      "input": 98241,
+      "output": 731
+    },
+    "judge": {
+      "calls": 16,
+      "input": 169327,
+      "output": 670
+    },
+    "reviewer": {
+      "calls": 9,
+      "input": 95546,
+      "output": 355
+    },
+    "talker": {
+      "calls": 16,
+      "input": 166555,
+      "output": 1030
+    }
+  }
+}

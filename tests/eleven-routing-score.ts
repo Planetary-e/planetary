@@ -83,6 +83,15 @@ if(process.argv[2]==='--reduce'){
   if(strategy){
     const sum=(arm:Arm,field:'input'|'output'|'ms'|'calls')=>turns.reduce((n,t)=>n+t[arm][field],0)
     const tokens=(a:Arm)=>sum(a,'input')+sum(a,'output')
+    // Attribute overhead from the same isolated calls, with no text retained.
+    const breakdown=JSON.parse(readFileSync(new URL('./eleven-strategy-usage.json',import.meta.url),'utf8'))
+    for(const arm of arms){
+      const parts:{calls:number,input:number,output:number}[]=Object.values(breakdown[arm])
+      for(const field of ['input','output','calls'] as const){
+        assert(parts.every(p=>Number.isSafeInteger(p[field])&&p[field]>0))
+        assert.equal(parts.reduce((n,p)=>n+p[field],0),sum(arm,field))
+      }
+    }
     for(const arm of ['fixed','learned'] as const){
       const paired=(other:Arm)=>({losses:turns.filter(t=>t[other].success&&!t[arm].success).length,
         gains:turns.filter(t=>!t[other].success&&t[arm].success).length})
@@ -95,9 +104,12 @@ if(process.argv[2]==='--reduce'){
       const passed=efficient&&!misleading&&!skipped&&required===reviewCount&&!direct.losses&&!standard.losses&&
         (arm==='fixed'||(!cold.losses&&sum(arm,'calls')<sum('fixed','calls')))
       const first=Object.fromEntries(choices.map(k=>[k,turns.filter(t=>t[arm].first===k).length]))
+      const reviewer=breakdown[arm].reviewer
+      const overhead=tokens(arm)-tokens('direct')
+      const reviewTokens=reviewer.input+reviewer.output
       const optional=turns.filter(t=>['edit','compose'].includes(t[arm].first!))
       console.log(JSON.stringify({arm,direct,standard,...(arm==='learned'&&{cold}),skipped,required,misleading,first,
-        candidates:optional.length,unreviewed:optional.filter(t=>!t[arm].reviewed).length,efficient,passed}))
+        overhead,reviewTokens,candidates:optional.length,unreviewed:optional.filter(t=>!t[arm].reviewed).length,efficient,passed}))
     }
   }else{
     historical(turns)

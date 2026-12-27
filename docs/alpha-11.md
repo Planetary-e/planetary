@@ -106,3 +106,7 @@ python3 scripts/check.py
 - Obtain separate authorization before using real information. The smallest candidate is one private list of public Planetary release milestones, without addresses, contributor histories, outreach or external inference. Avoid client and health data.
 
 A guest can remain a guest. A returning participant needs a fresh grant. A blank example is a prototype for voluntary adoption. It does not create a workspace, transfer history or provision an independent node.
+
+## How much work a reply needs
+
+The ordinary Mac app keeps the existing dispatcher. In the [synthetic comparison](experiments/EXP-168.md), letting the Judge answer a simple edit or ask for missing details on the first call improved results over ordinary routing. A second call checked every private composition. The cost exceeded the target and calibration added no measured benefit. There is no setting to enable this experiment in the app.
