@@ -3,6 +3,10 @@ import {load,train} from './eleven-strategy.ts'
 import type {Ask} from './eleven-discovery.ts'
 import {meter} from './eleven-preserve.ts'
 
+import {method,type Calibration,type Strategy} from '../src/eight/strategy.ts'
+import {dispatch,type Role} from '../src/dispatch.ts'
+import {projectWork} from '../src/eight/work.ts'
+
 export const profiles=['gpt-6-luna','gpt-6.1-terra','gpt-6.3-astra'].map(model=>({model,effort:'high'}))
 type Profile=typeof profiles[number]
 type Sink=(r:object)=>void
@@ -21,18 +25,30 @@ export async function study(mode:string,provider:(p:Profile)=>Ask,save:Sink){
   const learning=mode==='eleven-levels-practice'
   assert(learning||mode==='eleven-levels')
   const bank=learning?practice():heldout()
-  const results=await Promise.allSettled(profiles.map(async(p,lane)=>{
-    const ask=provider(p)
+  await lanes(provider,async(ask,p,lane)=>{
     const record=(r:object)=>save({...p,...r})
     if(learning)return train(bank,ask,record)
     return run(bank,lane,ask,record)
-  }))
-  for(const r of results)if(r.status==='rejected')throw r.reason
+  })
 }
 
-import {method,type Calibration,type Strategy} from '../src/eight/strategy.ts'
-import {dispatch,type Role} from '../src/dispatch.ts'
-import {projectWork} from '../src/eight/work.ts'
+// A lane can also stop outside a provider call (e.g. task deadline).
+// Drain in-flight requests and preserve the original error.
+export async function lanes(provider:(p:Profile)=>Ask,execute:(ask:Ask,p:Profile,lane:number)=>Promise<void>){
+  let stopped=false,reason:unknown
+  await Promise.all(profiles.map(async(p,lane)=>{
+    try{
+      const ask=provider(p)
+      await execute(job=>{
+        if(stopped)throw reason
+        return ask(job)
+      },p,lane)
+    }catch(error){
+      if(!stopped){stopped=true;reason=error}
+    }
+  }))
+  if(stopped)throw reason
+}
 
 function heldout():string[]{
   return load('./eleven-levels.json','52d45a932914e8c77d0ef5a1daec4132742ca42b22b5077fe8525478db999ee7')
