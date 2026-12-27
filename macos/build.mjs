@@ -58,6 +58,12 @@ try {
   run('/usr/bin/codesign',['--force','--sign','-',node])
   run('/usr/bin/codesign',['--force','--sign','-',app])
   run('/usr/bin/codesign',['--verify','--deep','--strict',app])
+  // Only tracked modules ship. Catch missing imports before signing off a
+  // release instead of discovering them through an empty launch pipe.
+  run(node,['--experimental-transform-types','--input-type=module','-e',
+    "import './scripts/first-owner.ts'; import './src/eight/mac-plan.ts'"],{
+    cwd:root,timeout:15000,env:{HOME:scratch,PLANETARY_RUNTIME:join(scratch,'preflight')}
+  })
   if(test){
     run(node,['--input-type=module','-e',[
       "import {preview} from './src/tools/software.ts'",
