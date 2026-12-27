@@ -78,3 +78,18 @@ test('Revocation or changed inputs during first judgment discard the candidate w
     }),abort?/abort/i:/Inputs changed/)
   }
 })
+
+test('EXP-168 calibration reproduces the fixed policy and cannot qualify the Mac provider default',async()=>{
+  const {readFileSync}=await import('node:fs')
+  const pinned:Calibration=JSON.parse(readFileSync(new URL('../benchmarks/eleven-calibration.json',import.meta.url),'utf8'))
+  const measured:Strategy={model:'gpt-6.3-astra',effort:'high',policy:'learned',profile:pinned}
+  for(const family of ['edit','compose'] as const){
+    assert.equal(qualified(measured,family),qualified(fixed,family))
+    assert(!qualified({...measured,effort:'provider-default'},family))
+  }
+  const answer=choice('edit','Writing room')
+  assert.deepEqual((await turn(measured,answer)).calls,['judge'])
+  const withdrawn={...pinned,trials:[...pinned.trials,{id:'correction',family:'edit' as const,passed:false}]}
+  assert.deepEqual((await turn({...measured,profile:withdrawn},answer)).calls,['judge','reviewer'])
+  assert.deepEqual((await turn(measured,answer)).calls,['judge'])
+})

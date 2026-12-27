@@ -1,5 +1,7 @@
 # Architecture and privacy
 
+[First model decision](docs/decisions/137-first-decision.md) is a synthetic experiment in the shared dispatcher. The Judge can return a candidate immediately. Host checks and separately graded examples govern optional review. Ordinary execution and authority stay unchanged.
+
 [Paused requests](docs/decisions/136-handoffs.md) keep a local status and the Judge’s question together. Before work starts the dispatcher can establish that a requested action did not run. Pending decisions cannot be pinned as plans. No authorization is inferred from a reply.
 
 [Quick replies](docs/decisions/135-quick-replies.md) are an experiment inside the same dispatcher. The personal node chooses whether to offer the Talker a bounded text edit. Only an inert reply can finish there. Other requests can reach the Judge, Doer, Reviewer and existing tools. A project preference confers no authority. See the [failed parser comparison](docs/experiments/EXP-165.md) and [targeted trial](docs/experiments/EXP-166.md).
