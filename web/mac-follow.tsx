@@ -125,6 +125,15 @@ function Method({view,act,teaching,save,trial}:Copies&{view:Panel,act:Act,teachi
   const sorted=view.rows.filter(row=>!row.manual&&row.label!=='review').length
   const reviews=view.rows.filter(row=>row.label==='review').length
   return <>
+    {view.recovered&&<section aria-label="Recovered sorting rule" className="follow-suggestion">
+      <strong>Recovered rule · Version {view.recovered.number} · Off</strong>
+      <ul>{view.recovered.rules.map(r=><li key={r.signal}>{signals[r.signal]} → {results[r.label]}</li>)}</ul>
+      <small>The backup reports {view.recovered.checks} checks. Test against your own decisions here before choosing whether to use it. Your old wording stays out.</small>
+      <div className="exec-buttons">
+        <button onClick={()=>act({kind:'discardRecovered'})}>Forget recovered rule</button>
+        <button onClick={()=>act({kind:'testRecovered'})}>Test rule and learn from my corrections</button>
+      </div>
+    </section>}
     {pending&&<section aria-label="Suggested rule" className="follow-suggestion">
       <strong>Suggested rule · Version {pending.number}</strong>
       <VersionInfo version={pending}/>
@@ -152,7 +161,7 @@ function Method({view,act,teaching,save,trial}:Copies&{view:Panel,act:Act,teachi
           <small>{view.runs} runs across versions · {sorted} sorted now · {reviews} need review. Check suggestions against the source before acting.</small>
         </>}
         <small>Two matching decisions on different notes can suggest a rule. Only your corrections to your own notes in this project count. You choose whether to use each version.</small>
-        {!learning?<button onClick={()=>act({kind:'learn'})}>Learn from my past and future corrections</button>:<>
+        {!learning?!view.recovered&&<button onClick={()=>act({kind:'learn'})}>Learn from my past and future corrections</button>:<>
           <small>{examples} {examples===1?'example':'examples'} · Private to this project</small>
           <button className="forget" onClick={()=>{
             if(confirm('Turn off learning and remove all rule versions?'))act({kind:'stopLearning'})

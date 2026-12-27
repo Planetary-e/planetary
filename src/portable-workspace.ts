@@ -1,5 +1,8 @@
 import {randomUUID} from 'node:crypto'
-import {Blocked,hour,requireThat} from './policy.ts'
+import {listingById} from './objective/owner.ts'
+import {references,type Book} from './eight/follow.ts'
+import {checked,parseMethod} from './tools/follow-program.ts'
+import {Blocked,hour,line,requireThat} from './policy.ts'
 import {isOrder} from './objective/learning.ts'
 import {display,forBackup,pruned,type Workspace} from './objective/workspace.ts'
 import {openSnapshot,publicSnapshot} from './owner-recovery.ts'
@@ -11,8 +14,8 @@ import {summarize} from './tools/records.ts'
 import {portableLimits,type Accounts} from './eight/project-budget.ts'
 import {checkStored} from './tools/software.ts'
 
-type Content={workspace:Workspace,shelves:Shelf[],limits:ReturnType<typeof portableLimits>}
-type Ledger=Accounts&{shelves?:Shelf[]}
+type Content={workspace:Workspace,shelves:Shelf[],books:Book[],limits:ReturnType<typeof portableLimits>}
+type Ledger=Accounts&{shelves?:Shelf[],books?:Book[]}
 type Stamp={issued:number,hash:string}
 const week=168*hour
 const id=(x:string)=>typeof x==='string'&&/^[a-z0-9_-]{1,128}$/i.test(x)&&!(x in Object.prototype)
@@ -71,7 +74,7 @@ function ownerOnly(source:Workspace,now:number){
   // Old learning is evidence only. Neither approval flags, trial keys nor
   // hidden training examples leave the original node.
   if(methods){
-    requireThat(methods.length<=2)
+    requireThat(Array.isArray(methods)&&methods.length<=32)
     result.methods=methods.map(({text,until})=>{
       requireThat(typeof text==='string'&&text.length<=1000&&number(until)&&until<=now+week)
       return {text,until}
@@ -100,7 +103,52 @@ function portableTool(t:Instance,time:number):Instance{
   }
   return copy
 }
-function project(state:Workspace,all:Shelf[],limits:Content['limits'],time:number):Content{
+// A book can include owner decisions, inferred labels and external replies.
+// Keep only owner records. Rebuild provenance from live project sources both
+// before and after projection. A stale or foreign link cannot become manual.
+function projectBooks(input:Book[],state:Workspace,workspace:Workspace,time:number){
+  requireThat(Array.isArray(input)&&input.length<=48)
+  const books:Book[]=[]
+  for(const book of input){
+    const {project,until,serial,runs}=book
+    if(!workspace.goals.some(g=>g.id===project&&!g.closed)||until<=time)continue
+    requireThat(!books.some(b=>b.project===project)&&number(until)&&until<=time+week&&
+      number(serial)&&number(runs)&&Array.isArray(book.rows)&&book.rows.length<=128)
+    const original=references(state,project,[],time)
+    const retained=references(workspace,project,[],time)
+    const rows:Book['rows']=[]
+    for(const row of book.rows){
+      const {id:key,at,direction,person,item,manual,linked,link,signal}=row
+      if(linked||link!==undefined){
+        if(!linked||!link||!link.startsWith('doc-')&&!link.startsWith('note-'))continue
+        if(!original.some(s=>s.id===link&&s.fingerprint===row.fingerprint))continue
+      }
+      const source=linked?retained.find(s=>s.id===link):undefined
+      if(linked&&!source)continue
+      requireThat(id(key)&&number(at)&&at<=time&&until<=at+week&&
+        (direction==='me'||direction==='them')&&typeof manual==='boolean'&&typeof linked==='boolean'&&
+        line(person,80)===person&&line(item,240)===item&&Buffer.byteLength(person)<=80&&Buffer.byteLength(item)<=240&&
+        !/[\p{Cf}\u2028\u2029]/u.test(person+item)&&!rows.some(r=>r.id===key||r.person===person&&r.item===item))
+      // Only a human decision can close an item after recovery.
+      const {label}=checked({signal,label:manual?row.label:'review'})
+      rows.push({id:key,person,item,direction,signal,label,at,manual,linked,source:source?.title??'Owner note',
+        ...(source&&{link:source.id,fingerprint:source.fingerprint}),
+        ...(row.judged===true&&manual&&!linked&&{judged:true as const})})
+    }
+    if(!rows.length)continue
+    const copy:Book={project,until,serial,runs,rows,enabled:false,learning:false}
+    const prior=book.active??book.recovered
+    if(prior&&rows.some(r=>r.judged)){
+      requireThat(number(prior.number)&&prior.number<=serial&&number(prior.checks))
+      const {rules}=parseMethod({format:'planetary.case.1',rules:prior.rules})
+      copy.recovered={number:prior.number,checks:prior.checks,rules}
+    }
+    books.push(copy)
+  }
+  return books
+}
+
+function project(state:Workspace,all:Shelf[],limits:Content['limits'],time:number,books:Book[]):Content{
   const workspace=ownerOnly(state,time)
   const shelves:Shelf[]=[]
   const origins=new Set<string>()
@@ -128,19 +176,33 @@ function project(state:Workspace,all:Shelf[],limits:Content['limits'],time:numbe
     const list=slots(s.software)
     for(const {active:t} of list)if(t?.link&&!list.some(({active:q})=>q?.id===t.link!.query&&q?.fingerprint===t.link!.fingerprint))delete t.link
   }
-  return {workspace,shelves:shelves.filter(s=>s.software),limits:portableLimits(new Set(workspace.goals.map(g=>g.id)),limits)}
+  return {workspace,shelves:shelves.filter(s=>s.software),books:projectBooks(books,state,workspace,time),limits:portableLimits(new Set(workspace.goals.map(g=>g.id)),limits)}
 }
 
 function capture(state:Workspace,ledger:Ledger,now:number){
   const copy=pruned(state,now),{procedure,learning}=display(copy,now)
   const methods=[...copy.methods??[]]
   const p=procedure?.candidate,l=learning?.candidate
-  if(procedure&&p)methods.push({text:'Check v'+p.version+' · '+p.prefix+'[criterion]'+p.suffix+' · '+p.checks+' checks',until:procedure.until})
-  if(learning&&l)methods.push({text:'Order v'+l.version+' · '+l.when+' · '+l.order.join(', ')+' · '+l.checks+' checks',until:learning.until})
-  if(methods.length)copy.methods=methods.slice(-2)
+  if(procedure){
+    const check=p?'v'+p.version+' · '+(p.outside?'collaboration':'individual work')+' · '+p.prefix+'[criterion]'+p.suffix+' · '+p.checks+' checks':'no current candidate'
+    const failed=procedure.lastFailure
+    methods.push({text:'Verification · '+procedure.count+' observations · '+check+
+      (failed?' · withdrawn v'+failed.version+' ('+failed.reason+')':''),until:procedure.until})
+  }
+  if(learning){
+    const order=l?'v'+l.version+' · '+l.when+' · '+l.order.join(', ')+' · '+l.checks+' checks, '+l.gains+' gains, '+l.losses+' losses':'no current candidate'
+    const failed=learning.lastFailure
+    methods.push({text:'Check order · '+learning.count+' observations · '+order+
+      (failed?' · withdrawn v'+failed.version+' ('+failed.reason+')':''),until:learning.until})
+  }
+  for(const saved of copy.known){
+    const listing=listingById(saved.id)
+    if(listing)methods.push({text:'Previously saved fictional contact · '+listing.name+' · '+listing.skill,until:saved.until})
+  }
+  if(methods.length)copy.methods=methods.slice(-32)
   const limits=(ledger.budgets??[]).filter(row=>copy.goals.some(g=>g.id===row.project))
   requireThat(!limits.some(row=>row.model||row.active),'Finish or cancel the current operation before backing up.')
-  return project(copy,ledger.shelves??[],limits,now)
+  return project(copy,ledger.shelves??[],limits,now,ledger.books??[])
 }
 
 export function portableRecovery(clock:()=>number){
@@ -148,13 +210,16 @@ export function portableRecovery(clock:()=>number){
   function read(archive:string,code:string){
     const now=clock()
     try{
-      const data=openSnapshot(archive,code) as Content&{version:1,issued:number}
-      requireThat(data.version===1&&number(data.issued)&&data.issued<=now)
-      const content=project(data.workspace,data.shelves,data.limits,now)
+      const data=openSnapshot(archive,code) as Content&{version:number,issued:number}
+      // Public v1 never had books. Migrate the decrypted copy only and
+      // reject ambiguous shapes before preview or storage.
+      requireThat((data.version===1&&data.books===undefined||data.version===2&&Array.isArray(data.books))&&
+        number(data.issued)&&data.issued<=now)
+      const content=project(data.workspace,data.shelves,data.limits,now,data.books??[])
       // Check the complete projection against the installed reader before
       // either the workspace or the execution ledger can become visible.
       display(content.workspace,now)
-      return {...content,issued:data.issued,hash:digest([archive,content])}
+      return {...content,format:data.version,issued:data.issued,hash:digest([archive,content])}
     }catch(error){
       if(error instanceof Blocked&&error.message.startsWith('Cannot verify'))throw error
       throw new Blocked('Incompatible backup or incorrect device clock. Your workspace is unchanged.')
@@ -168,19 +233,20 @@ export function portableRecovery(clock:()=>number){
     },
     create(state:Workspace,all:Ledger,save:(stamp:Stamp)=>void){
       const issued=clock(),content=capture(state,all,issued)
-      const delivery=publicSnapshot({version:1,issued,...content})
+      const delivery=publicSnapshot({version:2,issued,...content})
       const verified=read(delivery.archive,delivery.code)
-      requireThat(digest(content)===digest({workspace:verified.workspace,shelves:verified.shelves,limits:verified.limits}),
+      requireThat(digest(content)===digest({workspace:verified.workspace,shelves:verified.shelves,books:verified.books,limits:verified.limits}),
         'The workspace changed during verification. Try again.')
       save({issued,hash:digest(content)})
       return delivery
     },
     review(archive:string,code:string,verifyOnly=false){
       pending=undefined
-      const {issued,workspace,shelves,hash}=read(archive,code)
+      const {issued,workspace,shelves,books,format,hash}=read(archive,code)
       const review=randomUUID()
       if(!verifyOnly)pending={review,hash,expires:clock()+120000}
-      return {portable:true,verifyOnly,edited:false,progress:false,updated:issued,review,issued,projects:workspace.goals.length,notes:workspace.notes.length,
+      return {portable:true,format,verifyOnly,followUps:books.reduce((n,b)=>n+b.rows.length,0),
+        recoveredRules:books.filter(b=>b.recovered).length,history:workspace.methods?.length??0,edited:false,progress:false,updated:issued,review,issued,projects:workspace.goals.length,notes:workspace.notes.length,
         documents:workspace.goals.flatMap(g=>g.documents??[]).length,turns:workspace.goals.flatMap(g=>g.thread??[]).length,
         tools:shelves.flatMap(s=>slots(s.software)).length}
     },

@@ -19,14 +19,15 @@ export type Action=
  | {kind:'activate',id:string}
  | {kind:'acceptShortcut'|'skipShortcut',id:string}
  | {kind:'observeMessages'|'stopObserving'|'undoShortcut'}
- | {kind:'run'|'learn'|'disable'|'enable'|'rollback'|'retire'|'stopLearning'|'discard'|'clear'}
+ | {kind:'testRecovered'|'discardRecovered'|'run'|'learn'|'disable'|'enable'|'rollback'|'retire'|'stopLearning'|'discard'|'clear'}
 export type Version={wording?:Frame[],origin?:'copy'|'owner'|'observed',id:string,number:number,rules:Example[],checks:number}
 type Row={id:string,person:string,item:string,direction:'me'|'them',signal:Signal,label:Label,
   source:string,at:number,manual:boolean,linked:boolean}
-export type Panel={readers:PersonalRule[],observing?:true,shortcut?:Offer,usingShortcut?:true,withdrawn?:true,rows:Row[],sources:{id:string,title:string}[],active?:Version,pending?:Version,previous?:Version,
+type Recovered=Pick<Version,'number'|'checks'|'rules'>
+export type Panel={recovered?:Recovered,readers:PersonalRule[],observing?:true,shortcut?:Offer,usingShortcut?:true,withdrawn?:true,rows:Row[],sources:{id:string,title:string}[],active?:Version,pending?:Version,previous?:Version,
   enabled:boolean,learning:boolean,examples:number,runs:number,until?:number,paused:boolean}
 type RecordRow=Row&{sample?:string,link?:string,fingerprint?:string,judged?:true}
-export type Book={discovery?:Discovery,project:string,rows:RecordRow[],until:number,learning:boolean,enabled:boolean,
+export type Book={recovered?:Recovered,discovery?:Discovery,project:string,rows:RecordRow[],until:number,learning:boolean,enabled:boolean,
   serial:number,runs:number,active?:Version,pending?:Version,previous?:Version}
 type Mail={id:string,project:string,until:number,phase:string,task:{kind:string,to?:string,subject?:string},
   receipt?:{ended?:string,reply?:{mid:string}}}
@@ -133,7 +134,7 @@ function examples(b:Book){
 export function panel(book:Book|undefined,sources:Source[],paused:boolean):Panel{
   const d=book?.discovery
   const shortcut=d&&!paused?discover(sources,d,book.active?.wording):undefined
-  return structuredClone({readers:paused?[]:readers(book,d?.active?shortcut:undefined),
+  return structuredClone({recovered:paused?undefined:book?.recovered,readers:paused?[]:readers(book,d?.active?shortcut:undefined),
     ...(d&&{observing:true as const,withdrawn:d.withdrawn,
       ...(!paused&&{shortcut,usingShortcut:d.active?true as const:undefined})}),
     sources:paused?[]:sources.map(({id,title})=>({id,title})),
@@ -145,6 +146,7 @@ const method=(v:Version):Method=>({format:'planetary.case.1',rules:v.rules})
 function stop(b:Book){
   b.enabled=b.learning=false
   delete b.discovery
+  delete b.recovered
   delete b.active
   delete b.pending
   delete b.previous
@@ -310,7 +312,17 @@ export async function revise(original:Book|undefined,project:string,now:number,s
       shape(a,'kind')
       switch(a.kind){
         case 'run':if(!original)return undefined;break
-        case 'learn':requireThat(!b.learning);b.learning=true;await propose(b);break
+        case 'testRecovered':{
+          requireThat(b.recovered&&!b.active&&!b.pending&&!b.learning)
+          const file=pack({format:'planetary.case.1',rules:b.recovered.rules})
+          delete b.recovered
+          b.learning=true
+          // The same finite-vocabulary trial and owner evidence requirements
+          // apply to a recovered rule and a copy from another node.
+          return importTrial(b,file,now)
+        }
+        case 'discardRecovered':requireThat(b.recovered);delete b.recovered;break
+        case 'learn':requireThat(!b.learning);delete b.recovered;b.learning=true;await propose(b);break
         case 'discard':requireThat(b.pending);delete b.pending;break
         case 'disable':requireThat(b.enabled);b.enabled=false;break
         case 'enable':requireThat(b.active&&!b.enabled);b.enabled=true;break
