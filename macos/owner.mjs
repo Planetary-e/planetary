@@ -25,7 +25,7 @@ if(personal&&!daily){
   const owner=nodeDirectory('a','first-owner')
   try{setup.chat=macPlan(owner)}catch{setup.chat=occupiedPlan()}
 }
-const app = await firstOwner(undefined, true, {}, undefined, {connect,disableCompanion:true}, undefined, setup, personal,daily?{daily:true}:{outbox:()=>personalMail(root)})
+const app = await firstOwner(undefined, true, {}, undefined, {connect,disableCompanion:true,developmentRoot:root}, undefined, setup, personal,daily?{daily:true}:{outbox:()=>personalMail(root)})
 // The private pipe replaces the browser launcher. No reusable URL on disk.
 unlinkSync(app.launcher)
 let stopping = false

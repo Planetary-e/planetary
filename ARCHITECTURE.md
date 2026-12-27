@@ -1,5 +1,7 @@
 # Architecture and privacy
 
+The public briefing can open a [local development handoff](docs/alpha-12.md#work-with-developers). One Unix socket in an owner-only directory accepts a public request read and one ticket-bound text response. The app supplies no shell, coding agent, provider session, remote listener or repository permission through that socket. A separate coding session controls the work. The project document path handles deliberate saving. No temporary authority enters storage or recovery.
+
 The [public Mac workspace](docs/decisions/142-public-workspace.md) uses the existing node, encrypted store, project conversation, Toolsmith and Guardian. Its separate root has an authenticated read-only repository briefing and portable snapshots with suspended tools. No outreach, arbitrary scheduled work, guest links or inherited provider sessions are enabled.
 
 The Mac [writing path](docs/decisions/141-writing.md) uses the existing Judge to draft directly in eligible project conversations. The host decides whether to route the text through review. No benchmark profile selects an owner model.

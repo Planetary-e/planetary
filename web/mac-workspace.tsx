@@ -43,6 +43,7 @@ export function MacWorkspace(props:Props){
   const [menu,toggle]=useState(false)
   const [query,search]=useState('')
   const [drafts,setDrafts]=useState<Record<string,string>>({})
+  const [handoff,handingOff]=useState(false)
   const [choice,choose]=useState('')
   const [extras,more]=useState(false)
   const [wording,showWording]=useState<Wording>()
@@ -360,7 +361,7 @@ export function MacWorkspace(props:Props){
       {!panel&&<Status {...props}/>}
       <fieldset disabled={busy} className="interaction">
         <div id="shell" className={menu?'menu':collapsed?'closed':''}
-          data-unfinished={node?.daily&&(busy||local.running||Object.entries(drafts).some(([name,value])=>
+          data-unfinished={node?.daily&&(busy||local.running||handoff||Object.entries(drafts).some(([name,value])=>
             value.trim()&&!(name==='createTool'&&value.trim()==='Build a reusable tool that')))?'yes':undefined}>
           <div id="shield" onClick={rail}/>
           <aside id="rail">
@@ -426,8 +427,8 @@ export function MacWorkspace(props:Props){
                       <span className="sub ell">{project.goal}</span></span><Icon name="right"/>
                   </button>)}
                 </section>}
-                {node?.daily&&!connected&&(today||welcome)&&<PublicBrief key={node.revision} node={node}
-                  save={w&&!w.closed?{goal:w.goal,documents:w.documents,steps:selectedSteps,
+                {node?.daily&&!connected&&(today||welcome)&&<PublicBrief key={node.revision} node={node} handingOff={handingOff}
+                  save={w&&!w.closed?{project:w.id,goal:w.goal,documents:w.documents,steps:selectedSteps,
                     draft:!local.running&&!drafts[w.id]&&!onHold(w)?value=>{
                       navigate('project')
                       setDrafts(d=>({...d,[w.id]:d[w.id]||value}))

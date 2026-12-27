@@ -12,7 +12,7 @@ import { localChannel } from './local-channel.ts'
 type Companion=typeof import('./live-companion.ts').beginCompanion
 type Workshop=typeof import('./live-workshop.ts').beginWorkshop
 type Book=Parameters<Companion>[0]
-export type Options={disableCompanion?:true,connect?:Connect,workshop?:Workshop,companion?:Companion}
+export type Options={disableCompanion?:true,connect?:Connect,workshop?:Workshop,companion?:Companion,developmentRoot?:string}
 
 export function localOptions():Options{
   const {RESONANCE_CHECKOUT:checkout,RESONANCE_DEPENDENCIES:deps}=process.env

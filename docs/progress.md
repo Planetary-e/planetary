@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 12 · Work with developers
+
+[Build 1204](alpha-12.md#work-with-developers) adds an opt-in local handoff for a single public request and an editable developer feedback draft. The packaged node read public PR #115, a local helper returned a scripted report, and a disposable Chromium session saved and found that unverified report after restart. The outgoing draft excluded both the coding request and the report. Other checks covered a stale result, revocation during a connection, time rollback, a different project and a repeated submission. No provider, physical phone, recipient or live communication channel took part in the handoff. The next acceptance tests require a real phone-controlled coding session and a developer who benefits from the exchange.
+
 ## Alpha 12 · Test the value of independent reports
 
 [EXP-173](experiments/EXP-173.md) repeated the 30 synthetic days with separate stores. The owner completed 24 days alone. Five additional reports raised the count to 28 through actual local transport. Supplying the reports directly matched 28. After a controlled interruption, the saved correction survived and an explicit retry completed the calculation. The direct frontier reference has an offline-tested runner. No human effort or economic advantage has been established.

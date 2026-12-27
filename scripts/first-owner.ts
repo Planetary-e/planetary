@@ -29,6 +29,7 @@ import { changeStudy,preview,studyView,type Pending,type PersonalResult } from '
 import { change,display,expiration,fresh,type Services } from '../src/objective/workspace.ts'
 
 import {publicBrief} from '../src/eight/public-brief.ts'
+import {development} from '../src/eight/development.ts'
 
 export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:Services={},pair?:Consultation,options?:Options,draftEngine?:DraftEngine,setup?:Setup,personal=false,actions:Pick<Parameters<typeof execution>[0],'outbox'|'lookup'|'worker'>&{daily?:true,rehearseQuickReplies?:true,rehearseStrategy?:(route:string)=>import('../src/eight/strategy.ts').Strategy}={}) {
   requireThat(!options||alpha4&&!pair)
@@ -102,6 +103,10 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
   const briefing=daily?publicBrief(store.briefStore(),{
     available:()=>!closed&&!active&&connections?.state().mode==='off'
   }):undefined
+  const desk=daily?development(options?.developmentRoot??runtime(),project=>!closed&&!!workspace()?.goals.some(g=>g.id===project&&!g.closed)):undefined
+  function publicView(){
+    return {...briefing!.snapshot(),...desk!.view(workspace()?.selected)}
+  }
   meter=queue?.meter
   const attached=()=>({connections:connections?.state(),paired:(pair||connections?.session())?true:undefined})
   const seven=!eight&&!!connections&&process.env.PLANETARY_SEVEN==='1'
@@ -189,7 +194,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
       if(brief&&req.method==='GET'){
         requireThat(req.headers['x-planetary-revision']===revision&&connections?.state().mode==='off')
         res.setHeader('Content-Type','application/json')
-        res.end(JSON.stringify(brief.snapshot()))
+        res.end(JSON.stringify(publicView()))
         return
       }
       if(executing&&req.method==='GET'){
@@ -224,9 +229,19 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         requireThat(!closed&&(expected===revision||revoke),'This view has changed. Reload before continuing.')
         if(brief){
           shape(data,'command,revision')
-          requireThat(!active&&!res.destroyed&&connections?.state().mode==='off')
+          requireThat((!active||command.op==='dismiss')&&!res.destroyed&&connections?.state().mode==='off')
           res.setHeader('Content-Type','application/json')
-          res.end(JSON.stringify(brief.change(command)))
+          if(command.op==='handoff'){
+            const project=workspace()?.selected
+            requireThat(project)
+            await desk!.share(command,brief.snapshot(),project,()=>!closed&&!active&&!res.destroyed&&
+              revision===expected&&brief.snapshot().id===command.id)
+          }else if(command.op==='dismiss')desk!.dismiss(command)
+          else{
+            brief.change(command)
+            if(command.op==='clear')desk!.clear()
+          }
+          res.end(JSON.stringify(publicView()))
           return
         }
         // Public installation. Keep participation and general network jobs unavailable
@@ -463,7 +478,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
               onFinding:result=>{finding={...(command.kind==='useReader'?{quick:true as const}:{}),question:command.question,broader:command.broader===true,labels:command.labels===true,topics:command.topics,result}},onProposal:claim=>{proposal={claim,input:command.input}},onReview:result=>{review={result,action:command}}})
             requireThat(!signal.aborted&&revision===issued)
             if(command.kind==='clearThread')queue?.forgetNegotiation(command.project)
-            if(command.kind==='erase'){briefing?.clear();queue?.clear();eight?.reset(true)}
+            if(command.kind==='erase'){desk?.clear();briefing?.clear();queue?.clear();eight?.reset(true)}
             store.saveWorkspace(next)
             if(state.selected!==workspace()?.selected)queue?.stopWatching()
             queue?.reconcile()
@@ -618,6 +633,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
   return {url,launcher,async close(){
     if(closed)return
     closed=true
+    desk?.clear()
     briefing?.close()
     clearPending()
     comparison.erase()

@@ -1,18 +1,18 @@
-# Planetary 0.12.0 · Public workspace · Build 1203
+# Planetary 0.12.0 · Public workspace · Build 1204
 
 For Marcos’s first week on Apple silicon, macOS 14 or later. This is a locally built, ad hoc signed candidate. Keep private information, unpublished work, client records and other people’s messages out. Use public material you have the right to use and fictional examples. The app cannot recognize a secret you paste.
 
 ## Open on your Mac
 
 1. Save unfinished messages. Quit any other Planetary from the globe menu or with Command-Q. Closing the window keeps the node running.
-2. Double-click Planetary-0.12.0-1203-public.zip in Finder. Move the entire extracted folder to a separate location of your choice. Open Planetary inside that folder. Never replace another copy or move its data. Stop if macOS blocks launch. This build has no distribution notarization.
+2. Double-click Planetary-0.12.0-1204-public.zip in Finder. Move the entire extracted folder to a separate location of your choice. Open Planetary inside that folder. Never replace another copy or move its data. Stop if macOS blocks launch. This build has no distribution notarization.
 3. Check the window says **Planetary · Public workspace** and About Planetary says 0.12.0. If another window opens, quit the older copy and open the exact app in the new folder. The sidebar reports **Running on this Mac**. No Terminal, account, model download or repository checkout is needed.
 4. Choose **Planetary → Install Public Workspace…** to keep a verified copy in your home Applications folder. Choose **Show in Finder** and open that copy next time. An occupied destination is left intact.
 5. Save submitted work before quitting. The app warns before a normal quit with unfinished conversation drafts or active work. A crash or forced quit can still lose unsent text or in-flight work. Open the same app after a restart. Choose Today or a project in the sidebar. The globe menu brings the window back. The app does not start at login.
 
 Keep the **First week** folder beside the original archive. It contains optional public and synthetic examples. Nothing in that folder is imported automatically.
 
-This installation uses a separate folder in your Library under Application Support/Planetary/Daily Public/Personal Node. Public builds 1202 and 1203 use this same public profile. The older personal preview has a different profile. Its sign-in, projects, models, relay and outreach configuration stay separate. To go back, quit this copy and launch the original. Public projects stay separate. Before updating, verify an encrypted backup. Keep the prior archive, quit, expand the new compatible version into another folder and check your work. Never use an older reader to rewrite a newer database. If an upgrade fails, keep both folders intact and try the verified copy on a clean compatible installation.
+This installation uses a separate folder in your Library under Application Support/Planetary/Daily Public/Personal Node. Public builds 1202, 1203 and 1204 use this same public profile. The older personal preview has a different profile. Its sign-in, projects, models, relay and outreach configuration stay separate. To go back, quit this copy and launch the original. Public projects stay separate. Before updating, verify an encrypted backup. Keep the prior archive, quit, expand the new compatible version into another folder and check your work. Never use an older reader to rewrite a newer database. If an upgrade fails, keep both folders intact and try the verified copy on a clean compatible installation.
 
 ## Your first morning
 
@@ -20,6 +20,18 @@ This installation uses a separate folder in your Library under Application Suppo
 - Click Today, then **Check now** under Planetary on GitHub. This is an unsigned public read. GitHub sees your IP and repository name. Check the time of the last successful read. Expand Recent work. Open a source in your browser to read the diff or discussion. The sample covers at most six commits on main and eight recently updated pull requests. Missing from this sample does not mean resolved. Titles are untrusted.
 - **Save snapshot to project** stores an attributed text copy in the project named beside the button. Select the intended project first, then return to Today. **Add to next steps** saves the suggested review to that project. **Draft in this project** opens it with an editable question containing the public identifiers. It never replaces a draft. With no selected open project, **Draft a review in chat** prepares a new one. Nothing is sent on insertion.
 - **Morning briefing** offers an optional week at 8 am local time. Each run has two reads at most, 20 seconds and zero inference. After sleep or quitting, the next opportunity within the week catches up once. A failed attempt uses that slot. Use Check now to retry, Cancel check to stop a read, Pause checks to end the schedule or Stop checks and clear briefing to remove the cache. Saved project copies are independent. There are no GitHub writes.
+
+## Work with developers
+
+The first two uses are directing Planetary development from a phone and inviting developers to help improve Planetary and Resonance. This build connects one public task to a local coding session and prepares a personal request for feedback. It does not enable phone access or deliver messages.
+
+1. Select the development project, go to Today and check GitHub. Under **Work on**, choose the public change to investigate. Confirm the number in **Recent work and sources**.
+2. Expand **Continue in Codex**. Write one public request, for example “Review this change for lost work during an upgrade and identify a regression test.” Select **Make available on this Mac**. Keep the app running. No model is started. Any program under your Mac account can now read the request and the public identifiers or submit a report. Use this only on a trusted account.
+3. Use your existing coding session running on this same Mac, including from the phone if you already control it there. The trusted checkout needs the new AGENTS.md instructions, the helper script and Node 24. Say “Read my Planetary handoff and report back. Review only.” Authorize changes separately in that session. Planetary cannot start, approve or stop Codex. The session has its own permissions and usage limits.
+4. On returning to Today, check the report against the actual changes and test output. **Save report to project** stores an unverified document you can search. **End handoff** closes the exchange and discards the temporary copy. It cannot recall information a program already read. The handoff ends after eight hours, on quitting or when the briefing is cleared. Unreviewed reports do not survive. Neither the handoff nor the authority to return a report goes into a backup.
+5. To involve a developer, expand **Ask a developer for feedback**. Review the public change, make the question relevant to the recipient and copy the draft. It includes a link to the public change and Resonance. It excludes titles, project details, the coding request and the report. No account is needed to read the public change or reply by email. This is manual copy, with no email delivery, WhatsApp integration, tracking or automatic follow-up. Rehearse with fictional people only. Keep real replies out of this build.
+
+If a request is missing, check that you have the right public project, an active handoff and the same Mac account. A coding sandbox may disallow local sockets. Stop and use an ordinary public brief in that case. No desktop credential is needed.
 
 ## Keep a decision and come back tomorrow
 
