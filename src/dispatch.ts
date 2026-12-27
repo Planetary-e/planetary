@@ -1,4 +1,4 @@
-import {decide,decision,finish,type Strategy} from './eight/strategy.ts'
+import {decide,decision,finish,focusFor,type Focus,type Strategy} from './eight/strategy.ts'
 import {concise,usable,type Effort} from './eight/effort.ts'
 import { conversation,localDelivery,type Agents,type Engine,type Progress,type Role,type Stage } from './agent-messages.ts'
 export type { Agents,Engine,Progress,Role,Stage } from './agent-messages.ts'
@@ -20,7 +20,7 @@ export type Outcome={route:Route|'talk'|'tool',text:string,evidence?:string,ques
 type Evidence={objective:string,knowledge:string[]}
 export type DraftWork=(turn:{
   send:(role:'doer'|'reviewer',stage:Stage,input:object)=>Promise<string>,signal:AbortSignal,
-  check:()=>void,evidence:Evidence,route:'local'|'memory',candidate?:string
+  check:()=>void,evidence:Evidence,route:'local'|'memory',candidate?:string,focus?:Focus
 })=>Promise<Outcome>
 export function intake(objective:string){
   return {intake:true,data:JSON.stringify({objective}),instructions:
@@ -148,9 +148,11 @@ export async function dispatch(agents:Agents,read:()=>Evidence,signal:AbortSigna
         if(strategy){
           const first=decision(raw)
           if(first.family){
-            if(finish(strategy,first.family,first.answer,original.objective))
+            const targeted=strategy.policy==='targeted'
+            const focus=targeted?focusFor(first.family,first.answer,original.objective):undefined
+            if(targeted?!focus:finish(strategy,first.family,first.answer,original.objective))
               return {route:'talk',text:first.answer}
-            return talker!.work!({send,signal,check,evidence:original,route:'local',candidate:first.answer})
+            return talker!.work!({send,signal,check,evidence:original,route:'local',candidate:first.answer,focus})
           }
           raw=first.handoff!
         }

@@ -24,6 +24,29 @@ export function holdRevision(request:string,records:string[],draft:string){
     /\b(?:cancelled|canceled|withdrawn|revoked|cancelad[ao]|retirad[ao]|revocad[ao])\b/iu.test(s))
 }
 
+// Labeling supplied facts is work even when it introduces no vocabulary.
+// Suppress only the weak overlap signal. Literal echoes and explicit
+// requests for a constructed mechanism still go through the normal checks.
+function groupedFacts(request:string,draft:string){
+  const normalized=request.normalize('NFKC').toLowerCase()
+  if(!/\b(?:headings?|labels?|lines?|rows?|groups?|categories|columns?|lists?|encabezados?|etiquetas?|rótulos?|líneas?|filas?|grupos?|categorías|columnas?|listas?)\b/u.test(normalized))return false
+  if(/\b(?:mechanism|solution|strategy|procedure|workflow|plan|schedule|system|rule|method|mecanismo|solución|estrategia|procedimiento|sistema|regla|método)\b/u.test(normalized))return false
+  const lines=draft.split(/\r?\n/u)
+  if(lines.length<2||lines.length>12)return false
+  const labels=new Set<string>()
+  const source=' '+words(request).join(' ')+' '
+  for(const line of lines){
+    const row=/^([^:]{1,60}):\s*(\S.*)$/u.exec(line.trim())
+    if(!row)return false
+    const label=words(row[1]).join(' ')
+    const value=words(row[2])
+    if(!label||labels.has(label)||!source.includes(' '+label+' ')||!value.length||
+      !value.some(w=>w.length>2&&!label.split(' ').includes(w)&&source.includes(' '+w+' ')))return false
+    labels.add(label)
+  }
+  return true
+}
+
 // High-confidence local check shared by team synthesis and personal review.
 // A pass is silence, never proof that the answer is correct.
 export function restatement(goal:string,records:string[],proposal:string):string|undefined{
@@ -44,5 +67,6 @@ export function restatement(goal:string,records:string[],proposal:string):string
   const added=[...content].filter(w=>!inputs.has(w))
   const repeatsStart=answer.slice(0,3).join(' ')===objective.slice(0,3).join(' ')
   if((added.length===0||repeatsStart&&added.length<=1)&&
+    (repeatsStart||!groupedFacts(request,draft))&&
     !answer.some(w=>/^\d/u.test(w)&&!inputs.has(w)))return remedy
 }
