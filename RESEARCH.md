@@ -6,6 +6,8 @@
 
 ## Testing executable knowledge
 
+[EXP-159](docs/experiments/EXP-159.md) measures actual discovery and reuse with Astra. Direct answers were more reliable. The verified filters handled new entries without inference.
+
 [EXP-158](docs/experiments/EXP-158.md) separates discovery from executing a supplied view. Compare exact membership under changing criteria, including disabled execution and rollback with the same records.
 
 Can a method learned through interaction reduce repeated inference and human effort while preserving quality on new work? Distinguish the effect of knowing a person from the effect of owning a tool.

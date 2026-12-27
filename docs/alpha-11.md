@@ -17,6 +17,8 @@ Keep the active project and local session open for this rehearsal. Invitations l
 
 [Two isolated nodes](alpha-11-exchange.md) can rehearse sending only a result or exchanging a checked arithmetic definition. This test is separate from the record form and requires a prepared Mac.
 
+[EXP-159](experiments/EXP-159.md) measures actual discovery and reuse with Astra. Direct answers were more reliable. The verified filters handled new entries without inference.
+
 [EXP-158](experiments/EXP-158.md) gives the frozen professional contexts and offline comparison. A spreadsheet matched the record interpreter on all six exact sets with less processing.
 
 Use Node 24, installed dependencies and a local Chromium browser. Set CHROMIUM_PATH when using an existing Playwright executable. Leave model flags unset.

@@ -1,3 +1,7 @@
+import {modify,propose} from '../src/eight/software.ts'
+import {blankView,inspectView} from '../src/tools/record-transfer.ts'
+import {preview,execute} from '../src/tools/software.ts'
+import {projectRows} from '../src/tools/record-view.ts'
 import {sheetChange,stage} from '../src/eight/sheets.ts'
 import {analyze} from '../src/tools/runner.ts'
 import {blankOf,parseCSV} from '../src/tools/sheet.ts'
@@ -24,6 +28,37 @@ const vault=deviceRecord(new DatabaseSync(path),key,'owner','network_experience'
 
 async function act(op,now){
   const state=vault.read()
+  // Synthetic record exchange. All local instructions arrive separately from rule.
+  if(op.kind==='filter'){
+    requireThat(!state&&op.approved===true&&op.name==='peer'&&op.program.runtime==='records-1')
+    const tool=await preview(op.program.code,op.program.name,op.row,undefined,'records-1')
+    requireThat(digest(tool.program)===digest(op.program))
+    const rule=blankView(tool.program,0)
+    requireThat(digest(rule)===op.reviewed)
+    vault.save({name:op.name,source:tool.program,privateRow:op.row})
+    return {pid:process.pid,rule}
+  }
+  if(op.kind==='inspectFilter'){
+    requireThat(!state&&op.name==='owner'&&op.approved===true&&digest(op.rule)===op.reviewed)
+    const tool=await inspectView(op.rule,op.examples[0])
+    let sample={}
+    for(const input of op.examples)sample=(await execute(tool.program,input,sample)).state
+    const observed=projectRows(tool.program,sample)[0].rows
+    requireThat(observed.length>0&&observed.length<op.examples.length&&digest(observed)===digest(op.expected))
+    const shelf=propose(undefined,op.name,op.reviewed,now,tool,now+30000)
+    vault.save({name:op.name,filter:shelf,until:now+30000,origin:op.reviewed})
+    return {pid:process.pid,id:shelf.software.offer.id}
+  }
+  if(op.kind==='useFilter'){
+    requireThat(state?.filter&&state.name===op.name&&op.name==='owner'&&op.approved===true&&
+      op.reviewed===state.origin&&Math.max(now,Date.now())<state.until)
+    const {action}=op
+    requireThat(['adopt','dismiss','run','forget'].includes(action.kind))
+    const {next}=await modify(state.filter,op.name,action)
+    vault.save({...state,filter:next??null})
+    const tool=next?.software?.active
+    return tool?projectRows(tool.program,tool.result?.state??{})[0].rows:null
+  }
   // Synthetic one-shot request. The supervisor checks both owners' grants.
   // The requester keeps only a receipt fingerprint, never a peer program.
   if(op.kind==='request'){

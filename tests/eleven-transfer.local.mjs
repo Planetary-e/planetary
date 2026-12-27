@@ -21,11 +21,11 @@ const grant=(scope,expires)=>({...scope,expires,approved:true})
 // Both owner choices are scripted outside the worker. A received message
 // never becomes a grant. Accept exactly the reviewed packet once, even
 // after an ambiguous handoff. This is a test of the existing paired channel.
-function handoff(channel,owner,operation,packet){
+function handoff(channel,owner,operation,packet,purpose='two batch totals v1'){
   const expires=Math.min(channel.until,Date.now()+15000)
   const recipient=owner==='owner'?'peer':'owner'
   const scope={owner,recipient,operation,task:randomUUID(),channel:'planetary.objective',
-    purpose:'two batch totals v1',payload:digest(packet)}
+    purpose,payload:digest(packet)}
   const receive={...scope,owner:recipient,recipient:owner,operation:'accept '+operation}
   let used=false
   return {send:grant(scope,expires),accept:grant(receive,expires),
@@ -208,3 +208,69 @@ test('Two owners · independent adaptation, signed return offer and rollback on 
     assert.equal(previous.active,trial.offer)
     assert.deepEqual(previous.results,check)
   }))
+
+// EXP-159. Only the reviewed projection survives in the public fixture.
+// The original discovery run supplies an optional exact, digest-pinned replay.
+const reviewed={version:1,types:['string','string','number','string','boolean'],
+  show:[0,1,2,3,4],column:2,op:'atLeast',value:1}
+function discovered(){
+  if(process.env.ALPHA11_PILOT){
+    const row=readFileSync(process.env.ALPHA11_PILOT,'utf8').trim().split('\n').map(s=>JSON.parse(s))
+      .find(r=>r.owner===1&&r.day===23)
+    assert.equal(digest(row.tool.program),'11e12c780979dff5bb612af72f95e7c331809f8077e3bfb1781db8682502fb78')
+    return row.tool.program
+  }
+  return {version:1,runtime:'records-1',
+    code:JSON.stringify({purpose:'Blank control.',views:[{title:'Result',show:['a','b','c','d','e'],where:{field:'c',op:'atLeast',value:1}}]}),
+    name:'Replay',fields:{a:'string',b:'string',c:'number',d:'string',e:'boolean'}}
+}
+
+test('Two owners · inspect and adopt a reviewed projection without donor data',{skip,timeout:35000},async t=>{
+  const dir=mkdtempSync('/private/tmp/planetary-ten-projection-')
+  const signal=AbortSignal.timeout(30000)
+  const open=name=>isolatedNode(join(dir,name),async()=>assert.fail('Forbidden inference'),signal,'ten')
+  const nodes={peer:open('peer'),owner:open('owner')}
+  const run=(name,op)=>nodes[name].run({name,approved:true,reviewed:digest(reviewed),...op},Date.now())
+  const start=performance.now()
+  try{
+    const program=discovered()
+    const row=Object.fromEntries(Object.keys(program.fields).map((k,i)=>[k,['Private reference','Bolt',17,'Private company',false][i]]))
+    const {pid,rule}=await run('peer',{kind:'filter',program,row})
+    assert.deepEqual(rule,reviewed)
+    await localChannel(checkout,deps)(async channel=>{
+      const tx=handoff(channel,'peer','release reviewed projection',rule,'blank record filter v1')
+      const received=await tx.dispatch(rule,tx.send,tx.accept)
+      assert.deepEqual(received,reviewed)
+      // Independent receiving owner picks different local fields and checks.
+      const examples=[-1,0,1,3].map((gap,i)=>({batch:'Local '+i,work:'Frames',gap,shop:'Recipient',late:i===0}))
+      const trial={kind:'inspectFilter',rule:received,examples,expected:examples.slice(2)}
+      // Every refused operation terminates its isolated process.
+      const refuse=async task=>{
+        await assert.rejects(task,/Isolated node stopped or refused/)
+        await nodes.owner.close()
+        nodes.owner=open('owner')
+      }
+      await refuse(run('owner',{...trial,expected:examples.slice(1)}))
+      await refuse(run('owner',{...trial,rule:{...received,secret:'no'}}))
+      const inspected=await run('owner',trial)
+      assert.notEqual(inspected.pid,pid)
+      const use=(kind,extra={},approved=true)=>run('owner',{kind:'useFilter',approved,action:{kind,id:inspected.id,...extra}})
+      await refuse(use('adopt',{},false))
+      assert.deepEqual(await use('adopt'),[])
+      await refuse(use('adopt'))
+      const input={...examples[0],batch:'Fresh',gap:2}
+      assert.deepEqual(await use('run',{input}),[input])
+      assert.deepEqual(await use('run',{input:{...input,batch:'Enough',gap:0}}),[input])
+      assert.equal(await use('forget'),null)
+      await refuse(use('run',{input}))
+    },signal)
+    const paths=['peer','owner'].map(p=>join(dir,p,'personal.sqlite'))
+    assert.deepEqual(await run('peer',{kind:'probe',paths}),[true,false])
+    assert.deepEqual(await run('owner',{kind:'probe',paths}),[false,true])
+    t.diagnostic(JSON.stringify({source:process.env.ALPHA11_PILOT?'pinned pilot':'projection control',
+      bytes:Buffer.byteLength(JSON.stringify(rule)),ms:performance.now()-start}))
+  }finally{
+    await Promise.all(Object.values(nodes).map(n=>n.close()))
+    rmSync(dir,{recursive:true,force:true})
+  }
+})

@@ -1,6 +1,8 @@
 # Experiments
 
-[EXP-158](EXP-158.md) compares editable records with a spreadsheet filter across three fictional professions. No model discovery result yet.
+[EXP-159](EXP-159.md) separates live discovery from assisted creation. Direct Astra answered all twelve fresh queries. Generated filters covered six and answered those six locally.
+
+[EXP-158](EXP-158.md) compares editable records with a spreadsheet filter across three fictional professions.
 
 [EXP-153](EXP-153.md) tests creation, reuse and transfer of an analysis program. The numbers were correct. Annual labels failed after adding a thirteenth month.
 

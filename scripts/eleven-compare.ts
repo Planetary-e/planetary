@@ -59,3 +59,23 @@ export async function compare(ask:Ask,record:(row:object)=>void){
     }
   }
 }
+
+// Newly authored rows, never the evaluator's key. B is repeated on these
+// same inputs to measure actual per-use consumption against local replay.
+export async function repeat(ask:Ask,record:(row:object)=>void){
+  const bytes=readFileSync(new URL('./eleven-next.json',import.meta.url))
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),'b53c77c164ee931c886edd37bc26a2db76eb1dbcd9c1ebca11e9796df3f00cf6')
+  const tables=JSON.parse(bytes.toString())
+  for(const [owner,series] of studyTurns().entries()){
+    const request=(day:number)=>series.find(([d])=>d===day)![1]
+    for(const [index,table] of tables[owner].entries()){
+      for(const day of [23,25]){
+        const content='Apply the current selection to the owner-confirmed table. Return only matching identifiers from the first column. No external actions.\n'+
+          JSON.stringify({original:request(23),current:request(day),table})
+        const start=performance.now()
+        const {raw,input,output}=await ask({messages:[{content}],response_format:{json_schema:{schema:list}}})
+        record({owner,index,day,calls:1,input,output,ms:performance.now()-start,ids:JSON.parse(raw).ids})
+      }
+    }
+  }
+}
