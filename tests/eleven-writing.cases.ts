@@ -18,7 +18,10 @@ test('Only simple original wording finishes directly. Editing, context and compo
     'Write a summary for a colleague.','Write a title for the previous discussion.']){
     assert(writingFocus('compose','A new start',input),input)
   }
-  for(const input of ['Write and send an invitation','Write a script','Draft a contract','Write a tool for counting.','Escribe y publica el anuncio.']){
+  assert(writingRequest('Suggest a title for a neighbourhood event.'))
+  assert(writingRequest('Sugiere un título para una feria.'))
+  for(const input of ['Suggest a time to leave','Sugiere una hora de salida','Resume work on my project',
+    'Draft a plan for the workshop','Write and send an invitation','Write a script','Draft a contract','Write a tool for counting.','Escribe y publica el anuncio.']){
     assert(!writingRequest(input),input)
   }
   assert.equal(writingFocus('edit','Quiet zone',title),'scope')

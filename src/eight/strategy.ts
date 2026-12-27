@@ -110,13 +110,13 @@ export function calibratedFocus(s:Strategy,family:Family|'verify',answer:string,
 
 // The ordinary project path has no research profile. Let a writing request
 // start with useful text. Only short original wording may finish unchecked.
-const writing=/^(?:(?:please|can you|could you|por favor|puedes)\s+)?(?:write|draft|compose|rewrite|rephrase|translate|shorten|summarize|summarise|suggest|escribe|redacta|reescribe|reformula|traduce|acorta|resume|sugiere)\b/u
+const writing=/^(?:(?:please|can you|could you|por favor|puedes)\s+)?(?:write|draft|compose|rewrite|rephrase|translate|shorten|summarize|summarise|escribe|redacta|reescribe|reformula|traduce|acorta|resume (?:(?:este|esta|el|la|los|las) )?texto)\b/u
 const creative=/^(?:(?:please|can you|could you)\s+)?(?:write|compose|suggest) (?:a |an )?(?:short |catchy |creative )?(?:title|headline|caption|slogan|tagline|label|poem) (?:for|about) |^(?:(?:por favor|puedes)\s+)?(?:escribe|sugiere) (?:un |una )?(?:titulo|titular|lema|etiqueta|poema|pie de foto) (?:para|sobre) /u
 const normalize=(value:string)=>value.normalize('NFKD').replace(/\p{M}/gu,'').trim().toLowerCase()
 export function writingRequest(message:string){
   const input=normalize(message)
-  return writing.test(input)&&effort(message,[])!=='review'&&
-    !/\b(?:code|app|software|program|script|automation|workflow|form|spreadsheet|table|partners?|colleague|client|supplier|owe|owed|codigo|programa|aplicacion|formulario|tabla|cliente|proveedor|debo|debe)\b/u.test(input)
+  return (writing.test(input)||creative.test(input))&&effort(message,[])!=='review'&&
+    !/\b(?:code|app|software|program|script|automation|workflow|form|spreadsheet|table|plan|project|partners?|colleague|client|supplier|owe|owed|codigo|programa|aplicacion|formulario|tabla|cliente|proveedor|debo|debe)\b/u.test(input)
 }
 
 export function writingFocus(family:Family|'verify',answer:string,message:string):Focus|undefined{
