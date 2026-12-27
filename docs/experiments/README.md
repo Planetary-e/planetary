@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-169](EXP-169.md) grades first drafts and their reviewed versions using the same model response.
+
 [EXP-168](EXP-168.md) compares direct answers, ordinary dispatch and two policies for using the first model response.
 
 [EXP-167](EXP-167.md) tests task status and handoffs on six new three-turn projects.
