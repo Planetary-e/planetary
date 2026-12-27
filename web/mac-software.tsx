@@ -1,4 +1,5 @@
 import {useRef,useState} from 'react'
+import {sameFields} from '../src/tools/record-view.ts'
 import {RelatedTools} from './mac-related.tsx'
 import {Records,RecordPreview,type Guest} from './mac-records.tsx'
 import type {SoftwareBook,SoftwareAction} from '../src/eight/software.ts'
@@ -70,13 +71,16 @@ export function SoftwarePanel({book,act,guest,selected,draft}:Props){
   const {offer}=book
   const tools=[book,...book.others??[]]
   const previous=offer&&tools.find(t=>t.active&&keyOf(t.active.program.name)===keyOf(offer.program.name))?.active
+  const recordsUpdate=offer&&previous&&(offer.program.runtime==='records-1'||previous.program.runtime==='records-1')
+  const blocked=recordsUpdate&&(previous.disabled?'Resume this tool before updating it.':
+    !sameFields(previous.program,offer.program)?'These fields have changed. Ask to keep the original fields or use another name for a separate tool.':undefined)
   return <>
     {offer&&(!selected||selected===offer.id)&&<section className="project-sheet" aria-label="Proposed tool">
-      <small>New tool · Preview · {language(offer.program.runtime)}</small>
+      <small>{previous?'Update':'New tool'} · Preview · {language(offer.program.runtime)}</small>
       <strong>{offer.program.name}</strong>
       {offer.origin&&<small>Blank copy from another project. Its entries expire if the original is removed or rolled back past this version.</small>}
       {offer.learnedFrom&&<p>You’ve done similar work three times. This version matched two earlier answers. Check the example before keeping it.</p>}
-      {offer.program.runtime==='records-1'&&<RecordPreview offer={offer}/>}
+      {offer.program.runtime==='records-1'&&<RecordPreview offer={offer} previous={blocked?undefined:previous}/>}
       <details>
         <summary>Example inputs and code</summary>
         <pre>{JSON.stringify(offer.example,null,2)}</pre>
@@ -84,11 +88,12 @@ export function SoftwarePanel({book,act,guest,selected,draft}:Props){
       </details>
       <small>Example output · Unverified</small><p className="tool-output">{offer.text}</p>
       <small>The example ran twice. Check the result before relying on it. This project keeps data on this Mac until {new Date(offer.until).toLocaleString()} at the latest.</small>
-      {previous&&<small>Updates {previous.program.name}. {offer.program.runtime==='records-1'?'Keep the same fields to carry your entries forward.':'The new version starts with empty data.'} You can restore the previous version.</small>}
+      {blocked&&<strong role="alert">{blocked}</strong>}
+      {previous&&!blocked&&<small>Updates {previous.program.name}. {offer.program.runtime==='records-1'?'Keep the same fields to carry your entries forward.':'The new version starts with empty data.'} You can restore the previous version.</small>}
       {previous&&!previous.origin&&previous.program.runtime==='records-1'&&
         <strong>Existing copies in other projects keep their own layout and entries.</strong>}
       <div className="exec-buttons">
-        <button onClick={()=>act({kind:'adopt',id:offer.id})}>Keep this tool</button>
+        <button disabled={!!blocked} onClick={()=>act({kind:'adopt',id:offer.id})}>Keep this tool</button>
         <button onClick={()=>act({kind:'dismiss',id:offer.id})}>Dismiss tool</button>
       </div>
     </section>}

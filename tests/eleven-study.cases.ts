@@ -8,7 +8,7 @@ import {propose,modify,type SoftwareAction} from '../src/eight/software.ts'
 import type {Shelf} from '../src/eight/sheets.ts'
 import {hour} from '../src/policy.ts'
 import {projectRows} from '../src/tools/records.ts'
-import type {View} from '../src/tools/record-view.ts'
+import {firstViewChange,sameFields,type View} from '../src/tools/record-view.ts'
 
 function frozen(file:string,hash:string){
   const bytes=readFileSync(new URL(file,import.meta.url))
@@ -116,6 +116,8 @@ test('EXP-158 · reviewed updates, disabled execution with memory and correction
     await apply({kind:'toggle',id})
     await assert.rejects(apply({kind:'run',id,input:data[0]}))
     assert.deepEqual(active().result?.state,{rows:data})
+    await assert.rejects(approve(1,25),/Resume/)
+    assert.equal(active().disabled,true)
     await apply({kind:'toggle',id})
     await approve(1,25)
     assert.equal(active().until,until)
@@ -133,4 +135,21 @@ test('EXP-158 · reviewed updates, disabled execution with memory and correction
     await apply({kind:'forget',id})
     assert.equal(shelf,undefined)
   }
+})
+
+test('Update preview · equal counts can hide different records',async()=>{
+  const {program:first}=await candidate(1,0),{program:second}=await candidate(1,1)
+  const rows=inputs(snapshots[1]),state={rows}
+  const before=structuredClone(state)
+  const diff=firstViewChange(first,second,state)
+  assert.equal(diff.total,4)
+  assert(diff.added.length>0&&diff.added.length===diff.removed.length)
+  const old=projectRows(first,state)[0].rows.map(r=>r.order)
+  const now=projectRows(second,state)[0].rows.map(r=>r.order)
+  assert.deepEqual(diff.added.map(i=>rows[i].order),now.filter(x=>!old.includes(x)))
+  assert.deepEqual(diff.removed.map(i=>rows[i].order),old.filter(x=>!now.includes(x)))
+  assert.deepEqual(state,before)
+  const wrong={...second,fields:{...second.fields,order:'number' as const}}
+  assert(!sameFields(first,wrong))
+  assert.throws(()=>firstViewChange(first,wrong,state))
 })

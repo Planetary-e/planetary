@@ -65,14 +65,38 @@ export function records(program:Definition,state:State):Inputs[]{
 export function projectRows(program:Definition,state:State){
   const rows=records(program,state)
   return layout(program).views.map(({title,show,where,groupBy})=>{
-    const visible=rows.filter(row=>{
-      if(!where)return true
-      const {field,op,value}=where,v=row[field]
-      if(op==='is')return v===value
-      if(op==='contains')return String(v).toLowerCase().includes(String(value).toLowerCase())
-      return op==='before'?v<value:v>=value
-    }).map(row=>Object.fromEntries(show.map(k=>[k,row[k]])) as Inputs)
+    const visible=rows.filter(row=>matches(row,where)).map(row=>Object.fromEntries(show.map(k=>[k,row[k]])) as Inputs)
     if(groupBy)visible.sort((a,b)=>String(a[groupBy]).localeCompare(String(b[groupBy])))
     return {title,rows:visible,groupBy}
   })
+}
+
+function matches(row:Inputs,where?:Condition){
+  if(!where)return true
+  const {field,op,value}=where,v=row[field]
+  if(op==='is')return v===value
+  if(op==='contains')return String(v).toLowerCase().includes(String(value).toLowerCase())
+  return op==='before'?v<value:v>=value
+}
+
+export function sameFields(a:Definition,b:Definition){
+  return a.runtime==='records-1'&&b.runtime==='records-1'&&
+    Object.keys(a.fields).length===Object.keys(b.fields).length&&
+    Object.keys(a.fields).every(k=>Object.hasOwn(b.fields,k)&&a.fields[k]===b.fields[k])
+}
+
+// Compare membership by source row, before projection and grouping. A duplicate
+// display value or an unchanged count can conceal an entirely different list.
+export function firstViewChange(from:Definition,to:Definition,state:State){
+  requireThat(sameFields(from,to))
+  const rows=records(from,state)
+  const before=layout(from).views[0],after=layout(to).views[0]
+  const added:number[]=[],removed:number[]=[]
+  let total=0
+  rows.forEach((row,index)=>{
+    const was=matches(row,before.where),now=matches(row,after.where)
+    if(now)total++
+    if(now!==was)(now?added:removed).push(index)
+  })
+  return {added,removed,total}
 }

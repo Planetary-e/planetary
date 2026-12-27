@@ -4,7 +4,7 @@ import {hour,requireThat} from '../policy.ts'
 import {shape} from '../tools/contract.ts'
 import {digest} from '../tools/runner.ts'
 import {execute,type Definition,type Inputs,type Preview,type Result} from '../tools/software.ts'
-import {records,checkedInput} from '../tools/record-view.ts'
+import {records,checkedInput,sameFields} from '../tools/record-view.ts'
 import {summarize} from '../tools/records.ts'
 import type {Shelf} from './sheets.ts'
 
@@ -32,8 +32,8 @@ export function propose(prior:Shelf|undefined,project:string,source:string,at:nu
 }
 function moveRecords(from:Instance,to:Instance){
   if(from.program.runtime!=='records-1'&&to.program.runtime!=='records-1')return
-  requireThat(from.program.runtime===to.program.runtime&&
-    digest(Object.entries(from.program.fields).sort())===digest(Object.entries(to.program.fields).sort()),
+  requireThat(!from.disabled,'Resume the tool before updating its view.')
+  requireThat(sameFields(from.program,to.program),
     'Keep the same fields to update this view, or use another name for a separate tool.')
   if(from.result)to.result=summarize(to.program,records(from.program,from.result.state))
   else delete to.result
