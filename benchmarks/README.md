@@ -1,6 +1,6 @@
 # Reproducible evaluation
 
-For [Native companion v3](../docs/project-homes.md) run `bash scripts/seven-mobile-check.sh --projects` and `node --test tests/twelve-phone.cases.ts`. Check cancellation and resumed host results, independent offline writes, stale revisions, cross-store disclosure and refusal of implicit upgrades. Distinguish synthetic pairing from physical access.
+For [Native companion v3](../docs/project-homes.md) run `bash scripts/seven-mobile-check.sh --projects` and `node --test tests/twelve-phone*.cases.ts` after building the web workspace. Check Mac selection and revocation, cancellation and resumed host results, independent offline writes, stale revisions, cross-store disclosure and refusal of implicit upgrades. Distinguish synthetic pairing from physical access.
 
 For [Native companion v2](../docs/alpha-7-mobile.md#development-rehearsal) run `node --test tests/twelve-phone.cases.ts` and `bash scripts/seven-mobile-check.sh --development`. Compare the default task-only session with the explicitly mounted source session. Check restored review equality, byte-exact undo, persistence, approval replay, substituted changes and failed saves. Measure unauthorized writes and model calls separately. This synthetic check excludes physical access and agent quality.
 
