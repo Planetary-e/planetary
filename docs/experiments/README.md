@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-173](EXP-173.md) repeats the month with isolated encrypted nodes, actual local Resonance, test email and interruption recovery. Matched information gave the same result.
+
 [EXP-172](EXP-172.md) replays 30 fictional days with and without a learned wording rule, generated view and extra reports. A conventional filter handled an unknown missed by the tool.
 
 [EXP-171](EXP-171.md) compares direct answers, minimal execution, ordinary dispatch, calibrated review and reusable guidance across three ChatGPT profiles.
