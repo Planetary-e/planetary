@@ -379,3 +379,29 @@ export function recoveryRegister(db:DatabaseSync){
     }
   }
 }
+
+// An owner-held copy of public work has no online witness and carries no
+// transferable authority. Never interpret a witnessed archive in this path.
+const publicFile='planetary-public-1.'
+export function isPublicFile(value:unknown):value is string{
+  return typeof value==='string'&&value.startsWith(publicFile)
+}
+export function publicSnapshot(value:unknown){
+  const key=randomBytes(32)
+  try{
+    const archive=publicFile+seal(value,key,publicFile)
+    requireThat(archive.length<=max,'This workspace is too large for a 4 MB backup. No backup was created.')
+    return {archive,code:key.toString('base64url')}
+  }finally{key.fill(0)}
+}
+export function openSnapshot(archive:string,code:string):unknown{
+  const invalid='Cannot verify this backup. Check its version, the original file and its separate 43-character code.'
+  requireThat(isPublicFile(archive)&&archive.length<=max&&typeof code==='string'&&code.length===43,invalid)
+  const key=Buffer.from(code,'base64url')
+  try{
+    const encoded=archive.slice(publicFile.length)
+    requireThat(key.length===32&&key.toString('base64url')===code&&Buffer.from(encoded,'base64url').toString('base64url')===encoded)
+    return open(encoded,key,publicFile)
+  }catch{throw new Blocked(invalid)}
+  finally{key.fill(0)}
+}

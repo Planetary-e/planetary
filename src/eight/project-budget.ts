@@ -115,3 +115,28 @@ export function budget(accounts:Accounts,clock:()=>number,persist:()=>void){
   return {run,prune,configure,status}
 }
 export type Meter=ReturnType<typeof budget>['run']
+
+// A ceiling is a restriction, never a grant. Carry the counters as of the
+// snapshot so restoring cannot turn a spent budget into a fresh allowance.
+// No contact hashes, device salts or reservations travel with them.
+type SavedBudget=Pick<Entry,'project'|'limits'|'usage'>
+export function portableLimits(projects:Set<string>,rows:SavedBudget[]){
+  const checked:Accounts={}
+  const verifier=budget(checked,Date.now,()=>{})
+  const seen=new Set<string>()
+  const keys=Object.keys(zero()) as (keyof Usage)[]
+  return rows.map(({project,limits,usage})=>{
+    requireThat(projects.has(project)&&!seen.has(project))
+    seen.add(project)
+    verifier.configure(project,limits)
+    const counts=zero()
+    for(const key of keys){
+      requireThat(Number.isSafeInteger(usage[key])&&usage[key]>=0)
+      counts[key]=usage[key]
+    }
+    return {project,limits:verifier.status(project).limits,usage:counts}
+  })
+}
+export function localAccounts(rows:SavedBudget[]):Accounts{
+  return rows.length?{budgets:rows.map(r=>({...r,salt:randomUUID(),contacts:[],active:0,model:0}))}:{}
+}

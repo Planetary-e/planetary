@@ -1,3 +1,5 @@
+import {localAccounts} from './eight/project-budget.ts'
+import {portableRecovery} from './portable-workspace.ts'
 import {deviceRecord} from './device-record.ts'
 import { ordinaryEdit,recoveryRegister,type BackupLink } from './owner-recovery.ts'
 import { expiration,forBackup,fresh as seed,pruned,type Workspace } from './objective/workspace.ts'
@@ -20,7 +22,8 @@ import { requireThat } from './policy.ts'
 
 // Separate from Alpha 1 and 2. Acquire the single-owner lock before reading
 // the key. Losing either half must never silently replace an existing vault.
-export function firstStore(name:string,clock=Date.now,personalNode=false) {
+export function firstStore(name:string,clock=Date.now,personalNode=false,daily=false) {
+  requireThat(!daily||personalNode)
   const file=databasePath('a',name,'first-owner.sqlite')
   const fresh=!existsSync(file)
   requireThat(!fresh||!existsSync(join(dirname(file),'memory-key.json')),'Project database missing. Restore your original workspace.')
@@ -203,10 +206,22 @@ export function firstStore(name:string,clock=Date.now,personalNode=false) {
     prune()
     // Device-specific choices stay out of portable project backups.
     const choices=deviceRecord(db,key,name,'inference_choices','inference-choices')
+    const copies=portableRecovery(clock)
+    const stamps=daily?deviceRecord(db,key,name,'portable_state','portable-state'):undefined
+    const execution=personalNode?deviceRecord(db,key,name,'execution_queue','project-execution'):undefined
+    function emptyDestination(){
+      const ledger=execution?.read()
+      requireThat(daily&&workspace?.personal&&(!ledger||Object.entries(ledger).every(([k,v])=>
+        k==='stamp'||(Array.isArray(v)&&v.length===0))),'Restore into an empty public workspace only.')
+    }
     return {initial,save,keep,forget,readChoices:choices.read,saveChoices:choices.save,
-      executionStore(){
+      briefStore(){
         requireThat(personalNode)
-        return deviceRecord(db,key,name,'execution_queue','project-execution')
+        return deviceRecord(db,key,name,'public_brief','public-brief')
+      },
+      executionStore(){
+        requireThat(execution)
+        return execution
       },
       workspace(){
         prune()
@@ -218,9 +233,17 @@ export function firstStore(name:string,clock=Date.now,personalNode=false) {
       },
       recoveryState(){
         prune()
-        return {hardware:link?!!link.writer:registry.hardware,issued:link?.ticket.issued,edited:link?.ticket.edited,follow:link?!!link.follow:undefined,canRestore:pristine()}
+        const portable=stamps&&workspace?.personal?{...copies.status(workspace,execution?.read()??{},stamps.read()),
+          methods:workspace.methods}:undefined
+        return {...(portable&&{portable}),hardware:link?!!link.writer:registry.hardware,issued:link?.ticket.issued,edited:link?.ticket.edited,follow:link?!!link.follow:undefined,canRestore:pristine()}
+      },
+      portableBackup(){
+        prune()
+        requireThat(stamps&&workspace?.personal&&!link&&!pristine(),'Save work in the public workspace before creating a backup.')
+        return copies.create(workspace,execution?.read()??{},stamps.save)
       },
       backup(excluded:string[]=[],follow=false){
+        requireThat(!daily)
         prune()
         requireThat(workspace&&!link&&!pristine(),'Save work first or revoke the outstanding backup.')
         requireThat(typeof follow==='boolean'&&(!follow||workspace.goals.some(g=>!g.closed)))
@@ -233,7 +256,12 @@ export function firstStore(name:string,clock=Date.now,personalNode=false) {
         saveObjectives(workspace,'revoke')
       },
       reviewBackup(archive:string,code:string){
+        if(daily&&!pristine())return copies.review(archive,code,true)
         checkDestination()
+        if(daily){
+          emptyDestination()
+          return copies.review(archive,code)
+        }
         return registry.readBackup(archive,code,clock(),(s,t)=>{
           requireThat(s.personal===workspace?.personal,'Open the matching workspace to restore this backup.')
           return {review:approval(s,t.head),issued:t.issued,edited:t.edited,updated:t.updated,progress:!!t.progress,
@@ -242,6 +270,21 @@ export function firstStore(name:string,clock=Date.now,personalNode=false) {
       },
       restore(archive:string,code:string,review?:string){
         checkDestination()
+        if(daily){
+          emptyDestination()
+          requireThat(execution&&stamps)
+          const next=copies.restore(archive,code,review)
+          db.exec('BEGIN IMMEDIATE')
+          try{
+            write(owner,notes,tools,study,next.workspace,null)
+            execution.save({jobs:[],stamp:clock(),shelves:next.shelves,...localAccounts(next.limits)})
+            stamps.save({})
+            db.exec('COMMIT')
+          }catch(error){db.exec('ROLLBACK');throw error}
+          workspace=next.workspace
+          schedule()
+          return 'portable' as const
+        }
         workspace=registry.readBackup(archive,code,clock(),(s,t)=>{
           requireThat(s.personal===workspace?.personal)
           requireThat(review===undefined||review===approval(s,t.head))

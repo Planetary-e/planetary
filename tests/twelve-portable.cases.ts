@@ -1,0 +1,208 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {mkdtempSync,realpathSync,rmSync} from 'node:fs'
+import {join} from 'node:path'
+import {tmpdir} from 'node:os'
+import {DatabaseSync} from 'node:sqlite'
+import {databasePath} from '../src/storage.ts'
+import {firstStore} from '../src/first-store.ts'
+import {change,fresh} from '../src/objective/workspace.ts'
+import {openSnapshot,publicSnapshot} from '../src/owner-recovery.ts'
+import {execution} from '../src/eight/execution.ts'
+import {modify,propose} from '../src/eight/software.ts'
+import {fingerprint} from '../src/eight/sheets.ts'
+import {preview} from '../src/tools/software.ts'
+import {hour} from '../src/policy.ts'
+
+function trial(t:import('node:test').TestContext){
+  const root=realpathSync(mkdtempSync(join(tmpdir(),'planetary-disaster-')))
+  const before={...process.env}
+  delete process.env.PLANETARY_RECOVERY_STATION
+  let now=Date.now()
+  const books=new Set<ReturnType<typeof firstStore>>()
+  t.after(()=>{
+    for(const book of books)book.close()
+    process.env=before
+    rmSync(root,{recursive:true,force:true})
+  })
+  const clock=()=>now
+  function open(device:string){
+    process.env.PLANETARY_RUNTIME=join(root,device)
+    process.env.PLANETARY_RECOVERY_WITNESS_DIR=join(root,device,'witnesses')
+    process.env.PLANETARY_RECOVERY_DIR=join(root,device,'recovery')
+    const book=firstStore('first-owner',clock,true,true)
+    books.add(book)
+    if(!book.workspace())book.saveWorkspace(fresh(now,true))
+    return book
+  }
+  function close(book:ReturnType<typeof open>){books.delete(book);book.close()}
+  async function snapshot(){
+    const book=open('lost')
+    const signal=new AbortController().signal
+    const state=await change(book.workspace()!,{kind:'new',goal:'Review changes in the public repository',criterion:''},now,signal)
+    const row=state.goals[0]
+    state.notes.push({id:'purpose',text:'Follow research notes',at:now,until:now+24*hour,project:row.id,
+      state:'confirmed',category:'preference',source:'Fictional onboarding',topic:'review'})
+    row.documents=[{id:'one',name:'Readme.md',text:'Synthetic changes.'}]
+    const turn={source:'chatgpt' as const,at:now,message:'Remember my tests',answer:'Here is a table.',route:'DO-NOT-MOVE'}
+    row.thread=[turn]
+    row.procedureGrant=now
+    const program=await preview(JSON.stringify({purpose:'Group changes',views:[{show:['name'],title:'Changes'}]}),
+      'Log',{name:'Demo'},undefined,'records-1')
+    const shelf=propose(undefined,row.id,fingerprint(turn),now,program,now+72*hour)
+    const id=shelf.software!.offer!.id
+    const {next}=await modify(shelf,row.id,{kind:'adopt',id})
+    const update=await modify(next,row.id,{kind:'run',id,input:{name:'First patch'}})
+    book.saveWorkspace(state)
+    book.executionStore().save({stamp:now,shelves:[update.next],jobs:[{phase:'queued',instruction:'DO-NOT-MOVE'}],
+      budgets:[{project:row.id,limits:{localAI:true,calls:1},usage:{calls:1,tokens:750,ms:200,searches:0,emails:0,people:0,unknown:0,interrupted:0},
+        active:0,model:0,salt:'DO-NOT-MOVE',contacts:[]}],
+      quick:[{route:'DO-NOT-MOVE'}],learning:[{permission:'DO-NOT-MOVE'}],holds:[{key:'DO-NOT-MOVE'}]})
+    book.briefStore().save({source:'DO-NOT-MOVE'})
+    book.saveChoices({client:'DO-NOT-MOVE'})
+    const {archive,code}=book.portableBackup()
+    assert.equal(book.recoveryState().portable?.edited,false)
+    const check=book.reviewBackup(archive,code)
+    assert('verifyOnly' in check&&check.verifyOnly)
+    assert.throws(()=>book.restore(archive,code,check.review))
+    state.goals[0].extra.push('After backup')
+    book.saveWorkspace(state)
+    assert.equal(book.recoveryState().portable?.edited,true)
+    close(book)
+    rmSync(join(root,'lost'),{recursive:true})
+    return {archive,code,id,project:row.id}
+  }
+  return {clock,advance:(ms:number)=>now+=ms,open,close,snapshot}
+}
+
+test('Lost device · file and separate code restore only eligible public data into an empty installation',async t=>{
+  const {open,close,clock,snapshot}=trial(t)
+  const {archive,code,id,project}=await snapshot()
+  assert(!archive.includes('First patch'))
+  assert(!JSON.stringify(openSnapshot(archive,code)).includes('DO-NOT-MOVE'))
+  const replacement=open('replacement')
+  assert.throws(()=>replacement.reviewBackup(archive,code.split('').reverse().join('')))
+  assert.throws(()=>replacement.reviewBackup(archive+'b',code))
+  assert.throws(()=>replacement.restore(archive,code))
+  assert(replacement.recoveryState().canRestore)
+  const queue=execution({clock,state:()=>replacement.workspace()!,storage:replacement.executionStore(),
+    roles:()=>undefined,available:()=>true})
+  const review=replacement.reviewBackup(archive,code)
+  assert('tools' in review&&review.tools===1&&'turns' in review&&review.turns===1&&'documents' in review&&review.documents===1)
+  assert.equal(replacement.restore(archive,code,review.review),'portable')
+  queue.reloadRestored()
+  assert(!replacement.readChoices()&&!replacement.briefStore().read())
+  assert.deepEqual(Object.keys(replacement.executionStore().read()).sort(),['budgets','jobs','shelves','stamp'])
+  assert.deepEqual(queue.snapshot().jobs,[])
+  assert.deepEqual(queue.snapshot().resources?.limits,{localAI:true,calls:1})
+  assert.equal(queue.snapshot().resources?.usage.calls,1)
+  await assert.rejects(queue.meter(project,'external',new AbortController().signal,async()=>assert.fail()),/on-device/)
+  const row=replacement.workspace()!.goals[0]
+  assert.equal(row.thread?.[0].message,'Remember my tests')
+  assert.equal(row.thread?.[0].route,undefined)
+  assert.equal(row.documents?.[0].text,'Synthetic changes.')
+  assert.equal(row.procedureGrant,undefined)
+  assert.deepEqual(row.extra,[])
+  const status=queue.snapshot()
+  assert(status.software?.active?.disabled&&status.software.active.restored)
+  assert.deepEqual(queue.findPrograms(project),[])
+  const run=()=>queue.change({op:'software',token:queue.snapshot().token,project,approved:true,
+    software:{kind:'run',id,input:{name:'Next patch'}}})
+  await assert.rejects(async()=>run())
+  await queue.change({op:'software',token:queue.snapshot().token,project,approved:true,software:{kind:'toggle',id}})
+  await run()
+  await queue.close()
+  close(replacement)
+  const restarted=open('replacement')
+  assert.deepEqual(restarted.executionStore().read().shelves[0].software.active.result.state.rows,[{name:'First patch'},{name:'Next patch'}])
+  assert.equal(restarted.workspace()!.notes[0].source,'Fictional onboarding')
+  assert.throws(()=>restarted.restore(archive,code,review.review))
+})
+
+test('Preview is short-lived, version-specific and rechecks expiry and tool integrity',async t=>{
+  const {open,snapshot,advance}=trial(t)
+  const {archive,code}=await snapshot()
+  const occupied=open('occupied')
+  occupied.executionStore().save({stamp:Date.now(),jobs:[{phase:'queued'}]})
+  assert.throws(()=>occupied.reviewBackup(archive,code),/empty public workspace/)
+  assert.equal(occupied.executionStore().read().jobs.length,1)
+  const b=open('another')
+  const data=JSON.parse(JSON.stringify(openSnapshot(archive,code)))
+  for(const incompatible of [{...data,version:2},{...data,workspace:{...data.workspace,personal:false}}]){
+    const f=publicSnapshot(incompatible)
+    assert.throws(()=>b.reviewBackup(f.archive,f.code))
+  }
+  data.shelves[0].software.active.program.name='Changed'
+  const bad=publicSnapshot(data)
+  assert.throws(()=>b.reviewBackup(bad.archive,bad.code))
+  const initial=b.reviewBackup(archive,code)
+  advance(120000)
+  assert.throws(()=>b.restore(archive,code,initial.review))
+  const swapped=publicSnapshot(openSnapshot(archive,code))
+  assert.throws(()=>b.restore(swapped.archive,swapped.code,b.reviewBackup(archive,code).review))
+  advance(72*hour)
+  const next=b.reviewBackup(archive,code)
+  assert('tools' in next&&next.tools===0&&next.notes===0)
+  b.restore(archive,code,next.review)
+  assert.deepEqual(b.executionStore().read().shelves,[])
+})
+
+test('A failed ledger import rolls back workspace and permits an explicit retry',async t=>{
+  const {open,close,snapshot}=trial(t)
+  const {archive,code}=await snapshot()
+  close(open('target'))
+  const db=new DatabaseSync(databasePath('a','first-owner','first-owner.sqlite'))
+  db.exec("CREATE TRIGGER stop BEFORE INSERT ON execution_queue BEGIN SELECT RAISE(ABORT,'storage full'); END;")
+  db.close()
+  const b=open('target')
+  assert.throws(()=>b.restore(archive,code,b.reviewBackup(archive,code).review),/storage full/)
+  assert(b.recoveryState().canRestore)
+  close(b)
+  const reopened=new DatabaseSync(databasePath('a','first-owner','first-owner.sqlite'))
+  reopened.exec('DROP TRIGGER stop')
+  reopened.close()
+  const clean=open('target')
+  assert(clean.recoveryState().canRestore)
+  assert.equal(clean.restore(archive,code,clean.reviewBackup(archive,code).review),'portable')
+})
+
+test('A direct Stage A tool survives day 30 and must pass owner-requested sandbox replay before reactivation',async t=>{
+  const {open,close,clock,advance}=trial(t)
+  const b=open('initial')
+  const state=await change(b.workspace()!,{kind:'new',goal:'Track daily build counts',criterion:''},clock(),new AbortController().signal)
+  const project=state.selected!
+  const turn={source:'chatgpt' as const,at:clock(),message:'Total my builds',answer:'Check the counter',
+    work:{kind:'answer' as const,actions:['built' as const,'reviewed' as const]}}
+  state.goals[0].thread=[turn]
+  b.saveWorkspace(state)
+  const queue=execution({daily:true,clock,state:()=>b.workspace()!,storage:b.executionStore(),roles:()=>undefined,available:()=>true})
+  const tool=await preview('(data,state)=>({text:String((state.total||0)+data.builds),state:{total:(state.total||0)+data.builds}})','Counter',{builds:1})
+  queue.proposeTool(project,turn,tool)
+  const id=queue.snapshot().software!.offer!.id
+  assert(queue.snapshot().software!.offer!.year)
+  await queue.change({op:'software',token:queue.snapshot().token,project,approved:true,software:{kind:'keepYear',id}})
+  await queue.change({op:'software',token:queue.snapshot().token,project,approved:true,software:{kind:'run',id,input:{builds:6}}})
+  const {archive,code}=b.portableBackup()
+  await queue.close()
+  close(b)
+  advance(30*24*hour)
+  const c=open('replacement')
+  c.restore(archive,code,c.reviewBackup(archive,code).review)
+  const restored=execution({daily:true,clock,state:()=>c.workspace()!,storage:c.executionStore(),roles:()=>undefined,available:()=>true})
+  const approve=async()=>restored.change({op:'software',token:restored.snapshot().token,project,approved:true,software:{kind:'toggle',id}})
+  const replay=async()=>restored.change({op:'software',token:restored.snapshot().token,project,approved:true,software:{kind:'replay',id,input:{builds:4}}})
+  await assert.rejects(approve)
+  await replay()
+  assert.equal(restored.snapshot().software!.replay?.text,'10')
+  assert.equal(restored.snapshot().software!.active?.result?.state.total,6)
+  advance(121000)
+  await assert.rejects(approve)
+  await replay()
+  await approve()
+  assert.equal(restored.findPrograms(project).length,1)
+  await restored.change({op:'software',token:restored.snapshot().token,project,approved:true,software:{kind:'run',id,input:{builds:3}}})
+  assert.equal(restored.snapshot().software!.active?.result?.state.total,9)
+  advance(365*24*hour)
+  assert.equal(restored.findPrograms(project).length,0)
+  await restored.close()
+})
