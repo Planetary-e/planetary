@@ -9,10 +9,10 @@ import {analyze,digest} from '../tools/runner.ts'
 import {blankOf,parseBlank,parseCSV,tableIn,type Analysis} from '../tools/sheet.ts'
 import type {ProjectTurn} from './mac-roles.ts'
 
-export type Card=Analysis&{seal?:Seal,id:string,runs:number,initialRows:number,rows:number,origin:'agent'|'import',until:number}
+export type Card=Analysis&{restored?:true,seal?:Seal,id:string,runs:number,initialRows:number,rows:number,origin:'agent'|'import',until:number}
 export type SheetView={publisher?:string,signedUntil?:number,blockedUntil?:number,active?:Card,offer?:Card,previous?:Card}
 export type SheetAction={kind:'adopt'|'publish'|'restore'|'block'|'undo'|'forget'|'export'|'dismiss',id:string}|
-  {kind:'run',id:string,csv:string}|{kind:'receive',file:string,pin:string,csv:string,expected:number[][]}|{kind:'import',blank:string,csv:string}
+  {kind:'run',id:string,csv:string}|{kind:'testRecovered',id:string,csv:string,expected:number[][]}|{kind:'receive',file:string,pin:string,csv:string,expected:number[][]}|{kind:'import',blank:string,csv:string}
 type Stored=Card&{source?:string,file?:string}
 export type Shelf={project:string,guard?:Guard,software?:import('./software.ts').SoftwareBook,active?:Stored,offer?:Stored,previous?:Stored}
 
@@ -125,6 +125,19 @@ export async function sheetChange(prior:Shelf|undefined,project:string,action:Sh
       ...(action.kind==='receive'&&{seal:incoming!.seal,file:action.file})}
     return {next}
   }
+  if(action.kind==='testRecovered'){
+    shape(action,'csv,expected,id,kind')
+    requireThat(!active&&offer?.restored&&offer.id===action.id&&offer.origin==='agent'&&offer.source)
+    recheck(next,offer,now)
+    const table=parseCSV(action.csv)
+    requireThat(new Set(table.rows.map(row=>JSON.stringify(row))).size>=2,'Use at least two different rows.')
+    const trial=await analyze(offer.program,table)
+    checkAnswers(trial.results,action.expected)
+    next.offer={...offer,id:randomUUID(),rows:table.rows.length,results:trial.results,runs:offer.runs+1,
+      until:Math.min(offer.until,until)}
+    delete next.offer.restored
+    return {next}
+  }
   shape(action,action.kind==='run'?'csv,id,kind':'id,kind')
   requireThat(typeof action.id==='string')
   if(action.kind==='forget'){
@@ -155,6 +168,7 @@ export async function sheetChange(prior:Shelf|undefined,project:string,action:Sh
   if(action.kind==='adopt'||action.kind==='dismiss'){
     requireThat(offer&&offer.id===action.id)
     if(action.kind==='adopt'){
+      requireThat(!offer.restored,'Check the recovered formulas with a known example first.')
       recheck(next,offer,now)
       if(offer.seal){
         admit(next.guard,offer.file!,offer.seal.pin,now)

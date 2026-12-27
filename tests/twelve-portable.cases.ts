@@ -309,3 +309,74 @@ test('Owner follow-ups retain source and corrections after loss. Rules require t
   const ignored=modified.reviewBackup(bad.archive,bad.code)
   assert('followUps' in ignored&&ignored.followUps===0&&'recoveredRules' in ignored&&ignored.recoveredRules===0)
 })
+
+test('An active owner formula returns as a review. No import, blocked formula, previous result or permission travels',async t=>{
+  const {open,close,clock,advance}=trial(t)
+  const before=open('source')
+  const state=await change(before.workspace()!,{kind:'new',goal:'Review fictional public unit costs',criterion:''},clock(),new AbortController().signal)
+  const project=state.selected!
+  const turn={source:'chatgpt' as const,at:clock(),message:'Calculate totals units,price 8,5 9,7',answer:'Check the totals',
+    work:{kind:'answer' as const,actions:['reviewed' as const]}}
+  state.goals[0].thread=[turn]
+  before.saveWorkspace(state)
+  const start=(book:typeof before)=>execution({daily:true,clock,state:()=>book.workspace()!,storage:book.executionStore(),roles:()=>undefined,available:()=>true})
+  let queue=start(before)
+  const command=async(sheet:import('../src/eight/sheets.ts').SheetAction)=>queue.change({op:'sheet',token:queue.snapshot().token,project,approved:true,sheet})
+  const view=()=>queue.snapshot().sheet!
+  const program={columns:['units','price'],labels:['Cost'],formulas:['$1 $2 *']}
+  queue.proposeSheet(project,turn,{program,results:[[40,63]]})
+  const id=view().offer!.id
+  await command({kind:'adopt',id})
+  await command({kind:'run',id,csv:'units,price\n111,983\n33,11'})
+  const {archive,code}=before.portableBackup()
+  assert(!JSON.stringify(openSnapshot(archive,code)).includes(String(111*983)))
+  const store=before.executionStore()
+  const owned=store.read()
+  await command({kind:'import',blank:JSON.stringify({version:1,width:2,formulas:['$1 sum']}),csv:'units,price\n4,1\n2,1'})
+  await command({kind:'adopt',id:view().offer!.id})
+  await queue.close()
+  function excluded(){
+    const file=before.portableBackup()
+    assert.deepEqual((openSnapshot(file.archive,file.code) as {shelves:unknown[]}).shelves,[])
+  }
+  excluded()
+  const {digest}=await import('../src/tools/runner.ts')
+  owned.shelves[0].guard={blocked:[{hash:digest({version:1,width:2,formulas:program.formulas}),until:clock()+hour}]}
+  store.save(owned)
+  excluded()
+  close(before)
+  const after=open('replacement')
+  after.restore(archive,code,after.reviewBackup(archive,code).review)
+  queue=start(after)
+  assert(!view().active&&view().offer?.restored)
+  assert.deepEqual(view().offer?.results,[])
+  const repeated=after.portableBackup()
+  const second=open('second-replacement')
+  const secondReview=second.reviewBackup(repeated.archive,repeated.code)
+  assert('tools' in secondReview&&secondReview.tools===1)
+  second.restore(repeated.archive,repeated.code,secondReview.review)
+  const paused=start(second)
+  assert(paused.snapshot().sheet?.offer?.restored&&!paused.snapshot().sheet?.active)
+  await paused.close()
+  close(second)
+  await assert.rejects(command({kind:'adopt',id}))
+  const csv='units,price\n2,3\n5,7'
+  await assert.rejects(command({kind:'run',id,csv}))
+  await assert.rejects(command({kind:'testRecovered',id,csv,expected:[[6,33]]}),/differs/)
+  assert(view().offer?.restored)
+  await command({kind:'testRecovered',id,csv,expected:[[6,35]]})
+  assert(!view().active&&!view().offer?.restored)
+  await assert.rejects(command({kind:'adopt',id}))
+  await command({kind:'adopt',id:view().offer!.id})
+  await command({kind:'run',id:view().active!.id,csv:'units,price\n2,5\n3,6'})
+  assert.deepEqual(view().active?.results,[[10,18]])
+  const turnless=after.workspace()!
+  delete turnless.goals[0].thread
+  after.saveWorkspace(turnless)
+  assert(!view().active)
+  await queue.close()
+  advance(168*hour)
+  const other=open('expired')
+  const review=other.reviewBackup(archive,code)
+  assert('tools' in review&&review.tools===0)
+})

@@ -110,13 +110,18 @@ export function SheetPanel({view:{active,offer,previous,publisher,signedUntil,bl
         <p>Expires by {new Date(card.until).toLocaleString()}</p>
       </details>
     </>}
-    <Report card={card}/>
+    {card.restored?<section>
+      <p>Recovered formulas · Paused. Test a known example before you decide whether to use this tool. Earlier results stay out.</p>
+      <code>{card.program.columns.join(',')}</code>
+      <ol>{card.program.formulas.map((formula,i)=><li key={i}>{card.program.labels[i]} · {explain(formula,card.program.columns)}</li>)}</ol>
+      <ReceiveTable act={act} recovered={card.id}/>
+    </section>:<Report card={card}/>}
     {offer&&<>
       <small>Check the meaning of each calculation. {active?'Using this version keeps your current tool available for rollback. ':''}
         Available in this project until {new Date(offer.until).toLocaleString()}.</small>
       <div className="exec-buttons">
         <button onClick={()=>act({kind:'dismiss',id:offer.id})}>Dismiss tool</button>
-        <button className="primary" onClick={()=>act({kind:'adopt',id:offer.id})}>Use this tool</button>
+        {!offer.restored&&<button className="primary" onClick={()=>act({kind:'adopt',id:offer.id})}>Use this tool</button>}
       </div>
     </>}
     {active&&!offer&&<>

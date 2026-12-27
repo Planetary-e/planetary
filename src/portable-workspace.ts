@@ -9,6 +9,7 @@ import {openSnapshot,publicSnapshot} from './owner-recovery.ts'
 import {fingerprint,pruneShelf,type Shelf} from './eight/sheets.ts'
 import {pack,slots,type Instance} from './eight/software.ts'
 import {digest} from './tools/runner.ts'
+import {blankOf,sheetFor,tableIn} from './tools/sheet.ts'
 import {layout,records} from './tools/record-view.ts'
 import {summarize} from './tools/records.ts'
 import {portableLimits,type Accounts} from './eight/project-budget.ts'
@@ -148,19 +149,41 @@ function projectBooks(input:Book[],state:Workspace,workspace:Workspace,time:numb
   return books
 }
 
-function project(state:Workspace,all:Shelf[],limits:Content['limits'],time:number,books:Book[]):Content{
+// Export an owned formula, never an executed result or authority. On read
+// reconstruct the inert offer from its original, surviving conversation.
+function portableSheet(s:Shelf,g:Workspace['goals'][number],time:number,reading:boolean){
+  // A second device loss before review must not silently erase the
+  // recovered definition. New, unapproved proposals are never eligible.
+  const card=reading?s.offer:s.active??(s.offer?.restored?s.offer:undefined)
+  if(!card||card.origin!=='agent'||card.seal||card.file||card.until<=time||reading&&!card.restored)return
+  const turn=g.thread?.find(t=>fingerprint(t)===card.source)
+  if(!turn)return
+  const table=tableIn(turn.message)
+  requireThat(table&&id(card.id)&&number(card.until)&&card.until<=turn.at+week&&
+    number(card.runs)&&card.runs>0&&card.initialRows===table.rows.length)
+  const {labels,formulas,columns}=card.program
+  requireThat(Array.isArray(labels)&&Array.isArray(formulas)&&labels.length===formulas.length&&labels.length<=10&&
+    JSON.stringify(columns)===JSON.stringify(table.columns))
+  const program=sheetFor(JSON.stringify(labels.map((label,i)=>[label,formulas[i]])),table)
+  if(s.guard?.blocked?.some(b=>b.hash===digest(blankOf(program))))return
+  return {id:card.id,origin:'agent' as const,source:fingerprint(turn),program,runs:card.runs,initialRows:table.rows.length,
+    until:card.until,rows:table.rows.length,results:[],restored:true as const}
+}
+
+function project(state:Workspace,all:Shelf[],limits:Content['limits'],time:number,books:Book[],format?:number):Content{
   const workspace=ownerOnly(state,time)
   const shelves:Shelf[]=[]
   const origins=new Set<string>()
   for(const s of all){
     const g=workspace.goals.find(g=>g.id===s.project&&!g.closed)
-    if(!g||!s.software)continue
+    if(!g)continue
     requireThat(!shelves.some(x=>x.project===g.id))
     const list=slots(s.software)
     requireThat(list.length<=8)
     const software=pack(list.map(({active,previous})=>({active:portableTool(active!,time),
       previous:previous&&portableTool(previous,time)})))
-    if(!software)continue
+    const offer=format===1?undefined:portableSheet(s,g,time,format===2)
+    if(!software&&!offer)continue
     const live=new Set(g.thread?.map(fingerprint))
     for(const {active:t} of slots(software)){
       if(t&&!t.origin&&t.until>time&&live.has(t.source)&&t.learnedFrom?.every(k=>live.has(k))!==false){
@@ -168,7 +191,7 @@ function project(state:Workspace,all:Shelf[],limits:Content['limits'],time:numbe
         for(const a of t.ancestors??[])origins.add(a)
       }
     }
-    shelves.push({project:g.id,software})
+    shelves.push({project:g.id,software,offer})
   }
   for(const s of shelves){
     const g=workspace.goals.find(g=>g.id===s.project)!
@@ -176,7 +199,7 @@ function project(state:Workspace,all:Shelf[],limits:Content['limits'],time:numbe
     const list=slots(s.software)
     for(const {active:t} of list)if(t?.link&&!list.some(({active:q})=>q?.id===t.link!.query&&q?.fingerprint===t.link!.fingerprint))delete t.link
   }
-  return {workspace,shelves:shelves.filter(s=>s.software),books:projectBooks(books,state,workspace,time),limits:portableLimits(new Set(workspace.goals.map(g=>g.id)),limits)}
+  return {workspace,shelves:shelves.filter(s=>s.software||s.offer),books:projectBooks(books,state,workspace,time),limits:portableLimits(new Set(workspace.goals.map(g=>g.id)),limits)}
 }
 
 function capture(state:Workspace,ledger:Ledger,now:number){
@@ -215,7 +238,7 @@ export function portableRecovery(clock:()=>number){
       // reject ambiguous shapes before preview or storage.
       requireThat((data.version===1&&data.books===undefined||data.version===2&&Array.isArray(data.books))&&
         number(data.issued)&&data.issued<=now)
-      const content=project(data.workspace,data.shelves,data.limits,now,data.books??[])
+      const content=project(data.workspace,data.shelves,data.limits,now,data.books??[],data.version)
       // Check the complete projection against the installed reader before
       // either the workspace or the execution ledger can become visible.
       display(content.workspace,now)
@@ -248,7 +271,7 @@ export function portableRecovery(clock:()=>number){
       return {portable:true,format,verifyOnly,followUps:books.reduce((n,b)=>n+b.rows.length,0),
         recoveredRules:books.filter(b=>b.recovered).length,history:workspace.methods?.length??0,edited:false,progress:false,updated:issued,review,issued,projects:workspace.goals.length,notes:workspace.notes.length,
         documents:workspace.goals.flatMap(g=>g.documents??[]).length,turns:workspace.goals.flatMap(g=>g.thread??[]).length,
-        tools:shelves.flatMap(s=>slots(s.software)).length}
+        tools:shelves.reduce((n,s)=>n+slots(s.software).length+Number(!!s.offer),0)}
     },
     restore(archive:string,code:string,review?:string){
       const approved=pending
