@@ -73,6 +73,20 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
           const feedback=third?JSON.stringify({name:'Light parcels',id:'parcel',field:'mass',op:'before',value:4}):'none'
           return {text:JSON.stringify({decision:'accept',feedback}),input:20,output:12}
         }
+        if(initial===-8&&prompt.includes('Return exactly three JSON string fields')){
+          const {objective,history}=JSON.parse(prompt.split('\n').at(-1)!)
+          const first=objective==='Write a title for a neighbourhood book swap.'
+          if(first)assert(!history)
+          else{
+            assert(['Translate the title to Spanish.','Translate the title into French.'].includes(objective))
+            assert.deepEqual(history,[{user:'Write a title for a neighbourhood book swap.',assistant:'Pass the Page'}])
+          }
+          return {text:JSON.stringify({route:first?'compose':'edit',answer:first?'Pass the Page':objective.endsWith('French.')?'Tourne la page':'Pasa la página',question:''}),input:20,output:12}
+        }
+        if(initial===-8&&prompt.includes('Return only JSON with decision')){
+          if(prompt.includes('Pasa la página'))return {text:'{"feedback":"none"}',input:20,output:12}
+          assert(prompt.includes('Tourne la page'))
+        }
         if((initial===-5||initial===-6||initial===-7)&&prompt.includes('Return exactly three JSON string fields')){
           const {objective,history}=JSON.parse(prompt.split('\n').at(-1)!)
           assert(!prompt.includes('distinct expert question'))
@@ -111,6 +125,12 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
           prompt.includes('Return only JSON with decision')?'{"decision":"accept","feedback":"none"}':''
         if(fixed)return {text:fixed,input:20,output:12}
         const {objective,software}=JSON.parse(prompt.split('\n').at(-1)!)
+        if(initial===-8){
+          assert.equal(objective,'Write a title for a neighbourhood plant swap.')
+          assert(prompt.includes('repeat one deterministic'))
+          assert(!prompt.includes('Pasa la página'))
+          return {text:JSON.stringify({action:'answer',proposal:'Grow Together',evidence:'Owner request',question:'none',next:'none'}),input:20,output:12}
+        }
         if(initial===-5||initial===-6||initial===-7){
           assert.equal(objective,'Suggest one more room label.')
           assert(prompt.includes('propose a blank private tool')||prompt.includes('repeat one deterministic'))
@@ -583,4 +603,42 @@ for(const mode of [-5,-6,-7])test(mode===-7?
     await page.getByText('Reading space',{exact:true}).first().waitFor()
     assert.equal(count(),7)
   },mode)
+})
+
+test('Mac writing · ordinary project keeps the first answer and isolates a failed review',{timeout:35000},async()=>{
+  await rehearsal(async(page,_,count)=>{
+    const field=page.locator('.compose textarea')
+    await field.fill('Write a title for a neighbourhood book swap.')
+    await field.press('Enter')
+    await page.getByRole('button',{name:'Use ChatGPT and send',exact:true}).click()
+    await page.getByText('Pass the Page',{exact:true}).first().waitFor()
+    assert.equal(count(),1)
+    await page.reload()
+    await page.getByText('Pass the Page',{exact:true}).first().waitFor()
+    await field.fill('Translate the title to Spanish.')
+    await field.press('Enter')
+    const failure=page.locator('[data-agent=failed]')
+    await failure.getByText('Inspect unverified draft').waitFor()
+    assert.equal(count(),3)
+    const draft=page.getByText('Pasa la página',{exact:true})
+    assert(!await draft.isVisible())
+    await failure.getByText('Inspect unverified draft').click()
+    await draft.waitFor()
+    assert.equal(await failure.getByText('Use as plan').count(),0)
+    await failure.getByRole('button',{name:'Hide details'}).click()
+    await failure.waitFor({state:'detached'})
+    await page.reload()
+    await page.getByText('Pass the Page',{exact:true}).first().waitFor()
+    assert.equal(await draft.count(),0)
+    assert.equal(count(),3)
+    await field.fill('Translate the title into French.')
+    await field.press('Enter')
+    await page.getByText('Tourne la page',{exact:true}).first().waitFor()
+    assert.equal(count(),5)
+    // Two saved turns take precedence over a fresh writing shortcut.
+    await field.fill('Write a title for a neighbourhood plant swap.')
+    await field.press('Enter')
+    await page.getByText('Grow Together',{exact:true}).first().waitFor()
+    assert.equal(count(),9)
+  },-8)
 })

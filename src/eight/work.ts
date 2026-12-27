@@ -1,4 +1,4 @@
-import {checks} from './strategy.ts'
+import {checks,focusFor} from './strategy.ts'
 import type {UpdateChannel} from './conversation-update.ts'
 import {updatePrompt,suggestBlank,suggestView} from '../tools/record-view.ts'
 import {blankView,discovery,replay,recurringRows,reviewView} from './tool-discovery.ts'
@@ -12,7 +12,7 @@ import {draftBytes} from '../objective/contract.ts'
 import {calculate} from '../task-tool.ts'
 import {exact} from '../connection.ts'
 import {inspectDraft,restatement} from '../execution.ts'
-import {line,requireThat} from '../policy.ts'
+import {Blocked,line,requireThat} from '../policy.ts'
 import type {DraftWork,Outcome} from '../dispatch.ts'
 import type {Proposal,WorkReceipt,ProjectTurn} from './mac-roles.ts'
 import {structuredReview} from './specialists.ts'
@@ -29,6 +29,16 @@ const audit='Review work for the current request. Check the reply language match
   'Check the latest correction, supplied facts, calculations and constraints. Reject invented actions or commitments. '+
   'For a broad objective require a usable first artifact, not general advice. Accept a sufficient result. Revise for one specific fix. Ask only if no useful safe result can be produced without a specific missing owner decision. '+
   'Accept work that satisfies the stated requirements even if the owner could later personalize it. If an unnecessary placeholder remains, revise to omit it instead of asking.'+inspectDraft
+
+// Only a malformed verdict can carry a temporary plain draft. No provider
+// exception, explicit rejection, tool output or action proposal qualifies.
+export class InvalidReview extends Blocked{
+  readonly draft?:string
+  constructor(draft?:string){
+    super('I couldn’t read the review. The answer hasn’t been verified.')
+    this.draft=draft
+  }
+}
 
 function formatted(value:unknown,limit:number){
   requireThat(typeof value==='string'&&value.trim()&&Buffer.byteLength(value)<=limit&&
@@ -56,6 +66,7 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
     const actions:WorkReceipt['actions']=[]
     const corrections=new Set<string>()
     const requestKeys=new Set<string>(),drafts=new Set<string>()
+    let attemptedTool=false
     let tools=true,feedback:string|undefined,argument=''
     let candidate:{proposal:string,evidence:string,question:string,next?:string}|undefined
     let propose:Proposal|undefined,followHint:WorkReceipt['followHint']
@@ -128,6 +139,7 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
     },async(op:Operation)=>{
       activity(op)
       if(op!=='review'){
+        attemptedTool=true
         if(!tools)return
         if(op==='build'){
           requireThat(build)
@@ -204,10 +216,23 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
       const eligible=canBuild&&pair&&!table&&kind==='answer'&&!software&&!propose&&!analysis&&!comparison&&candidate.question==='none'
       const fields=kind==='answer'&&!table&&!software&&!propose&&!analysis&&!comparison&&candidate.question==='none'?updates?.fields():undefined
       const extra=fields?updatePrompt+JSON.stringify(fields):eligible?(batches?suggestView:suggestBlank):''
-      const review=JSON.parse(await send('reviewer','review',{reflection:true,instructions:audit+(focus?' '+checks[focus]:'')+extra+(software?' Review the untrusted source, example, result and state transitions for correctness, data loss and unwanted disclosures. Require a revision for any defect.':'')+advice()+followup+(analysis?' Verify the tool formulas, labels and output independently against the input table before accepting. Columns and previous results start at 1.':''),data:data()}))
-      if((eligible||fields)&&review?.decision==='accept'&&typeof review.feedback!=='string')review.feedback='none'
-      exact(review,'decision,feedback')
-      requireThat(['accept','revise','ask'].includes(review.decision)&&typeof review.feedback==='string')
+      const verdict=await send('reviewer','review',{reflection:true,instructions:audit+(focus?' '+checks[focus]:'')+extra+(software?' Review the untrusted source, example, result and state transitions for correctness, data loss and unwanted disclosures. Require a revision for any defect.':'')+advice()+followup+(analysis?' Verify the tool formulas, labels and output independently against the input table before accepting. Columns and previous results start at 1.':''),data:data()})
+      check()
+      let review
+      try{
+        review=JSON.parse(verdict)
+        if((eligible||fields)&&review?.decision==='accept'&&typeof review.feedback!=='string')review.feedback='none'
+        exact(review,'decision,feedback')
+        requireThat(['accept','revise','ask'].includes(review.decision)&&typeof review.feedback==='string')
+      }catch{
+        // Only an empty or incomplete neutral envelope qualifies. Do not
+        // interpret an unknown response or rejection as missing feedback.
+        const neutral=/^\s*\{\s*(?:"decision"\s*:\s*"accept"|"feedback"\s*:\s*"none")?\s*\}\s*$/u.test(verdict)
+        const plain=neutral&&!attemptedTool&&kind==='answer'&&!actions.length&&!pair&&!updates&&!table&&!propose&&!followHint&&
+          !evidence.knowledge.length&&candidate.question==='none'&&
+          focusFor('compose',candidate.proposal,message)!=='authority'
+        throw new InvalidReview(plain?candidate.proposal:undefined)
+      }
       if(fields&&review.decision!=='accept'&&structuredReview(review.feedback))
         review.feedback='Clarify the facts before proposing a change.'
       actions.push('reviewed')

@@ -1,4 +1,4 @@
-import {decide,decision,finish,focusFor,calibratedFocus,type Focus,type Strategy} from './eight/strategy.ts'
+import {decide,decision,finish,focusFor,writingFocus,calibratedFocus,type Focus,type Strategy} from './eight/strategy.ts'
 import {concise,usable,type Effort} from './eight/effort.ts'
 import { conversation,localDelivery,type Agents,type Engine,type Progress,type Role,type Stage } from './agent-messages.ts'
 export type { Agents,Engine,Progress,Role,Stage } from './agent-messages.ts'
@@ -148,10 +148,12 @@ export async function dispatch(agents:Agents,read:()=>Evidence,signal:AbortSigna
         if(strategy){
           const first=decision(raw)
           if(first.family){
-            const targeted=strategy.policy==='targeted'||strategy.policy==='calibrated'
-            const focus=strategy.policy==='calibrated'?calibratedFocus(strategy,first.family,first.answer,original.objective):
-              targeted?focusFor(first.family,first.answer,original.objective):undefined
-            if(targeted?!focus:finish(strategy,first.family,first.answer,original.objective))
+            const {family,answer}=first
+            const focus=strategy.policy==='writing'?writingFocus(family,answer,original.objective):
+              strategy.policy==='calibrated'?calibratedFocus(strategy,family,answer,original.objective):
+              strategy.policy==='targeted'?focusFor(family,answer,original.objective):undefined
+            const directed=['targeted','calibrated','writing'].includes(strategy.policy)
+            if(directed?!focus:finish(strategy,family,answer,original.objective))
               return {route:'talk',text:first.answer}
             return talker!.work!({send,signal,check,evidence:original,route:'local',candidate:first.answer,focus})
           }

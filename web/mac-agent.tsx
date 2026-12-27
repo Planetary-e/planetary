@@ -96,7 +96,13 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
       {job.waiting?<Review key={job.waiting.preview.ticket} preview={job.waiting.preview} publicOnly={job.waiting.publicOnly}
         ask={cmd=>cmd.op==='approve'?approve(cmd):dismiss()}/>:ms===undefined?<>{!job.talker&&ms===undefined&&<p data-receipt="local">{job.subscription?'I’ve got your message.':job.hybrid?'Message received on this Mac. I’ll ask before each external step.':'I’ve got your message. You can close the window while I work.'}</p>}
         <p className="small" role="status">{job.specialist?'Consulting a specialist · '+job.specialist.goal:job.stage==='intake'&&job.loadMs===undefined&&!job.hybrid?'Getting your local model ready…':job.operation==='build'?'Testing the tool…':job.operation==='read'?'Checking project notes…':job.operation==='compare'?'Checking terms…':job.operation==='calculate'?'Calculating…':stages[job.stage]}{(job.externalCalls+usage.completed)>0&&<> · {job.externalCalls+usage.completed} model calls</>}</p><button className="suggest" onClick={dismiss}>Stop</button></>:
-        <>{job.error?<p role="alert">{job.error} No fallback was tried.</p>:outcome&&<>
+        <>{job.error?<><p role="alert">{job.error} No fallback was tried.</p>
+          {job.uncheckedDraft&&<details className="brief">
+            <summary>Inspect unverified draft</summary>
+            <p className="small">Check this yourself before relying on it. It stays out of project history and disappears when you dismiss it or start another request.</p>
+            <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{job.uncheckedDraft}</p>
+          </details>}
+        </>:outcome&&<>
           <WorkResult key={job.id} work={outcome.work} text={outcome.text}/>
           {outcome.question&&<p><strong>{outcome.question}</strong></p>}
           <details className="brief"><summary>{tool?'Calculator':job.subscription?'ChatGPT':job.hybrid?'Custom':'On this Mac'} · {Math.round(ms/1000)}s</summary>
