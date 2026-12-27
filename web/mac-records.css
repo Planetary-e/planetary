@@ -1,0 +1,30 @@
+.execution .records{display:grid;gap:14px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.execution .records p,.execution .records h3,.execution .record-data{margin:0}
+.execution .records h3{font-size:14px;margin:12px 0 6px}
+.execution .records .i{vertical-align:middle;margin-right:6px}
+.execution .records :is(a,summary){color:#155a40;font-weight:600;cursor:pointer}
+.execution .records :is(button,input,select,summary,a):focus-visible{outline:2px solid #197550;outline-offset:2px}
+.execution .record-tabs,.execution .record-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.execution .record-tabs button,.execution .record-tabs>span{border-radius:18px;padding:8px 13px;background:white;border:1px solid #d5e0d7;color:#284839;max-width:100%;overflow-wrap:anywhere}
+.execution .record-tabs button[aria-pressed=true]{background:#205440;color:white;border-color:#205440}
+.execution .record-tabs button span{font-variant-numeric:tabular-nums;margin-left:4px}
+.execution .record-bar button.primary{margin-top:0}
+.execution .record-bar input{border:1px solid #d3ded5;border-radius:12px;min-width:0;flex:1 1 11rem;padding:10px 12px;font:inherit;width:100%}
+.execution .record-row,.execution .records .record-request{background:white;border-radius:14px;padding:14px;border:1px solid #dce7dc}
+.execution .record-row+.record-row{margin-top:8px}
+.execution .record-data{display:grid;gap:8px 14px;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))}
+.execution .record-data dt{font-size:13px;font-weight:500;color:#52675a}
+.execution .record-data dd{margin:2px 0 0;white-space:pre-wrap;unicode-bidi:plaintext}
+.execution .record-row .exec-buttons{margin-top:12px}
+.execution .record-editor,.execution .record-invite form{margin-top:8px}
+.execution .record-request input{max-width:100%;min-width:0}
+.execution .record-invite .record-check{display:flex;gap:10px;align-items:center}
+.execution .record-check input{width:18px;height:18px;flex-shrink:0;accent-color:#14553f}
+.execution .record-request code{font-size:17px;font-weight:600}
+@media(max-width:540px){
+  .execution .records input,.execution .records select{font-size:16px}
+  .execution .record-tabs button,.execution .records button{min-height:44px}
+}
+.execution .record-revision{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.execution .record-revision small{flex:1 1 11rem}
+.execution .records .record-editor textarea{font:inherit;margin:0}

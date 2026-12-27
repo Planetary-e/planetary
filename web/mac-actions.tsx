@@ -233,7 +233,8 @@ export function ProjectActions({entry,closeTool,openTable,showWording,openFollow
   }
   if(entry){
     const book=list?.[entry.kind]
-    const current=book?.active?.id===entry.id||book?.offer?.id===entry.id
+    const current=book?.active?.id===entry.id||book?.offer?.id===entry.id||
+      entry.kind==='software'&&list?.software?.others?.some(other=>other.active?.id===entry.id)
     return createPortal(<dialog className="mac-panel execution" ref={dialog} aria-label="Tool details" onClose={closeTool}>
       <div className="mac-content">
         <div className="mac-heading"><h2>{entry.name}</h2>
@@ -241,7 +242,7 @@ export function ProjectActions({entry,closeTool,openTable,showWording,openFollow
         </div>
         {error?<p role="alert">{error}</p>:!list?<p>Opening tool…</p>:!current?<p>This version is no longer available.</p>:
           <fieldset disabled={busy} className="interaction ob ob-column">
-            {entry.kind==='software'&&list.software&&<SoftwarePanel key={list.token} book={list.software}
+            {entry.kind==='software'&&list.software&&<SoftwarePanel key={list.token} book={list.software} selected={entry.id} guest={list.guest} draft={insert?useResult:undefined}
               act={software=>void load({op:'software',software,approved:true},list.token)}/>}
             {entry.kind==='sheet'&&list.sheet&&<SheetPanel key={list.token} view={list.sheet} act={sheet=>void analyze(sheet,list.token)}/>}
           </fieldset>}
@@ -294,7 +295,7 @@ export function ProjectActions({entry,closeTool,openTable,showWording,openFollow
           </div>:<>
             <div className="exec-buttons">{list?.follow&&<button onClick={()=>showFollow({intent:{kind:'view'}})}>{shortcut?'Review shortcut':'Follow-ups'}</button>}{(['research','outreach','schedule'] as const).map(kind=>
               <button onClick={()=>select(kind,kind==='outreach'?seed:'')} key={kind}>{names[kind]}</button>)}</div>
-            {list?.software&&<SoftwarePanel key={'software-'+list.token} book={list.software}
+            {list?.software&&<SoftwarePanel key={'software-'+list.token} book={list.software} guest={list.guest} draft={insert?useResult:undefined}
               act={software=>void load({op:'software',software,approved:true},list.token)}/>}
             {list?.sheet&&<SheetPanel key={list.token} view={list.sheet} act={sheet=>void analyze(sheet,list.token)}/>}
             {!jobs.length&&!list?.software&&!list?.sheet?.offer&&!list?.sheet?.active&&<p>Look up public sources, send an approved message or set work aside for later. Results stay on this Mac for up to seven days.</p>}

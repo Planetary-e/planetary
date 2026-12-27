@@ -1,0 +1,38 @@
+# Alpha 11 · A working view from a conversation
+
+Local synthetic preview. Start with the [Mac app setup](mac-app.md) using only a disposable fictional workspace. Keep the existing provider choice. Generating new software requires a capable approved route. Offline tests need no account.
+
+## Try it
+
+1. Ask in a fictional project, “Each week people tell me if a borrowed item is back. I need to see outstanding returns by item and let one person report a return. Keep other borrowers private.” A model may choose a different approach or fail to build. No tool is installed automatically.
+2. If offered a records tool, open **Tools & apps**, inspect its example, views, fields and guest subset, then accept or dismiss. Check that the identifier stays private. Start with fictional entries. Search, correct and remove entries from **All entries**. A new named tool can coexist with the first.
+3. **Change this view** prepares an unsent message with the definition and no saved rows. Inspect it, describe a change and send using your chosen route. Keep the same name and field types. Review the revision. Verify corrected rows survive restoring the earlier view. Use **Pause tool** for a reversible stop. Deletion also removes dependent copies.
+4. For compatible views, **Combine with another view** applies the second filter to the first result. The second program sees no source data outside that projection. Unlink at any time. **Use in another project** sends a blank description for separate approval. Inspect names, fields and literal rules. A copied tool inherits no entries or guest form.
+5. For a tool with guest fields, **Ask for an update** prepares an unsent test message for a fictional address ending in `@example.test`. Keep the code separate. Open the link in a different browser on the same Mac. The optional blank example appears after submission only if allowed. It contains generic field names and types. Edits stay in the tab. No account is created.
+6. Alternatively import a direct plain-text test reply as an .eml. Check the sender and context independently. The owner resolves ambiguity, declines or corrects and decides whether to add anything. Ignore unsafe text. The first accepted submission closes the other path. Revoke a request or discard the response at any time before saving. For a saved entry, remove the row separately.
+
+Keep the active project and local session open for this rehearsal. Invitations last at most 30 minutes and end on restart, lost scope or changes to the requested installation. Pending responses are volatile. The export contains an access link. Delete test downloads after the rehearsal. Nothing is sent to a real address. A desktop loopback link cannot reach a remote client. The Mac app checks the selected invitation with its local owner service before asking the default browser to open it. Native smoke tests cover URL screening. The browser test checks the service approval and guest exchange separately. Opening the physical browser from the installed app remains unverified. WhatsApp remains a separate workstream.
+
+## Check the implementation
+
+Use Node 24, installed dependencies and a local Chromium browser. Set CHROMIUM_PATH when using an existing Playwright executable. Leave model flags unset.
+
+```sh
+npm run build
+npm run test:alpha:11
+npm run test:alpha:10
+npm run test:mac
+python3 scripts/check.py
+```
+
+[Browser checks](../tests/eleven-ui.cases.ts) use a scripted author with the real workspace, Doer loop and review path. [Service checks](../tests/eleven-guest.cases.ts) exercise real loopback SMTP and a disposable form origin. These are engineering tests. The interpreter, composition and review use no inference. A matching example does not validate the owner's intended meaning.
+
+## Before personal use
+
+- Verify recovery of the encrypted device-only records on loss of this Mac. The portable owner backup currently excludes this ledger. Confirm data removal from temporary copies, downloads, logs and backups.
+- Review origin isolation, authentication, browser history and email handling independently. Test concurrent invitations, durable withdrawal and recovery of pending responses. Keep public hosting off.
+- Confirm the exact approved provider context, account settings and cost controls. Check that a view revision discloses only what the owner reviewed. Review names and literal values as carefully as entries.
+- Test the owner workflow on a controlled device for a week. Measure missed obligations, duplicate tools, unwanted requests, correction effort and comparison with a simple list.
+- Obtain separate authorization before using real information. The smallest candidate is one private list of public Planetary release milestones, without addresses, contributor histories, outreach or external inference. Avoid client and health data.
+
+A guest can remain a guest. A returning participant needs a fresh grant. A blank example is a prototype for voluntary adoption. It does not create a workspace, transfer history or provision an independent node.

@@ -351,7 +351,12 @@ export function MacWorkspace(props:Props){
             {connected&&<button className="session" onClick={()=>open('people')}>Active collaboration · Review or end session <Icon name="right"/></button>}
             {page==='tools'&&node&&!connected?<><ToolLibrary key={node.revision} node={node} goals={goals} create={createTool} open={launch} opened={entry?.id}/>
               {entry&&entry.project===w?.id&&!w.closed&&<ProjectActions key={entry.id} entry={entry} closeTool={()=>showTool(undefined)}
-                openTable={table} openFollow={follow} showWording={showWording} node={node} project={w.id} seed=""/>}
+                openTable={table} openFollow={follow} showWording={showWording} node={node} project={w.id} seed=""
+                insert={!drafts[w.id]&&!local.running&&!onHold(w)?value=>{
+                  navigate('project')
+                  setDrafts(d=>({...d,[w.id]:d[w.id]||value}))
+                  requestAnimationFrame(()=>field.current?.focus())
+                }:undefined}/>}
             </>:work?<><header className="bar">
               <ProjectIcon index={goals.findIndex(g=>g.id===work.id)}/><h2 className="grow ell" title={work.goal}>{work.goal}</h2>
               {node&&!connected&&!work.closed&&<ProjectActions openTable={table} showWording={showWording} openFollow={follow} key={work.id} node={node} project={work.id}

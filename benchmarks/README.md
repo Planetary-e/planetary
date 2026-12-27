@@ -1,5 +1,7 @@
 # Reproducible evaluation
 
+For [record tools](../docs/alpha-11.md), run `npm run test:alpha:11`. Track exact displayed records, preservation under correction and rollback, stale writes, wrong-recipient access, submission burden and requests per reuse. The synthetic browser author supplies no evidence of model quality.
+
 [Discovery in ordinary requests](../docs/experiments/EXP-157.md) extends the personal tool group. Replay `node --experimental-transform-types --test tests/ten-discovery.cases.ts tests/eight-node.cases.ts`. Track exact results on new inputs, offers in judgment cases, source removal, inference calls and provider parity. Use the personal composer test for the owner library.
 
 [Python tool creation](../docs/experiments/EXP-156.md) extends the personal tool checks. Use `npm run test:alpha:10` for the [Monty adapter cases](../tests/ten-python.cases.ts) and `node scripts/ten-software-grade.ts --python` for successful tools, output matches, authoring requests and offline latency. Compare the archived JavaScript arm without the flag. Keep the failed brief in the denominator.

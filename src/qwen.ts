@@ -1,3 +1,4 @@
+import {recordInstructions} from './tools/record-view.ts'
 import { limits,outputs,prompt,type Job } from './seven.ts'
 // A private, short-lived inference process. No caller-supplied path, URL or model.
 import { createHash, randomUUID, randomBytes } from 'node:crypto'
@@ -262,7 +263,9 @@ function format(input:unknown, config:Reasoning,collaboration=false) {
   const planning = independent || mode==='artifact' || mode==='objective' || mode==='example' || mode==='triage' || mode==='advice' || mode==='work' || mode==='detailed' || mode==='prioritized' || mode==='reflection'
   const limit = collaboration?24000:planning ? briefBytes + (config.loop ? 7200 : 3600) : 3600
   const authoring=mode==='work'&&typeof instructions==='string'&&instructions.includes(' To create a reusable interactive tool use build ')
-  requireThat(typeof instructions==='string' && Buffer.byteLength(instructions)<=(authoring?2500:1800) &&
+  // Count the fixed record grammar once, outside the existing variable budget.
+  const grammar=authoring&&instructions.includes(recordInstructions)?Buffer.byteLength(recordInstructions):0
+  requireThat(typeof instructions==='string' && Buffer.byteLength(instructions)<=grammar+(authoring?2500:1800) &&
     typeof data==='string' && Buffer.byteLength(data)<=limit &&
     !instructions.includes('<|') && !data.includes('<|'))
   const properties = mode in outputs ? outputs[mode as keyof typeof outputs] : schemas[mode as keyof typeof schemas]

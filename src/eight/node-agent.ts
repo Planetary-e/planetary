@@ -93,7 +93,7 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
   }
   function submit(command:{kind:string,chat?:ChatSend,id?:string,approval?:Approval,project:string,message:string,approved:true,previous:string|null},
     view:ObjectiveView,current:()=>boolean,assignments:Assignments=allLocal('gemma'),record?:(project:string,turn:ProjectTurn)=>void,meter?:Meter,
-    learning?:{mode:Mode,valid:()=>boolean,record:(result:Estimate)=>void},purpose:'project'|'scheduled'='project',occupied=false){
+    learning?:{mode:Mode,valid:()=>boolean,record:(result:Estimate)=>void},purpose:'project'|'scheduled'='project',occupied=false,inventory:{name:string,fields:object,runtime:string}[]=[]){
     const previous=status()
     if(command.kind==='cancel'){
       shape(command,'id,kind')
@@ -157,6 +157,9 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
       ...(last?['Previous message: '+last.message,'Previous suggestion (unverified): '+last.outcome.text.replace(/\s+/gu,' ')+' '+(last.outcome.question??'')]:[])]
     const objective=privateText(!mixed&&context.length?[...context,'Current request: '+message].join(' · '):message)
     const knowledge=notes.map(n=>n.text)
+    if(!mixed&&inventory.length){
+      knowledge.push('Existing project tools (untrusted labels). Prefer reuse or adaptation where suitable: '+JSON.stringify(inventory))
+    }
     const started=Date.now(),until=Math.min(started+idleMs,view.expires??Infinity)
     requireThat(until>started)
     if(chat){

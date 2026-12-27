@@ -1,4 +1,8 @@
-import {modify,propose,type SoftwareAction} from './software.ts'
+import {preview as previewBlank} from '../tools/software.ts'
+import {blankProgram} from './related.ts'
+import {digest} from '../tools/runner.ts'
+import {invite} from './record-guest.ts'
+import {modify,propose,slots,matching,type SoftwareAction} from './software.ts'
 import type {Preview as ProgramPreview} from '../tools/software.ts'
 import {fingerprint,pruneShelf,sheetChange,sheetView,stage,type Shelf,type SheetAction} from './sheets.ts'
 import type {Analysis} from '../tools/sheet.ts'
@@ -64,6 +68,12 @@ export function execution(host:Host){
   let busy:Promise<void>|undefined,active:{id:string,control:AbortController}|undefined
   let closed=false,version=randomUUID(),timer:NodeJS.Timeout|undefined
   const resources=budget(ledger,now,()=>host.storage.save(ledger))
+  let guest:(Awaited<ReturnType<typeof invite>>&{project:string,seal:string})|undefined
+  function revokeGuest(){
+    guest?.close()
+    guest=undefined
+    version=randomUUID()
+  }
   function save(){
     ledger.stamp=now()
     host.storage.save(ledger)
@@ -80,6 +90,7 @@ export function execution(host:Host){
     const time=now(),state=host.state()
     let changed=resources.prune(state.goals.map(g=>g.id))
     const rollback=time<ledger.stamp
+    if(guest&&(rollback||state.selected!==guest.project||inspect(state,guest.project,time)?.seal!==guest.seal))revokeGuest()
     if(ledger.learning){
       const size=ledger.learning.length
       ledger.learning=ledger.learning.filter(entry=>!rollback&&entry.until>time&&entry.version===adviceVersion&&
@@ -117,6 +128,18 @@ export function execution(host:Host){
     })
     if(ledger.shelves){
       const size=ledger.shelves.length
+      const origins=new Set<string>()
+      for(const shelf of ledger.shelves){
+        const source=state.goals.find(g=>g.id===shelf.project&&!g.closed)
+        if(!source)continue
+        for(const {active} of slots(shelf.software)){
+          if(active&&!active.origin&&active.until>time&&source.thread?.some(t=>fingerprint(t)===active.source)&&
+            (active.learnedFrom??[]).every(k=>source.thread?.some(t=>fingerprint(t)===k))){
+            origins.add(active.id)
+            for(const ancestor of active.ancestors??[])origins.add(ancestor)
+          }
+        }
+      }
       ledger.shelves=ledger.shelves.filter(shelf=>{
         const goal=state.goals.find(g=>g.id===shelf.project)
         if(!state.personal||!goal||goal.closed)return false
@@ -130,7 +153,7 @@ export function execution(host:Host){
           delete shelf.guard.issuer
           changed=true
         }
-        if(pruneShelf(shelf,goal.thread??[],time))changed=true
+        if(pruneShelf(shelf,goal.thread??[],time,origins))changed=true
         return !!(shelf.active||shelf.previous||shelf.offer||shelf.software||shelf.guard)
       })
       changed||=size!==ledger.shelves.length
@@ -165,8 +188,13 @@ export function execution(host:Host){
     const learned=ledger.learning?.find(e=>e.project===project)
     const book=ledger.books?.find(b=>b.project===project)
     const sources=project&&(scope||book)?references(state,project,ledger.jobs,now()):[]
-    return {project,local,sender,
-      software:scope?structuredClone(ledger.shelves?.find(x=>x.project===project)?.software):undefined,
+    if(guest&&!guest.valid())revokeGuest()
+    const software=scope?structuredClone(ledger.shelves?.find(x=>x.project===project)?.software):undefined
+    if(software&&slots(software).some(s=>s.active?.program.runtime==='records-1')){
+      software.targets=state.goals.filter(g=>g.id!==project&&!g.closed).map(({id,goal})=>({id,goal}))
+    }
+    return {project,local,sender,guest:guest&&structuredClone(guest.view),
+      software,
       sheet:scope?sheetView(ledger.shelves?.find(x=>x.project===project)):undefined,
       follow:project&&(scope||book)?panel(book,sources,!scope):undefined,
       negotiation:scope||learned?{...review(learned),paused:!scope}:undefined,
@@ -262,20 +290,30 @@ export function execution(host:Host){
   function library(){
     reconcile()
     const time=now(),state=host.state()
-    const entries:{id:string,project:string,kind:'software'|'sheet',name:string,review:boolean,learned:boolean,runs:number,until:number}[]=[]
+    const entries:{id:string,project:string,kind:'software'|'sheet',name:string,review:boolean,learned:boolean,runs:number,until:number,disabled?:boolean}[]=[]
     for(const shelf of ledger.shelves??[]){
       const project=shelf.project
       const scope=inspect(state,project,time)
       if(!scope||time>=scope.until)continue
       for(const slot of ['offer','active'] as const){
-        const software=shelf.software?.[slot],sheet=shelf[slot],review=slot==='offer'
+        const sheet=shelf[slot],review=slot==='offer'
+        for(const software of review?[shelf.software?.offer]:slots(shelf.software).map(s=>s.active))
         if(software)entries.push({project,review,kind:'software',id:software.id,name:software.program.name,
-          learned:!!software.learnedFrom,runs:software.runs,until:software.until})
+          ...(software.disabled&&{disabled:true}),learned:!!software.learnedFrom,runs:software.runs,until:software.until})
         if(sheet)entries.push({project,review,kind:'sheet',id:sheet.id,name:sheet.program.labels[0]||'Table analysis',
           learned:false,runs:sheet.runs,until:sheet.until})
       }
     }
     return entries
+  }
+  // Local index only. No project names, stored rows, programs or prior
+  // answers are attached to a provider request by this search.
+  function findPrograms(project:string){
+    reconcile()
+    const state=host.state()
+    if(project!==state.selected||!inspect(state,project,now()))return []
+    return slots(ledger.shelves?.find(s=>s.project===project)?.software).flatMap(({active})=>
+      active&&!active.disabled?[{name:active.program.name,fields:active.program.fields,runtime:active.program.runtime}]:[])
   }
   function occupied(project:string){
     reconcile()
@@ -290,6 +328,11 @@ export function execution(host:Host){
     const prior=ledger.shelves?.find(x=>x.project===project)
     if('example' in analysis){
       requireThat(turn.work?.actions.includes('built'))
+      // An identical record program under another name adds maintenance,
+      // not a distinct operation. Keep the existing installation and data.
+      if(analysis.program.runtime==='records-1'&&slots(prior?.software).some(({active})=>
+        active?.program.runtime==='records-1'&&digest([active.program.fields,JSON.parse(active.program.code)])===
+        digest([analysis.program.fields,JSON.parse(analysis.program.code)])))return
       let until=scope.until
       if(analysis.learnedFrom){
         if(occupied(project))return
@@ -308,6 +351,58 @@ export function execution(host:Host){
     const time=now(),scope=inspect(host.state(),cmd.project,time)
     requireThat(current()&&cmd.approved===true&&scope&&time<scope.until)
     const prior=ledger.shelves?.find(x=>x.project===cmd.project)
+    const action=cmd.op==='software'?cmd.software:undefined
+    if(action?.kind==='reuse'){
+      shape(action,'id,kind,target')
+      const target=action.target
+      const destination=inspect(host.state(),target,time)
+      const other=ledger.shelves?.find(s=>s.project===target)
+      const original=slots(prior?.software).find(s=>s.active?.id===action.id)?.active
+      requireThat(destination&&target!==cmd.project&&original&&!original.origin&&!original.disabled&&
+        original.fingerprint===digest(original.program)&&!other?.software?.offer&&
+        (!other?.software||!matching(other.software,original.program.name)))
+      const def=blankProgram(original.program)
+      const example=Object.fromEntries(Object.entries(def.fields).map(([k,t])=>[k,t==='string'?'Example':t==='boolean'?false:1]))
+      const candidate=await previewBlank(def.code,def.name,example,undefined,def.runtime)
+      const until=Math.min(original.until,destination.until,scope.until)
+      const revised=propose(other,target,original.id,time,candidate,until)
+      revised.software!.offer!.origin=original.id
+      requireThat(current()&&!closed&&snapshot().token===cmd.token&&host.state().selected===cmd.project&&now()>=time&&now()<until&&
+        inspect(host.state(),target,now())?.seal===destination.seal)
+      storeShelf(target,revised)
+      return snapshot()
+    }
+    if(action?.kind==='invite'){
+      const active=slots(prior?.software).find(s=>s.active?.id===action.id)?.active
+      requireThat(!guest&&active&&!active.disabled&&active.fingerprint===digest(active.program),
+        'Close the previous invitation before starting another.')
+      const valid=()=>{
+        if(closed)return false
+        reconcile()
+        const state=host.state(),time=now()
+        const scopeNow=inspect(state,cmd.project,time)
+        return !closed&&host.available()&&state.selected===cmd.project&&time>=ledger.stamp&&
+          scopeNow?.seal===scope.seal&&time<scopeNow.until&&
+          slots(ledger.shelves?.find(s=>s.project===cmd.project)?.software).some(s=>s.active?.id===active.id&&
+            !s.active.disabled&&s.active.runs===active.runs&&s.active.fingerprint===active.fingerprint)
+      }
+      requireThat(valid())
+      const nextGuest=await invite(active.program,action,{now,valid,changed:()=>{version=randomUUID()},until:Math.min(scope.until,active.until)})
+      if(!current()||snapshot().token!==cmd.token||!nextGuest.valid()){
+        nextGuest.close()
+        throw Error('This invitation changed.')
+      }
+      guest={...nextGuest,project:cmd.project,seal:scope.seal}
+      version=randomUUID()
+      return snapshot()
+    }
+    if(action?.kind==='reply'||action?.kind==='revoke'){
+      shape(action,action.kind==='reply'?'id,kind,raw':'id,kind')
+      requireThat(guest&&guest.view.id===action.id)
+      if(action.kind==='revoke')revokeGuest()
+      else await guest.mail(action.raw,()=>current()&&snapshot().token===cmd.token)
+      return snapshot()
+    }
     const {next,blank}=cmd.op==='software'?await modify(prior,cmd.project,cmd.software!):
       await sheetChange(prior,cmd.project,cmd.sheet!,scope.until,time)
     const live=snapshot()
@@ -315,6 +410,7 @@ export function execution(host:Host){
       now()>=time&&now()<scope.until,'The project changed. Check the tool again.')
     if(blank&&cmd.sheet?.kind==='export')return {...live,blank}
     if(cmd.sheet?.kind==='receive')requireThat(next?.offer&&now()<next.offer.until)
+    if(guest&&action?.id===guest.view.id)revokeGuest()
     storeShelf(cmd.project,next)
     return blank?{...snapshot(),blank}:snapshot()
   }
@@ -504,12 +600,12 @@ export function execution(host:Host){
       save()
     }}
   }
-  return {change,library,occupied,proposeTool,proposeSheet:proposeTool,snapshot,tick,start,reconcile,meter:resources.run,negotiation,
+  return {change,library,revokeGuest,findPrograms,occupied,proposeTool,proposeSheet:proposeTool,snapshot,tick,start,reconcile,meter:resources.run,negotiation,
     forgetNegotiation(project:string){
       if(!ledger.learning?.some(e=>e.project===project))return
       ledger.learning=ledger.learning.filter(e=>e.project!==project)
       save()
     },
-    clear(){active?.control.abort();ledger.jobs=[];delete ledger.holds;delete ledger.shelves;delete ledger.books;delete ledger.learning;delete ledger.budgets;save()},
-    async close(){closed=true;clearInterval(timer);active?.control.abort();await busy}}
+    clear(){revokeGuest();active?.control.abort();ledger.jobs=[];delete ledger.holds;delete ledger.shelves;delete ledger.books;delete ledger.learning;delete ledger.budgets;save()},
+    async close(){revokeGuest();closed=true;clearInterval(timer);active?.control.abort();await busy}}
 }

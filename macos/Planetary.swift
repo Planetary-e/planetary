@@ -270,7 +270,33 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
                url.user == nil && url.password == nil && url.path == "/objectives" && url.query == nil
     }
 
-    // Only the owner's window can request these two browser destinations.
+    static func guestCandidate(_ url: URL, owner: URL) -> Bool {
+        guard let number = url.port, (1024...65535).contains(number),
+              number != owner.port, url.fragment != owner.fragment else { return false }
+        return url.absoluteString.wholeMatch(of: #/http:\/\/127\.0\.0\.1:[0-9]{1,5}\/#[a-f0-9]{64}/#) != nil
+    }
+
+    private func openGuest(_ url: URL) async {
+        guard personal, let entry, let key = entry.fragment, Self.guestCandidate(url, owner: entry),
+              let endpoint = URL(string: "/api/guest-link", relativeTo: entry)?.absoluteURL else { return }
+        // Verify this exact pending grant with our own child. Never send
+        // the owner key to the guest origin or inherit its browser session.
+        var request = URLRequest(url: endpoint, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 3)
+        request.setValue("Bearer "+key, forHTTPHeaderField: "Authorization")
+        request.setValue(url.absoluteString, forHTTPHeaderField: "X-Planetary-Guest")
+        let session = URLSession(configuration: .ephemeral)
+        defer { session.invalidateAndCancel() }
+        guard let (_, response) = try? await session.data(for: request),
+              response.url == endpoint, (response as? HTTPURLResponse)?.statusCode == 204,
+              !stopping, child.isRunning, local(web.url), self.entry == entry else { return }
+        #if SMOKE
+        handoffs += 1
+        #else
+        NSWorkspace.shared.open(url)
+        #endif
+    }
+
+    // Only the owner's window can request these two HTTPS destinations.
     func browser(_ url: URL, login: Bool) {
         guard url.scheme == "https", url.port == nil, url.user == nil, url.password == nil,
               url.fragment == nil else { return }
@@ -312,7 +338,11 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         } else {
             decisionHandler(.cancel)
             if action.navigationType == .linkActivated, action.sourceFrame.isMainFrame, local(view.url) {
-                browser(url, login: url.host == "auth.openai.com")
+                if url.scheme == "http" {
+                    Task { await self.openGuest(url) }
+                } else {
+                    browser(url, login: url.host == "auth.openai.com")
+                }
             }
         }
     }
@@ -323,7 +353,7 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String,
                   completionHandler: @escaping (URL?) -> Void) {
         let panel = NSSavePanel()
-        panel.nameFieldStringValue = ["follow-up-method.json", "planetary-tool.html"].contains(suggestedFilename) ? suggestedFilename :
+        panel.nameFieldStringValue = ["follow-up-method.json", "planetary-tool.html", "test-request.eml"].contains(suggestedFilename) ? suggestedFilename :
             (suggestedFilename.hasSuffix(".txt") ? "planetary-objective.txt" : "backup.planetary")
         panel.beginSheetModal(for: window) { answer in completionHandler(answer == .OK ? panel.url : nil) }
     }

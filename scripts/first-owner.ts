@@ -144,6 +144,16 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         return
       }
       const local=agent&&path==='/api/agent'
+      // Native guest handoff. The URL is never used as a fetch destination.
+      if(path==='/api/guest-link'&&req.method==='GET'){
+        const authorized=queue&&!active&&connections?.state().mode==='off'&&
+          req.headers.authorization==='Bearer '+token&&typeof req.headers['x-planetary-guest']==='string'
+        const grant=authorized?queue?.snapshot().guest:undefined
+        res.writeHead(grant&&!grant.reply&&!grant.body&&grant.url===req.headers['x-planetary-guest']?204:403,
+          {'Cache-Control':'no-store'})
+        res.end()
+        return
+      }
       const library=path==='/api/tools'&&req.method==='GET'
       const executing=queue&&(path==='/api/execution'||library)
       const objectives=alpha4&&path==='/api/objectives'
@@ -219,7 +229,8 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           }else{
             if(command.kind==='ask')requireThat(!!command.chat===!!eight?.status().config.macChat)
             agent.submit(command,desktop(display(state,now)),current,roles,record,meter,command.kind==='ask'?queue?.negotiation(command.project):undefined,
-              'project',command.kind==='ask'&&queue?.occupied(command.project))
+              'project',command.kind==='ask'&&queue?.occupied(command.project),
+              command.kind==='ask'?queue?.findPrograms(command.project):undefined)
           }
           res.setHeader('Content-Type','application/json')
           res.end(JSON.stringify(localStatus()))
@@ -358,6 +369,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           clearPending()
           try{
             const signal=AbortSignal.any([control.signal,AbortSignal.timeout(60000)])
+            queue?.revokeGuest()
             await connections.apply(command,display(state,now),signal)
             requireThat(!signal.aborted&&revision===issued)
           }catch(error){if(control.signal.aborted)await connections.close();throw error}

@@ -1,3 +1,4 @@
+import {pack,slots,type Instance} from './software.ts'
 import {admit,checkAnswers,inspectFile,lifetime,permitted,pruneGuard,publish,remember,type Guard,type Seal} from '../tools/guardian.ts'
 import {randomUUID} from 'node:crypto'
 import {requireThat,hour} from '../policy.ts'
@@ -22,7 +23,7 @@ export function stage(prior:Shelf|undefined,project:string,turn:ProjectTurn,anal
     rows,initialRows:rows,runs:1,until:Math.min(turn.at+168*hour,until),source:fingerprint(turn)}}
 }
 
-export function pruneShelf(shelf:Shelf,thread:ProjectTurn[],time:number){
+export function pruneShelf(shelf:Shelf,thread:ProjectTurn[],time:number,origins=new Set<string>()){
   let changed=false
   if(shelf.guard){
     const before=JSON.stringify(shelf.guard)
@@ -30,21 +31,22 @@ export function pruneShelf(shelf:Shelf,thread:ProjectTurn[],time:number){
     changed=before!==JSON.stringify(shelf.guard)
   }
   for(const key of ['active','previous','offer'] as const){
-    const book=shelf.software
-    const tool=book?.[key]
-    if(book&&tool&&(tool.until<=time||[tool.source,...tool.learnedFrom??[]].some(id=>!thread.some(t=>fingerprint(t)===id)))){
-      delete book[key]
-      changed=true
-    }
     const c=shelf[key]
     if(c&&(c.until<=time||c.origin==='agent'&&!thread.some(t=>fingerprint(t)===c.source))){
       delete shelf[key]
       changed=true
     }
   }
-  if(!shelf.software?.active){
-    if(shelf.software?.offer)delete shelf.software.previous
-    else delete shelf.software
+  if(shelf.software){
+    const live=(tool?:Instance)=>{
+      if(!tool)return false
+      if(tool.until>time&&(!tool.origin||origins.has(tool.origin))&&[tool.source,...tool.learnedFrom??[]].every(id=>id===tool.origin||thread.some(t=>fingerprint(t)===id)))return true
+      changed=true
+      return false
+    }
+    const list=slots(shelf.software).filter(s=>live(s.active))
+    for(const slot of list)if(!live(slot.previous))delete slot.previous
+    shelf.software=pack(list,live(shelf.software.offer)?shelf.software.offer:undefined)
   }
   return changed
 }
