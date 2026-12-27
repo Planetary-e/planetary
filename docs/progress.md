@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 12 · What helped over a month?
+
+[EXP-172](experiments/EXP-172.md) measured 7/30 complete days for memory, 24/30 with taught wording and a historical generated view, and 28/30 with five scripted reports. The same wording and a conventional filter matched 24 and 28 with the generated view disabled. The filter handled one additional unknown correctly in the list. Repeated teaching cost five approvals per capability. No live model, fresh tool generation or observed human timing entered the replay.
+
 ## Alpha 12 · First public morning
 
 [Build 1201](alpha-12.md) opens a separate public workspace. The installed preview and a newer archive had both reported 0.8.0. Their packaged assets differed. The new native candidate reopened a synthetic project and update and extracted a generated PDF. The packaged node resumed after quitting with AI off. A read-only check on main at e5c863a returned six commits and eight recent pull requests without authentication. Browser fixtures checked stopping, restart, source attribution and saving a dated snapshot.
