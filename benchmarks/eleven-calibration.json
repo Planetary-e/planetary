@@ -1,0 +1,53 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "method": "first-decision-1",
+  "trials": [
+    {
+      "id": "training-0",
+      "family": "edit",
+      "passed": true
+    },
+    {
+      "id": "training-1",
+      "family": "compose",
+      "passed": true
+    },
+    {
+      "id": "training-2",
+      "family": "edit",
+      "passed": true
+    },
+    {
+      "id": "training-3",
+      "family": "compose",
+      "passed": true
+    },
+    {
+      "id": "training-4",
+      "family": "edit",
+      "passed": true
+    },
+    {
+      "id": "training-5",
+      "family": "compose",
+      "passed": false
+    },
+    {
+      "id": "training-6",
+      "family": "edit",
+      "passed": true
+    },
+    {
+      "id": "training-7",
+      "family": "compose",
+      "passed": true
+    }
+  ],
+  "usage": {
+    "calls": 8,
+    "input": 84875,
+    "output": 538,
+    "ms": 52375
+  }
+}

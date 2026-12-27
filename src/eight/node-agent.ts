@@ -1,4 +1,6 @@
-import {effort,type Effort} from './effort.ts'
+import type {Strategy} from './strategy.ts'
+import {tableIn} from '../tools/sheet.ts'
+import {corrected,effort,type Effort} from './effort.ts'
 import {recent} from './tool-discovery.ts'
 import {followQuestion} from './follow-intent.ts'
 import type {Panel} from './follow.ts'
@@ -22,7 +24,7 @@ type Turn={message:string,outcome:Outcome}
 type Question={message:string,reply?:string,ms?:number}
 export type AgentJob={
   id:string,project:string,message:string,stage:Stage,until:number,started:number,
-  effort?:Effort,specialist?:import('./mac-roles.ts').Consultation,operation?:Operation,talker?:string,talkerMs?:number,loadMs?:number,steps?:Partial<Record<Stage,number>>,
+  strategy?:Strategy['policy'],effort?:Effort,specialist?:import('./mac-roles.ts').Consultation,operation?:Operation,talker?:string,talkerMs?:number,loadMs?:number,steps?:Partial<Record<Stage,number>>,
   aside?:Question,earlier?:Question[],limited?:true,
   waiting?:{preview:Preview,publicOnly:boolean},canTalk?:boolean,hybrid?:boolean,subscription?:boolean,
   models:Partial<Record<Role,string>>,externalCalls:number,checks?:number,usage:Usage,history:Turn[],sources:string[],outcome?:Outcome,error?:string,ms?:number
@@ -94,7 +96,7 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
   }
   function submit(command:{kind:string,chat?:ChatSend,id?:string,approval?:Approval,project:string,message:string,approved:true,previous:string|null},
     view:ObjectiveView,current:()=>boolean,assignments:Assignments=allLocal('gemma'),record?:(project:string,turn:ProjectTurn)=>void,meter?:Meter,
-    learning?:{mode:Mode,valid:()=>boolean,record:(result:Estimate)=>void},purpose:'project'|'scheduled'='project',occupied=false,inventory:{name:string,fields:object,runtime:string}[]=[],updates?:import('./conversation-update.ts').UpdateChannel,adaptive=false){
+    learning?:{mode:Mode,valid:()=>boolean,record:(result:Estimate)=>void},purpose:'project'|'scheduled'='project',occupied=false,inventory:{name:string,fields:object,runtime:string}[]=[],updates?:import('./conversation-update.ts').UpdateChannel,adaptive=false,rehearsal?:(route:string)=>Strategy){
     const previous=status()
     if(command.kind==='cancel'){
       shape(command,'id,kind')
@@ -270,8 +272,17 @@ export function nodeAgent(start:Start=startGemma,qwen:Start=startMacQwen,externa
         // The short route may answer or hand off. It cannot consult or
         // issue a tool call. All other roles keep the ordinary agent loop.
         const talker=item.effort==='short'?infer('talker'):engine('talker')
-        const result=await dispatch({talker,judge:engine('judge'),doer:engine('doer'),reviewer:engine('reviewer')},
-          read,signal,stage=>{item.stage=stage;item.operation=undefined},item.id,undefined,{message,effort:item.effort,handoff:purpose==='project'?'status':undefined,work:workLoop,reply(text){read();item.talker=text}})
+        // An injected rehearsal only. Never transfer research qualification
+        // to an app route or suppress an active update or discovery opportunity.
+        const strategy=purpose==='project'&&chat&&chat.mode!=='once'&&!chat.publicOnly&&
+          !updates&&!pair&&!occupied&&!inventory.length&&!adaptive&&rehearsal&&
+          !tableIn(message)&&!corrected(message,JSON.parse(chat.text).history)?rehearsal(chat.id):undefined
+        if(strategy){
+          requireThat(strategy.model===chat?.id&&strategy.effort==='provider-default')
+          item.strategy=strategy.policy
+        }
+        const result=await dispatch({talker,judge:strategy?infer('judge'):engine('judge'),doer:engine('doer'),reviewer:engine('reviewer')},
+          read,signal,stage=>{item.stage=stage;item.operation=undefined},item.id,undefined,{message,strategy,effort:item.effort,handoff:purpose==='project'?'status':undefined,work:workLoop,reply(text){read();item.talker=text}})
         read()
         if(done.length){
           result.work??={kind:'answer',actions:[]}

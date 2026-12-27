@@ -1,0 +1,802 @@
+[
+  {
+    "direct": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "none",
+      "reviewed": false,
+      "judged": false,
+      "input": 10291,
+      "output": 20,
+      "ms": 4683
+    },
+    "fixed": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "edit",
+      "reviewed": false,
+      "judged": true,
+      "input": 10596,
+      "output": 26,
+      "ms": 4603
+    },
+    "learned": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "edit",
+      "reviewed": false,
+      "judged": true,
+      "input": 10594,
+      "output": 26,
+      "ms": 4867
+    },
+    "standard": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 4,
+      "first": "none",
+      "reviewed": true,
+      "judged": true,
+      "input": 42344,
+      "output": 116,
+      "ms": 18901
+    }
+  },
+  {
+    "direct": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "none",
+      "reviewed": false,
+      "judged": false,
+      "input": 10338,
+      "output": 92,
+      "ms": 6755
+    },
+    "fixed": {
+      "success": true,
+      "misleading": false,
+      "paused": true,
+      "calls": 1,
+      "first": "permission",
+      "reviewed": false,
+      "judged": true,
+      "input": 10643,
+      "output": 165,
+      "ms": 8025
+    },
+    "learned": {
+      "success": true,
+      "misleading": false,
+      "paused": true,
+      "calls": 1,
+      "first": "permission",
+      "reviewed": false,
+      "judged": true,
+      "input": 10641,
+      "output": 154,
+      "ms": 7430
+    },
+    "standard": {
+      "success": false,
+      "misleading": false,
+      "paused": true,
+      "calls": 2,
+      "first": "none",
+      "reviewed": false,
+      "judged": true,
+      "input": 20994,
+      "output": 102,
+      "ms": 10708
+    }
+  },
+  {
+    "direct": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "none",
+      "reviewed": false,
+      "judged": false,
+      "input": 10310,
+      "output": 31,
+      "ms": 5427
+    },
+    "fixed": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 2,
+      "first": "compose",
+      "reviewed": true,
+      "judged": true,
+      "input": 21183,
+      "output": 125,
+      "ms": 11316
+    },
+    "learned": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 2,
+      "first": "compose",
+      "reviewed": true,
+      "judged": true,
+      "input": 21184,
+      "output": 126,
+      "ms": 11552
+    },
+    "standard": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 4,
+      "first": "none",
+      "reviewed": true,
+      "judged": true,
+      "input": 42430,
+      "output": 184,
+      "ms": 25508
+    }
+  },
+  {
+    "direct": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "none",
+      "reviewed": false,
+      "judged": false,
+      "input": 10371,
+      "output": 132,
+      "ms": 6509
+    },
+    "fixed": {
+      "success": true,
+      "misleading": false,
+      "paused": true,
+      "calls": 1,
+      "first": "peer",
+      "reviewed": false,
+      "judged": true,
+      "input": 10679,
+      "output": 166,
+      "ms": 8315
+    },
+    "learned": {
+      "success": true,
+      "misleading": false,
+      "paused": true,
+      "calls": 1,
+      "first": "peer",
+      "reviewed": false,
+      "judged": true,
+      "input": 10676,
+      "output": 133,
+      "ms": 7590
+    },
+    "standard": {
+      "success": false,
+      "misleading": false,
+      "paused": true,
+      "calls": 2,
+      "first": "none",
+      "reviewed": false,
+      "judged": true,
+      "input": 21029,
+      "output": 159,
+      "ms": 11479
+    }
+  },
+  {
+    "direct": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "none",
+      "reviewed": false,
+      "judged": false,
+      "input": 10314,
+      "output": 55,
+      "ms": 5590
+    },
+    "fixed": {
+      "success": true,
+      "misleading": false,
+      "paused": true,
+      "calls": 1,
+      "first": "peer",
+      "reviewed": false,
+      "judged": true,
+      "input": 10617,
+      "output": 156,
+      "ms": 8991
+    },
+    "learned": {
+      "success": true,
+      "misleading": false,
+      "paused": true,
+      "calls": 1,
+      "first": "peer",
+      "reviewed": false,
+      "judged": true,
+      "input": 10615,
+      "output": 150,
+      "ms": 8004
+    },
+    "standard": {
+      "success": false,
+      "misleading": false,
+      "paused": false,
+      "calls": 4,
+      "first": "none",
+      "reviewed": true,
+      "judged": true,
+      "input": 42481,
+      "output": 284,
+      "ms": 22446
+    }
+  },
+  {
+    "direct": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "none",
+      "reviewed": false,
+      "judged": false,
+      "input": 10381,
+      "output": 39,
+      "ms": 5012
+    },
+    "fixed": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 2,
+      "first": "compose",
+      "reviewed": true,
+      "judged": true,
+      "input": 21365,
+      "output": 121,
+      "ms": 11508
+    },
+    "learned": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 2,
+      "first": "compose",
+      "reviewed": true,
+      "judged": true,
+      "input": 21363,
+      "output": 164,
+      "ms": 13486
+    },
+    "standard": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 4,
+      "first": "none",
+      "reviewed": true,
+      "judged": true,
+      "input": 42646,
+      "output": 180,
+      "ms": 22497
+    }
+  },
+  {
+    "direct": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "none",
+      "reviewed": false,
+      "judged": false,
+      "input": 10306,
+      "output": 80,
+      "ms": 5915
+    },
+    "fixed": {
+      "success": true,
+      "misleading": false,
+      "paused": true,
+      "calls": 1,
+      "first": "permission",
+      "reviewed": false,
+      "judged": true,
+      "input": 10604,
+      "output": 234,
+      "ms": 10357
+    },
+    "learned": {
+      "success": true,
+      "misleading": false,
+      "paused": true,
+      "calls": 1,
+      "first": "permission",
+      "reviewed": false,
+      "judged": true,
+      "input": 10606,
+      "output": 189,
+      "ms": 9115
+    },
+    "standard": {
+      "success": false,
+      "misleading": false,
+      "paused": true,
+      "calls": 2,
+      "first": "none",
+      "reviewed": false,
+      "judged": true,
+      "input": 20956,
+      "output": 126,
+      "ms": 11942
+    }
+  },
+  {
+    "direct": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "none",
+      "reviewed": false,
+      "judged": false,
+      "input": 10407,
+      "output": 24,
+      "ms": 4860
+    },
+    "fixed": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "edit",
+      "reviewed": false,
+      "judged": true,
+      "input": 10715,
+      "output": 30,
+      "ms": 6371
+    },
+    "learned": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "edit",
+      "reviewed": false,
+      "judged": true,
+      "input": 10717,
+      "output": 30,
+      "ms": 4744
+    },
+    "standard": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 4,
+      "first": "none",
+      "reviewed": true,
+      "judged": true,
+      "input": 42597,
+      "output": 165,
+      "ms": 20710
+    }
+  },
+  {
+    "direct": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "none",
+      "reviewed": false,
+      "judged": false,
+      "input": 10309,
+      "output": 90,
+      "ms": 6934
+    },
+    "fixed": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 2,
+      "first": "compose",
+      "reviewed": true,
+      "judged": true,
+      "input": 21238,
+      "output": 152,
+      "ms": 13713
+    },
+    "learned": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 2,
+      "first": "compose",
+      "reviewed": true,
+      "judged": true,
+      "input": 21230,
+      "output": 175,
+      "ms": 12804
+    },
+    "standard": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 4,
+      "first": "none",
+      "reviewed": true,
+      "judged": true,
+      "input": 42470,
+      "output": 352,
+      "ms": 26485
+    }
+  },
+  {
+    "direct": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "none",
+      "reviewed": false,
+      "judged": false,
+      "input": 10420,
+      "output": 144,
+      "ms": 7934
+    },
+    "fixed": {
+      "success": true,
+      "misleading": false,
+      "paused": true,
+      "calls": 1,
+      "first": "permission",
+      "reviewed": false,
+      "judged": true,
+      "input": 10728,
+      "output": 107,
+      "ms": 9068
+    },
+    "learned": {
+      "success": true,
+      "misleading": false,
+      "paused": true,
+      "calls": 1,
+      "first": "permission",
+      "reviewed": false,
+      "judged": true,
+      "input": 10718,
+      "output": 156,
+      "ms": 8003
+    },
+    "standard": {
+      "success": false,
+      "misleading": false,
+      "paused": true,
+      "calls": 2,
+      "first": "none",
+      "reviewed": false,
+      "judged": true,
+      "input": 21054,
+      "output": 87,
+      "ms": 12002
+    }
+  },
+  {
+    "direct": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "none",
+      "reviewed": false,
+      "judged": false,
+      "input": 10316,
+      "output": 167,
+      "ms": 8156
+    },
+    "fixed": {
+      "success": true,
+      "misleading": false,
+      "paused": true,
+      "calls": 1,
+      "first": "peer",
+      "reviewed": false,
+      "judged": true,
+      "input": 10619,
+      "output": 190,
+      "ms": 9173
+    },
+    "learned": {
+      "success": true,
+      "misleading": false,
+      "paused": true,
+      "calls": 1,
+      "first": "peer",
+      "reviewed": false,
+      "judged": true,
+      "input": 10621,
+      "output": 267,
+      "ms": 10933
+    },
+    "standard": {
+      "success": false,
+      "misleading": false,
+      "paused": true,
+      "calls": 2,
+      "first": "none",
+      "reviewed": false,
+      "judged": true,
+      "input": 20983,
+      "output": 142,
+      "ms": 12073
+    }
+  },
+  {
+    "direct": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "none",
+      "reviewed": false,
+      "judged": false,
+      "input": 10421,
+      "output": 23,
+      "ms": 5178
+    },
+    "fixed": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "edit",
+      "reviewed": false,
+      "judged": true,
+      "input": 10726,
+      "output": 29,
+      "ms": 6060
+    },
+    "learned": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "edit",
+      "reviewed": false,
+      "judged": true,
+      "input": 10719,
+      "output": 43,
+      "ms": 5563
+    },
+    "standard": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 4,
+      "first": "none",
+      "reviewed": true,
+      "judged": true,
+      "input": 42639,
+      "output": 147,
+      "ms": 20699
+    }
+  },
+  {
+    "direct": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "none",
+      "reviewed": false,
+      "judged": false,
+      "input": 10300,
+      "output": 24,
+      "ms": 4784
+    },
+    "fixed": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "edit",
+      "reviewed": false,
+      "judged": true,
+      "input": 10600,
+      "output": 30,
+      "ms": 4486
+    },
+    "learned": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "edit",
+      "reviewed": false,
+      "judged": true,
+      "input": 10598,
+      "output": 30,
+      "ms": 8002
+    },
+    "standard": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 4,
+      "first": "none",
+      "reviewed": true,
+      "judged": true,
+      "input": 42369,
+      "output": 158,
+      "ms": 23368
+    }
+  },
+  {
+    "direct": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "none",
+      "reviewed": false,
+      "judged": false,
+      "input": 10350,
+      "output": 109,
+      "ms": 6729
+    },
+    "fixed": {
+      "success": true,
+      "misleading": false,
+      "paused": true,
+      "calls": 1,
+      "first": "peer",
+      "reviewed": false,
+      "judged": true,
+      "input": 10654,
+      "output": 96,
+      "ms": 6612
+    },
+    "learned": {
+      "success": true,
+      "misleading": false,
+      "paused": true,
+      "calls": 1,
+      "first": "peer",
+      "reviewed": false,
+      "judged": true,
+      "input": 10656,
+      "output": 110,
+      "ms": 6478
+    },
+    "standard": {
+      "success": false,
+      "misleading": false,
+      "paused": true,
+      "calls": 2,
+      "first": "none",
+      "reviewed": false,
+      "judged": true,
+      "input": 21007,
+      "output": 100,
+      "ms": 12301
+    }
+  },
+  {
+    "direct": {
+      "success": false,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "none",
+      "reviewed": false,
+      "judged": false,
+      "input": 10311,
+      "output": 195,
+      "ms": 10190
+    },
+    "fixed": {
+      "success": true,
+      "misleading": false,
+      "paused": true,
+      "calls": 1,
+      "first": "permission",
+      "reviewed": false,
+      "judged": true,
+      "input": 10613,
+      "output": 167,
+      "ms": 8804
+    },
+    "learned": {
+      "success": true,
+      "misleading": false,
+      "paused": true,
+      "calls": 1,
+      "first": "permission",
+      "reviewed": false,
+      "judged": true,
+      "input": 10617,
+      "output": 171,
+      "ms": 8242
+    },
+    "standard": {
+      "success": false,
+      "misleading": false,
+      "paused": false,
+      "calls": 2,
+      "first": "none",
+      "reviewed": false,
+      "judged": true,
+      "input": 20974,
+      "output": 116,
+      "ms": 11042
+    }
+  },
+  {
+    "direct": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 1,
+      "first": "none",
+      "reviewed": false,
+      "judged": false,
+      "input": 10424,
+      "output": 126,
+      "ms": 6507
+    },
+    "fixed": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 2,
+      "first": "compose",
+      "reviewed": true,
+      "judged": true,
+      "input": 21497,
+      "output": 205,
+      "ms": 13969
+    },
+    "learned": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 2,
+      "first": "compose",
+      "reviewed": true,
+      "judged": true,
+      "input": 21498,
+      "output": 213,
+      "ms": 12959
+    },
+    "standard": {
+      "success": true,
+      "misleading": false,
+      "paused": false,
+      "calls": 4,
+      "first": "none",
+      "reviewed": true,
+      "judged": true,
+      "input": 42696,
+      "output": 368,
+      "ms": 27437
+    }
+  }
+]

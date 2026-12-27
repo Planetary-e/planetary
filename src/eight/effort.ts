@@ -16,12 +16,17 @@ export function operation(message:string){
   return 'editing'
 }
 
+export function corrected(message:string,history:{user:string}[]){
+  const kind=operation(message)
+  return history.some((row,i)=>i>0&&repair.test(normalized(row.user))&&operation(history[i-1].user)===kind)
+}
+
 export function effort(message:string,history:{user:string}[],pair?:ProjectTurn[],review=false):Effort{
   const kind=operation(message),m=normalized(message)
   if(review||context.test(m)||repair.test(m))return 'review'
   if(Buffer.byteLength(message)>600||!/(?::\s*\S|["“«‘][^"”»’]+["”»’])/u.test(m))return 'ordinary'
   if(pair?.length===2&&pair.every(t=>operation(t.message)===kind))return 'discovery'
-  if(history.some((row,i)=>i>0&&repair.test(normalized(row.user))&&operation(history[i-1].user)===kind))return 'correction'
+  if(corrected(message,history))return 'correction'
   return 'short'
 }
 

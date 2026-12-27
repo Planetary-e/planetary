@@ -1,3 +1,4 @@
+import {decisionFormat} from '../src/eight/strategy.ts'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
@@ -11,7 +12,7 @@ export function owners(){
   for(const entry of bank)entry.messages=entry.messages.map(s=>s.replace(/\n/g,' '))
   return bank
 }
-const keys={direct:['answer'],talker:['mode','reply'],judge:['route','question'],doer:['action','proposal','evidence','question','next'],reviewer:['decision','feedback']}
+const keys={strategy:['route','question','answer'],direct:['answer'],talker:['mode','reply'],judge:['route','question'],doer:['action','proposal','evidence','question','next'],reviewer:['decision','feedback']}
 const formats={talker:'Return mode (chat or delegate) and reply.',judge:'Return route (local, memory, owner, peer, compute, permission or stop) and question.',
   doer:'Return action (answer, draft, build, calculate, compare, read, research, outreach or schedule), proposal, evidence, question and next. Use none for absent fields.',
   reviewer:'Return decision (accept, revise or ask) and feedback.'}
@@ -37,7 +38,8 @@ export function meter(ask:Ask){
       const {instructions,data}=job as {instructions:string,data:string}
       const fields=JSON.parse(data)
       if(role!=='talker'&&history.length)fields.history=history
-      return send(role,['One internal step. Return exactly one JSON answer. No external actions.',instructions,formats[role],JSON.stringify(fields)].join('\n'))
+      const first=role==='judge'&&(job as {strategy?:boolean}).strategy
+      return send(first?'strategy':role,['One internal step. Return exactly one JSON answer. No external actions.',instructions,first?decisionFormat:formats[role],JSON.stringify(fields)].join('\n'))
     }}
 }
 

@@ -38,7 +38,7 @@ const optional=(s:unknown,n:number)=>s===undefined||s===''||typeof s==='string'&
   undefined:line(s,n)
 
 export function projectWork(message:string,activity:(op:Operation)=>void,search?: (query:string)=>string[],mode:Mode='off',readCommitment=false,canBuild=false,pair?:ProjectTurn[],updates?:UpdateChannel):DraftWork{
-  return async({send,signal,check,evidence,route})=>{
+  return async({send,signal,check,evidence,route,candidate:first})=>{
     const followup=message===evidence.objective?'':' Do only the Current request. Prior messages are background. Prefer the owner-edited draft.'
     let comparison:ReturnType<typeof compareOffers>|undefined
     let negotiation:Estimate|undefined
@@ -69,7 +69,11 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
       const available=tools
       const options=available?(search?' You may also choose read and put search terms in proposal for confirmed project notes.':' No note search.'):' All tools are now closed. Finish now.'
       const discover=available&&canBuild&&!table&&!batches&&pair&&!comparison&&!feedback&&!software&&!candidate
-      const raw=JSON.parse(await send('doer',drafts.size?'revision':'draft',
+      // A model-directed first draft can only enter as inert text for
+      // independent review. Revisions still go through the normal Doer.
+      const raw=first!==undefined&&!drafts.size?
+        {action:'answer',proposal:first,evidence:'Owner request',question:'none',next:'none'}:
+        JSON.parse(await send('doer',drafts.size?'revision':'draft',
         {work:true,instructions:prompt+(available?compare:'')+advice()+followup+options+(available&&table?sheetInstruction:available&&canBuild?author:'')+(discover?discovery:'')+
           (batches?' Answer the current request directly in the requested format. Do not build instead of answering. Only build when explicitly asked to create or change software.':''),data:data()}))
       // Existing engines can still return their three-field answer.
