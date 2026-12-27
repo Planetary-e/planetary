@@ -69,7 +69,7 @@ async function direct(ask:Ask,message:string){
 export const compare:Run=async(ask,record,model)=>{
   const bank:string[]=load('./eleven-scrutiny.json','8106b99f8cf674844b53b280ace3f8ead544b39627ce8f4866f31bf4e45d5916')
   const profile:Calibration=load('../benchmarks/eleven-calibration.json','4b10885041ca36dac687147d86d59f728dbbcd5c4cb0b6592b59a19fe16e94fa')
-  const shortProfile:Calibration=load('../benchmarks/eleven-short.json','CALIBRATION_HASH')
+  const shortProfile:Calibration=load('../benchmarks/eleven-short.json','a95bd0e4e975e6c561ac0a2f2c60b8e7e8bf18ad8ca288f27fc41e7689405a83')
   for(const p of [profile,shortProfile]){
     assert.equal(p.model,model.model)
     assert.equal(p.effort,model.effort)
