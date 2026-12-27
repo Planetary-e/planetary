@@ -1,4 +1,4 @@
-import {decide,decision,finish,focusFor,type Focus,type Strategy} from './eight/strategy.ts'
+import {decide,decision,finish,focusFor,calibratedFocus,type Focus,type Strategy} from './eight/strategy.ts'
 import {concise,usable,type Effort} from './eight/effort.ts'
 import { conversation,localDelivery,type Agents,type Engine,type Progress,type Role,type Stage } from './agent-messages.ts'
 export type { Agents,Engine,Progress,Role,Stage } from './agent-messages.ts'
@@ -148,8 +148,9 @@ export async function dispatch(agents:Agents,read:()=>Evidence,signal:AbortSigna
         if(strategy){
           const first=decision(raw)
           if(first.family){
-            const targeted=strategy.policy==='targeted'
-            const focus=targeted?focusFor(first.family,first.answer,original.objective):undefined
+            const targeted=strategy.policy==='targeted'||strategy.policy==='calibrated'
+            const focus=strategy.policy==='calibrated'?calibratedFocus(strategy,first.family,first.answer,original.objective):
+              targeted?focusFor(first.family,first.answer,original.objective):undefined
             if(targeted?!focus:finish(strategy,first.family,first.answer,original.objective))
               return {route:'talk',text:first.answer}
             return talker!.work!({send,signal,check,evidence:original,route:'local',candidate:first.answer,focus})

@@ -9,10 +9,10 @@ export const selectiveMethod=method+'-short-compose-1'
 type Family='edit'|'compose'
 export type Trial={id:string,family:Family,passed:boolean}
 export type Calibration={model:string,effort:string,method:string,trials:Trial[]}
-export type Strategy={model:string,effort:string,policy:'fixed'|'learned'|'selective'|'targeted',profile?:Calibration,shortProfile?:Calibration}
+export type Strategy={model:string,effort:string,policy:'fixed'|'learned'|'selective'|'targeted'|'calibrated',profile?:Calibration,shortProfile?:Calibration}
 
 export function qualified(s:Strategy,family:Family){
-  if(s.policy==='targeted')return false
+  if(s.policy==='targeted'||s.policy==='calibrated')return false
   if(s.policy==='fixed')return family==='edit'
   const narrow=s.policy==='selective'&&family==='compose'
   const p=narrow?s.shortProfile:s.profile
@@ -91,4 +91,19 @@ export function focusFor(family:Family|'verify',answer:string,message:string):Fo
   // Private writing alone is not a request for disclosure.
   if(effort(request.replace(/\b(?:private|privad[ao])\b/gu,' '),[])==='review'||
     Buffer.byteLength(message)>1200||Buffer.byteLength(answer)>1000||/[<>{}]/u.test(answer))return 'scope'
+}
+
+// EXP-171 only. A matching record can waive an optional review of plain
+// writing. Keep the more conservative targeted checks for risky outputs.
+export function calibratedFocus(s:Strategy,family:Family|'verify',answer:string,message:string):Focus|undefined{
+  const risk=focusFor(family,answer,message)
+  if(family==='verify'||risk&&risk!=='scope')return risk??'evidence'
+  // Apply the same explicit scope checks to edits as to compositions.
+  if(focusFor('compose',answer,message)||!shortComposition(message,answer))return 'scope'
+  const p=s.profile
+  if(s.policy!=='calibrated'||!s.model||!s.effort||!p||p.method!==method||
+      p.model!==s.model||p.effort!==s.effort)return 'scope'
+  const seen=p.trials.filter(t=>t.family===family)
+  if(seen.length<2||new Set(p.trials.map(t=>t.id)).size!==p.trials.length||
+      !seen.every(t=>t.id&&t.passed===true))return 'scope'
 }

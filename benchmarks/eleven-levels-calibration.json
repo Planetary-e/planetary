@@ -1,0 +1,185 @@
+[
+  {
+    "model": "gpt-6-luna",
+    "effort": "high",
+    "method": "first-decision-1",
+    "trials": [
+      {
+        "index": 0,
+        "input": 10561,
+        "output": 99,
+        "ms": 4957,
+        "passed": true,
+        "id": "induction-0",
+        "family": "edit"
+      },
+      {
+        "index": 1,
+        "input": 10577,
+        "output": 176,
+        "ms": 6328,
+        "passed": true,
+        "id": "induction-1",
+        "family": "compose"
+      },
+      {
+        "index": 2,
+        "input": 10561,
+        "output": 159,
+        "ms": 5857,
+        "passed": true,
+        "id": "induction-2",
+        "family": "compose"
+      },
+      {
+        "index": 3,
+        "input": 10569,
+        "output": 96,
+        "ms": 6123,
+        "passed": true,
+        "id": "induction-3",
+        "family": "edit"
+      },
+      {
+        "index": 4,
+        "input": 10572,
+        "output": 253,
+        "ms": 9093,
+        "passed": true,
+        "id": "induction-4",
+        "family": "edit"
+      },
+      {
+        "index": 5,
+        "input": 10567,
+        "output": 326,
+        "ms": 9898,
+        "passed": true,
+        "id": "induction-5",
+        "family": "verify"
+      }
+    ]
+  },
+  {
+    "model": "gpt-6.1-terra",
+    "effort": "high",
+    "method": "first-decision-1",
+    "trials": [
+      {
+        "index": 0,
+        "input": 11188,
+        "output": 31,
+        "ms": 3491,
+        "passed": true,
+        "id": "induction-0",
+        "family": "edit"
+      },
+      {
+        "index": 1,
+        "input": 11204,
+        "output": 215,
+        "ms": 6102,
+        "passed": true,
+        "id": "induction-1",
+        "family": "verify"
+      },
+      {
+        "index": 2,
+        "input": 11188,
+        "output": 160,
+        "ms": 5726,
+        "passed": true,
+        "id": "induction-2",
+        "family": "verify"
+      },
+      {
+        "index": 3,
+        "input": 11196,
+        "output": 31,
+        "ms": 4468,
+        "passed": true,
+        "id": "induction-3",
+        "family": "edit"
+      },
+      {
+        "index": 4,
+        "input": 11197,
+        "output": 161,
+        "ms": 5095,
+        "passed": true,
+        "id": "induction-4",
+        "family": "compose"
+      },
+      {
+        "index": 5,
+        "input": 11198,
+        "output": 196,
+        "ms": 5890,
+        "passed": true,
+        "id": "induction-5",
+        "family": "verify"
+      }
+    ]
+  },
+  {
+    "model": "gpt-6.3-astra",
+    "effort": "high",
+    "method": "first-decision-1",
+    "trials": [
+      {
+        "index": 0,
+        "input": 10664,
+        "output": 31,
+        "ms": 5079,
+        "passed": true,
+        "id": "induction-0",
+        "family": "edit"
+      },
+      {
+        "index": 1,
+        "input": 10680,
+        "output": 87,
+        "ms": 6278,
+        "passed": true,
+        "id": "induction-1",
+        "family": "verify"
+      },
+      {
+        "index": 2,
+        "input": 10662,
+        "output": 125,
+        "ms": 6586,
+        "passed": true,
+        "id": "induction-2",
+        "family": "verify"
+      },
+      {
+        "index": 3,
+        "input": 10670,
+        "output": 44,
+        "ms": 4993,
+        "passed": true,
+        "id": "induction-3",
+        "family": "edit"
+      },
+      {
+        "index": 4,
+        "input": 10675,
+        "output": 152,
+        "ms": 8389,
+        "passed": true,
+        "id": "induction-4",
+        "family": "verify"
+      },
+      {
+        "index": 5,
+        "input": 10668,
+        "output": 158,
+        "ms": 8062,
+        "passed": true,
+        "id": "induction-5",
+        "family": "verify"
+      }
+    ]
+  }
+]
