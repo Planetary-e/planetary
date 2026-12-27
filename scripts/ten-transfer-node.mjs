@@ -1,6 +1,8 @@
 import {sheetChange,stage} from '../src/eight/sheets.ts'
 import {analyze} from '../src/tools/runner.ts'
-import {parseCSV} from '../src/tools/sheet.ts'
+import {blankOf,parseCSV} from '../src/tools/sheet.ts'
+import {checkAnswers} from '../src/tools/guardian.ts'
+import {shape} from '../src/tools/contract.ts'
 // Temporary synthetic owners. The trusted test supervisor supplies owner
 // choices separately from wire data. Each child owns its own encrypted book.
 import {once} from 'node:events'
@@ -22,16 +24,54 @@ const vault=deviceRecord(new DatabaseSync(path),key,'owner','network_experience'
 
 async function act(op,now){
   const state=vault.read()
+  // Synthetic one-shot request. The supervisor checks both owners' grants.
+  // The requester keeps only a receipt fingerprint, never a peer program.
+  if(op.kind==='request'){
+    requireThat(!state&&op.approved===true)
+    const request={rows:parseCSV(op.csv).rows}
+    vault.save({request:digest(request),until:now+30000})
+    return {pid:process.pid,request}
+  }
+  if(op.kind==='receipt'){
+    shape(op.answer,'request,total')
+    requireThat(op.approved===true&&state?.request&&state.request===op.answer.request&&
+      state.until>now&&Number.isSafeInteger(op.answer.total))
+    vault.save({complete:true})
+    return op.answer.total
+  }
+  if(op.kind==='total'){
+    const active=state?.shelf?.active
+    requireThat(op.approved===true&&state?.sheetTrial&&state.name==='peer'&&
+      active?.origin==='agent'&&active.id===op.id&&state.until>now&&!state.served)
+    shape(op.request,'rows')
+    const {rows}=op.request
+    requireThat(Array.isArray(rows)&&rows.length===2&&rows.every(r=>
+      Array.isArray(r)&&r.length===5&&r.every(Number.isSafeInteger)))
+    // Reserve before execution. Never save the input or replace the local results.
+    vault.save({...state,served:true})
+    const csv=[active.program.columns,...rows].map(r=>r.join(',')).join('\n')
+    const {next}=await sheetChange(state.shelf,'peer',{kind:'run',id:op.id,csv},state.until,now)
+    const result=next.active.results[1]
+    requireThat(Date.now()<state.until&&result.length===1&&Number.isSafeInteger(result[0]))
+    return {request:digest(op.request),total:result[0]}
+  }
   if(op.kind==='sheet'){
     requireThat(op.approved===true&&['peer','owner'].includes(op.name)&&
       (!state||state.name===op.name&&state.sheetTrial&&state.until>now))
-    const until=state?.until??now+60000
+    // The two-way trial waits for the ordinary relay quota window. Both
+    // owners opt in at initialization. No operation renews an existing lease.
+    const until=state?.until??now+(op.twoWay===true?120000:60000)
     let shelf=state?.shelf,blank
     if(op.program){
-      requireThat(!state&&op.name==='peer')
+      if(state){
+        requireThat(shelf?.active?.seal&&shelf.active.id===op.revise&&!shelf.offer&&
+          now<shelf.active.until&&digest(blankOf(op.program))!==shelf.active.seal.hash)
+      }else requireThat(op.name==='peer')
       const table=parseCSV(op.csv)
       const analysis=await analyze(op.program,table)
-      shelf=stage(undefined,op.name,{at:now,source:'chatgpt',message:op.csv,answer:'Synthetic'},analysis,until)
+      if(state)checkAnswers(analysis.results,op.expected)
+      shelf=stage(shelf,op.name,{at:now,source:state?'local':'chatgpt',message:op.csv,answer:'Synthetic'},
+        analysis,Math.min(until,shelf?.active?.until??until))
     }else{
       const changed=await sheetChange(shelf,op.name,op.action,until)
       shelf=changed.next
