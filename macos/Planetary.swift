@@ -33,7 +33,7 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
             return
         }
         #endif
-        #if !SMOKE
+        #if !SMOKE && !PHONE_TRIAL
         // Finder normally reopens the existing instance. Direct launches
         // should also bring it forward before starting another node.
         if let id = Bundle.main.bundleIdentifier,
@@ -101,7 +101,9 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         statusItem = status
         status.button?.image = NSImage(systemSymbolName: "globe", accessibilityDescription: "Planetary")
         status.button?.toolTip = personal ? "Planetary · Personal node" : "Planetary · Rehearsal"
-        #if DAILY
+        #if PHONE_TRIAL
+        status.button?.toolTip = "Planetary · Temporary iPhone trial"
+        #elseif DAILY
         status.button?.toolTip = "Planetary · Public workspace · Build \(PublicInstall.build)"
         #endif
         let quick = NSMenu()
@@ -125,7 +127,7 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
             return item
         }
         shortcut(app, "Settings…", ",", "settings")
-        #if DAILY && !SMOKE
+        #if DAILY && !SMOKE && !PHONE_TRIAL
         app.addItem(withTitle: "Install Public Workspace…", action: #selector(installPublic(_:)), keyEquivalent: "").target = self
         #endif
         app.addItem(.separator())
@@ -158,7 +160,7 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         #if DAILY && SMOKE
         config.userContentController.add(self, name: "testFilePicker")
         #endif
-        #if DAILY
+        #if DAILY && !PHONE_TRIAL
         config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "planetaryPDF")
         #endif
         config.userContentController.add(self, name: "planetarySignIn")
@@ -169,7 +171,9 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         window = NSWindow(contentRect: NSRect(x: 0,y: 0,width: 1120,height: 800),
                           styleMask: [.titled,.closable,.miniaturizable,.resizable], backing: .buffered, defer: false)
         window.title = personal ? "Planetary" : "Planetary · Fictional Workspace"
-        #if DAILY
+        #if PHONE_TRIAL
+        window.title = "Planetary · Temporary iPhone trial · Fictional only"
+        #elseif DAILY
         window.title = "Planetary · Public workspace"
         #endif
         window.delegate = self
@@ -177,12 +181,28 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         window.contentMinSize = NSSize(width: 480,height: 480)
         window.contentView = web
         window.center()
-        #if !SMOKE
+        #if !SMOKE && !PHONE_TRIAL
         window.setFrameAutosaveName(window.title)
         #endif
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+        #if PHONE_TRIAL
+        // The temporary launcher owns the node. Never open Application
+        // Support or pass a workspace credential in a command argument.
+        guard let line = readLine(strippingNewline: false) else { exit(1) }
+        load(Data(line.utf8))
+        DispatchQueue.global().async {
+            #if PHONE_TEST
+            if readLine() == "end" {
+                DispatchQueue.main.async { self.exercisePhone(ending: true) }
+            }
+            #endif
+            while readLine() != nil {}
+            DispatchQueue.main.async { NSApp.terminate(nil) }
+        }
+        #else
         do { try start() } catch { failed() }
+        #endif
     }
 
     private var workspaceFolder: String {
@@ -248,7 +268,9 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     }
 
     private func load(_ bytes: Data) {
+        #if !PHONE_TRIAL
         guard !stopping, child.isRunning else { return }
+        #endif
         guard let line = String(data: bytes, encoding: .utf8),
               line.wholeMatch(of: #/http:\/\/127\.0\.0\.1:[0-9]{1,5}\/objectives#[a-f0-9]{64}\n/#) != nil,
               let url = URL(string: String(line.dropLast())), let number = url.port, (1...65535).contains(number)
@@ -259,6 +281,10 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
+        #if PHONE_TRIAL
+        NSApp.terminate(nil)
+        return false
+        #else
         if let primary {
             shutdown()
             primary.rehearsal = nil
@@ -266,13 +292,14 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         }
         sender.orderOut(nil)
         return false
+        #endif
     }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         showNode()
         return true
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
-    #if DAILY
+    #if DAILY && !PHONE_TRIAL
     // Ask only about work that can be lost. Never copy a draft or tokens
     // across the WebKit bridge or into the system restoration database.
     private var quitCheck: UUID?
@@ -390,6 +417,7 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     }
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        #if !PHONE_TRIAL
         guard message.frameInfo.isMainFrame, local(message.frameInfo.request.url), local(web.url),
               let link = message.body as? String, let url = URL(string: link) else { return }
         #if DAILY && SMOKE
@@ -408,11 +436,15 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         }
         guard message.name == "planetarySignIn" else { return }
         browser(url, login: true)
+        #endif
     }
 
     func webView(_ view: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = action.request.url else { decisionHandler(.cancel); return }
+        #if PHONE_TRIAL
+        decisionHandler(local(url) && action.targetFrame?.isMainFrame == true ? .allow : .cancel)
+        #else
         if local(url), action.targetFrame?.isMainFrame == true {
             decisionHandler(.allow)
         } else if action.shouldPerformDownload, local(view.url), url.absoluteString.hasPrefix("blob:http://127.0.0.1:\(port ?? 0)/") {
@@ -435,6 +467,7 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
                 }
             }
         }
+        #endif
     }
 
     func webView(_ view: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
@@ -458,6 +491,9 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     func webView(_ view: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters, initiatedByFrame frame: WKFrameInfo,
                  completionHandler: @escaping ([URL]?) -> Void) {
         guard local(view.url), frame.isMainFrame else { completionHandler(nil); return }
+        #if PHONE_TRIAL
+        completionHandler(nil)
+        #else
         #if DAILY && SMOKE
         if CommandLine.arguments[2] == "daily-restore" {
             completionHandler([backupFixture])
@@ -466,6 +502,7 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         #endif
         let panel = NSOpenPanel()
         panel.beginSheetModal(for: window) { answer in completionHandler(answer == .OK ? panel.urls : nil) }
+        #endif
     }
     func webView(_ view: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo,
                  completionHandler: @escaping (Bool) -> Void) {
@@ -491,6 +528,9 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         if (error as NSError).code != NSURLErrorCancelled { failed() }
     }
     func webView(_ view: WKWebView, didFinish navigation: WKNavigation!) {
+        #if PHONE_TEST
+        if local(view.url) { exercisePhone(ending: false) }
+        #endif
         #if SMOKE
         if CommandLine.arguments[2] == "windows" {
             if let primary {

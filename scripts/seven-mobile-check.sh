@@ -35,6 +35,12 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'exit 1' INT TERM
+if [[ "$1" == --interactive || "$1" == --projects || "$1" == --compile ]]; then
+  host=(-D DAILY -D PHONE_TRIAL macos/PublicInstall.swift macos/Planetary.swift)
+  if [[ "$1" == --projects ]]; then host+=(-D PHONE_TEST tests/phone-host.swift); fi
+  xcrun swiftc -parse-as-library -module-cache-path "$root/cache" "${host[@]}" -o "$root/PlanetaryTrial"
+  if [[ "$1" != --compile ]]; then node_modules/.bin/vite build web; fi
+fi
 if [[ "$1" == --projects || "$1" == --compile ]]; then
   xcrun swiftc -swift-version 6 -module-cache-path "$root/cache" ios/Companion.swift ios/PhoneStore.swift tests/phone-store.swift -o "$root/store"
   "$root/store"

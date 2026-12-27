@@ -214,6 +214,9 @@
   .mac-ui .home .intro h1,.mac-ui .empty .intro h1{font-size:32px}
 }
 .mac-ui .session{color:#14553f;background:#e5eee7;font-size:14px;padding:12px}
+.mac-ui .phone-trial{display:flex;align-items:center;gap:12px;flex-wrap:wrap;line-height:1.45;overflow-wrap:anywhere;max-height:30%;overflow:auto;flex-shrink:0}
+.mac-ui .phone-trial .grow{flex:1 1 270px;min-width:0}
+.mac-ui .phone-trial button{background:#14553f;color:white;padding:10px 14px;border-radius:12px;font-weight:600}
 .mac-ui .closed .session{padding-left:56px;min-height:60px}
 .mac-ui .empty .compose + p{margin:18px 4px}
 .mac-ui .thread-source{margin-bottom:14px}

@@ -17,6 +17,7 @@ import {MacPanel,Status,type Panel} from './mac-panels.tsx'
 import './mac.css'
 
 type Props=Omit<ObjectiveProps,'send'>&{
+  simulator?:{until:number,grant?:string,send:(action:import('../src/objective/connections.ts').ConnectionAction)=>void}
   node?:NodeSession,info?:Assistance,reply?:Reply,connected:boolean,clearTemporary:()=>void,
   send:(action:ObjectiveAction|AssistAction)=>Promise<boolean|undefined>
 }
@@ -34,7 +35,7 @@ function ProjectIcon({index}:{index:number}){
 }
 
 export function MacWorkspace(props:Props){
-  const {view,send,busy,info,connected,clearTemporary,node}=props
+  const {view,send,busy,info,connected,clearTemporary,node,simulator}=props
   const {current:w,goals}=view
   const [page,go]=useState<Page>(node&&!node.daily&&w?'project':'today')
   const [entry,showTool]=useState<ToolEntry>()
@@ -307,7 +308,7 @@ export function MacWorkspace(props:Props){
       }}/>
     <div className="row">
       <button className="icon" aria-label="Add context" title="Add context" onClick={()=>open(work?'context':'memory')}><Icon name="plus"/></button>
-      {node&&!connected&&<div role="group" aria-label="Use for replies" className="provider-choice">
+      {node&&!connected&&!simulator&&<div role="group" aria-label="Use for replies" className="provider-choice">
         <button aria-pressed={useLocal&&!custom} disabled={local.running||!available}
           title={available?'Keep messages on this Mac':'Gemma is unavailable on this Mac'}
           onClick={()=>!(useLocal&&!custom)&&send({kind:'assist',request:{op:'nodeAgent',enabled:true}})}>Local AI</button>
@@ -371,9 +372,9 @@ export function MacWorkspace(props:Props){
               <button onClick={()=>open('search')}><Icon name="search"/>Search <kbd className="end">⌘ K</kbd></button>
               <button className={page==='today'?'active':''} onClick={()=>navigate('today')}><Icon name="home"/>Today
                 {!!(pending.length+steps.length)&&<span className="count end">{pending.length+steps.length}</span>}</button>
-              {node&&!connected&&<button className={page==='tools'?'active':''} onClick={()=>navigate('tools')}><Icon name="apps"/>Tools &amp; apps</button>}
+              {node&&!connected&&!simulator&&<button className={page==='tools'?'active':''} onClick={()=>navigate('tools')}><Icon name="apps"/>Tools &amp; apps</button>}
               <button onClick={()=>open('people')}><Icon name="people"/>People</button>
-              {node?.daily&&<button onClick={()=>open('backup')}><Icon name="lock"/>Backup & recovery</button>}
+              {node?.daily&&!simulator&&<button onClick={()=>open('backup')}><Icon name="lock"/>Backup & recovery</button>}
               <button onClick={()=>open('memory')}><Icon name="book"/>Memory</button>
               <div className="navhead">Projects</div>
               {first&&<span className="no-projects">Your projects will appear here.</span>}
@@ -391,7 +392,17 @@ export function MacWorkspace(props:Props){
             <button className="icon" id="railOpen" aria-label="Show sidebar" title="Show sidebar (⌃⌘S)" aria-controls="rail" onClick={rail}><Icon name="rail"/></button>
             <div id="mobile"><button className="icon" aria-label="Show sidebar" title="Show sidebar (⌃⌘S)" aria-controls="rail" onClick={rail}><Icon name="menu"/></button>
               {brand}<button className="icon" aria-label="Settings" onClick={()=>open('settings')}><Icon name="gear"/></button></div>
-            {connected&&<button className="session" onClick={()=>open('people')}>Active collaboration · Review or end session <Icon name="right"/></button>}
+            {simulator&&w?<section className="session phone-trial" aria-label="iPhone control">
+              <div className="grow">
+                <strong>{connected?'iPhone controls “'+w.goal+'”':'Temporary iPhone trial'} · ends at {new Date(simulator.until).toLocaleTimeString()}</strong>
+                <div>{connected?'Open Mac project on the simulator. Editing here ends control.':
+                  work&&!work.closed?'Allow the simulator to edit this goal’s outcome and steps, add updates and test a disposable public source copy.':
+                  'Choose an open project in the sidebar. Use fictional information only.'}</div>
+                {connected&&!!selectedSteps?.length&&<div role="status">{selectedSteps.filter(s=>s.done).length} of {selectedSteps.length} {selectedSteps.length===1?'step':'steps'} complete</div>}
+              </div>
+              {connected&&simulator.grant?<button className="light" onClick={()=>simulator.send({kind:'disconnect',project:w.id,grant:simulator.grant!})}>End control</button>:
+                work&&!work.closed&&<button onClick={()=>simulator.send({kind:'connect',project:w.id,approved:true,via:'simulator'})}>Allow iPhone control</button>}
+            </section>:connected&&<button className="session" onClick={()=>open('people')}>Active collaboration · Review or end session <Icon name="right"/></button>}
             {page==='tools'&&node&&!connected?<><ToolLibrary key={node.revision} node={node} goals={goals} create={createTool} open={launch} opened={entry?.id}/>
               {entry&&entry.project===w?.id&&!w.closed&&<ProjectActions key={entry.id} entry={entry} closeTool={()=>showTool(undefined)}
                 openTable={table} openFollow={follow} showWording={showWording} node={node} project={w.id} seed=""
@@ -402,7 +413,7 @@ export function MacWorkspace(props:Props){
                 }:undefined}/>}
             </>:work?<><header className="bar">
               <ProjectIcon index={goals.findIndex(g=>g.id===work.id)}/><h2 className="grow ell" title={work.goal}>{work.goal}</h2>
-              {node&&!connected&&!work.closed&&<ProjectActions openTable={table} showWording={showWording} openFollow={follow} key={work.id} node={node} project={work.id}
+              {node&&!connected&&!simulator&&!work.closed&&<ProjectActions openTable={table} showWording={showWording} openFollow={follow} key={work.id} node={node} project={work.id}
                 seed={work.thread?.at(-1)?.answer??''} insert={!text&&!local.running?resume:undefined}/>}
               <button className="icon" aria-label="Project people"  onClick={()=>open('people')}><Icon name="people"/></button>
               <button className="light" onClick={()=>open('plan')}><Icon name="plan"/>Plan</button>
@@ -427,7 +438,7 @@ export function MacWorkspace(props:Props){
                       <span className="sub ell">{project.goal}</span></span><Icon name="right"/>
                   </button>)}
                 </section>}
-                {node?.daily&&!connected&&(today||welcome)&&<PublicBrief key={node.revision} node={node} handingOff={handingOff}
+                {node?.daily&&!simulator&&!connected&&(today||welcome)&&<PublicBrief key={node.revision} node={node} handingOff={handingOff}
                   save={w&&!w.closed?{project:w.id,goal:w.goal,documents:w.documents,steps:selectedSteps,
                     draft:!local.running&&!drafts[w.id]&&!onHold(w)?value=>{
                       navigate('project')

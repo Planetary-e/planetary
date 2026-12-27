@@ -26,6 +26,9 @@ struct Projects: View {
     @State private var goal = ""
     @State private var failed = false
     @State private var started = false
+    #if targetEnvironment(simulator)
+    @State private var macReady = false
+    #endif
     private let store = PhoneStore.device
 
     private func reload() {
@@ -99,6 +102,8 @@ struct Projects: View {
                     reload()
                     selected = .phone(row.id)
                 } else {
+                    for _ in 0..<20 where !macReady { try await Task.sleep(for: .milliseconds(100)) }
+                    guard macReady else { traceStep("no Mac grant"); return }
                     traceStep("opening mac")
                     selected = .mac
                 }
@@ -124,9 +129,19 @@ struct Projects: View {
                     Section {
                         Button { selected = .mac } label: {
                             Label {
-                                Text("Planetary development").font(.headline)
-                                Text("Open current session").font(.subheadline).foregroundStyle(.secondary)
+                                Text("Open Mac project").font(.headline)
+                                Text(macReady ? "Ready on your Mac" : "Choose a project and allow control on your Mac")
+                                    .font(.subheadline).foregroundStyle(Color(uiColor: .label).opacity(0.7))
                             } icon: { Image(systemName: "macbook") }
+                        }
+                        .disabled(!macReady)
+                        .task(id: phase) {
+                            guard phase == .active else { macReady = false; return }
+                            let marker = URL(filePath: NSHomeDirectory()).appending(path: "tmp/visible-scope")
+                            while !Task.isCancelled {
+                                macReady = FileManager.default.fileExists(atPath: marker.path)
+                                try? await Task.sleep(for: .milliseconds(500))
+                            }
                         }
                     } header: { Text("On your Mac") }
                 }
@@ -143,7 +158,7 @@ struct Projects: View {
                             Label {
                                 Text(row.goal).font(.headline).lineLimit(3)
                                 Text(row.tasks.first(where: { !$0.done })?.text ?? row.journal.last ?? "No open steps")
-                                    .font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                                    .font(.subheadline).foregroundStyle(Color(uiColor: .label).opacity(0.7)).lineLimit(2)
                             } icon: { Image(systemName: "iphone") }
                         }
                     }

@@ -8,6 +8,14 @@ private struct Transmission: Encodable {
     let packet: ReviewPacket
 }
 
+// Invalidation hint for the temporary container bridge. This can only hide
+// a view. The Mac rechecks permission and revision for every request.
+private func stillVisible(_ project: ProjectView) -> Bool {
+    let path = URL(filePath: NSHomeDirectory()).appending(path: "tmp/visible-scope")
+    guard let value = try? String(contentsOf: path, encoding: .utf8) else { return false }
+    return UUID(uuidString: value) == project.scope
+}
+
 private func exchange(_ id: UUID, _ packet: ReviewPacket) async throws -> Data {
         let folder = URL(filePath: NSHomeDirectory()).appending(path: "tmp")
         let input = folder.appending(path: "request.json")
@@ -48,6 +56,7 @@ struct DevelopmentView: View {
             let data = try await exchange(id, packet)
             guard phase == .active else { throw ReviewFailure.unavailable }
             try client.receive(data, ticket: id)
+            guard let project = client.project, stillVisible(project) else { throw ReviewFailure.unavailable }
             if case .develop = action { draft = "" }
         } catch {
             client.lock()
@@ -132,6 +141,7 @@ struct DevelopmentView: View {
                     await send(.develop("Change “New project” to “Start a project”"))
                     guard client.project?.development?.status == "review" else { return }
                     await send(.discard)
+                    if client.project?.development?.status == "stopped" { traceStep("discard seen") }
                 }
                 #endif
                 #if PHONE_EXERCISE
@@ -150,6 +160,12 @@ struct DevelopmentView: View {
             }
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(250))
+                if let project = client.project, !stillVisible(project) {
+                    client.lock()
+                    draft = ""
+                    failed = true
+                    traceStep("scope cleared")
+                }
                 client.expire()
             }
         }
@@ -186,6 +202,7 @@ struct HostedProject: View {
             let data = try await exchange(id, packet)
             guard visible, phase == .active, generation == current else { return false }
             try client.receive(data, ticket: id)
+            guard let project = client.project, stillVisible(project) else { throw ReviewFailure.unavailable }
             traceStep("display response")
             display = client.project
             return true
@@ -227,7 +244,7 @@ struct HostedProject: View {
                 ContentUnavailableView {
                     Label(failed ? "Mac session unavailable" : "Refresh the project", systemImage: "macbook")
                 } description: {
-                    Text("No edits are queued. Check the latest state before trying again.")
+                    Text("Choose a project and allow iPhone control on the Mac. For a new session, go back and open the Mac project again. No edits are queued.")
                 } actions: { Button("Reconnect") { Task { await send(.refresh) } } }
             }
         }
@@ -264,6 +281,11 @@ struct HostedProject: View {
             while visible && !Task.isCancelled {
                 do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
                 ticks += 1
+                if let row = display, !stillVisible(row) {
+                    hide()
+                    failed = true
+                    traceStep("scope cleared")
+                }
                 if busy || reviewing { continue }
                 client.expire()
                 if client.project == nil { display = nil }
