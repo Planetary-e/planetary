@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-166](EXP-166.md) tests a Talker decision on eight new turns after the failed [EXP-165](EXP-165.md) comparison.
+
 [EXP-164](EXP-164.md) checks two five-turn conversations against saved state, including inactive entries.
 
 [EXP-163](EXP-163.md) compares ordinary conversation with direct Astra and replays one partially useful unsolicited filter. [EXP-162](EXP-162.md) stopped on an incomplete provider result.

@@ -59,6 +59,15 @@ Try “Book was collected.” Check the old and new values. The saved row stays 
 
 [EXP-164](experiments/EXP-164.md) tested pre-approved three-field views with explicit identifiers. It does not show that the agent can reliably discover an appropriate tool on its own.
 
+## Short answers and handoffs
+
+The ordinary Mac app retains standard replies. [Decision 135](decisions/135-quick-replies.md) limits quick replies to a synthetic browser rehearsal after a lost answer against direct Astra. The rehearsal opens Project actions, tries a short edit, defers an invalid answer, sees a correction restore review and switches back. Run `npm run test:alpha:11` with the existing browser setup. No plan, credentials or live messages are needed. Replay [EXP-165](experiments/EXP-165.md) and [EXP-166](experiments/EXP-166.md) separately with the commands below.
+
+```sh
+node tests/eleven-routing-score.ts
+node tests/eleven-routing-score.ts --confirm
+```
+
 ## Check the implementation
 
 [EXP-163](experiments/EXP-163.md) found one partially useful suggestion across three ordinary professional conversations. A displayed rule can ignore a field that the form collects. Try a cancellation and a correction before relying on any view.

@@ -299,6 +299,17 @@ export function ProjectActions({entry,closeTool,openTable,showWording,openFollow
               act={software=>void load({op:'software',software,approved:true},list.token)}/>}
             {list?.sheet&&<SheetPanel key={list.token} view={list.sheet} act={sheet=>void analyze(sheet,list.token)}/>}
             {!jobs.length&&!list?.software&&!list?.sheet?.offer&&!list?.sheet?.active&&<p>Look up public sources, send an approved message or set work aside for later. Results stay on this Mac for up to seven days.</p>}
+            {list?.quick&&<details className="project-limits">
+              <summary>Quick replies · {list.quick.enabled?'On':'Off'}</summary>
+              <section>
+                <p>Let ChatGPT handle short text edits in one reply, without a second check. This uses just the new message. For uncertain requests, Planetary can still take more steps.</p>
+                <small>Preview for this project and model. Recent corrections can bring back review for similar edits. No new access to your data.</small>
+                {list.quick.until&&<small>Returns to standard replies by {new Date(list.quick.until).toLocaleString()}.</small>}
+                <button onClick={()=>void load({op:'quickReplies',enabled:!list.quick!.enabled,approved:true},list.token)}>
+                  {list.quick.enabled?'Restore standard replies':'Try quick replies'}
+                </button>
+              </section>
+            </details>}
             {list&&negotiation&&<Negotiation settings={negotiation}
               insert={insert?useResult:undefined}
               change={mode=>void load({op:'negotiation',mode,approved:true,version:negotiation.version},list.token)}/>}

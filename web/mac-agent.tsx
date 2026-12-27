@@ -98,6 +98,9 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
           <WorkResult key={job.id} work={outcome.work} text={outcome.text}/>
           {outcome.question&&<p><strong>{outcome.question}</strong></p>}
           <details className="brief"><summary>{tool?'Calculator':job.subscription?'ChatGPT':job.hybrid?'Custom':'On this Mac'} · {Math.round(ms/1000)}s</summary>
+            {job.effort==='short'&&<p>{outcome.route==='talk'?'Quick reply using just this message. No separate review.':'The quick reply was deferred for more work.'}</p>}
+            {job.effort==='correction'&&<p>A recent correction brought back review for similar requests.</p>}
+            {job.effort==='discovery'&&<p>Repeated work was passed on for review and possible reuse.</p>}
             {outcome.evidence&&<p>{outcome.evidence}</p>}
             {job.talkerMs!==undefined&&<p className="small">Talker · {(job.talkerMs/1000).toFixed(1)}s{job.loadMs!==undefined&&' · Total model loading across roles · '+(job.loadMs/1000).toFixed(1)+'s'}</p>}
             {job.externalCalls>0&&!job.subscription&&<small>Elapsed times include waiting for your approval.</small>}

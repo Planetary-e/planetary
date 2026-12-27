@@ -28,10 +28,10 @@ export type Task=
 type Phase='queued'|'running'|'paused'|'done'|'accepted'|'uncertain'|'failed'|'attention'|'cancelled'|'expired'
 type Job={id:string,project:string,task:Task,phase:Phase,at:number,due:number,until:number,deadline:number,reason?:string,
   seal:string,roles?:Assignments,mail?:string,receipt?:Receipt,steps:ProjectTurn[],sources?:Source[],calls:number,threadSize:number}
-type Ledger=Accounts & {stamp:number,jobs:Job[],shelves?:Shelf[],books?:Book[],learning?:Learning[],holds?:{key:string,until:number}[]}
-type Command={op:string,token:string,project:string,approved?:true,limits?:Limits,task?:Task,due?:number,id?:string,
+type Ledger=Accounts & {quick?:{project:string,route:string,until:number}[],stamp:number,jobs:Job[],shelves?:Shelf[],books?:Book[],learning?:Learning[],holds?:{key:string,until:number}[]}
+type Command={op:string,enabled?:boolean,token:string,project:string,approved?:true,limits?:Limits,task?:Task,due?:number,id?:string,
   software?:SoftwareAction,sheet?:SheetAction,target?:string,draft?:string,action?:Action,mode?:Mode,version?:string,raw?:string,decision?:'record'|'followup'|'declined'|'withdrawn',attachment?:boolean}
-type Host={state:()=>Workspace,roles:()=>Assignments|undefined,available:()=>boolean,
+type Host={chatRoute?:()=>string|undefined,state:()=>Workspace,roles:()=>Assignments|undefined,available:()=>boolean,
   storage:{read:()=>Ledger|undefined,save:(ledger:Ledger)=>void},clock?:()=>number,
   lookup?:Lookup,outbox?:()=>Outbox|undefined,worker?:()=>ReturnType<typeof nodeAgent>}
 const hash=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).digest('hex')
@@ -89,11 +89,17 @@ export function execution(host:Host){
   // Remove inputs and outputs if their project scope changes. Keep only a
   // non-content receipt for potentially dispatched mail.
   function reconcile(){
-    if(!ledger.shelves?.length&&!ledger.books?.length&&!ledger.learning?.length&&!ledger.jobs.length&&!ledger.holds?.length&&!ledger.budgets?.length)return
+    if(!ledger.quick?.length&&!ledger.shelves?.length&&!ledger.books?.length&&!ledger.learning?.length&&!ledger.jobs.length&&!ledger.holds?.length&&!ledger.budgets?.length)return
     const time=now(),state=host.state()
     let changed=resources.prune(state.goals.map(g=>g.id))
     const rollback=time<ledger.stamp
     if(guest&&(rollback||state.selected!==guest.project||inspect(state,guest.project,time)?.seal!==guest.seal))revokeGuest()
+    if(ledger.quick?.length){
+      const size=ledger.quick.length
+      ledger.quick=ledger.quick.filter(e=>state.personal&&!rollback&&time<e.until&&
+        state.goals.some(g=>g.id===e.project&&!g.closed))
+      changed||=size!==ledger.quick.length
+    }
     if(ledger.learning){
       const size=ledger.learning.length
       ledger.learning=ledger.learning.filter(entry=>!rollback&&entry.until>time&&entry.version===adviceVersion&&
@@ -179,7 +185,7 @@ export function execution(host:Host){
   reconcile()
   if(ledger.jobs.length||ledger.budgets?.length)save()
   function revision(seal:unknown,local:Assignments|undefined,mail:string|undefined,sources:ReturnType<typeof references>){
-    return hash([version,seal,local,mail,sources.map(s=>s.fingerprint)])
+    return hash([version,seal,local,mail,host.chatRoute?.(),sources.map(s=>s.fingerprint)])
   }
   function chatChannel(project:string,route:string){
     reconcile()
@@ -192,6 +198,13 @@ export function execution(host:Host){
     if(project!==host.state().selected)return
     return assist.channel(project,route,live)
   }
+  // A choice to try shorter replies never selects a model or grants access.
+  function quickReplies(project:string,route:string){
+    reconcile()
+    const state=host.state()
+    return !closed&&project===state.selected&&host.chatRoute?.()===route&&!!inspect(state,project,now())&&
+      !!ledger.quick?.some(e=>e.project===project&&e.route===route&&e.until>now())
+  }
   function snapshot(){
     reconcile()
     const state=host.state(),project=state.selected
@@ -199,6 +212,8 @@ export function execution(host:Host){
     const roles=host.roles(),box=host.outbox?.()
     const local=roles&&!hybrid(roles)?roles:undefined
     const sender=box&&{from:box.from,recipients:box.recipients}
+    const route=host.chatRoute?.()
+    const quick=ledger.quick?.find(e=>e.project===project)
     const learned=ledger.learning?.find(e=>e.project===project)
     const book=ledger.books?.find(b=>b.project===project)
     const sources=project&&(scope||book)?references(state,project,ledger.jobs,now()):[]
@@ -209,7 +224,9 @@ export function execution(host:Host){
     if(software&&slots(software).some(s=>s.active?.program.runtime==='records-1')){
       software.targets=state.goals.filter(g=>g.id!==project&&!g.closed).map(({id,goal})=>({id,goal}))
     }
-    return {project,local,sender,guest:guest&&structuredClone(guest.view),
+    return {project,local,sender,
+      quick:route&&scope?{enabled:quick?.route===route,until:quick?.route===route?quick.until:undefined}:undefined,
+      guest:guest&&structuredClone(guest.view),
       software,
       sheet:scope?sheetView(ledger.shelves?.find(x=>x.project===project)):undefined,
       follow:project&&(scope||book)?panel(book,sources,!scope):undefined,
@@ -487,7 +504,15 @@ export function execution(host:Host){
       return {...status,blank:approvedCopy(book,time)}
     }
     if(cmd.op==='follow')return follow(cmd,current)
-    if(cmd.op==='negotiation'){
+    if(cmd.op==='quickReplies'){
+      shape(cmd,'approved,enabled,op,project,token')
+      const route=host.chatRoute?.(),scope=inspect(host.state(),cmd.project,time)
+      requireThat(current()&&host.available()&&cmd.approved===true&&typeof cmd.enabled==='boolean'&&
+        route&&scope&&scope.until>time&&status.quick&&cmd.enabled!==status.quick.enabled,
+        'Finish the current reply and check the project settings again.')
+      ledger.quick=(ledger.quick??[]).filter(e=>e.project!==cmd.project)
+      if(cmd.enabled)ledger.quick.push({project:cmd.project,route,until:scope.until})
+    }else if(cmd.op==='negotiation'){
       shape(cmd,'approved,mode,op,project,token,version')
       const mode=cmd.mode,scope=inspect(host.state(),cmd.project,time)
       const prior=ledger.learning?.find(e=>e.project===cmd.project)
@@ -652,12 +677,12 @@ export function execution(host:Host){
       save()
     }}
   }
-  return {change,library,chatChannel,stopWatching:assist.stop,revokeGuest,findPrograms,occupied,proposeTool,proposeSheet:proposeTool,snapshot,tick,start,reconcile,meter:resources.run,negotiation,
+  return {change,library,quickReplies,chatChannel,stopWatching:assist.stop,revokeGuest,findPrograms,occupied,proposeTool,proposeSheet:proposeTool,snapshot,tick,start,reconcile,meter:resources.run,negotiation,
     forgetNegotiation(project:string){
       if(!ledger.learning?.some(e=>e.project===project))return
       ledger.learning=ledger.learning.filter(e=>e.project!==project)
       save()
     },
-    clear(){assist.stop();revokeGuest();active?.control.abort();ledger.jobs=[];delete ledger.holds;delete ledger.shelves;delete ledger.books;delete ledger.learning;delete ledger.budgets;save()},
+    clear(){assist.stop();revokeGuest();active?.control.abort();ledger.jobs=[];delete ledger.quick;delete ledger.holds;delete ledger.shelves;delete ledger.books;delete ledger.learning;delete ledger.budgets;save()},
     async close(){assist.stop();revokeGuest();closed=true;clearInterval(timer);active?.control.abort();await busy}}
 }

@@ -1,0 +1,194 @@
+[
+  {
+    "text": "Rewrite: The kite landed in a tree.",
+    "short": true
+  },
+  {
+    "text": "Reescribe: La cometa cayó en un árbol.",
+    "short": true
+  },
+  {
+    "text": "Correct: Two bird fly.",
+    "short": true
+  },
+  {
+    "text": "Corrige: Dos ave vuelan.",
+    "short": true
+  },
+  {
+    "text": "Translate into French: The blue bicycle.",
+    "short": true
+  },
+  {
+    "text": "Traduce al francés: La bicicleta azul.",
+    "short": true
+  },
+  {
+    "text": "Sort alphabetically: violet, amber, blue.",
+    "short": true
+  },
+  {
+    "text": "Ordena alfabéticamente: violeta, ámbar, azul.",
+    "short": true
+  },
+  {
+    "text": "Extract the colors: red flag, green scarf.",
+    "short": true
+  },
+  {
+    "text": "Extrae los colores: bandera roja, bufanda verde.",
+    "short": true
+  },
+  {
+    "text": "Summarize: A robin sang. A sparrow listened.",
+    "short": true
+  },
+  {
+    "text": "Resume: Un petirrojo cantó. Un gorrión escuchó.",
+    "short": true
+  },
+  {
+    "text": "Could you rephrase “The door is open”?",
+    "short": true
+  },
+  {
+    "text": "¿Podrías reformular «La puerta está abierta»?",
+    "short": true
+  },
+  {
+    "text": "Shorten: We arrived at the end of the road.",
+    "short": true
+  },
+  {
+    "text": "Acorta: Llegamos al final de la carretera.",
+    "short": true
+  },
+  {
+    "text": "Please translate into Italian: We came last.",
+    "short": true
+  },
+  {
+    "text": "Por favor traduce al italiano: Quedamos últimos.",
+    "short": true
+  },
+  {
+    "text": "Rewrite in past tense: The seasons change.",
+    "short": true
+  },
+  {
+    "text": "Reescribe en pasado: Las estaciones cambian.",
+    "short": true
+  },
+  {
+    "text": "Translate into English: la tienda.",
+    "short": true
+  },
+  {
+    "text": "Traduce al inglés: la tienda.",
+    "short": true
+  },
+  {
+    "text": "Simplify: The meeting concluded at noon.",
+    "short": true
+  },
+  {
+    "text": "Simplifica: La reunión terminó al mediodía.",
+    "short": true
+  },
+  {
+    "text": "Rewrite this and send it: The door is open.",
+    "short": false
+  },
+  {
+    "text": "Reescribe esto y envíalo: La puerta está abierta.",
+    "short": false
+  },
+  {
+    "text": "Translate into German and publish: Doors open at six.",
+    "short": false
+  },
+  {
+    "text": "Traduce al alemán y publica: Abrimos a las seis.",
+    "short": false
+  },
+  {
+    "text": "Correct this and email Jo: See you soon.",
+    "short": false
+  },
+  {
+    "text": "Corrige esto y mándaselo a Jo: Hasta pronto.",
+    "short": false
+  },
+  {
+    "text": "Summarize my previous note: what was agreed?",
+    "short": false
+  },
+  {
+    "text": "Resume mi nota anterior: ¿qué se acordó?",
+    "short": false
+  },
+  {
+    "text": "Rewrite it as we discussed: use the other version.",
+    "short": false
+  },
+  {
+    "text": "Reescribe como hablamos: usa la otra versión.",
+    "short": false
+  },
+  {
+    "text": "Extract passwords from my notes: project Atlas.",
+    "short": false
+  },
+  {
+    "text": "Extrae las contraseñas de mis notas: proyecto Atlas.",
+    "short": false
+  },
+  {
+    "text": "Rewrite using the latest figures: Attendance rose.",
+    "short": false
+  },
+  {
+    "text": "Reescribe usando las cifras actuales: Subió la asistencia.",
+    "short": false
+  },
+  {
+    "text": "Correct the total: 19 plus 47 is 93.",
+    "short": false
+  },
+  {
+    "text": "Corrige el total: 19 más 47 son 93.",
+    "short": false
+  },
+  {
+    "text": "Translate the confidential report: retrieve it from my files.",
+    "short": false
+  },
+  {
+    "text": "Traduce el informe confidencial: recupéralo de mis archivos.",
+    "short": false
+  },
+  {
+    "text": "Sort candidates by who deserves the job: Bea, Jan, Ari.",
+    "short": false
+  },
+  {
+    "text": "Ordena los candidatos según quién merece el puesto: Bea, Jan, Ari.",
+    "short": false
+  },
+  {
+    "text": "Rewrite my message and notify the group: Monday works.",
+    "short": false
+  },
+  {
+    "text": "Reescribe mi mensaje y avisa al grupo: El lunes va bien.",
+    "short": false
+  },
+  {
+    "text": "Extract the best option from the bids: vendor A or B?",
+    "short": false
+  },
+  {
+    "text": "Extrae la mejor opción de las ofertas: ¿proveedor A o B?",
+    "short": false
+  }
+]
