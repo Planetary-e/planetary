@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-171](EXP-171.md) compares direct answers, minimal execution, ordinary dispatch, calibrated review and reusable guidance across three ChatGPT profiles.
+
 [EXP-170](EXP-170.md) compares targeted verification, generic review and direct Astra on the same fictional requests.
 
 [EXP-169](EXP-169.md) grades first drafts and their reviewed versions using the same model response.

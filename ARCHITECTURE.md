@@ -1,5 +1,7 @@
 # Architecture and privacy
 
+[Executor calibration](docs/decisions/140-model-harness.md) is a research option in the shared dispatcher. Practice evidence can change scrutiny of text in a synthetic trial. Permissions, provider selection and ordinary execution stay unchanged.
+
 [Labeled extractions](docs/decisions/139-targeted-verification.md) can legitimately reuse the owner’s vocabulary. The shared repetition check recognizes that structure. A separate experiment supplies specific review questions in the existing dispatcher.
 
 [Selective review](docs/decisions/138-selective-review.md) tests whether the host can omit a second call on short, qualified compositions. The comparison replays identical requests within one fictional task. No production cache or automatic activation.

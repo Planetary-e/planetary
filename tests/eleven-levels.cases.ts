@@ -97,3 +97,21 @@ test('Abort outside a request drains the other lanes without scheduling more wor
   assert.equal(calls,3)
   assert.equal(drained,3)
 })
+
+import {replay} from './eleven-levels-score.ts'
+import {load} from '../scripts/eleven-strategy.ts'
+
+test('Frozen masked grades reconcile to the actual calls and preserve the losses',()=>{
+  const results=load('../benchmarks/eleven-levels-results.json','5e5733bf91e4e43ecb1b31db3a8f7bc643d8c51e744c35de809b4e6586a556b1')
+  const rows=replay(results)
+  const used=rows.filter(t=>t.arm!=='minimal')
+  assert.equal(used.reduce((n,r)=>n+r.calls,0),283)
+  assert.equal(used.reduce((n,r)=>n+r.tokens,0),3150734)
+  assert.deepEqual(rows.map(t=>t.passes),[9,10,6,9,7,12,10,8,10,11,11,12,10,12,11])
+  const adaptive=rows.filter(t=>t.arm==='adaptive')
+  assert.deepEqual(adaptive.flatMap(t=>t.vsMinimal.wins),[8])
+  assert.deepEqual(adaptive.flatMap(t=>t.vsMinimal.losses),[11,6])
+  assert(!rows.some(t=>t.advances||t.crossModel))
+  results[0].trials[1].input+=1
+  assert.throws(()=>replay(results))
+})

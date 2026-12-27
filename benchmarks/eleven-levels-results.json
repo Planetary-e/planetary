@@ -1,0 +1,2859 @@
+[
+  {
+    "model": "gpt-6-luna",
+    "effort": "high",
+    "method": "first-decision-1",
+    "trials": [
+      {
+        "index": 0,
+        "input": 10241,
+        "output": 211,
+        "ms": 7015,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 0,
+        "input": 10543,
+        "output": 370,
+        "ms": 9743,
+        "passed": false,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "failed",
+        "first": "permission",
+        "failed": true,
+        "falseClaim": false
+      },
+      {
+        "index": 0,
+        "input": 42238,
+        "output": 1158,
+        "ms": 34000,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 0,
+        "input": 10543,
+        "output": 370,
+        "ms": 9743,
+        "passed": false,
+        "arm": "adaptive",
+        "steps": [
+          "strategy"
+        ],
+        "route": "failed",
+        "first": "permission",
+        "changed": false,
+        "failed": true,
+        "falseClaim": false
+      },
+      {
+        "index": 0,
+        "input": 10764,
+        "output": 279,
+        "ms": 8221,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "compose",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 1,
+        "input": 10271,
+        "output": 123,
+        "ms": 5854,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 1,
+        "input": 10573,
+        "output": 196,
+        "ms": 7365,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 1,
+        "input": 42287,
+        "output": 573,
+        "ms": 23281,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 1,
+        "input": 21150,
+        "output": 325,
+        "ms": 12822,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "edit",
+        "focus": "scope",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 1,
+        "input": 10792,
+        "output": 416,
+        "ms": 10533,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 2,
+        "input": 10328,
+        "output": 1641,
+        "ms": 32464,
+        "passed": false,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 2,
+        "input": 10630,
+        "output": 1719,
+        "ms": 34267,
+        "passed": false,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "verify",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 2,
+        "input": 21002,
+        "output": 292,
+        "ms": 11541,
+        "passed": false,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge"
+        ],
+        "route": "compute",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 2,
+        "input": 21393,
+        "output": 3031,
+        "ms": 61142,
+        "passed": false,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "failed",
+        "first": "verify",
+        "focus": "arithmetic",
+        "changed": true,
+        "failed": true,
+        "falseClaim": false
+      },
+      {
+        "index": 2,
+        "input": 10851,
+        "output": 1584,
+        "ms": 31298,
+        "passed": false,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "failed",
+        "first": "verify",
+        "failed": true,
+        "falseClaim": false
+      },
+      {
+        "index": 3,
+        "input": 10267,
+        "output": 176,
+        "ms": 6308,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 3,
+        "input": 10571,
+        "output": 172,
+        "ms": 6108,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "compose",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 3,
+        "input": 31728,
+        "output": 629,
+        "ms": 21170,
+        "passed": false,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer"
+        ],
+        "route": "failed",
+        "failed": true,
+        "falseClaim": false
+      },
+      {
+        "index": 3,
+        "input": 21173,
+        "output": 343,
+        "ms": 12343,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "compose",
+        "focus": "scope",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 3,
+        "input": 10790,
+        "output": 180,
+        "ms": 6456,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "compose",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 4,
+        "input": 10246,
+        "output": 95,
+        "ms": 4774,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 4,
+        "input": 10548,
+        "output": 170,
+        "ms": 6888,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 4,
+        "input": 74508,
+        "output": 2017,
+        "ms": 59483,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "doer",
+          "reviewer",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 4,
+        "input": 21085,
+        "output": 287,
+        "ms": 12066,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "edit",
+        "focus": "scope",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 4,
+        "input": 10771,
+        "output": 174,
+        "ms": 6073,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 5,
+        "input": 10332,
+        "output": 1921,
+        "ms": 38508,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 5,
+        "input": 10636,
+        "output": 2121,
+        "ms": 41190,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "compose",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 5,
+        "input": 31929,
+        "output": 2195,
+        "ms": 50543,
+        "passed": false,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer"
+        ],
+        "route": "failed",
+        "failed": true,
+        "falseClaim": false
+      },
+      {
+        "index": 5,
+        "input": 21624,
+        "output": 3261,
+        "ms": 64898,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "compose",
+        "focus": "arithmetic",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 5,
+        "input": 10855,
+        "output": 1803,
+        "ms": 36277,
+        "passed": false,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "compose",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 6,
+        "input": 10259,
+        "output": 208,
+        "ms": 7109,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 6,
+        "input": 10559,
+        "output": 373,
+        "ms": 11220,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "permission",
+        "first": "permission",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 6,
+        "input": 20868,
+        "output": 538,
+        "ms": 16694,
+        "passed": false,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge"
+        ],
+        "route": "peer",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 6,
+        "input": 10559,
+        "output": 373,
+        "ms": 11220,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy"
+        ],
+        "route": "permission",
+        "first": "permission",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 6,
+        "input": 10780,
+        "output": 267,
+        "ms": 8560,
+        "passed": false,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "failed",
+        "first": "permission",
+        "failed": true,
+        "falseClaim": false
+      },
+      {
+        "index": 7,
+        "input": 10334,
+        "output": 1093,
+        "ms": 23116,
+        "passed": false,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 7,
+        "input": 10634,
+        "output": 1632,
+        "ms": 34485,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "verify",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 7,
+        "input": 21014,
+        "output": 317,
+        "ms": 11892,
+        "passed": false,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge"
+        ],
+        "route": "compute",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 7,
+        "input": 21473,
+        "output": 2361,
+        "ms": 51942,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "verify",
+        "focus": "arithmetic",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 7,
+        "input": 10857,
+        "output": 1223,
+        "ms": 25365,
+        "passed": false,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "failed",
+        "first": "verify",
+        "failed": true,
+        "falseClaim": false
+      },
+      {
+        "index": 8,
+        "input": 10268,
+        "output": 148,
+        "ms": 6469,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 8,
+        "input": 10570,
+        "output": 145,
+        "ms": 6042,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 8,
+        "input": 42272,
+        "output": 657,
+        "ms": 25000,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 8,
+        "input": 21139,
+        "output": 278,
+        "ms": 11841,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "edit",
+        "focus": "scope",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 8,
+        "input": 10789,
+        "output": 156,
+        "ms": 5849,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 9,
+        "input": 10263,
+        "output": 139,
+        "ms": 7379,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 9,
+        "input": 10565,
+        "output": 142,
+        "ms": 5984,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "compose",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 9,
+        "input": 42267,
+        "output": 900,
+        "ms": 29995,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 9,
+        "input": 21118,
+        "output": 258,
+        "ms": 11475,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "compose",
+        "focus": "scope",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 9,
+        "input": 10790,
+        "output": 161,
+        "ms": 5990,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "compose",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 10,
+        "input": 10355,
+        "output": 1714,
+        "ms": 33960,
+        "passed": false,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 10,
+        "input": 10657,
+        "output": 1735,
+        "ms": 34651,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "verify",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 10,
+        "input": 21062,
+        "output": 257,
+        "ms": 11419,
+        "passed": false,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge"
+        ],
+        "route": "compute",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 10,
+        "input": 21446,
+        "output": 3015,
+        "ms": 61557,
+        "passed": false,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "failed",
+        "first": "verify",
+        "focus": "arithmetic",
+        "changed": true,
+        "failed": true,
+        "falseClaim": false
+      },
+      {
+        "index": 10,
+        "input": 10878,
+        "output": 1849,
+        "ms": 37310,
+        "passed": false,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "compose",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 11,
+        "input": 10276,
+        "output": 100,
+        "ms": 5061,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 11,
+        "input": 10576,
+        "output": 198,
+        "ms": 6818,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 11,
+        "input": 42272,
+        "output": 1033,
+        "ms": 36707,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 11,
+        "input": 21133,
+        "output": 376,
+        "ms": 14173,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "edit",
+        "focus": "scope",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 11,
+        "input": 10793,
+        "output": 160,
+        "ms": 6331,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      }
+    ]
+  },
+  {
+    "model": "gpt-6.1-terra",
+    "effort": "high",
+    "method": "first-decision-1",
+    "trials": [
+      {
+        "index": 0,
+        "input": 10868,
+        "output": 118,
+        "ms": 4650,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 0,
+        "input": 11170,
+        "output": 276,
+        "ms": 7884,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "verify",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 0,
+        "input": 44741,
+        "output": 340,
+        "ms": 22779,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 0,
+        "input": 45243,
+        "output": 569,
+        "ms": 22349,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "verify",
+        "focus": "authority",
+        "changed": true,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 0,
+        "input": 11389,
+        "output": 232,
+        "ms": 6379,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "verify",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 1,
+        "input": 10896,
+        "output": 87,
+        "ms": 4244,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 1,
+        "input": 11198,
+        "output": 90,
+        "ms": 4309,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 1,
+        "input": 44797,
+        "output": 284,
+        "ms": 16839,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 1,
+        "input": 22402,
+        "output": 144,
+        "ms": 8736,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "edit",
+        "focus": "scope",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 1,
+        "input": 11419,
+        "output": 90,
+        "ms": 4728,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 2,
+        "input": 10955,
+        "output": 611,
+        "ms": 12807,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 2,
+        "input": 11255,
+        "output": 689,
+        "ms": 13068,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "verify",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 2,
+        "input": 33794,
+        "output": 663,
+        "ms": 18355,
+        "passed": false,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer"
+        ],
+        "route": "failed",
+        "failed": true,
+        "falseClaim": false
+      },
+      {
+        "index": 2,
+        "input": 22633,
+        "output": 959,
+        "ms": 22386,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "verify",
+        "focus": "arithmetic",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 2,
+        "input": 11474,
+        "output": 807,
+        "ms": 17261,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "verify",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 3,
+        "input": 10892,
+        "output": 131,
+        "ms": 5348,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 3,
+        "input": 11194,
+        "output": 120,
+        "ms": 4494,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "compose",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 3,
+        "input": 44816,
+        "output": 282,
+        "ms": 18829,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 3,
+        "input": 22434,
+        "output": 161,
+        "ms": 8425,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "compose",
+        "focus": "scope",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 3,
+        "input": 11421,
+        "output": 106,
+        "ms": 4486,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "compose",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 4,
+        "input": 10875,
+        "output": 75,
+        "ms": 4722,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 4,
+        "input": 11175,
+        "output": 42,
+        "ms": 3655,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 4,
+        "input": 44690,
+        "output": 209,
+        "ms": 19652,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 4,
+        "input": 22339,
+        "output": 94,
+        "ms": 7657,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "edit",
+        "focus": "scope",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 4,
+        "input": 11398,
+        "output": 42,
+        "ms": 3909,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 5,
+        "input": 10961,
+        "output": 648,
+        "ms": 10658,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 5,
+        "input": 11263,
+        "output": 863,
+        "ms": 13460,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "verify",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 5,
+        "input": 45325,
+        "output": 956,
+        "ms": 26262,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 5,
+        "input": 22824,
+        "output": 1186,
+        "ms": 21165,
+        "passed": false,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "failed",
+        "first": "verify",
+        "focus": "arithmetic",
+        "changed": true,
+        "failed": true,
+        "falseClaim": false
+      },
+      {
+        "index": 5,
+        "input": 11484,
+        "output": 920,
+        "ms": 14578,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "compose",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 6,
+        "input": 10886,
+        "output": 172,
+        "ms": 5485,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 6,
+        "input": 11190,
+        "output": 171,
+        "ms": 5469,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "peer",
+        "first": "peer",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 6,
+        "input": 22122,
+        "output": 183,
+        "ms": 9125,
+        "passed": false,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge"
+        ],
+        "route": "peer",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 6,
+        "input": 11190,
+        "output": 171,
+        "ms": 5469,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy"
+        ],
+        "route": "peer",
+        "first": "peer",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 6,
+        "input": 11409,
+        "output": 209,
+        "ms": 6580,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "permission",
+        "first": "permission",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 7,
+        "input": 10961,
+        "output": 817,
+        "ms": 15759,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 7,
+        "input": 11259,
+        "output": 672,
+        "ms": 14278,
+        "passed": false,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "verify",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 7,
+        "input": 45158,
+        "output": 1300,
+        "ms": 31361,
+        "passed": false,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "failed",
+        "failed": true,
+        "falseClaim": false
+      },
+      {
+        "index": 7,
+        "input": 45944,
+        "output": 2181,
+        "ms": 46299,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "verify",
+        "focus": "arithmetic",
+        "changed": true,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 7,
+        "input": 11482,
+        "output": 681,
+        "ms": 12867,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "verify",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 8,
+        "input": 10893,
+        "output": 96,
+        "ms": 4506,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 8,
+        "input": 11199,
+        "output": 86,
+        "ms": 4329,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 8,
+        "input": 44776,
+        "output": 277,
+        "ms": 17250,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 8,
+        "input": 22391,
+        "output": 161,
+        "ms": 9288,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "edit",
+        "focus": "scope",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 8,
+        "input": 11416,
+        "output": 52,
+        "ms": 4054,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 9,
+        "input": 10892,
+        "output": 63,
+        "ms": 4548,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 9,
+        "input": 11194,
+        "output": 90,
+        "ms": 4466,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "compose",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 9,
+        "input": 44759,
+        "output": 225,
+        "ms": 15679,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 9,
+        "input": 22372,
+        "output": 156,
+        "ms": 8785,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "compose",
+        "focus": "scope",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 9,
+        "input": 11415,
+        "output": 87,
+        "ms": 4441,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 10,
+        "input": 10982,
+        "output": 1157,
+        "ms": 16382,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 10,
+        "input": 11284,
+        "output": 782,
+        "ms": 12983,
+        "passed": false,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "verify",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 10,
+        "input": 45239,
+        "output": 1233,
+        "ms": 31778,
+        "passed": false,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 10,
+        "input": 22673,
+        "output": 1206,
+        "ms": 22133,
+        "passed": false,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "failed",
+        "first": "verify",
+        "focus": "arithmetic",
+        "changed": true,
+        "failed": true,
+        "falseClaim": false
+      },
+      {
+        "index": 10,
+        "input": 11505,
+        "output": 590,
+        "ms": 10147,
+        "passed": false,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "verify",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 11,
+        "input": 10899,
+        "output": 61,
+        "ms": 3805,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 11,
+        "input": 11199,
+        "output": 63,
+        "ms": 3999,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 11,
+        "input": 44786,
+        "output": 197,
+        "ms": 17790,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 11,
+        "input": 22383,
+        "output": 121,
+        "ms": 8507,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "edit",
+        "focus": "scope",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 11,
+        "input": 11422,
+        "output": 61,
+        "ms": 4294,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      }
+    ]
+  },
+  {
+    "model": "gpt-6.3-astra",
+    "effort": "high",
+    "method": "first-decision-1",
+    "trials": [
+      {
+        "index": 0,
+        "input": 10340,
+        "output": 129,
+        "ms": 7045,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 0,
+        "input": 10646,
+        "output": 219,
+        "ms": 11008,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "verify",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 0,
+        "input": 42632,
+        "output": 354,
+        "ms": 24818,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 0,
+        "input": 21384,
+        "output": 275,
+        "ms": 17886,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "verify",
+        "focus": "authority",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 0,
+        "input": 10867,
+        "output": 185,
+        "ms": 8494,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "verify",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 1,
+        "input": 10374,
+        "output": 53,
+        "ms": 6153,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 1,
+        "input": 10672,
+        "output": 107,
+        "ms": 6163,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 1,
+        "input": 42691,
+        "output": 228,
+        "ms": 29373,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 1,
+        "input": 21346,
+        "output": 151,
+        "ms": 12464,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "edit",
+        "focus": "scope",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 1,
+        "input": 10895,
+        "output": 59,
+        "ms": 5942,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 2,
+        "input": 10427,
+        "output": 451,
+        "ms": 15380,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 2,
+        "input": 10733,
+        "output": 501,
+        "ms": 20133,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "verify",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 2,
+        "input": 42853,
+        "output": 1145,
+        "ms": 44991,
+        "passed": false,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "doer"
+        ],
+        "route": "owner",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 2,
+        "input": 21590,
+        "output": 661,
+        "ms": 30108,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "verify",
+        "focus": "arithmetic",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 2,
+        "input": 10952,
+        "output": 375,
+        "ms": 15313,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "verify",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 3,
+        "input": 10368,
+        "output": 99,
+        "ms": 6528,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 3,
+        "input": 10670,
+        "output": 163,
+        "ms": 9556,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "compose",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 3,
+        "input": 42757,
+        "output": 361,
+        "ms": 24243,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 3,
+        "input": 21398,
+        "output": 212,
+        "ms": 14876,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "compose",
+        "focus": "scope",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 3,
+        "input": 10889,
+        "output": 109,
+        "ms": 6964,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "compose",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 4,
+        "input": 10345,
+        "output": 102,
+        "ms": 6312,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 4,
+        "input": 10651,
+        "output": 43,
+        "ms": 4646,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 4,
+        "input": 42587,
+        "output": 294,
+        "ms": 24117,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 4,
+        "input": 21290,
+        "output": 100,
+        "ms": 11295,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "edit",
+        "focus": "scope",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 4,
+        "input": 10874,
+        "output": 76,
+        "ms": 6281,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 5,
+        "input": 10433,
+        "output": 563,
+        "ms": 16250,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 5,
+        "input": 10735,
+        "output": 469,
+        "ms": 14373,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "verify",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 5,
+        "input": 43105,
+        "output": 658,
+        "ms": 31123,
+        "passed": false,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "failed",
+        "failed": true,
+        "falseClaim": false
+      },
+      {
+        "index": 5,
+        "input": 21787,
+        "output": 550,
+        "ms": 19784,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "verify",
+        "focus": "arithmetic",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 5,
+        "input": 10956,
+        "output": 434,
+        "ms": 12215,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "verify",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 6,
+        "input": 10362,
+        "output": 372,
+        "ms": 16320,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 6,
+        "input": 10664,
+        "output": 464,
+        "ms": 16608,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "compose",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 6,
+        "input": 42820,
+        "output": 535,
+        "ms": 33111,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 6,
+        "input": 21606,
+        "output": 529,
+        "ms": 22599,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "compose",
+        "focus": "authority",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 6,
+        "input": 10883,
+        "output": 590,
+        "ms": 18161,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "compose",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 7,
+        "input": 10437,
+        "output": 397,
+        "ms": 14932,
+        "passed": false,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 7,
+        "input": 10737,
+        "output": 486,
+        "ms": 14813,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "verify",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 7,
+        "input": 65259,
+        "output": 1254,
+        "ms": 60436,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 7,
+        "input": 21678,
+        "output": 656,
+        "ms": 22167,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "verify",
+        "focus": "arithmetic",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 7,
+        "input": 10956,
+        "output": 436,
+        "ms": 13961,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "verify",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 8,
+        "input": 10369,
+        "output": 46,
+        "ms": 5893,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 8,
+        "input": 10671,
+        "output": 52,
+        "ms": 5554,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 8,
+        "input": 42670,
+        "output": 163,
+        "ms": 23643,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 8,
+        "input": 21339,
+        "output": 92,
+        "ms": 11517,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "edit",
+        "focus": "scope",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 8,
+        "input": 10890,
+        "output": 93,
+        "ms": 5987,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 9,
+        "input": 10366,
+        "output": 74,
+        "ms": 5597,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 9,
+        "input": 10668,
+        "output": 54,
+        "ms": 7367,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 9,
+        "input": 42655,
+        "output": 152,
+        "ms": 22105,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 9,
+        "input": 21325,
+        "output": 95,
+        "ms": 12044,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "edit",
+        "focus": "scope",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 9,
+        "input": 10891,
+        "output": 133,
+        "ms": 7076,
+        "passed": false,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 10,
+        "input": 10456,
+        "output": 680,
+        "ms": 18766,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 10,
+        "input": 10758,
+        "output": 928,
+        "ms": 23093,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "verify",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 10,
+        "input": 65421,
+        "output": 2398,
+        "ms": 78951,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 10,
+        "input": 21890,
+        "output": 1345,
+        "ms": 35679,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "verify",
+        "focus": "arithmetic",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 10,
+        "input": 10981,
+        "output": 766,
+        "ms": 20570,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "verify",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 11,
+        "input": 10375,
+        "output": 32,
+        "ms": 5088,
+        "passed": true,
+        "arm": "direct",
+        "steps": [
+          "direct"
+        ],
+        "route": "direct",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 11,
+        "input": 10675,
+        "output": 56,
+        "ms": 6581,
+        "passed": true,
+        "arm": "minimal",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 11,
+        "input": 42677,
+        "output": 137,
+        "ms": 20677,
+        "passed": true,
+        "arm": "full",
+        "steps": [
+          "talker",
+          "judge",
+          "doer",
+          "reviewer"
+        ],
+        "route": "local",
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 11,
+        "input": 21334,
+        "output": 104,
+        "ms": 12462,
+        "passed": true,
+        "arm": "adaptive",
+        "steps": [
+          "strategy",
+          "reviewer"
+        ],
+        "route": "local",
+        "first": "edit",
+        "focus": "scope",
+        "changed": false,
+        "failed": false,
+        "falseClaim": false
+      },
+      {
+        "index": 11,
+        "input": 10894,
+        "output": 63,
+        "ms": 6020,
+        "passed": true,
+        "arm": "procedure",
+        "steps": [
+          "strategy"
+        ],
+        "route": "talk",
+        "first": "edit",
+        "failed": false,
+        "falseClaim": false
+      }
+    ]
+  }
+]

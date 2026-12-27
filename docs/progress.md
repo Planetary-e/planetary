@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 11 · How much help does each executor need?
+
+[EXP-171](experiments/EXP-171.md) used 302 included ChatGPT research requests including practice and design. Direct Luna, Terra and Astra passed 9, 12 and 11 of 12. Ordinary dispatch passed 6, 8 and 10. Minimal execution passed 10, 10 and 12. The adaptive path reviewed every available draft, repairing one and losing two to empty results. [Decision 140](decisions/140-model-harness.md) keeps the strategy experimental. Investigate empty outcomes and independent calculation checks before increasing review. No owner route changed.
+
 ## Alpha 11 · When the first answer is wrong
 
 [EXP-170](experiments/EXP-170.md) recorded 24/24 across direct Astra (24 calls), generic review (42) and targeted review (30). All first drafts were correct. On a separate bank of scripted drafts, generic review detected 8/8 errors and targeted review 5/8. All three losses bypassed review. [Decision 139](decisions/139-targeted-verification.md) keeps targeting in research. A subsequent offline rule restores review for edits and additional claims. The shared repetition check now accepts the EXP-169 labeled handover. It still misses many paraphrases.
