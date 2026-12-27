@@ -74,7 +74,7 @@ async function isolated(root:string,job:{messages:{content:string}[],response_fo
   const events=res.stdout.trim().split('\n').filter(Boolean).map(s=>JSON.parse(s))
   const rows=events.filter(e=>e.type==='item.completed'&&e.item.type==='agent_message')
   const u=events.find(e=>e.type==='turn.completed')?.usage
-  if(process.argv[2]==='ten-numbers'||['eleven-fresh','eleven-updates','eleven-handoffs','eleven-training','eleven-strategy','eleven-practice','eleven-scrutiny','eleven-target','eleven-faults'].includes(process.argv[2]))console.error(JSON.stringify({messages:rows.length,
+  if(process.argv[2]?.startsWith('eleven-levels')||process.argv[2]==='ten-numbers'||['eleven-fresh','eleven-updates','eleven-handoffs','eleven-training','eleven-strategy','eleven-practice','eleven-scrutiny','eleven-target','eleven-faults'].includes(process.argv[2]))console.error(JSON.stringify({messages:rows.length,
     other:events.filter(e=>e.item&&!['agent_message','reasoning'].includes(e.item.type)).length,
     input:u?.input_tokens,output:u?.output_tokens,complete:!!u}))
   requireThat(rows.length===1&&u&&
@@ -162,7 +162,8 @@ if(import.meta.main){
   const ordinary=set==='ten-ordinary'||set==='ten-ordinary-b'
   const language=ordinary||set==='ten-parity'||set==='ten-language'||set==='ten-replication'
   const selective=set==='eleven-faults'||set==='eleven-target'||set==='eleven-practice'||set==='eleven-scrutiny'
-  const strategy=selective||set==='eleven-training'||set==='eleven-strategy'
+  const matrix=['eleven-levels-practice','eleven-levels-design','eleven-levels'].includes(set)
+  const strategy=matrix||selective||set==='eleven-training'||set==='eleven-strategy'
   if((language||strategy||set==='eleven-handoffs'||set==='eleven-updates'||set==='eleven-fresh'||set==='eleven-prose'||set==='eleven-personal'||set==='eleven-controls'||set==='eleven-guest'||set==='eleven-next'||set==='eleven-compare'||set==='eleven-discovery'||set==='ten-software'||set==='ten-python'||set==='ten-discover'||set==='ten-numbers'||set==='ten-design'||Object.hasOwn(studies,set))&&process.argv.length===4&&['--check-allowance','--send-synthetic-only'].includes(permission)){
     const root=mkdtempSync(join(tmpdir(),'planetary-astra-'))
     try{
@@ -171,6 +172,20 @@ if(import.meta.main){
       if(permission==='--check-allowance'){
         await check(root)
         console.log('ChatGPT allowance check passed. No inference.')
+      }else if(matrix){
+        const {study}=await import('./eleven-levels.ts')
+        const ceiling=set==='eleven-levels-practice'?18:set==='eleven-levels-design'?1:360
+        let attempted=0,stopped=false
+        await study(set,(profile)=>async job=>{
+          requireThat(!stopped,'Study stopped')
+          try{
+            requireThat(++attempted<=ceiling,'Study ceiling reached')
+            await check(root)
+            requireThat(!stopped,'Study stopped')
+            job.messages[0].content='One final JSON result only. No commentary or tools. '+job.messages[0].content
+            return await isolated(root,job,AbortSignal.timeout(120000),profile)
+          }catch(error){stopped=true;throw error}
+        },row=>console.log(JSON.stringify(row)))
       }else if(strategy){
         const {practice,compare}=selective?await import('./eleven-scrutiny.ts'):await import('./eleven-strategy.ts')
         const training=set==='eleven-training'||set==='eleven-practice'
