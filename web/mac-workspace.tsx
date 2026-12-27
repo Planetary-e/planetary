@@ -422,7 +422,7 @@ export function MacWorkspace(props:Props){
                   <h2>Next steps</h2>
                   {steps.map(({project,text})=><button type="button" key={project.id+':'+text} className="list" onClick={()=>select(project.id)}>
                     <span className="tile tone1"><Icon name="plan"/></span>
-                    <span className="grow"><span className="headline ell">{text}</span>
+                    <span className="grow"><span className="headline ell" title={text}>{text.replace(/^(Review Planetary #(\d+)) · https:\/\/github\.com\/Planetary-e\/planetary\/pull\/\2$/, '$1')}</span>
                       <span className="sub ell">{project.goal}</span></span><Icon name="right"/>
                   </button>)}
                 </section>}
