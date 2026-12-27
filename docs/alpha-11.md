@@ -59,6 +59,10 @@ Try “Book was collected.” Check the old and new values. The saved row stays 
 
 [EXP-164](experiments/EXP-164.md) tested pre-approved three-field views with explicit identifiers. It does not show that the agent can reliably discover an appropriate tool on its own.
 
+## When a request pauses
+
+If Planetary needs a decision before starting work, the Mac conversation shows the pause and the question together. Reply in the same project. To save them for later, choose **Keep in project…**, edit the text and choose **Save project draft**. **Forget draft** removes that draft. The conversation remains until you clear it or it expires. A paused request does not replace your plan. This status tracks outreach and execution for this request. Your selected model may already have processed the message.
+
 ## Short answers and handoffs
 
 The ordinary Mac app retains standard replies. [Decision 135](decisions/135-quick-replies.md) limits quick replies to a synthetic browser rehearsal after a lost answer against direct Astra. The rehearsal opens Project actions, tries a short edit, defers an invalid answer, sees a correction restore review and switches back. Run `npm run test:alpha:11` with the existing browser setup. No plan, credentials or live messages are needed. Replay [EXP-165](experiments/EXP-165.md) and [EXP-166](experiments/EXP-166.md) separately with the commands below.

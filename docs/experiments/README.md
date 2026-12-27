@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-167](EXP-167.md) tests task status and handoffs on six new three-turn projects.
+
 [EXP-166](EXP-166.md) tests a Talker decision on eight new turns after the failed [EXP-165](EXP-165.md) comparison.
 
 [EXP-164](EXP-164.md) checks two five-turn conversations against saved state, including inactive entries.

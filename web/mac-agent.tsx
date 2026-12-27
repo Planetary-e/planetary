@@ -1,3 +1,4 @@
+import {isHandoff} from '../src/eight/mac-roles.ts'
 import {WorkResult} from './mac-result.tsx'
 import {Review} from './eight.tsx'
 import type {Approval,ChatSend} from '../src/eight/assistant.ts'
@@ -81,6 +82,7 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
   const [draft,setDraft]=useState('')
   const size=new TextEncoder().encode(draft.trim()).length
   const tool=outcome?.route==='tool'
+  const paused=outcome&&isHandoff(outcome.route)
   return <section className="node-thread" data-agent={ms===undefined?job.stage:job.error?'failed':'complete'}>
     {job.hybrid&&!job.subscription&&job.history.map(({message,outcome},i)=><div key={i}>
       {(i>0||message!==goal)&&<div className="bubble">{message}</div>}
@@ -109,8 +111,8 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
             <small>{job.externalCalls} external calls{job.checks?' + '+job.checks+' model checks':''} · {usage.completed} local calls · Local usage · {usage.promptTokens} input and {usage.completionTokens} output tokens · {job.sources.length} project notes</small>
           </details>
           {['peer','permission'].includes(outcome.route)&&<button className="suggest" onClick={people}>Review collaboration</button>}
-          {(!job.hybrid||job.subscription)&&<button className="suggest" onClick={()=>act({kind:'pinPlan',project:job.project,at:job.started})}>Use as plan</button>}
-          {!saving?<button className="suggest" onClick={()=>{setDraft(outcome.text);setSaving(true)}}>Keep in project…</button>:<>
+          {!paused&&(!job.hybrid||job.subscription)&&<button className="suggest" onClick={()=>act({kind:'pinPlan',project:job.project,at:job.started})}>Use as plan</button>}
+          {!saving?<button className="suggest" onClick={()=>{setDraft(paused&&outcome.question?[outcome.text,outcome.question].join('\n'):outcome.text);setSaving(true)}}>Keep in project…</button>:<>
             <textarea rows={4} aria-label="Review draft" value={draft} onChange={e=>setDraft(e.target.value)}/>
             <button className="suggest" disabled={!draft.trim()||size>draftBytes} onClick={()=>act({kind:'keepLocalDraft',project:job.project,
               text:draft.trim(),approved:true})}>{hasDraft?'Replace project draft':'Save project draft'}</button>

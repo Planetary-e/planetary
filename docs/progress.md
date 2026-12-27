@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 11 · Paused requests
+
+[Decision 136](decisions/136-handoffs.md) keeps the execution status and available question together through conversation, draft saving and reload. [EXP-167](experiments/EXP-167.md) measured 17/18 passes for adaptive Planetary and direct Astra, 10/18 for the previous dispatcher. The adaptive version used 41 calls against 58 standard and 18 direct. All missed the next verification step in the same quote comparison. The experimental Judge and quick replies remain withheld. The Mac status change has separate offline coverage.
+
 ## Alpha 11 · How much work should a reply take?
 
 The first policy in [EXP-165](experiments/EXP-165.md) saved no calls. Two phrase parsers rejected most unfamiliar edits. In the narrower [EXP-166](experiments/EXP-166.md) the Talker completed four edits directly and the Judge provided more specific handoffs. Adaptive Planetary passed 7/8 in 12 calls, standard Planetary 4/8 in 24, direct Astra 8/8 in 8. The Spanish request to deliver a notice lost an answer against direct. [Decision 135](decisions/135-quick-replies.md) holds the control in the synthetic rehearsal only. No live actions, learned policy or demonstrated improvement in autonomous tool discovery.
