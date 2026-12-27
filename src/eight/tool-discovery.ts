@@ -1,3 +1,5 @@
+import {shape} from '../tools/contract.ts'
+import {projectRows} from '../tools/record-view.ts'
 import {hour,requireThat} from '../policy.ts'
 import {execute,preview,type Inputs} from '../tools/software.ts'
 import {conversationText,type ProjectTurn} from './mac-roles.ts'
@@ -49,4 +51,52 @@ export async function replay(pair:ProjectTurn[],message:string,code:string,name:
   }
   requireThat(values.size===3&&answers.size===2)
   return {proposed,sources:pair.map(fingerprint)}
+}
+
+export function batch(message:string):Inputs[]|undefined{
+  const open=message.indexOf('['),end=message.lastIndexOf(']')
+  if(open<0||end<=open||Buffer.byteLength(message)>4800)return
+  try{
+    const rows=JSON.parse(message.slice(open,end+1))
+    if(Array.isArray(rows)&&rows.length>1&&rows.length<=100&&
+      rows.every(row=>row&&typeof row==='object'&&!Array.isArray(row)))return rows
+  }catch{ /* Ordinary prose or an incomplete paste. */ }
+}
+
+export function recurringRows(pair:ProjectTurn[],message:string){
+  return pair.length===2&&[...pair.map(t=>t.message),message].every(s=>!!batch(s))
+}
+
+export async function reviewView(pair:ProjectTurn[],message:string,answer:string,feedback:string,signal:AbortSignal){
+  requireThat(pair.length===2&&Buffer.byteLength(feedback)<=280)
+  const rule=JSON.parse(feedback)
+  shape(rule,'field,id,name,op,value')
+  const {name,id,field,op,value}=rule
+  const rows=batch(message)
+  requireThat(rows&&typeof id==='string'&&typeof field==='string'&&id!==field&&
+    Object.hasOwn(rows[0],id)&&Object.hasOwn(rows[0],field)&&typeof name==='string'&&name.trim().length>0)
+  const show=[id,...Object.keys(rows[0]).filter(k=>k!==id)]
+  const code=JSON.stringify({purpose:'Suggested from three matching results. Check the rule if your requirements change.',
+    views:[{title:name,show,where:{field,op,value}}]})
+  // Use neutral preview inputs. Never prepopulate an installation with the transcript.
+  const sample=Object.fromEntries(show.map(k=>[k,typeof rows[0][k]==='string'?'Example':typeof rows[0][k]==='boolean'?false:0]))
+  const tool=await preview(code,name,sample,signal,'records-1')
+  const distinct=new Set<string>()
+  let selected=0,excluded=0
+  for(const turn of [...pair,{message,answer}]){
+    signal.throwIfAborted()
+    const inputs=batch(turn.message)
+    requireThat(inputs)
+    const keys=inputs.map(row=>row[id])
+    requireThat(keys.every(v=>typeof v==='string'&&v.trim()===v&&!v.includes(','))&&new Set(keys).size===keys.length)
+    distinct.add(JSON.stringify(inputs.map(row=>show.map(k=>row[k]))))
+    const result=projectRows(tool.program,{rows:inputs})[0].rows.map(row=>row[id])
+    const empty=turn.answer.trim().toLowerCase()==='none'&&!keys.some(k=>String(k).toLowerCase()==='none')
+    const given=empty?[]:turn.answer.split(',').map(s=>s.trim())
+    requireThat(result.length===given.length&&result.every((v,i)=>v===given[i]))
+    selected+=result.length
+    excluded+=inputs.length-result.length
+  }
+  requireThat(distinct.size===3&&selected>0&&excluded>0)
+  return {...tool,learnedFrom:pair.map(fingerprint)}
 }

@@ -133,6 +133,7 @@
 | [129](129-python-tools.md) | Synthetic preview | Run generated Python in a restricted WebAssembly worker with local file inputs |
 | [130](130-tool-library.md) | Synthetic preview | Discover repeated work and open approved tools from one owner library |
 | [131](131-record-views.md) | Synthetic preview | Compose record views and review a guest submission locally |
+| [132](132-preserve-answers.md) | Synthetic preview | Preserve the accepted answer while checking an optional record filter |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

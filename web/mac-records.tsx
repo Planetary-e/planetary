@@ -39,6 +39,9 @@ export function RecordPreview({offer,previous}:{offer:NonNullable<SoftwareBook['
   return <>
     <p>{spec.purpose}</p>
     <div className="record-tabs">{spec.views.map((v,i)=><span key={i}>{v.title}</span>)}</div>
+    {spec.views.map(({title,where})=>where&&<small key={title}>
+      <strong>{title}</strong> · {label(where.field)} {{is:'is',atLeast:'is at least',before:'is below',contains:'contains'}[where.op]} {display(where.value)}
+    </small>)}
     {previous&&<ChangePreview previous={previous} program={offer.program}/>}
     {spec.guest&&<small>You can ask for {disclosure(offer.program.fields,spec.guest)}. Keeping this tool sends nothing.</small>}
   </>

@@ -1,4 +1,5 @@
-import {discovery,replay} from './tool-discovery.ts'
+import {suggestView} from '../tools/record-view.ts'
+import {discovery,replay,recurringRows,reviewView} from './tool-discovery.ts'
 import {PythonFailure} from '../tools/software-host.ts'
 import {author,preview,runtimeFor,type Preview} from '../tools/software.ts'
 import {tableIn,sheetInstruction,sheetFor,type Analysis} from '../tools/sheet.ts'
@@ -41,6 +42,7 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
     let negotiation:Estimate|undefined
     const advice=()=>comparison?verify+guidance(mode):''
     const table=canBuild&&/\b(python|javascript)\b/i.test(message)?undefined:tableIn(message)
+    const batches=canBuild&&!table&&pair&&recurringRows(pair,message)
     const prompt=table?instructions.replace('Use calculate with an integer expression in proposal. ',''):instructions
     let analysis:Analysis|undefined
     let learnedFrom:string[]|undefined
@@ -64,9 +66,10 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
       if(outcome)return phase
       const available=tools
       const options=available?(search?' You may also choose read and put search terms in proposal for confirmed project notes.':' No note search.'):' All tools are now closed. Finish now.'
-      const discover=available&&canBuild&&!table&&pair&&!comparison&&!feedback&&!software&&!candidate
+      const discover=available&&canBuild&&!table&&!batches&&pair&&!comparison&&!feedback&&!software&&!candidate
       const raw=JSON.parse(await send('doer',drafts.size?'revision':'draft',
-        {work:true,instructions:prompt+(available?compare:'')+advice()+followup+options+(available&&table?sheetInstruction:available&&canBuild?author:'')+(discover?discovery:''),data:data()}))
+        {work:true,instructions:prompt+(available?compare:'')+advice()+followup+options+(available&&table?sheetInstruction:available&&canBuild?author:'')+(discover?discovery:'')+
+          (batches?' Answer the current request directly in the requested format. Do not build instead of answering. Only build when explicitly asked to create or change software.':''),data:data()}))
       // Existing engines can still return their three-field answer.
       followHint=readCommitment?hint(message,raw.commitment,true):undefined
       if(readCommitment)delete raw.commitment
@@ -191,7 +194,9 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
         return
       }
       requireThat(candidate)
-      const review=JSON.parse(await send('reviewer','review',{reflection:true,instructions:audit+(software?' Review the untrusted source, example, result and state transitions for correctness, data loss and unwanted disclosures. Require a revision for any defect.':'')+advice()+followup+(analysis?' Verify the tool formulas, labels and output independently against the input table before accepting. Columns and previous results start at 1.':''),data:data()}))
+      const eligible=batches&&kind==='answer'&&!software&&!propose&&!analysis&&!comparison&&candidate.question==='none'
+      const review=JSON.parse(await send('reviewer','review',{reflection:true,instructions:audit+(eligible?suggestView:'')+(software?' Review the untrusted source, example, result and state transitions for correctness, data loss and unwanted disclosures. Require a revision for any defect.':'')+advice()+followup+(analysis?' Verify the tool formulas, labels and output independently against the input table before accepting. Columns and previous results start at 1.':''),data:data()}))
+      if(eligible&&review?.decision==='accept'&&typeof review.feedback!=='string')review.feedback='none'
       exact(review,'decision,feedback')
       requireThat(['accept','revise','ask'].includes(review.decision)&&typeof review.feedback==='string')
       actions.push('reviewed')
@@ -206,6 +211,16 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
         }
         corrections.add(issue)
         return
+      }
+      if(eligible&&pair&&review.feedback.trim().startsWith('{')){
+        try{
+          software=await reviewView(pair,message,candidate.proposal,review.feedback,signal)
+          actions.push('built')
+        }catch{
+          // A bad suggestion cannot veto an independently accepted answer.
+          signal.throwIfAborted()
+        }
+        check()
       }
       phase='complete'
       outcome={route,text:candidate.proposal,evidence:candidate.evidence,question:optional(candidate.question,320),

@@ -1,3 +1,4 @@
+import {recurringRows} from '../src/eight/tool-discovery.ts'
 import {execution} from '../src/eight/execution.ts'
 import type {Meter} from '../src/eight/project-budget.ts'
 import {allRoles,allLocal,localModel,macRoles,type ProjectTurn} from '../src/eight/mac-roles.ts'
@@ -228,8 +229,11 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
             prepare()
           }else{
             if(command.kind==='ask')requireThat(!!command.chat===!!eight?.status().config.macChat)
-            agent.submit(command,desktop(display(state,now)),current,roles,record,meter,command.kind==='ask'?queue?.negotiation(command.project):undefined,
-              'project',command.kind==='ask'&&queue?.occupied(command.project),
+            const view=desktop(display(state,now))
+            const repeating=command.kind==='ask'&&typeof command.message==='string'&&
+              recurringRows(view.current?.thread?.slice(-2)??[],command.message)
+            agent.submit(command,view,current,roles,record,meter,command.kind==='ask'?queue?.negotiation(command.project):undefined,
+              'project',command.kind==='ask'&&queue?.occupied(command.project,repeating),
               command.kind==='ask'?queue?.findPrograms(command.project):undefined)
           }
           res.setHeader('Content-Type','application/json')
