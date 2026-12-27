@@ -37,7 +37,7 @@ test('Targeting handles edits and drafts alike and does not change action author
     assert.equal(focusFor(family,'I have published the article.','Shorten the message.'),'authority')
     assert.equal(focusFor(family,'Unconfirmed.','Describe it.'),'evidence')
     assert.equal(focusFor(family,'The answer is 450.','Draft an estimate.'),'arithmetic')
-    assert.equal(focusFor(family,'All quiet.','Write a private caption.'),undefined)
+    assert.equal(focusFor(family,'All quiet.','Write a private caption.'),family==='edit'?'scope':undefined)
   }
   const paused=await paired(async()=>({raw:JSON.stringify({route:'permission',answer:'',question:'Which channel?'}),input:4,output:5}),'Publish this.',policy)
   assert.equal(paused.requests,1)
@@ -60,4 +60,11 @@ test('Frozen extraction banks retain correct transformations and the previous ec
   }
   assert.equal(valid,24)
   assert(restatement(banks[0][12].request,[],banks[0][12].draft))
+})
+
+test('After EXP-170B both languages send receipts and exact transformations to review',()=>{
+  for(const a of ['I saved the sketch.','The notes have been saved.','Done.','He guardado el archivo.','Ya lo envié.'])
+    assert.equal(focusFor('compose',a,'Make a title.'),'authority')
+  assert.equal(focusFor('edit','A / C / B','Join A, B and C.'),'scope')
+  assert.equal(focusFor('compose','jardin','Pasa a minúsculas JARDÍN.'),'scope')
 })

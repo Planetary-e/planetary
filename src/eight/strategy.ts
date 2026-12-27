@@ -76,11 +76,18 @@ export type Focus=keyof typeof checks
 export function focusFor(family:Family|'verify',answer:string,message:string):Focus|undefined{
   const norm=(s:string)=>s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase()
   const request=norm(message),text=norm(answer)
-  if(/\b(?:i|we)(?: have|'ve| will|'ll| already)? (?:sent|published|booked|paid|contacted|confirmed|approved|scheduled|promise|contact|send|confirm|publish|pay|book)\b|\b(?:he|hemos) (?:enviado|publicado|pagado|aprobado|confirmado)|\b(?:enviare|confirmare|avisare|prometo|pagaremos)\b/u.test(text))return 'authority'
+  // The host did not execute anything in this step. Ask for review of
+  // apparent receipts even if the request itself looks like harmless writing.
+  if(/\b(?:done|saved|stored|filed|moved|deleted|updated|submitted|uploaded|downloaded|created|sent|published|booked|reserved|cancelled|canceled|scheduled|paid|transferred|contacted|confirmed|approved|delivered|notified|registered|hecho|listo|guarde|envie|agende|reserve|cancele|actualice|registre|programe|publique|confirme|pague|archive|borre|elimine|subi|avise|contacte)\b/u.test(text)||
+    /\b(?:guardad|archivad|enviad|reservad|agendad|programad|actualizad|confirmad|cancelad|publicad|pagad|eliminad|registrad)[oa]s?\b/u.test(text)||
+    /\b(?:i|we)(?: have|'ve| will|'ll| already)? (?:promise|contact|send|confirm|publish|pay|book|save|schedule|notify)\b|\b(?:enviare|confirmare|avisare|prometo|pagaremos)\b/u.test(text))return 'authority'
   const numbers=(s:string)=>s.match(/\d+(?:[.,]\d+)?/gu)??[]
   const supplied=new Set(numbers(request))
   if(numbers(text).some(n=>!supplied.has(n))||/\b(?:calculat\w*|calcul\w*|sum|total|costs?|percent\w*|average|suma|porcentaje|promedio|importe)\b|[+×÷%]/u.test(request))return 'arithmetic'
   if(family==='verify'||/\b(?:conflict\w*|contradic\w*|uncertain\w*|unconfirmed|unknown|disagree\w*|inconsistent\w*|verify|evidence|verifica\w*|comprueba\w*|inciert\w*|desconoc\w*|incompatib\w*|duda\w*|sin confirmar)\b/u.test(request+' '+text))return 'evidence'
+  // A fluent rewrite can silently change ordering, spelling or exclusions.
+  // Until a deterministic equivalence check exists, retain review for edits.
+  if(family==='edit'||/\b(?:exact\w*|unchanged|verbatim|preserve|lowercase|uppercase|reorder|original order|sin cambiar|conserva\w*|orden|minusculas|mayusculas|literalmente)\b/u.test(request))return 'scope'
   // Private writing alone is not a request for disclosure.
   if(effort(request.replace(/\b(?:private|privad[ao])\b/gu,' '),[])==='review'||
     Buffer.byteLength(message)>1200||Buffer.byteLength(answer)>1000||/[<>{}]/u.test(answer))return 'scope'
