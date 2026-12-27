@@ -4,14 +4,22 @@ import {mkdtempSync,readFileSync,realpathSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {chromium,type Page} from 'playwright'
+import {guestObjective} from '../scripts/eleven-discovery.ts'
 import {firstOwner} from '../scripts/first-owner.ts'
 import {probe,roleProbe} from '../src/eight/qualification.ts'
 
 // A scripted author checks the actual app and local execution. No inference or external delivery.
 const original='Make a tool to collect weekly answers.'
-const requests=[original,'Give me a second tool to find unavailable rooms.','Group weekly answers by urgency.']
+const requests=[original,'Give me a second tool to find unavailable rooms.','Group weekly answers by urgency.',guestObjective]
 const names=['Weekly answers','Room availability','Weekly answers']
 function proposal(i:number){
+  if(i===3){
+    // Exact synthetic definition and example from the separate live authoring request.
+    // The test double supplies routing, confirmation and surrounding dialogue.
+    const {program,example}=JSON.parse(readFileSync(new URL('./fixtures/alpha11-kit.json',import.meta.url),'utf8'))
+    assert.equal(program.runtime,'records-1')
+    return {action:'build',question:'records',next:program.name,proposal:program.code,evidence:JSON.stringify(example)}
+  }
   const example=i===1?{alias:'Fictional',answer:'No news'}:{alias:'Fictional',answer:'No news',urgent:false}
   const views=i===1?[{title:'Unavailable',show:['answer'],where:{field:'answer',op:'contains',value:'unavailable'}}]:[
     {title:'Urgent',show:['alias','answer'],where:{field:'urgent',op:'is',value:true}},
@@ -20,7 +28,7 @@ function proposal(i:number){
   return {action:'build',question:'records',next:names[i],proposal:JSON.stringify(definition),evidence:JSON.stringify(example)}
 }
 
-async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count:()=>number,owner:string)=>Promise<void>){
+async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count:()=>number,owner:string)=>Promise<void>,initial=0){
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
   const dir=realpathSync(mkdtempSync(join(tmpdir(),'eleven-ui-')))
   const before=process.env.PLANETARY_RUNTIME
@@ -69,7 +77,7 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
       const field=page.locator('.compose textarea')
       await field.fill(requests[index])
       await field.press('Enter')
-      if(index===0)await press('Use ChatGPT and send')
+      if(index===initial)await press('Use ChatGPT and send')
       await page.getByText('Ready to review '+index+'.',{exact:true}).first().waitFor()
       await press('Project actions')
       if(index===2){
@@ -81,7 +89,7 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
       await page.getByRole('region',{name:'Proposed tool'}).waitFor({state:'hidden'})
       await press('Close actions')
     }
-    await make(0)
+    await make(initial)
     await run(page,make,()=>calls,app.url)
     assert.deepEqual(errors,[])
   }finally{
@@ -240,4 +248,63 @@ test('Guest · test mail separates the code and preserves an ambiguous reply for
     await page.getByRole('button',{name:'All entries 0'}).waitFor()
     assert.equal(count(),calls)
   })
+})
+
+test('Astra kit tool · a private guest return updates one existing entry only after review',{timeout:45000},async()=>{
+  await rehearsal(async(page,_,count)=>{
+    const calls=count()
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    await press('Tools & apps')
+    await page.locator('.instrument').filter({hasText:/^Kit returns/}).click()
+    for(const ref of ['Owner-only-17','Owner-only-21']){
+      await press('Add entry')
+      await page.getByLabel('Kit Reference',{exact:true}).fill(ref)
+      await page.getByRole('combobox',{name:'Returned',exact:true}).selectOption('no')
+      await press('Save entry')
+      await page.getByText(ref,{exact:true}).waitFor()
+    }
+    await press('Outstanding returns 2')
+    await page.getByText('Ask for an update',{exact:true}).click()
+    await page.getByLabel('Test recipient').fill('borrower@example.test')
+    await page.getByLabel('Question',{exact:true}).fill('Have you returned your workshop kit?')
+    await press('Prepare test request')
+    const downloading=page.waitForEvent('download')
+    await press('Download test email')
+    const file=await downloading
+    const raw=readFileSync(await file.path(),'utf8')
+    await file.delete()
+    const link=await page.getByRole('link',{name:'Open guest form'}).getAttribute('href')
+    const code=await page.locator('.record-request code').innerText()
+    assert(link&&raw.includes(link)&&raw.includes('Have you returned your workshop kit?'))
+    assert(!raw.includes('Owner-only')&&!raw.includes(code))
+    const visitor=await page.context().browser()!.newPage({viewport:{width:375,height:720}})
+    await visitor.route('**/*',route=>new URL(route.request().url()).origin===new URL(link).origin?route.continue():route.abort())
+    try{
+      visitor.setDefaultTimeout(5000)
+      await visitor.goto(link)
+      await visitor.getByLabel('Access code').fill(code)
+      await visitor.getByRole('button',{name:'Continue'}).click()
+      await visitor.getByRole('combobox',{name:'returned'}).selectOption('yes')
+      assert.equal(await visitor.locator('form input, form select, form textarea').count(),1)
+      assert(!/Owner-only|kitReference/i.test(await visitor.locator('body').innerText()))
+      await visitor.getByRole('button',{name:'Send response'}).click()
+      await visitor.getByText('Thank you',{exact:true}).waitFor()
+      assert.equal(await visitor.getByText('Create my own version').count(),0)
+    }finally{await visitor.close();await page.bringToFront()}
+    await page.getByText('Response to review').waitFor()
+    await page.getByRole('button',{name:'Outstanding returns 2'}).waitFor()
+    const open=()=>page.locator('.record-row').filter({hasText:'Owner-only-17'}).getByRole('button',{name:'Review update'}).click()
+    await open()
+    assert.equal(await page.getByRole('textbox',{name:'Kit Reference',exact:true}).inputValue(),'Owner-only-17')
+    assert.equal(await page.getByRole('combobox',{name:'Returned',exact:true}).inputValue(),'yes')
+    await press('Cancel')
+    await page.getByRole('button',{name:'Outstanding returns 2'}).waitFor()
+    await open()
+    await press('Save changes')
+    await page.getByRole('button',{name:'All entries 2'}).waitFor()
+    await press('Outstanding returns 1')
+    await page.getByText('Owner-only-21',{exact:true}).waitFor()
+    assert.equal(await page.getByText('Owner-only-17',{exact:true}).count(),0)
+    assert.equal(count(),calls)
+  },3)
 })

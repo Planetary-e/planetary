@@ -1,0 +1,16 @@
+{
+  "program": {
+    "version": 1,
+    "runtime": "records-1",
+    "code": "{\"purpose\":\"Track workshop kit returns. The organiser supplies the private kit reference. Borrowers answer only whether they returned their kit. Outstanding returns are reported as No. Missing replies require separate checking.\",\"views\":[{\"title\":\"Outstanding returns\",\"show\":[\"kitReference\",\"returned\"],\"where\":{\"field\":\"returned\",\"op\":\"is\",\"value\":false}},{\"title\":\"All returns\",\"show\":[\"kitReference\",\"returned\"]}],\"guest\":[\"returned\"]}",
+    "name": "Kit returns",
+    "fields": {
+      "kitReference": "string",
+      "returned": "boolean"
+    }
+  },
+  "example": {
+    "kitReference": "KIT-014",
+    "returned": false
+  }
+}
