@@ -1,7 +1,8 @@
 import {shape} from '../tools/contract.ts'
+import {pastedRows} from '../tools/pasted-rows.ts'
 import {projectRows} from '../tools/record-view.ts'
 import {hour,requireThat} from '../policy.ts'
-import {execute,preview,type Inputs} from '../tools/software.ts'
+import {execute,preview,type Definition,type Inputs} from '../tools/software.ts'
 import {conversationText,type ProjectTurn} from './mac-roles.ts'
 import {fingerprint} from './sheets.ts'
 
@@ -53,10 +54,33 @@ export async function replay(pair:ProjectTurn[],message:string,code:string,name:
   return {proposed,sources:pair.map(fingerprint)}
 }
 
+// The Mac composer flattens newlines before sending. Accept a complete
+// single-word-per-cell table at the end of a question, without changing
+// what is sent or rerouting private numeric spreadsheet operations.
+function recordSuffix(message:string):Inputs[]|undefined{
+  const words=message.trim().split(/\s+/)
+  const start=words.findIndex(word=>word.includes(',')&&!word.endsWith(','))
+  if(start<1||start+2>=words.length||words.length-start>101)return
+  const headers=words[start].split(',')
+  if(headers.length>5||new Set(headers).size!==headers.length||
+    !headers.every(k=>/^[A-Za-z][A-Za-z0-9_]{0,23}$/.test(k)&&!(k in Object.prototype)&&k!=='prototype'))return
+  const cells=words.slice(start+1).map(word=>word.split(','))
+  if(!cells.every(row=>row.length===headers.length&&row.every(s=>s&&!/["\[\]]/.test(s))))return
+  const fields:Definition['fields']={}
+  for(const [index,name] of headers.entries()){
+    const column=cells.map(row=>row[index])
+    fields[name]=column.every(s=>s==='true'||s==='false')?'boolean':
+      column.every(s=>/^-?(0|[1-9]\d*)(\.\d+)?$/.test(s)&&String(Number(s))===s)?'number':'string'
+  }
+  return pastedRows(fields,[headers,...cells].map(row=>row.join('\t')).join('\n'))
+}
+
 export function batch(message:string):Inputs[]|undefined{
   const open=message.indexOf('['),end=message.lastIndexOf(']')
-  if(open<0||end<=open||Buffer.byteLength(message)>4800)return
+  if(Buffer.byteLength(message)>4800)return
   try{
+    if(open<0&&end<0)return recordSuffix(message)
+    if(open<0||end<=open)return
     const rows=JSON.parse(message.slice(open,end+1))
     if(Array.isArray(rows)&&rows.length>1&&rows.length<=100&&
       rows.every(row=>row&&typeof row==='object'&&!Array.isArray(row)))return rows

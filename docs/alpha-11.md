@@ -17,13 +17,27 @@ Keep the active project and local session open for this rehearsal. Invitations l
 
 ## From an answer to a reusable view
 
-Try a fictional project with the same approved ChatGPT route. Ask “Which parcels weigh below four? Just references.” with each of these batches in three separate messages. This narrow preview needs structured rows in the conversation. These are sample inputs, separate from the study.
+Use fictional data and the same approved ChatGPT route. Ask “Which parcels weigh below four? Just references.” followed by the first range below. Repeat with the second and then the third range in the same project. Send each question and range together. These messages go to the selected model.
 
 ```text
-[{"parcel":"A","mass":2},{"parcel":"B","mass":6}]
-[{"parcel":"C","mass":8},{"parcel":"D","mass":3}]
-[{"parcel":"E","mass":1},{"parcel":"F","mass":4}]
+parcel,mass
+PX1,1
+PY1,7
 ```
+
+```text
+parcel,mass
+PX2,2
+PY2,8
+```
+
+```text
+parcel,mass
+PX3,3
+PY3,9
+```
+
+Use simple column names and one word or number per cell, without spaces around the commas. The question comes first. The ordinary private numeric spreadsheet route remains separate. These example messages were tested with a scripted provider in the browser. The live study used structured JSON batches.
 
 Read each answer in the conversation. If **Actions · Review suggestion** appears, open project actions and check the rule, especially whether four is included. Dismiss it if wrong. **Keep this tool** starts with no entries. Use **Check a spreadsheet** on an active records tool. Copy a range with its exact headers, for example the following tab-separated cells. With the intended rule only G should appear.
 

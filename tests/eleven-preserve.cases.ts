@@ -2,7 +2,7 @@ import {pastedRows} from '../src/tools/pasted-rows.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {projectWork} from '../src/eight/work.ts'
-import {reviewView,recent} from '../src/eight/tool-discovery.ts'
+import {batch,reviewView,recent} from '../src/eight/tool-discovery.ts'
 import type {ProjectTurn} from '../src/eight/mac-roles.ts'
 import {projectRows} from '../src/tools/record-view.ts'
 import {personal} from '../scripts/eleven-personal.ts'
@@ -83,4 +83,18 @@ test('A clipboard check uses all or none of the range, without executing pasted 
       '9007199254740993\tX\tno','1\t"hello\ttrue'].map(bad=>headers+sample+bad)]){
     assert.throws(()=>pastedRows(fields,s))
   }
+})
+
+test('Plain tabular conversations retain identifiers and replay the same approved operation',async()=>{
+  const question=(n:number)=>'Which parcels weigh below four? parcel,mass X'+n+','+n+' Y'+n+',7'
+  const turns=pair.map((t,i)=>({...t,message:question(i+1)}))
+  const view=await reviewView(turns,question(3),'X3',JSON.stringify(rule),signal)
+  assert.deepEqual(view.program.fields,{parcel:'string',mass:'number'})
+  assert.deepEqual(projectRows(view.program,{rows:batch('New batch parcel,mass Z,4 Q,2')!})[0].rows,[{parcel:'Q',mass:2}])
+  assert.deepEqual(batch('Which? ref,seen 001,true 002,false'),[{ref:'001',seen:true},{ref:'002',seen:false}])
+  for(const text of ['a,b X,1','a,a X,1 Y,2','__proto__,a X,1 Y,2','a,b "X",1 Y,2','a,b X,1 Y,',
+    'a,b X,1 Y,2 extra','a,b X,1 Y,2,3','a,b X,1 Y,2 [','a,b X,1 Y,2 Z,','a,b X,1 Y,2 K,foo bar']){
+    assert.equal(batch('Question '+text),undefined)
+  }
+  await assert.rejects(reviewView(turns,question(3).replace('X3,3','X3,3kg'),'X3',JSON.stringify(rule),signal))
 })
