@@ -1,7 +1,8 @@
-import {useState} from 'react'
+import {useEffect,useState} from 'react'
 import type {Invitation as Guest} from '../src/eight/record-guest.ts'
 import type {SoftwareBook, SoftwareAction} from '../src/eight/software.ts'
 import type {Inputs, Definition} from '../src/tools/software.ts'
+import {pastedRows} from '../src/tools/pasted-rows.ts'
 import {layout,projectRows,records,firstViewChange} from '../src/tools/record-view.ts'
 import {SymbolIcon as Icon} from './mac-art.tsx'
 import './mac-records.css'
@@ -145,6 +146,46 @@ function Editor({active,act,index,initial,cancel,guest}:{initial:Inputs,index?:n
   </form>
 }
 
+function PasteRange({active}:{active:Installation}){
+  const {program,until}=active
+  const [expired,expire]=useState(false)
+  useEffect(()=>{
+    const timer=setTimeout(()=>{set('');expire(true)},Math.max(0,until-Date.now()))
+    return ()=>clearTimeout(timer)
+  },[until])
+  const [text,set]=useState('')
+  const [open,expand]=useState(false)
+  const [view,select]=useState(0)
+  if(expired||Date.now()>=until)return null
+  const {views}=layout(program)
+  function check(){
+    if(!text)return
+    try{
+      const rows=pastedRows(program.fields,text)
+      return {total:rows.length,result:projectRows(program,{rows})[view]}
+    }catch{return}
+  }
+  const preview=check()
+  return <div className="record-paste">
+    <button aria-expanded={open} onClick={()=>{expand(!open);set('');select(0)}}>{open?'Clear and close':'Check a spreadsheet'}</button>
+    {open&&<div className="exec-form">
+      <small>Only on this device. These rows stay separate from saved entries.</small>
+      <label>Paste cells including these column headers
+        <code>{Object.keys(program.fields).join(' · ')}</code>
+        <textarea autoFocus autoComplete="off" autoCorrect="off" spellCheck={false} rows={4} value={text}
+          onChange={event=>set(event.target.value)} />
+      </label>
+      {views.length>1&&<label>Apply view<select value={view} onChange={e=>select(Number(e.target.value))}>
+        {views.map(({title},i)=><option value={i} key={i}>{title}</option>)}
+      </select></label>}
+      {text&&(preview?<div className="record-list">
+        <strong role="status">{preview.result.title} · {preview.result.rows.length} of {preview.total}</strong>
+        {preview.result.rows.map((row,i)=><div className="record-row" key={i}><Values row={row}/></div>)}
+      </div>:<small role="alert">Check the headers and all cells. Use up to 100 complete rows (16 KB), tabs between columns, plain decimals and yes or no for choices.</small>)}
+    </div>}
+  </div>
+}
+
 function Revision({active,draft}:Props){
   const {name,fields}=active.program
   const spec=layout(active.program)
@@ -197,6 +238,7 @@ export function Records({active,act,guest,draft}:Props){
         {!!rows.length&&<input type="search" aria-label="Search this view" placeholder="Search this view" value={query} onChange={e=>{search(e.target.value);confirm(undefined)}}/>}
         {!guest&&<button className="primary" onClick={()=>write({initial:{}})}><Icon name="plus"/>Add entry</button>}
       </div>
+      {!guest&&<PasteRange active={active}/>}
       {!items.length?<small role="status">{!rows.length?'Your first entry will appear here.':query?'No matches in this view.':'No entries in this view yet.'}</small>:
         <div className="record-list">
           {Array.from(groups,([title,entries])=><div key={title}>

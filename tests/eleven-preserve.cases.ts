@@ -1,3 +1,4 @@
+import {pastedRows} from '../src/tools/pasted-rows.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {projectWork} from '../src/eight/work.ts'
@@ -69,4 +70,17 @@ test('Empty batches must be explicit, unambiguous and consistent with the propos
   assert(tool.learnedFrom)
   await assert.rejects(reviewView(pair,text.replace('X4','NONE'),'NONE',JSON.stringify(rule),signal))
   await assert.rejects(reviewView(pair,text.replace('mass":4','mass":1'),'NONE',JSON.stringify(rule),signal))
+})
+
+test('A clipboard check uses all or none of the range, without executing pasted content',()=>{
+  const fields={parcel:'string',mass:'number',booked:'boolean'} as const
+  const headers='mass\tparcel\tbooked\r\n'
+  const sample='3.7\t=SUM(1)\tYES\r\n'
+  assert.deepEqual(pastedRows(fields,headers+sample),[{parcel:'=SUM(1)',mass:3.7,booked:true}])
+  for(const s of ['mass\tmass\tbooked\n1\t2\tyes','mass\tparcel\tother\n1\tB\tfalse',
+    headers,headers+sample.repeat(101),headers+'1\t'+'é'.repeat(450)+'\ttrue\n'+('3\t'+'é'.repeat(450)+'\tyes\n').repeat(19),
+    ...['\tX\tyes','1\tX','1e9\tX\tno','3kg\tX\tyes','0\tX\t?','0\t\ttrue','1\tX\tno\tmore',
+      '9007199254740993\tX\tno','1\t"hello\ttrue'].map(bad=>headers+sample+bad)]){
+    assert.throws(()=>pastedRows(fields,s))
+  }
 })

@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 11 · Preserve the answer and reuse the operation
+
+[EXP-161](experiments/EXP-161.md) recorded 16/16 exact for both direct Astra and full dispatch. Three unsolicited suggestions worked on new batches after simulated approval. Direct inference took about a quarter of the time. Owners can check fresh spreadsheet cells locally without adding entries. [Try the synthetic example](alpha-11.md#from-an-answer-to-a-reusable-view). Unstructured discovery and real savings remain open.
+
 ## Alpha 11 · A generated guest interaction
 
 [EXP-160](experiments/EXP-160.md) used an explicit workshop request. Astra composed two views and a guest field. In the local replay, owner review changed the outstanding count from two to one without adding a duplicate. Four live authoring calls, no inference at reuse, no real participants.
