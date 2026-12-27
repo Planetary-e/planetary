@@ -2,6 +2,8 @@
 
 **Expand people’s capacity to cooperate.**
 
+Someone with only a smartphone should be able to own their intelligence and participate fully. Someone with several devices should be able to [choose where each project lives](docs/decisions/143-project-homes.md) and continue it from another authorized device. The owner keeps control over their knowledge, software and relationships in either case.
+
 Planetary is the People’s Network, an open, decentralized network we are building in Europe for people everywhere. It should help anyone find the right people, combine knowledge and resources, agree on commitments and see them through.
 
 A person should be able to make progress alone, gain something by working with a second person and benefit as relationships grow. An invitation should help the recipient even if they never join. Joining later must be voluntary, with a choice about which work to carry forward.

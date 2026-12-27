@@ -23,6 +23,8 @@ This installation uses a separate folder in your Library under Application Suppo
 
 ## Work with developers
 
+The [two-device trial](project-homes.md) adds projects that live on the phone and one separately controlled Mac project in the same list. This is a separate development build.
+
 The goal is to start development inside Planetary on iPhone, follow the work on the Mac node, steer it, stop it and review proposed changes in the same conversation. [Native development rehearsal](alpha-7-mobile.md#development-rehearsal) covers just a source search and reversible label change in Simulator. Build 1204 has no physical phone access.
 
 The following optional Mac handoff requires a separate coding session. It cannot satisfy the phone workflow. The feedback draft is also manual.

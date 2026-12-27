@@ -1,12 +1,14 @@
 # Alpha 7 · Native companion rehearsal
 
+[Native companion v3](project-homes.md) adds a project list, offline phone storage and a Mac project editor. The original workshop and source checks below remain separate regressions.
+
 Use fictional and approved public material only. Physical access remains locked. The [Alpha 6 desktop companion](alpha-6-mobile.md) can review one saved synthetic project on the computer.
 
 ## Development rehearsal
 
 **Native companion v2** adds a simulator-only development session. The acceptance target is one owner using Planetary throughout, from the first request to reviewing the result. The current slice can search and change static JSX labels in one public Mac source file. It cannot yet solve an arbitrary development task or work from a physical phone.
 
-From the repository on a Mac with the prerequisites below and public commit `e5c863a759c4ae030e9be031f428a5dce4444a69` available locally, use `bash scripts/seven-mobile-check.sh --interactive` for the manual rehearsal. A fresh simulator, project and copy of `web/mac-workspace.tsx` last for five minutes. Do not enter private information. The launcher removes the disposable project and copy on exit.
+From the repository on a Mac with the prerequisites below and public commit `e5c863a759c4ae030e9be031f428a5dce4444a69` available locally, use `bash scripts/seven-mobile-check.sh --interactive` for the manual rehearsal. Open **Planetary development** and choose **Review or change a label**. A fresh simulator, project and copy of `web/mac-workspace.tsx` last for five minutes. Do not enter private information. The launcher removes the disposable project and copy on exit.
 
 1. In Planetary, type **Find “project”** to locate static labels. The summary includes up to three source locations.
 2. Type **Change “New project” to “Start a project”**. Review the changed lines and expand **Full patch**. Revise by submitting a new change or choose **Discard**. The checks cover TSX syntax and Git applicability only.

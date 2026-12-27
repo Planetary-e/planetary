@@ -1,5 +1,11 @@
 # Engineering progress
 
+## Alpha 12 · One owner across devices
+
+[Decision 143](decisions/143-project-homes.md) separates project ownership, execution and control. In the [Native companion v3 trial](project-homes.md), the first runs stalled after one of nine expected commands. The navigation path reset during the opening read. Keeping the selected project in explicit state allowed all nine commands to complete. The test stopped one Mac worker and launched another. The second finished syntax checks on 67 public TSX files at `e5c863a` with the simulated phone app terminated. The app reopened the result, marked the Mac step complete and later edited one of two local projects with the Mac session closed. The encrypted Mac project reopened with its step and update. The two synthetic marker texts remained in their respective stores.
+
+The extended run completed twelve commands. It also opened the project's source editor, reviewed a proposed label change and discarded it without changing the source. The standalone edit test separately applied and reversed a patch. The phone used an iPhone 18 Pro simulator, Swift actions, a temporary container bridge and synthetic pairing. The loopback peer channel and Mac worker were real. The Xcode simulator and unsigned offline device builds compiled. No physical deployment, live inference, open-ended programming, private data, real conversations or time savings were tested.
+
 ## Alpha 12 · Start inside Planetary
 
 The [development rehearsal](alpha-7-mobile.md#development-rehearsal) exercised a native iOS Simulator client and a disposable Mac node. A static source search and label edit produced a checked patch. The request and patch survived terminating and relaunching the phone client within one session. Applying and reversing the change restored the original source bytes. Both patches survived reopening the encrypted test project. The test drove the Swift actions with synthetic pairing and no inference. Physical connectivity, open-ended coding and human use remain unverified. The earlier desktop handoff is an optional integration.

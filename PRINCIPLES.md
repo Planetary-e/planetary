@@ -6,6 +6,8 @@ These principles express Planetary's vision. The implementation choices below ar
 
 ## 01 · The agent evolves with its owner
 
+**One experience across devices.** Start on the device you have. A phone can hold its own projects and control work on another node. Keep familiar actions in the same place, show the project's home and explain device limits. Changing screens must never silently move knowledge, authority or execution. See [Decision 143](docs/decisions/143-project-homes.md).
+
 An agent learns from conversations, personal documents, corrections, actions and collaborations. It builds and revises its own *harness*, the tools, instructions and processes it uses to achieve goals. The owner can inspect, test and reverse changes. An agent cannot grant itself new permissions.
 
 ## 02 · Knowledge takes many forms
