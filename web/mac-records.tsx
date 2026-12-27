@@ -8,7 +8,7 @@ import {SymbolIcon as Icon} from './mac-art.tsx'
 import './mac-records.css'
 
 export type {Guest}
-type Props={chat?:SoftwareBook['chat'],active:NonNullable<SoftwareBook['active']>,act:(action:SoftwareAction)=>void,guest?:Guest,draft?:(value:string)=>void}
+type Props={daily?:boolean,chat?:SoftwareBook['chat'],active:NonNullable<SoftwareBook['active']>,act:(action:SoftwareAction)=>void,guest?:Guest,draft?:(value:string)=>void}
 const label=(key:string)=>key.replace(/_/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^[a-z]/,s=>s.toUpperCase())
 const display=(value:Inputs[string])=>typeof value==='boolean'?value?'Yes':'No':String(value)
 function disclosure(fields:Definition['fields'],guest:string[]){
@@ -238,7 +238,7 @@ function ConversationUpdates({active,act,chat}:Props){
   </section>
 }
 
-export function Records({active,act,guest,draft,chat}:Props){
+export function Records({daily,active,act,guest,draft,chat}:Props){
   const [choice,choose]=useState(0)
   const [query,search]=useState('')
   const [edit,write]=useState<{index?:number,initial:Inputs}>()
@@ -262,8 +262,8 @@ export function Records({active,act,guest,draft,chat}:Props){
     <p>{spec.purpose}</p>
     {edit?<Editor active={active} act={act} guest={request?guest:undefined} {...edit} cancel={()=>write(undefined)}/>:<>
       {!guest&&<ConversationUpdates active={active} act={act} chat={chat}/>}
-      {spec.guest&&chat?.id&&<small>Stop chat suggestions before inviting a guest.</small>}
-      {spec.guest&&!chat?.id&&<Invitation active={active} act={act} guest={guest} fields={spec.guest}
+      {!daily&&spec.guest&&chat?.id&&<small>Stop chat suggestions before inviting a guest.</small>}
+      {!daily&&spec.guest&&!chat?.id&&<Invitation active={active} act={act} guest={guest} fields={spec.guest}
         review={()=>write({initial:guest?.reply??{}})}/>}
       <div role="group" aria-label="Views" className="record-tabs">
         {views.map(({title,rows},i)=><button key={i} aria-pressed={i===choice} onClick={()=>{choose(i);search('');confirm(undefined)}}>

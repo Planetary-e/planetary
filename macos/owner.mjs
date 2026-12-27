@@ -14,17 +14,18 @@ if (lstatSync(root).mode & 0o077) process.exit(1)
 process.env.PLANETARY_RECOVERY_DIR = join(root, 'recovery')
 process.env.PLANETARY_RECOVERY_WITNESS_DIR = join(root, 'witness')
 process.env.PLANETARY_RUNTIME = join(root, 'workspace')
-const {connect} = localOptions()
+const daily = process.argv.includes('--daily')
+const connect = daily ? async()=>{throw Error('Public workspace only')} : localOptions().connect
 const personal = process.argv.includes('--personal')
 const setup = {}
-if(personal){
+if(personal&&!daily){
   const prior = join(root,'..','Mac Preview','workspace','node-a','peer-first-owner')
   if(existsSync(join(prior,'chatgpt','session')))setup.macConnection=()=>macPlan(prior)
 }else{
   const owner=nodeDirectory('a','first-owner')
   try{setup.chat=macPlan(owner)}catch{setup.chat=occupiedPlan()}
 }
-const app = await firstOwner(undefined, true, {}, undefined, {connect,disableCompanion:true}, undefined, setup, personal,{outbox:()=>personalMail(root)})
+const app = await firstOwner(undefined, true, {}, undefined, {connect,disableCompanion:true}, undefined, setup, personal,daily?{daily:true}:{outbox:()=>personalMail(root)})
 // The private pipe replaces the browser launcher. No reusable URL on disk.
 unlinkSync(app.launcher)
 let stopping = false

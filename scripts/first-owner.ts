@@ -28,11 +28,15 @@ import { runtime,nodeDirectory,writeLauncher } from '../src/runtime.ts'
 import { changeStudy,preview,studyView,type Pending,type PersonalResult } from '../src/tools/personal-advice.ts'
 import { change,display,expiration,fresh,type Services } from '../src/objective/workspace.ts'
 
-export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:Services={},pair?:Consultation,options?:Options,draftEngine?:DraftEngine,setup?:Setup,personal=false,actions:Pick<Parameters<typeof execution>[0],'outbox'|'lookup'|'worker'>&{rehearseQuickReplies?:true,rehearseStrategy?:(route:string)=>import('../src/eight/strategy.ts').Strategy}={}) {
+import {publicBrief} from '../src/eight/public-brief.ts'
+
+export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:Services={},pair?:Consultation,options?:Options,draftEngine?:DraftEngine,setup?:Setup,personal=false,actions:Pick<Parameters<typeof execution>[0],'outbox'|'lookup'|'worker'>&{daily?:true,rehearseQuickReplies?:true,rehearseStrategy?:(route:string)=>import('../src/eight/strategy.ts').Strategy}={}) {
   requireThat(!options||alpha4&&!pair)
+  const daily=actions.daily
+  requireThat(!daily||personal&&options?.disableCompanion&&!actions.outbox&&!pair)
   const comparison=privateComparison()
   const name='first-owner'
-  const store=firstStore(name,Date.now,personal)
+  const store=firstStore(name,Date.now,personal,!!daily)
   if(alpha4&&!store.workspace())store.saveWorkspace(fresh(Date.now(),personal))
   requireThat(!setup||!!options)
   let meter:Meter|undefined
@@ -86,7 +90,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
       revision=randomUUID()
     }
   })
-  const queue=personal?execution({...actions,chatRoute:()=>{
+  const queue=personal?execution({...actions,daily:!!daily,chatRoute:()=>{
     // EXP-166 missed the quality gate. Only the injected browser rehearsal
     // enables this setting. No HTTP, environment or saved preference switch.
     if(!actions.rehearseQuickReplies)return undefined
@@ -94,6 +98,9 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
     return s&&!s.unavailable&&s.config.macChat&&s.config.prefs.share!=='public'?s.config.routes.planning?.id:undefined
   },state:()=>workspace()!,roles:assignments,storage:store.executionStore(),
     available:()=>!closed&&!active&&connections?.state().mode==='off'&&(!agent?.status()||agent.status()?.ms!==undefined)}):undefined
+  const briefing=daily?publicBrief(store.briefStore(),{
+    available:()=>!closed&&!active&&connections?.state().mode==='off'
+  }):undefined
   meter=queue?.meter
   const attached=()=>({connections:connections?.state(),paired:(pair||connections?.session())?true:undefined})
   const seven=!eight&&!!connections&&process.env.PLANETARY_SEVEN==='1'
@@ -115,7 +122,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
     const row=state?.goals.find(g=>g.id===project)
     requireThat(state?.personal&&row&&state.selected===project&&!row.closed)
     const thread=row.thread??=[]
-    // Tool state is device-only, outside the transcript and portable backup.
+    // Tools stay outside the transcript. Only reviewed, paused definitions and eligible state travel in public snapshots.
     const analysis=turn.work?.sheet??turn.work?.software
     if(turn.work){
       delete turn.work.software
@@ -138,7 +145,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
       view.resources.dependency==='gemma'&&work?.confirmed&&!work.closed&&!work.grounding?.blocked&&
       !work.answer?.held&&!work.catchUp.conflicts.length&&work.plan.mode!=='reconsider'
     const sources=canThink&&work&&(!view.resources.memory||view.resources.memory==='gemma')?draftSources(work):[]
-    return {revision,...attached(),view,node:agent?{enabled:!!assignments(),job:agent.status()}:undefined,eight:eight?.status(),recovery:pair?undefined:store.recoveryState(),canThink:canThink||undefined,draftSources:sources.length?sources:undefined}
+    return {revision,...attached(),view,node:agent?{daily,enabled:!!assignments(),job:agent.status()}:undefined,eight:eight?.status(),recovery:pair?undefined:store.recoveryState(),canThink:canThink||undefined,draftSources:sources.length?sources:undefined}
   }
   const server=createServer(async (req,res)=>{
     try{
@@ -161,6 +168,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         res.end()
         return
       }
+      const brief=path==='/api/public-brief'&&briefing
       const library=path==='/api/tools'&&req.method==='GET'
       const executing=queue&&(path==='/api/execution'||library)
       const objectives=alpha4&&path==='/api/objectives'
@@ -168,8 +176,14 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
       const recovery=alpha4&&!pair&&path==='/api/recovery'&&req.method==='POST'
       const assisting=eight&&path==='/api/assist'&&req.method==='POST'
       const reasoning=seven&&path==='/api/reasoning'&&req.method==='POST'
-      requireThat((executing||local||objectives||managing||recovery||reasoning||assisting||!eight&&path==='/api/first')&&req.headers.authorization==='Bearer '+token)
+      requireThat((brief||executing||local||objectives||managing||recovery||reasoning||assisting||!eight&&path==='/api/first')&&req.headers.authorization==='Bearer '+token)
       if(agent)res.setHeader('Cache-Control','no-store')
+      if(brief&&req.method==='GET'){
+        requireThat(req.headers['x-planetary-revision']===revision&&connections?.state().mode==='off')
+        res.setHeader('Content-Type','application/json')
+        res.end(JSON.stringify(brief.snapshot()))
+        return
+      }
       if(executing&&req.method==='GET'){
         requireThat(req.headers['x-planetary-revision']===revision&&connections?.state().mode==='off')
         res.setHeader('Content-Type','application/json')
@@ -200,6 +214,20 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         // exact session the owner saw, never for a replacement device.
         const revoke=managing&&command.kind==='disconnect'&&typeof command.grant==='string'&&command.grant===connections.state().grant
         requireThat(!closed&&(expected===revision||revoke),'This view has changed. Reload before continuing.')
+        if(brief){
+          shape(data,'command,revision')
+          requireThat(!active&&!res.destroyed&&connections?.state().mode==='off')
+          res.setHeader('Content-Type','application/json')
+          res.end(JSON.stringify(brief.change(command)))
+          return
+        }
+        // Public installation. Keep participation and general network jobs unavailable
+        // even to clients that bypass the desktop controls.
+        if(daily){
+          requireThat(!managing&&!(objectives&&command.kind==='letter')&&!(executing&&(command.op==='add'||command.software?.kind==='invite'))&&
+            !(assisting&&['server','attachMac'].includes(command.request?.op)),
+            'External actions are unavailable in the public workspace.')
+        }
         if(executing){
           shape(data,'command,revision')
           requireThat(!active&&!res.destroyed&&connections?.state().mode==='off')
@@ -299,9 +327,13 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
             command.kind==='createBackup'?'approved,excluded,kind':'approved,kind')
           let delivery
           switch(command.kind){
+            case 'createPortable':delivery=store.portableBackup();break
             case 'createBackup':delivery=store.backup(command.excluded,command.follow===true);break
             case 'revokeBackup':store.revokeBackup();break
-            case 'restoreBackup':store.restore(command.archive,command.code,command.review);queue?.clear();eight?.reset();break
+            case 'restoreBackup':
+              if(store.restore(command.archive,command.code,command.review)==='portable')queue?.reloadRestored()
+              else{queue?.clear();eight?.reset()}
+              break
             default:throw new Blocked('Unknown recovery operation.')
           }
           clearPending()
@@ -423,7 +455,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
               onFinding:result=>{finding={...(command.kind==='useReader'?{quick:true as const}:{}),question:command.question,broader:command.broader===true,labels:command.labels===true,topics:command.topics,result}},onProposal:claim=>{proposal={claim,input:command.input}},onReview:result=>{review={result,action:command}}})
             requireThat(!signal.aborted&&revision===issued)
             if(command.kind==='clearThread')queue?.forgetNegotiation(command.project)
-            if(command.kind==='erase'){queue?.clear();eight?.reset(true)}
+            if(command.kind==='erase'){briefing?.clear();queue?.clear();eight?.reset(true)}
             store.saveWorkspace(next)
             if(state.selected!==workspace()?.selected)queue?.stopWatching()
             queue?.reconcile()
@@ -574,9 +606,11 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
   const launcher=resolve(runtime(),'first-owner.html')
   writeLauncher(launcher,'<!doctype html><meta name="referrer" content="no-referrer"><title>Planetary</title><a href="'+url+'">Open the fictional workspace</a>')
   queue?.start()
+  briefing?.start()
   return {url,launcher,async close(){
     if(closed)return
     closed=true
+    briefing?.close()
     clearPending()
     comparison.erase()
     eight?.close()

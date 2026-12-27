@@ -7,6 +7,7 @@ import {hybrid,localNames,localModel,macRoles} from '../src/eight/mac-roles.ts'
 import {useNodeAgent,AgentThread,type NodeSession} from './mac-agent.tsx'
 import {useEffect,useRef,useState} from 'react'
 import type {Assistance,AssistAction,Reply} from '../src/eight/assistant.ts'
+import {PublicBrief} from './public-brief.tsx'
 import {resumeOrder,type ObjectiveAction} from '../src/objective/contract.ts'
 import {Conversation,onHold} from './mac-conversation.tsx'
 import type {ObjectiveProps} from './objective.tsx'
@@ -35,7 +36,7 @@ function ProjectIcon({index}:{index:number}){
 export function MacWorkspace(props:Props){
   const {view,send,busy,info,connected,clearTemporary,node}=props
   const {current:w,goals}=view
-  const [page,go]=useState<Page>(node&&w?'project':'today')
+  const [page,go]=useState<Page>(node&&!node.daily&&w?'project':'today')
   const [entry,showTool]=useState<ToolEntry>()
   const [panel,setPanel]=useState<Panel>()
   const [collapsed,collapse]=useState(false)
@@ -98,8 +99,10 @@ export function MacWorkspace(props:Props){
   const bypass=normal?.project===key&&normal.text===text
   const intent=node&&work&&!connected&&!work.closed&&!bypass?followIntent(text,wording?.project===work.id?wording.frames:[]):undefined
   const privateTable=node&&work&&!connected&&!work.closed&&numericTable(text)
-  const action=privateTable?'Run table on this Mac':intent?'Review follow-ups on this Mac':usingPlan?direct.ready?'Send to ChatGPT':work?'Use ChatGPT':'Start project':chatting?'Ask the Talker':useLocal?custom?'Ask with Custom':'Ask Gemma on this Mac':!work?'Start project':ask?'Review request':'Continue'
-  const placeholder=chatting?'Ask about progress or a term…':!work?'What would you like to accomplish?':useLocal?'Message Planetary…':ask?'What would you like help with?':'Ask about your records or add a next step…'
+  const offlineUpdate=node?.daily&&work&&!custom&&!cloud&&!useLocal&&!ask&&!intent&&!privateTable
+  const saveUpdate=offlineUpdate&&!text.trim().endsWith('?')
+  const action=saveUpdate?'Save update':offlineUpdate?'Search this project':privateTable?'Run table on this Mac':intent?'Review follow-ups on this Mac':usingPlan?direct.ready?'Send to ChatGPT':work?'Use ChatGPT':'Start project':chatting?'Ask the Talker':useLocal?custom?'Ask with Custom':'Ask Gemma on this Mac':!work?'Start project':ask?'Review request':'Continue'
+  const placeholder=offlineUpdate?'Add a short update or ask about project records…':chatting?'Ask about progress or a term…':!work?'What would you like to accomplish?':useLocal?'Message Planetary…':ask?'What would you like help with?':'Ask about your records or add a next step…'
 
   async function chatGPT(){
     if(!info||local.running||busy||connected)return
@@ -257,6 +260,21 @@ export function MacWorkspace(props:Props){
     if(!work)return act({kind:'new',goal:value,criterion:''})
     if(usingPlan)return direct.submit()
     if(ask)return request(text.trim())
+    if(saveUpdate){
+      if(value.length>200){
+        if(await send({kind:'saveDocument',project:work.id,name:'Update '+new Date().toISOString().replace(/[:.]/g,'-')+'.md',text})){
+          edit('')
+          open('context')
+        }
+        return
+      }
+      if(await send({kind:'record',attached:true,text:value,topic:'project update',category:'observation',
+        source:'Project conversation',days:30,replace:'',approved:true})){
+        search('')
+        edit('')
+      }
+      return
+    }
     if(props.reply?.result)clearTemporary()
     search(value)
     edit('')
@@ -296,6 +314,9 @@ export function MacWorkspace(props:Props){
       <button className="quiet" onClick={()=>{choose('records');more(false)}}>My records</button>
       {roles.map(r=><button key={r.role} className="quiet" onClick={()=>{choose(r.role);more(false)}}>{r.label}</button>)}
     </div>}
+    {node?.daily&&page==='createTool'&&!usingPlan&&!useLocal&&<small>Choose an available AI option to build a new tool. With AI off, Return saves the idea as a project. Saved tools can still run.</small>}
+    {offlineUpdate&&<small>{saveUpdate?oneLine(text).length>200?'Return saves this as a project document.':'Return saves a project note for 30 days. End with ? to search.':
+      'Return searches your records.'}</small>}
     {local.error&&<small role="alert">{local.error}</small>}
     {pasteWarning&&<small role="alert">That paste would be cut off. Nothing was pasted. Use a smaller sample or run an approved tool in Actions.</small>}
     {privateTable?<small>Only on this Mac · Use the approved project tool</small>:intent?.kind==='read'&&(intent.reviewOnly||intent.tested)?<small>
@@ -331,6 +352,7 @@ export function MacWorkspace(props:Props){
                 {!!pending.length&&<span className="count end">{pending.length}</span>}</button>
               {node&&!connected&&<button className={page==='tools'?'active':''} onClick={()=>navigate('tools')}><Icon name="apps"/>Tools &amp; apps</button>}
               <button onClick={()=>open('people')}><Icon name="people"/>People</button>
+              {node?.daily&&<button onClick={()=>open('backup')}><Icon name="lock"/>Backup & recovery</button>}
               <button onClick={()=>open('memory')}><Icon name="book"/>Memory</button>
               <div className="navhead">Projects</div>
               {first&&<span className="no-projects">Your projects will appear here.</span>}
@@ -341,7 +363,7 @@ export function MacWorkspace(props:Props){
               </button>)}
             </nav>
             <button className="user" aria-label="Settings" onClick={()=>open('settings')}>
-              {node?<><Mark/><span className="grow"><strong>Personal node</strong><small>On this Mac</small></span></>:<><img alt="" className="avatar" src={portrait}/><span className="grow"><strong>Inés Vidal</strong><small>Fictional workspace</small></span></>}<Icon name="sliders"/>
+              {node?<><Mark/><span className="grow"><strong>{node.daily?'Public workspace':'Personal node'}</strong><small>{node.daily?'Running on this Mac':'On this Mac'}</small></span></>:<><img alt="" className="avatar" src={portrait}/><span className="grow"><strong>Inés Vidal</strong><small>Fictional workspace</small></span></>}<Icon name="sliders"/>
             </button>
           </aside>
           <main id="main" inert={menu}>
@@ -374,9 +396,13 @@ export function MacWorkspace(props:Props){
                   <div className="date">{welcome?'Welcome to Planetary':today?now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}):'New project'}</div>
                   <h1>{heading}</h1>
                 </div></div>
+                {node?.daily&&<p className="small" style={{marginBlock:14}}>Public or fictional information only. Projects stay on this Mac. Outreach is off.</p>}
                 {composer}
+                {node?.daily&&!connected&&(today||welcome)&&<PublicBrief key={node.revision} node={node}
+                  save={w&&!w.closed?{goal:w.goal,documents:w.documents,write:async(text,name)=>!!await send({kind:'saveDocument',project:w.id,name,text})}:undefined}
+                  insert={!text&&!local.running?resume:undefined}/>}
                 {!today?<>
-                  <p className="small">{node?'Press Return to start a project.':'Start privately, without an account or AI. Use fictional details in this preview.'}</p></>:<>
+                  {!node?.daily&&<p className="small">{node?'Press Return to start a project.':'Start privately, without an account or AI. Use fictional details in this preview.'}</p>}</>:<>
                   <section className="group"><h2>Needs your attention</h2>
                     {pending.map(({id,reason},i)=><button key={id} className="list" onClick={()=>select(id)}>
                       <span className={'tile tone'+(i%2)}><Icon name={reason==='commitment'?'people':reason==='source'?'cal':'plan'}/></span>
@@ -407,7 +433,7 @@ export function MacWorkspace(props:Props){
         </div>
       </fieldset>
     </div>
-    {panel&&<MacPanel emailActions={node&&work&&!connected&&!work.closed?()=>{
+    {panel&&<MacPanel emailActions={node&&!node.daily&&work&&!connected&&!work.closed?()=>{
       close()
       window.dispatchEvent(new CustomEvent('planetary-inbox',{detail:work.id}))
     }:undefined} insert={work&&!work.closed&&!connected&&!local.running&&!onHold(work)?value=>{
@@ -418,6 +444,6 @@ export function MacWorkspace(props:Props){
       setPanel(undefined)
       edit(message)
       field.current?.focus()
-    }:undefined} custom={node&&info&&<ModelChoices info={info} send={send} welcome={props.welcome} reply={props.reply} close={close} access={()=>open('access')}/>} personal={!!node} {...props} key={panel} panel={panel} open={open} close={close} select={select}/>}
+    }:undefined} custom={node&&info&&<ModelChoices info={info} send={send} welcome={props.welcome} reply={props.reply} close={close} access={()=>open('access')}/>} personal={!!node} daily={node?.daily} {...props} connections={node?.daily?undefined:props.connections} key={panel} panel={panel} open={open} close={close} select={select}/>}
   </>
 }

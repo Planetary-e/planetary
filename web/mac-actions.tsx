@@ -242,7 +242,7 @@ export function ProjectActions({entry,closeTool,openTable,showWording,openFollow
         </div>
         {error?<p role="alert">{error}</p>:!list?<p>Opening tool…</p>:!current?<p>This version is no longer available.</p>:
           <fieldset disabled={busy} className="interaction ob ob-column">
-            {entry.kind==='software'&&list.software&&<SoftwarePanel key={list.token} book={list.software} selected={entry.id} guest={list.guest} draft={insert?useResult:undefined}
+            {entry.kind==='software'&&list.software&&<SoftwarePanel daily={node.daily} key={list.token} book={list.software} selected={entry.id} guest={list.guest} draft={insert?useResult:undefined}
               act={software=>void load({op:'software',software,approved:true},list.token)}/>}
             {entry.kind==='sheet'&&list.sheet&&<SheetPanel key={list.token} view={list.sheet} act={sheet=>void analyze(sheet,list.token)}/>}
           </fieldset>}
@@ -293,12 +293,12 @@ export function ProjectActions({entry,closeTool,openTable,showWording,openFollow
               <button className="primary" disabled={!!stale||!list||!text.trim()||!allowed||!Number.isFinite(due)}
                 onClick={approve}>{date?'Schedule '+names[mode].toLowerCase():action}</button></div>
           </div>:<>
-            <div className="exec-buttons">{list?.follow&&<button onClick={()=>showFollow({intent:{kind:'view'}})}>{shortcut?'Review shortcut':'Follow-ups'}</button>}{(['research','outreach','schedule'] as const).map(kind=>
+            <div className="exec-buttons">{list?.follow&&<button onClick={()=>showFollow({intent:{kind:'view'}})}>{shortcut?'Review shortcut':'Follow-ups'}</button>}{!node.daily&&(['research','outreach','schedule'] as const).map(kind=>
               <button onClick={()=>select(kind,kind==='outreach'?seed:'')} key={kind}>{names[kind]}</button>)}</div>
-            {list?.software&&<SoftwarePanel key={'software-'+list.token} book={list.software} guest={list.guest} draft={insert?useResult:undefined}
+            {list?.software&&<SoftwarePanel daily={node.daily} key={'software-'+list.token} book={list.software} guest={list.guest} draft={insert?useResult:undefined}
               act={software=>void load({op:'software',software,approved:true},list.token)}/>}
             {list?.sheet&&<SheetPanel key={list.token} view={list.sheet} act={sheet=>void analyze(sheet,list.token)}/>}
-            {!jobs.length&&!list?.software&&!list?.sheet?.offer&&!list?.sheet?.active&&<p>Look up public sources, send an approved message or set work aside for later. Results stay on this Mac for up to seven days.</p>}
+            {!node.daily&&!jobs.length&&!list?.software&&!list?.sheet?.offer&&!list?.sheet?.active&&<p>Look up public sources, send an approved message or set work aside for later. Results stay on this Mac for up to seven days.</p>}
             {list?.quick&&<details className="project-limits">
               <summary>Quick replies · {list.quick.enabled?'On':'Off'}</summary>
               <section>

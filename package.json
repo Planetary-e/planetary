@@ -8,6 +8,8 @@
     "node": ">=24.15"
   },
   "scripts": {
+    "build:daily": "npm run build && node macos/build.mjs --daily",
+    "test:daily": "npm run build && node macos/build.mjs --daily --test",
     "test:alpha:12": "vite build web && node --experimental-transform-types --test tests/twelve-*.cases.ts",
     "build:mac": "npm run build && node macos/build.mjs",
     "install:mac": "npm run build:mac && swift macos/install.swift",
