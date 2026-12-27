@@ -35,6 +35,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
   requireThat(!options||alpha4&&!pair)
   const daily=actions.daily
   requireThat(!daily||personal&&options?.disableCompanion&&!actions.outbox&&!pair)
+  requireThat(!options?.simulator||daily&&!options.companion&&!options.connect&&!options.workshop)
   const comparison=privateComparison()
   const name='first-owner'
   const store=firstStore(name,Date.now,personal,!!daily)
@@ -227,6 +228,12 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         // exact session the owner saw, never for a replacement device.
         const revoke=managing&&command.kind==='disconnect'&&typeof command.grant==='string'&&command.grant===connections.state().grant
         requireThat(!closed&&(expected===revision||revoke),'This view has changed. Reload before continuing.')
+        // Only the disposable launcher can inject this transport. Constrain
+        // the rehearsal to project work, with no inference or online actions.
+        const trialControl=!!options?.simulator&&managing&&(revoke||command.kind==='connect'&&command.via==='simulator')
+        if(options?.simulator)requireThat(trialControl||objectives&&
+          ['new','open','confirm','addTask','task','record','saveDocument'].includes(command.kind),
+          'This temporary iPhone trial supports project selection and local project changes only.')
         if(brief){
           shape(data,'command,revision')
           requireThat((!active||command.op==='dismiss')&&!res.destroyed&&connections?.state().mode==='off')
@@ -247,7 +254,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         // Public installation. Keep participation and general network jobs unavailable
         // even to clients that bypass the desktop controls.
         if(daily){
-          requireThat(!managing&&!(objectives&&command.kind==='letter')&&!(executing&&(command.op==='add'||command.software?.kind==='invite'))&&
+          requireThat((!managing||trialControl)&&!(objectives&&command.kind==='letter')&&!(executing&&(command.op==='add'||command.software?.kind==='invite'))&&
             !(assisting&&['server','attachMac'].includes(command.request?.op)),
             'External actions are unavailable in the public workspace.')
         }
@@ -627,7 +634,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
   origin='http://127.0.0.1:'+address.port
   const url=origin+(alpha4?'/objectives#':'/first-owner#')+token
   const launcher=resolve(runtime(),'first-owner.html')
-  writeLauncher(launcher,'<!doctype html><meta name="referrer" content="no-referrer"><title>Planetary</title><a href="'+url+'">Open the fictional workspace</a>')
+  if(!options?.simulator)writeLauncher(launcher,'<!doctype html><meta name="referrer" content="no-referrer"><title>Planetary</title><a href="'+url+'">Open the fictional workspace</a>')
   queue?.start()
   briefing?.start()
   return {url,launcher,async close(){
