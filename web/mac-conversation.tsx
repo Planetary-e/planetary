@@ -87,6 +87,7 @@ export function Conversation({daily,activeTurn,agent,activity,local,work:w,view,
   const people=w.dependency.need==='outside'?w.contacts.filter(c=>
     overlaps(c.skill+' '+w.offers[c.id]?.role)>0).slice(0,2):[]
   const added=w.tasks.filter(t=>!w.plan.tasks.includes(t.text))
+  const steps=daily&&view.goals.find(g=>g.id===w.id)?.steps
   const saved=w.thread??[]
   function pin(at:number){
     const pinned=w.planTurn===at
@@ -128,6 +129,17 @@ export function Conversation({daily,activeTurn,agent,activity,local,work:w,view,
             <small>{turn.source==='chatgpt'?'ChatGPT':'On this Mac'}</small>{!turn.paused&&pin(turn.at)}
           </div></div>
         </div>)}
+      {steps&&steps.length>0&&<section aria-label="Project steps" className="daily-steps">
+        <h3>Next steps · {steps.filter(s=>s.done).length} of {steps.length} done</h3>
+        {steps.map(s=>{
+          const item=w.tasks.find(t=>t.text===s.text)
+          return <div key={s.text} className="row">
+            <div className="grow">{available&&item?task(item):s.text}</div>
+            {available&&!w.plan.tasks.includes(s.text)&&<button type="button" className="quiet"
+              onClick={()=>{if(confirm('Remove this step from the project?\n\n'+s.text))act({kind:'removeTask',project:w.id,text:s.text})}}>Remove</button>}
+          </div>
+        })}
+      </section>}
       {query&&<div className="bubble">{query}</div>}
       {agent??(w.thread&&!w.closed&&!held&&!query&&!result?null:<div className="answer"  aria-live="polite"><Mark/><div className="grow">
         {w.closed?<p>{w.closed.outcome}</p>:held?<><p>{w.verdict}</p>
@@ -158,7 +170,7 @@ export function Conversation({daily,activeTurn,agent,activity,local,work:w,view,
             <button className="quiet" onClick={dismiss}>Dismiss</button>
           </>}
           {!query&&<>
-            {added.map(task)}
+            {added.filter(t=>!steps||!steps.some(s=>s.text===t.text)).map(task)}
             {request&&<button className="suggest" onClick={()=>request(w.goal)}>Review request with {provider}</button>}
             {w.canAskGuest&&<button className="suggest" onClick={()=>open('email')}>Ask a guest</button>}
             {w.dependency.need==='outside'&&!w.confirmed&&w.canChange&&w.goal.length<=200&&<button className="quiet" onClick={()=>act({kind:'confirm',criterion:w.goal})}>Confirm this goal</button>}

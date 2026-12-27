@@ -1008,6 +1008,14 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       if(cmd.done)g.completed.push(text)
       break
     }
+    case 'removeTask':{
+      shape(cmd,'kind,project,text')
+      requireThat(s.personal&&cmd.project===g.id&&typeof cmd.text==='string'&&g.extra.includes(cmd.text)&&
+        cmd.text!==g.acceptedStep&&!v.plan.tasks.includes(cmd.text))
+      g.extra=g.extra.filter(text=>text!==cmd.text)
+      g.completed=g.completed.filter(text=>text!==cmd.text)
+      break
+    }
     case 'addTask':{
       shape(cmd,'kind,text')
       const text=clean(cmd.text,200)

@@ -7,6 +7,7 @@ import {chromium,type Page} from 'playwright'
 import {guestObjective} from '../scripts/eleven-discovery.ts'
 import {selectiveMethod} from '../src/eight/strategy.ts'
 import {firstOwner} from '../scripts/first-owner.ts'
+import type {Setup} from '../src/eight/assistant.ts'
 import {probe,roleProbe} from '../src/eight/qualification.ts'
 
 // A scripted author checks the actual app and local execution. No inference or external delivery.
@@ -37,15 +38,14 @@ function proposal(i:number){
   return {action:'build',question:'records',next:names[i],proposal:JSON.stringify(definition),evidence:JSON.stringify(example)}
 }
 
-async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count:()=>number,owner:string)=>Promise<void>,initial=0){
+async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count:()=>number,owner:string)=>Promise<void>,initial=0,daily=false){
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
   const dir=realpathSync(mkdtempSync(join(tmpdir(),'eleven-ui-')))
   const before=process.env.PLANETARY_RUNTIME
   process.env.PLANETARY_RUNTIME=dir
   let calls=0
-  const app=await firstOwner(undefined,true,{},undefined,{},undefined,{
-    device:{os:'darwin',arch:'arm64',cpu:'fixture',ram:16,free:8,accelerator:'test',local:[]},
-    macConnection:()=>({status:()=>({state:'authorized',profile:'fixture',models:['sample'],displayNames:{sample:'Synthetic'}}),
+  const macConnection:NonNullable<Setup['macConnection']>=()=>({
+      status:()=>({state:'authorized',profile:'fixture',models:['sample'],displayNames:{sample:'Synthetic'}}),
       async start(){throw Error()},async discover(){return ['sample']},
       async generate(input){
         const prompt=input.text
@@ -157,8 +157,11 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
           {action:'answer',proposal:'Ready to review '+index+'.',question:'none',next:'none',evidence:'Example checked'}:
           proposal(index))
         return {text,input:20,output:12}
-      },async disconnect(){throw Error()},forget(){throw Error()},close(){}}),
-  },true,initial===-3?{rehearseQuickReplies:true}:initial===-5?{
+      },async disconnect(){throw Error()},forget(){throw Error()},close(){}})
+  const app=await firstOwner(undefined,true,{},undefined,daily?{disableCompanion:true}:{},undefined,{
+    device:{os:'darwin',arch:'arm64',cpu:'fixture',ram:16,free:8,accelerator:'test',local:[]},
+    ...daily?{chat:macConnection()}:{macConnection}
+  },true,daily?{daily:true}:initial===-3?{rehearseQuickReplies:true}:initial===-5?{
     rehearseStrategy:model=>({model,effort:'provider-default',policy:'learned',
       profile:{model,effort:'provider-default',method:'first-decision-1',
         trials:['a','b','c'].map(id=>({id,family:'compose',passed:true}))}})
@@ -179,7 +182,7 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
     const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
     await page.goto(app.url)
     await press('ChatGPT')
-    await press('Use my existing Planetary sign-in')
+    if(!daily)await press('Use my existing Planetary sign-in')
     await page.getByLabel(/I use a personal plan/).check()
     await press('Approve once')
     await page.getByText('ChatGPT subscription is ready.').waitFor()
@@ -196,9 +199,10 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
         await changes.getByText('Your entry stays saved.').waitFor()
         await changes.getByText('The first view will show 1 of 1.').waitFor()
       }
-      await page.getByRole('button',{name:'Keep this tool',exact:true}).waitFor()
+      const keep=daily?'Keep for one year':'Keep this tool'
+      await page.getByRole('button',{name:keep,exact:true}).waitFor()
       assert.equal(await page.getByText(/^Quick replies ·/).count(),0)
-      await press('Keep this tool')
+      await press(keep)
       await page.getByRole('region',{name:'Proposed tool'}).waitFor({state:'hidden'})
       await press('Close actions')
     }
@@ -214,7 +218,7 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
   }
 }
 
-test('Interactive tools · same project, isolated records, migration, correction and pause',{timeout:45000},async()=>{
+for(const daily of [false,true])test((daily?'Public workspace · ':'')+'Interactive tools · same project, isolated records, migration, correction and pause',{timeout:45000},async()=>{
   await rehearsal(async(page,make,count)=>{
     const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
     const input=page.getByRole('textbox',{name:'Alias',exact:true})
@@ -245,6 +249,7 @@ test('Interactive tools · same project, isolated records, migration, correction
     await make(2)
     const calls=count()
     await page.reload()
+    if(daily)await page.locator('#rail .project').filter({hasText:original}).click()
     await press('Tools & apps')
     await page.locator('.instrument').filter({hasText:/^Weekly answers/}).click()
     await page.getByText('Combine with another view',{exact:true}).click()
@@ -273,7 +278,7 @@ test('Interactive tools · same project, isolated records, migration, correction
     await press('Yes, remove')
     await page.getByText('Your first entry will appear here.').waitFor()
     assert.equal(count(),calls)
-  })
+  },0,daily)
 })
 
 test('Guest · an isolated browser submits only the authorized fields, owner reviews before saving',{timeout:40000},async()=>{

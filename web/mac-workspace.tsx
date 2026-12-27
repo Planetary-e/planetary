@@ -59,6 +59,8 @@ export function MacWorkspace(props:Props){
   const actions=[...view.otherProjects,...(w&&!w.closed?[{id:w.id,reason:w.reason}]:[])]
     .sort((a,b)=>resumeOrder.indexOf(a.reason)-resumeOrder.indexOf(b.reason))
   const pending=actions.filter(a=>a.reason!=='tasks'&&a.reason!=='criterion')
+  const steps=projects.flatMap(p=>(p.steps??[]).filter(s=>!s.done).map(s=>({project:p,text:s.text})))
+  const selectedSteps=goals.find(p=>p.id===w?.id)?.steps
   const updates=view.notes.filter(n=>n.project&&n.at&&n.state!=='outdated')
     .sort((a,b)=>b.at!-a.at!).slice(0,4)
   const roles=connected||!work||onHold(work)?[]:info?.roles.filter(r=>r.current?.usable&&r.selected)??[]
@@ -226,6 +228,15 @@ export function MacWorkspace(props:Props){
     edit(value)
     field.current?.focus()
   }
+  async function keep(kind:'step'|'decision'){
+    const value=oneLine(text)
+    if(!node?.daily||!work||onHold(work)||work.closed||!value||value.length>200||local.running||busy)return
+    if(await send(kind==='step'?{kind:'addTask',text:value}:
+      {kind:'record',attached:true,text:value,topic:'decision',category:'observation',source:'My decision',days:365,replace:'',approved:true})){
+      search('')
+      setDrafts(d=>d[key]===text?{...d,[key]:''}:d)
+    }
+  }
   async function submit(){
     const value=oneLine(text)
     if(!value||busy||page==='createTool'&&value==='Build a reusable tool that')return
@@ -315,6 +326,13 @@ export function MacWorkspace(props:Props){
       {roles.map(r=><button key={r.role} className="quiet" onClick={()=>{choose(r.role);more(false)}}>{r.label}</button>)}
     </div>}
     {node?.daily&&page==='createTool'&&!usingPlan&&!useLocal&&<small>Choose an available AI option to build a new tool. With AI off, Return saves the idea as a project. Saved tools can still run.</small>}
+    {node?.daily&&work&&!busy&&!local.running&&!direct.reviewing&&!intent&&!privateTable&&oneLine(text).length>0&&oneLine(text).length<=200&&
+      <div className="local-keep" role="group" aria-label="Save on this Mac without sending">
+        <small>Keep on this Mac</small>
+        <button className="quiet" type="button" disabled={work.tasks.some(t=>t.text===oneLine(text))||(selectedSteps?.length??0)>=12}
+          onClick={()=>keep('step')}>Add next step</button>
+        <button className="quiet" type="button" onClick={()=>keep('decision')}>Save decision · 1 year</button>
+      </div>}
     {offlineUpdate&&<small>{saveUpdate?oneLine(text).length>200?'Return saves this as a project document.':'Return saves a project note for 30 days. End with ? to search.':
       'Return searches your records.'}</small>}
     {local.error&&<small role="alert">{local.error}</small>}
@@ -349,7 +367,7 @@ export function MacWorkspace(props:Props){
               <button className="create" onClick={()=>{navigate('new');requestAnimationFrame(()=>field.current?.focus())}}><Icon name="plus"/>New project</button>
               <button onClick={()=>open('search')}><Icon name="search"/>Search <kbd className="end">⌘ K</kbd></button>
               <button className={page==='today'?'active':''} onClick={()=>navigate('today')}><Icon name="home"/>Today
-                {!!pending.length&&<span className="count end">{pending.length}</span>}</button>
+                {!!(pending.length+steps.length)&&<span className="count end">{pending.length+steps.length}</span>}</button>
               {node&&!connected&&<button className={page==='tools'?'active':''} onClick={()=>navigate('tools')}><Icon name="apps"/>Tools &amp; apps</button>}
               <button onClick={()=>open('people')}><Icon name="people"/>People</button>
               {node?.daily&&<button onClick={()=>open('backup')}><Icon name="lock"/>Backup & recovery</button>}
@@ -398,8 +416,24 @@ export function MacWorkspace(props:Props){
                 </div></div>
                 {node?.daily&&<p className="small" style={{marginBlock:14}}>Public or fictional information only. Projects stay on this Mac. Outreach is off.</p>}
                 {composer}
+                {today&&steps.length>0&&<section className="group feed" aria-label="Your next steps">
+                  <h2>Next steps</h2>
+                  {steps.map(({project,text})=><button type="button" key={project.id+':'+text} className="list" onClick={()=>select(project.id)}>
+                    <span className="tile tone1"><Icon name="plan"/></span>
+                    <span className="grow"><span className="headline ell">{text}</span>
+                      <span className="sub ell">{project.goal}</span></span><Icon name="right"/>
+                  </button>)}
+                </section>}
                 {node?.daily&&!connected&&(today||welcome)&&<PublicBrief key={node.revision} node={node}
-                  save={w&&!w.closed?{goal:w.goal,documents:w.documents,write:async(text,name)=>!!await send({kind:'saveDocument',project:w.id,name,text})}:undefined}
+                  save={w&&!w.closed?{goal:w.goal,documents:w.documents,steps:selectedSteps,
+                    draft:!local.running&&!drafts[w.id]&&!onHold(w)?value=>{
+                      navigate('project')
+                      setDrafts(d=>({...d,[w.id]:d[w.id]||value}))
+                      requestAnimationFrame(()=>field.current?.focus())
+                    }:undefined,
+                    track:!local.running&&!onHold(w)&&(selectedSteps?.length??0)<12?
+                      async text=>!!await send({kind:'addTask',text}):undefined,
+                    write:async(text,name)=>!!await send({kind:'saveDocument',project:w.id,name,text})}:undefined}
                   insert={!text&&!local.running?resume:undefined}/>}
                 {!today?<>
                   {!node?.daily&&<p className="small">{node?'Press Return to start a project.':'Start privately, without an account or AI. Use fictional details in this preview.'}</p>}</>:<>
@@ -408,14 +442,14 @@ export function MacWorkspace(props:Props){
                       <span className={'tile tone'+(i%2)}><Icon name={reason==='commitment'?'people':reason==='source'?'cal':'plan'}/></span>
                       <span className="grow"><span className="headline">{prompts[reason]}</span><span className="sub ell">{goals.find(g=>g.id===id)?.goal}</span></span>
                       <span className={i?'light':'cta'}>Review</span></button>)}
-                    {!pending.length&&<p className="small">You’re caught up. No decisions waiting.</p>}
+                    {!pending.length&&<p className="small">{steps.length?'No other decisions waiting.':'You’re caught up. No decisions waiting.'}</p>}
                   </section>
                   {!!updates.length&&<section className="group feed">
                     <h2>Recent updates</h2>
                     {updates.map(n=><button key={n.id} className="list" onClick={()=>select(n.project!)}>
                       <span className="tile tone1"><Icon name="note"/></span>
-                      <span className="grow"><span className="headline ell">{n.source} · {n.state}</span>
-                        <span className="sub ell">{goals.find(g=>g.id===n.project)?.goal}</span></span>
+                      <span className="grow"><span className="headline ell">{node?.daily?n.text:n.source+' · '+n.state}</span>
+                        <span className="sub ell">{node?.daily&&n.source+' · '+n.state+' · '}{goals.find(g=>g.id===n.project)?.goal}</span></span>
                       <time>{new Date(n.at!).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</time>
                     </button>)}
                   </section>}
