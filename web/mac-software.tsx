@@ -1,5 +1,5 @@
 import {useRef,useState} from 'react'
-import {sameFields} from '../src/tools/record-view.ts'
+import {blankPurpose,layout,sameFields} from '../src/tools/record-view.ts'
 import {RelatedTools} from './mac-related.tsx'
 import {Records,RecordPreview,type Guest} from './mac-records.tsx'
 import type {SoftwareBook,SoftwareAction} from '../src/eight/software.ts'
@@ -80,6 +80,7 @@ export function SoftwarePanel({book,act,guest,selected,draft}:Props){
       <strong>{offer.program.name}</strong>
       {offer.origin&&<small>Blank copy from another project. Its entries expire if the original is removed or rolled back past this version.</small>}
       {offer.learnedFrom&&<p>{offer.program.runtime==='records-1'?
+        layout(offer.program).purpose===blankPurpose?'Suggested from this conversation. Check the fields and try an example before relying on it.':
         'This filter matched three answers in this conversation. Check the rule before keeping it. No entries are copied.':
         'You’ve done similar work three times. This version matched two earlier answers. Check the example before keeping it.'}</p>}
       {offer.program.runtime==='records-1'&&<RecordPreview offer={offer} previous={blocked?undefined:previous}/>}

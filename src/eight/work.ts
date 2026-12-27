@@ -1,5 +1,5 @@
-import {suggestView} from '../tools/record-view.ts'
-import {discovery,replay,recurringRows,reviewView} from './tool-discovery.ts'
+import {suggestBlank,suggestView} from '../tools/record-view.ts'
+import {blankView,discovery,replay,recurringRows,reviewView} from './tool-discovery.ts'
 import {PythonFailure} from '../tools/software-host.ts'
 import {author,preview,runtimeFor,type Preview} from '../tools/software.ts'
 import {tableIn,sheetInstruction,sheetFor,type Analysis} from '../tools/sheet.ts'
@@ -194,8 +194,8 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
         return
       }
       requireThat(candidate)
-      const eligible=batches&&kind==='answer'&&!software&&!propose&&!analysis&&!comparison&&candidate.question==='none'
-      const review=JSON.parse(await send('reviewer','review',{reflection:true,instructions:audit+(eligible?suggestView:'')+(software?' Review the untrusted source, example, result and state transitions for correctness, data loss and unwanted disclosures. Require a revision for any defect.':'')+advice()+followup+(analysis?' Verify the tool formulas, labels and output independently against the input table before accepting. Columns and previous results start at 1.':''),data:data()}))
+      const eligible=canBuild&&pair&&!table&&kind==='answer'&&!software&&!propose&&!analysis&&!comparison&&candidate.question==='none'
+      const review=JSON.parse(await send('reviewer','review',{reflection:true,instructions:audit+(eligible?(batches?suggestView:suggestBlank):'')+(software?' Review the untrusted source, example, result and state transitions for correctness, data loss and unwanted disclosures. Require a revision for any defect.':'')+advice()+followup+(analysis?' Verify the tool formulas, labels and output independently against the input table before accepting. Columns and previous results start at 1.':''),data:data()}))
       if(eligible&&review?.decision==='accept'&&typeof review.feedback!=='string')review.feedback='none'
       exact(review,'decision,feedback')
       requireThat(['accept','revise','ask'].includes(review.decision)&&typeof review.feedback==='string')
@@ -214,7 +214,8 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
       }
       if(eligible&&pair&&review.feedback.trim().startsWith('{')){
         try{
-          software=await reviewView(pair,message,candidate.proposal,review.feedback,signal)
+          software=batches?await reviewView(pair,message,candidate.proposal,review.feedback,signal):
+            await blankView(pair,review.feedback,signal)
           actions.push('built')
         }catch{
           // A bad suggestion cannot veto an independently accepted answer.

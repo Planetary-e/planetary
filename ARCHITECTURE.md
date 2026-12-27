@@ -1,6 +1,6 @@
 # Architecture and privacy
 
-[Answer preservation](docs/decisions/132-preserve-answers.md) allows the existing Reviewer to propose a record filter after accepting a response. The host checks it against three exchanges before any owner review.
+[Answer preservation](docs/decisions/132-preserve-answers.md) allows the existing Reviewer to propose a record filter after accepting a response. For typed batches the host checks it against three exchanges. For ordinary conversation the Reviewer may instead compose a [blank private view](docs/decisions/133-blank-suggestions.md). It carries no claim of historical correctness and requires owner review.
 
 [Record views](docs/decisions/131-record-views.md) extend the personal execution ledger with versioned installations, typed projections and isolated guest review.
 

@@ -17,7 +17,9 @@ Keep the active project and local session open for this rehearsal. Invitations l
 
 ## From an answer to a reusable view
 
-Use fictional data and the same approved ChatGPT route. Ask “Which parcels weigh below four? Just references.” followed by the first range below. Repeat with the second and then the third range in the same project. Send each question and range together. These messages go to the selected model.
+For ordinary conversation, try giving three fictional updates about items left at reception. Ask what remains to be collected after each change. The agent may suggest a blank view in **Project actions**. Check the fields and rule. It will not copy the conversation into the tool. A suggestion can be wrong or absent. **Dismiss tool** keeps the answer. **Keep this tool** lets you try new entries and pause or remove it later.
+
+For a rule checked against earlier answers, use fictional data and the same approved ChatGPT route. Ask “Which parcels weigh below four? Just references.” followed by the first range below. Repeat with the second and then the third range in the same project. Send each question and range together. These messages go to the selected model.
 
 ```text
 parcel,mass
