@@ -1,5 +1,7 @@
 # Planetary
 
+**[Alpha 12 · Public Mac workspace](docs/alpha-12.md)** · Review the latest public changes in Planetary, save a dated copy in a project and verify a portable backup. Use public or fictional material only. This candidate keeps earlier installations separate.
+
 **[Alpha 10 preview](docs/alpha-10.md)** · Ask who is waiting, review corrections and reuse a private rule. Start with fictional entries and no AI.
 
 **[Alpha 9 preview](docs/alpha-9.md)** · Review contributions by email, set optional project limits or run the fictional network study. Independent dialogue is a local engineering trial. Physical phone access remains disabled.

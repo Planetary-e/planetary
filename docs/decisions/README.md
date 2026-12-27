@@ -143,6 +143,7 @@
 | [139](139-targeted-verification.md) | Local correction and research | Preserve labeled extracts and test specific verification questions |
 | [140](140-model-harness.md) | Research only | Measure the value of review and reusable guidance for each executor |
 | [141](141-writing.md) | Mac product | Let the first writing decision include a draft and keep failed reviews isolated |
+| [142](142-public-workspace.md) | Mac candidate | Protect public daily work and restore eligible software without its authority |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

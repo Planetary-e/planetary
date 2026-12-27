@@ -1,5 +1,7 @@
 # Working on Planetary with Codex
 
+For [Alpha 12](docs/alpha-12.md), keep the public candidate separate from installed profiles. Run `npm run test:alpha:12` with Chromium and `npm run test:daily` on macOS with model test flags unset. Package with `npm run build:daily`. Never use the install command against an existing application for testing. Use only disposable data roots. Keep provider, mail, arbitrary network jobs and guest authorizations out of recovery. See [Decision 142](docs/decisions/142-public-workspace.md).
+
 Read [engineering progress](docs/progress.md) before resuming the local network. Run the [verification commands](docs/local-network.md#verification) for affected paths. The optional Resonance checkout stays read-only. Use the project roles in `.codex/agents/` for bounded assignments and independent reviews when requested. Preserve participant separation, consent checks and synthetic-only operation.
 
 ## Before changing the project

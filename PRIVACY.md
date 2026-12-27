@@ -1,5 +1,7 @@
 # Privacy, anonymity and owner control
 
+[Public workspace boundaries](docs/decisions/142-public-workspace.md) apply to the separate daily Mac candidate. Use public and synthetic material only. The optional GitHub check discloses a fixed repository and network metadata. A saved project copy is separate from the cache. User-selected file extracts stay local until copied into an approved request. Keep the public backup and its code apart. Both together can restore older content even after later deletion. Recovered software has no execution grant.
+
 The Mac [writing path](docs/decisions/141-writing.md) uses the same authorized ChatGPT conversation history. If a limited review response is incomplete, the current owner session may receive plain unverified text in job status. It is collapsed in the interface and excluded from project history, subsequent prompts and saved outcomes. Dismiss it to clear the job. Clearing a local job cannot recall an authorized request already processed by the provider.
 
 **Design goal awaiting verification.** Privacy limits visible content. Anonymity protects identity against a specified observer. Unlinkability limits the ability to connect actions. State the observer, data, duration and evidence for each claim. Network anonymity remains unproven in the pilot.
