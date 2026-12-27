@@ -44,3 +44,20 @@ test('Targeting handles edits and drafts alike and does not change action author
   assert.match(paused.selective.text,/No action was taken/)
   assert.equal(paused.selective.route,'permission')
 })
+
+test('Frozen extraction banks retain correct transformations and the previous echo detection',async()=>{
+  const {load}=await import('../scripts/eleven-strategy.ts')
+  const banks=[
+    load('../tests/eleven-extraction-key.json','d06e220c878db9e15eefeb50fbc3f943a3b82139e28abe00204e5d3105a3a741'),
+    load('../tests/eleven-restatement-key.json','711effec61288715871995120c3bd84a49f1f6d0119b039f0a3550cf3e09dd1b')
+  ]
+  let valid=0
+  for(const rows of banks)for(const {request,draft,block} of rows){
+    if(!block){
+      assert.equal(restatement(request,[],draft),undefined)
+      valid++
+    }
+  }
+  assert.equal(valid,24)
+  assert(restatement(banks[0][12].request,[],banks[0][12].draft))
+})
