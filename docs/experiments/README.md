@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-170](EXP-170.md) compares targeted verification, generic review and direct Astra on the same fictional requests.
+
 [EXP-169](EXP-169.md) grades first drafts and their reviewed versions using the same model response.
 
 [EXP-168](EXP-168.md) compares direct answers, ordinary dispatch and two policies for using the first model response.

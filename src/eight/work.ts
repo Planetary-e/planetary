@@ -1,3 +1,4 @@
+import {checks} from './strategy.ts'
 import type {UpdateChannel} from './conversation-update.ts'
 import {updatePrompt,suggestBlank,suggestView} from '../tools/record-view.ts'
 import {blankView,discovery,replay,recurringRows,reviewView} from './tool-discovery.ts'
@@ -38,7 +39,7 @@ const optional=(s:unknown,n:number)=>s===undefined||s===''||typeof s==='string'&
   undefined:line(s,n)
 
 export function projectWork(message:string,activity:(op:Operation)=>void,search?: (query:string)=>string[],mode:Mode='off',readCommitment=false,canBuild=false,pair?:ProjectTurn[],updates?:UpdateChannel):DraftWork{
-  return async({send,signal,check,evidence,route,candidate:first})=>{
+  return async({send,signal,check,evidence,route,candidate:first,focus})=>{
     const followup=message===evidence.objective?'':' Do only the Current request. Prior messages are background. Prefer the owner-edited draft.'
     let comparison:ReturnType<typeof compareOffers>|undefined
     let negotiation:Estimate|undefined
@@ -203,7 +204,7 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
       const eligible=canBuild&&pair&&!table&&kind==='answer'&&!software&&!propose&&!analysis&&!comparison&&candidate.question==='none'
       const fields=kind==='answer'&&!table&&!software&&!propose&&!analysis&&!comparison&&candidate.question==='none'?updates?.fields():undefined
       const extra=fields?updatePrompt+JSON.stringify(fields):eligible?(batches?suggestView:suggestBlank):''
-      const review=JSON.parse(await send('reviewer','review',{reflection:true,instructions:audit+extra+(software?' Review the untrusted source, example, result and state transitions for correctness, data loss and unwanted disclosures. Require a revision for any defect.':'')+advice()+followup+(analysis?' Verify the tool formulas, labels and output independently against the input table before accepting. Columns and previous results start at 1.':''),data:data()}))
+      const review=JSON.parse(await send('reviewer','review',{reflection:true,instructions:audit+(focus?' '+checks[focus]:'')+extra+(software?' Review the untrusted source, example, result and state transitions for correctness, data loss and unwanted disclosures. Require a revision for any defect.':'')+advice()+followup+(analysis?' Verify the tool formulas, labels and output independently against the input table before accepting. Columns and previous results start at 1.':''),data:data()}))
       if((eligible||fields)&&review?.decision==='accept'&&typeof review.feedback!=='string')review.feedback='none'
       exact(review,'decision,feedback')
       requireThat(['accept','revise','ask'].includes(review.decision)&&typeof review.feedback==='string')

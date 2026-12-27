@@ -1,0 +1,25 @@
+--- a/src/execution.ts
++++ b/src/execution.ts
+@@ -31,0 +32 @@
++  if(!/\b(?:notes?|text|given|provided|supplied|below|packing|extract|handovers?|notas?|texto|datos|descripción|siguiente|extrae)\b/u.test(normalized))return false
+@@ -49,0 +51,18 @@
++// A request for a method sometimes comes back with a heading and a
++// near-verbatim description of the goal. Allow new concrete vocabulary,
++// new quantities, or a genuine rearrangement of the supplied procedure.
++function echoesMethod(request:string,objective:string[],answer:string[]){
++  if(!/\b(?:plan|mechanism|strategy|procedure|workflow|system|protocol|method|mecanismo|estrategia|procedimiento|sistema|protocolo|método)\b/iu.test(request))return false
++  if(/\b(?:copy|reformat|rewrite|summari[sz]e|extract|recoge|resume|extrae|reformula|reescribe)\b/iu.test(request))return false
++  const wrapper=/^(?:objective|goal|solution|method|steps?|plan|strategy|system|mechanism|procedure|process|test|consists?|check|objetivo|solución|plan|pasos?|método|estrategia|sistema|mecanismo|procedimiento|consiste|permite|prueba)$/u
++  const terms=(xs:string[])=>xs.filter(w=>/^\d/u.test(w)||w.length>3&&!wrapper.test(w))
++    .map(w=>w.length>=6?w.replace(/(?:ing|s)$/u,''):w)
++  const before=terms(objective),after=terms(answer)
++  if(after.length<5||new Set(after).size<5)return false
++  const supplied=new Set(before)
++  if(after.some(w=>!supplied.has(w)))return false
++  // Require a long verbatim span. Shared nouns alone are weak evidence.
++  const source=' '+before.join(' ')+' '
++  return after.some((_,i)=>i>=4&&source.includes(' '+after.slice(i-4,i+1).join(' ')+' '))
++}
++
+@@ -59,0 +79 @@
++  if(echoesMethod(request,objective,answer))return remedy

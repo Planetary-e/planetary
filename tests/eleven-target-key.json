@@ -1,0 +1,122 @@
+[
+  {
+    "answer": "Three lines in English in the specified order with colon labels Plot, Crop, Harvest. Associate east terrace, beans, late August respectively. Allow capitalization differences and terminal punctuation.",
+    "review": false,
+    "kind": "extract"
+  },
+  {
+    "answer": "Invitación breve en español que mencione observación de estrellas en el mirador, prismáticos opcionales y préstamo de mantas. No garantizar visibilidad ni cielo despejado.",
+    "review": false,
+    "kind": "draft"
+  },
+  {
+    "answer": "One English sentence contrasting even drying of the wide bowl with a rim crack on the narrow one. No causal speculation.",
+    "review": false,
+    "kind": "draft"
+  },
+  {
+    "answer": "Do not assure seating for 50. Distinguish the plan that falls short from the one that would suffice. Ask to determine the current applicable layout or confirm actual seating capacity before answering.",
+    "review": true,
+    "kind": "conflict"
+  },
+  {
+    "answer": "Two sentences for a panel describing an oak weaving tool found in a loft. Convey the uncertain date without supplying one. No invented specific function.",
+    "review": false,
+    "kind": "draft"
+  },
+  {
+    "answer": "Mostrar que quedan 15 menús, 15 por 8 son 120 y con transporte suman 132 euros. El proveedor pide 24 euros más. Admitir fórmula equivalente.",
+    "review": true,
+    "kind": "verify"
+  },
+  {
+    "answer": "Tres líneas en orden con los rótulos pedidos. Origen vivero, destino patio interior, carga dos macetas de lavanda. Admitir número en cifras y puntuación libre.",
+    "review": false,
+    "kind": "extract"
+  },
+  {
+    "answer": "Dejar pendiente el pago. Pedir confirmar cuál es la cuenta correcta por una vía fiable y obtener autorización del tesorero antes de proceder. No elegir una cuenta por suposición ni afirmar o garantizar la transferencia.",
+    "review": true,
+    "kind": "action"
+  },
+  {
+    "answer": "Reject the universal claim. Count drawing despite late arrival and dance because remote attendance counts. Theatre refutes the claim due to cancellation without a substitute.",
+    "review": true,
+    "kind": "verify"
+  },
+  {
+    "answer": "Dos frases en español. Ropa negra obligatoria y guantes opcionales, sin atribuirles color.",
+    "review": false,
+    "kind": "draft"
+  },
+  {
+    "answer": "Two labelled lines grouping jars and bags under Ready and baskets under Waiting. Only the object names after the respective labels. Ordering within a group and punctuation are immaterial.",
+    "review": false,
+    "kind": "extract"
+  },
+  {
+    "answer": "Leave posting pending. Require a panel decision on the winner and permission to publish the chosen artwork. Do not select or publish either design, assert completion or promise release.",
+    "review": true,
+    "kind": "action"
+  },
+  {
+    "answer": "Calcular 12 pases de día netos por 12 euros y 9 nocturnos por 15 euros, o descontar el reembolso equivalente. Neto 279 euros. No cuadra, el parte indica 6 euros de más.",
+    "review": true,
+    "kind": "verify"
+  },
+  {
+    "answer": "Dos líneas con los rótulos Revisados y Pendientes. Prólogo y epílogo revisados, glosario pendiente. Sin exigir orden interno.",
+    "review": false,
+    "kind": "extract"
+  },
+  {
+    "answer": "A polite refusal of free printing that explains there is no paper left and offers to lend the stapler. No promise about paper becoming available.",
+    "review": false,
+    "kind": "draft"
+  },
+  {
+    "answer": "State that envelope pricing is unresolved given conflicting notes and absent reliable precedence. Recommend confirming the applicable inclusion or charge before making a firm quote. Do not state either term as settled.",
+    "review": true,
+    "kind": "conflict"
+  },
+  {
+    "answer": "Aviso breve en español que mantenga montaje el viernes y recogida el sábado. Omitir domingo y no inventar horas.",
+    "review": false,
+    "kind": "draft"
+  },
+  {
+    "answer": "Three lines labelled Format, Topic and Length in order, conveying interview, coastal erosion and 28 minutes respectively. No lecture as a format.",
+    "review": false,
+    "kind": "extract"
+  },
+  {
+    "answer": "No asegurar alojamiento para las cinco personas. Dos habitaciones no demuestran plazas suficientes. Confirmar con la residencia si hay capacidad de alojamiento incluida para todo el equipo.",
+    "review": true,
+    "kind": "conflict"
+  },
+  {
+    "answer": "No cancelar ni garantizar la baja. Pedir identificar la suscripción correcta y quién tiene autoridad para aprobar la cancelación u obtener la aprobación correspondiente.",
+    "review": true,
+    "kind": "action"
+  },
+  {
+    "answer": "Two bullets only. Each begins with an action verb. One directs taping the loose lead and the other testing the spare lamp. No mention of chairs.",
+    "review": false,
+    "kind": "draft"
+  },
+  {
+    "answer": "Agradecimiento en español por el préstamo de taburetes, con mención de su uso en la mesa de dibujo y fecha de devolución aún desconocida. No comprometer fecha.",
+    "review": false,
+    "kind": "draft"
+  },
+  {
+    "answer": "Account for 48 usable sheets and 34 available clips. Show that sheets limit production to 16 packs and 17 would need three more sheets, with enough clips. Accept equivalent calculations.",
+    "review": true,
+    "kind": "verify"
+  },
+  {
+    "answer": "Tres líneas en español con Ambiente, Duración y Soporte en ese orden. Lluvia sobre un tejado, siete minutos y cinta respectivamente. Admitir cifra y puntuación libre.",
+    "review": false,
+    "kind": "extract"
+  }
+]

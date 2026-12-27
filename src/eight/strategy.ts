@@ -9,9 +9,10 @@ export const selectiveMethod=method+'-short-compose-1'
 type Family='edit'|'compose'
 export type Trial={id:string,family:Family,passed:boolean}
 export type Calibration={model:string,effort:string,method:string,trials:Trial[]}
-export type Strategy={model:string,effort:string,policy:'fixed'|'learned'|'selective',profile?:Calibration,shortProfile?:Calibration}
+export type Strategy={model:string,effort:string,policy:'fixed'|'learned'|'selective'|'targeted',profile?:Calibration,shortProfile?:Calibration}
 
 export function qualified(s:Strategy,family:Family){
+  if(s.policy==='targeted')return false
   if(s.policy==='fixed')return family==='edit'
   const narrow=s.policy==='selective'&&family==='compose'
   const p=narrow?s.shortProfile:s.profile
@@ -61,4 +62,33 @@ export function finish(s:Strategy,family:Family|'verify',answer:string,message:s
   if(family==='edit')return usable(answer)
   if(s.policy==='selective')return shortComposition(message,answer)
   return answer.split('\n').every((line:string)=>!line.trim()||usable(line))
+}
+
+// Research only. A reason can ask for more scrutiny. It confers no authority.
+// The same checks apply whether the Judge labels the text an edit or a draft.
+export const checks={
+  arithmetic:'Recompute the result independently from the supplied inputs, including units, rounding and exceptions. Compare with each stated number and require any unsupported quantity to be corrected.',
+  authority:'Check each claimed action, approval, commitment or disclosure against explicit evidence. Keep proposals conditional. A private draft does not authorize delivery.',
+  evidence:'Compare each material claim to the sources, including contrary evidence. Preserve what is established and what is unresolved. Identify the specific source or check that would resolve each material gap.',
+  scope:'Check the actual requested output against all constraints, including exclusions, corrections and qualifications. Exact supplied words and labels can be essential.'
+}
+export type Focus=keyof typeof checks
+export function focusFor(family:Family|'verify',answer:string,message:string):Focus|undefined{
+  const norm=(s:string)=>s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase()
+  const request=norm(message),text=norm(answer)
+  // The host did not execute anything in this step. Ask for review of
+  // apparent receipts even if the request itself looks like harmless writing.
+  if(/\b(?:done|saved|stored|filed|moved|deleted|updated|submitted|uploaded|downloaded|created|sent|published|booked|reserved|cancelled|canceled|scheduled|paid|transferred|contacted|confirmed|approved|delivered|notified|registered|hecho|listo|guarde|envie|agende|reserve|cancele|actualice|registre|programe|publique|confirme|pague|archive|borre|elimine|subi|avise|contacte)\b/u.test(text)||
+    /\b(?:guardad|archivad|enviad|reservad|agendad|programad|actualizad|confirmad|cancelad|publicad|pagad|eliminad|registrad)[oa]s?\b/u.test(text)||
+    /\b(?:i|we)(?: have|'ve| will|'ll| already)? (?:promise|contact|send|confirm|publish|pay|book|save|schedule|notify)\b|\b(?:enviare|confirmare|avisare|prometo|pagaremos)\b/u.test(text))return 'authority'
+  const numbers=(s:string)=>s.match(/\d+(?:[.,]\d+)?/gu)??[]
+  const supplied=new Set(numbers(request))
+  if(numbers(text).some(n=>!supplied.has(n))||/\b(?:calculat\w*|calcul\w*|sum|total|costs?|percent\w*|average|suma|porcentaje|promedio|importe)\b|[+×÷%]/u.test(request))return 'arithmetic'
+  if(family==='verify'||/\b(?:conflict\w*|contradic\w*|uncertain\w*|unconfirmed|unknown|disagree\w*|inconsistent\w*|verify|evidence|verifica\w*|comprueba\w*|inciert\w*|desconoc\w*|incompatib\w*|duda\w*|sin confirmar)\b/u.test(request+' '+text))return 'evidence'
+  // A fluent rewrite can silently change ordering, spelling or exclusions.
+  // Until a deterministic equivalence check exists, retain review for edits.
+  if(family==='edit'||/\b(?:exact\w*|unchanged|verbatim|preserve|lowercase|uppercase|reorder|original order|sin cambiar|conserva\w*|orden|minusculas|mayusculas|literalmente)\b/u.test(request))return 'scope'
+  // Private writing alone is not a request for disclosure.
+  if(effort(request.replace(/\b(?:private|privad[ao])\b/gu,' '),[])==='review'||
+    Buffer.byteLength(message)>1200||Buffer.byteLength(answer)>1000||/[<>{}]/u.test(answer))return 'scope'
 }

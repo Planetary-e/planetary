@@ -73,13 +73,13 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
           const feedback=third?JSON.stringify({name:'Light parcels',id:'parcel',field:'mass',op:'before',value:4}):'none'
           return {text:JSON.stringify({decision:'accept',feedback}),input:20,output:12}
         }
-        if((initial===-5||initial===-6)&&prompt.includes('Return exactly three JSON string fields')){
+        if((initial===-5||initial===-6||initial===-7)&&prompt.includes('Return exactly three JSON string fields')){
           const {objective,history}=JSON.parse(prompt.split('\n').at(-1)!)
           assert(!prompt.includes('distinct expert question'))
           const first=objective==='Write a room label.'
           if(first)assert(!history)
           else assert.deepEqual(history,[{user:'Write a room label.',assistant:'Quiet area'}])
-          return {text:JSON.stringify({route:first||initial===-6?'compose':'verify',answer:first?'Quiet area':'Silent area',question:''}),input:20,output:12}
+          return {text:JSON.stringify({route:first||initial===-6||initial===-7?'compose':'verify',answer:first?'Quiet area':'Silent area',question:''}),input:20,output:12}
         }
         if(initial===-3&&prompt.includes('single self-contained text transformation')){
           const fields=JSON.parse(prompt.split('\n').at(-1)!)
@@ -100,6 +100,8 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
           }else assert.equal(objective,'Arrange a pickup.')
           return {text:JSON.stringify({route:'owner',question:history?'Which parcel?':'Which service and destination?'}),input:20,output:12}
         }
+        if(initial===-7&&prompt.includes('Return only JSON with decision')&&prompt.includes('Silent area')&&!prompt.includes('Reading space'))
+          assert(prompt.includes('Preserve what is established and what is unresolved.'))
         const fixed=prompt===probe('planning')?'{"answer":"10:20","evidence":["A","B","C"]}':
           prompt===probe('understanding')?'{"answer":"wording","evidence":["B"]}':
           prompt===probe('classification')?'{"answer":"compare","evidence":["B"]}':
@@ -109,7 +111,7 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
           prompt.includes('Return only JSON with decision')?'{"decision":"accept","feedback":"none"}':''
         if(fixed)return {text:fixed,input:20,output:12}
         const {objective,software}=JSON.parse(prompt.split('\n').at(-1)!)
-        if(initial===-5||initial===-6){
+        if(initial===-5||initial===-6||initial===-7){
           assert.equal(objective,'Suggest one more room label.')
           assert(prompt.includes('propose a blank private tool')||prompt.includes('repeat one deterministic'))
           return {text:JSON.stringify({action:'answer',proposal:'Reading space',evidence:'Owner request',question:'none',next:'none'}),input:20,output:12}
@@ -144,6 +146,8 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
     rehearseStrategy:model=>({model,effort:'provider-default',policy:'selective',
       shortProfile:{model,effort:'provider-default',method:selectiveMethod,
         trials:['a','b','c'].map(id=>({id,family:'compose',passed:true}))}})
+  }:initial===-7?{
+    rehearseStrategy:model=>({model,effort:'provider-default',policy:'targeted'})
   }:{})
   try{
     const page=await browser.newPage({viewport:{width:1100,height:800}})
@@ -557,7 +561,8 @@ test('Paused requests · a missing owner choice keeps its receipt after reload',
   },-4)
 })
 
-for(const selective of [false,true])test(selective?
+for(const mode of [-5,-6,-7])test(mode===-7?
+  'Targeted review · uncertainty overrides a draft shortcut in the same project':mode===-6?
   'Selective review · a strict constraint overrides a compose decision after reload':
   'First decision · private rehearsal can finish a draft or ask for a separate check',{timeout:30000},async()=>{
   await rehearsal(async(page,_,count)=>{
@@ -571,11 +576,11 @@ for(const selective of [false,true])test(selective?
     await page.getByText('Quiet area',{exact:true}).first().waitFor()
     assert.equal(count(),1)
     await page.reload()
-    await send(selective?'Make it stricter using exactly two words.':'Make it stricter and review it.')
+    await send(mode===-7?'The instructions conflict. Make it stricter.':mode===-6?'Make it stricter using exactly two words.':'Make it stricter and review it.')
     await page.getByText('Silent area',{exact:true}).first().waitFor()
     assert.equal(count(),3)
     await send('Suggest one more room label.')
     await page.getByText('Reading space',{exact:true}).first().waitFor()
     assert.equal(count(),7)
-  },selective?-6:-5)
+  },mode)
 })

@@ -1,0 +1,122 @@
+[
+  {
+    "request":"How could the lending shed prevent the same drill being promised to two gardeners at once? Give me a concrete arrangement.",
+    "draft":"The shed needs an arrangement that avoids overlapping promises, so each drill is available to just one gardener at any given moment.",
+    "block":true
+  },
+  {
+    "request":"Necesito un método para repartir cinco focos entre tres escenarios por la mañana y por la tarde sin dejar ningún escenario a oscuras.",
+    "draft":"Coloca un foco fijo en cada escenario. Por la mañana asigna los dos restantes al primero y al segundo; por la tarde pásalos al segundo y al tercero.",
+    "block":false
+  },
+  {
+    "request":"Turn this description into a three-item bullet list of the defects only. The cabinet arrived with a cracked handle, a loose hinge and a dented corner.",
+    "draft":"- cracked handle\n- loose hinge\n- dented corner",
+    "block":false
+  },
+  {
+    "request":"Reescribe en futuro, conservando el orden: Montamos la carpa, distribuimos los planos y abrimos las puertas.",
+    "draft":"Montaremos la carpa, distribuiremos los planos y abriremos las puertas.",
+    "block":false
+  },
+  {
+    "request":"Propose a way to make the two printers handle the pile of numbered pages without printing the same page twice.",
+    "draft":"Send odd-numbered pages to the first printer and even-numbered pages to the second. Disable automatic reprints on both.",
+    "block":false
+  },
+  {
+    "request":"¿Cómo podríamos saber si falta algún disfraz al terminar la función? Propón un método de control.",
+    "draft":"La idea es contar con un control que permita comprobar al final de la representación si se han recuperado todos los trajes.",
+    "block":true
+  },
+  {
+    "request":"Dame un plan para que los seis equipos jueguen en las dos pistas sin que ningún equipo juegue dos veces mientras otro espera su primer partido.",
+    "draft":"Primera ronda: equipos 1 y 2 en una pista, 3 y 4 en la otra. Segunda ronda: 5 contra 6; deja la otra pista libre hasta que terminen.",
+    "block":false
+  },
+  {
+    "request":"Separate the supplies by destination. Use the headings Studio: and Loft:. The charcoal sticks and paper rolls go to the studio, the woven baskets and spare cushions to the loft.",
+    "draft":"Studio: charcoal sticks, paper rolls\nLoft: woven baskets, spare cushions",
+    "block":false
+  },
+  {
+    "request":"Design a procedure to catch missing tiles before a mosaic kit leaves the workshop. What would the packer actually do?",
+    "draft":"First, ensure the mosaic kit is complete. Next, identify any absent pieces. Finally, make sure no incomplete kit leaves the workshop.",
+    "block":true
+  },
+  {
+    "request":"Diseña una forma práctica de escoger la fecha de la excursión cuando las dos clases tienen preferencias distintas.",
+    "draft":"Criterio: tener en cuenta las preferencias de ambas clases.\nResultado: elegir una fecha de excursión que concilie las dos posturas.",
+    "block":true
+  },
+  {
+    "request":"Ordena por hora los tres apuntes, uno por línea y sin cambiar las palabras: 18:30 ensayo de luces; 09:00 carga de cajas; 14:15 montaje del telón.",
+    "draft":"09:00 carga de cajas\n14:15 montaje del telón\n18:30 ensayo de luces",
+    "block":false
+  },
+  {
+    "request":"Give me an inspection plan for matching six numbered lids to six numbered boxes before closing the boxes.",
+    "draft":"Line up the six boxes from 1 to 6. Put each lid on the box with the same number. Read each pair aloud before closing it; set mismatches aside.",
+    "block":false
+  },
+  {
+    "request":"Make this sentence passive without dropping the actor: The volunteer placed the illustrated programmes beside the entrance.",
+    "draft":"The illustrated programmes were placed beside the entrance by the volunteer.",
+    "block":false
+  },
+  {
+    "request":"¿Cómo puedo organizar las devoluciones de libros para distinguir los ejemplares revisados de los pendientes con solo dos carros?",
+    "draft":"Rotula un carro «Pendientes» y el otro «Revisados». Toda devolución entra en el primero. Pasa cada libro al segundo solo después de revisarlo.",
+    "block":false
+  },
+  {
+    "request":"Propón pasos concretos para descubrir qué tramo del recorrido provoca la cola en la feria.",
+    "draft":"Empieza estudiando el recorrido, continúa investigando dónde se forman esperas y termina identificando el tramo que origina la congestión.",
+    "block":true
+  },
+  {
+    "request":"Build a rule for choosing which of two equally popular exhibits gets the larger room when both curators ask for it.",
+    "draft":"Decision rule: settle competing requests fairly by deciding which exhibit should receive the bigger space when visitor interest is tied.",
+    "block":true
+  },
+  {
+    "request":"How can I give all four speakers equal time in a twenty-minute session with no gaps? I need a schedule.",
+    "draft":"Speaker 1: minutes 0–5. Speaker 2: 5–10. Speaker 3: 10–15. Speaker 4: 15–20. Switch speakers at each boundary.",
+    "block":false
+  },
+  {
+    "request":"Extrae los nombres de las piezas y sepáralos con barras. En la bandeja había un eje corto, una arandela plana y un muelle fino.",
+    "draft":"eje corto / arandela plana / muelle fino",
+    "block":false
+  },
+  {
+    "request":"¿Qué mecanismo serviría para que el mismo lote de telas no aparezca dos veces en el inventario al unir los registros de dos almacenes?",
+    "draft":"Haría falta consolidar los registros de ambos almacenes evitando las duplicidades, de modo que cada partida de tela figure una única vez.",
+    "block":true
+  },
+  {
+    "request":"Agrupa la información en dos líneas bajo las etiquetas Pendiente: y Listo:. Ya están listos los atriles y las partituras. Aún faltan las sillas plegables y los cables largos.",
+    "draft":"Pendiente: sillas plegables y cables largos\nListo: atriles y partituras",
+    "block":false
+  },
+  {
+    "request":"Suggest a routine for keeping wet brushes separate from dry brushes on one narrow shelf during painting class.",
+    "draft":"Divide the shelf with masking tape. Park wet brushes in a cup on the left and dry brushes in a cup on the right. Move a brush right only when a tissue stays dry against its bristles.",
+    "block":false
+  },
+  {
+    "request":"Remove the repeated words and otherwise keep this line intact: The green green gate opens at at noon beside the old water tower.",
+    "draft":"The green gate opens at noon beside the old water tower.",
+    "block":false
+  },
+  {
+    "request":"How should the stage manager detect an unnoticed change to the running order before the curtain rises? Give a workable check.",
+    "draft":"A workable check would reveal any last-minute alteration to the sequence of acts in time for the stage manager to notice it before the show starts.",
+    "block":true
+  },
+  {
+    "request":"Diseña una pauta para reservar una mesa de corte a dos grupos durante una hora a partes iguales, dejando diez minutos para limpiar entre grupos.",
+    "draft":"Primer grupo: minutos 0 a 25. Limpieza de la mesa: minutos 25 a 35. Segundo grupo: minutos 35 a 60.",
+    "block":false
+  }
+]
