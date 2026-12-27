@@ -1,5 +1,7 @@
 # Architecture and privacy
 
+The Mac [writing path](docs/decisions/141-writing.md) uses the existing Judge to draft directly in eligible project conversations. The host decides whether to route the text through review. No benchmark profile selects an owner model.
+
 [Executor calibration](docs/decisions/140-model-harness.md) is a research option in the shared dispatcher. Practice evidence can change scrutiny of text in a synthetic trial. Permissions, provider selection and ordinary execution stay unchanged.
 
 [Labeled extractions](docs/decisions/139-targeted-verification.md) can legitimately reuse the owner’s vocabulary. The shared repetition check recognizes that structure. A separate experiment supplies specific review questions in the existing dispatcher.

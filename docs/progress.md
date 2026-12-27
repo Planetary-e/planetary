@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 11 · Writing in the ordinary Mac workspace
+
+[Decision 141](decisions/141-writing.md) brings a narrow first-answer path into project conversations. A scripted browser test exercised a title in one task call, a translation in two, an incomplete review kept outside the transcript, and a return to the ordinary loop in four calls when two saved turns were available. Separate model qualification calls are excluded. This verifies the actual routing and isolation with fictional responses. Live quality, savings and the cause of the historical empty results remain unverified.
+
 ## Alpha 11 · How much help does each executor need?
 
 [EXP-171](experiments/EXP-171.md) used 302 included ChatGPT research requests including practice and design. Direct Luna, Terra and Astra passed 9, 12 and 11 of 12. Ordinary dispatch passed 6, 8 and 10. Minimal execution passed 10, 10 and 12. The adaptive path reviewed every available draft, repairing one and losing two to empty results. [Decision 140](decisions/140-model-harness.md) keeps the strategy experimental. Investigate empty outcomes and independent calculation checks before increasing review. No owner route changed.
