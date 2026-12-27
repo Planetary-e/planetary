@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { initialize, loadIdentity, pin, type PeerRole } from '../src/identity.ts'
-import { listenMobile, mobileReview } from '../src/mobile-review.ts'
+import { listenMobile, mobileReview, type ProjectCheck, type SourceSession } from '../src/mobile-review.ts'
 import { postPeer } from '../src/peer-tls.ts'
 import { requireThat } from '../src/policy.ts'
 import { mobilePage } from './alpha-six-mobile.ts'
@@ -61,13 +61,13 @@ export async function beginCompanion(book:Book,project:string,headless=false){
 }
 
 // The disposable Simulator launcher owns both halves of this rehearsal.
-export async function simulatorSession(book:Book,project:string,source:import('../src/mobile-review.ts').SourceSession){
-  const session=await startSession(book,project,true,source)
+export async function simulatorSession(book:Book,project:string,source:SourceSession,controls?:ProjectCheck){
+  const session=await startSession(book,project,true,source,controls)
   await session.approve(session.syntheticCode())
   return {request:session.request,close:session.close,active:session.active}
 }
 
-async function startSession(book:Book,project:string,headless:boolean,source?:import('../src/mobile-review.ts').SourceSession){
+async function startSession(book:Book,project:string,headless:boolean,source?:SourceSession,controls?:ProjectCheck){
   const scope=mobileReview(book,project,()=>true)
   const stamp=scope.checkScope()
   const root=mkdtempSync(join(tmpdir(),'planetary-live-companion-'))
@@ -146,7 +146,7 @@ async function startSession(book:Book,project:string,headless:boolean,source?:im
         requireThat(active()&&code&&input===code&&scope.checkScope()===stamp)
         code=''
         const node=inRuntime(local,()=>enroll('b',remote))
-        const listener=await listenMobile(book,project,node,source)
+        const listener=await listenMobile(book,project,node,source,controls)
         if(!active()){listener.close();requireThat(false)}
         socket=listener
         requireThat((await receive({card,port:socket.port})).ready===true)

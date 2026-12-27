@@ -20,17 +20,26 @@ export type SourceSession={
   discard:()=>void
   commit:(action:'apply'|'undo',save:(patch:string)=>Promise<void>)=>Promise<void>
 }
+export type ProjectCheck={
+  view:()=>{phase:'idle'|'running'|'complete'|'failed'|'cancelled',message:string}
+  start:()=>void
+  stop:()=>void
+}
 
 // Only a dedicated simulator pairing can mount a source session. A packet
 // cannot select a repository, supply a patch or upgrade a task review.
-export function mobileReview(book:Book,project:string,active:()=>boolean,clock=Date.now,tick=()=>performance.now(),source?:SourceSession){
+export function mobileReview(book:Book,project:string,active:()=>boolean,clock=Date.now,tick=()=>performance.now(),source?:SourceSession,controls?:ProjectCheck){
+  // A project-control grant is only constructed by the disposable launcher.
+  // Keep the older task-only and source-only grants narrow.
+  requireThat(!controls||source)
+  const updates=new Set<string>()
   let last=clock(), lastTick=tick(), stopped=false, busy=false
   // Bind successive reads to this one project session, without exposing a stable project ID.
   const scope=randomUUID()
   const deadline=last+sessionMs, endTick=lastTick+sessionMs
   let pending:{revision:string,stamp:string,expires:number,end:number,review?:string}|undefined
   let sourceStamp:string|undefined
-  function stop(){stopped=true; pending=undefined; source?.discard()}
+  function stop(){stopped=true; pending=undefined; source?.discard(); controls?.stop()}
   function check(){
     const now=clock(),time=tick()
     if(!active()||now<last||time<lastTick||now>=deadline||time>=endTick)stop()
@@ -39,7 +48,7 @@ export function mobileReview(book:Book,project:string,active:()=>boolean,clock=D
     lastTick=time
     return now
   }
-  function inspect(state=book.workspace()){
+  function inspect(state=book.workspace(),added?:string){
     const now=check()
     requireThat(state&&state.selected===project)
     const row=state.goals.find(g=>g.id===project)
@@ -47,7 +56,14 @@ export function mobileReview(book:Book,project:string,active:()=>boolean,clock=D
     requireThat(row&&w&&!row.closed&&!row.ai&&!row.answer&&!row.acceptedStep&&!row.answers.length)
     requireThat(!w.catchUp.conflicts.length&&!w.grounding?.blocked&&w.plan.mode!=='reconsider')
     const tasks=w.tasks.filter(t=>row.extra.includes(t.text))
-    const data={goal:row.goal,criterion:row.criterion,tasks,editable:w.canChange&&!row.completed.length}
+    const journal=(row.documents??[]).filter(d=>updates.has(d.id)||d.id===added).map(d=>d.text)
+    if(controls){
+      // Reserve space for the source patch, job receipt and one-use envelope
+      // before persisting a change. The peer channel accepts at most 16 KiB.
+      requireThat(state.personal&&Buffer.byteLength(JSON.stringify([row.goal,row.criterion,tasks,journal]))<=7600)
+    }
+    const data={goal:row.goal,criterion:row.criterion,tasks,editable:w.canChange&&!row.completed.length,
+      ...(controls?{journal,check:controls.view()}:{})}
     return {state,stamp:fingerprint(state),data,all:w.tasks,expires}
   }
   function present(snapshot:ReturnType<typeof inspect>){
@@ -60,7 +76,7 @@ export function mobileReview(book:Book,project:string,active:()=>boolean,clock=D
       sourceStamp=snapshot.stamp
     }
     const development=source?.view()
-    pending={revision:randomUUID(),stamp:snapshot.stamp,expires,end,review:JSON.stringify(development)}
+    pending={revision:randomUUID(),stamp:snapshot.stamp,expires,end,review:JSON.stringify([development,snapshot.data.check])}
     return {...snapshot.data,scope,revision:pending.revision,expires,...(development?{development}:{})}
   }
   async function handle(request:unknown,signal:AbortSignal){
@@ -83,10 +99,19 @@ export function mobileReview(book:Book,project:string,active:()=>boolean,clock=D
         requireThat(now<grant.expires&&lastTick<grant.end&&snapshot.stamp===grant.stamp)
         return now
       }
-      if(source){
+      if(controls&&(data.kind==='checkSource'||data.kind==='stopCheck')){
+        shape(data,'approved,kind,revision')
+        valid()
+        requireThat(snapshot.state.personal&&snapshot.stamp===sourceStamp&&
+          JSON.stringify([source?.view(),controls.view()])===grant.review)
+        if(data.kind==='checkSource')controls.start()
+        else controls.stop()
+        return present(inspect())
+      }
+      if(source&&(!controls||!['confirm','addTask','task','record'].includes(String(data.kind)))){
         valid()
         const review=source.view()
-        requireThat(snapshot.state.personal&&snapshot.stamp===sourceStamp&&JSON.stringify(review)===grant.review)
+        requireThat(snapshot.state.personal&&snapshot.stamp===sourceStamp&&JSON.stringify([review,controls?.view()])===grant.review)
         if(data.kind==='develop'){
           shape(data,'approved,kind,revision,text')
           source.preview(line(data.text,200))
@@ -112,7 +137,11 @@ export function mobileReview(book:Book,project:string,active:()=>boolean,clock=D
         return present(inspect())
       }
       let command:ObjectiveAction
-      if(data.kind==='confirm'){
+      if(controls&&data.kind==='record'){
+        shape(data,'approved,kind,revision,text')
+        requireThat(snapshot.state.personal&&updates.size<12)
+        command={kind:'saveDocument',project,name:'Project update.txt',text:line(data.text,200)}
+      }else if(data.kind==='confirm'){
         shape(data,'approved,criterion,kind,revision')
         requireThat(snapshot.data.editable&&typeof data.criterion==='string')
         command={kind:'confirm',criterion:data.criterion}
@@ -127,10 +156,12 @@ export function mobileReview(book:Book,project:string,active:()=>boolean,clock=D
         command={kind:'task',at:snapshot.all.findIndex(t=>t.text===data.text),done:data.done}
       }
       const next=await change(snapshot.state,command,valid(),signal,{clock})
-      inspect(next) // A correction must not strand the companion behind a hold.
+      const added=command.kind==='saveDocument'?next.goals.find(x=>x.id===project)!.documents!.at(-1)!.id:undefined
+      inspect(next,added) // A correction must not strand the companion behind a hold.
       requireThat(inspect().stamp===grant.stamp)
       valid()
       book.saveWorkspace(next)
+      if(added)updates.add(added)
       return present(inspect())
     }finally{busy=false}
   }
@@ -139,9 +170,9 @@ export function mobileReview(book:Book,project:string,active:()=>boolean,clock=D
 
 // Each call has a fresh authenticated peer socket. Authority is bounded
 // across sockets and local to this one client certificate and project.
-export async function listenMobile(book:Book,project:string,identity:Identity,source?:SourceSession){
+export async function listenMobile(book:Book,project:string,identity:Identity,source?:SourceSession,controls?:ProjectCheck){
   requireThat(identity.role==='b'&&identity.address===undefined&&identity.active())
-  const session=mobileReview(book,project,identity.active,Date.now,()=>performance.now(),source)
+  const session=mobileReview(book,project,identity.active,Date.now,()=>performance.now(),source,controls)
   const server=peerListener(identity,async(req,res)=>{
     const control=new AbortController()
     res.once('close',()=>control.abort())

@@ -1,25 +1,57 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {mobileReview} from '../src/mobile-review.ts'
+import {mobileReview,type ProjectCheck} from '../src/mobile-review.ts'
 import {change,fresh,type Workspace} from '../src/objective/workspace.ts'
 import {phoneSource} from '../scripts/phone-source.ts'
 
 const body='export function App(){\n  return <div>\n    <button>Review work</button>\n    <span>Next</span>\n    <button>Next</button>\n  </div>\n}\n'
 const request={kind:'develop',text:'Change “Review work” to “See changes”'}
-async function scenario(t:import('node:test').TestContext,enabled=true){
+async function scenario(t:import('node:test').TestContext,enabled=true,controls?:ProjectCheck){
   let now=Date.now(),active=true,fail=false
   const signal=new AbortController().signal
   let state=await change(fresh(now,true),{kind:'new',goal:'Improve the public workspace',criterion:''},now,signal)
   const copy=phoneSource(body)
   t.after(copy.close)
   const book={workspace:()=>structuredClone(state),saveWorkspace:(s:Workspace)=>{assert(!fail);state=s}}
-  const api=mobileReview(book,state.selected!,()=>active,()=>now,()=>now,enabled?copy.source:undefined)
+  const api=mobileReview(book,state.selected!,()=>active,()=>now,()=>now,enabled?copy.source:undefined,controls)
   const refresh=()=>api.handle({kind:'refresh'},signal)
   const cmd=(revision:string,command:object)=>api.handle({revision,approved:true,...command},signal)
   const preview=async()=>cmd((await refresh()).revision,request)
-  return {copy,refresh,cmd,preview,docs:()=>state.goals[0].documents,
+  return {copy,refresh,cmd,preview,stop:api.stop,docs:()=>state.goals[0].documents,
     revoke:()=>{active=false},expire:()=>{now+=60_001},fail:()=>{fail=true},edit:()=>{state.goals[0].criterion='Different goal'}}
 }
+
+test('Phone projects · project controls need a separate grant and a current host revision',async t=>{
+  let running=false
+  const controls:ProjectCheck={view:()=>({phase:running?'running':'idle',message:'Test only'}),
+    start:()=>{running=true},stop:()=>{running=false}}
+  for(const enabled of [false,true]){
+    const narrow=await scenario(t,enabled)
+    for(const action of [{kind:'record',text:'Not permitted'},{kind:'checkSource'},{kind:'stopCheck'}]){
+      const read=await narrow.refresh()
+      assert(!read.check&&!read.journal)
+      await assert.rejects(narrow.cmd(read.revision,action))
+    }
+  }
+  const host=await scenario(t,true,controls)
+  const view=await host.refresh()
+  await assert.rejects(host.cmd(view.revision,{kind:'checkSource',path:'/unrelated'}))
+  const saved=await host.cmd((await host.refresh()).revision,{kind:'record',text:'Review the examples'})
+  assert.deepEqual(saved.journal,['Review the examples'])
+  assert.equal(host.docs()?.[0].text,'Review the examples')
+  await assert.rejects(host.cmd(saved.revision,{kind:'record',text:'Wrong project',project:'different'}))
+  host.docs()!.push({id:'other',name:'Project update.txt',text:'Unrelated document'})
+  const next=await host.refresh()
+  assert.deepEqual(next.journal,saved.journal)
+  host.edit()
+  await assert.rejects(host.cmd(next.revision,{kind:'checkSource'}))
+  assert(!running)
+  const started=await host.cmd((await host.refresh()).revision,{kind:'checkSource'})
+  assert.equal(started.check?.phase,'running')
+  host.stop()
+  assert(!running)
+  await assert.rejects(host.refresh())
+})
 
 test('Companion · revise and approve the displayed source once, inspect and undo',async t=>{
   const {copy,cmd,preview,docs}=await scenario(t)
