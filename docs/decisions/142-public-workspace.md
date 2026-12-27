@@ -27,6 +27,14 @@ A strict projection includes eligible owner material, up to two inert summaries 
 
 Only eligible direct public tools can be kept for a year by explicit choice. Source removal and earlier expiry continue to win. Never extend a relationship grant this way. Preserve the old version and reader for rollback. Future versions need an explicit read-only decoder, fixture verification and transactional migration before writing. A future independent station can witness a monotonic revision and revocation history for private material. Replicate encrypted content only to separately accepted devices, with fresh local authorization on each. Neither feature is part of portable v1.
 
+## Build 1203 · Public format 2
+
+Today shows unfinished owner steps across projects only in the desktop projection. A saved decision is a dated observation. It does not confirm itself, contact anyone or select a provider. Daily mode requires an explicit model choice even when local resources are detected. A normal quit checks for unfinished messages or active work. A forced exit can still lose a draft.
+
+The installer stages the running bundle in the owner’s Applications directory, checks the signature and moves the new folder exclusively. The signature checks local integrity. It cannot prove publisher identity. The upgrade test seeded the prior packaged node and opened its disposable profile in the new native app. The separate public folder is shared by public builds. Earlier personal previews retain their own storage.
+
+Portable recovery v2 reads public v1 in memory. Up to 32 short-lived summaries may carry owner learning evidence and fictional contact descriptions. No active relationship record, provider choice or model training input is restored. Eligible follow-ups retain source fingerprints and original expiry. Inferred labels return to review. A saved rule must pass a new trial and a distinct adoption decision. Active owner-created analysis formulas require surviving transcript provenance, two distinct examples with known results, then separate approval. Neither signed imports nor previous calculations carry over. The tests reject missing or revoked sources, invalid formulas, incorrect answers and stale approvals. A second backup can retain an untested recovered formula. This changes neither the independent witnessed format nor the limits of an offline archive.
+
 ## Release gates
 
 A. Public or fictional work only. Check version, offline save and restart, source attribution, briefing opt-in and stop, then download and verify a recovery file before relying on continuity.
@@ -50,5 +58,7 @@ npm run integration
 npm run test:daily
 npm run build:daily
 ```
+
+For the optional compatibility test, keep the exact local build 1202 archive under macos/dist and run `node macos/build.mjs --daily --test --upgrade-from-1202` after the web build. The test verifies its pinned hash and opens only a temporary profile.
 
 The packaged smoke test uses temporary homes and a separate build. The browser test exercises download verification, source loss and restoration. The portable tests exercise transactional rollback, malicious changes, expiry and suspended software. The read-only GitHub tests use a fixture. The week of actual owner use, new device, reboot, subscription quality, public distribution, and private release remain unverified.

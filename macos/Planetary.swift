@@ -269,6 +269,34 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         return true
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+    #if DAILY
+    // Ask only about work that can be lost. Never copy a draft or tokens
+    // across the WebKit bridge or into the system restoration database.
+    private var quitCheck: UUID?
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard !stopping, let web, local(web.url) else { return .terminateNow }
+        if quitCheck != nil { return .terminateLater }
+        let token = UUID()
+        quitCheck = token
+        func finish(_ unfinished: Bool?) {
+            guard self.quitCheck == token else { return }
+            self.quitCheck = nil
+            if unfinished == false { sender.reply(toApplicationShouldTerminate: true); return }
+            self.showNode()
+            let alert = NSAlert()
+            alert.messageText = unfinished == true ? "Quit with unfinished work?" : "Planetary couldn’t check for unfinished work."
+            alert.informativeText = "Unsent messages and work in progress may be lost. Closing the window instead keeps this workspace running."
+            alert.addButton(withTitle: "Keep working")
+            alert.addButton(withTitle: "Quit anyway")
+            sender.reply(toApplicationShouldTerminate: alert.runModal() == .alertSecondButtonReturn)
+        }
+        web.evaluateJavaScript("document.getElementById('shell')?.dataset.unfinished === 'yes'") { result, _ in
+            finish(result as? Bool)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { finish(nil) }
+        return .terminateLater
+    }
+    #endif
     func applicationWillTerminate(_ notification: Notification) {
         rehearsal?.shutdown()
         shutdown()

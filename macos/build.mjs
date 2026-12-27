@@ -127,6 +127,10 @@ try {
       mkdirSync(source)
       renameSync(app,join(source,'Planetary.app'))
       copyFileSync('docs/alpha-12.md',join(source,'Start here.txt'))
+      const examples=join(source,'First week')
+      mkdirSync(examples)
+      for(const file of ['Development.md','Funding.csv','Research.md','Commitments.md','Tools.md'])
+        copyFileSync(join('docs/first-week',file),join(examples,file))
     }
     run('/usr/bin/ditto',['-c','-k','--sequesterRsrc','--keepParent',source,archive])
     renameSync(archive,output)

@@ -359,7 +359,9 @@ export function MacWorkspace(props:Props){
     <div className="mac-ui">
       {!panel&&<Status {...props}/>}
       <fieldset disabled={busy} className="interaction">
-        <div id="shell" className={menu?'menu':collapsed?'closed':''}>
+        <div id="shell" className={menu?'menu':collapsed?'closed':''}
+          data-unfinished={node?.daily&&(busy||local.running||Object.entries(drafts).some(([name,value])=>
+            value.trim()&&!(name==='createTool'&&value.trim()==='Build a reusable tool that')))?'yes':undefined}>
           <div id="shield" onClick={rail}/>
           <aside id="rail">
             <div className="top">{brand}<button className="icon end" aria-label="Hide sidebar" title="Hide sidebar (⌃⌘S)" onClick={rail}><Icon name="rail"/></button></div>

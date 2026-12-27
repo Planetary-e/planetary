@@ -1,5 +1,7 @@
 # Reproducible evaluation
 
+For [Alpha 12](../docs/alpha-12.md), run `npm run test:alpha:12` and `npm run test:daily` on macOS. Check that the selected project, saved step and source survive relaunch and recovery. Count lost records, unapproved executions, additional reads and model calls. Compare a new installation to the prior signed archive with the [upgrade rehearsal](../docs/decisions/142-public-workspace.md). The optional physical reboot, real provider quality and human effort remain unmeasured.
+
 [Two-way exchange](../docs/alpha-11-exchange.md) extends the transfer group. Track replay, refused releases, independent validation, successful rollback and the quota wait separately.
 
 For [record tools](../docs/alpha-11.md), run `npm run test:alpha:11`. Track exact displayed records, preservation under correction and rollback, stale writes, wrong-recipient access, submission burden and requests per reuse. The synthetic browser author supplies no evidence of model quality.
