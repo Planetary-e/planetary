@@ -17,10 +17,13 @@ assert(['--development','--interactive','--projects'].includes(mode))
 const exercise=mode==='--development'
 const trial=mode==='--projects'
 const app='org.planetary.preview.offline'
-const sim=(...args:string[])=>execFileSync('/usr/bin/xcrun',['simctl','--set',set,...args],
+const hub=mode==='--interactive'&&existsSync(join(set,'created'))
+if(hub)assert.equal(readFileSync(join(set,'created'),'utf8'),id)
+const sim=(...args:string[])=>execFileSync('/usr/bin/xcrun',['simctl',...(hub?[]:['--set',set]),...args],
   {encoding:'utf8',timeout:15000}).trim()
 const directory=realpathSync(join(sim('get_app_container',id,app,'data'),'tmp'))
-assert(directory.startsWith(join(set,id,'data')+'/'))
+if(hub)assert(directory.includes('/CoreSimulator/Devices/'+id+'/data/Containers/Data/Application/'))
+else assert(directory.startsWith(join(set,id,'data')+'/'))
 const path=join(directory,'request.json')
 function read(){
   const fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK)

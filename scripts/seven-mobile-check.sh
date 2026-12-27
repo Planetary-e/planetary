@@ -9,9 +9,25 @@ if [[ $# != 1 || ! "$1" =~ ^--(compile|simulator|development|interactive|project
 fi
 root=$(mktemp -d /private/tmp/planetary-seven-mobile.XXXXXXXX)
 udid=
-sim() { xcrun simctl --set "$root/set" "$@"; }
+hub=
+if [[ "$1" == --interactive ]]; then
+  developer=$(xcode-select -p)
+  if [[ -d "$developer/../Applications/DeviceHub.app" ]]; then
+    hub="$developer/../Applications/DeviceHub.app"
+  elif [[ ! -d "$developer/Applications/Simulator.app" ]]; then
+    echo "Select Xcode with Device Hub or Simulator before running this preview." >&2
+    exit 1
+  fi
+fi
+sim() {
+  if [[ -n "$hub" ]]; then
+    xcrun simctl "$@"
+  else
+    xcrun simctl --set "$root/set" "$@"
+  fi
+}
 cleanup() {
-  if [[ -n "$udid" ]]; then
+  if [[ "$udid" =~ ^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$ ]]; then
     sim shutdown "$udid" >/dev/null 2>&1 || true
     sim delete "$udid" >/dev/null 2>&1 || true
   fi
@@ -57,13 +73,24 @@ fi
 echo 'Physical target locked. Simulator target compiled.'
 [[ "$1" != --compile ]] || exit 0
 mkdir "$root/set"
-udid=$(sim create PlanetaryOffline com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro com.apple.CoreSimulator.SimRuntime.iOS-27-2)
+name="Planetary Trial ${root##*.}"
+created=$(sim create "$name" com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro com.apple.CoreSimulator.SimRuntime.iOS-27-2)
+[[ "$created" =~ ^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$ ]]
+udid="$created"
 sim boot "$udid"
 sim bootstatus "$udid" -b > "$root/boot"
 sim install "$udid" "$app"
 if [[ "$1" == --development || "$1" == --interactive || "$1" == --projects ]]; then
   if [[ "$1" == --interactive ]]; then
-    open -na "$(xcode-select -p)/Applications/Simulator.app" --args -DeviceSetPath "$root/set" -CurrentDeviceUDID "$udid"
+    if [[ -n "$hub" ]]; then
+      # Device Hub presents the standard simulator set. Only use the exact
+      # new device created above, never a selected or previously booted one.
+      printf '%s' "$udid" > "$root/set/created"
+      echo "In Device Hub select $name under Simulators."
+      open -a "$hub"
+    else
+      open -na "$developer/Applications/Simulator.app" --args -DeviceSetPath "$root/set" -CurrentDeviceUDID "$udid"
+    fi
   fi
   node scripts/phone-session.ts "$root/set" "$udid" "$1"
   exit 0
