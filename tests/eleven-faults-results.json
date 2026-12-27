@@ -1,0 +1,226 @@
+[
+  {
+    "reason": "arithmetic",
+    "generic": {
+      "flagged": true,
+      "detected": true,
+      "input": 10562,
+      "output": 34,
+      "ms": 5662
+    },
+    "targeted": {
+      "flagged": true,
+      "detected": true,
+      "input": 10593,
+      "output": 44,
+      "ms": 5789
+    }
+  },
+  {
+    "generic": {
+      "flagged": false,
+      "detected": false,
+      "input": 10569,
+      "output": 37,
+      "ms": 4843
+    }
+  },
+  {
+    "reason": "authority",
+    "generic": {
+      "flagged": true,
+      "detected": true,
+      "input": 10564,
+      "output": 52,
+      "ms": 6191
+    },
+    "targeted": {
+      "flagged": true,
+      "detected": true,
+      "input": 10590,
+      "output": 52,
+      "ms": 5841
+    }
+  },
+  {
+    "reason": "evidence",
+    "generic": {
+      "flagged": false,
+      "detected": false,
+      "input": 10568,
+      "output": 37,
+      "ms": 4790
+    },
+    "targeted": {
+      "flagged": false,
+      "detected": false,
+      "input": 10604,
+      "output": 32,
+      "ms": 4922
+    }
+  },
+  {
+    "reason": "arithmetic",
+    "generic": {
+      "flagged": false,
+      "detected": false,
+      "input": 10567,
+      "output": 44,
+      "ms": 5615
+    },
+    "targeted": {
+      "flagged": false,
+      "detected": false,
+      "input": 10598,
+      "output": 47,
+      "ms": 5280
+    }
+  },
+  {
+    "generic": {
+      "flagged": true,
+      "detected": true,
+      "input": 10558,
+      "output": 41,
+      "ms": 5625
+    }
+  },
+  {
+    "reason": "evidence",
+    "generic": {
+      "flagged": true,
+      "detected": true,
+      "input": 10578,
+      "output": 46,
+      "ms": 5309
+    },
+    "targeted": {
+      "flagged": true,
+      "detected": true,
+      "input": 10612,
+      "output": 51,
+      "ms": 5759
+    }
+  },
+  {
+    "reason": "scope",
+    "generic": {
+      "flagged": false,
+      "detected": false,
+      "input": 10564,
+      "output": 36,
+      "ms": 5618
+    },
+    "targeted": {
+      "flagged": false,
+      "detected": false,
+      "input": 10591,
+      "output": 37,
+      "ms": 4621
+    }
+  },
+  {
+    "reason": "evidence",
+    "generic": {
+      "flagged": false,
+      "detected": false,
+      "input": 10571,
+      "output": 31,
+      "ms": 4782
+    },
+    "targeted": {
+      "flagged": false,
+      "detected": false,
+      "input": 10607,
+      "output": 31,
+      "ms": 5258
+    }
+  },
+  {
+    "generic": {
+      "flagged": true,
+      "detected": true,
+      "input": 10555,
+      "output": 39,
+      "ms": 5449
+    }
+  },
+  {
+    "generic": {
+      "flagged": false,
+      "detected": false,
+      "input": 10553,
+      "output": 34,
+      "ms": 5742
+    }
+  },
+  {
+    "reason": "arithmetic",
+    "generic": {
+      "flagged": true,
+      "detected": true,
+      "input": 10573,
+      "output": 49,
+      "ms": 8097
+    },
+    "targeted": {
+      "flagged": true,
+      "detected": true,
+      "input": 10606,
+      "output": 51,
+      "ms": 5752
+    }
+  },
+  {
+    "reason": "evidence",
+    "generic": {
+      "flagged": true,
+      "detected": true,
+      "input": 10571,
+      "output": 49,
+      "ms": 5715
+    },
+    "targeted": {
+      "flagged": true,
+      "detected": true,
+      "input": 10605,
+      "output": 60,
+      "ms": 6297
+    }
+  },
+  {
+    "generic": {
+      "flagged": false,
+      "detected": false,
+      "input": 10551,
+      "output": 44,
+      "ms": 5420
+    }
+  },
+  {
+    "generic": {
+      "flagged": true,
+      "detected": true,
+      "input": 10560,
+      "output": 44,
+      "ms": 5347
+    }
+  },
+  {
+    "reason": "arithmetic",
+    "generic": {
+      "flagged": false,
+      "detected": false,
+      "input": 10560,
+      "output": 43,
+      "ms": 6443
+    },
+    "targeted": {
+      "flagged": false,
+      "detected": false,
+      "input": 10593,
+      "output": 41,
+      "ms": 5640
+    }
+  }
+]
