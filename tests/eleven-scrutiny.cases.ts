@@ -43,3 +43,23 @@ test('Paired review charges exactly the calls used by each dispatcher using one 
   }
   await assert.rejects(paired(async()=>{throw Error('offline')},message,policy),/offline/)
 })
+
+test('Matched comparison preserves a Reviewer repair that the shortcut would miss',async()=>{
+  const draft='At the red pier.'
+  const script=[
+    {route:'compose',answer:draft,question:''},
+    {decision:'revise',feedback:'The pier is green.'},
+    {action:'answer',proposal:answer,evidence:'Owner request',question:'none',next:'none'},
+    {decision:'accept',feedback:'none'}
+  ]
+  const r=await paired(async()=>{
+    assert(script.length)
+    return {raw:JSON.stringify(script.shift()),input:5,output:7}
+  },'Caption the sunset at the green pier.',policy)
+  assert.equal(r.requests,4)
+  assert.equal(r.fixed.text,answer)
+  assert.equal(r.candidate,draft)
+  assert.equal(r.selective.text,draft)
+  assert.deepEqual(r.fixed.steps,['strategy','reviewer','doer','reviewer'])
+  assert.deepEqual(r.selective.steps,['strategy'])
+})
