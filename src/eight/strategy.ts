@@ -5,15 +5,17 @@ import {effort,usable} from './effort.ts'
 
 // Host data only. The model chooses a next step, never a profile or permission.
 export const method='first-decision-1'
+export const selectiveMethod=method+'-short-compose-1'
 type Family='edit'|'compose'
 export type Trial={id:string,family:Family,passed:boolean}
 export type Calibration={model:string,effort:string,method:string,trials:Trial[]}
-export type Strategy={model:string,effort:string,policy:'fixed'|'learned',profile?:Calibration}
+export type Strategy={model:string,effort:string,policy:'fixed'|'learned'|'selective',profile?:Calibration,shortProfile?:Calibration}
 
 export function qualified(s:Strategy,family:Family){
   if(s.policy==='fixed')return family==='edit'
-  const p=s.profile
-  if(!p||!s.model||!s.effort||p.method!==method||p.model!==s.model||p.effort!==s.effort)return false
+  const narrow=s.policy==='selective'&&family==='compose'
+  const p=narrow?s.shortProfile:s.profile
+  if(!p||!s.model||!s.effort||p.method!==(narrow?selectiveMethod:method)||p.model!==s.model||p.effort!==s.effort)return false
   const trials=p.trials.filter(t=>t.family===family)
   return trials.length>=3&&trials.every(t=>!!t.id&&t.passed===true)&&
     new Set(p.trials.map(t=>t.id)).size===p.trials.length
@@ -43,9 +45,20 @@ export function decision(raw:string){
   return {handoff:JSON.stringify({route:v.route,question:v.question})}
 }
 
+// Additional reasons to review a proposed composition. These cues never
+// substitute for the existing action and disclosure checks.
+const caution=/\b(?:except\w*|unless|however|excluding|without|exactly|only if|at (?:least|most)|no more than|conflict\w*|contradict\w*|uncertain\w*|unknown|unclear|unconfirmed|unsure|missing|might|maybe|possibly|pending|if|salvo|menos que|pero|sin|si|exactamente|maximo|minimo|al menos|conflicto\w*|contradic\w*|inciert\w*|desconoc\w*|quizas?|puede que|pendiente\w*|falta\w*)\b|\d+\s*(?:words?|lines?|characters?|palabras?|lineas?|caracteres?)\b/iu
+
+export function shortComposition(message:string,answer:string){
+  return !!answer.trim()&&Buffer.byteLength(message)<=600&&Buffer.byteLength(answer)<=480&&
+    effort(message,[])!=='review'&&answer.split('\n').every(line=>!line.trim()||usable(line))&&
+    !caution.test((message+'\n'+answer).normalize('NFKD').replace(/\p{M}/gu,''))
+}
+
 // A classifier mistake can affect text quality. No completion can authorize work.
 export function finish(s:Strategy,family:Family|'verify',answer:string,message:string){
   if(family==='verify'||!qualified(s,family)||effort(message,[])==='review')return false
   if(family==='edit')return usable(answer)
+  if(s.policy==='selective')return shortComposition(message,answer)
   return answer.split('\n').every((line:string)=>!line.trim()||usable(line))
 }

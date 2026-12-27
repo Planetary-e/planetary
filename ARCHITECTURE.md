@@ -1,5 +1,7 @@
 # Architecture and privacy
 
+[Selective review](docs/decisions/138-selective-review.md) tests whether the host can omit a second call on short, qualified compositions. The comparison replays identical requests within one fictional task. No production cache or automatic activation.
+
 [First model decision](docs/decisions/137-first-decision.md) is a synthetic experiment in the shared dispatcher. The Judge can return a candidate immediately. Host checks and separately graded examples govern optional review. Ordinary execution and authority stay unchanged.
 
 [Paused requests](docs/decisions/136-handoffs.md) keep a local status and the Judge’s question together. Before work starts the dispatcher can establish that a requested action did not run. Pending decisions cannot be pinned as plans. No authorization is inferred from a reply.

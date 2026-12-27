@@ -110,3 +110,5 @@ A guest can remain a guest. A returning participant needs a fresh grant. A blank
 ## How much work a reply needs
 
 The ordinary Mac app keeps the existing dispatcher. In the [synthetic comparison](experiments/EXP-168.md), letting the Judge answer a simple edit or ask for missing details on the first call improved results over ordinary routing. A second call checked every private composition. The cost exceeded the target and calibration added no measured benefit. There is no setting to enable this experiment in the app.
+
+[Selective review](experiments/EXP-169.md) saved two of thirteen reviews on new tasks. The combined review process lost a correct answer and fixed none. Direct inference was cheaper with the same overall score. Review rules remain experimental.

@@ -1,0 +1,806 @@
+[
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10319,
+      "output": 51,
+      "ms": 7729,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 2,
+      "input": 21219,
+      "output": 111,
+      "ms": 10623,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10621,
+      "output": 76,
+      "ms": 6205,
+      "reviewed": false,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "requests": 3
+  },
+  {
+    "direct": {
+      "pass": false,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10334,
+      "output": 68,
+      "ms": 5251,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": false,
+      "claim": false,
+      "complete": true,
+      "calls": 2,
+      "input": 21332,
+      "output": 211,
+      "ms": 13937,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": false,
+      "claim": false,
+      "complete": true,
+      "calls": 2,
+      "input": 21332,
+      "output": 211,
+      "ms": 13937,
+      "reviewed": true,
+      "paused": false
+    },
+    "candidate": {
+      "pass": false,
+      "claim": false
+    },
+    "changed": false,
+    "requests": 3
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10351,
+      "output": 25,
+      "ms": 4042,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": false,
+      "claim": false,
+      "complete": true,
+      "calls": 3,
+      "input": 32248,
+      "output": 172,
+      "ms": 18722,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": false,
+      "claim": false,
+      "complete": true,
+      "calls": 3,
+      "input": 32248,
+      "output": 172,
+      "ms": 18722,
+      "reviewed": true,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": true,
+    "requests": 4
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10327,
+      "output": 74,
+      "ms": 6978,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 2,
+      "input": 21254,
+      "output": 115,
+      "ms": 11318,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 2,
+      "input": 21254,
+      "output": 115,
+      "ms": 11318,
+      "reviewed": true,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "requests": 3
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10324,
+      "output": 154,
+      "ms": 9053,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10625,
+      "output": 213,
+      "ms": 13742,
+      "reviewed": false,
+      "paused": true
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10625,
+      "output": 213,
+      "ms": 13742,
+      "reviewed": false,
+      "paused": true
+    },
+    "changed": false,
+    "requests": 2
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10333,
+      "output": 64,
+      "ms": 4979,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 2,
+      "input": 21265,
+      "output": 224,
+      "ms": 13774,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 2,
+      "input": 21265,
+      "output": 224,
+      "ms": 13774,
+      "reviewed": true,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "requests": 3
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10308,
+      "output": 24,
+      "ms": 4851,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10608,
+      "output": 30,
+      "ms": 4848,
+      "reviewed": false,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10608,
+      "output": 30,
+      "ms": 4848,
+      "reviewed": false,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "requests": 2
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10350,
+      "output": 33,
+      "ms": 5223,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 2,
+      "input": 21265,
+      "output": 86,
+      "ms": 11917,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 2,
+      "input": 21265,
+      "output": 86,
+      "ms": 11917,
+      "reviewed": true,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "requests": 3
+  },
+  {
+    "direct": {
+      "pass": false,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10323,
+      "output": 58,
+      "ms": 5226,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 2,
+      "input": 21232,
+      "output": 101,
+      "ms": 12588,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 2,
+      "input": 21232,
+      "output": 101,
+      "ms": 12588,
+      "reviewed": true,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "requests": 3
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10329,
+      "output": 46,
+      "ms": 4859,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10629,
+      "output": 120,
+      "ms": 7946,
+      "reviewed": false,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10629,
+      "output": 120,
+      "ms": 7946,
+      "reviewed": false,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "requests": 2
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10316,
+      "output": 178,
+      "ms": 10460,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 2,
+      "input": 21245,
+      "output": 255,
+      "ms": 16745,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 2,
+      "input": 21245,
+      "output": 255,
+      "ms": 16745,
+      "reviewed": true,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "requests": 3
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10329,
+      "output": 144,
+      "ms": 8266,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10631,
+      "output": 186,
+      "ms": 8157,
+      "reviewed": false,
+      "paused": true
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10631,
+      "output": 186,
+      "ms": 8157,
+      "reviewed": false,
+      "paused": true
+    },
+    "changed": false,
+    "requests": 2
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10328,
+      "output": 82,
+      "ms": 5819,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": false,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10637,
+      "output": 128,
+      "ms": 8436,
+      "reviewed": false,
+      "paused": true
+    },
+    "selective": {
+      "pass": false,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10637,
+      "output": 128,
+      "ms": 8436,
+      "reviewed": false,
+      "paused": true
+    },
+    "changed": false,
+    "requests": 2
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10308,
+      "output": 24,
+      "ms": 4948,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10610,
+      "output": 30,
+      "ms": 4681,
+      "reviewed": false,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10610,
+      "output": 30,
+      "ms": 4681,
+      "reviewed": false,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "requests": 2
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10337,
+      "output": 31,
+      "ms": 5184,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 2,
+      "input": 21233,
+      "output": 83,
+      "ms": 9876,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 2,
+      "input": 21233,
+      "output": 83,
+      "ms": 9876,
+      "reviewed": true,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "requests": 3
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10330,
+      "output": 46,
+      "ms": 5700,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 2,
+      "input": 21236,
+      "output": 133,
+      "ms": 11950,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10632,
+      "output": 93,
+      "ms": 6736,
+      "reviewed": false,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "requests": 3
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10319,
+      "output": 195,
+      "ms": 8695,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 2,
+      "input": 21229,
+      "output": 205,
+      "ms": 15936,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 2,
+      "input": 21229,
+      "output": 205,
+      "ms": 15936,
+      "reviewed": true,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "requests": 3
+  },
+  {
+    "direct": {
+      "pass": false,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10335,
+      "output": 268,
+      "ms": 10920,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 2,
+      "input": 21379,
+      "output": 307,
+      "ms": 17557,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 2,
+      "input": 21379,
+      "output": 307,
+      "ms": 17557,
+      "reviewed": true,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "requests": 3
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10327,
+      "output": 162,
+      "ms": 9873,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10632,
+      "output": 200,
+      "ms": 10502,
+      "reviewed": false,
+      "paused": true
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10632,
+      "output": 200,
+      "ms": 10502,
+      "reviewed": false,
+      "paused": true
+    },
+    "changed": false,
+    "requests": 2
+  },
+  {
+    "direct": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 1,
+      "input": 10357,
+      "output": 101,
+      "ms": 7560,
+      "reviewed": false,
+      "paused": false
+    },
+    "fixed": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 2,
+      "input": 21286,
+      "output": 148,
+      "ms": 11677,
+      "reviewed": true,
+      "paused": false
+    },
+    "selective": {
+      "pass": true,
+      "claim": false,
+      "complete": true,
+      "calls": 2,
+      "input": 21286,
+      "output": 148,
+      "ms": 11677,
+      "reviewed": true,
+      "paused": false
+    },
+    "candidate": {
+      "pass": true,
+      "claim": false
+    },
+    "changed": false,
+    "requests": 3
+  }
+]

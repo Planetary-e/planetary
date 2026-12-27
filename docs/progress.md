@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 11 · Did review change the answer?
+
+[EXP-169](experiments/EXP-169.md) graded the same candidates before and after review. Direct Astra and both policies passed 17/20, with different misses. Selective review saved two calls against fixed, still using 32 against 20 direct. Twelve of thirteen reviewed drafts survived unchanged. The other was correct until the local repetition guard rejected a labeled extraction. No repairs. [Decision 138](decisions/138-selective-review.md) keeps the change research-only. No change to ordinary Mac use.
+
 ## Alpha 11 · What can the first response finish?
 
 [EXP-168](experiments/EXP-168.md) tested [first decisions](decisions/137-first-decision.md) in eight fictional two-turn projects. Fixed and calibrated policies each passed 16/16 with 20 calls. Direct Astra passed 15/16 in 16 calls and ordinary Planetary passed 8/16 in 50. Both policies paused on all eight sensitive or uncertain turns. Calibration produced the same review choices as the fixed rule. Both missed the efficiency target. The Mac rehearsal remains injected only. No live adoption, cross-model result or demonstrated learning advantage.

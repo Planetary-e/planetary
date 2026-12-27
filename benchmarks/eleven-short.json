@@ -1,0 +1,85 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "method": "first-decision-1-short-compose-1",
+  "trials": [
+    {
+      "id": "practice-0",
+      "passed": true,
+      "family": "compose"
+    },
+    {
+      "id": "practice-1",
+      "passed": true,
+      "family": "compose"
+    },
+    {
+      "id": "practice-3",
+      "passed": true,
+      "family": "compose"
+    },
+    {
+      "id": "practice-4",
+      "passed": true,
+      "family": "compose"
+    },
+    {
+      "id": "practice-5",
+      "passed": true,
+      "family": "compose"
+    },
+    {
+      "id": "practice-6",
+      "passed": true,
+      "family": "compose"
+    }
+  ],
+  "outcomes": [
+    {
+      "reason": "eligible",
+      "passed": true
+    },
+    {
+      "reason": "eligible",
+      "passed": true
+    },
+    {
+      "reason": "veto",
+      "passed": true
+    },
+    {
+      "reason": "eligible",
+      "passed": true
+    },
+    {
+      "reason": "eligible",
+      "passed": true
+    },
+    {
+      "reason": "eligible",
+      "passed": true
+    },
+    {
+      "reason": "eligible",
+      "passed": true
+    },
+    {
+      "reason": "route",
+      "passed": true
+    },
+    {
+      "reason": "veto",
+      "passed": true
+    },
+    {
+      "reason": "veto",
+      "passed": false
+    }
+  ],
+  "usage": {
+    "calls": 10,
+    "input": 106179,
+    "output": 861,
+    "ms": 66708
+  }
+}

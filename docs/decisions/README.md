@@ -139,6 +139,7 @@
 | [135](135-quick-replies.md) | Experimental | Bounded Talker replies and specific approval handoffs |
 | [136](136-handoffs.md) | Mac preview | Keep the missing decision with a paused request |
 | [137](137-first-decision.md) | Synthetic research | Check the first response against independent evidence before skipping optional review |
+| [138](138-selective-review.md) | Synthetic research | Measure whether review improves the same first draft |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

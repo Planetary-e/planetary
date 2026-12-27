@@ -5,14 +5,17 @@ import {decide,decision} from '../src/eight/strategy.ts'
 import {meter} from './eleven-preserve.ts'
 import type {Ask} from './eleven-discovery.ts'
 
-type Run=(ask:Ask,record:(r:object)=>void,model:{model:string,effort:string})=>Promise<void>
-function load(file:string,hash:string){
+export type Run=(ask:Ask,record:(r:object)=>void,model:{model:string,effort:string})=>Promise<void>
+export function load(file:string,hash:string){
   const bytes=readFileSync(new URL(file,import.meta.url))
   assert.equal(createHash('sha256').update(bytes).digest('hex'),hash)
   return JSON.parse(bytes.toString())
 }
 export const practice:Run=async(ask,record)=>{
   const input:string[]=load('./eleven-training.json','f431a84e7aa3f7ed4ba7dbd8a6006900e536c3f154155a53e1bb26bbd6784d55')
+  await train(input,ask,record)
+}
+export async function train(input:string[],ask:Ask,record:(r:object)=>void){
   for(const [index,objective] of input.entries()){
     const m=meter(ask)
     const raw=await m.choose('judge',decide(JSON.stringify({objective,knowledge:[]})))
