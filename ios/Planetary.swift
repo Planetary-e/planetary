@@ -7,9 +7,13 @@ struct Planetary: App {
             #if targetEnvironment(simulator)
             if CommandLine.arguments.contains("--development") {
                 DevelopmentView()
-            } else {
+            } else if CommandLine.arguments.contains("--workshop") {
                 WorkshopPreview()
+            } else {
+                Projects()
             }
+            #elseif PHONE_LOCAL_ONLY
+            Projects()
             #else
             ContentUnavailableView("Device access is off", systemImage: "lock.shield",
                 description: Text("Physical pairing requires a separate security review and owner authorization."))

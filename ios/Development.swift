@@ -8,6 +8,22 @@ private struct Transmission: Encodable {
     let packet: ReviewPacket
 }
 
+private func exchange(_ id: UUID, _ packet: ReviewPacket) async throws -> Data {
+        let folder = URL(filePath: NSHomeDirectory()).appending(path: "tmp")
+        let input = folder.appending(path: "request.json")
+        let reply = folder.appending(path: id.uuidString + ".json")
+        try JSONEncoder().encode(Transmission(id: id, packet: packet)).write(to: input, options: .atomic)
+        for _ in 0..<160 {
+            try await Task.sleep(for: .milliseconds(75))
+            if FileManager.default.fileExists(atPath: reply.path) {
+                let data = try Data(contentsOf: reply)
+                try? FileManager.default.removeItem(at: reply)
+                return data
+            }
+        }
+        throw ReviewFailure.unavailable
+}
+
 struct DevelopmentView: View {
     @Environment(\.scenePhase) private var phase
     @State private var client = Companion(development: true)
@@ -17,7 +33,9 @@ struct DevelopmentView: View {
     @State private var failed = false
     @FocusState private var typing: Bool
     private let green = Color(red: 0.08, green: 0.39, blue: 0.27)
-    private let folder = URL(filePath: NSHomeDirectory()).appending(path: "tmp")
+    init(workspace: Bool = false) {
+        _client = State(initialValue: Companion(development: true, workspace: workspace))
+    }
 
     private func send(_ action: OwnerChoice) async {
         guard !busy, phase == .active else { return }
@@ -27,21 +45,10 @@ struct DevelopmentView: View {
         defer { busy = false }
         do {
             let (id, packet) = try client.begin(action)
-            let input = folder.appending(path: "request.json")
-            let reply = folder.appending(path: id.uuidString + ".json")
-            try JSONEncoder().encode(Transmission(id: id, packet: packet)).write(to: input, options: .atomic)
-            for _ in 0..<160 {
-                try await Task.sleep(for: .milliseconds(75))
-                guard phase == .active else { throw ReviewFailure.unavailable }
-                if FileManager.default.fileExists(atPath: reply.path) {
-                    let data = try Data(contentsOf: reply)
-                    try? FileManager.default.removeItem(at: reply)
-                    try client.receive(data, ticket: id)
-                    if case .develop = action { draft = "" }
-                    return
-                }
-            }
-            throw ReviewFailure.unavailable
+            let data = try await exchange(id, packet)
+            guard phase == .active else { throw ReviewFailure.unavailable }
+            try client.receive(data, ticket: id)
+            if case .develop = action { draft = "" }
         } catch {
             client.lock()
             failed = true
@@ -120,6 +127,13 @@ struct DevelopmentView: View {
             if !started {
                 started = true
                 await send(.refresh)
+                #if PROJECT_EXERCISE
+                if CommandLine.arguments.contains("--return-phone") {
+                    await send(.develop("Change “New project” to “Start a project”"))
+                    guard client.project?.development?.status == "review" else { return }
+                    await send(.discard)
+                }
+                #endif
                 #if PHONE_EXERCISE
                 if CommandLine.arguments.contains("--exercise") {
                     await send(.develop("Find “project”"))
@@ -137,6 +151,123 @@ struct DevelopmentView: View {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(250))
                 client.expire()
+            }
+        }
+    }
+}
+#endif
+
+#if targetEnvironment(simulator)
+struct HostedProject: View {
+    @Environment(\.scenePhase) private var phase
+    @State private var client = Companion(workspace: true)
+    @State private var display: ProjectView?
+    @State private var busy = false
+    @State private var visible = false
+    @State private var reviewing = false
+    @State private var failed = false
+    @State private var generation = UUID()
+
+    private func hide() {
+        client.lock()
+        generation = UUID()
+        display = nil
+        busy = false
+    }
+
+    @discardableResult private func send(_ choice: OwnerChoice) async -> Bool {
+        guard visible, phase == .active, !busy else { return false }
+        let current = generation
+        busy = true
+        failed = false
+        defer { if current == generation { busy = false } }
+        do {
+            let (id, packet) = try client.begin(choice)
+            let data = try await exchange(id, packet)
+            guard visible, phase == .active, generation == current else { return false }
+            try client.receive(data, ticket: id)
+            traceStep("display response")
+            display = client.project
+            return true
+        } catch {
+            traceStep("request failed \(type(of: error))")
+            if current == generation { hide(); failed = true }
+            return false
+        }
+    }
+
+    private func edit(_ edit: ProjectEdit) async -> Bool {
+        switch edit {
+        case .outcome(let text): await send(.confirm(text))
+        case .add(let text): await send(.add(text))
+        case .record(let text): await send(.record(text))
+        case .toggle(let task): await send(.toggle(task))
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            if let row = display, let check = row.check, let journal = row.journal {
+                ProjectPage(goal: row.goal, criterion: row.criterion, editable: row.editable,
+                            tasks: row.tasks, entries: journal, save: edit) {
+                    Section("On the Mac") {
+                        Text(check.message)
+                        if check.phase == "running" {
+                            Button("Stop check", role: .destructive) { Task { await send(.stopCheck) } }
+                        } else {
+                            Button("Check public source") { Task { await send(.checkSource) } }
+                        }
+                        Button("Review or change a label") { reviewing = true }
+                    }
+                }
+                .disabled(busy)
+            } else if busy {
+                ProgressView("Opening Mac project…")
+            } else {
+                ContentUnavailableView {
+                    Label(failed ? "Mac session unavailable" : "Refresh the project", systemImage: "macbook")
+                } description: {
+                    Text("No edits are queued. Check the latest state before trying again.")
+                } actions: { Button("Reconnect") { Task { await send(.refresh) } } }
+            }
+        }
+        .navigationTitle("On your Mac").navigationBarTitleDisplayMode(.inline)
+        .toolbar { Button("Refresh", systemImage: "arrow.clockwise") { Task { await send(.refresh) } }.disabled(busy) }
+        .sheet(isPresented: $reviewing, onDismiss: {
+            Task { await send(.refresh) }
+        }) {
+            DevelopmentView(workspace: true)
+        }
+        .onDisappear { traceStep("host left"); visible = false; hide() }
+        .onChange(of: phase) { _, value in if value != .active { hide() } }
+        .task(id: phase) {
+            guard phase == .active else { return }
+            traceStep("host opens")
+            visible = true
+            await send(.refresh)
+            #if PROJECT_EXERCISE
+            if CommandLine.arguments.contains("--seed-phone") {
+                guard await edit(.outcome("Review the public workspace")),
+                      await edit(.add("Check syntax")),
+                      await edit(.record("Mac-only note 325")),
+                      await send(.checkSource), await send(.stopCheck) else { return }
+                await send(.checkSource)
+            }
+            if CommandLine.arguments.contains("--return-phone"),
+               let task = display?.tasks.first, display?.journal == ["Mac-only note 325"],
+               display?.check?.phase == "complete" {
+                try? await Task.sleep(for: .seconds(2))
+                if await edit(.toggle(task)) { reviewing = true }
+            }
+            #endif
+            var ticks = 0
+            while visible && !Task.isCancelled {
+                do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
+                ticks += 1
+                if busy || reviewing { continue }
+                client.expire()
+                if client.project == nil { display = nil }
+                if display?.check?.phase == "running" && ticks % 4 == 0 { await send(.refresh) }
             }
         }
     }

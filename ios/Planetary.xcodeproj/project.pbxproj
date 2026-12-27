@@ -1,0 +1,53 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 56;
+ objects = {
+  000000000000000000000001 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Companion.swift; sourceTree = "<group>"; };
+  00000000000000000000000B = { isa = PBXBuildFile; fileRef = 000000000000000000000001; };
+  000000000000000000000002 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneStore.swift; sourceTree = "<group>"; };
+  00000000000000000000000C = { isa = PBXBuildFile; fileRef = 000000000000000000000002; };
+  000000000000000000000003 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Projects.swift; sourceTree = "<group>"; };
+  00000000000000000000000D = { isa = PBXBuildFile; fileRef = 000000000000000000000003; };
+  000000000000000000000004 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Planetary.swift; sourceTree = "<group>"; };
+  00000000000000000000000E = { isa = PBXBuildFile; fileRef = 000000000000000000000004; };
+  000000000000000000000005 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Development.swift; sourceTree = "<group>"; };
+  00000000000000000000000F = { isa = PBXBuildFile; fileRef = 000000000000000000000005; };
+  000000000000000000000014 = { isa = PBXFileReference; explicitFileType = wrapper.application; path = Planetary.app; sourceTree = BUILT_PRODUCTS_DIR; };
+  000000000000000000000015 = { isa = PBXGroup; children = (000000000000000000000001, 000000000000000000000002, 000000000000000000000003, 000000000000000000000004, 000000000000000000000005, 000000000000000000000016); sourceTree = "<group>"; };
+  000000000000000000000016 = { isa = PBXGroup; children = (000000000000000000000014); name = Products; sourceTree = "<group>"; };
+  000000000000000000000017 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (00000000000000000000000B, 00000000000000000000000C, 00000000000000000000000D, 00000000000000000000000E, 00000000000000000000000F); runOnlyForDeploymentPostprocessing = 0; };
+  000000000000000000000018 = { isa = PBXNativeTarget; buildConfigurationList = 00000000000000000000001F; buildPhases = (000000000000000000000017); buildRules = (); dependencies = (); name = Planetary; productName = Planetary; productReference = 000000000000000000000014; productType = "com.apple.product-type.application"; };
+  000000000000000000000019 = { isa = PBXProject; buildConfigurationList = 00000000000000000000001E; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; knownRegions = (en, Base); mainGroup = 000000000000000000000015; productRefGroup = 000000000000000000000016; projectDirPath = ""; projectRoot = ""; targets = (000000000000000000000018); };
+  00000000000000000000001E = { isa = XCConfigurationList; buildConfigurations = (000000000000000000000028, 000000000000000000000029); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+  000000000000000000000028 = { isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 6.0; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; name = Debug; };
+  000000000000000000000029 = { isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 6.0; SWIFT_OPTIMIZATION_LEVEL = "-O"; }; name = Release; };
+  00000000000000000000001F = { isa = XCConfigurationList; buildConfigurations = (00000000000000000000002A, 00000000000000000000002B); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+  00000000000000000000002A = { isa = XCBuildConfiguration; buildSettings = {
+      CURRENT_PROJECT_VERSION = 1;
+      GENERATE_INFOPLIST_FILE = YES;
+      INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+      INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+      MARKETING_VERSION = 0.1.0;
+      PRODUCT_BUNDLE_IDENTIFIER = org.planetary.preview.projects;
+      PRODUCT_NAME = Planetary;
+      SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
+      SUPPORTS_MACCATALYST = NO;
+      TARGETED_DEVICE_FAMILY = 1;
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS = PHONE_LOCAL_ONLY; }; name = Debug; };
+  00000000000000000000002B = { isa = XCBuildConfiguration; buildSettings = {
+      CURRENT_PROJECT_VERSION = 1;
+      GENERATE_INFOPLIST_FILE = YES;
+      INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+      INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+      MARKETING_VERSION = 0.1.0;
+      PRODUCT_BUNDLE_IDENTIFIER = org.planetary.preview.projects;
+      PRODUCT_NAME = Planetary;
+      SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
+      SUPPORTS_MACCATALYST = NO;
+      TARGETED_DEVICE_FAMILY = 1;
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS = PHONE_LOCAL_ONLY; }; name = Release; };
+ };
+ rootObject = 000000000000000000000019;
+}

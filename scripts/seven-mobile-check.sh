@@ -3,8 +3,8 @@
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
-if [[ $# != 1 || ! "$1" =~ ^--(compile|simulator|development|interactive)$ ]]; then
-  echo "Use --compile, --simulator, --development or --interactive" >&2
+if [[ $# != 1 || ! "$1" =~ ^--(compile|simulator|development|interactive|projects)$ ]]; then
+  echo "Use --compile, --simulator, --development, --projects or --interactive" >&2
   exit 2
 fi
 root=$(mktemp -d /private/tmp/planetary-seven-mobile.XXXXXXXX)
@@ -19,18 +19,29 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'exit 1' INT TERM
+if [[ "$1" == --projects || "$1" == --compile ]]; then
+  xcrun swiftc -swift-version 6 -module-cache-path "$root/cache" ios/Companion.swift ios/PhoneStore.swift tests/phone-store.swift -o "$root/store"
+  "$root/store"
+fi
 compile() {
   local platform=$1 target=$2 output=$3
   shift 3
   xcrun --sdk "$platform" swiftc -swift-version 6 -module-cache-path "$root/cache" \
     -sdk "$(xcrun --sdk "$platform" --show-sdk-path)" -target "$target" \
-    ios/Companion.swift ios/Planetary.swift ios/Development.swift "$@" -o "$output"
+    ios/Companion.swift ios/Planetary.swift ios/Development.swift ios/PhoneStore.swift ios/Projects.swift "$@" -o "$output"
 }
 # The physical build contains only a locked screen, without the client.
 compile iphoneos arm64-apple-ios17.0 "$root/locked" -Xlinker -no_adhoc_codesign
 xcrun nm "$root/locked" > "$root/symbols"
-if grep -E 'DevelopmentView|SourceReview|WorkshopPreview|ReviewPacket|WorkshopFixture|OwnerChoice|ProjectView' "$root/symbols"; then
+if grep -E 'HostedProject|DevelopmentView|SourceReview|WorkshopPreview|ReviewPacket|WorkshopFixture|OwnerChoice|ProjectView' "$root/symbols"; then
   echo "Simulator code in physical build" >&2
+  exit 1
+fi
+compile iphoneos arm64-apple-ios17.0 "$root/local" -D PHONE_LOCAL_ONLY -Xlinker -no_adhoc_codesign
+xcrun nm "$root/local" > "$root/local-symbols"
+grep -q PhoneStore "$root/local-symbols"
+if grep -E 'HostedProject|DevelopmentView|SourceReview|WorkshopPreview|ReviewPacket|WorkshopFixture|OwnerChoice|ProjectView' "$root/local-symbols"; then
+  echo "Remote control in local build" >&2
   exit 1
 fi
 app="$root/Planetary.app"
@@ -38,6 +49,8 @@ mkdir "$app"
 cp ios/Simulator.plist "$app/Info.plist"
 if [[ "$1" == --development ]]; then
   compile iphonesimulator "$(uname -m)-apple-ios17.0-simulator" "$app/Planetary" -D PHONE_EXERCISE
+elif [[ "$1" == --projects ]]; then
+  compile iphonesimulator "$(uname -m)-apple-ios17.0-simulator" "$app/Planetary" -D PROJECT_EXERCISE
 else
   compile iphonesimulator "$(uname -m)-apple-ios17.0-simulator" "$app/Planetary"
 fi
@@ -48,14 +61,14 @@ udid=$(sim create PlanetaryOffline com.apple.CoreSimulator.SimDeviceType.iPhone-
 sim boot "$udid"
 sim bootstatus "$udid" -b > "$root/boot"
 sim install "$udid" "$app"
-if [[ "$1" == --development || "$1" == --interactive ]]; then
+if [[ "$1" == --development || "$1" == --interactive || "$1" == --projects ]]; then
   if [[ "$1" == --interactive ]]; then
     open -na "$(xcode-select -p)/Applications/Simulator.app" --args -DeviceSetPath "$root/set" -CurrentDeviceUDID "$udid"
   fi
   node scripts/phone-session.ts "$root/set" "$udid" "$1"
   exit 0
 fi
-sim launch "$udid" org.planetary.preview.offline
+sim launch "$udid" org.planetary.preview.offline --workshop
 sleep 3
 sim io "$udid" screenshot "$root/preview.png"
 test -s "$root/preview.png"

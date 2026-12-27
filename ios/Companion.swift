@@ -1,12 +1,19 @@
-#if targetEnvironment(simulator) || os(macOS)
 import Foundation
 import CryptoKit
 
-// Only the bounded mobileReview projection. No vault, pairing API, account
-// credentials or authority to contact another person in this client.
 struct PersonalTask: Codable, Equatable {
     let text: String
     var done: Bool
+}
+
+enum ProjectEdit {
+    case outcome(String), add(String), toggle(PersonalTask), record(String)
+}
+
+#if targetEnvironment(simulator) || os(macOS)
+struct MacCheck: Codable {
+    let phase: String
+    let message: String
 }
 
 struct SourceReview: Codable {
@@ -25,6 +32,8 @@ struct ProjectView: Codable {
     var revision: String
     var expires: Int64
     var development: SourceReview? = nil
+    var journal: [String]? = nil
+    var check: MacCheck? = nil
 }
 
 enum OwnerChoice {
@@ -34,6 +43,7 @@ enum OwnerChoice {
     case toggle(PersonalTask)
     case develop(String)
     case apply, undo, discard
+    case record(String), checkSource, stopCheck
 }
 
 struct ReviewPacket: Encodable {
@@ -44,6 +54,7 @@ struct ReviewPacket: Encodable {
     var text: String?
     var done: Bool?
 }
+#endif
 
 enum ReviewFailure: Error {
     case unavailable
@@ -51,7 +62,7 @@ enum ReviewFailure: Error {
 
 func milliseconds() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
 
-private func valid(_ text: String, limit: Int = 200) -> Bool {
+func valid(_ text: String, limit: Int = 200) -> Bool {
     !text.isEmpty && text.utf16.count <= limit && !text.contains("<|") &&
     text == text.trimmingCharacters(in: .whitespacesAndNewlines) &&
     text.unicodeScalars.allSatisfy {
@@ -62,9 +73,14 @@ private func valid(_ text: String, limit: Int = 200) -> Bool {
     }
 }
 
+#if targetEnvironment(simulator) || os(macOS)
 struct Companion {
     private let development: Bool
-    init(development: Bool = false) { self.development = development }
+    private let workspace: Bool
+    init(development: Bool = false, workspace: Bool = false) {
+        self.development = development || workspace
+        self.workspace = workspace
+    }
     private(set) var project: ProjectView?
     private var pending: UUID?
     // Keep only an in-memory comparison digest and bounded one-use IDs
@@ -99,6 +115,17 @@ struct Companion {
         switch choice {
         case .refresh:
             packet = ReviewPacket(kind: "refresh")
+        case .record(let text):
+            guard workspace, let previous, let journal = previous.journal, journal.count < 12,
+                  valid(text) else { throw ReviewFailure.unavailable }
+            packet = ReviewPacket(kind: "record", approved: true, revision: previous.revision, text: text)
+        case .checkSource, .stopCheck:
+            guard workspace, let previous, let check = previous.check else { throw ReviewFailure.unavailable }
+            let running = check.phase == "running"
+            if case .stopCheck = choice {
+                guard running else { throw ReviewFailure.unavailable }
+            } else if running { throw ReviewFailure.unavailable }
+            packet = ReviewPacket(kind: running ? "stopCheck" : "checkSource", approved: true, revision: previous.revision)
         case .develop(let request):
             guard development, let previous, valid(request) else { throw ReviewFailure.unavailable }
             packet = ReviewPacket(kind: "develop", approved: true, revision: previous.revision, text: request)
@@ -141,12 +168,21 @@ struct Companion {
         lock()
         var allowed: Set<String> = ["scope", "goal", "criterion", "tasks", "editable", "revision", "expires"]
         if development { allowed.insert("development") }
+        if workspace { allowed.formUnion(["journal","check"]) }
         guard wall >= lastWall, let limit, tick < limit, data.count <= 16384,
               let fields = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               Set(fields.keys) == allowed,
               let tasks = fields["tasks"] as? [[String: Any]], tasks.count <= 12,
               tasks.allSatisfy({ Set($0.keys) == ["text", "done"] }) else { throw ReviewFailure.unavailable }
         let next = try JSONDecoder().decode(ProjectView.self, from: data)
+        if workspace {
+            guard let journal = next.journal, journal.count <= 12, journal.allSatisfy({ valid($0) }),
+                  let check = next.check, let raw = fields["check"] as? [String: Any],
+                  Set(raw.keys) == ["phase", "message"], valid(check.message),
+                  ["idle","running","cancelled","failed","complete"].contains(check.phase) else {
+                throw ReviewFailure.unavailable
+            }
+        }
         if development {
             guard let source = next.development, let raw = fields["development"] as? [String: Any],
                   Set(raw.keys) == ["status", "message", "diff", "request"],
