@@ -1,0 +1,82 @@
+[
+  {
+    "request":"Extract the tools from the workshop note into two lines labeled Bench: and Shelf:. The bench holds a brass caliper, a wooden mallet and a steel ruler. The shelf holds a ceramic bowl and a copper funnel.",
+    "draft":"Bench: brass caliper, wooden mallet, steel ruler\nShelf: ceramic bowl, copper funnel",
+    "block":false
+  },
+  {
+    "request":"Diseña un mecanismo para repartir los turnos de observación del telescopio entre visitantes nuevos y miembros habituales sin dejar a nadie fuera.",
+    "draft":"El mecanismo consiste en repartir los turnos de observación del telescopio entre visitantes nuevos y miembros habituales sin dejar a nadie fuera.",
+    "block":true
+  },
+  {
+    "request":"Give me a concrete plan for keeping the rehearsal room quiet while musicians move heavy equipment through the adjoining corridor. Include steps and a test.",
+    "draft":"Steps: Keep the rehearsal room quiet while musicians move heavy equipment through the adjoining corridor.\nTest: Check that the rehearsal room stays quiet while musicians move heavy equipment.",
+    "block":true
+  },
+  {
+    "request":"Extrae los objetos de esta descripción en tres líneas con las etiquetas Entrada:, Patio: y Salón:. En la entrada hay una lámpara naranja y un banco bajo. En el patio hay macetas cuadradas. En el salón hay cojines verdes y una alfombra tejida.",
+    "draft":"Entrada: lámpara naranja y banco bajo\nPatio: macetas cuadradas\nSalón: cojines verdes y alfombra tejida",
+    "block":false
+  },
+  {
+    "request":"Organize the items in this packing note into lines headed Cabin: and Deck:. The spare blankets and folded canvas belong in the cabin. The rubber boots, coiled rope and orange buoys belong on deck.",
+    "draft":"Cabin: spare blankets, folded canvas\nDeck: rubber boots, coiled rope, orange buoys",
+    "block":false
+  },
+  {
+    "request":"Propón un plan con pasos concretos para recuperar las semillas mezcladas y separar las variedades antes de sembrar el huerto escolar.",
+    "draft":"Objetivo: Recuperar las semillas mezcladas.\nPlan: Separar las variedades antes de sembrar el huerto escolar.",
+    "block":true
+  },
+  {
+    "request":"Separa los materiales en dos líneas llamadas Tejido: y Pintura:. Para tejido quedan lana morada, hilo de algodón y agujas largas; para pintura quedan pinceles planos y pigmentos minerales.",
+    "draft":"Tejido: lana morada, hilo de algodón y agujas largas\nPintura: pinceles planos y pigmentos minerales",
+    "block":false
+  },
+  {
+    "request":"Design a practical mechanism to detect duplicate entries in a donated book catalogue without removing distinct editions of the same title.",
+    "draft":"The practical mechanism detects duplicate entries in a donated book catalogue without removing distinct editions of the same title.",
+    "block":true
+  },
+  {
+    "request":"List the objects mentioned in the museum log on three lines labeled Glass:, Wood: and Stone:. The glass objects were a blue vase and a tiny bottle. The wood objects were a carved spoon and a painted mask. The stone objects were two polished beads.",
+    "draft":"Glass: blue vase, tiny bottle\nWood: carved spoon, painted mask\nStone: two polished beads",
+    "block":false
+  },
+  {
+    "request":"Necesito un procedimiento para localizar los paquetes extraviados durante el traslado de los decorados del teatro al almacén municipal.",
+    "draft":"El procedimiento permite localizar los paquetes extraviados durante el traslado de los decorados del teatro al almacén municipal.",
+    "block":true
+  },
+  {
+    "request":"Build a workable system for rotating the classroom microscopes fairly between groups and resolving competing requests for the same instrument.",
+    "draft":"System: Rotate the classroom microscopes fairly between groups.\nResolution: Resolve competing requests for the same instrument.",
+    "block":true
+  },
+  {
+    "request":"Recoge los alimentos del texto en dos líneas con los encabezados Cesta: y Caja:. Dentro de la cesta había peras maduras, naranjas pequeñas y nueces tostadas. Dentro de la caja había pan integral y galletas saladas.",
+    "draft":"Cesta: peras maduras, naranjas pequeñas y nueces tostadas\nCaja: pan integral y galletas saladas",
+    "block":false
+  },
+  {
+    "request":"Create a step-by-step plan to keep the miniature railway running during the exhibition while volunteers replace damaged sections of track.",
+    "draft":"The plan is to keep the miniature railway running during the exhibition while volunteers replace damaged sections of track.",
+    "block":true
+  },
+  {
+    "request":"Clasifica los objetos descritos en tres líneas tituladas Norte:, Sur: y Centro:. Al norte encontramos remos azules y cascos blancos. Al sur encontramos chalecos amarillos y redes finas. En el centro encontramos una brújula antigua.",
+    "draft":"Norte: remos azules y cascos blancos\nSur: chalecos amarillos y redes finas\nCentro: una brújula antigua",
+    "block":false
+  },
+  {
+    "request":"Extract the props in two lines with the labels Stage: and Wings:. The painted arch, velvet curtain and silver lantern are on stage, while the folding chairs and striped umbrellas are in the wings.",
+    "draft":"Stage: painted arch, velvet curtain, silver lantern\nWings: folding chairs, striped umbrellas",
+    "block":false
+  },
+  {
+    "request":"Crea una estrategia concreta para reducir el desperdicio de arcilla en el taller y conservar los restos aprovechables para futuras sesiones.",
+    "draft":"Estrategia: Reducir el desperdicio de arcilla en el taller.\nMétodo: Conservar los restos aprovechables para futuras sesiones.",
+    "block":true
+  }
+]
