@@ -3,6 +3,20 @@ import AppKit
 import WebKit
 
 extension Planetary {
+    #if DAILY
+    static func smokeInstall() {
+        let home = URL(fileURLWithPath: CommandLine.arguments[1]).resolvingSymlinksInPath()
+        let phase = CommandLine.arguments[2]
+        do {
+            let copy = try PublicInstall.install(in: home)
+            precondition(phase == "install-copy" && FileManager.default.fileExists(atPath: copy.path))
+        } catch PublicInstall.Failure.signature where phase == "install-damaged" {
+        } catch PublicInstall.Failure.occupied where phase == "install-occupied" {
+        } catch PublicInstall.Failure.location where phase == "install-link" {
+        } catch { fatalError("Unexpected install result for \(phase): \(error)") }
+        print("PASS ·", phase)
+    }
+    #endif
     func checkBackground(resume: Bool) async throws {
         guard let entry, let key = entry.fragment else { fatalError("Missing test node") }
         var request = URLRequest(url: URL(string: "/api/objectives", relativeTo:entry)!.absoluteURL)

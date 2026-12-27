@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process'
-import {copyFileSync,cpSync,lstatSync,mkdirSync,mkdtempSync,readFileSync,renameSync,rmSync,symlinkSync} from 'node:fs'
+import {copyFileSync,cpSync,lstatSync,readdirSync,mkdirSync,mkdtempSync,readFileSync,renameSync,rmSync,symlinkSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -11,7 +11,9 @@ const test = process.argv.includes('--test')
 const run = (bin,args,options={})=>execFileSync(bin,args,{stdio:'inherit',...options})
 const scratch = mkdtempSync(join(tmpdir(),'planetary-mac-'))
 const daily = process.argv.includes('--daily')
-const output = resolve(daily?'macos/dist/Planetary-0.12.0-public.zip':'macos/dist/Planetary.app.zip')
+const version = '0.12.0', build = '1203'
+const folder = 'Planetary Public '+version+' ('+build+').noindex'
+const output = resolve(daily?'macos/dist/Planetary-'+version+'-'+build+'-public.zip':'macos/dist/Planetary.app.zip')
 const app = join(scratch,'Planetary.app')
 const exe = join(app,'Contents/MacOS/Planetary')
 const node = join(app,'Contents/Helpers/node')
@@ -26,7 +28,7 @@ try {
   mkdirSync(join(app,'Contents/MacOS'),{recursive:true})
   copy('macos/Info.plist',join(app,'Contents/Info.plist'))
   if(daily){
-    for(const [key,value] of [['CFBundleVersion','1202'],['CFBundleShortVersionString','0.12.0']]){
+    for(const [key,value] of [['CFBundleVersion',build],['CFBundleShortVersionString',version]]){
       run('/usr/libexec/PlistBuddy',['-c','Set :'+key+' '+value,join(app,'Contents/Info.plist')])
     }
   }
@@ -36,7 +38,7 @@ try {
   run('/usr/bin/swift',['macos/Icon.swift',icons])
   run('/usr/bin/iconutil',['-c','icns',icons,'-o',join(assets,'Planetary.icns')])
   run('/usr/bin/swiftc',['-parse-as-library','-target',process.arch==='arm64'?'arm64-apple-macos14.0':'x86_64-apple-macos14.0',
-    ...(daily?['-D','DAILY']:[]),...(test?['-D','SMOKE','macos/Smoke.swift']:[]),'macos/Planetary.swift','-o',exe])
+    ...(daily?['-D','DAILY','macos/PublicInstall.swift']:[]),...(test?['-D','SMOKE','macos/Smoke.swift']:[]),'macos/Planetary.swift','-o',exe])
   copy(process.execPath,node)
   // Only runtime modules and named public fixtures. Never recursively copy a checkout or owner directory.
   for(const file of ['LICENSE','package.json','macos/owner.mjs','tests/resonance-fixture.mjs',
@@ -74,7 +76,33 @@ try {
       "console.log('PASS packaged tools')"
     ].join('\n')],{cwd:root,timeout:10000})
     if(daily){
-      for(const phase of ['daily','daily-resume'])run(exe,[join(scratch,'daily'),phase],{timeout:50000})
+      const profile=join(scratch,'daily')
+      run(exe,[profile,'daily'],{timeout:50000})
+      const home=join(scratch,'owner'), applications=join(home,'Applications')
+      mkdirSync(home,{mode:0o700})
+      const check=phase=>run(exe,[home,phase],{timeout:30000})
+      check('install-damaged')
+      assert.deepEqual(readdirSync(applications),[])
+      const earlier=join(applications,'Planetary.app')
+      mkdirSync(earlier)
+      copyFileSync('LICENSE',join(earlier,'sentinel'))
+      check('install-copy')
+      check('install-occupied')
+      assert.deepEqual(readdirSync(applications).sort(),[folder,'Planetary.app'].sort())
+      assert.deepEqual(readFileSync(join(earlier,'sentinel')),readFileSync('LICENSE'))
+      const linked=join(scratch,'linked')
+      mkdirSync(linked)
+      symlinkSync(applications,join(linked,'Applications'))
+      run(exe,[linked,'install-link'],{timeout:30000})
+      const installed=join(applications,folder,'Planetary.app/Contents/MacOS/Planetary')
+      run(installed,[profile,'daily-resume'],{timeout:50000})
+      run(installed,[profile,'daily-resume'],{timeout:50000})
+      if(process.argv.includes('--upgrade-from-1202')){
+        const earlierProfile=join(scratch,'before-update')
+        run('python3',['macos/seed-1202.py',earlierProfile],{timeout:100000})
+        run(installed,[earlierProfile,'daily-resume'],{timeout:50000})
+        console.log('PASS · reopened build 1202 work in the installed candidate')
+      }
       console.log('PASS isolated public workspace')
     }else{
       for (const phase of ['start','resume']) run(exe,[join(scratch,'fictional'),phase],{timeout:50000})
@@ -95,7 +123,7 @@ try {
     const archive=join(scratch,'Planetary.app.zip')
     let source=app
     if(daily){
-      source=join(scratch,'Planetary Public 0.12.0.noindex')
+      source=join(scratch,folder)
       mkdirSync(source)
       renameSync(app,join(source,'Planetary.app'))
       copyFileSync('docs/alpha-12.md',join(source,'Start here.txt'))

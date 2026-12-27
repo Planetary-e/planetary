@@ -27,6 +27,12 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     #endif
 
     static func main() {
+        #if SMOKE && DAILY
+        if CommandLine.arguments[2].hasPrefix("install-") {
+            smokeInstall()
+            return
+        }
+        #endif
         #if !SMOKE
         // Finder normally reopens the existing instance. Direct launches
         // should also bring it forward before starting another node.
@@ -95,6 +101,9 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         statusItem = status
         status.button?.image = NSImage(systemSymbolName: "globe", accessibilityDescription: "Planetary")
         status.button?.toolTip = personal ? "Planetary · Personal node" : "Planetary · Rehearsal"
+        #if DAILY
+        status.button?.toolTip = "Planetary · Public workspace · Build \(PublicInstall.build)"
+        #endif
         let quick = NSMenu()
         status.menu = quick
         for items in [app,quick] {
@@ -116,6 +125,9 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
             return item
         }
         shortcut(app, "Settings…", ",", "settings")
+        #if DAILY && !SMOKE
+        app.addItem(withTitle: "Install Public Workspace…", action: #selector(installPublic(_:)), keyEquivalent: "").target = self
+        #endif
         app.addItem(.separator())
         app.addItem(withTitle: "Hide Planetary", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         app.addItem(withTitle: "Quit Planetary", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
