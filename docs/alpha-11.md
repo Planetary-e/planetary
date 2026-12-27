@@ -15,6 +15,8 @@ Keep the active project and local session open for this rehearsal. Invitations l
 
 ## Check the implementation
 
+[EXP-158](experiments/EXP-158.md) gives the frozen professional contexts and offline comparison. A spreadsheet matched the record interpreter on all six exact sets with less processing.
+
 Use Node 24, installed dependencies and a local Chromium browser. Set CHROMIUM_PATH when using an existing Playwright executable. Leave model flags unset.
 
 ```sh

@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-158](EXP-158.md) compares editable records with a spreadsheet filter across three fictional professions. No model discovery result yet.
+
 [EXP-153](EXP-153.md) tests creation, reuse and transfer of an analysis program. The numbers were correct. Annual labels failed after adding a thirteenth month.
 
 [EXP-152](EXP-152.md) compares an Astra-composed reader with direct Astra. Three of twelve transfer messages could be answered locally. One expression failed to qualify.

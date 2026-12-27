@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 11 · Three independent professions
+
+[EXP-158](experiments/EXP-158.md) freezes 36 owner turns and separate checks. Both the spreadsheet proxy and handwritten views matched six exact sets. Unchanged views failed all three requirement changes. No live discovery, productivity or economic conclusion.
+
 ## Alpha 11 · Record views and guest review
 
 The [personal workspace](alpha-11.md) can retain multiple local programs, update compatible views, and collect one limited response. Synthetic browser checks used a provider double. A separate service check exercised ordinary test mail. No real participant, automatic delivery or measured human benefit.

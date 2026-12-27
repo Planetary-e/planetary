@@ -6,6 +6,8 @@
 
 ## Testing executable knowledge
 
+[EXP-158](docs/experiments/EXP-158.md) separates discovery from executing a supplied view. Compare exact membership under changing criteria, including disabled execution and rollback with the same records.
+
 Can a method learned through interaction reduce repeated inference and human effort while preserving quality on new work? Distinguish the effect of knowing a person from the effect of owning a tool.
 
 - Predefine success, harmful errors, stop conditions and cost limits. Use ten varied synthetic projects for experience. Reserve an unseen eleventh challenge with new names, changed constraints and an ambiguous case. Repeat with independent sets before generalizing.
