@@ -3,8 +3,8 @@
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
-if [[ $# != 1 || ( "$1" != --compile && "$1" != --simulator ) ]]; then
-  echo "Use --compile or --simulator" >&2
+if [[ $# != 1 || ! "$1" =~ ^--(compile|simulator|development|interactive)$ ]]; then
+  echo "Use --compile, --simulator, --development or --interactive" >&2
   exit 2
 fi
 root=$(mktemp -d /private/tmp/planetary-seven-mobile.XXXXXXXX)
@@ -24,26 +24,37 @@ compile() {
   shift 3
   xcrun --sdk "$platform" swiftc -swift-version 6 -module-cache-path "$root/cache" \
     -sdk "$(xcrun --sdk "$platform" --show-sdk-path)" -target "$target" \
-    ios/Companion.swift ios/Planetary.swift "$@" -o "$output"
+    ios/Companion.swift ios/Planetary.swift ios/Development.swift "$@" -o "$output"
 }
 # The physical build contains only a locked screen, without the client.
 compile iphoneos arm64-apple-ios17.0 "$root/locked" -Xlinker -no_adhoc_codesign
 xcrun nm "$root/locked" > "$root/symbols"
-if grep -E 'WorkshopPreview|ReviewPacket|WorkshopFixture|OwnerChoice|ProjectView' "$root/symbols"; then
+if grep -E 'DevelopmentView|SourceReview|WorkshopPreview|ReviewPacket|WorkshopFixture|OwnerChoice|ProjectView' "$root/symbols"; then
   echo "Simulator code in physical build" >&2
   exit 1
 fi
 app="$root/Planetary.app"
 mkdir "$app"
 cp ios/Simulator.plist "$app/Info.plist"
-compile iphonesimulator "$(uname -m)-apple-ios17.0-simulator" "$app/Planetary"
+if [[ "$1" == --development ]]; then
+  compile iphonesimulator "$(uname -m)-apple-ios17.0-simulator" "$app/Planetary" -D PHONE_EXERCISE
+else
+  compile iphonesimulator "$(uname -m)-apple-ios17.0-simulator" "$app/Planetary"
+fi
 echo 'Physical target locked. Simulator target compiled.'
-[[ "$1" == --simulator ]] || exit 0
+[[ "$1" != --compile ]] || exit 0
 mkdir "$root/set"
 udid=$(sim create PlanetaryOffline com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro com.apple.CoreSimulator.SimRuntime.iOS-27-2)
 sim boot "$udid"
 sim bootstatus "$udid" -b > "$root/boot"
 sim install "$udid" "$app"
+if [[ "$1" == --development || "$1" == --interactive ]]; then
+  if [[ "$1" == --interactive ]]; then
+    open -na "$(xcode-select -p)/Applications/Simulator.app" --args -DeviceSetPath "$root/set" -CurrentDeviceUDID "$udid"
+  fi
+  node scripts/phone-session.ts "$root/set" "$udid" "$1"
+  exit 0
+fi
 sim launch "$udid" org.planetary.preview.offline
 sleep 3
 sim io "$udid" screenshot "$root/preview.png"

@@ -9,6 +9,13 @@ struct PersonalTask: Codable, Equatable {
     var done: Bool
 }
 
+struct SourceReview: Codable {
+    let request: String
+    let status: String
+    let message: String
+    let diff: String
+}
+
 struct ProjectView: Codable {
     let scope: UUID
     let goal: String
@@ -17,6 +24,7 @@ struct ProjectView: Codable {
     var editable: Bool
     var revision: String
     var expires: Int64
+    var development: SourceReview? = nil
 }
 
 enum OwnerChoice {
@@ -24,6 +32,8 @@ enum OwnerChoice {
     case confirm(String)
     case add(String)
     case toggle(PersonalTask)
+    case develop(String)
+    case apply, undo, discard
 }
 
 struct ReviewPacket: Encodable {
@@ -53,6 +63,8 @@ private func valid(_ text: String, limit: Int = 200) -> Bool {
 }
 
 struct Companion {
+    private let development: Bool
+    init(development: Bool = false) { self.development = development }
     private(set) var project: ProjectView?
     private var pending: UUID?
     // Keep only an in-memory comparison digest and bounded one-use IDs
@@ -87,6 +99,21 @@ struct Companion {
         switch choice {
         case .refresh:
             packet = ReviewPacket(kind: "refresh")
+        case .develop(let request):
+            guard development, let previous, valid(request) else { throw ReviewFailure.unavailable }
+            packet = ReviewPacket(kind: "develop", approved: true, revision: previous.revision, text: request)
+        case .apply, .undo, .discard:
+            guard development, let previous, let status = previous.development?.status else {
+                throw ReviewFailure.unavailable
+            }
+            let action: String
+            switch choice {
+            case .apply where status == "review": action = "apply"
+            case .undo where status == "applied": action = "undo"
+            case .discard where status == "review" || status == "clarify" || status == "found": action = "discard"
+            default: throw ReviewFailure.unavailable
+            }
+            packet = ReviewPacket(kind: action, approved: true, revision: previous.revision)
         case .confirm(let criterion):
             guard previous?.editable == true, valid(criterion) else { throw ReviewFailure.unavailable }
             packet = ReviewPacket(kind: "confirm", approved: true, revision: previous?.revision, criterion: criterion)
@@ -112,12 +139,24 @@ struct Companion {
         guard pending == ticket else { throw ReviewFailure.unavailable }
         let limit = deadline
         lock()
+        var allowed: Set<String> = ["scope", "goal", "criterion", "tasks", "editable", "revision", "expires"]
+        if development { allowed.insert("development") }
         guard wall >= lastWall, let limit, tick < limit, data.count <= 16384,
               let fields = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-              Set(fields.keys) == ["scope", "goal", "criterion", "tasks", "editable", "revision", "expires"],
+              Set(fields.keys) == allowed,
               let tasks = fields["tasks"] as? [[String: Any]], tasks.count <= 12,
               tasks.allSatisfy({ Set($0.keys) == ["text", "done"] }) else { throw ReviewFailure.unavailable }
         let next = try JSONDecoder().decode(ProjectView.self, from: data)
+        if development {
+            guard let source = next.development, let raw = fields["development"] as? [String: Any],
+                  Set(raw.keys) == ["status", "message", "diff", "request"],
+                  ["ready","review","clarify","stopped","applied","undone","found"].contains(source.status),
+                  source.request.isEmpty || valid(source.request),
+                  valid(source.message), source.diff.utf8.count <= 6000,
+                  ["review","applied","undone"].contains(source.status) == !source.diff.isEmpty else {
+                throw ReviewFailure.unavailable
+            }
+        }
         let digest = SHA256.hash(data: Data(next.goal.utf8))
         guard scope == nil || scope == next.scope,
               goalDigest == nil || goalDigest == digest, valid(next.goal, limit: 600), next.criterion.isEmpty || valid(next.criterion),

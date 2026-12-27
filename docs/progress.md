@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 12 · Start inside Planetary
+
+The [development rehearsal](alpha-7-mobile.md#development-rehearsal) exercised a native iOS Simulator client and a disposable Mac node. A static source search and label edit produced a checked patch. The request and patch survived terminating and relaunching the phone client within one session. Applying and reversing the change restored the original source bytes. Both patches survived reopening the encrypted test project. The test drove the Swift actions with synthetic pairing and no inference. Physical connectivity, open-ended coding and human use remain unverified. The earlier desktop handoff is an optional integration.
+
 ## Alpha 12 · Work with developers
 
 [Build 1204](alpha-12.md#work-with-developers) adds an opt-in local handoff for a single public request and an editable developer feedback draft. The packaged node read public PR #115, a local helper returned a scripted report, and a disposable Chromium session saved and found that unverified report after restart. The outgoing draft excluded both the coding request and the report. Other checks covered a stale result, revocation during a connection, time rollback, a different project and a repeated submission. No provider, physical phone, recipient or live communication channel took part in the handoff. The next acceptance tests require a real phone-controlled coding session and a developer who benefits from the exchange.

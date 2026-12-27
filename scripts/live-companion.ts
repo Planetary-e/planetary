@@ -55,6 +55,19 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
 }
 
 export async function beginCompanion(book:Book,project:string,headless=false){
+  const {approve,close,active,page}=await startSession(book,project,headless)
+  requireThat(page)
+  return {approve,close,active,page}
+}
+
+// The disposable Simulator launcher owns both halves of this rehearsal.
+export async function simulatorSession(book:Book,project:string,source:import('../src/mobile-review.ts').SourceSession){
+  const session=await startSession(book,project,true,source)
+  await session.approve(session.syntheticCode())
+  return {request:session.request,close:session.close,active:session.active}
+}
+
+async function startSession(book:Book,project:string,headless:boolean,source?:import('../src/mobile-review.ts').SourceSession){
   const scope=mobileReview(book,project,()=>true)
   const stamp=scope.checkScope()
   const root=mkdtempSync(join(tmpdir(),'planetary-live-companion-'))
@@ -121,19 +134,19 @@ export async function beginCompanion(book:Book,project:string,headless=false){
       revision=result.revision
       return result
     }
-    ui=await mobilePage({get code(){return code},lock,request},headless)
+    if(!source)ui=await mobilePage({get code(){return code},lock,request},headless)
     // The device worker may disappear during Chromium startup.
-    if(closing)await ui.close()
+    if(closing)await ui?.close()
     requireThat(active())
     timer=setTimeout(()=>void close(),deadline-last).unref()
-    ui.page.once('close',()=>void close())
-    ui.page.once('crash',()=>void close())
+    ui?.page.once('close',()=>void close())
+    ui?.page.once('crash',()=>void close())
     async function approve(input:string){
       try{
         requireThat(active()&&code&&input===code&&scope.checkScope()===stamp)
         code=''
         const node=inRuntime(local,()=>enroll('b',remote))
-        const listener=await listenMobile(book,project,node)
+        const listener=await listenMobile(book,project,node,source)
         if(!active()){listener.close();requireThat(false)}
         socket=listener
         requireThat((await receive({card,port:socket.port})).ready===true)
@@ -144,6 +157,6 @@ export async function beginCompanion(book:Book,project:string,headless=false){
         connected=true
       }catch(error){await close();throw error}
     }
-    return {approve,close,active,page:ui.page}
+    return {approve,close,active,page:ui?.page,request,syntheticCode:()=>code}
   }catch(error){await close();throw error}
 }

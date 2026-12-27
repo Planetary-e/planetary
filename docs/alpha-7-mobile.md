@@ -1,6 +1,22 @@
 # Alpha 7 · Native companion rehearsal
 
-Use fictional material only. This preview has no phone enrollment or network client. The [Alpha 6 desktop companion](alpha-6-mobile.md) remains the way to review one saved synthetic project on the computer.
+Use fictional and approved public material only. Physical access remains locked. The [Alpha 6 desktop companion](alpha-6-mobile.md) can review one saved synthetic project on the computer.
+
+## Development rehearsal
+
+**Native companion v2** adds a simulator-only development session. The acceptance target is one owner using Planetary throughout, from the first request to reviewing the result. The current slice can search and change static JSX labels in one public Mac source file. It cannot yet solve an arbitrary development task or work from a physical phone.
+
+From the repository on a Mac with the prerequisites below and public commit `e5c863a759c4ae030e9be031f428a5dce4444a69` available locally, use `bash scripts/seven-mobile-check.sh --interactive` for the manual rehearsal. A fresh simulator, project and copy of `web/mac-workspace.tsx` last for five minutes. Do not enter private information. The launcher removes the disposable project and copy on exit.
+
+1. In Planetary, type **Find “project”** to locate static labels. The summary includes up to three source locations.
+2. Type **Change “New project” to “Start a project”**. Review the changed lines and expand **Full patch**. Revise by submitting a new change or choose **Discard**. The checks cover TSX syntax and Git applicability only.
+3. **Apply to test copy** checks and applies the patch to the disposable file and stores the patch as a project document. **Undo change** reverses the most recent edit. Refresh after an interruption or expired view. Reopening the client during this session can retrieve the current review. Quitting the host loses the session.
+
+The Mac launcher supplies synthetic pairing. The simulated app exchanges bounded JSON packets through its temporary container with the test driver. A separate worker holds the client identity and uses the existing mutually authenticated loopback transport. No phone network session or device enrollment was tested. Only this launcher supplies the source tool. Ordinary companion grants cannot activate it. Every decision is tied to one current project snapshot, source review and short-lived revision. No shell text, arbitrary file paths, submitted patches, provider or GitHub writes are accepted.
+
+For automation run `bash scripts/seven-mobile-check.sh --development`. This compiles a test-only driver into the simulator target, searches, proposes, captures the review, terminates the app, reopens it, compares the restored proposal, applies it, checks the file, undoes it and reopens the encrypted store. The driver invokes the Swift actions directly. The manual build omits automatic approval. No model participates. The source operation is hand-written. It cannot run project tests or cancel in-flight coding jobs.
+
+Before physical pairing, separately review device identity and key custody, network transport, enrollment, lock state, expiry, revocation, project selection and lost-device recovery. Require explicit owner authorization before enabling access. The next development acceptance test needs a real model-driven issue, bounded code execution, visible progress, interruption, cancellation and regression evidence inside Planetary.
 
 ## What runs
 

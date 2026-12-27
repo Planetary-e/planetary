@@ -1,5 +1,7 @@
 # Reproducible evaluation
 
+For [Native companion v2](../docs/alpha-7-mobile.md#development-rehearsal) run `node --test tests/twelve-phone.cases.ts` and `bash scripts/seven-mobile-check.sh --development`. Compare the default task-only session with the explicitly mounted source session. Check restored review equality, byte-exact undo, persistence, approval replay, substituted changes and failed saves. Measure unauthorized writes and model calls separately. This synthetic check excludes physical access and agent quality.
+
 For [Alpha 12](../docs/alpha-12.md), run `npm run test:alpha:12` and `npm run test:daily` on macOS. Check that the selected project, saved step and source survive relaunch and recovery. Count lost records, unapproved executions, additional reads and model calls. Compare a new installation to the prior signed archive with the [upgrade rehearsal](../docs/decisions/142-public-workspace.md). The optional physical reboot, real provider quality and human effort remain unmeasured.
 
 [Two-way exchange](../docs/alpha-11-exchange.md) extends the transfer group. Track replay, refused releases, independent validation, successful rollback and the quota wait separately.
