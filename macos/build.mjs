@@ -97,6 +97,13 @@ try {
       const installed=join(applications,folder,'Planetary.app/Contents/MacOS/Planetary')
       run(installed,[profile,'daily-resume'],{timeout:50000})
       run(installed,[profile,'daily-resume'],{timeout:50000})
+      const backup=readFileSync(join(scratch,'trial.planetary'),'utf8')
+      assert(backup.length>100&&!backup.includes('Review the public roadmap next'))
+      rmSync(profile,{recursive:true})
+      const restored=join(scratch,'replacement')
+      run(installed,[restored,'daily-restore'],{timeout:50000})
+      run(installed,[restored,'daily-resume'],{timeout:50000})
+      console.log('PASS · restored and reopened without the original test profile')
       if(process.argv.includes('--upgrade-from-1202')){
         const earlierProfile=join(scratch,'before-update')
         run('python3',['macos/seed-1202.py',earlierProfile],{timeout:100000})
