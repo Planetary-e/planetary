@@ -2,7 +2,7 @@ import type {Definition,Inputs,State} from './software.ts'
 import {line,requireThat} from '../policy.ts'
 import {shape} from './contract.ts'
 
-export const recordInstructions='For repeatable structured entries consider question records instead. Each input appends one record. Same evidence format (nonempty text up to 500 characters). Put JSON in proposal: {"purpose":"short purpose and limits","views":[{"title":"short name","show":["field"]}]}. 1-6 views. Optional keys per view: groupBy (one shown field), where: {field,op,value} for is, contains (text), before or atLeast (numbers). Optional top-level guest: array of field names suitable for an external person to fill. No permissions or messages. Use neutral field names and examples without identifying data. Reuse an existing tool when sufficient. To revise a view keep the name and field types identical. Never claim an installation or send. '
+export const recordInstructions='For repeatable entries use question records. Each input appends one record. Same evidence format (nonempty text up to 500 characters). Put JSON in proposal: {"purpose":"short purpose and limits","views":[{"title":"short name","show":["field"]}]}. 1-6 views. Optional keys per view: groupBy (one shown field), where: {field,op,value} for is, contains (text), before or atLeast (numbers). Optional top-level guest: array of field names suitable for an external person to fill. No permissions or messages. Use neutral field names and examples without identifying data. Reuse an existing tool when sufficient. To revise a view keep the name and field types identical. Never claim an installation or send. For JS/Python results optionally save state.planetaryView={rows,views} with 1-100 plain same-shaped rows of 1-5 scalar fields and the same view schema. For automatic updates use a single string input of JSON rows, empty state. The owner connects the list. '
 
 type Condition={field:string,op:'is'|'contains'|'before'|'atLeast',value:Inputs[string]}
 export type View={title:string,show:string[],where?:Condition,groupBy?:string}
@@ -111,3 +111,17 @@ export const blankPurpose='A possible pattern in recent messages. Enter facts yo
 export const suggestBlank=' First judge the answer independently. Only on accept, if the last two owner messages and this one show a repeated operational need where a simple filtered list would save work, you may propose a blank private tool in feedback. Otherwise use none. Skip unrelated tasks, calculations and professional judgments. Use facts an owner can enter, never ask them to enter the solution. Give a JSON string under 280 UTF-8 bytes with name (short neutral title), fields (2-5 simple field names mapped to string, boolean or number), field (one filter key), op (is, before, atLeast or contains), value (typed literal). Optionally add groupBy (another field). When several categories matter, group by category and filter for current relevance. Use no personal names, records or confidential text. Do not change the answer to fit a tool.'
 
 export const updatePrompt=' Independently review the answer first. On accept only, optionally suggest a single record change from the latest owner message. For an explicit new fact, correction or withdrawal, give feedback as a JSON string under 280 UTF-8 bytes with exactly patch (object using the fields below, including the first field as the exact identifier copied from the latest message) and current (boolean, whether the item is still in scope after the change). Use only stated facts. Include all known fields for a new item, only changed fields plus identifier for an edit. Mark a withdrawal inactive, retain the identifier. No guessing, instructions or actions. For uncertainty, questions without an update, multiple items or an unrelated request use none. Fields in order: '
+
+// Executable tools may render computed rows using the same view language as
+// records. No extra storage, guest permissions, HTML or program callbacks.
+export function computedViews(value:unknown){
+  shape(value,'rows,views')
+  const {rows,views}=value as {rows:Inputs[],views:View[]}
+  requireThat(Array.isArray(rows)&&rows.length&&rows[0]&&typeof rows[0]==='object')
+  const keys=Object.keys(rows[0])
+  requireThat(keys.length&&keys.length<=5&&keys.every(k=>/^[a-zA-Z][a-zA-Z0-9_]{0,23}$/.test(k)&&
+    !(k in Object.prototype)&&k!=='prototype'&&['number','string','boolean'].includes(typeof rows[0][k])))
+  const fields=Object.fromEntries(keys.map(k=>[k,typeof rows[0][k]])) as Definition['fields']
+  return projectRows({version:1,runtime:'records-1',name:'Result',fields,
+    code:JSON.stringify({purpose:'Local result',views})},{rows})
+}

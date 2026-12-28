@@ -336,3 +336,6 @@
 .execution .project-limits input[type=number]{box-sizing:border-box;width:8em;max-width:45%;padding:8px;border:1px solid #dadadd;border-radius:10px;font:inherit}
 .execution .project-limits label.project-switch{justify-content:start}
 .execution .project-limits input[type=checkbox]{width:18px;height:18px;flex-shrink:0;accent-color:var(--accent,#1c1c1e)}
+.mac-ui .repeat-result{border-bottom:1px solid var(--hair);padding:0 6px 12px;margin-bottom:12px}
+.mac-ui .repeat-result .quiet{float:right}
+.mac-ui .repeat-result p{white-space:pre-wrap;overflow-wrap:anywhere;max-height:24vh;overflow:auto}

@@ -58,6 +58,9 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
     const batches=canBuild&&!table&&pair&&recurringRows(pair,message)
     const prompt=table?instructions.replace('Use calculate with an integer expression in proposal. ',''):instructions
     let analysis:Analysis|undefined
+    // A phrase is local routing metadata. Add it only to the finished receipt,
+    // never to the sandbox preview that the provider boundary must reproduce.
+    let routine:Preview['routine']
     let learnedFrom:string[]|undefined
     const history=pair?.[0]?.source==='local'?pair.map(t=>({user:t.message,assistant:t.answer})):undefined
     let software:Preview|undefined,build:{language:unknown,code:string,name:string,example:string}|undefined
@@ -145,12 +148,14 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
           requireThat(build)
           software=undefined
           learnedFrom=undefined
+          routine=undefined
           if(build.language==='repeat'){
             try{
               requireThat(pair)
               const check=await replay(pair,message,build.code,build.name,JSON.parse(build.example),signal)
               software=check.proposed
               learnedFrom=check.sources
+              routine=check.routine
               actions.push('built')
               feedback='Two earlier results reproduced. Answer the current request first. Mention the optional preview in Tools & apps.'
             }catch{
@@ -262,7 +267,7 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
       }
       phase='complete'
       outcome={route,text:candidate.proposal,evidence:candidate.evidence,question:optional(candidate.question,320),
-        work:{kind,...(software&&{software:learnedFrom?{...software,learnedFrom}:software}),...(analysis&&{sheet:analysis}),...(followHint&&{followHint}),...(negotiation&&{negotiation}),...(propose&&{propose}),next:candidate.next,actions}}
+        work:{kind,...(software&&{software:learnedFrom?{...software,learnedFrom,...(routine&&{routine})}:software}),...(analysis&&{sheet:analysis}),...(followHint&&{followHint}),...(negotiation&&{negotiation}),...(propose&&{propose}),next:candidate.next,actions}}
     })
     requireThat(outcome)
     return outcome

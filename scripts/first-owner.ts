@@ -159,6 +159,9 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
     agent.submit(command,view,current,roles,(project,turn)=>{
       record(project,turn)
       updates?.finish(turn)
+      // A missed optional suggestion cannot invalidate a saved answer.
+      if(!options?.simulator&&!updates&&command.kind==='ask'&&command.chat?.mode!=='once'&&
+        !turn.work?.actions.includes('built'))void queue?.observe(project,turn).catch(()=>{})
     },meter,command.kind==='ask'?queue?.negotiation(command.project):undefined,
       'project',command.kind==='ask'&&queue?.occupied(command.project,repeating),
       command.kind==='ask'?queue?.findPrograms(command.project):undefined,updates?.updates,

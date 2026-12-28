@@ -380,3 +380,51 @@ test('An active owner formula returns as a review. No import, blocked formula, p
   const review=other.reviewBackup(archive,code)
   assert('tools' in review&&review.tools===0)
 })
+
+test('Mac · portable recovery keeps programs and entries but drops on-change processing and chat bindings',async t=>{
+  const {open,close,clock,advance}=trial(t)
+  const b=open('initial')
+  const state=await change(b.workspace()!,{kind:'new',goal:'Public proposals',criterion:''},clock(),new AbortController().signal)
+  const project=state.selected!
+  state.goals[0].thread=[]
+  b.saveWorkspace(state)
+  const queue=execution({daily:true,clock,state:()=>b.workspace()!,storage:b.executionStore(),roles:()=>undefined,available:()=>true})
+  const send=async(software:import('../src/eight/software.ts').SoftwareAction)=>queue.change(
+    {op:'software',token:queue.snapshot().token,project,approved:true,software})
+  async function install(tool:Awaited<ReturnType<typeof preview>>){
+    advance(10)
+    const turn={source:'chatgpt' as const,at:clock(),message:'Make '+tool.program.name,answer:'Check the example.',
+      work:{kind:'answer' as const,actions:['built' as const,'reviewed' as const]}}
+    state.goals[0].thread!.push(turn)
+    b.saveWorkspace(state)
+    queue.proposeTool(project,turn,tool)
+    const id=queue.snapshot().software!.offer!.id
+    await send({kind:'adopt',id})
+    return id
+  }
+  const source=await install(await preview(JSON.stringify({purpose:'Public',views:[{title:'Summary',show:['count']}]}),
+    'Daily builds',{count:3},undefined,'records-1'))
+  await send({kind:'run',id:source,input:{count:7}})
+  const id=await install(await preview('(input,state)=>({text:"Temporary analysis "+input.rows,state:{}})','Analysis',{rows:'[]'}))
+  await send({kind:'connectView',id,source,view:0})
+  await queue.tick()
+  assert.match(queue.snapshot().software!.active!.service!.last!.text,/Temporary analysis/)
+  const calc=await install(await preview('(input,state)=>({text:String(input.n+1),state:{}})','Next',{n:1}))
+  await send({kind:'bind',id:calc,message:'Example phrase 7'})
+  await send({kind:'automate',id:calc})
+  assert(queue.snapshot().software!.active!.automatic)
+  const {archive,code}=b.portableBackup()
+  await queue.close()
+  close(b)
+  const c=open('replacement')
+  c.restore(archive,code,c.reviewBackup(archive,code).review)
+  const restored=execution({daily:true,clock,state:()=>c.workspace()!,storage:c.executionStore(),roles:()=>undefined,available:()=>true})
+  await restored.tick()
+  const book=restored.snapshot().software!
+  assert.equal(restored.library().length,3)
+  assert(restored.library().every(tool=>tool.disabled))
+  assert(!book.active?.automatic&&!book.active?.routine)
+  assert(!book.others?.[0].active?.service)
+  assert.deepEqual(book.others?.[1].active?.result?.state.rows,[{count:7}])
+  await restored.close()
+})

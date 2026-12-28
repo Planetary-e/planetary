@@ -20,9 +20,13 @@ const notes=[
   'The umbrella was collected. A hat just arrived. What is still here?'
 ]
 const original='Make a tool to collect weekly answers.'
-const requests=[original,'Give me a second tool to find unavailable rooms.','Group weekly answers by urgency.',guestObjective]
+const requests=[original,'Give me a second tool to find unavailable rooms.','Group weekly answers by urgency.',guestObjective,'Create a tool to compare delivery totals.','Make a tool to count the urgent answers.']
 const names=['Weekly answers','Room availability','Weekly answers']
 function proposal(i:number){
+  if(i===4)return {action:'build',question:'javascript',next:'Order totals',evidence:'{"item":"Sample","quantity":2,"price":5}',
+    proposal:'(data,state)=>{const rows=[...(state.planetaryView?.rows||[]),{item:data.item,total:data.quantity*data.price}];return {text:"Purchase history",state:{planetaryView:{rows,views:[{title:"Orders",show:["item","total"]},{title:"Over budget",show:["item","total"],where:{field:"total",op:"atLeast",value:100}}]}}}}'}
+  if(i===5)return {action:'build',question:'javascript',next:'Inbox size',evidence:'{"items":"[]"}',
+    proposal:'(data,state)=>({text:JSON.parse(data.items).length+" waiting",state:{}})'}
   if(i===3){
     // Exact synthetic definition and example from the separate live authoring request.
     // The test double supplies routing, confirmation and surrounding dialogue.
@@ -51,6 +55,13 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
         const prompt=input.text
         const qualifying=[probe('planning'),probe('understanding'),probe('classification'),roleProbe('verification')].includes(prompt)
         if(!qualifying)calls++
+        if(initial===-9&&!qualifying&&(prompt.includes('Return exactly three JSON string fields')||prompt.includes('repeat one deterministic')||prompt.includes('action ('))){
+          const {objective}=JSON.parse(prompt.split('\n').at(-1)!)
+          const answer=['11','23','35'][['Cost for 2 participants?','Cost for 5 participants?','Cost for 8 participants?'].indexOf(objective)]
+          assert(answer)
+          return {text:JSON.stringify(prompt.includes('Return exactly three JSON string fields')?{route:'compose',answer,question:''}:
+            {action:'answer',proposal:answer,evidence:'none',question:'none',next:'none'}),input:20,output:12}
+        }
         if(initial===-2&&prompt.includes('Return only JSON with decision')){
           const {objective}=JSON.parse(prompt.split('\n').at(-1)!)
           if(edits.includes(objective)){
@@ -647,4 +658,111 @@ test('Mac writing · ordinary project keeps the first answer and isolates a fail
     await page.getByText('Grow Together',{exact:true}).first().waitFor()
     assert.equal(count(),9)
   },-8)
+})
+
+test('Mac · learn from ordinary answers and run a fourth request offline in the composer',{timeout:40000},async()=>{
+  await rehearsal(async(page,_,count)=>{
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    const field=page.locator('.compose textarea')
+    for(const [x,answer] of [[2,11],[5,23],[8,35]]){
+      await field.fill('Cost for '+x+' participants?')
+      await field.press('Enter')
+      if(x===2)await press('Use ChatGPT and send')
+      await page.getByText(String(answer),{exact:true}).first().waitFor()
+    }
+    const before=count()
+    await press('Project actions')
+    await press('Keep this tool')
+    await press('Use for matching requests on this Mac')
+    await page.getByText('Stop using in chat',{exact:true}).waitFor()
+    await press('Close actions')
+    await page.reload()
+    await field.fill('Cost for 17 participants?')
+    await page.getByText('Use ChatGPT instead',{exact:true}).waitFor()
+    await field.press('Enter')
+    await page.locator('.repeat-result').getByText('71',{exact:true}).waitFor()
+    await page.getByText(/Outside the examples used to learn/).waitFor()
+    assert.equal(before,count())
+    await page.reload()
+    await page.getByText('35',{exact:true}).first().waitFor()
+    assert.equal(await page.getByText('71',{exact:true}).count(),0)
+  },-9)
+})
+
+test('Guest · an offline blank app works in a separate browser context with no contact or records',{timeout:35000},async()=>{
+  await rehearsal(async(page,_,count)=>{
+    const calls=count()
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    await press('Project actions')
+    await page.getByText('Make a blank offline app',{exact:true}).click()
+    await page.getByLabel('Public label for urgent').selectOption({label:'Available'})
+    const download=page.waitForEvent('download')
+    await press('Save blank app')
+    const file=await download
+    const html=readFileSync(await file.path(),'utf8')
+    await file.delete()
+    for(const word of ['Fictional','Weekly answers','No news','alias','urgent','example.test','http:','https:'])assert(!html.includes(word))
+    const guest=await page.context().browser()!.newPage({viewport:{width:375,height:720}})
+    const traffic:string[]=[]
+    guest.on('request',req=>traffic.push(req.url()))
+    try{
+      await guest.setContent(html)
+      await guest.getByLabel('Answer').fill('<img src=x onerror=alert(1)>')
+      await guest.getByLabel('Available').selectOption('Yes')
+      await guest.getByText('Add entry',{exact:true}).click()
+      await guest.getByText('1 of 50 entries').waitFor({timeout:3000})
+      assert.equal(await guest.locator('img').count(),0)
+      assert.match(await guest.getByLabel('My summary').inputValue(),/Available · Yes/)
+      await guest.getByText('Remove',{exact:true}).click()
+      assert.equal(await guest.getByLabel('My summary').inputValue(),'')
+      assert.deepEqual(traffic,[])
+      assert.equal(calls,count())
+    }finally{await guest.close()}
+  })
+})
+
+test('Mac · computed views update, filter, search and reopen without a provider request',{timeout:35000},async()=>{
+  await rehearsal(async(page,_,count)=>{
+    const calls=count()
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    await press('Project actions')
+    for(const [item,quantity,price] of [['Paper','2','25'],['Ink','3','47']]){
+      await page.getByLabel('item',{exact:true}).fill(item)
+      await page.getByLabel('quantity',{exact:true}).fill(quantity)
+      await page.getByLabel('price',{exact:true}).fill(price)
+      await press('Run and save locally')
+      await page.getByText(item,{exact:true}).first().waitFor()
+    }
+    await page.reload()
+    await press('Project actions')
+    await press('Over budget 1')
+    const results=page.getByRole('region',{name:'Calculated results'})
+    await results.getByText('141',{exact:true}).waitFor()
+    assert.equal(await results.getByText('Paper',{exact:true}).count(),0)
+    await results.getByLabel('Search calculated results').fill('Nothing')
+    await results.getByText('No matches').waitFor()
+    assert.equal(count(),calls)
+  },4)
+})
+
+test('Mac · connect two approved tools and stop automatic updates',{timeout:45000},async()=>{
+  await rehearsal(async(page,make,count)=>{
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    await make(5)
+    const calls=count()
+    await press('Project actions')
+    await page.getByText('Run when a list changes',{exact:true}).click()
+    await press('Start automatic updates')
+    const panel=page.getByRole('region',{name:'Automatic updates'})
+    await panel.getByText('0 waiting',{exact:true}).waitFor()
+    await press('Add entry')
+    await page.getByRole('textbox',{name:'Alias',exact:true}).fill('Test')
+    await page.getByRole('textbox',{name:'Answer',exact:true}).fill('New information')
+    await page.getByRole('combobox',{name:'Urgent',exact:true}).selectOption('yes')
+    await press('Save entry')
+    await panel.getByText('1 waiting',{exact:true}).waitFor()
+    await press('Stop automatic updates')
+    await panel.waitFor({state:'hidden'})
+    assert.equal(calls,count())
+  })
 })

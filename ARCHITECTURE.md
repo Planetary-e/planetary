@@ -1,5 +1,7 @@
 # Architecture and privacy
 
+[Local tool reuse](docs/decisions/144-reuse.md) connects completed project turns to Toolsmith, the existing sandbox, ledger and Mac composer. The host checks a proposed phrase or projected view at execution. Generated programs may describe computed records using the existing declarative views. They receive no scheduling, networking or permission API.
+
 [Project homes](docs/decisions/143-project-homes.md) separate durable ownership, execution and interaction. A phone can be a home node, a controller of a particular Mac project, or both. Route by home and project identity. Commit at the home after checking current authority. The active screen owns neither a duplicate database nor a running job on the other node. [Current coverage](docs/project-homes.md) distinguishes offline storage, simulated device pairing and actual Mac operations.
 
 The public briefing can open a [local development handoff](docs/alpha-12.md#work-with-developers). One Unix socket in an owner-only directory accepts a public request read and one ticket-bound text response. The app supplies no shell, coding agent, provider session, remote listener or repository permission through that socket. A separate coding session controls the work. The project document path handles deliberate saving. No temporary authority enters storage or recovery.

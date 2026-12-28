@@ -1,3 +1,4 @@
+import {splitRequest} from '../tools/repeat.ts'
 import {shape} from '../tools/contract.ts'
 import {pastedRows} from '../tools/pasted-rows.ts'
 import {blankPurpose,projectRows} from '../tools/record-view.ts'
@@ -51,7 +52,16 @@ export async function replay(pair:ProjectTurn[],message:string,code:string,name:
     }else requireThat(result.text===proposed.text)
   }
   requireThat(values.size===3&&answers.size===2)
-  return {proposed,sources:pair.map(fingerprint)}
+  // Only derive an automatic input binding when every position identifies
+  // exactly one distinct field across all three completed sandbox runs.
+  let routine:typeof proposed.routine
+  const parsed=[...pair.map(t=>t.message),message].map(splitRequest),first=parsed[0]
+  if(first&&first.numbers.length===keys.length&&parsed.every(p=>p&&JSON.stringify(p.words)===JSON.stringify(first.words))){
+    const bindings=first.numbers.map((_,j)=>keys.filter(k=>examples.every((example,i)=>example[k]===parsed[i]!.numbers[j])))
+    if(bindings.every(b=>b.length===1)&&new Set(bindings.flat()).size===keys.length)
+      routine={pattern:{parts:first.words,keys:bindings.flat()},formula:'Model calculation'}
+  }
+  return {proposed,sources:pair.map(fingerprint),routine}
 }
 
 // The Mac composer flattens newlines before sending. Accept a complete

@@ -1,4 +1,4 @@
-import {recordInstructions} from './record-view.ts'
+import {computedViews,recordInstructions} from './record-view.ts'
 import {append} from './records.ts'
 import {run} from './software-host.ts'
 import {requireThat} from '../policy.ts'
@@ -8,7 +8,7 @@ export type Inputs=Record<string,string|number|boolean>
 export type State=Record<string,unknown>
 export type Result={text:string,state:State}
 export type Definition={version:1,runtime:string,name:string,fields:Record<string,'string'|'boolean'|'number'>,code:string}
-export type Preview={learnedFrom?:string[],program:Definition,example:Inputs,text:string}
+export type Preview={routine?:import('../eight/induction.ts').Routine,learnedFrom?:string[],program:Definition,example:Inputs,text:string}
 const bytes=(s:string)=>Buffer.byteLength(s)
 const object=(o:unknown)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.getPrototypeOf(o)===Object.prototype
 function validState(state:State){
@@ -65,6 +65,7 @@ export async function execute(program:Definition,input:Inputs,state:State,signal
   shape(result,'state,text')
   requireThat(typeof result.text==='string'&&result.text.trim()&&bytes(result.text)<=4096)
   validState(result.state)
+  if(Object.hasOwn(result.state,'planetaryView'))computedViews(result.state.planetaryView)
   return result
 }
 

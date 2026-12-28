@@ -4,7 +4,6 @@ import {blankProgram,composed} from '../src/eight/related.ts'
 import {layout} from '../src/tools/record-view.ts'
 type Props={active:Instance,book:SoftwareBook,act:(action:SoftwareAction)=>void}
 export function RelatedTools({active,book,act}:Props){
-  const [target,select]=useState('')
   const {id,link}=active
   const candidates=[book,...book.others??[]].flatMap(s=>s.active&&s.active.id!==id&&!s.active.disabled&&
     !s.active.link&&s.active.program.runtime==='records-1'?[s.active]:[])
@@ -29,10 +28,17 @@ export function RelatedTools({active,book,act}:Props){
       <small>Apply another tool’s filter to these entries. Both tools keep their data separate.</small>
       {options.map(({label,...choice},i)=><button key={i} onClick={()=>act({kind:'link',id,...choice})}>{label}</button>)}
     </details>}
-    {!active.origin&&!!book.targets?.length&&<details>
+    <CopyTool active={active} book={book} act={act}/>
+  </>
+}
+export function CopyTool({active,book,act}:Props){
+  const [target,select]=useState('')
+  const {id}=active
+  if(active.origin||!book.targets?.length)return null
+  return <details>
       <summary>Use in another project</summary>
       <small>Review the labels, filters and rules below for private details. No entries or guest access will travel. The copy and its entries expire with this version, including if you delete it or roll back past this version.</small>
-      <pre>{JSON.stringify(JSON.parse(blankProgram(active.program).code),null,2)}</pre>
+      <pre>{active.routine?.derived?active.routine.formula:JSON.stringify(JSON.parse(blankProgram(active.program).code),null,2)}</pre>
       <label>Send a blank copy for review
         <select value={target} onChange={e=>select(e.target.value)}>
           <option value="">Choose your project</option>
@@ -40,6 +46,5 @@ export function RelatedTools({active,book,act}:Props){
         </select>
       </label>
       <button disabled={!target} onClick={()=>act({kind:'reuse',id,target})}>Offer blank copy</button>
-    </details>}
-  </>
+    </details>
 }

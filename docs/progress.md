@@ -1,5 +1,17 @@
 # Engineering progress
 
+## Alpha 12 · Tools in the conversation
+
+Build 1208 passed 263 offline checks across Alpha 8 and 10–12, including the loopback Resonance and test SMTP scenario. Both native Mac rehearsals passed on disposable profiles. Archive integrity checks passed and the 15 checked runtime and web files in each archive matched the development tree. Native tests emitted sandbox extension warnings during temporary launches. The app opened and completed recovery. The founder’s installation was unchanged.
+
+[Decision 144](decisions/144-reuse.md) and the [owner guide](alpha-12.md#make-something-reusable) describe the Mac branch. The browser trial used scripted provider responses. It created a local rule from the replies 11, 23 and 35 for inputs 2, 5 and 8. After approval and reload, a fourth request at 17 returned 71 with zero additional provider calls. The program and its usage count survived. The local answer stayed out of chat and out of the saved result after a first failing reload test. The exact numeric expression was synthesized by a constrained deterministic search. The interactive orders and inbox programs in the browser fixture were supplied by the test author.
+
+A counterexample changed the implementation. A fictional quote cost 3 plus 4 per seat for the first 10 seats and 3 per seat thereafter. The same three examples supported the incorrect extrapolation of 71 instead of 64 at 17 seats. A naive revision from 12, 15 and 19 seats fixed 17 but returned 28 instead of 23 at 5. The [regression](../tests/twelve-induction.cases.ts) now checks the earlier examples, combines two disjoint ranges, evaluates 3, 5, 7, 13, 17 and 18, refuses 1, 9, 10, 11 and 20, and reverses the change. The new function has no knowledge of the actual price threshold. It can still be wrong on unseen cases. A spreadsheet with an explicit tariff is preferable when the tariff is known.
+
+In the [browser rehearsal](../tests/eleven-ui.cases.ts), the owner inspected calculated orders, filtered and searched them after a reload and connected a second calculation to a list. A changed visible row updated the count. Pausing, removal and invalid outputs were checked separately. A blank form derived from guest types accepted a fictional update in another browser context with no outbound requests. No public hosting, real recipient, live model, arbitrary application deployment, phone use or productivity benefit was demonstrated. The [portable rehearsal](../tests/twelve-portable.cases.ts) restored three paused programs and one record without automatic execution or chat bindings.
+
+Reproduce with Chromium configured and model flags unset. Run `npm run build`, then `node --experimental-transform-types --test --test-concurrency=2 tests/eight-*.cases.ts tests/ten-*.cases.ts tests/eleven-*.cases.ts tests/twelve-*.cases.ts`. For the native checks use `npm run test:mac` and `npm run test:daily`. For separate archives use `npm run build:mac -- --versioned` and `npm run build:daily`. No installation step is required.
+
 ## Alpha 12 · One owner across devices
 
 [Mac build 1206](alpha-12.md) and [iPhone controller build 4](project-homes.md) are preview candidates. The Mac shows the selected service beside the message, keeps privacy controls visible and puts reply diagnostics under More options. The phone opens on Projects with a separate Mac connection and offline notes. Both use neutral message bubbles without a repeated logo. Settings, project history, recovery, work cancellation and review before sharing retain their existing boundaries.

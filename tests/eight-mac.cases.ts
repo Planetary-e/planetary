@@ -168,6 +168,7 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
             const {objective}=JSON.parse(prompt.split('\n').at(-1)!)
             if(objective.startsWith('Pack journals')){
               const {history,software}=JSON.parse(prompt.split('\n').at(-1)!)
+              if(software)assert(!('routine' in software))
               const repeat=objective.includes('91 journals')
               if(repeat&&!software){
                 assert.equal(history.length,2)
@@ -634,6 +635,8 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
       await batch.waitFor({state:'hidden'})
       await box.click()
       await press('Keep this tool')
+      await press('Use for matching requests on this Mac')
+      await page.getByText('Stop using in chat',{exact:true}).waitFor()
       await tool.getByLabel('journals').fill('97')
       await tool.getByLabel('capacity').fill('12')
       await press('Run and save locally')

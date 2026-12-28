@@ -95,7 +95,7 @@ function portableTool(t:Instance,time:number):Instance{
   if(program.runtime==='records-1'){
     layout(program)
     if(result)result=summarize(program,records(program,result.state))
-  }else requireThat(!rowSources&&!link&&!origin)
+  }else requireThat(!rowSources&&!link&&(!origin||source===origin&&!t.kept&&!ancestors&&!learnedFrom&&program.runtime==='quickjs-1'))
   const copy:Instance={id:key,fingerprint:signature,program,source,until,runs,ms,edition,ancestors,learnedFrom,origin,
     result,rowSources,...(t.kept===true&&{kept:true as const}),disabled:true,restored:true}
   if(link&&id(link.query)&&id(link.fingerprint)&&number(link.first)&&number(link.second)){

@@ -8,12 +8,12 @@ import {layout,records,checkedInput,sameFields} from '../tools/record-view.ts'
 import {summarize} from '../tools/records.ts'
 import type {Shelf} from './sheets.ts'
 
-export type Instance={rowSources?:string[][],learnedFrom?:string[],id:string,fingerprint:string,program:Definition,source:string,until:number,runs:number,result?:Result,
+export type Instance={conflict?:true,service?:import('./tool-service.ts').Service,routine?:import('./induction.ts').Routine,automatic?:true,rowSources?:string[][],learnedFrom?:string[],id:string,fingerprint:string,program:Definition,source:string,until:number,runs:number,result?:Result,
   kept?:true,restored?:true,disabled?:boolean,ms?:number,edition?:number,ancestors?:string[],link?:Link,origin?:string}
 type Slot={active?:Instance,previous?:Instance}
 export type SoftwareBook=Slot&{replay?:{id:string,text:string},chat?:import('./record-assist.ts').AssistView,targets?:{id:string,goal:string}[],offer?:(Instance&{year?:number,repairOf?:string,example:Inputs,text:string}),others?:Slot[]}
 export type GuestAction={kind:'invite',id:string,to:string,question:string,blank:boolean}|{kind:'reply',id:string,raw:string}|{kind:'revoke',id:string}
-export type SoftwareAction=import('./record-assist.ts').AssistAction|GuestAction|{kind:'reuse',id:string,target:string}|{kind:'link',id:string,query:string,first:number,second:number}|{kind:'unlink',id:string}|{kind:'keepYear'|'adopt'|'undo'|'forget'|'dismiss'|'reset'|'toggle',id:string}|
+export type SoftwareAction={kind:'blankForm',id:string,labels:string[]}|{kind:'bind',id:string,message:string}|{kind:'connectView',id:string,source:string,view:number}|{kind:'disconnectView',id:string}|{kind:'repeat'|'range',id:string,message:string}|{kind:'automate'|'manual',id:string}|import('./record-assist.ts').AssistAction|GuestAction|{kind:'reuse',id:string,target:string}|{kind:'link',id:string,query:string,first:number,second:number}|{kind:'unlink',id:string}|{kind:'keepYear'|'adopt'|'undo'|'forget'|'dismiss'|'reset'|'toggle',id:string}|
   {kind:'replay'|'run',id:string,input:Inputs}|{kind:'edit',id:string,index:number,input:Inputs}|{kind:'remove',id:string,index:number}
 
 // The primary slot stays readable by Alpha 10. Only the book has a pending review.
@@ -60,6 +60,7 @@ export async function modify(prior:Shelf|undefined,project:string,action:Softwar
         const old=slot.active
         requireThat(!fresh.origin,'Choose a distinct name for this copy.')
         requireThat(old.fingerprint===digest(old.program))
+        requireThat(!old.origin||old.program.runtime==='records-1','Use a different name for an independent calculation.')
         moveRecords(old,fresh)
         if(fresh.program.runtime==='records-1'){
           fresh.origin=old.origin
@@ -70,6 +71,8 @@ export async function modify(prior:Shelf|undefined,project:string,action:Softwar
           delete old.rowSources
         }
         fresh.edition=(old.edition??1)+1
+        delete old.service
+        delete old.automatic
         slot.previous=old
         slot.active=fresh
       }else{
@@ -81,7 +84,13 @@ export async function modify(prior:Shelf|undefined,project:string,action:Softwar
   }else{
     const slot=list.find(s=>s.active?.id===action.id),active=slot?.active
     requireThat(slot&&active&&active.fingerprint===digest(active.program),'This tool changed. Review it again.')
-    if(action.kind==='link'){
+    if(action.kind==='automate'||action.kind==='manual'){
+      requireThat(active.routine&&!active.restored&&!active.disabled&&!active.origin)
+      if(action.kind==='automate')requireThat(!list.some(({active:t})=>t?.automatic&&t.id!==active.id&&
+        digest(t.routine!.pattern.parts)===digest(active.routine!.pattern.parts)),'Another tool uses this phrase. Stop it first.')
+      if(action.kind==='automate'){active.automatic=true;delete active.conflict}
+      else delete active.automatic
+    }else if(action.kind==='link'){
       const query=list.find(s=>s.active?.id===action.query)?.active
       requireThat(query&&digest(query.program)===query.fingerprint&&!list.some(s=>s.active?.link?.query===action.id))
       const link={query:query.id,fingerprint:query.fingerprint,first:action.first,second:action.second}
@@ -97,6 +106,7 @@ export async function modify(prior:Shelf|undefined,project:string,action:Softwar
         requireThat(slot.previous.fingerprint===digest(slot.previous.program))
         moveRecords(active,slot.previous)
       }
+      if(slot.previous)delete slot.previous.automatic
       slot.active=slot.previous
       delete slot.previous
     }else if(action.kind==='toggle'){
@@ -110,8 +120,11 @@ export async function modify(prior:Shelf|undefined,project:string,action:Softwar
         }
         delete active.restored
       }
+      delete active.automatic
       active.disabled=!active.disabled
     }else if(action.kind==='reset'){
+      delete active.service
+      delete active.automatic
       delete active.result
       delete active.rowSources
       delete slot.previous
