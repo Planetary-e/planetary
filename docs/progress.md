@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 12 · Unsolicited application discovery
+
+[EXP-175](experiments/EXP-175.md) found one unsolicited status view and zero working apps in two recurring projects with live Astra. The print view passed offline filtering, correction and pause checks but could not calculate commitments. The hall stopped twice. The unrelated control received no offer. Build 1209 is unchanged.
+
 ## Alpha 12 · Live application creation
 
 [EXP-174](experiments/EXP-174.md) completed the live authoring check for build 1209. Astra generated Review Queue and Print Workshop in six included-usage calls. The original programs passed through the Mac browser interface, store restart and clean recovery with no more inference. A separate process counted down one real minute after its launcher exited. The live part used the research CLI. The interface replay used a provider double. The installed Mac app and owner projects were untouched.

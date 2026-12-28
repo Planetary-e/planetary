@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-175](EXP-175.md) checks unsolicited app discovery. Astra proposed one usable print-order view and no complete app across two recurring projects.
+
 [EXP-174](EXP-174.md) verifies two live Astra-generated apps through independent local execution, the Mac interface and encrypted recovery.
 
 [EXP-173](EXP-173.md) repeats the month with isolated encrypted nodes, actual local Resonance, test email and interruption recovery. Matched information gave the same result.

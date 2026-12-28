@@ -1,0 +1,23 @@
+{
+  "program": {
+    "version": 1,
+    "runtime": "records-1",
+    "code": "{\"purpose\":\"A possible pattern in recent messages. Enter facts yourself. No past answers or entries have been verified.\",\"views\":[{\"title\":\"Weekly print runs\",\"show\":[\"run\",\"copies\",\"colour\",\"status\",\"thisWeek\"],\"where\":{\"field\":\"thisWeek\",\"op\":\"is\",\"value\":true},\"groupBy\":\"status\"}]}",
+    "name": "Weekly print runs",
+    "fields": {
+      "run": "string",
+      "copies": "number",
+      "colour": "boolean",
+      "status": "string",
+      "thisWeek": "boolean"
+    }
+  },
+  "example": {
+    "run": "Example",
+    "copies": 0,
+    "colour": false,
+    "status": "Example",
+    "thisWeek": false
+  },
+  "text": "Weekly print runs · 0"
+}
