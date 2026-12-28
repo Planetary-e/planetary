@@ -1,5 +1,7 @@
 # Product roadmap · Network first
 
+[Alpha 12](docs/alpha-12.md) starts with one owner reviewing the public project every morning. Test whether a dated snapshot, a decision and a next step remain useful after restarting and recovery. Keep private data, external collaboration and expansion behind the separate [release gates](docs/decisions/142-public-workspace.md). Maintain the two-node and ordinary email milestone independently.
+
 [Alpha 11](docs/alpha-11.md) tests whether repeat work justifies a shared interaction. Validate discovery, correction and recovery before daily use.
 
 After [the first generated analysis](docs/experiments/EXP-153.md), test when changing data invalidates an assumption. Compare a checked spreadsheet, fresh analysis and an approved program with fresh interpretation under equivalent budgets. Keep arbitrary packages, model downloads, hosted services and knowledge-backed client agents separate until each has a safe deployment path.

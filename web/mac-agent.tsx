@@ -7,7 +7,7 @@ import type {AgentJob} from '../src/eight/node-agent.ts'
 import {draftBytes,type ObjectiveAction} from '../src/objective/contract.ts'
 import {Mark} from './mac-art.tsx'
 
-export type NodeSession={revision:string,token:string,enabled:boolean,job?:AgentJob,expires?:number}
+export type NodeSession={daily?:boolean,revision:string,token:string,enabled:boolean,job?:AgentJob,expires?:number}
 const stages={accepted:'Starting…',intake:'Reading your message…',judgment:'Checking what’s needed…',
   draft:'Preparing a draft…',review:'Checking the draft…',revision:'Revising the draft…',tool:'Calculating…'}
 

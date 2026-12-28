@@ -4,6 +4,7 @@ import {Dependency,Procedure,SuggestedTask} from './objective-adaptation.tsx'
 import {Deliverable} from './objective-review.tsx'
 import {CatchUp,Guest,Intelligence} from './personal.tsx'
 import {ResetWarnings} from './preflight.tsx'
+import {pdfReader,publicDocument} from './public-document.ts'
 import {SymbolIcon} from './mac-art.tsx'
 
 const titles={
@@ -13,7 +14,7 @@ const titles={
 }
 export type Panel=keyof typeof titles
 type Work=NonNullable<ObjectiveProps['view']['current']>
-type Props=ObjectiveProps & {emailActions?:()=>void,room?:number,insert?:(text:string)=>void,current?:Work,suggest?:(message:string)=>void,custom?:React.ReactNode,personal?:boolean,reply?:import('../src/eight/assistant.ts').Reply,panel:Panel,open:(panel:Panel)=>void,close:()=>void,select:(id:string)=>void}
+type Props=ObjectiveProps & {daily?:boolean,emailActions?:()=>void,room?:number,insert?:(text:string)=>void,current?:Work,suggest?:(message:string)=>void,custom?:React.ReactNode,personal?:boolean,reply?:import('../src/eight/assistant.ts').Reply,panel:Panel,open:(panel:Panel)=>void,close:()=>void,select:(id:string)=>void}
 
 export function Status({error,notice,busy,cancel}:Pick<ObjectiveProps,'error'|'notice'|'busy'|'cancel'>){
   if(!busy&&!error&&!notice)return null
@@ -87,7 +88,7 @@ export function MacPanel(props:Props){
             </>}
           </>}
           {panel==='context'&&<>
-            {props.personal&&<Documents work={w} send={send} insert={props.insert} room={props.room}/>}
+            {props.personal&&<Documents key={w.id} daily={props.daily} work={w} send={send} insert={props.insert} room={props.room}/>}
             <ResetWarnings/>
             {props.personal?<details open={!!w.catchUp.conflicts.length}>
               <summary>Notes, memory and corrections</summary>{catchUp}
@@ -96,13 +97,14 @@ export function MacPanel(props:Props){
           </>}
           {panel==='people'&&<>
             {props.personal?<div className="project-actions">
+              {props.daily&&<p>Use fictional names only. You can draft a message here. Sending, invitations and shared sessions are off.</p>}
               {w.replies.map(r=><p key={r.id}>{r.name} · {r.status}</p>)}
               {props.emailActions&&<button className="mac-link" onClick={props.emailActions}>Email and replies<SymbolIcon name="right"/></button>}
               {props.emailActions&&<p>People can contribute by ordinary email. Review their replies here without giving Planetary inbox access.</p>}
               {props.suggest&&<button className="mac-link" onClick={()=>props.suggest?.('Who could help with this project? Identify the most useful contribution and draft a short message I can send. If I can do this alone, explain how.')}>Find help and draft a message <SymbolIcon name="right"/></button>}
-              {!w.confirmed&&w.canChange&&w.goal.length<=200&&<button className="mac-link" onClick={()=>send({kind:'confirm',criterion:w.goal})}>Use this goal for collaboration <SymbolIcon name="right"/></button>}
+              {!props.daily&&!w.confirmed&&w.canChange&&w.goal.length<=200&&<button className="mac-link" onClick={()=>send({kind:'confirm',criterion:w.goal})}>Use this goal for collaboration <SymbolIcon name="right"/></button>}
             </div>:<ResetWarnings/>}
-            {(w.canAskGuest||letter)&&link('email',letter?'Review Mira’s reply':'Ask a guest by test email')}
+            {!props.daily&&(w.canAskGuest||letter)&&link('email',letter?'Review Mira’s reply':'Ask a guest by test email')}
             {!props.personal&&<Dependency work={w} send={send}/>}
             {!props.personal&&<People work={w} send={send} view={view}/>}{connections}{consultation}
           </>}
@@ -156,11 +158,29 @@ function ProjectPlan({work:w,view,send,suggest}:{work:Work,view:Props['view'],se
   </div>
 }
 
-function Documents({work,send,room=0,insert}:{work:Work,send:Props['send'],room?:number,insert?:Props['insert']}){
+function Documents({work,send,room=0,insert,daily}:{daily?:boolean,work:Work,send:Props['send'],room?:number,insert?:Props['insert']}){
   const [problem,warn]=useState('')
   const [selection,pick]=useState<{id:string,text:string}>()
+  const [copy,review]=useState<{name:string,text:string}>()
+  const generation=useRef(0)
+  useEffect(()=>()=>{generation.current++},[])
+  useEffect(()=>{review(undefined)},[work.documents?.length])
+  const size=copy?new TextEncoder().encode(copy.text).length:0
   async function save(file:File){
     warn('')
+    review(undefined)
+    const key=++generation.current
+    if(daily){
+      try{
+        const text=await publicDocument(file)
+        if(key!==generation.current)return
+        if(!text.trim()||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(text))throw Error()
+        if(/\.(txt|md)$/i.test(file.name)&&new TextEncoder().encode(text).length<=32768){
+          send({kind:'saveDocument',project:work.id,name:file.name,text})
+        }else review({name:file.name.slice(0,150)+'.txt',text})
+      }catch{if(key===generation.current)warn('Cannot read this file. Try a short text export or paste a passage. Scans, protected documents, multiple sheets and formulas are unsupported.')}
+      return
+    }
     try{
       if(file.size>32768||!/\.(txt|md)$/i.test(file.name))throw Error()
       const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
@@ -170,13 +190,24 @@ function Documents({work,send,room=0,insert}:{work:Work,send:Props['send'],room?
   }
   return <section className="project-actions">
     {!work.closed&&<label>Save a document on this Mac
-      <input type="file" accept=".txt,.md" onChange={e=>{
+      <input type="file" accept={daily?'.txt,.md,.csv,.tsv,.docx,.xlsx'+(pdfReader?',.pdf':''):'.txt,.md'} onChange={e=>{
         const file=e.target.files?.[0]
         e.target.value=''
         if(file)void save(file)
       }}/>
     </label>}
-    <small>Text and Markdown up to 32 KB. Only text you put in a message can go to ChatGPT.</small>
+    {daily?<small>Public text, Markdown, CSV or TSV up to 256 KB. Preview text from DOCX, simple single-sheet XLSX{pdfReader?' or searchable PDF':''} up to 4 MB. Only passages you insert into messages go to chat.</small>:
+      <small>Text and Markdown up to 32 KB. Only text you put in a message can go to ChatGPT.</small>}
+    {daily&&!work.closed&&!copy&&<button className="quiet" onClick={()=>review({name:'Reference.txt',text:''})}>Add a public reference or excerpt</button>}
+    {copy&&!work.closed&&<>
+      <p>Check this text before saving. Formatting and numbers may differ. Remove anything you don’t need. Include the source URL for a reference. Links are never fetched.</p>
+      <label>Source name<input value={copy.name} maxLength={155} onChange={e=>review({...copy,name:e.target.value})}/></label>
+      <textarea aria-label="Text to keep" value={copy.text} rows={8} onChange={e=>review({...copy,text:e.target.value})}/>
+      <small>{size.toLocaleString()} of 32,768 bytes · Text only</small>
+      <button className="primary" disabled={!copy.name.trim()||!copy.text.trim()||size>32768}
+        onClick={()=>send({kind:'saveDocument',project:work.id,name:/\.(md|txt)$/i.test(copy.name)?copy.name:copy.name+'.txt',text:copy.text})}>Save project copy</button>
+      <button className="quiet" onClick={()=>review(undefined)}>Cancel</button>
+    </>}
     {problem&&<p role="alert">{problem}</p>}
     {work.documents?.map(doc=>{
       const text=(selection?.id===doc.id&&selection.text||doc.text).replace(/\s+/gu,' ').trim()
@@ -186,6 +217,8 @@ function Documents({work,send,room=0,insert}:{work:Work,send:Props['send'],room?
           onSelect={e=>pick({id:doc.id,text:doc.text.slice(e.currentTarget.selectionStart,e.currentTarget.selectionEnd)})}/>
         {insert&&(text.length<=room?<button className="mac-link" onClick={()=>insert(text)}>Insert in message <SymbolIcon name="right"/></button>:
           <small>Select a passage of up to {room} characters to insert in your message.</small>)}
+        {daily&&insert&&doc.name.length+text.length+6<=room&&<button className="quiet"
+          onClick={()=>insert('['+doc.name+'] “'+text+'”')}>Insert with source name</button>}
         <button className="quiet" onClick={()=>{
           if(confirm('Remove this project copy? Text you copied into messages stays in the conversation.'))
             send({kind:'forgetDocument',project:work.id,id:doc.id})

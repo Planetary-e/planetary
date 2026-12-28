@@ -1,5 +1,7 @@
 # Architecture and privacy
 
+The [public Mac workspace](docs/decisions/142-public-workspace.md) uses the existing node, encrypted store, project conversation, Toolsmith and Guardian. Its separate root has an authenticated read-only repository briefing and portable snapshots with suspended tools. No outreach, arbitrary scheduled work, guest links or inherited provider sessions are enabled.
+
 The Mac [writing path](docs/decisions/141-writing.md) uses the existing Judge to draft directly in eligible project conversations. The host decides whether to route the text through review. No benchmark profile selects an owner model.
 
 [Executor calibration](docs/decisions/140-model-harness.md) is a research option in the shared dispatcher. Practice evidence can change scrutiny of text in a synthetic trial. Permissions, provider selection and ordinary execution stay unchanged.

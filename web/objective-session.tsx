@@ -11,7 +11,7 @@ import type { MailReview,ObjectiveAction,ObjectiveView } from '../src/objective/
 import { Recovery,type RecoveryAction,type RecoveryState } from './owner-recovery.tsx'
 import { Objectives } from './objective.tsx'
 
-type State=RecoveryState&{node?:Pick<import('./mac-agent.tsx').NodeSession,'job'|'enabled'>,eight?:Assistance,reply?:Reply,notice?:string,connections?:ConnectionState,letter?:MailReview,paired?:boolean,view:ObjectiveView,revision:string,
+type State=RecoveryState&{node?:Pick<import('./mac-agent.tsx').NodeSession,'job'|'enabled'>&{daily?:boolean},eight?:Assistance,reply?:Reply,notice?:string,connections?:ConnectionState,letter?:MailReview,paired?:boolean,view:ObjectiveView,revision:string,
   canThink?:boolean,result?:DraftResult,draftSources?:DraftSource[]}
 type Action=AssistAction|RecoveryAction|ObjectiveAction|ConnectionAction|RequestDraft
 export function ObjectiveSession({token}:{token:string|null}){
@@ -63,7 +63,7 @@ export function ObjectiveSession({token}:{token:string|null}){
       const assisting=action?.kind==='assist'
       const managing=action?.kind==='connect'||action?.kind==='pair'||action?.kind==='disconnect'
       const reasoning=action?.kind==='think'||action?.kind==='reread'
-      const recovery=action?.kind==='reviewBackup'||action?.kind==='createBackup'||action?.kind==='restoreBackup'||action?.kind==='revokeBackup'
+      const recovery=action?.kind==='createPortable'||action?.kind==='reviewBackup'||action?.kind==='createBackup'||action?.kind==='restoreBackup'||action?.kind==='revokeBackup'
       const generation=hidden.current
       const response=await fetch(assisting?'/api/assist':recovery?'/api/recovery':reasoning?'/api/reasoning':managing?'/api/connections':'/api/objectives',{method:action?'POST':'GET',headers,credentials:'omit',
         redirect:'error',cache:'no-store',signal:action?control.signal:AbortSignal.timeout(6000),
@@ -79,7 +79,12 @@ export function ObjectiveSession({token}:{token:string|null}){
         const changes=data.edited?'\nYou edited the original after this backup. '+
           (data.progress?'Task updates through '+new Date(data.updated).toLocaleString()+' are included for earlier open projects.':'This is a fixed snapshot.')+
           ' Later notes and projects will be left behind.':''
-        if(!confirm(summary+changes+'\n\nRestore once and retire the original workspace? You will lose access to work left there.'))return
+        const report=summary+'\nMessages and replies: '+data.turns+' · Documents: '+data.documents+' · Paused tools: '+data.tools
+        if(data.portable&&data.verifyOnly){
+          show(current=>current&&{...current,notice:'Backup verified. '+report+'. Your workspace is unchanged.',delivery:undefined})
+          return
+        }
+        if(!confirm(data.portable?report+'\n\nRestore this snapshot? Later corrections and deletions are unknown. No credentials, permissions or scheduled actions will be restored. Review each tool before enabling it.':summary+changes+'\n\nRestore once and retire the original workspace? You will lose access to work left there.'))return
         if(document.hidden||generation!==hidden.current)return
         return read({...action,kind:'restoreBackup',review:data.review})
       }
@@ -106,7 +111,7 @@ export function ObjectiveSession({token}:{token:string|null}){
       }
       if(assisting&&action.request.op==='status'&&data.eight?.auth.state==='pending'&&state?.reply?.link)
         data.reply={link:state.reply.link}
-      if(action?.kind==='restoreBackup')data.notice='Workspace restored. AI is off. Create a new backup when you are ready.'
+      if(action?.kind==='restoreBackup')data.notice=data.recovery?.portable?'Public workspace restored. Check saved tools before enabling them.':'Workspace restored. AI is off. Create a new backup when you are ready.'
       else if(action?.kind==='revokeBackup')data.notice='Backup revoked. Your work here is unchanged.'
       else if(state?.recovery?.issued&&!data.recovery?.issued&&data.recovery)
         data.notice='Your workspace changed. The previous backup is no longer valid.'

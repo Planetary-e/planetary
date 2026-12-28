@@ -1,5 +1,11 @@
 # Engineering progress
 
+## Alpha 12 · First public morning
+
+[Build 1201](alpha-12.md) opens a separate public workspace. The installed preview and a newer archive had both reported 0.8.0. Their packaged assets differed. The new native candidate reopened a synthetic project and update and extracted a generated PDF. The packaged node resumed after quitting with AI off. A read-only check on main at e5c863a returned six commits and eight recent pull requests without authentication. Browser fixtures checked stopping, restart, source attribution and saving a dated snapshot.
+
+A browser downloaded and verified an encrypted backup, lost its disposable source and restored three document extracts and a note into a clean installation. Separate tests exercised a failed write, expiration and an eligible program at day 30. The current Resonance checkout needed Node type transformation during integration tests. The corrected command passed all ten. The existing synthetic collaboration check retained the 14 to 18 change with guest input. No real participant, subscription inference, owner installation, reboot or private deployment was tested. [Decision 142](decisions/142-public-workspace.md) records limits and gates.
+
 ## Alpha 11 · Writing in the ordinary Mac workspace
 
 [Decision 141](decisions/141-writing.md) brings a narrow first-answer path into project conversations. A scripted browser test exercised a title in one task call, a translation in two, an incomplete review kept outside the transcript, and a return to the ordinary loop in four calls when two saved turns were available. Separate model qualification calls are excluded. This verifies the actual routing and isolation with fictional responses. Live quality, savings and the cause of the historical empty results remain unverified.

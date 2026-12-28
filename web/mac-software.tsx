@@ -40,7 +40,7 @@ function ToolForm({active,act}:{active:NonNullable<SoftwareBook['active']>,act:(
       return
     }
     setNotice('')
-    act({kind:'run',id:active.id,input})
+    act({kind:active.restored?'replay':'run',id:active.id,input})
   }}>
     {Object.entries(active.program.fields).map(([key,type])=>{
       const label=key.replace(/_/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2')
@@ -59,15 +59,17 @@ function ToolForm({active,act}:{active:NonNullable<SoftwareBook['active']>,act:(
       </div>
     })}
     {notice&&<small role="alert">{notice}</small>}
+    {active.restored?<><small>Check an example twice on this Mac. The test discards changes to your saved data.</small>
+      <button type="submit" disabled={loading}>Test without saving</button></>:<>
     <small>Runs on this Mac without AI. The tool can save data from these inputs in this project.</small>
-    <button type="submit" disabled={loading}>Run and save locally</button>
+    <button type="submit" disabled={loading}>Run and save locally</button></>}
   </form>
 }
 
-type Props={book:SoftwareBook,act:(action:SoftwareAction)=>void,guest?:Guest,selected?:string,draft?:(value:string)=>void}
+type Props={daily?:boolean,book:SoftwareBook,act:(action:SoftwareAction)=>void,guest?:Guest,selected?:string,draft?:(value:string)=>void}
 
 const keyOf=(name:string)=>name.normalize('NFKC').trim().toLowerCase()
-export function SoftwarePanel({book,act,guest,selected,draft}:Props){
+export function SoftwarePanel({daily,book,act,guest,selected,draft}:Props){
   const {offer}=book
   const tools=[book,...book.others??[]]
   const previous=offer&&tools.find(t=>t.active&&keyOf(t.active.program.name)===keyOf(offer.program.name))?.active
@@ -91,13 +93,14 @@ export function SoftwarePanel({book,act,guest,selected,draft}:Props){
         <pre>{offer.program.code}</pre>
       </details>
       <small>Example output · Unverified</small><p className="tool-output">{offer.text}</p>
-      <small>The example ran twice. Check the result before relying on it. This project keeps data on this Mac until {new Date(offer.until).toLocaleString()} at the latest.</small>
+      {daily&&offer.year?<small>The example ran twice. Keep for a year, or choose the short trial below. Removing the project or source message removes this tool and its entries.</small>:<small>The example ran twice. Check the result before relying on it. This project keeps data on this Mac until {new Date(offer.until).toLocaleString()} at the latest.</small>}
       {blocked&&<strong role="alert">{blocked}</strong>}
       {previous&&!blocked&&<small>Updates {previous.program.name}. {offer.program.runtime==='records-1'?'Keep the same fields to carry your entries forward.':'The new version starts with empty data.'} You can restore the previous version.</small>}
       {previous&&!previous.origin&&previous.program.runtime==='records-1'&&
         <strong>Existing copies in other projects keep their own layout and entries.</strong>}
       <div className="exec-buttons">
-        <button disabled={!!blocked} onClick={()=>act({kind:'adopt',id:offer.id})}>Keep this tool</button>
+        {daily&&offer.year&&<button disabled={!!blocked} onClick={()=>act({kind:'keepYear',id:offer.id})}>Keep for one year</button>}
+        <button disabled={!!blocked} onClick={()=>act({kind:'adopt',id:offer.id})}>{daily&&offer.year?'Try until '+new Date(offer.until).toLocaleDateString():'Keep this tool'}</button>
         <button onClick={()=>act({kind:'dismiss',id:offer.id})}>Dismiss tool</button>
       </div>
     </section>}
@@ -105,10 +108,17 @@ export function SoftwarePanel({book,act,guest,selected,draft}:Props){
       <section key={active.id} className="project-sheet" aria-label="Saved tool">
         {!selected&&<strong>{active.program.name}</strong>}
         {active.disabled?<div className="exec-status"><strong>Paused</strong>
-          <button onClick={()=>act({kind:'toggle',id:active.id})}>Resume tool</button></div>:
+          {active.restored&&active.program.runtime!=='records-1'?<div>
+            <ToolForm key={active.id} active={active} act={act}/>
+            {book.replay?.id===active.id&&<>
+              <p className="tool-output">{book.replay.text}</p>
+              <small>Matching results do not prove correctness. Check the answer before approving.</small>
+              <button onClick={()=>act({kind:'toggle',id:active.id})}>Approve tested tool</button>
+            </>}
+          </div>:<button onClick={()=>act({kind:'toggle',id:active.id})}>{active.restored?'Review definition below, then approve this tool':'Resume tool'}</button>}</div>:
           active.program.runtime==='records-1'?
             <>
-              <Records chat={book.chat} active={active} act={act} guest={guest} draft={draft}/>
+              <Records daily={daily} chat={book.chat} active={active} act={act} guest={guest} draft={draft}/>
               {!guest&&<RelatedTools active={active} book={book} act={act}/>}
             </>:
             <>
@@ -129,9 +139,9 @@ export function SoftwarePanel({book,act,guest,selected,draft}:Props){
           <div className="exec-buttons">
             {!active.disabled&&<button onClick={()=>act({kind:'toggle',id:active.id})}>Pause tool</button>}
             {previous&&!active.origin&&active.program.runtime==='records-1'&&<small>Restoring removes copies made from this version, including their entries.</small>}
-            {previous&&<button onClick={()=>act({kind:'undo',id:active.id})}>Restore {previous.program.name}</button>}
-            <button onClick={()=>act({kind:'reset',id:active.id})}>Clear data and previous version</button>
-            <button className="sheet-forget" onClick={()=>act({kind:'forget',id:active.id})}>Delete all versions and data</button>
+            {previous&&<button onClick={()=>{if(!daily||confirm('Restore the earlier version? Copies made from this version can lose their records.'))act({kind:'undo',id:active.id})}}>Restore {previous.program.name}</button>}
+            <button onClick={()=>{if(!daily||confirm('Remove this tool’s saved data and previous version?'))act({kind:'reset',id:active.id})}}>Clear data and previous version</button>
+            <button className="sheet-forget" onClick={()=>{if(!daily||confirm('Delete all versions and records? This can remove dependent copies and their entries in other projects.'))act({kind:'forget',id:active.id})}}>Delete all versions and data</button>
           </div>
         </details>
       </section>)}

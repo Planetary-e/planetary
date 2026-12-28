@@ -10,7 +10,8 @@ process.chdir(fileURLToPath(new URL('../',import.meta.url)))
 const test = process.argv.includes('--test')
 const run = (bin,args,options={})=>execFileSync(bin,args,{stdio:'inherit',...options})
 const scratch = mkdtempSync(join(tmpdir(),'planetary-mac-'))
-const output = resolve('macos/dist/Planetary.app.zip')
+const daily = process.argv.includes('--daily')
+const output = resolve(daily?'macos/dist/Planetary-0.12.0-public.zip':'macos/dist/Planetary.app.zip')
 const app = join(scratch,'Planetary.app')
 const exe = join(app,'Contents/MacOS/Planetary')
 const node = join(app,'Contents/Helpers/node')
@@ -24,13 +25,18 @@ const copy = (src,dest=join(root,src))=>{
 try {
   mkdirSync(join(app,'Contents/MacOS'),{recursive:true})
   copy('macos/Info.plist',join(app,'Contents/Info.plist'))
+  if(daily){
+    for(const [key,value] of [['CFBundleVersion','1201'],['CFBundleShortVersionString','0.12.0']]){
+      run('/usr/libexec/PlistBuddy',['-c','Set :'+key+' '+value,join(app,'Contents/Info.plist')])
+    }
+  }
   const icons = join(scratch,'Planetary.iconset')
   mkdirSync(icons)
   mkdirSync(assets)
   run('/usr/bin/swift',['macos/Icon.swift',icons])
   run('/usr/bin/iconutil',['-c','icns',icons,'-o',join(assets,'Planetary.icns')])
   run('/usr/bin/swiftc',['-parse-as-library','-target',process.arch==='arm64'?'arm64-apple-macos14.0':'x86_64-apple-macos14.0',
-    ...(test?['-D','SMOKE','macos/Smoke.swift']:[]),'macos/Planetary.swift','-o',exe])
+    ...(daily?['-D','DAILY']:[]),...(test?['-D','SMOKE','macos/Smoke.swift']:[]),'macos/Planetary.swift','-o',exe])
   copy(process.execPath,node)
   // Only runtime modules and named public fixtures. Never recursively copy a checkout or owner directory.
   for(const file of ['LICENSE','package.json','macos/owner.mjs','tests/resonance-fixture.mjs',
@@ -52,6 +58,12 @@ try {
   run('/usr/bin/codesign',['--force','--sign','-',node])
   run('/usr/bin/codesign',['--force','--sign','-',app])
   run('/usr/bin/codesign',['--verify','--deep','--strict',app])
+  // Only tracked modules ship. Catch missing imports before signing off a
+  // release instead of discovering them through an empty launch pipe.
+  run(node,['--experimental-transform-types','--input-type=module','-e',
+    "import './scripts/first-owner.ts'; import './src/eight/mac-plan.ts'"],{
+    cwd:root,timeout:15000,env:{HOME:scratch,PLANETARY_RUNTIME:join(scratch,'preflight')}
+  })
   if(test){
     run(node,['--input-type=module','-e',[
       "import {preview} from './src/tools/software.ts'",
@@ -61,22 +73,34 @@ try {
       "if(py.text!=='OK')throw Error('Packaged Python tool failed')",
       "console.log('PASS packaged tools')"
     ].join('\n')],{cwd:root,timeout:10000})
-    for (const phase of ['start','resume']) run(exe,[join(scratch,'fictional'),phase],{timeout:50000})
-    run(exe,[join(scratch,'windows'),'windows'],{timeout:50000})
-    for (const phase of ['negotiation','negotiation-resume']) run(exe,[join(scratch,'negotiation'),phase],{timeout:50000})
-    if(process.env.PLANETARY_TEST_MODELS){
-      const isolated=join(scratch,'personal')
-      mkdirSync(isolated,{mode:0o700})
-      symlinkSync(resolve(process.env.PLANETARY_TEST_MODELS),join(isolated,'models'))
-      run(exe,[isolated,'personal'],{timeout:260000})
-      run(exe,[isolated,'personal-resume'],{timeout:260000})
+    if(daily){
+      for(const phase of ['daily','daily-resume'])run(exe,[join(scratch,'daily'),phase],{timeout:50000})
+      console.log('PASS isolated public workspace')
+    }else{
+      for (const phase of ['start','resume']) run(exe,[join(scratch,'fictional'),phase],{timeout:50000})
+      run(exe,[join(scratch,'windows'),'windows'],{timeout:50000})
+      for (const phase of ['negotiation','negotiation-resume']) run(exe,[join(scratch,'negotiation'),phase],{timeout:50000})
+      if(process.env.PLANETARY_TEST_MODELS){
+        const isolated=join(scratch,'personal')
+        mkdirSync(isolated,{mode:0o700})
+        symlinkSync(resolve(process.env.PLANETARY_TEST_MODELS),join(isolated,'models'))
+        run(exe,[isolated,'personal'],{timeout:260000})
+        run(exe,[isolated,'personal-resume'],{timeout:260000})
+      }
     }
   } else {
     mkdirSync(resolve(output,'..'),{recursive:true})
     // Keep only an archive in the checkout. Spotlight indexes a second
     // launchable app even when it is a developer build or a rollback copy.
     const archive=join(scratch,'Planetary.app.zip')
-    run('/usr/bin/ditto',['-c','-k','--sequesterRsrc','--keepParent',app,archive])
+    let source=app
+    if(daily){
+      source=join(scratch,'Planetary Public 0.12.0.noindex')
+      mkdirSync(source)
+      renameSync(app,join(source,'Planetary.app'))
+      copyFileSync('docs/alpha-12.md',join(source,'Start here.txt'))
+    }
+    run('/usr/bin/ditto',['-c','-k','--sequesterRsrc','--keepParent',source,archive])
     renameSync(archive,output)
     console.log(output)
   }

@@ -1,5 +1,6 @@
 import AppKit
 import WebKit
+import PDFKit
 
 @main @MainActor
 final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKDownloadDelegate {
@@ -9,7 +10,9 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     private var rehearsal: Planetary?
     private weak var primary: Planetary?
     private(set) var entry: URL?
-    #if SMOKE
+    #if DAILY
+    private let personal = true
+    #elseif SMOKE
     private var personal: Bool { primary == nil && (CommandLine.arguments[2].hasPrefix("personal") || CommandLine.arguments[2].hasPrefix("negotiation") || CommandLine.arguments[2] == "windows") }
     #else
     private var personal: Bool { primary == nil && !CommandLine.arguments.contains("--rehearsal") }
@@ -97,9 +100,11 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         for items in [app,quick] {
             items.addItem(withTitle: personal ? "Show Planetary" : "Show Rehearsal",
                           action: #selector(showNode), keyEquivalent: "").target = self
+            #if !DAILY
             if personal {
                 items.addItem(withTitle: "Open Fictional Workspace", action: #selector(openRehearsal), keyEquivalent: "").target = self
             }
+            #endif
             items.addItem(.separator())
         }
         quick.addItem(withTitle: "Quit Planetary", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
@@ -138,6 +143,9 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     private func openWindow() {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
+        #if DAILY
+        config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "planetaryPDF")
+        #endif
         config.userContentController.add(self, name: "planetarySignIn")
         config.userContentController.add(self, name: "planetaryContributor")
         web = WKWebView(frame: .zero, configuration: config)
@@ -146,17 +154,28 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         window = NSWindow(contentRect: NSRect(x: 0,y: 0,width: 1120,height: 800),
                           styleMask: [.titled,.closable,.miniaturizable,.resizable], backing: .buffered, defer: false)
         window.title = personal ? "Planetary" : "Planetary · Fictional Workspace"
+        #if DAILY
+        window.title = "Planetary · Public workspace"
+        #endif
         window.delegate = self
         window.isReleasedWhenClosed = false
         window.contentMinSize = NSSize(width: 480,height: 480)
         window.contentView = web
         window.center()
         #if !SMOKE
-        window.setFrameAutosaveName(personal ? "Owner" : "Rehearsal")
+        window.setFrameAutosaveName(window.title)
         #endif
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         do { try start() } catch { failed() }
+    }
+
+    private var workspaceFolder: String {
+        #if DAILY
+        return "Planetary/Daily Public/Personal Node"
+        #else
+        return personal ? "Planetary/Personal Node" : "Planetary/Mac Preview"
+        #endif
     }
 
     private func start() throws {
@@ -165,7 +184,8 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         if primary != nil { home.appendPathComponent("rehearsal") }
         #else
         let home = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
-                                              appropriateFor: nil, create: true).appendingPathComponent(personal ? "Planetary/Personal Node" : "Planetary/Mac Preview")
+                                              appropriateFor: nil, create: true)
+            .appendingPathComponent(workspaceFolder)
         #endif
         let root = Bundle.main.resourceURL!.appendingPathComponent("local")
         let ready = Pipe()
@@ -173,8 +193,11 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         child.executableURL = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/node")
         child.arguments = ["--experimental-transform-types","macos/owner.mjs"]
         if personal { child.arguments?.append("--personal") }
+        #if DAILY
+        child.arguments?.append("--daily")
+        #endif
         var models = home.appendingPathComponent("models")
-        #if !SMOKE
+        #if !SMOKE && !DAILY
         if personal && !FileManager.default.fileExists(atPath: models.path) {
             models = home.deletingLastPathComponent().appendingPathComponent("Mac Preview/models")
         }
@@ -184,7 +207,7 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
                            "PLANETARY_MODELS": models.resolvingSymlinksInPath().path]
         contributor = home.appendingPathComponent("workspace/contributor.html")
         // Only operator-prepared local resources. Never pass through provider keys or Node flags.
-        #if !SMOKE
+        #if !SMOKE && !DAILY
         for key in ["RESONANCE_CHECKOUT","RESONANCE_DEPENDENCIES","PLANETARY_PERSONAL_SERVER"] {
             environment[key] = ProcessInfo.processInfo.environment[key]
         }
@@ -296,7 +319,11 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         #endif
     }
 
-    // Only the owner's window can request these two HTTPS destinations.
+    static func repositorySource(_ url: URL) -> Bool {
+        url.absoluteString.wholeMatch(of: #/https:\/\/github\.com\/Planetary-e\/planetary\/(pull\/[1-9][0-9]{0,15}|commit\/[0-9a-f]{40})/#) != nil
+    }
+
+    // Only the owner's window can request these HTTPS destinations.
     func browser(_ url: URL, login: Bool) {
         guard url.scheme == "https", url.port == nil, url.user == nil, url.password == nil,
               url.fragment == nil else { return }
@@ -338,6 +365,14 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         } else {
             decisionHandler(.cancel)
             if action.navigationType == .linkActivated, action.sourceFrame.isMainFrame, local(view.url) {
+                #if DAILY
+                if Self.repositorySource(url) {
+                    #if !SMOKE
+                    NSWorkspace.shared.open(url)
+                    #endif
+                    return
+                }
+                #endif
                 if url.scheme == "http" {
                     Task { await self.openGuest(url) }
                 } else {
@@ -353,7 +388,8 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String,
                   completionHandler: @escaping (URL?) -> Void) {
         let panel = NSSavePanel()
-        panel.nameFieldStringValue = ["follow-up-method.json", "planetary-tool.html", "test-request.eml"].contains(suggestedFilename) ? suggestedFilename :
+        let datedCopy = suggestedFilename.range(of: #"^planetary-[0-9T.Z-]{10,32}\.planetary$"#, options: .regularExpression) != nil
+        panel.nameFieldStringValue = datedCopy || ["follow-up-method.json", "planetary-tool.html", "test-request.eml"].contains(suggestedFilename) ? suggestedFilename :
             (suggestedFilename.hasSuffix(".txt") ? "planetary-objective.txt" : "backup.planetary")
         panel.beginSheetModal(for: window) { answer in completionHandler(answer == .OK ? panel.url : nil) }
     }
@@ -395,3 +431,35 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         #endif
     }
 }
+
+#if DAILY
+// Accept bytes selected in the owner's window. Never accept a path or URL
+// from the web view. Only the text layer is examined, without following links.
+extension Planetary: WKScriptMessageHandlerWithReply {
+    nonisolated static func extractPDF(_ bytes: Data) -> String? {
+        guard bytes.count <= 4 * 1024 * 1024, bytes.starts(with: "%PDF-".utf8),
+              let document = PDFDocument(data: bytes), !document.isLocked,
+              (1...80).contains(document.pageCount) else { return nil }
+        var result = ""
+        for index in 0..<document.pageCount {
+            guard let page = document.page(at: index), page.numberOfCharacters < 100000 else { return nil }
+            let text = page.string ?? ""
+            if !text.isEmpty { result += "[Page \(index+1)]\n" + text + "\n" }
+            if result.utf8.count > 262144 { return nil }
+        }
+        return result.isEmpty ? nil : result
+    }
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        guard message.name == "planetaryPDF", message.frameInfo.isMainFrame,
+              local(message.frameInfo.request.url), local(web.url),
+              let encoded = message.body as? String, encoded.utf8.count <= 5600000,
+              let bytes = Data(base64Encoded: encoded) else { replyHandler(nil,"Invalid file"); return }
+        Task {
+            let text = await Task.detached { Self.extractPDF(bytes) }.value
+            replyHandler(text, text == nil ? "No usable text layer" : nil)
+        }
+    }
+}
+#endif

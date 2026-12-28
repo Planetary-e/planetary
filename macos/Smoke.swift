@@ -88,6 +88,17 @@ extension Planetary {
                         "file:///tmp/owner","https://chatgpt.com/settings/usage?untrusted"] {
             browser(URL(string: invalid)!, login: !invalid.contains("chatgpt.com"))
         }
+        var samplePDF = ""
+        #if DAILY
+        precondition(Self.repositorySource(URL(string: "https://github.com/Planetary-e/planetary/pull/42")!))
+        precondition(!Self.repositorySource(URL(string: "https://github.com/Planetary-e/planetary/pull/42?x=1")!))
+        precondition(!Self.repositorySource(URL(string: "https://example.org/Planetary-e/planetary/pull/42")!))
+        let label = NSTextField(labelWithString: "Public sample")
+        label.sizeToFit()
+        let bytes = label.dataWithPDF(inside: label.bounds)
+        samplePDF = bytes.base64EncodedString()
+        precondition(Self.extractPDF(Data()) == nil)
+        #endif
         let exercise = """
         const wait = async fn => {
           for (let i=0;i<180;i++) {
@@ -102,6 +113,26 @@ extension Planetary {
         const fill = (field,value) => {
           Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field),'value').set.call(field,value)
           field.dispatchEvent(new Event('input',{bubbles:true}))
+        }
+        if(phase.startsWith('daily')){
+          const layer=await window.webkit.messageHandlers.planetaryPDF.postMessage(samplePDF)
+          if(!layer.includes('Public sample'))throw Error('Missing PDF text')
+          const project='Review Planetary public work'
+          await wait(()=>document.body.textContent.includes('Public workspace'))
+          await wait(()=>document.body.textContent.includes('Morning briefing'))
+          if(phase==='daily'){
+            fill(await wait(()=>document.querySelector('.compose textarea')),project)
+            await click('Start project')
+          }else await click(project)
+          await wait(()=>document.querySelector('.bar h2')?.textContent===project)
+          if(phase==='daily'){
+            fill(await wait(()=>document.querySelector('.compose textarea')),'Review the public roadmap next')
+            await click('Save update')
+          }
+          await wait(()=>document.body.textContent.includes('Review the public roadmap next'))
+          await click('Backup & recovery')
+          await wait(()=>document.querySelector('dialog, [role=dialog]'))
+          return !location.hash
         }
         if(phase.startsWith('negotiation')){
           if(phase==='negotiation'){
@@ -208,7 +239,7 @@ extension Planetary {
         return !location.hash && eight.config.ready && eight.config.prefs.share==='nothing' &&
           eight.auth.state==='disconnected' && !eight.config.log.length && !eight.config.prefs.euros
         """
-        web.callAsyncJavaScript(exercise, arguments: ["start": start,"phase": phase], in: nil, in: .page) { result in
+        web.callAsyncJavaScript(exercise, arguments: ["start": start,"phase": phase,"samplePDF": samplePDF], in: nil, in: .page) { result in
             guard case .success(let ok) = result, ok as? Bool == true, self.handoffs == (start ? 1 : 0) else {
                 print("Mac WebKit check failed. Browser handoffs",self.handoffs)
                 exit(1)
@@ -220,7 +251,9 @@ extension Planetary {
                 }
                 return
             }
-            if phase.hasPrefix("negotiation") {
+            if phase.hasPrefix("daily") {
+                print("PASS · public project, update and recovery access",phase)
+            } else if phase.hasPrefix("negotiation") {
                 print(phase == "negotiation" ? "PASS · enabled per-project advice and inserted an unsent draft" : "PASS · restored, disabled, reversed and forgot advice after restart")
             } else {
                 print(start ? "PASS · isolated browser handoff, cancellation, offline objective, local test email" : "PASS · reopened saved objective with no sharing or model calls")
