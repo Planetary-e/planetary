@@ -679,3 +679,39 @@ test('Repeated work uses the same checked proposal on either authorized route',a
   }
   assert.deepEqual(a.outcome?.work?.software?.program,b.outcome?.work?.software?.program)
 })
+
+test('Mac · optional application after answer review follows the same project and both provider contracts',async t=>{
+  const {queueCode}=await import('./application-fixture.ts')
+  const state=await change(fresh(now,true),{kind:'new',goal:'Review a queue',criterion:''},now,signal)
+  const view=display(state,now)
+  const at=Date.now()-100
+  const history=[{message:'I have one draft. How many are pending?',answer:'One.',at},
+    {message:'I confirmed the draft. How many are pending?',answer:'Zero.',at:at+1}]
+  const responses=[
+    {mode:'delegate',reply:'Checking.'},{route:'local',question:'none'},
+    {action:'answer',proposal:'Two drafts.',evidence:'Two new entries.',question:'none',next:'none'},
+    {decision:'accept',feedback:'{"app":true}'},
+    {action:'build',question:'app',next:'Drafts',proposal:queueCode.replace('timed:true','timed:false'),
+      evidence:'{"action":"start","values":"{}"}'},
+    {decision:'accept',feedback:'none'}
+  ]
+  const {localInputs,remoteInputs,local,remote,id}=await scriptedPair(t,view,responses)
+  const cmd=ask(state.selected!,'I added two new drafts. How many are pending now?')
+  const other=structuredClone(view)
+  view.current!.thread=history.map(t=>({...t,source:'local'}))
+  other.current!.thread=history.map(t=>({...t,source:'chatgpt',route:id}))
+  const chat={id,project:cmd.project,brief:cmd.message,text:conversationText(cmd.message,id,other.current!.thread).text,
+    mode:'enable',approved:true,own:true,allowance:true} as const
+  local.submit(cmd,view,()=>true)
+  remote.submit({...cmd,chat},other,()=>true,allRoles(id))
+  for(const item of await Promise.all([settled(local),settled(remote)])){
+    assert.equal(item.error,undefined)
+    assert.equal(item.outcome?.text,'Two drafts.')
+    assert.equal(item.outcome.work?.software?.program.runtime,'app-1')
+    assert.equal(item.outcome.work.software.learnedFrom?.length,2)
+  }
+  assert.equal(localInputs.length,6)
+  assert.equal(remoteInputs.length,6)
+  assert.match(remoteInputs[5],/drafts/i)
+  assert.doesNotMatch(remoteInputs[5],/learnedFrom/)
+})

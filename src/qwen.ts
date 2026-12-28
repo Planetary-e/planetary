@@ -1,3 +1,4 @@
+import {arithmetic} from './task-tool.ts'
 import {updatePrompt,recordInstructions,suggestBlank,suggestView} from './tools/record-view.ts'
 import { limits,outputs,prompt,type Job } from './seven.ts'
 // A private, short-lived inference process. No caller-supplied path, URL or model.
@@ -263,9 +264,9 @@ function format(input:unknown, config:Reasoning,collaboration=false) {
   const planning = independent || mode==='artifact' || mode==='objective' || mode==='example' || mode==='triage' || mode==='advice' || mode==='work' || mode==='detailed' || mode==='prioritized' || mode==='reflection'
   const limit = collaboration?24000:planning ? briefBytes + (config.loop ? 7200 : 3600) : 3600
   const authoring=mode==='work'&&typeof instructions==='string'&&instructions.includes(' To create a reusable interactive tool use build ')
-  // Count the fixed record grammar once, outside the existing variable budget.
+  // Count the fixed record and arithmetic instructions once, outside the existing variable budget.
   const suggest=mode==='reflection'&&typeof instructions==='string'&&[suggestView,suggestBlank,updatePrompt].find(s=>instructions.includes(s))
-  const grammar=authoring&&instructions.includes(recordInstructions)?Buffer.byteLength(recordInstructions):
+  const grammar=authoring&&instructions.includes(recordInstructions)?Buffer.byteLength(recordInstructions)+(instructions.includes(arithmetic)?Buffer.byteLength(arithmetic):0):
     suggest?Buffer.byteLength(suggest):0
   requireThat(typeof instructions==='string' && Buffer.byteLength(instructions)<=grammar+(authoring?2500:1800) &&
     typeof data==='string' && Buffer.byteLength(data)<=limit &&
@@ -279,7 +280,7 @@ function format(input:unknown, config:Reasoning,collaboration=false) {
   const consult=key&&instructions.includes(' For a distinct expert question you may set ')
   const choices=consult||authoring?
     {...fields,[key]:{...lookup[key],enum:[...lookup[key].enum!,...(consult?['consult']:[]),...(authoring?['build']:[])]}}:fields
-  const extended=suggest?{...choices,feedback:string('On accept give the optional view as a JSON string or none. Otherwise give one correction, question or authorized specialist brief.')} :choices
+  const extended=suggest?{...choices,feedback:string('On accept give the optional view'+(suggest===suggestBlank?' or app request':'')+' as a JSON string or none. Otherwise give one correction, question or authorized specialist brief.')} :choices
   const schema = { type:'object',properties:extended,required:Object.keys(fields),additionalProperties:false }
   return {
     messages:[{role:'system',content:instructions+' Return only JSON matching this schema. '+JSON.stringify(schema)},

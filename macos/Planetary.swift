@@ -496,7 +496,7 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         #endif
         let panel = NSSavePanel()
         let datedCopy = suggestedFilename.range(of: #"^planetary-[0-9T.Z-]{10,32}\.planetary$"#, options: .regularExpression) != nil
-        panel.nameFieldStringValue = datedCopy || ["follow-up-method.json", "planetary-tool.html", "test-request.eml"].contains(suggestedFilename) ? suggestedFilename :
+        panel.nameFieldStringValue = datedCopy || ["follow-up-method.json", "planetary-tool.html", "planetary-app.json", "test-request.eml"].contains(suggestedFilename) ? suggestedFilename :
             (suggestedFilename.hasSuffix(".txt") ? "planetary-objective.txt" : "backup.planetary")
         panel.beginSheetModal(for: window) { answer in completionHandler(answer == .OK ? panel.url : nil) }
     }

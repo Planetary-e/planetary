@@ -1,5 +1,12 @@
+import {applicationPackage} from '../tools/application-package.ts'
+import {launchApp} from '../tools/application-launch.ts'
+import {screen,startInput} from '../tools/application.ts'
+import {blankForm} from '../tools/blank-form.ts'
+import {checkServices,connectService,pendingService,refreshService} from './tool-service.ts'
+import {eligibleSeries,inferCalculation,inferView,recentSeries} from './induction.ts'
+import {splitRequest,matchRoutine,matchRange,type Shortcut} from '../tools/repeat.ts'
 import {recordAssist} from './record-assist.ts'
-import {sameFields,layout} from '../tools/record-view.ts'
+import {sameFields,layout,projectRows} from '../tools/record-view.ts'
 import {execute,preview as previewBlank} from '../tools/software.ts'
 import {blankProgram} from './related.ts'
 import {digest} from '../tools/runner.ts'
@@ -68,6 +75,7 @@ export function execution(host:Host){
   const now=host.clock??Date.now,ledger:Ledger=host.storage.read()??{stamp:now(),jobs:[]}
   const lookup=host.lookup??searchIndex()
   let replay:{project:string,id:string,hash:string,text:string,until:number}|undefined
+  let refreshing:AbortController|undefined
   let busy:Promise<void>|undefined,active:{id:string,control:AbortController}|undefined
   let closed=false,version=randomUUID(),timer:NodeJS.Timeout|undefined
   const resources=budget(ledger,now,()=>host.storage.save(ledger))
@@ -165,6 +173,7 @@ export function execution(host:Host){
           changed=true
         }
         if(pruneShelf(shelf,goal.thread??[],time,origins))changed=true
+        if(shelf.software&&checkServices(shelf.software,time))changed=true
         return !!(shelf.active||shelf.previous||shelf.offer||shelf.software||shelf.guard)
       })
       changed||=size!==ledger.shelves.length
@@ -228,7 +237,7 @@ export function execution(host:Host){
       else software.replay={id:replay.id,text:replay.text}
     }
     if(software&&chat.view.eligible.length)software.chat=chat.view
-    if(software&&slots(software).some(s=>s.active?.program.runtime==='records-1')){
+    if(software&&slots(software).some(s=>s.active?.program.runtime==='records-1'||s.active?.routine?.derived)){
       software.targets=state.goals.filter(g=>g.id!==project&&!g.closed).map(({id,goal})=>({id,goal}))
     }
     return {project,local,sender,
@@ -321,6 +330,8 @@ export function execution(host:Host){
     return snapshot()
   }
   function storeShelf(project:string,next?:Shelf){
+    if(next?.software)checkServices(next.software,now())
+    refreshing?.abort()
     const others=(ledger.shelves??[]).filter(s=>s.project!==project)
     ledger.shelves=next?[...others,next]:others
     save()
@@ -358,8 +369,75 @@ export function execution(host:Host){
   function occupied(project:string,records=false){
     reconcile()
     const shelf=ledger.shelves?.find(s=>s.project===project)
-    if(records)return !!(shelf?.software?.offer||shelf?.offer||slots(shelf?.software).length>=8)
-    return !!(shelf?.software||shelf?.active||shelf?.offer)
+    return !!(shelf?.software?.offer||shelf?.offer||slots(shelf?.software).length>=8||!records&&shelf?.active)
+  }
+  // Observe only a completed owner conversation. Neither provider text nor a
+  // restored program can enable routing. Never queue a retry against newer work.
+  async function observe(project:string,turn:ProjectTurn){
+    reconcile()
+    const time=now(),state=host.state(),scope=inspect(state,project,time)
+    if(closed||!scope||state.selected!==project||scope.until<=time)return
+    const prior=ledger.shelves?.find(s=>s.project===project)
+    const history=scope.view.current!.thread??[]
+    if(!history.length||fingerprint(history.at(-1)!)!==fingerprint(turn)||turn.paused||turn.work?.kind==='draft'||
+      turn.draftAt||turn.sources?.length||turn.work?.propose||turn.work?.actions.includes('built'))return
+    const token=snapshot().token
+    const signal=AbortSignal.timeout(6000)
+    // An independently requested numerical answer can contradict an active
+    // rule before there is enough evidence to build a replacement.
+    const route=matchRoutine(shortcuts(prior?.software),turn.message,time)
+    if(route&&turn.at<=time&&turn.at+168*hour>time&&String(Number(turn.answer))===turn.answer.trim()&&Number.isSafeInteger(Number(turn.answer))){
+      const next=structuredClone(prior)
+      const current=slots(next?.software).find(s=>s.active?.id===route.id)?.active
+      if(current?.routine?.derived){
+        const result=await execute(current.program,route.input,{},signal)
+        if(closed||snapshot().token!==token)return
+        if(result.text!==turn.answer.trim()){
+          delete current.automatic
+          current.conflict=true
+          storeShelf(project,next)
+          return
+        }
+      }
+    }
+    if(prior?.offer||prior?.software?.offer)return
+    const series=recentSeries(history)
+    if(!eligibleSeries(series,time)||series.some(t=>t.work?.actions.includes('built')))return
+    const saved=slots(prior?.software).map(s=>s.active!)
+    const request=splitRequest(turn.message)
+    const previous=request?saved.find(t=>t.routine&&digest(t.routine.pattern.parts)===digest(request.words)):undefined
+    // Reconstruct from the original examples, never from a saved executable.
+    let earlier:ProjectTurn[]|undefined
+    if(previous){
+      if(!previous.routine?.derived||previous.disabled||previous.origin||previous.routine.combined||
+        previous.fingerprint!==digest(previous.program))return
+      const oldSources=[...previous.learnedFrom??[],previous.source]
+      earlier=history.filter(t=>oldSources.includes(fingerprint(t)))
+      if(!eligibleSeries(earlier,time)||earlier.some(t=>series.includes(t)))return
+    }
+    const scalar=await inferCalculation(series,signal,earlier)
+    const tool=scalar?.tool??(!previous?await inferView(series,signal):undefined)
+    const until=Math.min(scope.until,series[0].at+168*hour,previous?.until??Infinity)
+    if(!tool||closed||signal.aborted||snapshot().token!==token||host.state().selected!==project||now()<time||now()>=until)return
+    if(previous){
+      if(!scalar||previous.routine?.formula===scalar.routine.formula)return
+      tool.program.name=previous.program.name
+    }else if(saved.length>=8||saved.some(t=>t.program.name===tool.program.name||
+      digest([t.program.fields,t.program.code])===digest([tool.program.fields,tool.program.code])))return
+    if(prior?.software&&matching(prior.software,tool.program.name)?.active!==previous)return
+    const next=propose(structuredClone(prior),project,fingerprint(turn),turn.at,tool,until)
+    const offer=next.software!.offer!
+    if(scalar)offer.routine=scalar.routine
+    if(previous){
+      const old=slots(next.software).find(s=>s.active?.id===previous.id)!.active!
+      delete old.automatic
+      offer.repairOf=digest(old)
+    }
+    storeShelf(project,next)
+  }
+  function shortcuts(book?:import('./software.ts').SoftwareBook):Shortcut[]{
+    return slots(book).flatMap(({active:t})=>t?.automatic&&t.routine&&!t.disabled&&!t.restored&&!t.origin&&
+      t.fingerprint===digest(t.program)?[{id:t.id,name:t.program.name,pattern:t.routine.pattern,until:t.until}]:[])
   }
   function proposeTool(project:string,turn:ProjectTurn,analysis:Analysis|ProgramPreview){
     reconcile()
@@ -376,12 +454,15 @@ export function execution(host:Host){
         digest([analysis.program.fields,JSON.parse(analysis.program.code)])))return
       let until=scope.until
       if(analysis.learnedFrom){
+        if(analysis.routine&&analysis.text.trim()!==turn.answer.trim())return
+        if(prior?.software&&(matching(prior.software,analysis.program.name)||slots(prior.software).some(s=>
+          s.active?.program.code===analysis.program.code||analysis.routine&&s.active?.routine&&
+          digest(s.active.routine.pattern.parts)===digest(analysis.routine.pattern.parts))))return
         const isView=analysis.program.runtime==='records-1'
         if(occupied(project,isView))return
         if(isView&&prior?.software){
           // Never update a named installation by inference or offer a renamed
           // duplicate filter. The local inventory is not sent to chat.
-          if(matching(prior.software,analysis.program.name))return
           const where=layout(analysis.program).views[0].where
           if(!where||slots(prior.software).some(({active})=>active&&sameFields(active.program,analysis.program)&&
             layout(active.program).views.some(v=>v.where?.field===where.field&&
@@ -404,8 +485,11 @@ export function execution(host:Host){
   // work. A copied, inferred or source-limited offer keeps its original cap.
   function canKeep(state:Workspace,project:string,shelf:Shelf){
     const goal=state.goals.find(g=>g.id===project),offer=shelf.software?.offer
-    if(!host.daily||!state.personal||!goal||!offer||offer.learnedFrom||offer.origin||offer.repairOf||
+    if(!state.personal||!goal||!offer||offer.learnedFrom||offer.origin||offer.repairOf||
       goal.localDraft||goal.answers.length||state.notes.some(n=>!n.project||n.project===project))return false
+    // A personal project can also retain a directly requested, independent
+    // calculation. Keep guest and relationship records under their existing cap.
+    if(!host.daily&&(offer.program.runtime==='records-1'||goal.thread?.some(t=>t.sources?.length||t.draftAt)))return false
     const turn=goal.thread?.find(t=>fingerprint(t)===offer.source)
     const previous=matching(shelf.software!,offer.program.name)?.active
     return !!turn&&!turn.sources?.length&&turn.draftAt===undefined&&(!previous||previous.kept&&!previous.origin)
@@ -416,16 +500,87 @@ export function execution(host:Host){
     requireThat(current()&&cmd.approved===true&&scope&&time<scope.until)
     const prior=ledger.shelves?.find(x=>x.project===cmd.project)
     const action=cmd.op==='software'?cmd.software:undefined
+    if(action?.kind==='launchApp'||action?.kind==='exportApp'){
+      shape(action,action.kind==='launchApp'?'id,kind,timed':'id,kind')
+      const tool=slots(prior?.software).find(s=>s.active?.id===action.id)?.active
+      requireThat(!host.daily&&!guest&&tool&&!tool.origin&&!tool.disabled&&!tool.restored&&
+        tool.until>time&&tool.program.runtime==='app-1'&&tool.fingerprint===digest(tool.program))
+      if(action.kind==='exportApp')return {...snapshot(),blank:JSON.stringify(applicationPackage(tool.program.code))}
+      requireThat(typeof action.timed==='boolean')
+      const until=Math.min(time+hour,scope.until,tool.until)
+      const valid=()=>!closed&&current()&&snapshot().token===cmd.token&&now()>=time&&now()<until
+      requireThat(tool.result&&(!action.timed||screen(tool.result.state).timed))
+      const blank=await launchApp(tool.program.code,action.timed,until-time,valid)
+      return {...snapshot(),blank}
+    }
+    if(action?.kind==='blankForm'){
+      shape(action,'id,kind,labels')
+      const tool=slots(prior?.software).find(s=>s.active?.id===action.id)?.active
+      requireThat(!host.daily&&tool&&!guest&&!tool.disabled&&!tool.origin&&!tool.restored&&tool.until>time&&
+        tool.fingerprint===digest(tool.program))
+      return {...snapshot(),blank:blankForm(tool.program,action.labels)}
+    }
+    if(action?.kind==='bind'){
+      shape(action,'id,kind,message')
+      const next=structuredClone(prior)
+      const tool=slots(next?.software).find(s=>s.active?.id===action.id)?.active
+      requireThat(tool&&!tool.disabled&&!tool.restored&&!tool.routine&&!tool.origin&&
+        tool.program.runtime!=='records-1'&&tool.fingerprint===digest(tool.program)&&
+        !Object.keys(tool.result?.state??{}).length&&typeof action.message==='string'&&action.message.length<=240)
+      const example=splitRequest(action.message)
+      const keys=Object.keys(tool.program.fields)
+      requireThat(example&&keys.length===example.numbers.length&&keys.every(k=>tool.program.fields[k]==='number'))
+      const input=Object.fromEntries(keys.map((k,i)=>[k,example.numbers[i]]))
+      const tested=await previewBlank(tool.program.code,tool.program.name,input,undefined,tool.program.runtime)
+      const result=await execute(tool.program,input,{})
+      requireThat(!Object.keys(result.state).length&&tested.text===result.text&&!closed&&current()&&
+        snapshot().token===cmd.token&&now()>=time&&now()<Math.min(scope.until,tool.until))
+      tool.routine={pattern:{parts:example.words,keys},formula:'Owner example'}
+      storeShelf(cmd.project,next)
+      return snapshot()
+    }
+    if(action?.kind==='connectView'||action?.kind==='disconnectView'){
+      shape(action,action.kind==='connectView'?'id,kind,source,view':'id,kind')
+      const next=structuredClone(prior),book=next?.software
+      const tool=slots(book).find(s=>s.active?.id===action.id)?.active
+      requireThat(book&&tool)
+      if(action.kind==='connectView')connectService(book,tool,action.source,action.view,time,scope.until)
+      else delete tool.service
+      storeShelf(cmd.project,next)
+      return snapshot()
+    }
+    if(action?.kind==='range'){
+      shape(action,'id,kind,message')
+      requireThat(typeof action.message==='string'&&action.message.length<=16384&&prior)
+      const next=structuredClone(prior)
+      const matches=slots(next.software).flatMap(({active:t})=>{
+        if(!t||t.disabled||t.restored||t.until<=time||t.fingerprint!==digest(t.program))return []
+        const rows=matchRange(t.program,action.message)
+        return rows?[{t,rows}]:[]
+      })
+      requireThat(matches.length===1&&matches[0].t.id===action.id)
+      const {t,rows}=matches[0]
+      const start=performance.now()
+      const localResult=projectRows(t.program,{rows}).map(view=>view.title+' · '+view.rows.length+
+        view.rows.map(row=>'\n'+Object.values(row).join(' · ')).join('')).join('\n\n')
+      requireThat(Buffer.byteLength(localResult)<=16384&&!closed&&current()&&snapshot().token===cmd.token&&now()<scope.until)
+      t.runs++
+      t.ms=(t.ms??0)+performance.now()-start
+      storeShelf(cmd.project,next)
+      return {...snapshot(),localResult}
+    }
     if(action?.kind==='replay'){
       shape(action,'id,input,kind')
       const target=slots(prior?.software).find(s=>s.active?.id===action.id)?.active
       requireThat(target?.restored&&target.disabled&&target.program.runtime!=='records-1'&&target.fingerprint===digest(target.program))
       replay=undefined
-      const state=target.result?.state??{}
+      const app=target.program.runtime==='app-1'
+      if(app)await previewBlank(target.program.code,target.program.name,startInput,undefined,'app-1')
+      const state=app?{}:target.result?.state??{}
       const a=await execute(target.program,action.input,state)
       const b=await execute(target.program,action.input,state)
       requireThat(!closed&&current()&&snapshot().token===cmd.token&&now()>=time&&now()<scope.until&&now()<target.until)
-      requireThat(digest(a)===digest(b)&&(!target.learnedFrom||!Object.keys(a.state).length),
+      requireThat(digest(a)===digest(b)&&(app||!target.learnedFrom||!Object.keys(a.state).length),
         'The two test results did not agree or tried to save unexpected state. This tool is still paused.')
       replay={project:cmd.project,id:target.id,text:a.text,hash:digest(target),until:Math.min(target.until,time+120000)}
       version=randomUUID()
@@ -475,7 +630,20 @@ export function execution(host:Host){
       requireThat(destination&&target!==cmd.project&&original&&!original.origin&&!original.disabled&&
         original.fingerprint===digest(original.program)&&!other?.software?.offer&&
         (!other?.software||!matching(other.software,original.program.name)))
-      const def=blankProgram(original.program)
+      let def
+      if(original.routine?.derived){
+        requireThat(!original.routine.combined)
+        // Recreate from the three local sources. Never pass through supplied
+        // code, example values, message wording or an automatic binding.
+        const sources=[...original.learnedFrom??[],original.source]
+        const history=scope.view.current!.thread!.filter(t=>sources.includes(fingerprint(t)))
+        requireThat(eligibleSeries(history,time))
+        const fresh=await inferCalculation(history,AbortSignal.timeout(6000))
+        requireThat(fresh&&fresh.tool.program.code===original.program.code&&
+          fresh.routine.formula===original.routine.formula)
+        def={...fresh.tool.program,name:'Calculate '+fresh.routine.formula}
+      }else def=blankProgram(original.program)
+      requireThat(!other?.software||!matching(other.software,def.name))
       const example=Object.fromEntries(Object.entries(def.fields).map(([k,t])=>[k,t==='string'?'Example':t==='boolean'?false:1]))
       const candidate=await previewBlank(def.code,def.name,example,undefined,def.runtime)
       const until=Math.min(original.until,destination.until,scope.until)
@@ -518,7 +686,28 @@ export function execution(host:Host){
       else await guest.mail(action.raw,()=>current()&&snapshot().token===cmd.token)
       return snapshot()
     }
-    const {next,blank}=cmd.op==='software'?await modify(prior,cmd.project,cmd.software!,replay?.hash):
+    if(action?.kind==='repeat'){
+      shape(action,'id,kind,message')
+      requireThat(typeof action.message==='string'&&action.message.length<=1200)
+      const match=matchRoutine(shortcuts(prior?.software),action.message,time)
+      requireThat(match&&match.id===action.id,'No unique active shortcut. Nothing was sent.')
+      const next=structuredClone(prior)
+      const tool=slots(next?.software).find(s=>s.active?.id===action.id)?.active
+      requireThat(tool)
+      const start=performance.now()
+      const result=await execute(tool.program,match.input,{})
+      requireThat(!Object.keys(result.state).length&&!closed&&current()&&snapshot().token===cmd.token&&
+        now()>=time&&now()<Math.min(scope.until,tool.until))
+      tool.runs++
+      tool.ms=(tool.ms??0)+performance.now()-start
+      storeShelf(cmd.project,next)
+      const outside=tool.routine?.bounds?.some(([low,high],i)=>{
+        const value=Number(match.input[tool.routine!.pattern.keys[i]])
+        return value<low||value>high
+      })
+      return {...snapshot(),localResult:result.text,outside}
+    }
+    const {next,blank}=cmd.op==='software'?await modify(prior,cmd.project,action!,replay?.hash):
       await sheetChange(prior,cmd.project,cmd.sheet!,scope.until,time)
     const live=snapshot()
     requireThat(!closed&&current()&&live.token===cmd.token&&live.project===cmd.project&&
@@ -697,12 +886,38 @@ export function execution(host:Host){
       if(!closed){reconcile();save()}
     }
   }
+  async function runService(project:string,book:NonNullable<Shelf['software']>,tool:import('./software.ts').Instance){
+    const stamp=version,control=new AbortController(),time=now(),start=performance.now()
+    const service=tool.service!
+    refreshing=control
+    let result
+    try{result=await refreshService(book,tool,control.signal)}
+    catch{/* Pause on the first failure. Never retry or escalate automatically. */}
+    finally{refreshing=undefined}
+    reconcile()
+    if(closed||control.signal.aborted||version!==stamp||time>now()||now()>=service.until||
+      !host.available()||!inspect(host.state(),project,now())||tool.service!==service)return
+    service.runs++
+    tool.ms=(tool.ms??0)+performance.now()-start
+    if(result){
+      tool.runs++
+      service.last={...result,at:now()}
+    }else service.failed=true
+    save()
+  }
   function tick(){
     if(closed||busy)return busy
     reconcile()
     if(!host.available())return
     const j=ledger.jobs.filter(j=>j.phase==='queued'&&j.due<=now()).sort((a,b)=>a.due-b.due)[0]
     if(j)busy=run(j).finally(()=>{busy=undefined})
+    else for(const {project,software} of ledger.shelves??[]){
+      if(!software)continue
+      const target=pendingService(software)
+      if(!target||!inspect(host.state(),project,now()))continue
+      busy=runService(project,software,target).finally(()=>{busy=undefined})
+      break
+    }
     return busy
   }
   function start(){
@@ -724,7 +939,7 @@ export function execution(host:Host){
       save()
     }}
   }
-  return {change,library,quickReplies,chatChannel,stopWatching:assist.stop,revokeGuest,findPrograms,occupied,proposeTool,proposeSheet:proposeTool,snapshot,tick,start,reconcile,meter:resources.run,negotiation,
+  return {change,library,observe,quickReplies,chatChannel,stopWatching:assist.stop,revokeGuest,findPrograms,occupied,proposeTool,proposeSheet:proposeTool,snapshot,tick,start,reconcile,meter:resources.run,negotiation,
     forgetNegotiation(project:string){
       if(!ledger.learning?.some(e=>e.project===project))return
       ledger.learning=ledger.learning.filter(e=>e.project!==project)
@@ -740,6 +955,6 @@ export function execution(host:Host){
       version=randomUUID()
       reconcile()
     },
-    clear(){assist.stop();revokeGuest();active?.control.abort();ledger.jobs=[];delete ledger.quick;delete ledger.holds;delete ledger.shelves;delete ledger.books;delete ledger.learning;delete ledger.budgets;save()},
-    async close(){assist.stop();revokeGuest();closed=true;clearInterval(timer);active?.control.abort();await busy}}
+    clear(){assist.stop();revokeGuest();refreshing?.abort();active?.control.abort();ledger.jobs=[];delete ledger.quick;delete ledger.holds;delete ledger.shelves;delete ledger.books;delete ledger.learning;delete ledger.budgets;save()},
+    async close(){assist.stop();revokeGuest();closed=true;clearInterval(timer);refreshing?.abort();active?.control.abort();await busy}}
 }

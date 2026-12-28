@@ -1,3 +1,4 @@
+import {useRepeat,localChoice} from './mac-repeat.tsx'
 import {ToolLibrary} from './mac-library.tsx'
 import {followIntent,type FollowOpen} from './mac-follow.tsx'
 import {ProjectActions,type ToolEntry,type TableOpen,type Wording} from './mac-actions.tsx'
@@ -131,10 +132,15 @@ export function MacWorkspace(props:Props){
   useEffect(()=>setNormal(undefined),[key,text])
   const bypass=normal?.project===key&&normal.text===text
   const intent=node&&work&&!connected&&!work.closed&&!bypass?followIntent(text,wording?.project===work.id?wording.frames:[]):undefined
+  const repeat=useRepeat(node,key)
+  const shortcut=work&&node&&!connected&&!work.closed&&!onHold(work)&&!intent&&!bypass&&!simulator&&!direct.reviewing&&!local.running?
+    localChoice(repeat.choices,key,text):undefined
   const privateTable=node&&work&&!connected&&!work.closed&&numericTable(text)
+  // Never reinterpret a failed or ambiguous spreadsheet match as a chat send.
+  const heldRange=work&&node&&!connected&&!simulator&&!bypass&&!shortcut&&!privateTable&&text.includes('\t')&&text.includes('\n')
   const offlineUpdate=node?.daily&&work&&!custom&&!cloud&&!useLocal&&!ask&&!intent&&!privateTable
   const saveUpdate=offlineUpdate&&!text.trim().endsWith('?')
-  const action=saveUpdate?'Save update':offlineUpdate?'Search this project':privateTable?'Run table on this Mac':intent?'Review follow-ups on this Mac':usingPlan?direct.ready?'Send to ChatGPT':work?'Use ChatGPT':'Start project':chatting?'Ask the Talker':useLocal?custom?'Ask with Custom':'Ask Gemma on this Mac':!work?'Start project':ask?'Review request':'Continue'
+  const action=shortcut?'Run on this Mac':saveUpdate?'Save update':offlineUpdate?'Search this project':privateTable?'Run table on this Mac':intent?'Review follow-ups on this Mac':usingPlan?direct.ready?'Send to ChatGPT':work?'Use ChatGPT':'Start project':chatting?'Ask the Talker':useLocal?custom?'Ask with Custom':'Ask Gemma on this Mac':!work?'Start project':ask?'Review request':'Continue'
   const placeholder=offlineUpdate?'Add a short update or ask about project records…':chatting?'Ask about progress or a term…':!work?today?'What are we working on?':'Message Planetary…':useLocal||usingPlan?'Message Planetary…':ask?'What would you like help with?':'Ask about your records or add a next step…'
 
   async function chatGPT(){
@@ -271,6 +277,11 @@ export function MacWorkspace(props:Props){
   async function submit(){
     const value=oneLine(text)
     if(!value||busy||page==='createTool'&&value==='Build a reusable tool that')return
+    if(repeat.pending||heldRange)return
+    if(shortcut){
+      await repeat.run(shortcut,text,()=>setDrafts(d=>d[key]===text?{...d,[key]:''}:d))
+      return
+    }
     if(privateTable){
       table.current?.(text,()=>setDrafts(d=>d[key]===text?{...d,[key]:''}:d))
       return
@@ -322,6 +333,7 @@ export function MacWorkspace(props:Props){
     edit('')
   }
   const composer=<div className="compose">
+    {repeat.result}
     <textarea ref={field} rows={1} aria-label={work?'Project message':'Start a new project'} placeholder={placeholder}
       value={text} onFocus={useLocal?local.prepare:undefined} onChange={e=>{showWarning(false);edit(e.target.value)}}
       onPaste={e=>{
@@ -353,7 +365,7 @@ export function MacWorkspace(props:Props){
       </button>
       <div className="end send-actions">
         {stop}
-        {(!stop||chatting||intent)&&<button className="send" aria-label={action} title={action} disabled={!text.trim()||!intent&&(direct.reviewing||local.running&&!chatting)} onClick={submit}><Icon name="up"/></button>}
+        {(!stop||chatting||intent)&&<button className="send" aria-label={action} title={action} disabled={!!heldRange||repeat.pending||!text.trim()||!intent&&(direct.reviewing||local.running&&!chatting)} onClick={submit}><Icon name="up"/></button>}
       </div>
     </div>
     {!node&&extras&&roles.length>0&&<div className="btns">
@@ -372,7 +384,11 @@ export function MacWorkspace(props:Props){
       'Return searches your records.'}</small>}
     {local.error&&<small role="alert">{local.error}</small>}
     {pasteWarning&&<small role="alert">That paste would be cut off. Nothing was pasted. Use a smaller sample or run an approved tool in Actions.</small>}
-    {privateTable?<small>Only on this Mac · Use the approved project tool</small>:intent?.kind==='read'&&(intent.reviewOnly||intent.tested)?<small>
+    {heldRange?<small>No single active tool matches this range. Check the columns or open Tools &amp; apps. Nothing was sent.
+      {(usingPlan||useLocal)&&<button className="quiet" onClick={()=>setNormal({project:key,text})}>{usingPlan?'Use ChatGPT instead':'Use chat instead'}</button>}
+    </small>:shortcut?<small>On this Mac · {shortcut.tool.program.name}
+      <button className="quiet" onClick={()=>setNormal({project:key,text})}>{usingPlan?'Use ChatGPT instead':'Skip tool'}</button>
+    </small>:privateTable?<small>Only on this Mac · Use the approved project tool</small>:intent?.kind==='read'&&(intent.reviewOnly||intent.tested)?<small>
       {intent.tested?'Tested shortcut · Private on this Mac.':'Private preview only · Check the details yourself.'}
       {(usingPlan||useLocal)&&!local.running&&<button className="quiet" onClick={()=>setNormal({project:key,text})}>
         {usingPlan?'Use ChatGPT instead':'Use chat instead'}</button>}
@@ -459,7 +475,7 @@ export function MacWorkspace(props:Props){
                 }:undefined}/>}
             </>:work?<><header className="bar">
               <h2 className="grow ell" title={work.goal}>{work.goal}</h2>
-              {node&&!connected&&!simulator&&!work.closed&&<ProjectActions openTable={table} showWording={showWording} openFollow={follow} key={work.id} node={node} project={work.id}
+              {node&&!connected&&!simulator&&!work.closed&&<ProjectActions showChoices={repeat.show} openTable={table} showWording={showWording} openFollow={follow} key={work.id} node={node} project={work.id}
                 seed={work.thread?.at(-1)?.answer??''} insert={!text&&!local.running?resume:undefined}/>}
               <button className="icon" aria-label="Project people"  onClick={()=>open('people')}><Icon name="people"/></button>
               <button className="light" onClick={()=>open('plan')}><Icon name="plan"/>Plan</button>

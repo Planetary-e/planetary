@@ -1,5 +1,11 @@
 # Experiments
 
+[EXP-176](EXP-176.md) compares the original and revised harnesses on two unfamiliar recurring projects and a control. Both new unsolicited apps passed fresh execution checks.
+
+[EXP-175](EXP-175.md) checks unsolicited app discovery. Astra proposed one usable print-order view and no complete app across two recurring projects.
+
+[EXP-174](EXP-174.md) verifies two live Astra-generated apps through independent local execution, the Mac interface and encrypted recovery.
+
 [EXP-173](EXP-173.md) repeats the month with isolated encrypted nodes, actual local Resonance, test email and interruption recovery. Matched information gave the same result.
 
 [EXP-172](EXP-172.md) replays 30 fictional days with and without a learned wording rule, generated view and extra reports. A conventional filter handled an unknown missed by the tool.

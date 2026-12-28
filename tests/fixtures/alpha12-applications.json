@@ -1,0 +1,62 @@
+[
+  {
+    "index": 0,
+    "calls": 3,
+    "input": 34759,
+    "output": 2064,
+    "ms": 67077,
+    "app": true,
+    "actions": [
+      "built",
+      "reviewed"
+    ],
+    "fingerprint": "9f105fd684f596c5d006f674b6ebb8d7b956d4ae7807d68e29a7d22282844cc2",
+    "tool": {
+      "program": {
+        "version": 1,
+        "runtime": "app-1",
+        "code": "(data,state)=>{let queue=state.queue||[],pending=state.pending||null,a=data.action||'start',v=data.values||{},msg='';if(typeof v==='string'){try{v=JSON.parse(v)}catch(e){v={}}}v=v||{};const ref=typeof v.issue==='string'?v.issue.trim():'',same=(x,r)=>x.issue.toLowerCase()===r.toLowerCase();if(a==='preview'&&!pending){if(!ref||ref.length>80||/[\\r\\n]/.test(ref))msg='Enter an issue reference of 1–80 characters.';else if(!Number.isSafeInteger(v.minutes)||v.minutes<0)msg='Enter a nonnegative whole number of minutes.';else if(queue.some(x=>same(x,ref)))msg='That issue is already in the queue.';else pending={issue:ref,minutes:v.minutes}}else if(a==='confirm'&&pending){queue=[...queue,pending];msg='Added '+pending.issue+'.';pending=null}else if(a==='discard'&&pending){pending=null;msg='Entry discarded.'}else if(a==='complete'&&!pending){if(queue.some(x=>same(x,ref))){queue=queue.filter(x=>!same(x,ref));msg='Marked '+ref+' reviewed.'}else msg='Enter a reference from the queue.'}else if(a==='tick'&&Object.keys(v).length===0){queue=queue.map(x=>({issue:x.issue,minutes:Math.max(0,x.minutes-1)}))}const sorted=[...queue].sort((x,y)=>x.minutes-y.minutes),due=sorted.filter(x=>x.minutes===0),later=sorted.filter(x=>x.minutes>0),lines=[];if(msg)lines.push(msg,'');if(pending)lines.push('CHECK ENTRY',pending.issue+' · '+(pending.minutes===0?'Due now':pending.minutes+' min remaining'),'Add this entry or discard it.','');lines.push('DUE NOW ('+due.length+')',due.length?due.map(x=>'• '+x.issue).join('\\n'):'Nothing due.','','UPCOMING ('+later.length+')',later.length?later.map(x=>'• '+x.issue+' · '+x.minutes+' min').join('\\n'):'No upcoming reviews.','','Only a separately approved running copy counts down each minute. Pending entries stay unchanged.');const actions=pending?[{id:'confirm',label:'Add to queue',fields:[]},{id:'discard',label:'Discard entry',fields:[]}]:[{id:'preview',label:'Check entry',fields:[{key:'issue',label:'Issue reference',example:'REV-101'},{key:'minutes',label:'Minutes remaining',example:15}]}];if(!pending&&queue.length)actions.push({id:'complete',label:'Mark reviewed',fields:[{key:'issue',label:'Issue reference',example:sorted[0].issue}]});return {text:lines.join('\\n'),state:{queue,pending,screen:{title:'Review Queue',timed:true,actions}}}}",
+        "name": "Review Queue",
+        "fields": {
+          "action": "string",
+          "values": "string"
+        }
+      },
+      "example": {
+        "action": "start",
+        "values": "{}"
+      },
+      "text": "DUE NOW (0)\nNothing due.\n\nUPCOMING (0)\nNo upcoming reviews.\n\nOnly a separately approved running copy counts down each minute. Pending entries stay unchanged.\nCheck entry → CHECK ENTRY\nREV-101 · 15 min remaining\nAdd this entry or discard it.\n\nDUE NOW (0)\nNothing due.\n\nUPCOMING (0)\nNo upcoming reviews.\n\nOnly a separately approved running copy counts down each minute. Pending entries stay unchanged.\nAdd to queue → Added REV-101.\n\nDUE NOW (0)\nNothing due.\n\nUPCOMING (1)\n• REV-101 · 15 min\n\nOnly a separately approved running copy counts down each minute. Pending entries stay unchanged.\nAutomatic update on opening screen → DUE NOW (0)\nNothing due.\n\nUPCOMING (0)\nNo upcoming reviews.\n\nOnly a separately approved running copy counts down each minute. Pending entries stay unchanged."
+    }
+  },
+  {
+    "index": 1,
+    "calls": 3,
+    "input": 34075,
+    "output": 736,
+    "ms": 30021,
+    "app": true,
+    "actions": [
+      "built",
+      "reviewed"
+    ],
+    "fingerprint": "96f1e126a9b31f87ee7e31f06f18d4cd9e1489d5903d505d5fbcb77fa8381f12",
+    "tool": {
+      "program": {
+        "version": 1,
+        "runtime": "app-1",
+        "code": "(data,state)=>{const s={total:0,...(state||{})};let note='';let v=data.values||{};if(typeof v==='string'){try{v=JSON.parse(v)}catch{v={}}}if(data.action==='review'&&!s.pending){if(v&&['Small','Large'].includes(v.size)&&typeof v.rush==='boolean'){const base=v.size==='Small'?18:35;s.pending={size:v.size,rush:v.rush,base,price:base+(v.rush?9:0)}}else{note='Choose a batch size and rush option.\\n'}}else if(data.action==='accept'&&s.pending){s.total+=s.pending.price;note='Estimate accepted. Added '+s.pending.price+'.\\n';delete s.pending}else if(data.action==='discard'&&s.pending){delete s.pending;note='Estimate discarded. Your total is unchanged.\\n'}const p=s.pending;let text=note;if(p){text+=p.size+' batch — '+p.base+'\\nRush — '+(p.rush?9:0)+'\\nEstimate — '+p.price+'\\n\\nRunning total — '+s.total+'\\nTotal if accepted — '+(s.total+p.price);s.screen={title:'Review estimate',timed:false,actions:[{id:'accept',label:'Accept estimate',fields:[]},{id:'discard',label:'Discard and try again',fields:[]}]}}else{text+='Small batch — 18\\nLarge batch — 35\\nRush surcharge — 9\\n\\nRunning total — '+s.total;s.screen={title:'Print workshop',timed:false,actions:[{id:'review',label:'Review estimate',fields:[{key:'size',label:'Batch size',example:'Small',options:['Small','Large']},{key:'rush',label:'Rush order',example:false}]}]}}return {text,state:s}}",
+        "name": "Print Workshop",
+        "fields": {
+          "action": "string",
+          "values": "string"
+        }
+      },
+      "example": {
+        "action": "start",
+        "values": "{}"
+      },
+      "text": "Small batch — 18\nLarge batch — 35\nRush surcharge — 9\n\nRunning total — 0\nReview estimate → Small batch — 18\nRush — 0\nEstimate — 18\n\nRunning total — 0\nTotal if accepted — 18\nAccept estimate → Estimate accepted. Added 18.\nSmall batch — 18\nLarge batch — 35\nRush surcharge — 9\n\nRunning total — 18"
+    }
+  }
+]

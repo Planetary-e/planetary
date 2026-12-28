@@ -1,9 +1,10 @@
+import {captions} from '../src/tools/blank-form.ts'
 import {useEffect,useState} from 'react'
 import type {Invitation as Guest} from '../src/eight/record-guest.ts'
 import type {SoftwareBook, SoftwareAction} from '../src/eight/software.ts'
 import type {Inputs, Definition} from '../src/tools/software.ts'
 import {pastedRows} from '../src/tools/pasted-rows.ts'
-import {blankPurpose,layout,projectRows,records,firstViewChange} from '../src/tools/record-view.ts'
+import {computedViews,blankPurpose,layout,projectRows,records,firstViewChange} from '../src/tools/record-view.ts'
 import {SymbolIcon as Icon} from './mac-art.tsx'
 import './mac-records.css'
 
@@ -56,6 +57,23 @@ function downloadEmail(email:string){
   a.download='test-request.eml'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+
+function BlankForm({active,act,fields}:Props&{fields:string[]}){
+  const types=fields.map(key=>active.program.fields[key])
+  const [labels,set]=useState(()=>types.map((t,i)=>captions[t][types.slice(0,i).filter(k=>k===t).length]))
+  return <details>
+    <summary>Make a blank offline app</summary>
+    <p>Choose public labels. Only the labels and input types below go in the file. No entries, rules or project access.</p>
+    {fields.map((key,i)=><label key={key}>{label(key)} → {types[i]}
+      <select aria-label={'Public label for '+key} value={labels[i]}
+        onChange={event=>set(labels.map((l,j)=>j===i?event.target.value:l))}>
+        {captions[types[i]].map(name=><option key={name}>{name}</option>)}
+      </select>
+    </label>)}
+    <p>Anyone with a copy can use it and forward it. Copies cannot be recalled. Nothing is sent automatically.</p>
+    <button disabled={new Set(labels).size!==fields.length} onClick={()=>act({kind:'blankForm',id:active.id,labels})}>Save blank app</button>
+  </details>
 }
 
 function Invitation({active,act,guest,fields,review}:{fields:string[],review:()=>void}&Props){
@@ -113,6 +131,25 @@ function Invitation({active,act,guest,fields,review}:{fields:string[],review:()=
       {notice&&<p role="alert">{notice}</p>}
     </>}
     <button className="sheet-forget" onClick={()=>act({kind:'revoke',id})}>{received?'Discard response':'Revoke request'}</button>
+  </section>
+}
+
+export function ComputedResult({value}:{value:unknown}){
+  const [picked,pick]=useState(0)
+  const [query,search]=useState('')
+  let views
+  try{views=computedViews(value)}catch{return <p>Cannot display this result. Check the saved data.</p>}
+  const rows=(views[picked]??views[0]).rows.filter(row=>Object.values(row).some(v=>display(v).toLowerCase().includes(query.trim().toLowerCase())))
+  return <section className="records" aria-label="Calculated results">
+    <div role="group" aria-label="Result views" className="record-tabs">
+      {views.map(({title,rows},i)=><button type="button" key={i} aria-pressed={i===picked} onClick={()=>{pick(i);search('')}}>
+        {title} <span>{rows.length}</span></button>)}
+    </div>
+    <input type="search" aria-label="Search calculated results" placeholder="Find a result" value={query} onChange={event=>search(event.target.value)}/>
+    <div className="record-list">
+      {rows.map((row,i)=><Values key={i} row={row}/>)}
+      {!rows.length&&<small>No matches</small>}
+    </div>
   </section>
 }
 
@@ -262,6 +299,7 @@ export function Records({daily,active,act,guest,draft,chat}:Props){
     <p>{spec.purpose}</p>
     {edit?<Editor active={active} act={act} guest={request?guest:undefined} {...edit} cancel={()=>write(undefined)}/>:<>
       {!guest&&<ConversationUpdates active={active} act={act} chat={chat}/>}
+      {!daily&&!guest&&!active.origin&&spec.guest&&<BlankForm active={active} act={act} fields={spec.guest}/>}
       {!daily&&spec.guest&&chat?.id&&<small>Stop chat suggestions before inviting a guest.</small>}
       {!daily&&spec.guest&&!chat?.id&&<Invitation active={active} act={act} guest={guest} fields={spec.guest}
         review={()=>write({initial:guest?.reply??{}})}/>}

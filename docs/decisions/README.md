@@ -145,6 +145,8 @@
 | [141](141-writing.md) | Mac product | Let the first writing decision include a draft and keep failed reviews isolated |
 | [142](142-public-workspace.md) | Mac candidate | Protect public daily work and restore eligible software without its authority |
 | [143](143-project-homes.md) | Accepted direction | Independent phone ownership and project-scoped control across an owner's devices |
+| [144](144-reuse.md) | Mac candidate | Derive, review, reuse and revise local tools within a project |
+| [145](145-interactive-applications.md) | Mac candidate | Test multi-step programs and run independent, temporary local copies |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

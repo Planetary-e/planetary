@@ -1,3 +1,4 @@
+import type {Choices} from './mac-repeat.tsx'
 import {SoftwarePanel} from './mac-software.tsx'
 import type {PersonalRule} from '../src/eight/designed-reader.ts'
 import {useEffect,useImperativeHandle,useRef,useState,type Ref} from 'react'
@@ -14,6 +15,8 @@ import {ProjectLimits} from './mac-limits.tsx'
 import {Negotiation,NegotiationCheck} from './mac-negotiation.tsx'
 import {SheetPanel} from './mac-sheet.tsx'
 import type {SheetAction} from '../src/eight/sheets.ts'
+import {offlineForm} from './blank-form.ts'
+import type {SoftwareAction} from '../src/eight/software.ts'
 import {guestPage} from './blank-sheet.ts'
 
 type List=ReturnType<ReturnType<typeof execution>['snapshot']>
@@ -23,13 +26,21 @@ const phases={queued:'Scheduled',running:'In progress',paused:'Paused',done:'Rea
 export type Wording={project:string,frames:PersonalRule[]}
 export type TableOpen=(csv:string,clear:()=>void)=>void
 export type ToolEntry=ReturnType<ReturnType<typeof execution>['library']>[number]
-type Props={entry?:ToolEntry,closeTool?:()=>void,openTable:Ref<TableOpen>,showWording:(x?:Wording)=>void,openFollow:Ref<FollowOpen>,node:NodeSession,project:string,seed:string,insert?:(text:string)=>void}
-export function ProjectActions({entry,closeTool,openTable,showWording,openFollow,node,project,seed,insert}:Props){
+type Props={showChoices?:(value?:Choices)=>void,entry?:ToolEntry,closeTool?:()=>void,openTable:Ref<TableOpen>,showWording:(x?:Wording)=>void,openFollow:Ref<FollowOpen>,node:NodeSession,project:string,seed:string,insert?:(text:string)=>void}
+export function ProjectActions({showChoices,entry,closeTool,openTable,showWording,openFollow,node,project,seed,insert}:Props){
   const [followView,showFollow]=useState<{intent:Intent,clear?:()=>void}>()
   const [reading,displayScan]=useState<{token:string,result:Scan}>()
   const [list,set]=useState<List>()
   const [mode,choose]=useState<Proposal>()
   const [error,warn]=useState('')
+  const [access,showAccess]=useState<{project:string,url:string}>()
+  const launch=access?.project===project&&<section className="project-sheet" role="status">
+    <strong>Independent copy running</strong>
+    <label>Open this private link in a browser on this Mac. Anyone with the link on this Mac can control the copy.
+      <input readOnly value={access.url} onFocus={e=>e.target.select()}/>
+    </label>
+    <button onClick={()=>showAccess(undefined)}>Hide link</button>
+  </section>
   const [busy,wait]=useState(false)
   const [text,write]=useState('')
   const [to,address]=useState('')
@@ -79,6 +90,16 @@ export function ProjectActions({entry,closeTool,openTable,showWording,openFollow
     a.href=url
     a.click()
     setTimeout(()=>URL.revokeObjectURL(url),30000)
+  }
+  async function runSoftware(software:SoftwareAction,token:string){
+    const data=await load({op:'software',software,approved:true},token)
+    if(software.kind==='exportApp'&&data?.blank&&dialog.current?.open)
+      download('planetary-app.json',new Blob([data.blank],{type:'application/json'}))
+    if(software.kind==='launchApp'&&data?.blank)showAccess({project,url:data.blank})
+    if(software.kind!=='blankForm'||!data?.blank||!dialog.current?.open)return
+    try{
+      download('planetary-tool.html',new Blob([offlineForm(data.blank)],{type:'text/html;charset=utf-8'}))
+    }catch{warn('Could not verify the blank form. No file was created.')}
   }
   async function saveMethod(id:string,token:string){
     const data=await load({op:'exportFollow',id,approved:true},token)
@@ -144,6 +165,11 @@ export function ProjectActions({entry,closeTool,openTable,showWording,openFollow
     else showWording()
     return ()=>showWording()
   },[project,list?.token,showWording])
+  useEffect(()=>{
+    if(!showChoices)return
+    showChoices(list?.software?{project,token:list.token,software:list.software}:undefined)
+    return ()=>showChoices()
+  },[project,list?.token,showChoices])
   async function openLocal(intent:Intent,clear:()=>void){
     if(busy||dialog.current?.open)return
     choose(undefined)
@@ -240,10 +266,11 @@ export function ProjectActions({entry,closeTool,openTable,showWording,openFollow
         <div className="mac-heading"><h2>{entry.name}</h2>
           <button disabled={busy} aria-label="Close tool" onClick={()=>dialog.current?.close()}><SymbolIcon name="close"/></button>
         </div>
+        {launch}
         {error?<p role="alert">{error}</p>:!list?<p>Opening tool…</p>:!current?<p>This version is no longer available.</p>:
           <fieldset disabled={busy} className="interaction ob ob-column">
             {entry.kind==='software'&&list.software&&<SoftwarePanel daily={node.daily} key={list.token} book={list.software} selected={entry.id} guest={list.guest} draft={insert?useResult:undefined}
-              act={software=>void load({op:'software',software,approved:true},list.token)}/>}
+              act={software=>void runSoftware(software,list.token)}/>}
             {entry.kind==='sheet'&&list.sheet&&<SheetPanel key={list.token} view={list.sheet} act={sheet=>void analyze(sheet,list.token)}/>}
           </fieldset>}
       </div>
@@ -259,6 +286,7 @@ export function ProjectActions({entry,closeTool,openTable,showWording,openFollow
         <div className="mac-heading"><h2>{followView?'Follow-ups':mode?names[mode]:'Project actions'}</h2>
           <button disabled={busy} aria-label="Close actions" onClick={()=>dialog.current?.close()}><SymbolIcon name="close"/></button>
         </div>
+        {launch}
         {error&&<p role="alert">{error}</p>}
         <fieldset disabled={busy||!list} className="interaction ob ob-column">
           {followView?list?.follow?<Follow key={list.token} view={list.follow} intent={followView.intent}
@@ -296,7 +324,7 @@ export function ProjectActions({entry,closeTool,openTable,showWording,openFollow
             <div className="exec-buttons">{list?.follow&&<button onClick={()=>showFollow({intent:{kind:'view'}})}>{shortcut?'Review shortcut':'Follow-ups'}</button>}{!node.daily&&(['research','outreach','schedule'] as const).map(kind=>
               <button onClick={()=>select(kind,kind==='outreach'?seed:'')} key={kind}>{names[kind]}</button>)}</div>
             {list?.software&&<SoftwarePanel daily={node.daily} key={'software-'+list.token} book={list.software} guest={list.guest} draft={insert?useResult:undefined}
-              act={software=>void load({op:'software',software,approved:true},list.token)}/>}
+              act={software=>void runSoftware(software,list.token)}/>}
             {list?.sheet&&<SheetPanel key={list.token} view={list.sheet} act={sheet=>void analyze(sheet,list.token)}/>}
             {!node.daily&&!jobs.length&&!list?.software&&!list?.sheet?.offer&&!list?.sheet?.active&&<p>Look up public sources, send an approved message or set work aside for later. Results stay on this Mac for up to seven days.</p>}
             {list?.quick&&<details className="project-limits">

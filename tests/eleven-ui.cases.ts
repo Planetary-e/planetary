@@ -1,3 +1,9 @@
+import {emergentApp} from './emergent-app.ts'
+import {discoveryBank} from '../scripts/twelve-discovery.ts'
+import {suggestBlank} from '../src/tools/record-view.ts'
+import {authoredApp} from './astra-applications.ts'
+import {objectives as appRequests} from '../scripts/twelve-applications.ts'
+import {queueCode} from './application-fixture.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {mkdtempSync,readFileSync,realpathSync,rmSync} from 'node:fs'
@@ -20,9 +26,25 @@ const notes=[
   'The umbrella was collected. A hat just arrived. What is still here?'
 ]
 const original='Make a tool to collect weekly answers.'
-const requests=[original,'Give me a second tool to find unavailable rooms.','Group weekly answers by urgency.',guestObjective]
+const requests=[original,'Give me a second tool to find unavailable rooms.','Group weekly answers by urgency.',guestObjective,'Create a tool to compare delivery totals.','Make a tool to count the urgent answers.','Build an app to review and queue work with a background countdown.',...appRequests]
 const names=['Weekly answers','Room availability','Weekly answers']
-function proposal(i:number){
+function proposal(i:number,feedback?:string){
+  if(i===7||i===8){
+    // Replay the live definition through the Mac proposal path. Only the
+    // surrounding conversation and provider transport are scripted here.
+    assert.equal(feedback,undefined)
+    const {program,example}=authoredApp(i===7?0:1)
+    return {action:'build',question:'app',next:program.name,proposal:program.code,evidence:JSON.stringify(example)}
+  }
+  if(i===6){
+    if(feedback)assert.match(feedback,/first action failed/)
+    return {action:'build',question:'app',next:'Queue',evidence:'{"action":"start","values":"{}"}',
+      proposal:feedback?queueCode:queueCode.replace('let {items','if(data.action==="prepare")throw Error();let {items')}
+  }
+  if(i===4)return {action:'build',question:'javascript',next:'Order totals',evidence:'{"item":"Sample","quantity":2,"price":5}',
+    proposal:'(data,state)=>{const rows=[...(state.planetaryView?.rows||[]),{item:data.item,total:data.quantity*data.price}];return {text:"Purchase history",state:{planetaryView:{rows,views:[{title:"Orders",show:["item","total"]},{title:"Over budget",show:["item","total"],where:{field:"total",op:"atLeast",value:100}}]}}}}'}
+  if(i===5)return {action:'build',question:'javascript',next:'Inbox size',evidence:'{"items":"[]"}',
+    proposal:'(data,state)=>({text:JSON.parse(data.items).length+" waiting",state:{}})'}
   if(i===3){
     // Exact synthetic definition and example from the separate live authoring request.
     // The test double supplies routing, confirmation and surrounding dialogue.
@@ -51,6 +73,24 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
         const prompt=input.text
         const qualifying=[probe('planning'),probe('understanding'),probe('classification'),roleProbe('verification')].includes(prompt)
         if(!qualifying)calls++
+        if((initial===-10||initial===-11)&&!qualifying&&(prompt.includes('Return only JSON with decision')||prompt.includes('action ('))){
+          const {objective,candidate,software}=JSON.parse(prompt.split('\n').at(-1)!)
+          const day=discoveryBank(true)[-10-initial].indexOf(objective)
+          assert(day>=0)
+          const {program,example}=emergentApp(-10-initial)
+          const result=prompt.includes('Return only JSON with decision')?
+            {decision:'accept',feedback:day===2&&!software?'{"app":true}':'none'}:
+            candidate?{action:'build',question:'app',next:program.name,proposal:program.code,evidence:JSON.stringify(example)}:
+            {action:'answer',proposal:'Daily result '+day+'.',evidence:'Example',question:'none',next:'none'}
+          return {text:JSON.stringify(result),input:20,output:12}
+        }
+        if(initial===-9&&!qualifying&&(prompt.includes('Return exactly three JSON string fields')||prompt.includes('repeat one deterministic')||prompt.includes('action ('))){
+          const {objective}=JSON.parse(prompt.split('\n').at(-1)!)
+          const answer=['11','23','35'][['Cost for 2 participants?','Cost for 5 participants?','Cost for 8 participants?'].indexOf(objective)]
+          assert(answer)
+          return {text:JSON.stringify(prompt.includes('Return exactly three JSON string fields')?{route:'compose',answer,question:''}:
+            {action:'answer',proposal:answer,evidence:'none',question:'none',next:'none'}),input:20,output:12}
+        }
         if(initial===-2&&prompt.includes('Return only JSON with decision')){
           const {objective}=JSON.parse(prompt.split('\n').at(-1)!)
           if(edits.includes(objective)){
@@ -60,7 +100,7 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
             return {text:JSON.stringify({decision:'accept',feedback}),input:20,output:12}
           }
           const third=objective===notes[2]
-          assert.equal(prompt.includes('propose a blank private tool'),third)
+          assert.equal(prompt.includes(suggestBlank),third)
           const feedback=third?JSON.stringify({name:'Awaiting collection',fields:{item:'string',collected:'boolean'},
             field:'collected',op:'is',value:false,groupBy:'item'}):'none'
           return {text:JSON.stringify({decision:'accept',feedback}),input:20,output:12}
@@ -124,7 +164,7 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
           prompt.includes('route (local')?'{"route":"local","question":""}':
           prompt.includes('Return only JSON with decision')?'{"decision":"accept","feedback":"none"}':''
         if(fixed)return {text:fixed,input:20,output:12}
-        const {objective,software}=JSON.parse(prompt.split('\n').at(-1)!)
+        const {objective,software,feedback}=JSON.parse(prompt.split('\n').at(-1)!)
         if(initial===-8){
           assert.equal(objective,'Write a title for a neighbourhood plant swap.')
           assert(prompt.includes('repeat one deterministic'))
@@ -133,7 +173,7 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
         }
         if(initial===-5||initial===-6||initial===-7){
           assert.equal(objective,'Suggest one more room label.')
-          assert(prompt.includes('propose a blank private tool')||prompt.includes('repeat one deterministic'))
+          assert(prompt.includes(suggestBlank)||prompt.includes('repeat one deterministic'))
           return {text:JSON.stringify({action:'answer',proposal:'Reading space',evidence:'Owner request',question:'none',next:'none'}),input:20,output:12}
         }
         if(initial===-3){
@@ -155,7 +195,7 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
         assert(index>=0)
         const text=JSON.stringify(software?
           {action:'answer',proposal:'Ready to review '+index+'.',question:'none',next:'none',evidence:'Example checked'}:
-          proposal(index))
+          proposal(index,feedback))
         return {text,input:20,output:12}
       },async disconnect(){throw Error()},forget(){throw Error()},close(){}})
   const app=await firstOwner(undefined,true,{},undefined,daily?{disableCompanion:true}:{},undefined,{
@@ -647,4 +687,259 @@ test('Mac writing · ordinary project keeps the first answer and isolates a fail
     await page.getByText('Grow Together',{exact:true}).first().waitFor()
     assert.equal(count(),9)
   },-8)
+})
+
+test('Mac · learn from ordinary answers and run a fourth request offline in the composer',{timeout:40000},async()=>{
+  await rehearsal(async(page,_,count)=>{
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    const field=page.locator('.compose textarea')
+    for(const [x,answer] of [[2,11],[5,23],[8,35]]){
+      await field.fill('Cost for '+x+' participants?')
+      await field.press('Enter')
+      if(x===2)await press('Use ChatGPT and send')
+      await page.getByText(String(answer),{exact:true}).first().waitFor()
+    }
+    const before=count()
+    await press('Project actions')
+    await press('Keep this tool')
+    await press('Use for matching requests on this Mac')
+    await page.getByText('Stop using in chat',{exact:true}).waitFor()
+    await press('Close actions')
+    await page.reload()
+    await field.fill('Cost for 17 participants?')
+    await page.getByText('Use ChatGPT instead',{exact:true}).waitFor()
+    await field.press('Enter')
+    await page.locator('.repeat-result').getByText('71',{exact:true}).waitFor()
+    await page.getByText(/Outside the examples used to learn/).waitFor()
+    assert.equal(before,count())
+    await page.reload()
+    await page.getByText('35',{exact:true}).first().waitFor()
+    assert.equal(await page.getByText('71',{exact:true}).count(),0)
+  },-9)
+})
+
+test('Guest · an offline blank app works in a separate browser context with no contact or records',{timeout:35000},async()=>{
+  await rehearsal(async(page,_,count)=>{
+    const calls=count()
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    await press('Project actions')
+    await page.getByText('Make a blank offline app',{exact:true}).click()
+    await page.getByLabel('Public label for urgent').selectOption({label:'Available'})
+    const download=page.waitForEvent('download')
+    await press('Save blank app')
+    const file=await download
+    const html=readFileSync(await file.path(),'utf8')
+    await file.delete()
+    for(const word of ['Fictional','Weekly answers','No news','alias','urgent','example.test','http:','https:'])assert(!html.includes(word))
+    const guest=await page.context().browser()!.newPage({viewport:{width:375,height:720}})
+    const traffic:string[]=[]
+    guest.on('request',req=>traffic.push(req.url()))
+    try{
+      await guest.setContent(html)
+      await guest.getByLabel('Answer').fill('<img src=x onerror=alert(1)>')
+      await guest.getByLabel('Available').selectOption('Yes')
+      await guest.getByText('Add entry',{exact:true}).click()
+      await guest.getByText('1 of 50 entries').waitFor({timeout:3000})
+      assert.equal(await guest.locator('img').count(),0)
+      assert.match(await guest.getByLabel('My summary').inputValue(),/Available · Yes/)
+      await guest.getByText('Remove',{exact:true}).click()
+      assert.equal(await guest.getByLabel('My summary').inputValue(),'')
+      assert.deepEqual(traffic,[])
+      assert.equal(calls,count())
+    }finally{await guest.close()}
+  })
+})
+
+test('Mac · computed views update, filter, search and reopen without a provider request',{timeout:35000},async()=>{
+  await rehearsal(async(page,_,count)=>{
+    const calls=count()
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    await press('Project actions')
+    for(const [item,quantity,price] of [['Paper','2','25'],['Ink','3','47']]){
+      await page.getByLabel('item',{exact:true}).fill(item)
+      await page.getByLabel('quantity',{exact:true}).fill(quantity)
+      await page.getByLabel('price',{exact:true}).fill(price)
+      await press('Run and save locally')
+      await page.getByText(item,{exact:true}).first().waitFor()
+    }
+    await page.reload()
+    await press('Project actions')
+    await press('Over budget 1')
+    const results=page.getByRole('region',{name:'Calculated results'})
+    await results.getByText('141',{exact:true}).waitFor()
+    assert.equal(await results.getByText('Paper',{exact:true}).count(),0)
+    await results.getByLabel('Search calculated results').fill('Nothing')
+    await results.getByText('No matches').waitFor()
+    assert.equal(count(),calls)
+  },4)
+})
+
+test('Mac · connect two approved tools and stop automatic updates',{timeout:45000},async()=>{
+  await rehearsal(async(page,make,count)=>{
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    await make(5)
+    const calls=count()
+    await press('Project actions')
+    await page.getByText('Run when a list changes',{exact:true}).click()
+    await press('Start automatic updates')
+    const panel=page.getByRole('region',{name:'Automatic updates'})
+    await panel.getByText('0 waiting',{exact:true}).waitFor()
+    await press('Add entry')
+    await page.getByRole('textbox',{name:'Alias',exact:true}).fill('Test')
+    await page.getByRole('textbox',{name:'Answer',exact:true}).fill('New information')
+    await page.getByRole('combobox',{name:'Urgent',exact:true}).selectOption('yes')
+    await press('Save entry')
+    await panel.getByText('1 waiting',{exact:true}).waitFor()
+    await press('Stop automatic updates')
+    await panel.waitFor({state:'hidden'})
+    assert.equal(calls,count())
+  })
+})
+
+test('Mac · repair an app after a failed action, keep a draft, start an isolated browser service',{timeout:45000},async()=>{
+  await rehearsal(async(page,_,count)=>{
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    const before=count()
+    await press('Project actions')
+    await press('Open app')
+    await page.getByLabel('Issue reference').fill('PX-51')
+    await page.getByLabel('Minutes left').fill('9')
+    await press('Review item')
+    await page.getByText('PX-51 for 9 minutes').waitFor()
+    await press('Close actions')
+    await press('Project actions')
+    await press('Add to queue')
+    await page.getByText('1 open, 0 due').waitFor()
+    await page.getByText('Run separately on this Mac').click()
+    await page.getByText('Use on another computer').click()
+    const download=page.waitForEvent('download')
+    await press('Save code for independent review')
+    const file=await download
+    assert.equal(file.suggestedFilename(),'planetary-app.json')
+    const {inspectPackage}=await import('../src/tools/application-package.ts')
+    const raw=readFileSync(await file.path(),'utf8')
+    assert(!raw.includes('PX-51'))
+    assert.equal(inspectPackage(raw).code,queueCode)
+    assert.throws(()=>inspectPackage(raw.replace('Work queue','Other queue')))
+    assert.throws(()=>inspectPackage(JSON.stringify({...JSON.parse(raw),authority:true})))
+    await press('Start and update every minute')
+    const link=await page.getByLabel(/Open this private link/).inputValue()
+    const copy=await page.context().browser()!.newPage()
+    try{
+      await copy.goto(link)
+      await copy.getByText('0 open, 0 due').waitFor({timeout:5000})
+      assert(!copy.url().includes('#'))
+      assert(!(await copy.content()).includes('PX-51'))
+      await copy.getByLabel('Issue reference').fill('ZX-23')
+      await copy.getByLabel('Minutes left').fill('2')
+      await copy.getByText('Review item',{exact:true}).click()
+      await copy.getByText('Add to queue',{exact:true}).click()
+      await copy.getByText('1 open, 0 due').waitFor()
+      assert(!(await page.content()).includes('ZX-23'))
+      await copy.getByText('Stop and erase copy').click()
+      await copy.getByText('Copy stopped and erased.').waitFor()
+      assert.equal(count(),before)
+    }finally{
+      const url=new URL(link)
+      await fetch(url.origin+'/stop',{method:'POST',headers:{authorization:'Bearer '+url.hash.slice(1),'content-type':'application/json'},body:'{}'}).catch(()=>{})
+      await copy.close()
+    }
+  },6)
+})
+
+test('EXP-174 · Mac replay of the Astra review queue, discard and confirm',{timeout:45000},async()=>{
+  await rehearsal(async(page,_,count)=>{
+    const calls=count()
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    await press('Project actions')
+    await press('Open app')
+    async function enter(issue:string,minutes:number){
+      await page.getByLabel('Issue reference').fill(issue)
+      await page.getByLabel('Minutes remaining').fill(String(minutes))
+      await press('Check entry')
+    }
+    await enter('SKIP-24',9)
+    await press('Discard entry')
+    const output=page.getByRole('region',{name:'Saved tool'}).locator('p.tool-output')
+    await output.filter({hasText:'Entry discarded.'}).waitFor()
+    assert.doesNotMatch(await output.innerText(),/SKIP-24/)
+    await enter('DUE-72',0)
+    await press('Add to queue')
+    await output.filter({hasText:'Added DUE-72.'}).waitFor()
+    await page.reload()
+    await press('Project actions')
+    await output.filter({hasText:'DUE NOW (1)'}).waitFor()
+    assert.match(await output.innerText(),/• DUE-72/)
+    assert.equal(count(),calls)
+  },7)
+})
+
+test('EXP-174 · Mac replay of the Astra print workshop, preserve total after reload',{timeout:45000},async()=>{
+  await rehearsal(async(page,_,count)=>{
+    const calls=count()
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    const output=page.getByRole('region',{name:'Saved tool'}).locator('p.tool-output')
+    await press('Project actions')
+    await press('Open app')
+    async function quote(size:string,rush:boolean,expected:number){
+      await page.getByLabel('Batch size').selectOption({label:size})
+      await page.getByLabel('Rush order').setChecked(rush)
+      await press('Review estimate')
+      await output.filter({hasText:'Estimate — '+expected}).waitFor()
+    }
+    await quote('Large',true,44)
+    await press('Accept estimate')
+    await quote('Large',false,35)
+    await press('Discard and try again')
+    await output.filter({hasText:'Estimate discarded.'}).waitFor()
+    assert.match(await output.innerText(),/Running total — 44/)
+    await page.reload()
+    // The public workspace reopens on Today.
+    await press('Tools & apps')
+    await page.locator('.instrument').filter({hasText:/^Print Workshop/}).click()
+    await quote('Small',false,18)
+    await press('Accept estimate')
+    await output.filter({hasText:'Running total — 62'}).waitFor()
+    assert.equal(count(),calls)
+  },8,true)
+})
+
+for(const index of [0,1])test('EXP-176 · public Mac offers and resumes '+emergentApp(index).program.name,{timeout:45000},async()=>{
+  await rehearsal(async(page,_,count)=>{
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    for(const [i,message] of discoveryBank(true)[index].entries()){
+      const composer=page.locator('.compose textarea')
+      await composer.fill(message)
+      await composer.press('Enter')
+      if(!i)await press('Use ChatGPT and send')
+      await page.getByText('Daily result '+i+'.',{exact:true}).first().waitFor()
+    }
+    const before=count()
+    await page.getByText(/Actions.*Review suggestion/).first().waitFor()
+    await press('Project actions')
+    const offer=page.getByRole('region',{name:'Proposed tool'})
+    await offer.getByText(/Suggested from recent work/).waitFor()
+    assert.equal(await offer.getByText(/matched two earlier answers/).count(),0)
+    await press('Keep this tool')
+    await press('Open app')
+    const output=page.getByRole('region',{name:'Saved tool'}).locator('p.tool-output')
+    if(!index){
+      await output.filter({hasText:'No entries yet'}).waitFor()
+      await page.getByLabel('Full shifts completed',{exact:true}).fill('11')
+      await page.getByLabel('Whole studio hours used',{exact:true}).fill('0')
+      await press('Record new activity')
+      await output.filter({hasText:'Whole hours available: 3'}).waitFor()
+    }else{
+      await output.filter({hasText:'No valid runs yet'}).waitFor()
+      await page.getByLabel('Boat name',{exact:true}).fill('Lark')
+      await page.getByLabel('Elapsed seconds',{exact:true}).fill('68')
+      await press('Record a valid run')
+      await output.filter({hasText:'Lark — 68 s'}).waitFor()
+    }
+    await page.reload()
+    await press('Tools & apps')
+    await page.locator('.instrument').filter({hasText:emergentApp(index).program.name}).click()
+    await output.filter({hasText:index?'Lark — 68 s':'Spare shifts carried over: 2'}).waitFor()
+    assert.equal(count(),before)
+  },-10-index,true)
 })

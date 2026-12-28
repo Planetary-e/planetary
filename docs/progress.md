@@ -1,5 +1,39 @@
 # Engineering progress
 
+## Alpha 12 · Build 1210 · Apps suggested during ordinary work
+
+[EXP-176](experiments/EXP-176.md) found two working unsolicited apps on two fictional projects, up from zero on the same messages. Correct answers rose from six to nine out of nine. Discovery still waits for two earlier turns and relies on a model judgment. The creation turns took roughly a minute each. The public Mac candidate exposes the same owner approval and pause controls. Its [owner guide](alpha-12.md#suggestions-from-your-work) explains the seven-day source limit.
+
+## Alpha 12 · Unsolicited application discovery
+
+[EXP-175](experiments/EXP-175.md) found one unsolicited status view and zero working apps in two recurring projects with live Astra. The print view passed offline filtering, correction and pause checks but could not calculate commitments. The hall stopped twice. The unrelated control received no offer. Build 1209 is unchanged.
+
+## Alpha 12 · Live application creation
+
+[EXP-174](experiments/EXP-174.md) completed the live authoring check for build 1209. Astra generated Review Queue and Print Workshop in six included-usage calls. The original programs passed through the Mac browser interface, store restart and clean recovery with no more inference. A separate process counted down one real minute after its launcher exited. The live part used the research CLI. The interface replay used a provider double. The installed Mac app and owner projects were untouched.
+
+## Alpha 12 · Interactive programs and independent copies
+
+Build 1209 extends the [owner workflow](alpha-12.md#run-an-interactive-app) under [Decision 145](decisions/145-interactive-applications.md). The Mac browser test used a scripted author. An invalid action failed in isolation before review. A repaired queue kept a draft across closing and reopening the panel, accepted it and started a separate browser copy without the saved reference. Additional actions used zero model calls. The code-only export omitted the saved reference. The second example checked a fictitious quote of 44 for a 35-unit batch with a 9-unit surcharge.
+
+The [independent host trial](../tests/twelve-applications.cases.ts) exited the launcher before adding a fictional item. After a real minute the copy changed its due count from zero to one. Stop then denied further requests. The checks covered expiry, duplicate submissions, wrong origin, invalid control inputs, rollback, rejection of destructive updates, failed timer pause and approval of the exact source in another process with an empty working directory. One computer, loopback only. No public deployment, durable hosting, independent physical device or real recipient. The [recovery test](../tests/twelve-portable.cases.ts) restored a pending item in a fresh profile with execution paused. It resumed after a blank trial and owner approval.
+
+All 272 cases passed across Alpha 8 and 10–12 with model flags off, including the existing Resonance and test SMTP scenario. All five sovereignty steps and the channel and objective regressions passed separately. Both native Mac smoke runs passed on disposable profiles with sandbox extension warnings. ZIP integrity and the 14 checked runtime and web files matched for each package. No installation was changed.
+
+Before EXP-174, only the protocol of the [two-request study](../scripts/twelve-applications.ts) had been exercised offline. The original acceptance criteria follow. Score the generated queue on discard, confirmation and a minute crossing zero. Score the workshop on retaining an accepted 44, discarding another estimate and accepting an 18 for a total of 62. Check saved data across reopening and reject any claim of deployment. A trace of self-selected examples cannot establish correctness or autonomous authoring quality.
+
+## Alpha 12 · Tools in the conversation
+
+Build 1208 passed 263 offline checks across Alpha 8 and 10–12, including the loopback Resonance and test SMTP scenario. Both native Mac rehearsals passed on disposable profiles. Archive integrity checks passed and the 15 checked runtime and web files in each archive matched the development tree. Native tests emitted sandbox extension warnings during temporary launches. The app opened and completed recovery. The founder’s installation was unchanged.
+
+[Decision 144](decisions/144-reuse.md) and the [owner guide](alpha-12.md#make-something-reusable) describe the Mac branch. The browser trial used scripted provider responses. It created a local rule from the replies 11, 23 and 35 for inputs 2, 5 and 8. After approval and reload, a fourth request at 17 returned 71 with zero additional provider calls. The program and its usage count survived. The local answer stayed out of chat and out of the saved result after a first failing reload test. The exact numeric expression was synthesized by a constrained deterministic search. The interactive orders and inbox programs in the browser fixture were supplied by the test author.
+
+A counterexample changed the implementation. A fictional quote cost 3 plus 4 per seat for the first 10 seats and 3 per seat thereafter. The same three examples supported the incorrect extrapolation of 71 instead of 64 at 17 seats. A naive revision from 12, 15 and 19 seats fixed 17 but returned 28 instead of 23 at 5. The [regression](../tests/twelve-induction.cases.ts) now checks the earlier examples, combines two disjoint ranges, evaluates 3, 5, 7, 13, 17 and 18, refuses 1, 9, 10, 11 and 20, and reverses the change. The new function has no knowledge of the actual price threshold. It can still be wrong on unseen cases. A spreadsheet with an explicit tariff is preferable when the tariff is known.
+
+In the [browser rehearsal](../tests/eleven-ui.cases.ts), the owner inspected calculated orders, filtered and searched them after a reload and connected a second calculation to a list. A changed visible row updated the count. Pausing, removal and invalid outputs were checked separately. A blank form derived from guest types accepted a fictional update in another browser context with no outbound requests. No public hosting, real recipient, live model, arbitrary application deployment, phone use or productivity benefit was demonstrated. The [portable rehearsal](../tests/twelve-portable.cases.ts) restored three paused programs and one record without automatic execution or chat bindings.
+
+Reproduce with Chromium configured and model flags unset. Run `npm run build`, then `node --experimental-transform-types --test --test-concurrency=2 tests/eight-*.cases.ts tests/ten-*.cases.ts tests/eleven-*.cases.ts tests/twelve-*.cases.ts`. For the native checks use `npm run test:mac` and `npm run test:daily`. For separate archives use `npm run build:mac -- --versioned` and `npm run build:daily`. No installation step is required.
+
 ## Alpha 12 · One owner across devices
 
 [Mac build 1206](alpha-12.md) and [iPhone controller build 4](project-homes.md) are preview candidates. The Mac shows the selected service beside the message, keeps privacy controls visible and puts reply diagnostics under More options. The phone opens on Projects with a separate Mac connection and offline notes. Both use neutral message bubbles without a repeated logo. Settings, project history, recovery, work cancellation and review before sharing retain their existing boundaries.
