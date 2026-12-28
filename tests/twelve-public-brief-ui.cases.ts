@@ -137,6 +137,13 @@ test('Public workspace · authenticate the briefing, review sources, resume and 
   const doc=view.current.documents[0]
   assert(doc.name.startsWith('Planetary on GitHub ')&&doc.name.endsWith('.txt'))
   for(const field of ['Unverified public data',sha,ref,title,'Improve project review'])assert(doc.text.includes(field))
+  await page.locator('#rail').getByTitle(project).click()
+  await page.getByLabel('Project message').fill('What changed in #31?')
+  await page.getByRole('button',{name:'Search this project'}).click()
+  const excerpt=page.getByRole('region',{name:'Project matches'})
+  await excerpt.getByText(/#31 · open/).waitFor()
+  assert((await excerpt.innerText()).includes(title))
+  assert.equal(await excerpt.locator('img').count(),0)
   assert.deepEqual(errors,[])
   assert.equal(calls.length,2)
 })

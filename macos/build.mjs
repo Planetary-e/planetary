@@ -26,7 +26,7 @@ try {
   mkdirSync(join(app,'Contents/MacOS'),{recursive:true})
   copy('macos/Info.plist',join(app,'Contents/Info.plist'))
   if(daily){
-    for(const [key,value] of [['CFBundleVersion','1201'],['CFBundleShortVersionString','0.12.0']]){
+    for(const [key,value] of [['CFBundleVersion','1202'],['CFBundleShortVersionString','0.12.0']]){
       run('/usr/libexec/PlistBuddy',['-c','Set :'+key+' '+value,join(app,'Contents/Info.plist')])
     }
   }

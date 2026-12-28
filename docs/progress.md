@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 12 · Search the saved project
+
+The public release rehearsal saved a live GitHub sample and retained all 14 source references after restarting the bundled node and clearing the briefing. Review exposed a gap in build 1201. Questions could miss both saved snapshots and unconfirmed updates. Build 1202 adds local keyword excerpts and pull request number matching for these sources. Browser checks cover a recovered document, the previous observation, project isolation and a saved reference after clearing the cache. Excerpts do not become confirmed facts or model inputs.
+
 ## Alpha 12 · What helped over a month?
 
 [EXP-172](experiments/EXP-172.md) measured 7/30 complete days for memory, 24/30 with taught wording and a historical generated view, and 28/30 with five scripted reports. The same wording and a conventional filter matched 24 and 28 with the generated view disabled. The filter handled one additional unknown correctly in the list. Repeated teaching cost five approvals per capability. No live model, fresh tool generation or observed human timing entered the replay.

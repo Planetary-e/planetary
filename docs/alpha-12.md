@@ -1,4 +1,4 @@
-# Planetary 0.12.0 · Public workspace · Build 1201
+# Planetary 0.12.0 · Public workspace · Build 1202
 
 For Marcos’s first week on Apple silicon, macOS 14 or later. This is a locally built, ad hoc signed candidate. Keep private information, unpublished work, client records and other people’s messages out. Use public material you have the right to use and fictional examples. The app cannot recognize a secret you paste.
 
@@ -13,7 +13,7 @@ This installation uses a separate folder in your Library under Application Suppo
 
 ## Your first morning
 
-- In Today type “Review Planetary’s public changes and choose the next blocker to investigate.” Press Return. With AI off this creates a project immediately. Write a short observation and press Return to save it for 30 days. End a question with ? to search project records. Longer updates over 200 characters become project documents. Follow-up requests may open the private review instead.
+- In Today type “Review Planetary’s public changes and choose the next blocker to investigate.” Press Return. With AI off this creates a project immediately. Write a short observation and press Return to save it for 30 days. End a question with ? to search project records. Try “What changed in #31?” using a number from your saved snapshot. Offline results show matching excerpts from this project’s documents and observations separately from confirmed notes. This is keyword search. Longer updates over 200 characters become project documents. Follow-up requests may open the private review instead.
 - Click Today, then **Check now** under Planetary on GitHub. This is an unsigned public read. GitHub sees your IP and repository name. Check the time of the last successful read. Expand Recent work. Open a source in your browser to read the diff or discussion. The sample covers at most six commits on main and eight recently updated pull requests. Missing from this sample does not mean resolved. Titles are untrusted.
 - **Save snapshot to project** stores an attributed text copy in the project named beside the button. Select the intended project first, then return to Today. **Draft a review in chat** fills the composer with references and a question. Nothing is sent on insertion. It starts a new project if submitted from Today. For continuing work open the existing project and insert a passage from its saved copy.
 - **Morning briefing** offers an optional week at 8 am local time. Each run has two reads at most, 20 seconds and zero inference. After sleep or quitting, the next opportunity within the week catches up once. A failed attempt uses that slot. Use Check now to retry, Cancel check to stop a read, Pause checks to end the schedule or Stop checks and clear briefing to remove the cache. Saved project copies are independent. There are no GitHub writes.

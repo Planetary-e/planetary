@@ -1,5 +1,5 @@
 import {WorkResult} from './mac-result.tsx'
-import {useEffect,useRef} from 'react'
+import {useEffect,useMemo,useRef} from 'react'
 import type {Reply} from '../src/eight/assistant.ts'
 import type {ObjectiveAction,ObjectiveView} from '../src/objective/contract.ts'
 import {focus} from '../src/objective/selection.ts'
@@ -11,7 +11,7 @@ import {downloadBrief} from './objective.tsx'
 
 type Work=NonNullable<ObjectiveView['current']>
 type Props={
-  activeTurn?:number,agent?:React.ReactNode,local?:boolean,activity?:string,work:Work,view:ObjectiveView,query:string,open:(p:Panel)=>void,
+  daily?:boolean,activeTurn?:number,agent?:React.ReactNode,local?:boolean,activity?:string,work:Work,view:ObjectiveView,query:string,open:(p:Panel)=>void,
   result?:Reply['result'],dismiss:()=>void,edit:(text:string)=>void,
   act:(action:ObjectiveAction)=>void,request?:(text:string)=>void,provider?:string
 }
@@ -20,9 +20,53 @@ export function onHold(w:Work){
   return !!(w.grounding?.blocked||w.plan.mode==='reconsider'||w.catchUp.conflicts.length)
 }
 
+// Search only the owner's current projection. These excerpts are neither
+// model context nor verified evidence. Keep unconfirmed records labelled.
+function ProjectMatches({work,notes,query}:{work:Work,notes:ObjectiveView['notes'],query:string}){
+  const found=useMemo(()=>{
+    const keys=words(query)
+    const exact:string[]=query.match(/#\d+\b/g)??[]
+    for(const word of ['what','where','which','when','does','was','were','have','find','about','show','from'])keys.delete(word)
+    const hits:{source:string,excerpt:string,score:number}[]=[]
+    function collect(source:string,text:string){
+      let best=0,excerpt=''
+      for(const line of text.split(/\r?\n/)){
+        if(!line.trim())continue
+        const refs:string[]=line.match(/#\d+\b/g)??[]
+        if(exact.length&&!exact.some(ref=>refs.includes(ref)))continue
+        let score=exact.length?1:0
+        for(const word of words(line))if(keys.has(word))score++
+        if(score<=best)continue
+        best=score
+        const at=line.search(/\S/)
+        let first=at
+        for(const m of line.matchAll(/#?\d+|[\p{L}\d]+/gu)){
+          if(exact.length?exact.includes(m[0]):[...words(m[0])].some(w=>keys.has(w))){
+            first=m.index
+            break
+          }
+        }
+        const start=Math.max(at,first-60)
+        excerpt=(start>at?'…':'')+line.slice(start,start+280)+(line.length>start+280?'…':'')
+      }
+      if(best)hits.push({source,excerpt,score:best})
+    }
+    for(const n of notes)if(n.project===work.id&&!n.claim&&n.state!=='outdated'&&n.state!=='confirmed')
+      collect(n.source+' · '+n.state,n.text)
+    for(const doc of [...work.documents??[]].reverse())collect(doc.name+' · unverified',doc.text)
+    return hits.sort((a,b)=>b.score-a.score).slice(0,4)
+  },[work.id,work.documents,notes,query])
+  return found.length?<section aria-label="Project matches">
+    <small>Matching project excerpts · Check the original before relying on them</small>
+    {found.map((hit,index)=><div className="thread-source" key={index}>
+      <p style={{overflowWrap:'anywhere'}}><bdi>{hit.excerpt}</bdi></p><small>{hit.source}</small>
+    </div>)}
+  </section>:null
+}
+
 // Never turn a question, a suggested criterion or a quoted instruction into
 // a decision. A click records only the text shown, in the current revision.
-export function Conversation({activeTurn,agent,activity,local,work:w,view,query,open,result,dismiss,edit,act,request,provider}:Props){
+export function Conversation({daily,activeTurn,agent,activity,local,work:w,view,query,open,result,dismiss,edit,act,request,provider}:Props){
   const scroll=useRef<HTMLDivElement>(null)
   const updates=view.notes.filter(n=>n.project===w.id&&n.at&&n.state!=='outdated').reverse()
   const held=onHold(w)
@@ -95,9 +139,10 @@ export function Conversation({activeTurn,agent,activity,local,work:w,view,query,
           <button className="quiet" onClick={dismiss}>Dismiss</button>
         </>:<>
           {!query&&figures.map((line,i)=><p className="calculation" key={i}>{line}</p>)}
+          {daily&&query&&<ProjectMatches work={w} notes={view.notes} query={query}/>}
           {matches.length>0?<>{matches.map(n=><div className="thread-source" key={n.id}>
             <p>{n.text}</p><small>{n.source}</small>
-          </div>)}</>:query?<p>I couldn’t match this to a confirmed note. This message is temporary.</p>:null}
+          </div>)}</>:query&&daily?<small>No confirmed note matched. Searches are temporary.</small>:query?<p>I couldn’t match this to a confirmed note. This message is temporary.</p>:null}
           {!query&&people.length>0&&<p>Possible help · {people.map(p=>p.name+' ('+p.skill+')').join(', ')}.
             <button className="quiet" onClick={()=>open('people')}>Review offers</button></p>}
           {!query&&w.reason!=='criterion'&&w.reason!=='tasks'&&<p>{focusToday(w)}</p>}
