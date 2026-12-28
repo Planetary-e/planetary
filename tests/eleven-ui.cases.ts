@@ -1,3 +1,6 @@
+import {emergentApp} from './emergent-app.ts'
+import {discoveryBank} from '../scripts/twelve-discovery.ts'
+import {suggestBlank} from '../src/tools/record-view.ts'
 import {authoredApp} from './astra-applications.ts'
 import {objectives as appRequests} from '../scripts/twelve-applications.ts'
 import {queueCode} from './application-fixture.ts'
@@ -70,6 +73,17 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
         const prompt=input.text
         const qualifying=[probe('planning'),probe('understanding'),probe('classification'),roleProbe('verification')].includes(prompt)
         if(!qualifying)calls++
+        if((initial===-10||initial===-11)&&!qualifying&&(prompt.includes('Return only JSON with decision')||prompt.includes('action ('))){
+          const {objective,candidate,software}=JSON.parse(prompt.split('\n').at(-1)!)
+          const day=discoveryBank(true)[-10-initial].indexOf(objective)
+          assert(day>=0)
+          const {program,example}=emergentApp(-10-initial)
+          const result=prompt.includes('Return only JSON with decision')?
+            {decision:'accept',feedback:day===2&&!software?'{"app":true}':'none'}:
+            candidate?{action:'build',question:'app',next:program.name,proposal:program.code,evidence:JSON.stringify(example)}:
+            {action:'answer',proposal:'Daily result '+day+'.',evidence:'Example',question:'none',next:'none'}
+          return {text:JSON.stringify(result),input:20,output:12}
+        }
         if(initial===-9&&!qualifying&&(prompt.includes('Return exactly three JSON string fields')||prompt.includes('repeat one deterministic')||prompt.includes('action ('))){
           const {objective}=JSON.parse(prompt.split('\n').at(-1)!)
           const answer=['11','23','35'][['Cost for 2 participants?','Cost for 5 participants?','Cost for 8 participants?'].indexOf(objective)]
@@ -86,7 +100,7 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
             return {text:JSON.stringify({decision:'accept',feedback}),input:20,output:12}
           }
           const third=objective===notes[2]
-          assert.equal(prompt.includes('propose a blank private tool'),third)
+          assert.equal(prompt.includes(suggestBlank),third)
           const feedback=third?JSON.stringify({name:'Awaiting collection',fields:{item:'string',collected:'boolean'},
             field:'collected',op:'is',value:false,groupBy:'item'}):'none'
           return {text:JSON.stringify({decision:'accept',feedback}),input:20,output:12}
@@ -159,7 +173,7 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
         }
         if(initial===-5||initial===-6||initial===-7){
           assert.equal(objective,'Suggest one more room label.')
-          assert(prompt.includes('propose a blank private tool')||prompt.includes('repeat one deterministic'))
+          assert(prompt.includes(suggestBlank)||prompt.includes('repeat one deterministic'))
           return {text:JSON.stringify({action:'answer',proposal:'Reading space',evidence:'Owner request',question:'none',next:'none'}),input:20,output:12}
         }
         if(initial===-3){
@@ -888,4 +902,44 @@ test('EXP-174 · Mac replay of the Astra print workshop, preserve total after re
     await output.filter({hasText:'Running total — 62'}).waitFor()
     assert.equal(count(),calls)
   },8,true)
+})
+
+for(const index of [0,1])test('EXP-176 · public Mac offers and resumes '+emergentApp(index).program.name,{timeout:45000},async()=>{
+  await rehearsal(async(page,_,count)=>{
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    for(const [i,message] of discoveryBank(true)[index].entries()){
+      const composer=page.locator('.compose textarea')
+      await composer.fill(message)
+      await composer.press('Enter')
+      if(!i)await press('Use ChatGPT and send')
+      await page.getByText('Daily result '+i+'.',{exact:true}).first().waitFor()
+    }
+    const before=count()
+    await page.getByText(/Actions.*Review suggestion/).first().waitFor()
+    await press('Project actions')
+    const offer=page.getByRole('region',{name:'Proposed tool'})
+    await offer.getByText(/Suggested from recent work/).waitFor()
+    assert.equal(await offer.getByText(/matched two earlier answers/).count(),0)
+    await press('Keep this tool')
+    await press('Open app')
+    const output=page.getByRole('region',{name:'Saved tool'}).locator('p.tool-output')
+    if(!index){
+      await output.filter({hasText:'No entries yet'}).waitFor()
+      await page.getByLabel('Full shifts completed',{exact:true}).fill('11')
+      await page.getByLabel('Whole studio hours used',{exact:true}).fill('0')
+      await press('Record new activity')
+      await output.filter({hasText:'Whole hours available: 3'}).waitFor()
+    }else{
+      await output.filter({hasText:'No valid runs yet'}).waitFor()
+      await page.getByLabel('Boat name',{exact:true}).fill('Lark')
+      await page.getByLabel('Elapsed seconds',{exact:true}).fill('68')
+      await press('Record a valid run')
+      await output.filter({hasText:'Lark — 68 s'}).waitFor()
+    }
+    await page.reload()
+    await press('Tools & apps')
+    await page.locator('.instrument').filter({hasText:emergentApp(index).program.name}).click()
+    await output.filter({hasText:index?'Lark — 68 s':'Spare shifts carried over: 2'}).waitFor()
+    assert.equal(count(),before)
+  },-10-index,true)
 })
