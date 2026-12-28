@@ -233,7 +233,14 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     await page.addInitScript(()=>Object.defineProperty(window,'webkit',{value:{messageHandlers:{planetarySignIn:{postMessage(){throw Error()}}}}}))
     const press=async(name:string)=>page.getByRole('button',{name,exact:true}).click()
     await page.goto(app.url)
-    const selected=(name:string)=>page.getByRole('button',{name,pressed:true,exact:true}).waitFor()
+    const choice=page.getByRole('button',{name:'Choose AI',exact:true})
+    const selected=async(name:string)=>{
+      await choice.filter({hasText:name}).waitFor()
+      await choice.click()
+      await page.getByRole('button',{name,pressed:true,exact:true}).waitFor()
+      await choice.press('Escape')
+      await page.getByRole('group',{name:'Use for replies'}).waitFor({state:'hidden'})
+    }
     await selected('Local AI')
     const sidebar=page.getByRole('navigation',{name:'Workspace'})
     await sidebar.waitFor()
@@ -279,6 +286,7 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     await page.setViewportSize({width:1120,height:800})
     await sidebar.waitFor()
     assert.equal(await composer.inputValue(),'Draft before my first project')
+    await choice.click()
     assert.deepEqual(await page.getByRole('group',{name:'Use for replies'}).getByRole('button').allTextContents(),['Local AI','ChatGPT','Custom'])
     await press('ChatGPT')
     assert(!linked)
@@ -294,8 +302,10 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     const field=page.locator('.compose textarea')
     const goal='Plan a morning visit to a museum'
     await field.fill(goal)
+    await choice.click()
     await press('Local AI')
     await selected('Local AI')
+    await choice.click()
     await press('ChatGPT')
     await selected('ChatGPT')
     assert.equal(await field.inputValue(),goal)
@@ -352,7 +362,7 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     const artifact=page.getByRole('region',{name:'Project draft'}).filter({hasText:'Leave at nine.'})
     await artifact.getByText(/Verify the schedule/).waitFor()
     const download=page.waitForEvent('download')
-    await artifact.getByText('Save as text…').click()
+    await artifact.getByRole('button',{name:'Save as text…'}).click()
     const result=await download
     assert.equal((await import('node:fs')).readFileSync(await result.path(),'utf8'),'Leave at nine.')
     await result.delete()
@@ -419,7 +429,9 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     assert(requests[24].includes('Specify a group')&&requests[24].includes('Invite everyone.'))
     assert(!requests.slice(20).some(r=>r.includes('trail')||r.includes('museum')||r.includes('391')))
     assert.equal(await page.locator('.eight-review,.chat-check').count(),0)
-    await page.locator('.node-thread summary').click()
+    assert.equal(await page.locator('.response-info').count(),0)
+    await press('More options')
+    await page.locator('.node-thread .response-info summary').click()
     await page.getByText(/6 external calls/).waitFor()
     await press('Project actions')
     const learning=page.locator('.negotiation summary')
@@ -640,6 +652,7 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
       await press('New project')
       await field.fill('')
     }
+    await choice.click()
     await press('Custom')
     const model=(name:string)=>page.getByRole('combobox',{name,exact:true})
     await model('Judge').selectOption('qwen')
@@ -653,13 +666,16 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     await selected('Custom')
     await page.reload()
     await selected('Custom')
+    await choice.click()
     await press('Custom')
     assert.equal(await model('Judge').inputValue(),'qwen')
     assert.equal(await model('Doer').inputValue(),await model('Reviewer').inputValue())
     await model('Judge').selectOption('gemma')
     await press('Cancel')
+    await choice.click()
     await press('Local AI')
     await selected('Local AI')
+    await choice.click()
     await press('Custom')
     assert.equal(await model('Judge').inputValue(),'qwen')
     if(process.env.PLANETARY_TEST_MODELS){
@@ -733,6 +749,7 @@ test('Custom without local weights · four different models, four separate relea
     await page.addInitScript(()=>Object.defineProperty(window,'webkit',{value:{messageHandlers:{planetarySignIn:{postMessage(){throw Error()}}}}}))
     const button=(name:string)=>page.getByRole('button',{name,exact:true})
     await page.goto(app.url)
+    await button('Choose AI').click()
     assert(await button('Local AI').isDisabled())
     await button('Custom').click()
     for(const [i,role] of roles.entries()){
@@ -750,9 +767,12 @@ test('Custom without local weights · four different models, four separate relea
     if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'four-roles.png')})
     await button('Use Custom').click()
     const selected=page.getByRole('button',{name:'Custom',pressed:true,exact:true})
-    await selected.waitFor()
-    await page.reload()
-    await selected.waitFor()
+    for(const reload of [false,true]){
+      if(reload)await page.reload()
+      await button('Choose AI').filter({hasText:'Custom'}).click()
+      await selected.waitFor()
+      await button('Choose AI').press('Escape')
+    }
     const message='Propose a schedule for a short rehearsal.'
     const field=page.locator('.compose textarea')
     async function ask(text:string){

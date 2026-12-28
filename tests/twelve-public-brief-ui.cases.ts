@@ -86,7 +86,10 @@ test('Public workspace · authenticate the briefing, review sources, resume and 
   }
   await page.goto(app.url)
   await button('Check now').waitFor()
+  const provider=page.getByRole('button',{name:'Choose AI',exact:true})
+  await provider.click()
   assert.equal(await page.getByRole('button',{name:'Local AI',exact:true}).getAttribute('aria-pressed'),'false')
+  await provider.press('Escape')
   await check('PublicStart')
   assert.deepEqual(calls,[])
   await button('Check now').click()

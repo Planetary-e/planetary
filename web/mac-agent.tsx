@@ -5,7 +5,7 @@ import type {Approval,ChatSend} from '../src/eight/assistant.ts'
 import {useEffect,useRef,useState} from 'react'
 import type {AgentJob} from '../src/eight/node-agent.ts'
 import {draftBytes,type ObjectiveAction} from '../src/objective/contract.ts'
-import {Mark} from './mac-art.tsx'
+import {SymbolIcon} from './mac-art.tsx'
 
 export type NodeSession={daily?:boolean,revision:string,token:string,enabled:boolean,job?:AgentJob,expires?:number}
 const stages={accepted:'Starting…',intake:'Reading your message…',judgment:'Checking what’s needed…',
@@ -79,6 +79,7 @@ type Props={job:AgentJob,approve:(a:Approval)=>void,hasDraft:boolean,goal:string
 export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:Props){
   const {usage,outcome,ms}=job
   const [saving,setSaving]=useState(false)
+  const [more,setMore]=useState(false)
   const [draft,setDraft]=useState('')
   const size=new TextEncoder().encode(draft.trim()).length
   const tool=outcome?.route==='tool'
@@ -86,25 +87,43 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
   return <section className="node-thread" data-agent={ms===undefined?job.stage:job.error?'failed':'complete'}>
     {job.hybrid&&!job.subscription&&job.history.map(({message,outcome},i)=><div key={i}>
       {(i>0||message!==goal)&&<div className="bubble">{message}</div>}
-      <div className="answer"><Mark/><div><p>{outcome.text}</p>{outcome.question&&<p>{outcome.question}</p>}</div></div>
+      <div className="answer"><div><p>{outcome.text}</p>{outcome.question&&<p>{outcome.question}</p>}</div></div>
     </div>)}
     {(!!job.history.length||goal!==job.message)&&<div className="bubble">{job.message}</div>}
-    <div className="answer" aria-live="polite"><Mark/><div className="grow">
+    <div className="answer" aria-live="polite"><div className="grow">
       {job.talker&&ms===undefined&&<p data-talker="model">{job.talker}</p>}
       {job.earlier?.map((q,i)=><div key={i}><div className="bubble">{q.message}</div><p>{q.reply}</p></div>)}
       {job.aside&&<><div className="bubble">{job.aside.message}</div><p>{job.aside.reply??'Reading your question…'}</p></>}
       {job.waiting?<Review key={job.waiting.preview.ticket} preview={job.waiting.preview} publicOnly={job.waiting.publicOnly}
         ask={cmd=>cmd.op==='approve'?approve(cmd):dismiss()}/>:ms===undefined?<>{!job.talker&&ms===undefined&&<p data-receipt="local">{job.subscription?'I’ve got your message.':job.hybrid?'Message received on this Mac. I’ll ask before each external step.':'I’ve got your message. You can close the window while I work.'}</p>}
-        <p className="small" role="status">{job.specialist?'Consulting a specialist · '+job.specialist.goal:job.stage==='intake'&&job.loadMs===undefined&&!job.hybrid?'Getting your local model ready…':job.operation==='build'?'Testing the tool…':job.operation==='read'?'Checking project notes…':job.operation==='compare'?'Checking terms…':job.operation==='calculate'?'Calculating…':stages[job.stage]}{(job.externalCalls+usage.completed)>0&&<> · {job.externalCalls+usage.completed} model calls</>}</p></>:
-        <>{job.error?<><p role="alert">{job.error} No fallback was tried.</p>
+        <p className="small" role="status" title={job.externalCalls+usage.completed+' model calls'}>{job.specialist?'Consulting a specialist · '+job.specialist.goal:job.stage==='intake'&&job.loadMs===undefined&&!job.hybrid?'Starting Local AI…':job.operation==='build'?'Testing the tool…':job.operation==='read'?'Checking project notes…':job.operation==='compare'?'Checking terms…':job.operation==='calculate'?'Calculating…':stages[job.stage]}</p></>:
+        <>{job.error?<><p role="alert">{job.error} No other service was used.</p>
           {job.uncheckedDraft&&<details className="brief">
             <summary>Inspect unverified draft</summary>
             <p className="small">Check this yourself before relying on it. It stays out of project history and disappears when you dismiss it or start another request.</p>
             <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{job.uncheckedDraft}</p>
           </details>}
         </>:outcome&&<>
-          <WorkResult key={job.id} work={outcome.work} text={outcome.text}/>
+          <WorkResult key={job.id} work={outcome.work} text={outcome.text}>
+            {!paused&&(!job.hybrid||job.subscription)&&<button title="Use as plan" aria-label="Use as plan" onClick={()=>act({kind:'pinPlan',project:job.project,at:job.started})}><SymbolIcon name="plan"/></button>}
+            {!saving&&<button aria-label="Keep in project…" title="Keep in project…" onClick={()=>{setDraft(paused&&outcome.question?[outcome.text,outcome.question].join('\n'):outcome.text);setSaving(true)}}><SymbolIcon name="book"/></button>}
+            <button title="More options" aria-label="More options" aria-expanded={more} onClick={()=>setMore(!more)}><SymbolIcon name="more"/></button>
+          </WorkResult>
           {outcome.question&&<p><strong>{outcome.question}</strong></p>}
+          {['peer','permission'].includes(outcome.route)&&<button className="suggest" onClick={people}>Review collaboration</button>}
+          {saving&&<>
+            <textarea rows={4} aria-label="Review draft" value={draft} onChange={e=>setDraft(e.target.value)}/>
+            <button className="suggest" disabled={!draft.trim()||size>draftBytes} onClick={()=>act({kind:'keepLocalDraft',project:job.project,
+              text:draft.trim(),approved:true})}>{hasDraft?'Replace project draft':'Save project draft'}</button>
+            <button className="quiet" disabled={!draft.trim()||draft.trim().length>200} onClick={()=>act({kind:'addTask',text:draft.trim().replace(/\s+/gu,' ')})}>Add as task</button>
+            <small>{size>draftBytes?'Shorten this draft to save. ':null}Saved privately for up to 7 days. Used on your next local request.</small>
+          </>}
+        </>}
+        {(more||job.error||!outcome)&&<>
+          <button className="quiet" onClick={()=>edit(job.message)}>Edit request</button>
+          <button className="quiet" onClick={dismiss}>{job.hybrid&&!job.subscription?'Clear chat':'Hide details'}</button>
+        </>}
+        {more&&outcome&&
           <details className="brief response-info"><summary>{tool?'Calculator':job.subscription?'ChatGPT':job.hybrid?'Custom':'On this Mac'} · {Math.round(ms/1000)}s</summary>
             {(!job.hybrid||job.subscription)&&<p>Saved in this project on your Mac.</p>}
             {job.strategy&&!tool&&<p>{outcome.route==='talk'?'Answered in the first step, without a separate review.':paused?'Waiting for a decision.':outcome.work?.actions.includes('reviewed')?'Checked in a separate review.':'Passed to the work loop.'}</p>}
@@ -118,18 +137,7 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
             {Object.entries(job.models).map(([role,model])=><p className="small" key={role}>{role} · {model}</p>)}
             <small>{job.externalCalls} external calls{job.checks?' + '+job.checks+' model checks':''} · {usage.completed} local calls · Local usage · {usage.promptTokens} input and {usage.completionTokens} output tokens · {job.sources.length} project notes</small>
           </details>
-          {['peer','permission'].includes(outcome.route)&&<button className="suggest" onClick={people}>Review collaboration</button>}
-          {!paused&&(!job.hybrid||job.subscription)&&<button className="suggest" onClick={()=>act({kind:'pinPlan',project:job.project,at:job.started})}>Use as plan</button>}
-          {!saving?<button className="suggest" onClick={()=>{setDraft(paused&&outcome.question?[outcome.text,outcome.question].join('\n'):outcome.text);setSaving(true)}}>Keep in project…</button>:<>
-            <textarea rows={4} aria-label="Review draft" value={draft} onChange={e=>setDraft(e.target.value)}/>
-            <button className="suggest" disabled={!draft.trim()||size>draftBytes} onClick={()=>act({kind:'keepLocalDraft',project:job.project,
-              text:draft.trim(),approved:true})}>{hasDraft?'Replace project draft':'Save project draft'}</button>
-            <button className="quiet" disabled={!draft.trim()||draft.trim().length>200} onClick={()=>act({kind:'addTask',text:draft.trim().replace(/\s+/gu,' ')})}>Add as task</button>
-            <small>{size>draftBytes?'Shorten this draft to save. ':null}Saved privately for up to 7 days. Used on your next local request.</small>
-          </>}
-        </>}
-        <button className="quiet" onClick={()=>edit(job.message)}>Edit request</button>
-        <button className="quiet" onClick={dismiss}>{job.hybrid&&!job.subscription?'Clear chat':'Hide details'}</button>
+        }
         {job.error?<p className="small">No result saved.</p>:job.hybrid&&!job.subscription&&
           <p className="small">Temporary · Approved requests may have reached their provider.</p>}</>}
     </div></div>

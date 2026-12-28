@@ -2,6 +2,10 @@
 
 ## Alpha 12 · One owner across devices
 
+[Mac build 1206](alpha-12.md) and [iPhone controller build 4](project-homes.md) are preview candidates. The Mac shows the selected service beside the message, keeps privacy controls visible and puts reply diagnostics under More options. The phone opens on Projects with a separate Mac connection and offline notes. Both use neutral message bubbles without a repeated logo. Settings, project history, recovery, work cancellation and review before sharing retain their existing boundaries.
+
+The 44 desktop checks used synthetic data and scripted providers. The iPhone simulator exercised two replies, stopping, revoked access, project changes and reopening isolated phone notes. These checks cover interaction paths, not ease of use for the owner. No physical deployment or live inference was part of the preview.
+
 [Mac build 1205](alpha-12.md) and [iPhone controller build 3](project-homes.md) share a conversation layout. Today puts recent projects before the repository briefing. The Mac trial opens the selected project, with Stop beside the composer during work. The phone separates Mac chat from searchable offline notes. Previous replies remain display-only, bounded by the current grant and each original display deadline. The ordinary Mac package does not start a phone listener.
 
 A navigation experiment produced a blank list and cancelled the opening read. Restoring explicit selection recovered the session. A later simulator relaunch sent an unexpected refresh before the step edit. The driver now lets the list mount before acting, and cancelled screen tasks cannot start a request. The original twelve-command sequence passed on rerun. This does not establish reliability on a physical phone. Native Mac tests installed into a temporary home, reopened work and restored an encrypted backup after removal of the test profile. The conversation tests used scripted providers. Neither candidate was installed over an existing app.

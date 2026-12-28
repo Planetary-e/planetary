@@ -25,10 +25,16 @@ export function useMacChat({project,id,name,model,publicOnly,thread=[],text,repl
   }
   const footer=<div className="chat-send">
     <div className="chat-line">
-      <span>{name??'ChatGPT'}{ready&&context.count?' · '+context.count+' previous '+(context.count===1?'reply':'replies'):''}</span>
       <details key={project} className="chat-detail">
         <summary>What’s shared?</summary>
-        <p>Planetary uses ChatGPT for all four roles as needed. The Talker sees only your new message and role instructions. The Judge can use project history. OpenAI receives role instructions, your message, calculations, specialist briefs and findings from the request, draft and review text, connection details and up to 12 recent exchanges from this project with the same account and model. If you enable chat suggestions, the reviewer also gets the selected tool’s field names and types. Saved rows are excluded. One-off messages, local replies, private notes and files stay out of future requests. Planetary works until it finishes, needs your help or stops making progress. Model checks and work use your included allowance. Cancelling may still use your allowance.</p>
+        <span>{name??'ChatGPT'}{ready&&context.count?' · '+context.count+' previous '+(context.count===1?'reply':'replies'):''}</span>
+        <p>OpenAI receives your message and connection details. Follow-ups can include up to 12 recent exchanges in this project with the same account and model.</p>
+        <p>One-off messages, local replies, private notes and files stay out of future requests.</p>
+        <p>Each step can use your allowance, even if you stop early.</p>
+        <details><summary>What else can be sent?</summary>
+          <p>Instructions, calculations, specialist requests, findings, drafts and reviews. The first reply uses only instructions and your new message. Later steps may use project history.</p>
+          <p>Tool suggestions can include field names and types if enabled. Saved rows stay private.</p>
+        </details>
         <pre>{context.text}</pre>
         {reviewing&&!!context.count&&<details><summary>Send once</summary><pre>{conversationText(brief,id!,[]).text}</pre></details>}
         {ready&&<button onClick={()=>send({kind:'assist',request:{op:'pauseChat'}})}>Ask me each time</button>}

@@ -181,6 +181,7 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
     await page.addInitScript(()=>Object.defineProperty(window,'webkit',{value:{messageHandlers:{planetarySignIn:{postMessage(){throw Error()}}}}}))
     const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
     await page.goto(app.url)
+    await press('Choose AI')
     await press('ChatGPT')
     if(!daily)await press('Use my existing Planetary sign-in')
     await page.getByLabel(/I use a personal plan/).check()

@@ -11,20 +11,7 @@ import SwiftUI
 func traceStep(_ value: String) {}
 #endif
 
-// The mark and composer are shared by both homes. Only a verified
-// Mac session gets a send action. A local note always has a save action.
-struct PlanetMark: View {
-    var size: CGFloat = 34
-    var body: some View {
-        ZStack {
-            Circle().stroke(lineWidth: size * 0.065).padding(size * 0.16)
-            Ellipse().stroke(lineWidth: size * 0.055)
-                .frame(width: size, height: size * 0.34).rotationEffect(.degrees(-36))
-            Circle().frame(width: size * 0.16).offset(x: size * 0.31, y: -size * 0.3)
-        }.frame(width: size, height: size).accessibilityHidden(true)
-    }
-}
-
+// Only a verified Mac session gets a send action. A local note always has a save action.
 struct ProjectComposer: View {
     @Binding var text: String
     let placeholder: String
@@ -50,8 +37,8 @@ struct ProjectComposer: View {
                 .accessibilityLabel(placeholder).padding(.leading, 14).padding(.vertical, 11)
             Button(action: submit) {
                 Image(systemName: stopping ? "stop.fill" : symbol)
-                    .font(.system(size: 17, weight: .bold)).foregroundStyle(.white)
-                    .frame(width: 36, height: 36).background(stopping ? Color.red : Color.planet, in: Circle())
+                    .font(.system(size: 17, weight: .bold)).foregroundStyle(stopping ? Color.white : Color(.systemBackground))
+                    .frame(width: 36, height: 36).background(stopping ? Color.red : Color.primary, in: Circle())
                     .opacity(enabled ? 1 : 0.44).frame(width: 44, height: 44)
             }.disabled(!enabled).accessibilityLabel(action)
         }
@@ -60,15 +47,11 @@ struct ProjectComposer: View {
     }
 }
 
-extension Color {
-    static let planet = Color(red: 0.03, green: 0.46, blue: 0.34)
-}
-
 struct OwnerMessage: View {
     let text: String
     var body: some View {
         Text(text).padding(.horizontal, 16).padding(.vertical, 11)
-            .background(Color.planet.opacity(0.13), in: RoundedRectangle(cornerRadius: 21))
+            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 21))
             .padding(.leading, 36).frame(maxWidth: .infinity, alignment: .trailing)
     }
 }
@@ -136,7 +119,7 @@ struct Projects: View {
                 projectList
             }
         }
-        .tint(Color.planet)
+        .tint(Color.primary)
         .privacySensitive()
         .overlay { if phase != .active { Color(uiColor: .systemBackground).ignoresSafeArea() } }
         .onChange(of: phase) { _, value in
@@ -204,23 +187,15 @@ struct Projects: View {
     private func macCard(ready: Bool, title: String, subtitle: String) -> some View {
         Button { selected = .mac } label: {
             HStack(spacing: 16) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Label("Mac", systemImage: "macbook").font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color(red: 0.75, green: 0.98, blue: 0.85))
-                    Text(title).font(.title3.bold())
-                    Text(subtitle).font(.subheadline).foregroundStyle(.white.opacity(0.9))
+                Image(systemName: "macbook").font(.title2).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title).font(.headline)
+                    Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
                 }.fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                Image(systemName: "arrow.up.right").font(.headline)
-                    .frame(width: 36, height: 36).background(.white.opacity(0.17), in: Circle())
+                Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
             }
-            .foregroundStyle(.white).padding(20)
-            .background(alignment: .trailing) {
-                PlanetMark(size: 162).foregroundStyle(.white.opacity(0.07)).offset(x: 34, y: -14)
-            }
-            .background(LinearGradient(colors: [Color(red: 0.03, green: 0.24, blue: 0.21), .planet],
-                startPoint: .leading, endPoint: .bottomTrailing))
-            .clipShape(RoundedRectangle(cornerRadius: 24))
+            .padding(16).background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18))
         }.buttonStyle(.plain).disabled(!ready)
     }
     #endif
@@ -235,13 +210,14 @@ struct Projects: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 9) {
-                    PlanetMark().foregroundStyle(Color.planet)
-                    Text("Planetary").font(.title.bold()).tracking(-1)
+                    Text("Projects").font(.largeTitle.bold()).tracking(-1)
                     Spacer()
-                    Button { creating = true } label: {
-                        Image(systemName: "square.and.pencil").font(.title3.weight(.medium))
-                            .frame(width: 44, height: 44).background(Color(.secondarySystemBackground), in: Circle())
-                    }.accessibilityLabel("New project on iPhone").disabled(failed || rows.count >= 64)
+                    if !rows.isEmpty {
+                        Button { creating = true } label: {
+                            Image(systemName: "square.and.pencil").font(.title3.weight(.medium))
+                                .frame(width: 44, height: 44).background(Color(.secondarySystemBackground), in: Circle())
+                        }.accessibilityLabel("New project on iPhone").disabled(failed || rows.count >= 64)
+                    }
                 }.padding(.bottom, 18)
                 if !rows.isEmpty {
                     HStack {
@@ -255,7 +231,7 @@ struct Projects: View {
                         .background(Color(.secondarySystemBackground), in: Capsule()).padding(.bottom, 20)
                 }
                 #if PHONE_CONTROLLER && !AGENT_TEST
-                macCard(ready: true, title: "Connect to a Mac project", subtitle: "Chat with your agent. Work stays on your Mac.")
+                macCard(ready: true, title: "Connect to Mac", subtitle: "Chat in a Mac project")
                 #elseif targetEnvironment(simulator)
                 if CommandLine.arguments.contains("--workspace") {
                     macCard(ready: macReady, title: "Open Mac project",
@@ -267,12 +243,12 @@ struct Projects: View {
                     Text("Couldn’t open local projects. Existing files are unchanged.")
                     Button("Try again") { reload() }
                 } else if rows.isEmpty {
-                    Text("Keep notes and next steps here, even offline. The Mac agent can’t see these projects.")
+                    Text("Offline notes and tasks. No AI.")
                         .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     Button { creating = true } label: {
-                        Label("New project on iPhone", systemImage: "plus").font(.headline)
+                        Label("Start a project", systemImage: "plus").font(.headline)
                             .frame(maxWidth: .infinity, minHeight: 48)
-                            .background(Color.planet.opacity(0.1), in: RoundedRectangle(cornerRadius: 16))
+                            .background(Color.primary.opacity(0.1), in: RoundedRectangle(cornerRadius: 16))
                     }.padding(.top, 16)
                 } else if matches.isEmpty {
                     Text("No matching projects").foregroundStyle(.secondary).padding(.vertical, 16)
@@ -281,8 +257,8 @@ struct Projects: View {
                     Button { selected = .phone(row.id) } label: {
                         HStack(spacing: 14) {
                             Image(systemName: row.tasks.isEmpty ? "note.text" : "checklist")
-                                .font(.title3).foregroundStyle(Color.planet)
-                                .frame(width: 46, height: 46).background(Color.planet.opacity(0.10), in: Circle())
+                                .font(.title3).foregroundStyle(Color.primary)
+                                .frame(width: 46, height: 46).background(Color(.secondarySystemBackground), in: Circle())
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(row.goal).font(.body.weight(.semibold)).lineLimit(2)
                                 Text(row.tasks.first(where: { !$0.done })?.text ?? row.journal.last ??
@@ -295,7 +271,7 @@ struct Projects: View {
                     }.buttonStyle(.plain)
                     Divider().padding(.leading, 60)
                 }
-                Label("Public or fictional work only. Local notes have no backup.", systemImage: "lock")
+                Label("Public or fictional only. No iPhone backup.", systemImage: "lock")
                     .font(.footnote).foregroundStyle(.secondary).padding(.vertical, 20)
             }.padding(.horizontal, 20).padding(.top, 12)
         }
@@ -305,11 +281,11 @@ struct Projects: View {
             NavigationStack {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        Label("On this iPhone", systemImage: "iphone").foregroundStyle(Color.planet)
+                        Label("On this iPhone", systemImage: "iphone").foregroundStyle(Color.primary)
                         TextField("What are you working on?", text: $goal, axis: .vertical)
                             .font(.title2.weight(.medium)).lineLimit(2...8)
                         Divider()
-                        Text("Notes and steps only. This project has no backup. To use ChatGPT, connect to your Mac instead.")
+                        Text("Offline notes only. No AI or backup.")
                             .foregroundStyle(.secondary)
                         if failed { Text("Couldn’t save. Check the available space and reopen your projects.") }
                     }.padding(20)
@@ -472,13 +448,12 @@ private struct MacEnrollment: View {
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
-                        PlanetMark(size: 54).foregroundStyle(Color.planet)
                         Text(offer.isEmpty ? "Chat through your Mac" : code.isEmpty ? "Check your Mac" : "Compare the codes")
                             .font(.largeTitle.bold()).tracking(-0.9)
                         if offer.isEmpty {
-                            Text("Your Mac runs the agent and keeps the conversation. Your iPhone notes stay here.")
+                            Text("Chats stay on your Mac. Phone notes stay here.")
                             Label("Keep both devices on the same trusted Wi-Fi.", systemImage: "wifi")
-                            Label("Use fictional messages only for this five-minute trial.", systemImage: "clock")
+                            Label("5 minutes · Fictional messages only", systemImage: "clock")
                             Button("Start pairing") {
                                 do {
                                     problem = ""

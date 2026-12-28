@@ -3,7 +3,7 @@ import {followIntent,type FollowOpen} from './mac-follow.tsx'
 import {ProjectActions,type ToolEntry,type TableOpen,type Wording} from './mac-actions.tsx'
 import {useMacChat} from './mac-chat.tsx'
 import {ModelChoices} from './mac-models.tsx'
-import {hybrid,localNames,localModel,macRoles} from '../src/eight/mac-roles.ts'
+import {hybrid} from '../src/eight/mac-roles.ts'
 import {useNodeAgent,AgentThread,type NodeSession} from './mac-agent.tsx'
 import {useEffect,useRef,useState} from 'react'
 import type {Assistance,AssistAction,Reply} from '../src/eight/assistant.ts'
@@ -12,9 +12,34 @@ import {resumeOrder,type ObjectiveAction} from '../src/objective/contract.ts'
 import {Conversation,onHold} from './mac-conversation.tsx'
 import type {ObjectiveProps} from './objective.tsx'
 import {prompts} from './personal.tsx'
-import {Mark,SymbolIcon as Icon} from './mac-art.tsx'
+import {SymbolIcon as Icon} from './mac-art.tsx'
 import {MacPanel,Status,type Panel} from './mac-panels.tsx'
 import './mac.css'
+
+function ReplyChoice({label,children}:{label:string,children:React.ReactNode}){
+  const [expanded,show]=useState(false)
+  const picker=useRef<HTMLDivElement>(null)
+  const toggle=useRef<HTMLButtonElement>(null)
+  useEffect(()=>{
+    if(!expanded)return
+    function outside(e:Event){if(!picker.current?.contains(e.target as Node))show(false)}
+    document.addEventListener('pointerdown',outside)
+    document.addEventListener('focusin',outside)
+    return ()=>{
+      document.removeEventListener('pointerdown',outside)
+      document.removeEventListener('focusin',outside)
+    }
+  },[expanded])
+  return <div ref={picker} className="reply-choice" onKeyDown={e=>{
+    if(e.key==='Escape'){e.stopPropagation();show(false);toggle.current?.focus()}
+  }}>
+    <button ref={toggle} aria-label="Choose AI" aria-expanded={expanded} onClick={()=>show(!expanded)}>
+      {label}<Icon name="down"/>
+    </button>
+    {expanded&&<div role="group" aria-label="Use for replies" className="provider-choice"
+      onClick={e=>{if((e.target as Element).closest('button'))show(false)}}>{children}</div>}
+  </div>
+}
 
 type Props=Omit<ObjectiveProps,'send'>&{
   simulator?:{codes?:{phone:string,mac:string},until:number,grant?:string,agentReady?:true,send:(action:import('../src/objective/connections.ts').ConnectionAction)=>void}
@@ -110,7 +135,7 @@ export function MacWorkspace(props:Props){
   const offlineUpdate=node?.daily&&work&&!custom&&!cloud&&!useLocal&&!ask&&!intent&&!privateTable
   const saveUpdate=offlineUpdate&&!text.trim().endsWith('?')
   const action=saveUpdate?'Save update':offlineUpdate?'Search this project':privateTable?'Run table on this Mac':intent?'Review follow-ups on this Mac':usingPlan?direct.ready?'Send to ChatGPT':work?'Use ChatGPT':'Start project':chatting?'Ask the Talker':useLocal?custom?'Ask with Custom':'Ask Gemma on this Mac':!work?'Start project':ask?'Review request':'Continue'
-  const placeholder=offlineUpdate?'Add a short update or ask about project records…':chatting?'Ask about progress or a term…':!work?today?'What would you like to accomplish?':'Describe a project or ask a question…':useLocal||usingPlan?'Message Planetary…':ask?'What would you like help with?':'Ask about your records or add a next step…'
+  const placeholder=offlineUpdate?'Add a short update or ask about project records…':chatting?'Ask about progress or a term…':!work?today?'What are we working on?':'Message Planetary…':useLocal||usingPlan?'Message Planetary…':ask?'What would you like help with?':'Ask about your records or add a next step…'
 
   async function chatGPT(){
     if(!info||local.running||busy||connected)return
@@ -313,15 +338,15 @@ export function MacWorkspace(props:Props){
     <div className="row">
       <button className="icon" aria-label="Add context" title="Add context" onClick={()=>open(work?'context':'memory')}><Icon name="plus"/></button>
       {simulator?.codes&&!connected&&!usingPlan&&<button disabled={busy||info?.auth.state!=='authorized'} onClick={chatGPT}>Use this Mac’s ChatGPT plan</button>}
-      {node&&!connected&&!simulator&&<div role="group"  aria-label="Use for replies" className="provider-choice">
+      {node&&!connected&&!simulator&&<ReplyChoice label={cloud?'ChatGPT':custom?'Custom':useLocal?'Local AI':'AI is off.'}>
         <button aria-pressed={useLocal&&!custom} disabled={local.running||!available}
           title={available?'Keep messages on this Mac':'Gemma is unavailable on this Mac'}
           onClick={()=>!(useLocal&&!custom)&&send({kind:'assist',request:{op:'nodeAgent',enabled:true}})}>Local AI</button>
         <button aria-pressed={cloud} disabled={local.running||info?.unavailable}
-          title="Run Planetary’s agent with your ChatGPT subscription."
+          title="Use your ChatGPT subscription"
           onClick={()=>!usingPlan&&chatGPT()}>ChatGPT</button>
         <button aria-pressed={custom} disabled={local.running} title="Choose a model for each role" onClick={()=>open('custom')}>Custom</button>
-      </div>}
+      </ReplyChoice>}
       {!node&&roles.length>0&&<button className="quiet" aria-expanded={extras} onClick={()=>more(!extras)}>{ask?.label??'My records'}</button>}
       <button className="privacy" title="Assistance & privacy" aria-label="Assistance & privacy" onClick={()=>open('access')}>
         <Icon name="lock"/>{!node&&<span>{ask?'Review before sharing':'Private on this Mac'}</span>}
@@ -352,19 +377,15 @@ export function MacWorkspace(props:Props){
       {(usingPlan||useLocal)&&!local.running&&<button className="quiet" onClick={()=>setNormal({project:key,text})}>
         {usingPlan?'Use ChatGPT instead':'Use chat instead'}</button>}
     </small>:intent?<small>Follow-ups · Private on this Mac. No AI or messages to others.</small>:usingPlan?direct.footer:chatting?<small>Quick replies leave the current task unchanged. Stop to change the request.</small>:
-      node&&!connected&&<small>{cloud?'ChatGPT paused. Select it again to check access.':
-        custom&&assigned?node.enabled?<>{macRoles.map(key=>{
-          const id=assigned[key]
-          const label=localModel(id)?localNames[id].split(' ')[0]:info?.candidates.find(r=>r.id===id)?.name??'External'
-          return key[0].toUpperCase()+key.slice(1)+' · '+label
-        }).join('   /   ')}{mixed&&' · Review each external step.'}</>:'Custom paused. Check the models in Custom.':
-        useLocal?work?'Gemma uses this goal, up to two recent exchanges and available project notes and drafts.':'Gemma works on this Mac.':'AI is off. Choose an available service for replies, or keep working with local records.'}</small>}
+      node&&!connected&&(cloud?<small>ChatGPT paused. Select it to reconnect.</small>:
+        custom&&assigned&&!node.enabled?<small>Custom paused. Check your choices.</small>:
+        custom&&mixed?<small>You’ll review each request before it leaves this Mac.</small>:null)}
     {!node&&ask&&<small>Only this message goes to {ask.current?.name} after approval.</small>}
   </div>
-  const brand=<button className="brand" onClick={()=>navigate('today')}><Mark/>Planetary</button>
+  const brand=<button className="brand" onClick={()=>navigate('today')}>Planetary</button>
   const now=new Date()
   const greeting=now.getHours()<12?'morning':now.getHours()<18?'afternoon':'evening'
-  const heading=page==='createTool'?'What should your tool do?':welcome?'What would you like to accomplish?':today?'Good '+greeting+(node?'':', Inés'):'What’s your next goal?'
+  const heading=page==='createTool'?'What should your tool do?':welcome?'What are we working on?':today?'Good '+greeting+(node?'':', Inés'):'What’s your next goal?'
   return <>
     <div className="mac-ui">
       {!panel&&<Status {...props}/>}
@@ -393,7 +414,7 @@ export function MacWorkspace(props:Props){
               </button>)}
             </nav>
             <button className="user" aria-label="Settings" onClick={()=>open('settings')}>
-              {node?<><Mark/><span className="grow"><strong>{node.daily?'Public workspace':'Personal node'}</strong><small>{node.daily?'Running on this Mac':'On this Mac'}</small></span></>:<><img alt="" className="avatar" src={portrait}/><span className="grow"><strong>Inés Vidal</strong><small>Fictional workspace</small></span></>}<Icon name="sliders"/>
+              {node?<><Icon name="gear"/><span className="grow"><strong>Settings</strong>{node.daily&&<small>Public workspace</small>}</span></>:<><img alt="" className="avatar" src={portrait}/><span className="grow"><strong>Inés Vidal</strong><small>Fictional workspace</small></span></>}{node?<span className="online" title="Running on this Mac" aria-label="Running on this Mac" role="img"/>:<Icon name="sliders"/>}
             </button>
           </aside>
           <main id="main" inert={menu}>
@@ -437,7 +458,7 @@ export function MacWorkspace(props:Props){
                   requestAnimationFrame(()=>field.current?.focus())
                 }:undefined}/>}
             </>:work?<><header className="bar">
-              <ProjectIcon closed={!!work.closed}/><h2 className="grow ell" title={work.goal}>{work.goal}</h2>
+              <h2 className="grow ell" title={work.goal}>{work.goal}</h2>
               {node&&!connected&&!simulator&&!work.closed&&<ProjectActions openTable={table} showWording={showWording} openFollow={follow} key={work.id} node={node} project={work.id}
                 seed={work.thread?.at(-1)?.answer??''} insert={!text&&!local.running?resume:undefined}/>}
               <button className="icon" aria-label="Project people"  onClick={()=>open('people')}><Icon name="people"/></button>
@@ -450,11 +471,11 @@ export function MacWorkspace(props:Props){
             </>:<div className="scroll" key={page}>
               <div className={'wrap '+(welcome?'empty first':today?'home':'empty')}>
                 <header className="greeting">
-                  {today?<div>{now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div>:<Mark/>}
+                  {today?<div>{now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div>:null}
                   <h1>{heading}</h1>
                 </header>
                 {composer}
-                {node?.daily&&<p className="scope-note"><Icon name="lock"/>Public or fictional information only. Projects stay on this Mac. Outreach is off.</p>}
+                {node?.daily&&<p className="scope-note"><Icon name="lock"/>Public or fictional only · Saved on this Mac · Outreach off</p>}
                 {today&&steps.length>0&&<section className="group feed" aria-label="Your next steps">
                   <h2>Next steps</h2>
                   {steps.map(({project,text})=><button type="button" key={project.id+':'+text} className="list" onClick={()=>select(project.id)}>
@@ -484,7 +505,7 @@ export function MacWorkspace(props:Props){
                     write:async(text,name)=>!!await send({kind:'saveDocument',project:w.id,name,text})}:undefined}
                   insert={!text&&!local.running?resume:undefined}/>}
                 {!today?<>
-                  {!node?.daily&&<p className="small">{node?'Press Return to start a project.':'Start privately, without an account or AI. Use fictional details in this preview.'}</p>}</>:<>
+                  {!node&&<p className="small">Fictional details only.</p>}</>:<>
                   {!!pending.length&&<section className="group"><h2>Needs your attention</h2>
                     {pending.map(({id,reason},i)=><button key={id} className="list" onClick={()=>select(id)}>
                       <span className={'tile tone'+(i%2)}><Icon name={reason==='commitment'?'people':reason==='source'?'cal':'plan'}/></span>

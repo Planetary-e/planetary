@@ -57,7 +57,6 @@ struct DevelopmentView: View {
     @State private var started = false
     @State private var failed = false
     @FocusState private var typing: Bool
-    private let green = Color(red: 0.08, green: 0.39, blue: 0.27)
     init(workspace: Bool = false) {
         _client = State(initialValue: Companion(development: true, workspace: workspace))
     }
@@ -147,7 +146,7 @@ struct DevelopmentView: View {
                 }.padding().background(.bar).disabled(busy || client.project == nil)
             }
         }
-        .tint(green)
+        .tint(.primary)
         .onChange(of: phase) { _, value in
             if value != .active { client.lock(); draft = "" }
         }
@@ -260,10 +259,7 @@ struct HostedProject: View {
     @ViewBuilder private func messages(_ agent: MacAgentView) -> some View {
         if !agent.message.isEmpty { OwnerMessage(text: agent.message) }
         if !agent.answer.isEmpty {
-            HStack(alignment: .top, spacing: 10) {
-                PlanetMark(size: 26).foregroundStyle(Color.planet)
-                Text(agent.answer).lineSpacing(4).frame(maxWidth: .infinity, alignment: .leading)
-            }
+            Text(agent.answer).lineSpacing(4).frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

@@ -100,7 +100,7 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         statusItem = status
         status.button?.image = NSImage(systemSymbolName: "globe", accessibilityDescription: "Planetary")
-        status.button?.toolTip = personal ? "Planetary · Personal node" : "Planetary · Rehearsal"
+        status.button?.toolTip = personal ? "Planetary · Running on this Mac" : "Planetary · Rehearsal"
         #if PHONE_TRIAL
         status.button?.toolTip = "Planetary · Temporary iPhone trial"
         #elseif DAILY

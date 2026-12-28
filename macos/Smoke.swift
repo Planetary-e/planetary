@@ -61,7 +61,7 @@ extension Planetary {
                   for(let i=0;i<45;i++){
                     const artifact=document.querySelector('[data-agent=complete] .work-text')
                     const visible=artifact?.getClientRects().length && artifact.textContent===text
-                    const hit = label => [...document.querySelectorAll('button:enabled')].find(x=>x.textContent.trim()===label)
+                    const hit = label => [...document.querySelectorAll('button:enabled')].find(x=>x.textContent.trim()===label||x.getAttribute('aria-label')===label)
                     if(resume){
                       if(!document.querySelector('.thread-source')&&!document.querySelector('[data-agent]'))return true
                       if(visible)hit('Forget draft')?.click()
@@ -251,6 +251,7 @@ extension Planetary {
             return true
           }
           if(s.view.goals.length)return false
+          await click('Choose AI')
           await click('Custom')
           await wait(()=>document.querySelectorAll('.role-choice select').length===4)
           for(const role of ['talker','judge','doer','reviewer']){

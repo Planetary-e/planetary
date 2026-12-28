@@ -55,7 +55,7 @@ export function MacPanel(props:Props){
           {!results.length&&<p>No matching projects.</p>}
         </>}
         {panel==='settings'&&<>
-          <p>{props.personal?'Personal node · Close the window to keep working in the background. Quit Planetary to stop.':'Inés Vidal · Fictional workspace'}<br/>Your projects and the key to open them stay on this Mac. Keep sensitive information out until security review.</p>
+          <p>{props.personal?'Running on this Mac. Quit Planetary to stop background work.':'Inés Vidal · Fictional workspace'}<br/>Projects and keys stay here. Keep sensitive information out.</p>
           {link('access')}{link('memory')}{link('learning')}{link('backup')}
         </>}
         {panel==='custom'&&props.custom}
@@ -100,7 +100,7 @@ export function MacPanel(props:Props){
               {props.daily&&<p>Use fictional names only. You can draft a message here. Sending, invitations and shared sessions are off.</p>}
               {w.replies.map(r=><p key={r.id}>{r.name} · {r.status}</p>)}
               {props.emailActions&&<button className="mac-link" onClick={props.emailActions}>Email and replies<SymbolIcon name="right"/></button>}
-              {props.emailActions&&<p>People can contribute by ordinary email. Review their replies here without giving Planetary inbox access.</p>}
+              {props.emailActions&&<p>Review replies here without connecting your inbox.</p>}
               {props.suggest&&<button className="mac-link" onClick={()=>props.suggest?.('Who could help with this project? Identify the most useful contribution and draft a short message I can send. If I can do this alone, explain how.')}>Find help and draft a message <SymbolIcon name="right"/></button>}
               {!props.daily&&!w.confirmed&&w.canChange&&w.goal.length<=200&&<button className="mac-link" onClick={()=>send({kind:'confirm',criterion:w.goal})}>Use this goal for collaboration <SymbolIcon name="right"/></button>}
             </div>:<ResetWarnings/>}
@@ -196,8 +196,11 @@ function Documents({work,send,room=0,insert,daily}:{daily?:boolean,work:Work,sen
         if(file)void save(file)
       }}/>
     </label>}
-    {daily?<small>Public text, Markdown, CSV or TSV up to 256 KB. Preview text from DOCX, simple single-sheet XLSX{pdfReader?' or searchable PDF':''} up to 4 MB. Only passages you insert into messages go to chat.</small>:
-      <small>Text and Markdown up to 32 KB. Only text you put in a message can go to ChatGPT.</small>}
+    <small>{daily&&'Public documents only. '}Only text you insert into a message goes to chat.</small>
+    <details><summary>Supported files</summary>
+      {daily?<p>Text, Markdown, CSV or TSV up to 256 KB. Preview text from DOCX, simple single-sheet XLSX{pdfReader?' or searchable PDF':''} up to 4 MB.</p>:
+        <p>Text and Markdown up to 32 KB.</p>}
+    </details>
     {daily&&!work.closed&&!copy&&<button className="quiet" onClick={()=>review({name:'Reference.txt',text:''})}>Add a public reference or excerpt</button>}
     {copy&&!work.closed&&<>
       <p>Check this text before saving. Formatting and numbers may differ. Remove anything you don’t need. Include the source URL for a reference. Links are never fetched.</p>
