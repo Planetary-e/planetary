@@ -155,6 +155,9 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     private func openWindow() {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
+        #if DAILY && SMOKE
+        config.userContentController.add(self, name: "testFilePicker")
+        #endif
         #if DAILY
         config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "planetaryPDF")
         #endif
@@ -282,6 +285,10 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
             guard self.quitCheck == token else { return }
             self.quitCheck = nil
             if unfinished == false { sender.reply(toApplicationShouldTerminate: true); return }
+            #if SMOKE
+            print("Unexpected unfinished work during smoke test")
+            exit(1)
+            #else
             self.showNode()
             let alert = NSAlert()
             alert.messageText = unfinished == true ? "Quit with unfinished work?" : "Planetary couldn’t check for unfinished work."
@@ -289,6 +296,7 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
             alert.addButton(withTitle: "Keep working")
             alert.addButton(withTitle: "Quit anyway")
             sender.reply(toApplicationShouldTerminate: alert.runModal() == .alertSecondButtonReturn)
+            #endif
         }
         web.evaluateJavaScript("document.getElementById('shell')?.dataset.unfinished === 'yes'") { result, _ in
             finish(result as? Bool)
@@ -384,6 +392,13 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.isMainFrame, local(message.frameInfo.request.url), local(web.url),
               let link = message.body as? String, let url = URL(string: link) else { return }
+        #if DAILY && SMOKE
+        if message.name == "testFilePicker", CommandLine.arguments[2] == "daily-restore" {
+            // Opening the chooser needs a fresh click after the asynchronous setup.
+            web.evaluateJavaScript("document.querySelector('input[name=file]').click()")
+            return
+        }
+        #endif
         if message.name == "planetaryContributor" {
             guard link == "reveal", let contributor, FileManager.default.fileExists(atPath: contributor.path) else { return }
             #if !SMOKE
@@ -427,6 +442,13 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     }
     func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String,
                   completionHandler: @escaping (URL?) -> Void) {
+        #if DAILY && SMOKE
+        if CommandLine.arguments[2] == "daily" {
+            precondition(suggestedFilename.hasSuffix(".planetary"))
+            completionHandler(backupFixture)
+            return
+        }
+        #endif
         let panel = NSSavePanel()
         let datedCopy = suggestedFilename.range(of: #"^planetary-[0-9T.Z-]{10,32}\.planetary$"#, options: .regularExpression) != nil
         panel.nameFieldStringValue = datedCopy || ["follow-up-method.json", "planetary-tool.html", "test-request.eml"].contains(suggestedFilename) ? suggestedFilename :
@@ -436,12 +458,25 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     func webView(_ view: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters, initiatedByFrame frame: WKFrameInfo,
                  completionHandler: @escaping ([URL]?) -> Void) {
         guard local(view.url), frame.isMainFrame else { completionHandler(nil); return }
+        #if DAILY && SMOKE
+        if CommandLine.arguments[2] == "daily-restore" {
+            completionHandler([backupFixture])
+            return
+        }
+        #endif
         let panel = NSOpenPanel()
         panel.beginSheetModal(for: window) { answer in completionHandler(answer == .OK ? panel.urls : nil) }
     }
     func webView(_ view: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo,
                  completionHandler: @escaping (Bool) -> Void) {
         guard local(view.url), frame.isMainFrame else { completionHandler(false); return }
+        #if DAILY && SMOKE
+        if CommandLine.arguments[2] == "daily-restore" {
+            completionHandler(message.contains("Restore this snapshot?") &&
+                              message.contains("Projects to restore: 1 ·") && message.contains("Paused tools: 0"))
+            return
+        }
+        #endif
         let alert = NSAlert()
         alert.messageText = message
         alert.addButton(withTitle: "Cancel")

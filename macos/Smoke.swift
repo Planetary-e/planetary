@@ -4,6 +4,17 @@ import WebKit
 
 extension Planetary {
     #if DAILY
+    // Test builds only. The temporary root is created and removed by build.mjs.
+    var backupFixture: URL {
+        let parent = URL(fileURLWithPath: CommandLine.arguments[1]).resolvingSymlinksInPath().deletingLastPathComponent()
+        precondition(parent.lastPathComponent.hasPrefix("planetary-mac-"))
+        return parent.appendingPathComponent("trial.planetary")
+    }
+
+    func downloadDidFinish(_ download: WKDownload) {
+        web.evaluateJavaScript("window.fixtureSaved = true")
+    }
+
     static func smokeInstall() {
         let home = URL(fileURLWithPath: CommandLine.arguments[1]).resolvingSymlinksInPath()
         let phase = CommandLine.arguments[2]
@@ -102,8 +113,12 @@ extension Planetary {
                         "file:///tmp/owner","https://chatgpt.com/settings/usage?untrusted"] {
             browser(URL(string: invalid)!, login: !invalid.contains("chatgpt.com"))
         }
-        var samplePDF = ""
+        var samplePDF = "", recovery = ""
         #if DAILY
+        if phase == "daily-restore" {
+            recovery = try! String(contentsOf: backupFixture.appendingPathExtension("key"), encoding: .utf8)
+            precondition(recovery.count == 43)
+        }
         precondition(Self.repositorySource(URL(string: "https://github.com/Planetary-e/planetary/pull/42")!))
         precondition(!Self.repositorySource(URL(string: "https://github.com/Planetary-e/planetary/pull/42?x=1")!))
         precondition(!Self.repositorySource(URL(string: "https://example.org/Planetary-e/planetary/pull/42")!))
@@ -113,6 +128,8 @@ extension Planetary {
         samplePDF = bytes.base64EncodedString()
         precondition(Self.extractPDF(Data()) == nil)
         #endif
+        print("Starting native checks",phase)
+        fflush(stdout)
         let exercise = """
         const wait = async fn => {
           for (let i=0;i<180;i++) {
@@ -129,11 +146,31 @@ extension Planetary {
           field.dispatchEvent(new Event('input',{bubbles:true}))
         }
         if(phase.startsWith('daily')){
+          // Simulate foreground and background in the disposable WebKit session.
+          if(phase==='daily'||phase==='daily-restore'){
+            Object.defineProperty(document,'hidden',{value:false,configurable:true})
+          }
           const layer=await window.webkit.messageHandlers.planetaryPDF.postMessage(samplePDF)
           if(!layer.includes('Public sample'))throw Error('Missing PDF text')
           const project='Review Planetary public work'
           await wait(()=>document.body.textContent.includes('Public workspace'))
           await wait(()=>document.body.textContent.includes('Morning briefing'))
+          const expand=async()=> {
+            await click('Backup & recovery')
+            const summary=await wait(()=>[...document.querySelectorAll('summary')].find(x=>x.textContent==='Back up or restore'))
+            summary.click()
+          }
+          if(phase==='daily-restore'){
+            if(document.querySelector('#rail .project'))return false
+            await expand()
+            const upload=await wait(()=>document.querySelector('input[name=file]'))
+            window.webkit.messageHandlers.testFilePicker.postMessage('select')
+            await wait(()=>upload.files.length===1)
+            fill(document.querySelector('input[name=code]'),recovery)
+            await click('Review backup')
+            await wait(()=>document.body.textContent.includes('Public workspace restored'))
+            await click('Close')
+          }
           if(phase==='daily'){
             fill(await wait(()=>document.querySelector('.compose textarea')),project)
             await click('Start project')
@@ -144,6 +181,18 @@ extension Planetary {
             await click('Save update')
           }
           await wait(()=>document.body.textContent.includes('Review the public roadmap next'))
+          if(phase==='daily'){
+            await expand()
+            await click('Create encrypted backup')
+            const code=await wait(()=>document.querySelector('code[aria-label="Recovery code"]')?.textContent)
+            await click('Download encrypted backup')
+            await wait(()=>window.fixtureSaved)
+            Object.defineProperty(document,'hidden',{value:true,configurable:true})
+            document.dispatchEvent(new Event('visibilitychange'))
+            await wait(()=>!document.querySelector('code[aria-label="Recovery code"]'))
+            if(document.body.textContent.includes(code))return false
+            return code
+          }
           await click('Backup & recovery')
           await wait(()=>document.querySelector('dialog, [role=dialog]'))
           return !location.hash
@@ -253,8 +302,22 @@ extension Planetary {
         return !location.hash && eight.config.ready && eight.config.prefs.share==='nothing' &&
           eight.auth.state==='disconnected' && !eight.config.log.length && !eight.config.prefs.euros
         """
-        web.callAsyncJavaScript(exercise, arguments: ["start": start,"phase": phase,"samplePDF": samplePDF], in: nil, in: .page) { result in
+        web.callAsyncJavaScript(exercise, arguments: ["start": start,"phase": phase,"samplePDF": samplePDF,"recovery":recovery], in: nil, in: .page) { result in
+            #if DAILY
+            if phase == "daily", case .success(let value) = result, let code = value as? String, code.count == 43 {
+                precondition(self.handoffs == 0)
+                try! code.write(to: self.backupFixture.appendingPathExtension("key"), atomically: true, encoding: .utf8)
+                print("PASS · encrypted file downloaded by WebKit")
+                fflush(stdout)
+                NSApp.terminate(nil)
+                return
+            }
+            #endif
             guard case .success(let ok) = result, ok as? Bool == true, self.handoffs == (start ? 1 : 0) else {
+                if case .failure(let error) = result {
+                    let line = (error as NSError).userInfo["WKJavaScriptExceptionLineNumber"] as? Int
+                    print("Script failed on line",line ?? -1)
+                }
                 print("Mac WebKit check failed. Browser handoffs",self.handoffs)
                 exit(1)
             }
