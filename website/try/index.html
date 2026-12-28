@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff6e6">
+  <title>Try Planetary — Planetary</title>
+  <meta name="description" content="You’re organising a village print workshop. Three people have sent messages. Try one small rule that could save you from rereading every conversation.">
+  <link rel="icon" href="../planet.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="../pages.css">
+  <script defer src="../site.js"></script>
+  <script defer src="exercise.js"></script>
+</head>
+<body class="page">
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <a class="brand" href="../"><img src="../planet.svg" width="38" height="38" alt="">Planetary</a>
+    <button id="menu" aria-controls="sections" aria-expanded="false" aria-label="Menu" hidden><span></span><span></span></button>
+    <nav id="sections" aria-label="Main">
+      <a href="../#story">How it works</a>
+      <a href="../mission/">Mission</a>
+      <a href="../research/">Research</a>
+      <a href="../developers/">Developers</a>
+    </nav>
+    <a class="pill github" href="../developers/">Run locally <span aria-hidden="true">→</span></a>
+  </header>
+  <main id="content">
+    <div class="opening">
+      <div class="wrap">
+        <div>
+          <p class="label">Try Planetary</p>
+          <h1>Who’s waiting <em>on me</em><span>?</span></h1>
+          <p class="dek">You’re organising a village print workshop. Three people have sent messages. Try one small rule that could save you from rereading every conversation.</p>
+        </div>
+        <svg aria-hidden="true" class="print" viewBox="0 0 360 260" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="rotate(-10 180 130)">
+            <rect x="48" y="46" width="247" height="164" rx="10" class="sea"/>
+            <rect x="63" y="58" width="247" height="164" rx="10" class="gold"/>
+            <path d="M67 68L182 152Q187 156 192 152L306 68M70 213L154 134M303 213L219 134" class="line"/>
+          </g>
+          <circle cx="277" cy="64" r="47" class="sun"/>
+          <path d="M257 65L272 80L298 48" stroke="#fff6e6" fill="none" stroke-width="8"/>
+        </svg>
+      </div>
+    </div>
+    <div class="wrap reading">
+      <nav class="contents" aria-label="On this page">
+        <p class="label">On this page</p>
+        <a href="#messages">Three messages</a>
+        <a href="#sort">Try a rule</a>
+        <a href="#project">How the app learns</a>
+      </nav>
+      <article>
+        <section id="messages">
+          <h2>Three messages</h2>
+          <p><strong>You, to Ada</strong> · “I owe you the workshop poster. I’ll send it tomorrow.”</p>
+          <p><strong>Ben, to you</strong> · “I’ll send you the printing budget on Friday.”</p>
+          <p><strong>Cy, to you</strong> · “I’ve started the drawing I promised. Still working on it.”</p>
+        </section>
+        <section id="sort">
+          <h2>Try a rule</h2>
+          <p>Cy has sent an update. Do you want updates like this to stay on your waiting list or go into a separate pile for review?</p>
+          <div class="exercise" hidden>
+            <fieldset>
+              <legend>When someone reports progress</legend>
+              <label><input type="radio" name="progress" value="open" checked>Keep the commitment open</label>
+              <label><input type="radio" name="progress" value="review">Set it aside for review</label>
+            </fieldset>
+            <div role="status" aria-atomic="true">
+              <h3>Waiting on me</h3>
+              <ul><li>Ada · Workshop poster</li></ul>
+              <h3>I’m waiting on</h3>
+              <ul id="waiting"><li>Ben · Printing budget</li></ul>
+              <div id="review" hidden><h3>For review</h3><ul></ul></div>
+              <p class="summary"></p>
+            </div>
+            <button class="pill primary" type="button" id="received">Mark drawing received</button>
+            <small>Fictional browser exercise. Nothing is sent or saved. Reload to reset.</small>
+          </div>
+          <noscript><p>With the first rule you’re waiting on Ben and Cy. With the second, Cy’s update moves to review. Enable JavaScript to try it here.</p></noscript>
+          <p>Try marking the drawing received, then switch the rule. A confirmed delivery stays settled. Undo the delivery and the current rule applies again.</p>
+        </section>
+        <section id="project">
+          <h2>How the app learns</h2>
+          <p>This page illustrates the rule with fixed messages and no AI. In the Alpha 10 workspace preview, you can teach a project from your own decisions using fictional examples.</p>
+          <ol>
+            <li>Enter “I owe Ada the draft” and “Ben owes me a budget” separately. Review and save each one. Ask “Who is waiting on me, and who am I waiting on?”</li>
+            <li>For both people choose <strong>Update → Progress update · Keep open</strong>. Enable learning under <strong>How I sort follow-ups</strong>. Review the proposed rule before choosing <strong>Use in this project</strong>.</li>
+            <li>Add “Cy owes me a drawing” with a progress update. Try “Review progress updates”, check the proposed change and approve it. You can restore the old rule or disable it.</li>
+          </ol>
+          <p>The preview keeps this list on the device for up to seven days. It’s separate from portable project backups. The <a href="../developers/">local network demo</a> is a different exercise for trying an invitation between two people.</p>
+        </section>
+      </article>
+    </div>
+    <div class="turn"><a href="../resonance/">How a tool can travel <span aria-hidden="true">→</span></a></div>
+  </main>
+  <footer>
+    <a class="brand" href="../"><img src="../planet.svg" alt="" width="34" height="34">Planetary</a>
+    <a href="../mission/">Mission</a>
+    <a href="../developers/#contribute">Contribute</a>
+    <a href="../privacy/">Privacy principles</a>
+    <a href="https://github.com/Planetary-e/planetary/blob/main/LICENSE">MIT License</a>
+  </footer>
+</body>
+</html>

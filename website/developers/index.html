@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff6e6">
+  <title>Developers — Planetary</title>
+  <meta name="description" content="Try a collaboration on one computer. You’ll play two neighbours and a guest who answers by email. No model, account or real mailbox is needed.">
+  <link rel="icon" href="../planet.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="../pages.css">
+  <script defer src="../site.js"></script>
+</head>
+<body class="page">
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <a class="brand" href="../"><img src="../planet.svg" width="38" height="38" alt="">Planetary</a>
+    <button id="menu" aria-controls="sections" aria-expanded="false" aria-label="Menu" hidden><span></span><span></span></button>
+    <nav id="sections" aria-label="Main">
+      <a href="../#story">How it works</a>
+      <a href="../mission/">Mission</a>
+      <a href="../research/">Research</a>
+      <a href="../developers/" aria-current="page">Developers</a>
+    </nav>
+    <a class="pill github" href="../try/">Try it <span aria-hidden="true">→</span></a>
+  </header>
+  <main id="content">
+    <div class="opening">
+      <div class="wrap">
+        <div>
+          <p class="label">Developers</p>
+          <h1>Run a little <em>network</em><span>.</span></h1>
+          <p class="dek">Try a collaboration on one computer. You’ll play two neighbours and a guest who answers by email. No model, account or real mailbox is needed.</p>
+        </div>
+        <svg aria-hidden="true" class="print" viewBox="0 0 360 260" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M56 31H308Q326 31 326 49V192H38V49Q38 31 56 31Z"/>
+          <path d="M52 48H312V176H52Z" class="cream"/>
+          <path d="M38 192H326L354 219Q354 233 339 233H24Q9 233 9 219Z" class="sea"/>
+          <path d="M139 206H225L233 219H132Z" class="blue"/>
+          <circle cx="181" cy="111" r="51" class="sun"/>
+          <ellipse cx="181" cy="111" rx="85" ry="17" class="line" transform="rotate(-26 181 111)"/>
+          <circle cx="246" cy="69" r="9" class="gold"/>
+        </svg>
+      </div>
+    </div>
+    <div class="wrap reading">
+      <nav class="contents" aria-label="On this page">
+        <p class="label">On this page</p>
+        <a href="#setup">Start the demo</a>
+        <a href="#rehearsal">Find a meeting space</a>
+        <a href="#contribute">Make a contribution</a>
+      </nav>
+      <article>
+        <section id="setup">
+          <h2>Start the demo</h2>
+          <p>Use a computer with Git, Node.js 24.15 or later in the 24 series, npm and the OpenSSL command-line tool. The first setup downloads the source and dependencies. The exercise itself runs locally.</p>
+          <pre><code>git clone https://github.com/Planetary-e/planetary.git
+        cd planetary
+        npm ci --ignore-scripts
+        npm run demo</code></pre>
+          <p>Open the launcher file printed in your terminal. Keep it private. Its links contain temporary credentials. Open Alex, Lee and Sam in separate browser tabs. Use fictional material throughout.</p>
+        </section>
+        <section id="rehearsal">
+          <h2>Find a meeting space</h2>
+          <ol>
+            <li><strong>As Lee,</strong> publish the sample venue offer. Check what someone looking for a space will see.</li>
+            <li><strong>As Alex,</strong> start a project, find the offer and invite Lee to connect.</li>
+            <li><strong>As Lee,</strong> accept. Switch back to Alex to review the request and send it. Notice that accepting the connection alone didn’t send the task.</li>
+            <li><strong>As Sam,</strong> open the test inbox. Decide whether to connect before receiving a visit invitation. Sam can take part without a Planetary installation.</li>
+          </ol>
+          <p>Stop the demo with <strong>Ctrl+C</strong> in the terminal. The default exercise runs without a Resonance checkout. <a href="../resonance/#integration">Add Resonance discovery</a> when you’re ready to compare how a match is found.</p>
+        </section>
+        <section id="contribute">
+          <h2>Make a contribution</h2>
+          <p>Start with something you noticed in the rehearsal. Was it clear what Lee agreed to? Could Sam say no without losing access to useful information? A small, reproducible example is a useful first contribution.</p>
+          <p>Fork <a href="https://github.com/Planetary-e/planetary">Planetary on GitHub ↗</a> and branch from main. From the repository root, run these checks with Python 3.10 or later, then run tests for the behaviour you changed.</p>
+          <pre><code>python3 scripts/check.py
+        git diff --check</code></pre>
+          <p>Describe the goal, the steps to reproduce it and the limitations in English. Use fictional examples and keep access links, credentials and private conversations out of the change. Transport changes belong in <a href="https://github.com/Planetary-e/resonance">Resonance on GitHub ↗</a>.</p>
+        </section>
+      </article>
+    </div>
+    <div class="turn"><a href="../research/">Read the evidence <span aria-hidden="true">→</span></a></div>
+  </main>
+  <footer>
+    <a class="brand" href="../"><img src="../planet.svg" alt="" width="34" height="34">Planetary</a>
+    <a href="../mission/">Mission</a>
+    <a href="../developers/#contribute">Contribute</a>
+    <a href="../privacy/">Privacy principles</a>
+    <a href="https://github.com/Planetary-e/planetary/blob/main/LICENSE">MIT License</a>
+  </footer>
+</body>
+</html>

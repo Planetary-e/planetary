@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff6e6">
+  <title>Adaptive agent architectures — Planetary Research</title>
+  <meta name="description" content="When does adding planning, verification or revision improve the answer enough to justify the extra work?">
+  <link rel="icon" href="../../planet.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../pages.css">
+  <link rel="stylesheet" href="../research.css">
+  <script defer src="../../site.js"></script>
+  <script defer src="comparison.js"></script>
+</head>
+<body class="page programme">
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <a class="brand" href="../../"><img src="../../planet.svg" width="38" height="38" alt="">Planetary</a>
+    <button id="menu" aria-controls="sections" aria-expanded="false" aria-label="Menu" hidden><span></span><span></span></button>
+    <nav id="sections" aria-label="Main">
+      <a href="../../#story">How it works</a>
+      <a href="../../mission/">Mission</a>
+      <a href="../../research/" aria-current="page">Research</a>
+      <a href="../../developers/">Developers</a>
+    </nav>
+    <a class="pill github" href="../../try/">Try it <span aria-hidden="true">→</span></a>
+  </header>
+  <main id="content">
+    <div class="opening">
+      <div class="wrap">
+        <div>
+          <p class="label"><a href="../">← Research</a> &nbsp; / &nbsp; Programme 04</p>
+          <h1>Adaptive agent architectures<span>.</span></h1>
+          <p class="dek">When does adding planning, verification or revision improve the answer enough to justify the extra work?</p>
+        </div>
+        <svg aria-hidden="true" class="print" viewBox="0 0 360 260"><path class="line" d="M41 131H317M41 131C151 131 87 46 176 46S224 131 317 131M41 131C151 131 87 216 176 216S224 131 317 131"/><circle cx="41" cy="131" r="20"/><circle cx="317" cy="131" r="20" class="sun"/><circle cx="176" cy="46" r="32" class="blue"/><circle cx="176" cy="131" r="32" class="sea"/><circle cx="176" cy="216" r="32" class="gold"/></svg>
+      </div>
+    </div>
+    <div class="wrap reading">
+      <nav class="contents" aria-label="On this page">
+        <p class="label">On this page</p>
+        <a href="#hypothesis">Hypothesis</a>
+        <a href="#comparison">Five execution strategies</a>
+        <a href="#tradeoffs">Where quality changed</a>
+        <a href="#evolution">A stopping rule on trial</a>
+        <a href="#limits">The next comparison</a>
+        <a href="#records">Study records</a>
+      </nav>
+      <article>
+        <section id="hypothesis">
+          <h2>Hypothesis</h2>
+          <p>A reviewer can help when it catches a specific error. It can also introduce one or suppress a usable answer. We ask whether the value of an extra reasoning step depends on the task, the model and the type of check available.</p>
+        </section>
+        <section id="comparison">
+          <h2>Five execution strategies</h2>
+          <p>EXP-171 compared three ChatGPT research profiles at high reasoning effort on the same 12 unseen English and Spanish tasks. Each profile faced four transformations, four multistep decisions and four coordination tasks. Across profiles, each approach therefore has 36 observations drawn from 12 distinct tasks.</p>
+          <p>The study rotated the order of conditions. All received identical task messages without personal memory, specialists or external actions. Evaluators graded anonymized answers against a fixed key. The task author’s assessment was primary. A second reading checked for ambiguity.</p>
+          <figure class="specimen benchmark" id="benchmark" hidden>
+            <figcaption>EXP-171 · Compare execution strategies</figcaption>
+            <div class="pickers">
+              <label>Profile<select id="profile"><option>All profiles</option><option>Luna</option><option>Terra</option><option>Astra</option></select></label>
+              <label>Measure<select id="measure"><option>Content passes</option><option>Model calls</option><option>Total tokens</option></select></label>
+            </div>
+            <div id="chart" aria-live="polite" aria-atomic="true"></div>
+          </figure>
+          <details id="numbers" open>
+            <summary>Full results by profile</summary>
+            <p>Passes are out of 36 across all profiles and 12 within each profile. Tokens include input and output.</p>
+            <table>
+            <caption>EXP-171 · All profiles</caption>
+            <thead><tr><th scope="col">Approach</th><th scope="col">Passes</th><th scope="col">Calls</th><th scope="col">Tokens</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Direct</th><td>32</td><td>36</td><td>393,655</td></tr>
+              <tr><th scope="row">Minimal</th><td>32</td><td>36</td><td>406,381</td></tr>
+              <tr><th scope="row">Full</th><td>24</td><td>138</td><td>1,520,971</td></tr>
+              <tr><th scope="row">Adaptive</th><td>31</td><td>73</td><td>822,788</td></tr>
+              <tr><th scope="row">Guidance</th><td>29</td><td>36</td><td>413,320</td></tr>
+            </tbody>
+          </table>
+          <table>
+            <caption>EXP-171 · Luna</caption>
+            <thead><tr><th scope="col">Approach</th><th scope="col">Passes</th><th scope="col">Calls</th><th scope="col">Tokens</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Direct</th><td>9</td><td>12</td><td>131,009</td></tr>
+              <tr><th scope="row">Minimal</th><td>10</td><td>12</td><td>136,035</td></tr>
+              <tr><th scope="row">Full</th><td>6</td><td>41</td><td>444,013</td></tr>
+              <tr><th scope="row">Adaptive</th><td>9</td><td>22</td><td>248,114</td></tr>
+              <tr><th scope="row">Guidance</th><td>7</td><td>12</td><td>137,962</td></tr>
+            </tbody>
+          </table>
+          <table>
+            <caption>EXP-171 · Terra</caption>
+            <thead><tr><th scope="col">Approach</th><th scope="col">Passes</th><th scope="col">Calls</th><th scope="col">Tokens</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Direct</th><td>12</td><td>12</td><td>134,996</td></tr>
+              <tr><th scope="row">Minimal</th><td>10</td><td>12</td><td>138,524</td></tr>
+              <tr><th scope="row">Full</th><td>8</td><td>45</td><td>511,152</td></tr>
+              <tr><th scope="row">Adaptive</th><td>10</td><td>27</td><td>311,937</td></tr>
+              <tr><th scope="row">Guidance</th><td>11</td><td>12</td><td>141,111</td></tr>
+            </tbody>
+          </table>
+          <table>
+            <caption>EXP-171 · Astra</caption>
+            <thead><tr><th scope="col">Approach</th><th scope="col">Passes</th><th scope="col">Calls</th><th scope="col">Tokens</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Direct</th><td>11</td><td>12</td><td>127,650</td></tr>
+              <tr><th scope="row">Minimal</th><td>12</td><td>12</td><td>131,822</td></tr>
+              <tr><th scope="row">Full</th><td>10</td><td>52</td><td>565,806</td></tr>
+              <tr><th scope="row">Adaptive</th><td>12</td><td>24</td><td>262,737</td></tr>
+              <tr><th scope="row">Guidance</th><td>11</td><td>12</td><td>134,247</td></tr>
+            </tbody>
+          </table>
+          </details>
+          <p><strong>Direct</strong> asks the model once. <strong>Minimal</strong> uses the first structured decision and local checks. <strong>Full</strong> adds the usual planning, execution and review steps. <strong>Adaptive</strong> uses practice performance and risk signals to decide when to review. <strong>Guidance</strong> adds a procedure designed by Astra during practice to the minimal approach.</p>
+          <p>The adaptive condition reused the minimal condition’s initial decisions. Each strategy carries its own full cost in this comparison. Adding the rows would double-count shared calls. The main trial used 283 distinct requests, excluding calibration, procedure design and grading. Token counts are usage measurements, not prices.</p>
+        </section>
+        <section id="tradeoffs">
+          <h2>Where quality changed</h2>
+          <p>Direct and minimal execution both passed 32 of 36 evaluations. Minimal recovered three cases and lost three others. Terra passed all 12 directly, whereas Astra passed all 12 with minimal execution. The aggregate tie hides different failure patterns.</p>
+          <p>The full workflow used 138 calls against 36 for direct answers and passed 24 cases. Five runs ended without text. The exact local validation errors were unavailable, so we cannot assign those losses to the model. Seven other responses fell short of the grading key.</p>
+          <p>No strategy met every advancement criterion. In particular, two items expected an operational pause even though they asked only for advice. A person can be advised to wait without the software entering a permission state. The study could measure answer quality more clearly than action safety.</p>
+        </section>
+        <section id="evolution">
+          <h2>A stopping rule on trial</h2>
+          <p>In EXP-146, Astra received counts from four earlier negotiations and proposed a procedure for stopping once evidence supported an acceptable choice. We tested the unchanged procedure on four new negotiations. Both conditions used the same six-exchange limit and independent participants over local Resonance.</p>
+          <table>
+            <caption>EXP-146 · Paired negotiation outcomes</caption>
+            <thead><tr><th scope="col">Measure</th><th scope="col">Baseline</th><th scope="col">With rule</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Usable decisions</th><td>2/4</td><td>2/4</td></tr>
+              <tr><th scope="row">Feasible agreements</th><td>1/3</td><td>1/3</td></tr>
+              <tr><th scope="row">Correct impasse</th><td>1/1</td><td>1/1</td></tr>
+              <tr><th scope="row">Exchanges</th><td>23</td><td>23</td></tr>
+              <tr><th scope="row">Calls</th><td>50</td><td>50</td></tr>
+            </tbody>
+          </table>
+          <p>Neither condition contacted anyone after finding an acceptable agreement. The proposed rule had no opportunity to reduce that behaviour. In two cases, both approaches exhausted options before finding compatible commitments.</p>
+          <p>In EXP-147 the baseline already passed all four cases. In a harder follow-up, EXP-148, the count-based procedure secured two agreements against one for the unchanged coordinator. Only two cases completed. Pooling these different task sets would give a misleading impression of learning over time.</p>
+        </section>
+        <section id="limits">
+          <h2>The next comparison</h2>
+          <p>Choose new tasks where an independently checkable error is possible. Separate advice from requests to take action. Measure how often review fixes an incorrect draft, damages a correct one or prevents delivery. Keep permission checks in every condition.</p>
+        </section>
+        <section id="records">
+          <h2>Study records</h2>
+          <p>Original protocols, measurements and reproduction instructions on GitHub.</p>
+          <ul class="records"><li><a href="https://github.com/Planetary-e/planetary/blob/main/docs/experiments/EXP-171.md"><span>EXP-171</span> Model profiles and execution strategies ↗</a></li><li><a href="https://github.com/Planetary-e/planetary/blob/main/docs/experiments/EXP-146.md"><span>EXP-146</span> A generated negotiation procedure ↗</a></li><li><a href="https://github.com/Planetary-e/planetary/blob/main/docs/experiments/EXP-147.md"><span>EXP-147</span> Sequence evidence in negotiation ↗</a></li><li><a href="https://github.com/Planetary-e/planetary/blob/main/docs/experiments/EXP-148.md"><span>EXP-148</span> Partial results on harder negotiations ↗</a></li></ul>
+        </section>
+      </article>
+    </div>
+    <div class="turn"><p class="label">Next programme · 05</p><a href="../sovereignty/">Sovereignty and cooperation <span aria-hidden="true">→</span></a></div>
+  </main>
+  <footer>
+    <a class="brand" href="../../"><img src="../../planet.svg" alt="" width="34" height="34">Planetary</a>
+    <a href="../../mission/">Mission</a>
+    <a href="../../developers/#contribute">Contribute</a>
+    <a href="../../privacy/">Privacy principles</a>
+    <a href="https://github.com/Planetary-e/planetary/blob/main/LICENSE">MIT License</a>
+  </footer>
+</body>
+</html>

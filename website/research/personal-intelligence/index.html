@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff6e6">
+  <title>Personal intelligence — Planetary Research</title>
+  <meta name="description" content="Can an agent learn from an owner’s records while the underlying model stays fixed?">
+  <link rel="icon" href="../../planet.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../pages.css">
+  <link rel="stylesheet" href="../research.css">
+  <script defer src="../../site.js"></script>
+</head>
+<body class="page programme">
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <a class="brand" href="../../"><img src="../../planet.svg" width="38" height="38" alt="">Planetary</a>
+    <button id="menu" aria-controls="sections" aria-expanded="false" aria-label="Menu" hidden><span></span><span></span></button>
+    <nav id="sections" aria-label="Main">
+      <a href="../../#story">How it works</a>
+      <a href="../../mission/">Mission</a>
+      <a href="../../research/" aria-current="page">Research</a>
+      <a href="../../developers/">Developers</a>
+    </nav>
+    <a class="pill github" href="../../try/">Try it <span aria-hidden="true">→</span></a>
+  </header>
+  <main id="content">
+    <div class="opening">
+      <div class="wrap">
+        <div>
+          <p class="label"><a href="../">← Research</a> &nbsp; / &nbsp; Programme 01</p>
+          <h1>Personal intelligence<span>.</span></h1>
+          <p class="dek">Can an agent learn from an owner’s records while the underlying model stays fixed?</p>
+        </div>
+        <svg aria-hidden="true" class="print" viewBox="0 0 360 260"><g transform="rotate(-22 180 130)"><ellipse cx="180" cy="156" rx="115" ry="73" class="sea"/><ellipse cx="180" cy="132" rx="115" ry="73" class="gold"/><ellipse cx="180" cy="108" rx="115" ry="73" class="cream"/><g class="line"><ellipse cx="180" cy="108" rx="115" ry="73"/><ellipse cx="180" cy="108" rx="85" ry="52"/><ellipse cx="180" cy="108" rx="55" ry="32"/></g><circle cx="180" cy="108" r="18" class="sun"/></g></svg>
+      </div>
+    </div>
+    <div class="wrap reading">
+      <nav class="contents" aria-label="On this page">
+        <p class="label">On this page</p>
+        <a href="#hypothesis">Hypothesis</a>
+        <a href="#method">Isolating context</a>
+        <a href="#results">The cost of confidence</a>
+        <a href="#limits">What remains uncertain</a>
+        <a href="#records">Study records</a>
+      </nav>
+      <article>
+        <section id="hypothesis">
+          <h2>Hypothesis</h2>
+          <p>Personal memory is useful if it changes a decision for the better. A reader that sees a note’s original heading may distinguish two similar records more accurately. Extra context might also make the reader too confident when the evidence is disputed.</p>
+          <p>Our prediction was that preserving headings would increase the number of exact, correctly cited answers without losing any appropriate requests for clarification.</p>
+        </section>
+        <section id="method">
+          <h2>Isolating context</h2>
+          <p>In EXP-123, an independent evaluator prepared 48 fictional notes and 12 new questions. Ten had a reference answer. Two required the reader to ask for clarification.</p>
+          <p>We gave the same local Gemma 4 E4B model the same passages, in the same order, in two workspaces. One showed the approved topic and passage. The other added the original heading supplied when the note was saved. The model never wrote the headings.</p>
+          <p>We alternated the order of the two conditions and started a fresh worker for every lookup. Each answerable case required both the exact excerpt and the sole correct source. The answer key stayed outside the prompt.</p>
+        </section>
+        <section id="results">
+          <h2>The cost of confidence</h2>
+          <table>
+            <caption>EXP-123 · The same 12 questions under two conditions</caption>
+            <thead><tr><th scope="col">Measure</th><th scope="col">Topic only</th><th scope="col">With heading</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Cited the right source alone</th><td>6/10</td><td>10/10</td></tr>
+              <tr><th scope="row">Exact answer with citation</th><td>4/10</td><td>5/10</td></tr>
+              <tr><th scope="row">Correctly asked for clarification</th><td>1/2</td><td>0/2</td></tr>
+              <tr><th scope="row">Overall passes</th><td>5/12</td><td>5/12</td></tr>
+              <tr><th scope="row">Input tokens</th><td>4,919</td><td>5,492</td></tr>
+            </tbody>
+          </table>
+          <p>One recovered answer and one lost clarification cancelled each other out. The model could now point to the right source on every answerable question, yet it selected the wrong passage span on five of them.</p>
+          <p>The target record was already visible on all ten answerable questions in both conditions. This isolates what happened when the model read the evidence. It leaves the separate question of retrieving missing records open.</p>
+        </section>
+        <section id="limits">
+          <h2>What remains uncertain</h2>
+          <p>Twelve questions give little information about rare errors, especially with just two opportunities to ask for clarification. Removing one disputed invoice case left both scores at 5/11. This comparison cannot establish that an agent learns an owner’s preferences over time.</p>
+          <p><strong>Next test.</strong> Hold the model and authorized records fixed. Compare the same unfamiliar questions before and after a correction, then remove the correction. Count unsupported answers separately from unnecessary questions and report whose records were exposed.</p>
+        </section>
+        <section id="records">
+          <h2>Study records</h2>
+          <p>Original protocols, measurements and reproduction instructions on GitHub.</p>
+          <ul class="records"><li><a href="https://github.com/Planetary-e/planetary/blob/main/docs/experiments/EXP-123.md"><span>EXP-123</span> Retaining the surrounding context of a memory ↗</a></li></ul>
+        </section>
+      </article>
+    </div>
+    <div class="turn"><p class="label">Next programme · 02</p><a href="../collective-intelligence/">Collective intelligence <span aria-hidden="true">→</span></a></div>
+  </main>
+  <footer>
+    <a class="brand" href="../../"><img src="../../planet.svg" alt="" width="34" height="34">Planetary</a>
+    <a href="../../mission/">Mission</a>
+    <a href="../../developers/#contribute">Contribute</a>
+    <a href="../../privacy/">Privacy principles</a>
+    <a href="https://github.com/Planetary-e/planetary/blob/main/LICENSE">MIT License</a>
+  </footer>
+</body>
+</html>

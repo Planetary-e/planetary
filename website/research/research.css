@@ -1,0 +1,71 @@
+.institute .opening h1 { font-size: clamp(58px,6.1vw,94px); text-wrap: pretty; max-width: 10em }
+.institute .opening .wrap, .programme .opening .wrap { padding-block: clamp(38px,5vw,84px) }
+.directory { padding-block: clamp(50px,5.6vw,90px) }
+.directory section { scroll-margin-top: 40px }
+.directory section + section { margin-top: clamp(62px,8vw,130px) }
+.directory h2 { font-size: clamp(42px,4.2vw,68px); margin-bottom: 36px }
+.programme-list { border-top: 1px solid var(--ink) }
+.programme-list a {
+  display: grid; align-items: center; grid-template-columns: 35px 120px 1fr 44px;
+  padding: 28px 8px; gap: clamp(15px,3vw,54px); border-bottom: 1px solid var(--line);
+}
+.programme-list a:hover { background-color: #faf2df; text-decoration: none }
+.programme-list a:hover .arrow { transform: translateX(6px) }
+.programme-list .number { font-size: 15px; color: var(--rust); font-variant-numeric: tabular-nums }
+.programme-list .print { width: 100%; height: auto }
+.programme-list h3, .findings h3 { font: 400 clamp(30px,2.6vw,42px)/1.07 var(--serif); letter-spacing: -.04em }
+.programme-list p { max-width: 36em; margin-top: 8px }
+.arrow { font-size: 32px; transition: transform .18s }
+.findings { display: grid; gap: 5%; grid-template-columns: repeat(3,1fr) }
+.findings article { display: flex; align-items: start; flex-direction: column; border-top: 1px solid var(--ink); padding-top: 22px }
+.findings h3 { font-size: clamp(29px,2.2vw,36px) }
+.findings .link { margin-top: auto }
+.findings p:not(.label) { margin-bottom: 22px }
+.research-note { display: grid; grid-template-columns: 1fr 1.65fr; gap: 8%; padding-block: 4rem 1rem; border-top: 1px solid var(--ink) }
+.research-note a { text-decoration: underline; text-underline-offset: .18em }
+.programme .opening h1 { font-size: clamp(54px,5.6vw,86px); max-width: 12em; overflow-wrap: anywhere }
+.programme .turn .label { color: #ffbf9b }
+.programme .reading h2 { text-wrap: pretty }
+.programme .contents a { line-height: 1.4 }
+.programme .reading th[scope=row] { font-weight: 400 }
+.specimen { margin: 30px 0; padding: 26px; background: #f5efdf; border-radius: 12px }
+.specimen figcaption { color: var(--rust); font-size: 15px; font-weight: 600 }
+.specimen ol { margin-bottom: 0 }
+.specimen ol li { font-size: 17px }
+.reading .records { padding: 0; list-style: none }
+.reading .records li { margin: 0; border-bottom: 1px solid var(--line) }
+.reading .records a { display: block; padding-block: 13px; font-size: 16px; text-decoration: none }
+.records span { color: var(--rust); font-size: 14px; margin-right: 1em; white-space: nowrap }
+.pickers { display: flex; gap: 1em; margin: 1em 0; flex-wrap: wrap }
+.pickers label { display: grid; background: none; padding: 0; cursor: default; gap: 4px; flex: 1 1 135px; font-size: 14px }
+.pickers label:hover, .pickers label:has(:checked) { border-color: transparent; background: none }
+.pickers select:focus-visible { outline: 3px solid #3476cf; outline-offset: 3px }
+.pickers label:has(:focus-visible) { outline: none }
+.pickers select { font-family: inherit; font-size: 16px; line-height: 1.35; border: 1px solid #aba38e; border-radius: 7px; color: var(--ink); background: var(--paper); padding: 10px 6px; cursor: pointer }
+#chart p { font-size: 15px; margin-block: 24px 12px }
+.series { display: grid; align-items: center; grid-template-columns: 5.4em 1fr 5.7em; gap: 6px; font-size: 16px; padding-block: 5px }
+.series strong { font-variant-numeric: tabular-nums; text-align: right }
+.bar { display: block; background: #ded8c9; border-radius: 3px }
+.bar span { display: block; height: 14px; background: var(--ocean); border-radius: inherit }
+#numbers { margin-block: 1em 2em }
+#numbers summary { cursor: pointer; font-weight: 550; padding: 12px 0; border-block: 1px solid var(--line) }
+#numbers[open] summary { margin-bottom: 14px }
+@media (max-width: 800px) {
+  .institute .opening h1, .programme .opening h1 { font-size: clamp(40px,10.6vw,64px) }
+  .institute .opening .wrap, .programme .opening .wrap { padding-block: 28px 22px }
+  .programme .opening .print, .institute .opening .print { width: min(45vw,190px) }
+  .findings, .research-note { grid-template-columns: 1fr; gap: 28px }
+  .research-note h2 { margin: 0 }
+  .programme-list a { grid-template-columns: 1fr 40px; padding: 18px 0 24px; gap: 8px }
+  .programme-list a div { grid-column: 1 / -1 }
+  .programme-list .number { grid-area: 1/1; margin-left: 78px }
+  .programme-list .print { grid-area: 1/1; width: 66px }
+  .programme-list .arrow { grid-area: 1/2; text-align: right }
+  .programme .contents { display: grid; grid-template-columns: 1fr; gap: 0 }
+  .programme .contents .label { margin-bottom: 8px }
+  .specimen { padding: 17px }
+  #numbers :is(td,th) { font-size: clamp(12px,3.55vw,16px); padding-inline: 1px }
+  .series { font-size: 14px }
+  .programme .reading h2 { overflow-wrap: anywhere }
+}
+@media (prefers-reduced-motion: reduce) { .arrow { transition: none } }
