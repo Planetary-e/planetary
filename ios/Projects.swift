@@ -83,6 +83,9 @@ struct Projects: View {
             guard phase == .active, !started else { return }
             do {
                 if CommandLine.arguments.contains("--seed-phone"), try store.read().isEmpty {
+                    #if AGENT_TEST
+                    try await NativeTrial.shared.offer()
+                    #endif
                     let one = try store.create("Prepare developer outreach")
                     let two = try store.edit(one, .outcome("A helpful public example"))
                     let three = try store.edit(two, .add("Check the contribution guide"))
@@ -122,7 +125,7 @@ struct Projects: View {
                 } header: {
                     Text("Projects").font(.title2.bold()).textCase(nil).foregroundStyle(.primary)
                 } footer: {
-                    Text("Public or fictional material only. This preview has no phone recovery.")
+                    Text("Use public or fictional material only. Projects on this iPhone have no backup.")
                 }
                 #if targetEnvironment(simulator)
                 if CommandLine.arguments.contains("--workspace") {
@@ -157,7 +160,7 @@ struct Projects: View {
                         Button { selected = .phone(row.id) } label: {
                             Label {
                                 Text(row.goal).font(.headline).lineLimit(3)
-                                Text(row.tasks.first(where: { !$0.done })?.text ?? row.journal.last ?? "No open steps")
+                                Text(row.tasks.first(where: { !$0.done })?.text ?? row.journal.last ?? (row.criterion.isEmpty ? "Goal saved · No steps yet" : row.criterion))
                                     .font(.subheadline).foregroundStyle(Color(uiColor: .label).opacity(0.7)).lineLimit(2)
                             } icon: { Image(systemName: "iphone") }
                         }
@@ -175,7 +178,7 @@ struct Projects: View {
                         Section {
                             Label("This iPhone", systemImage: "iphone")
                         } footer: {
-                            Text("This project stays on your phone. A Mac session can only edit the project you opened there.")
+                            Text("This project stays on your iPhone. Saving a goal here won’t start the Mac agent or send it to ChatGPT.")
                         }
                         if failed { Text("Couldn’t save. Check the available space and reopen your projects.") }
                     }
@@ -183,7 +186,7 @@ struct Projects: View {
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) { Button("Cancel") { creating = false } }
                         ToolbarItem(placement: .confirmationAction) {
-                            Button("Create") { create() }
+                            Button("Save goal") { create() }
                                 .disabled(!valid(goal.trimmingCharacters(in: .whitespacesAndNewlines), limit: 600))
                         }
                     }
@@ -206,7 +209,13 @@ private struct LocalProject: View {
                             tasks: row.tasks, entries: row.journal) { action in
                     do { item = try store.edit(row, action); return true }
                     catch { failed = true; return false }
-                } extras: { EmptyView() }
+                } extras: {
+                    Section {
+                        Label("Saved on this iPhone", systemImage: "iphone")
+                        Text("No agent is working on this goal. Updates are saved as notes.")
+                            .font(.subheadline).foregroundStyle(.secondary)
+                    }
+                }
             } else {
                 ContentUnavailableView("Project unavailable", systemImage: "lock")
             }
@@ -289,10 +298,10 @@ struct ProjectPage<Extras: View>: View {
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) {
             HStack {
-                TextField(entries.count < 12 ? "Write an update" : "Update limit reached", text: $entry, axis: .vertical)
+                TextField(entries.count < 12 ? "Add a project note" : "Update limit reached", text: $entry, axis: .vertical)
                     .textFieldStyle(.roundedBorder).lineLimit(1...4).disabled(entries.count >= 12)
-                Button { submit(.record(entry)) } label: { Image(systemName: "arrow.up.circle.fill").font(.largeTitle) }
-                    .accessibilityLabel("Save update").disabled(!valid(entry) || entries.count >= 12)
+                Button("Save note") { submit(.record(entry)) }
+                    .disabled(!valid(entry) || entries.count >= 12)
             }.padding().background(.bar)
         }
         .disabled(sending)

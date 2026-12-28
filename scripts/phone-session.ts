@@ -15,9 +15,10 @@ const [set,id,mode]=process.argv.slice(2)
 assert.match(set,/^\/private\/tmp\/planetary-seven-mobile\.[a-zA-Z0-9]{8}\/set$/)
 assert.equal(realpathSync(set),set)
 assert.match(id,/^[A-F0-9-]{36}$/)
-assert(['--development','--interactive','--projects'].includes(mode))
+assert(['--development','--interactive','--projects','--agent'].includes(mode))
 const exercise=mode==='--development'
-const trial=mode==='--projects'
+const agentTrial=mode==='--agent'
+const trial=mode==='--projects'||agentTrial
 const app='org.planetary.preview.offline'
 const hub=mode==='--interactive'&&existsSync(join(set,'created'))
 if(hub)assert.equal(readFileSync(join(set,'created'),'utf8'),id)
@@ -58,6 +59,8 @@ const now=Date.now()
 const state=await change(fresh(now,true),{kind:'new',goal:'Improve the public Planetary workspace',criterion:''},
   now,new AbortController().signal)
 const selected=state.selected!
+if(agentTrial)book.saveWorkspace(state)
+const fixture=agentTrial?await (await import('../tests/phone-agent-fixture.ts')).phoneFixture(book):undefined
 const other='Draft a separate developer invitation'
 book.saveWorkspace(exercise?state:await change(state,{kind:'new',goal:other,criterion:''},now,new AbortController().signal))
 type Client=Awaited<ReturnType<typeof simulatorSession>>
@@ -66,24 +69,25 @@ let copy:ReturnType<typeof phoneSource>|undefined
 let controls:ReturnType<typeof publicCheck>|undefined
 const deadline=Date.now()+(exercise||trial?90_000:300_000)
 async function attach(store:Parameters<typeof simulatorSession>[0],project:string){
-  const snapshot=phoneSource(base)
-  const check=exercise?undefined:publicCheck()
+  const snapshot=store.agent?undefined:phoneSource(base)
+  const check=exercise||store.agent?undefined:publicCheck()
   try{
-    const connection=await simulatorSession(store,project,snapshot.source,check)
+    const bridge=agentTrial?undefined:await simulatorSession(store,project,snapshot?.source,check)
+    const connection=bridge??await (await import('../tests/phone-native.ts')).nativeSession(store,project,root,directory)
     try{writeFileSync(visible,'ready',{mode:0o600,flag:'wx'})}
     catch(error){await connection.close();throw error}
     copy=snapshot
     controls=check
-    client=connection
+    client=bridge
     return {active:connection.active,async close(){
-      if(client===connection){
+      if(agentTrial||client===connection){
         client=undefined
         clearView()
       }
       check?.stop()
-      try{await connection.close()}finally{snapshot.close()}
+      try{await connection.close()}finally{snapshot?.close()}
     }}
-  }catch(error){snapshot.close();throw error}
+  }catch(error){snapshot?.close();throw error}
 }
 async function startMac(){
   if(exercise){
@@ -94,7 +98,7 @@ async function startMac(){
   // Open the same encrypted owner workspace in the ordinary Mac service.
   // The simulator transport is injected here, never by a web request.
   const owner=await firstOwner(undefined,true,{},undefined,{disableCompanion:true,simulator:{until:deadline,begin:attach}},
-    undefined,{device:{os:'darwin',arch:'arm64',cpu:'trial',ram:16,free:8,accelerator:'test',local:[]}},true,{daily:true})
+    undefined,fixture?.setup??{device:{os:'darwin',arch:'arm64',cpu:'trial',ram:16,free:8,accelerator:'test',local:[]}},true,{daily:true})
   assert(!existsSync(owner.launcher))
   const window=spawn(join(dirname(set),'PlanetaryTrial'),[],{stdio:['pipe','pipe','inherit'],env:{PATH:'/usr/bin:/bin'}})
   const gone=once(window,'exit').catch(()=>undefined)
@@ -127,16 +131,18 @@ function capture(name:string){
 const commands=['refresh','confirm','addTask','record','checkSource','stopCheck','checkSource','refresh','task','refresh','develop','discard']
 const expected=['ready','found','review','review','applied','applied','undone','undone']
 let preview=''
+let phoneBefore=''
 let n=0
+if(agentTrial)sim('launch',id,app,'--workspace','--seed-phone','--agent-test')
 const host=await startMac()
 try{
   if(trial){
     await host.expect!('allowed')
-    assert(client?.active())
+    if(!agentTrial)assert(client?.active())
     assert.equal(readFileSync(visible,'utf8'),'ready')
     console.log('Mac owner selected the project and allowed control in WebKit.')
   }
-  sim('launch',id,app,...(exercise?['--development','--exercise']:trial?['--workspace','--seed-phone']:['--workspace']))
+  if(!agentTrial)sim('launch',id,app,...(exercise?['--development','--exercise']:trial?['--workspace','--seed-phone']:['--workspace']))
   console.log('Planetary simulator ready. Public source snapshot',revision)
   if(trial){
     for(let i=0;i<100&&!existsSync(archive);i++)await wait(100)
@@ -144,10 +150,32 @@ try{
     for(let i=0;i<150&&(!existsSync(events)||!readFileSync(events,'utf8').includes('list'));i++)await wait(100)
     await wait(5000)
     assert.match(local(),/Phone-only note 784/)
+    phoneBefore=local()
     capture('projects')
     writeFileSync(join(directory,'continue-test'),'ready',{flag:'wx',mode:0o600})
   }
-  while(host.running()&&Date.now()<deadline){
+  if(fixture){
+    const events=()=>readFileSync(join(directory,'events'),'utf8')
+    async function expect(event:string){
+      for(let i=0;i<180&&!events().includes(event);i++)await wait(100)
+      assert(events().includes(event),events())
+      assert.equal(local(),phoneBefore)
+      assert(!existsSync(path),'Agent messages must use the native peer connection')
+    }
+    await expect('follow-up received')
+    assert.equal(fixture.calls.length,8)
+    assert.match(fixture.calls.slice(4).join(' '),/Try the public guide first/)
+    assert.doesNotMatch(fixture.calls.join(' '),/Phone-only|Prepare developer outreach|separate developer invitation/)
+    assert(!existsSync(join(directory,'agent-pair')))
+    capture('agent')
+    await expect('agent stopped')
+    await host.end!()
+    await expect('scope cleared')
+    await expect('revoked read denied')
+    assert(!existsSync(visible))
+    console.log('Native Swift peer answered twice and stopped. Provider scripted. Scope cleared and revoked read denied.')
+  }
+  while(!fixture&&host.running()&&Date.now()<deadline){
     await wait(50)
     if(client&&!client.active())clearView()
     if(!existsSync(path))continue
@@ -228,7 +256,8 @@ try{
     if(n===expected.length)break
   }
   if(exercise)assert.equal(n,expected.length)
-  if(trial){
+  if(agentTrial)assert(!client)
+  else if(trial){
     if(n!==commands.length)console.log(readFileSync(join(directory,'events'),'utf8'))
     assert.equal(n,commands.length)
   }
@@ -244,8 +273,13 @@ if(trial){
     assert.equal(saved.goals[1].goal,other)
     assert.deepEqual(saved.goals[1].extra,[])
     assert.equal(saved.goals[1].documents,undefined)
-    assert.deepEqual(saved.goals[0].completed,['Check syntax'])
-    assert.equal(saved.goals[0].documents?.[0].text,'Mac-only note 325')
+    if(agentTrial){
+      assert.deepEqual(saved.goals[0].thread?.map(t=>t.message),[state.goals[0].goal,'Add the install steps.'])
+      assert.equal(saved.goals[1].thread?.length??0,0)
+    }else{
+      assert.deepEqual(saved.goals[0].completed,['Check syntax'])
+      assert.equal(saved.goals[0].documents?.[0].text,'Mac-only note 325')
+    }
     assert.doesNotMatch(JSON.stringify(saved),/Phone-only|Prepare developer outreach|release notes/)
   }finally{reopened.close()}
   sim('launch',id,app,'--offline-phone')

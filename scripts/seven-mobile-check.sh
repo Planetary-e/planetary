@@ -3,8 +3,8 @@
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
-if [[ $# != 1 || ! "$1" =~ ^--(compile|simulator|development|interactive|projects)$ ]]; then
-  echo "Use --compile, --simulator, --development, --projects or --interactive" >&2
+if [[ $# != 1 || ! "$1" =~ ^--(compile|simulator|development|interactive|projects|agent)$ ]]; then
+  echo "Use --compile, --simulator, --development, --projects, --agent or --interactive" >&2
   exit 2
 fi
 root=$(mktemp -d /private/tmp/planetary-seven-mobile.XXXXXXXX)
@@ -35,13 +35,14 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'exit 1' INT TERM
-if [[ "$1" == --interactive || "$1" == --projects || "$1" == --compile ]]; then
+if [[ "$1" == --interactive || "$1" == --projects || "$1" == --agent || "$1" == --compile ]]; then
   host=(-D DAILY -D PHONE_TRIAL macos/PublicInstall.swift macos/Planetary.swift)
-  if [[ "$1" == --projects ]]; then host+=(-D PHONE_TEST tests/phone-host.swift); fi
+  if [[ "$1" == --projects || "$1" == --agent ]]; then host+=(-D PHONE_TEST tests/phone-host.swift); fi
+  if [[ "$1" == --agent ]]; then host+=(-D AGENT_TEST); fi
   xcrun swiftc -parse-as-library -module-cache-path "$root/cache" "${host[@]}" -o "$root/PlanetaryTrial"
   if [[ "$1" != --compile ]]; then node_modules/.bin/vite build web; fi
 fi
-if [[ "$1" == --projects || "$1" == --compile ]]; then
+if [[ "$1" == --projects || "$1" == --agent || "$1" == --compile ]]; then
   xcrun swiftc -swift-version 6 -module-cache-path "$root/cache" ios/Companion.swift ios/PhoneStore.swift tests/phone-store.swift -o "$root/store"
   "$root/store"
 fi
@@ -55,14 +56,14 @@ compile() {
 # The physical build contains only a locked screen, without the client.
 compile iphoneos arm64-apple-ios17.0 "$root/locked" -Xlinker -no_adhoc_codesign
 xcrun nm "$root/locked" > "$root/symbols"
-if grep -E 'HostedProject|DevelopmentView|SourceReview|WorkshopPreview|ReviewPacket|WorkshopFixture|OwnerChoice|ProjectView' "$root/symbols"; then
+if grep -E 'NativeTrial|MacAgentView|HostedProject|DevelopmentView|SourceReview|WorkshopPreview|ReviewPacket|WorkshopFixture|OwnerChoice|ProjectView' "$root/symbols"; then
   echo "Simulator code in physical build" >&2
   exit 1
 fi
 compile iphoneos arm64-apple-ios17.0 "$root/local" -D PHONE_LOCAL_ONLY -Xlinker -no_adhoc_codesign
 xcrun nm "$root/local" > "$root/local-symbols"
 grep -q PhoneStore "$root/local-symbols"
-if grep -E 'HostedProject|DevelopmentView|SourceReview|WorkshopPreview|ReviewPacket|WorkshopFixture|OwnerChoice|ProjectView' "$root/local-symbols"; then
+if grep -E 'NativeTrial|MacAgentView|HostedProject|DevelopmentView|SourceReview|WorkshopPreview|ReviewPacket|WorkshopFixture|OwnerChoice|ProjectView' "$root/local-symbols"; then
   echo "Remote control in local build" >&2
   exit 1
 fi
@@ -71,6 +72,8 @@ mkdir "$app"
 cp ios/Simulator.plist "$app/Info.plist"
 if [[ "$1" == --development ]]; then
   compile iphonesimulator "$(uname -m)-apple-ios17.0-simulator" "$app/Planetary" -D PHONE_EXERCISE
+elif [[ "$1" == --agent ]]; then
+  compile iphonesimulator "$(uname -m)-apple-ios26.0-simulator" "$app/Planetary" -D PROJECT_EXERCISE -D AGENT_TEST tests/phone-native.swift
 elif [[ "$1" == --projects ]]; then
   compile iphonesimulator "$(uname -m)-apple-ios17.0-simulator" "$app/Planetary" -D PROJECT_EXERCISE
 else
@@ -86,7 +89,7 @@ udid="$created"
 sim boot "$udid"
 sim bootstatus "$udid" -b > "$root/boot"
 sim install "$udid" "$app"
-if [[ "$1" == --development || "$1" == --interactive || "$1" == --projects ]]; then
+if [[ "$1" == --development || "$1" == --interactive || "$1" == --projects || "$1" == --agent ]]; then
   if [[ "$1" == --interactive ]]; then
     if [[ -n "$hub" ]]; then
       # Device Hub presents the standard simulator set. Only use the exact

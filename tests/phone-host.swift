@@ -5,6 +5,11 @@ import WebKit
 // sidebar, scoped approval and revocation as the interactive Trial.
 extension Planetary {
     func exercisePhone(ending: Bool) {
+        #if AGENT_TEST
+        let agent = true
+        #else
+        let agent = false
+        #endif
         if ending { showNode() }
         web.callAsyncJavaScript("""
         async function waitFor(find) {
@@ -20,17 +25,17 @@ extension Planetary {
           const project = await waitFor(()=>document.querySelector('button.project[title="Improve the public Planetary workspace"]'))
           project.click()
           await waitFor(()=>document.querySelector('h2[title="Improve the public Planetary workspace"]'))
-          const allow = await waitFor(()=>button('Allow iPhone control'))
+          const allow = await waitFor(()=>button(agent ? 'Allow Mac agent with ChatGPT' : 'Allow iPhone control'))
           allow.click()
           await waitFor(()=>button('End control'))
         } else {
-          await waitFor(()=>[...document.querySelectorAll('.phone-trial [role=status]')].find(s=>s.textContent==='1 of 1 step complete'))
+          if (!agent) await waitFor(()=>[...document.querySelectorAll('.phone-trial [role=status]')].find(s=>s.textContent==='1 of 1 step complete'))
           const end = await waitFor(()=>button('End control'))
           end.click()
           await waitFor(()=>button('Allow iPhone control'))
         }
         return true
-        """, arguments: ["ending":ending], in: nil, in: .page) { result in
+        """, arguments: ["ending":ending,"agent":agent], in: nil, in: .page) { result in
             guard case .success = result else {
                 self.web.evaluateJavaScript("""
                 JSON.stringify({hidden:document.hidden,steps:document.querySelector('.phone-trial [role=status]')?.textContent,

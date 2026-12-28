@@ -23,6 +23,12 @@ struct SourceReview: Codable {
     let diff: String
 }
 
+struct MacAgentView: Codable {
+    let phase: String
+    let message: String
+    let answer: String
+}
+
 struct ProjectView: Codable {
     let scope: UUID
     let goal: String
@@ -34,9 +40,11 @@ struct ProjectView: Codable {
     var development: SourceReview? = nil
     var journal: [String]? = nil
     var check: MacCheck? = nil
+    var agent: MacAgentView? = nil
 }
 
 enum OwnerChoice {
+    case ask(String), stopAgent
     case refresh
     case confirm(String)
     case add(String)
@@ -86,6 +94,7 @@ struct Companion {
     // Keep only an in-memory comparison digest and bounded one-use IDs
     // through invalidation. A new approved project needs a fresh client.
     private var scope: UUID?
+    private var agentMode: Bool?
     private var goalDigest: SHA256.Digest?
     private var consumed = Set<UUID>()
     private var deadline: ContinuousClock.Instant?
@@ -112,7 +121,20 @@ struct Companion {
         lock()
         guard wall >= lastWall else { throw ReviewFailure.unavailable }
         var packet: ReviewPacket
+        if previous?.agent != nil {
+            switch choice {
+            case .refresh, .ask, .stopAgent: break
+            default: throw ReviewFailure.unavailable
+            }
+        }
         switch choice {
+        case .ask(let text):
+            guard workspace, let previous, let agent = previous.agent, agent.phase != "working",
+                  valid(text, limit: 600), text.utf8.count <= 1500 else { throw ReviewFailure.unavailable }
+            packet = ReviewPacket(kind: "ask", approved: true, revision: previous.revision, text: text)
+        case .stopAgent:
+            guard workspace, let previous, previous.agent?.phase == "working" else { throw ReviewFailure.unavailable }
+            packet = ReviewPacket(kind: "stopAgent", approved: true, revision: previous.revision)
         case .refresh:
             packet = ReviewPacket(kind: "refresh")
         case .record(let text):
@@ -167,15 +189,26 @@ struct Companion {
         let limit = deadline
         lock()
         var allowed: Set<String> = ["scope", "goal", "criterion", "tasks", "editable", "revision", "expires"]
-        if development { allowed.insert("development") }
-        if workspace { allowed.formUnion(["journal","check"]) }
         guard wall >= lastWall, let limit, tick < limit, data.count <= 16384,
-              let fields = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-              Set(fields.keys) == allowed,
+              let fields = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw ReviewFailure.unavailable }
+        let isAgent = workspace && fields["agent"] != nil
+        if isAgent { allowed.insert("agent") }
+        else {
+            if development { allowed.insert("development") }
+            if workspace { allowed.formUnion(["journal","check"]) }
+        }
+        guard agentMode == nil || agentMode == isAgent, Set(fields.keys) == allowed,
               let tasks = fields["tasks"] as? [[String: Any]], tasks.count <= 12,
               tasks.allSatisfy({ Set($0.keys) == ["text", "done"] }) else { throw ReviewFailure.unavailable }
         let next = try JSONDecoder().decode(ProjectView.self, from: data)
-        if workspace {
+        if isAgent {
+            guard let agent = next.agent, let raw = fields["agent"] as? [String: Any],
+                  Set(raw.keys) == ["phase", "message", "answer"],
+                  ["ready","working","complete","paused","stopped","failed"].contains(agent.phase),
+                  agent.message.isEmpty || valid(agent.message, limit: 600),
+                  agent.answer.utf8.count <= 8000, next.criterion.isEmpty, next.tasks.isEmpty,
+                  !next.editable else { throw ReviewFailure.unavailable }
+        } else if workspace {
             guard let journal = next.journal, journal.count <= 12, journal.allSatisfy({ valid($0) }),
                   let check = next.check, let raw = fields["check"] as? [String: Any],
                   Set(raw.keys) == ["phase", "message"], valid(check.message),
@@ -183,7 +216,7 @@ struct Companion {
                 throw ReviewFailure.unavailable
             }
         }
-        if development {
+        if development && !isAgent {
             guard let source = next.development, let raw = fields["development"] as? [String: Any],
                   Set(raw.keys) == ["status", "message", "diff", "request"],
                   ["ready","review","clarify","stopped","applied","undone","found"].contains(source.status),
@@ -204,6 +237,7 @@ struct Companion {
         lastWall = wall
         consumed.insert(revision)
         scope = next.scope
+        agentMode = isAgent
         goalDigest = digest
         deadline = min(limit, tick.advanced(by: .milliseconds(next.expires - wall)))
     }

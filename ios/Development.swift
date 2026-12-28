@@ -1,8 +1,8 @@
 #if targetEnvironment(simulator)
 import SwiftUI
 
-// Only the disposable simulator's own container. The host test driver
-// forwards packets to the paired client worker. No keys enter this app.
+// The older source and project trials use a Mac signing worker and a
+// container bridge. The agent trial uses a native client with test keys.
 private struct Transmission: Encodable {
     let id: UUID
     let packet: ReviewPacket
@@ -13,10 +13,19 @@ private struct Transmission: Encodable {
 private func stillVisible(_ project: ProjectView) -> Bool {
     let path = URL(filePath: NSHomeDirectory()).appending(path: "tmp/visible-scope")
     guard let value = try? String(contentsOf: path, encoding: .utf8) else { return false }
+    #if AGENT_TEST
+    // The test runner only signals revocation. Companion pins the scope
+    // returned by the authenticated Mac.
+    return value == "ready"
+    #else
     return UUID(uuidString: value) == project.scope
+    #endif
 }
 
 private func exchange(_ id: UUID, _ packet: ReviewPacket) async throws -> Data {
+        #if AGENT_TEST
+        return try await NativeTrial.shared.request(JSONEncoder().encode(packet))
+        #else
         let folder = URL(filePath: NSHomeDirectory()).appending(path: "tmp")
         let input = folder.appending(path: "request.json")
         let reply = folder.appending(path: id.uuidString + ".json")
@@ -30,6 +39,7 @@ private func exchange(_ id: UUID, _ packet: ReviewPacket) async throws -> Data {
             }
         }
         throw ReviewFailure.unavailable
+        #endif
 }
 
 struct DevelopmentView: View {
@@ -178,6 +188,7 @@ struct HostedProject: View {
     @Environment(\.scenePhase) private var phase
     @State private var client = Companion(workspace: true)
     @State private var display: ProjectView?
+    @State private var question = ""
     @State private var busy = false
     @State private var visible = false
     @State private var reviewing = false
@@ -185,6 +196,7 @@ struct HostedProject: View {
     @State private var generation = UUID()
 
     private func hide() {
+        question = ""
         client.lock()
         generation = UUID()
         display = nil
@@ -224,7 +236,47 @@ struct HostedProject: View {
 
     var body: some View {
         ZStack {
-            if let row = display, let check = row.check, let journal = row.journal {
+            if let row = display, let agent = row.agent {
+                List {
+                    Section("On your Mac · ChatGPT") {
+                        Text(row.goal).font(.headline)
+                        Text("Your Mac uses ChatGPT for your messages and recent conversation in this project. Use only your own public or fictional text.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                        #if PROJECT_EXERCISE
+                        Text("Test replies · No ChatGPT usage").font(.footnote.bold())
+                        #endif
+                    }
+                    if !agent.message.isEmpty || !agent.answer.isEmpty {
+                        Section("Latest exchange") {
+                            if !agent.message.isEmpty { Text(agent.message).foregroundStyle(.secondary) }
+                            if !agent.answer.isEmpty { Text(agent.answer) }
+                        }
+                    }
+                    Section {
+                        switch agent.phase {
+                        case "working":
+                            ProgressView("Working on your Mac…")
+                            Button("Stop", role: .destructive) { Task { await send(.stopAgent) } }
+                        case "ready":
+                            Button("Send this goal to ChatGPT") { Task { await send(.ask(row.goal)) } }
+                                .disabled(row.goal.utf8.count > 1500)
+                        case "stopped": Text("Stopped. Check the Mac before sending again.")
+                        case "failed": Text("No reply available. Check the project and ChatGPT connection on your Mac.")
+                        case "paused": Text("Review the next step on your Mac.")
+                        default: EmptyView()
+                        }
+                    }
+                    if agent.phase != "working" {
+                        let text = question.trimmingCharacters(in: .whitespacesAndNewlines)
+                        Section {
+                            TextField("Ask your Mac agent", text: $question)
+                                .autocorrectionDisabled().textInputAutocapitalization(.never)
+                            Button("Send") { Task { if await send(.ask(text)) { question = "" } } }
+                                .disabled(!valid(text, limit: 600) || text.utf8.count > 1500)
+                        }
+                    }
+                }.disabled(busy)
+            } else if let row = display, let check = row.check, let journal = row.journal {
                 ProjectPage(goal: row.goal, criterion: row.criterion, editable: row.editable,
                             tasks: row.tasks, entries: journal, save: edit) {
                     Section("On the Mac") {
@@ -263,7 +315,22 @@ struct HostedProject: View {
             visible = true
             await send(.refresh)
             #if PROJECT_EXERCISE
-            if CommandLine.arguments.contains("--seed-phone") {
+            if CommandLine.arguments.contains("--agent-test"), let row = display, row.agent?.phase == "ready" {
+                for text in [row.goal, "Add the install steps."] {
+                    guard await send(.ask(text)) else { return }
+                    while display?.agent?.phase == "working" {
+                        try? await Task.sleep(for: .milliseconds(500))
+                        guard await send(.refresh) else { return }
+                    }
+                    guard display?.agent?.phase == "complete", display?.agent?.message == text else { return }
+                }
+                guard display?.agent?.answer.contains("install steps") == true else { return }
+                traceStep("follow-up received")
+                try? await Task.sleep(for: .seconds(2))
+                guard await send(.ask("Stop this one.")), await send(.stopAgent),
+                      display?.agent?.phase == "stopped" else { return }
+                traceStep("agent stopped")
+            } else if CommandLine.arguments.contains("--seed-phone") {
                 guard await edit(.outcome("Review the public workspace")),
                       await edit(.add("Check syntax")),
                       await edit(.record("Mac-only note 325")),
@@ -285,10 +352,20 @@ struct HostedProject: View {
                     hide()
                     failed = true
                     traceStep("scope cleared")
+                    #if AGENT_TEST
+                    do {
+                        _ = try await NativeTrial.shared.request(JSONEncoder().encode(ReviewPacket(kind: "refresh")))
+                        traceStep("unexpected read")
+                    } catch { traceStep("revoked read denied") }
+                    #endif
                 }
                 if busy || reviewing { continue }
                 client.expire()
-                if client.project == nil { display = nil }
+                if client.project == nil && display != nil { hide() }
+                if let row = display, let agent = row.agent, ticks % 12 == 0,
+                   agent.phase == "working" || row.expires - milliseconds() < 12_000 {
+                    await send(.refresh)
+                }
                 if display?.check?.phase == "running" && ticks % 4 == 0 { await send(.refresh) }
             }
         }
