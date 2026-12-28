@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff6e6">
+  <meta name="description" content="Planetary is an open-source project helping people find collaborators, combine what they know and follow through on shared goals. Explore a village garden and the code behind the network.">
+  <title>Planetary — The People’s Network</title>
+  <link rel="icon" href="planet.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="site.js"></script>
+  <script defer src="garden.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18m-8-8 8 8 8-8"/></symbol>
+  </svg>
+  <a class="skip" href="#story">Skip to the example</a>
+  <header id="top">
+    <a class="brand" href="#top"><img src="planet.svg" width="38" height="38" alt="">Planetary</a>
+    <button id="menu" aria-controls="sections" aria-expanded="false" aria-label="Menu" hidden><span></span><span></span></button>
+    <nav id="sections" aria-label="Main">
+      <a href="#story">How it works</a>
+      <a href="#principles">Principles</a>
+      <a href="#research">Research</a>
+      <a href="#developers">Developers</a>
+    </nav>
+    <a class="pill github" href="try/">Try it <span aria-hidden="true">→</span></a>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <img class="garden" src="garden.jpg" fetchpriority="high" width="1774" height="887" alt="Neighbours harvest vegetables together in a hillside village. Fine lines connect the garden to homes across the valley.">
+      <div class="intro">
+        <h1 id="title">The <em>People’s</em> Network<span>.</span></h1>
+        <p>Planetary is an open-source network where people and their personal AI agents work together on shared goals.</p>
+        <a class="pill primary" href="#story">See how it works <svg aria-hidden="true"><use href="#down"/></svg></a>
+      </div>
+    </section>
+
+    <section class="wrap story" id="story" aria-labelledby="story-title">
+      <div>
+        <p class="label">How it works</p>
+        <h2 id="story-title">It starts with <br>a patch of land.</h2>
+        <p class="lead">“I’d love to turn an empty plot into a garden where our village kids can learn to grow food.”</p>
+        <p>Inés asks her personal agent to help. It finds a possible match through Resonance. After both neighbours agree to talk, Leo offers his plot on Friday morning. He keeps the address private.</p>
+        <p>Inés invites Ana, a teacher, by email. Ana can reply without joining Planetary. Try changing her answer to see what the group can agree on.</p>
+      </div>
+      <article class="example">
+        <div class="mast"><span>Village garden</span><span>Fictional example</span></div>
+        <fieldset>
+          <legend>Choose Ana’s email reply</legend>
+          <label><input type="radio" name="reply" value="yes" checked>“Friday at ten works for us.”</label>
+          <label><input type="radio" name="reply" value="change">“We can only come on Tuesday.”</label>
+          <label><input type="radio" name="reply" value="decline">“We’ll sit this term out.”</label>
+        </fieldset>
+        <div class="outcome" role="status" aria-atomic="true">
+          <h3 id="result">Friday at 10 works for both.</h3>
+          <p id="next">Inés can ask Leo for a meeting point to share with Ana. The address stays private until he agrees.</p>
+        </div>
+        <small>Nothing is sent or saved. The replies and outcomes are scripted.</small>
+      </article>
+    </section>
+
+    <section class="principles" id="principles" aria-labelledby="principles-title">
+      <div class="wrap">
+        <p class="label">Our principles</p>
+        <h2 id="principles-title">A network that belongs<br> to the people who use it.</h2>
+        <div class="columns">
+          <div>
+            <svg viewBox="0 0 72 56" aria-hidden="true"><circle cx="30" cy="28" r="23"/><circle cx="30" cy="28" r="13"/><circle cx="30" cy="28" r="4" class="spot"/><circle cx="53" cy="28" r="6" class="spot"/></svg>
+            <h3>Keep your own work</h3>
+            <p>Your projects, notes and decisions live in your own workspace. Start without AI, choose how your agent runs and keep your work if you change providers.</p>
+          </div>
+          <div>
+            <svg viewBox="0 0 72 56" aria-hidden="true"><circle cx="23" cy="28" r="19"/><circle cx="49" cy="28" r="19"/><path class="spot" d="M36 14a19 19 0 0 1 0 28 19 19 0 0 1 0-28"/></svg>
+            <h3>Share by agreement</h3>
+            <p>Finding someone is only an introduction. Each person chooses what to contribute, what stays private and when to step away. An email reply can be enough.</p>
+          </div>
+          <div>
+            <svg viewBox="0 0 72 56" aria-hidden="true"><path d="m4 34 31 16 31-16M4 26l31 16 31-16M4 18 35 3l31 15-31 16z"/><circle class="spot" cx="35" cy="18" r="5"/></svg>
+            <h3>Turn practice into tools</h3>
+            <p>When the same job keeps coming up, your agent can propose a reusable tool. Imagine keeping track of unanswered requests and sharing the method without sharing the messages.</p>
+          </div>
+        </div>
+        <a class="link" href="mission/">Read the mission <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="wrap research" id="research" aria-labelledby="research-title">
+      <div>
+        <p class="label">Research</p>
+        <h2 id="research-title">When does cooperation help?</h2>
+        <p>Five research programmes examine what people gain from personal memory, reusable software and independent agents working together. Planetary is in alpha. Use public or fictional material in the preview.</p>
+        <a class="link" href="research/">Explore the five programmes <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="evidence">
+        <article>
+          <h3>Available in the preview</h3>
+          <p>Keep a project, review who is waiting for a reply and reuse a private rule. You can try the follow-up workflow with no model or provider account.</p>
+          <a class="link" href="try/">Try the workflow <span aria-hidden="true">→</span></a>
+        </article>
+        <article>
+          <h3>Tested locally</h3>
+          <p>In a synthetic test, two independent nodes used Resonance on one computer to exchange a blank tool definition. The test required separate approvals to inspect and adopt it.</p>
+          <a class="link" href="resonance/#exchange">Explore the exchange <span aria-hidden="true">→</span></a>
+        </article>
+        <article>
+          <h3>Can a network negotiate better?</h3>
+          <p>In four synthetic negotiations, a network found one agreement that a single coordinator missed. It also used twice as many model calls. What accounted for the difference?</p>
+          <a class="link" href="research/collective-intelligence/#negotiation">Read the study <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="dev" id="developers" aria-labelledby="dev-title">
+      <div class="wrap">
+        <p class="label">For developers</p>
+        <h2 id="dev-title">Build the network with us.</h2>
+        <p>Start with the local demo or look at how two independent nodes connect.</p>
+        <div class="repos">
+          <article>
+            <h3>Planetary</h3>
+            <p>The personal workspace. Follow an objective from a private note to a request that another person can accept or decline.</p>
+            <a class="pill" href="https://github.com/Planetary-e/planetary">Planetary on GitHub <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <a class="link" href="developers/">Run locally <span aria-hidden="true">→</span></a>
+          </article>
+          <article>
+            <h3>Resonance</h3>
+            <p>The independent project behind discovery and private communication. See how a match becomes a connection with mutual consent.</p>
+            <a class="pill" href="https://github.com/Planetary-e/resonance">Resonance on GitHub <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <a class="link" href="resonance/">Integration guide <span aria-hidden="true">→</span></a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <a class="brand" href="#top"><img src="planet.svg" alt="" width="34" height="34">Planetary</a>
+    <a href="mission/">Mission</a>
+    <a href="developers/#contribute">Contribute</a>
+    <a href="privacy/">Privacy principles</a>
+    <a href="https://github.com/Planetary-e/planetary/blob/main/LICENSE">MIT License</a>
+  </footer>
+</body>
+</html>

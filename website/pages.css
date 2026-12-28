@@ -1,0 +1,65 @@
+.page { --ocean: #12665f; --sun: #ed5022; --gold: #f3ac3a; --lake: #89b7c8 }
+.page header { position: relative; background: var(--sky) }
+.page [aria-current] { text-decoration: underline; text-underline-offset: 6px; text-decoration-color: var(--sun); text-decoration-thickness: 2px }
+.opening { background: linear-gradient(var(--sky), #ffeac9); border-bottom: 1px solid #eee0cc }
+.opening .wrap { display: grid; grid-template-columns: 1.8fr 1fr; gap: 5%; align-items: center; padding-block: clamp(48px,6.6vw,106px) }
+.opening h1 { font-size: clamp(56px,6.4vw,100px); margin: 0; max-width: 13em; text-wrap: balance; line-height: .98 }
+.dek { margin: 1.25em 0 0; max-width: 33em; line-height: 1.45; font-size: clamp(19px,1.5vw,24px) }
+.print { display: block; width: 100%; fill: var(--ink) }
+.print .sun { fill: var(--sun) }
+.print .sea { fill: var(--ocean) }
+.print .gold { fill: var(--gold) }
+.print .blue { fill: var(--lake) }
+.print .cream { fill: var(--sky) }
+.print .line { fill: none; stroke: var(--ink); stroke-width: 3 }
+.reading { display: grid; grid-template-columns: 25% 1fr; gap: 7%; padding-block: clamp(56px,6vw,90px) }
+.contents { display: grid; align-self: start; position: sticky; top: 36px; gap: 0; font-size: 15px }
+.contents .label { margin-bottom: 12px }
+.contents a { border-bottom: 1px solid var(--line); padding-block: 12px }
+.reading article { min-width: 0; max-width: 700px }
+.reading h2 { font-size: clamp(36px,3.8vw,52px); margin-bottom: 22px; letter-spacing: -.045em; line-height: 1.03 }
+.reading section { scroll-margin-top: 40px }
+.reading section + section { border-top: 1px solid var(--line); padding-top: 46px; margin-top: 46px }
+.reading p:not(.label), .reading li { font-size: 18px; line-height: 1.62 }
+.reading article a { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--sun) }
+.reading article a:hover { color: var(--rust) }
+.reading li + li { margin-top: 12px }
+.reading ol { padding-left: 1.4em }
+.reading ol li::marker { color: var(--rust); font-weight: bold }
+.reading blockquote { font: italic 31px/1.26 var(--serif); letter-spacing: -.02em; margin: 24px 0; border-left: 3px solid var(--sun); padding-left: 22px }
+.turn { background: #172f30; color: var(--paper); text-align: center; padding: 62px 6% }
+.turn a { font: 400 clamp(34px,4vw,60px)/1.07 var(--serif); letter-spacing: -.04em }
+.turn a span { color: #ffaf7a }
+.turn a:hover { text-decoration-thickness: 1px }
+.reading pre { background: #172f30; color: var(--paper); padding: 22px; border-radius: 12px; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere }
+.reading code { overflow-wrap: anywhere; font-family: ui-monospace, Menlo, monospace }
+.reading table { border-collapse: collapse; width: 100%; margin: 26px auto; font-size: 16px; font-variant-numeric: tabular-nums }
+.reading td, .reading th { padding: 12px 4px; border-bottom: 1px solid var(--line); text-align: right }
+.reading :is(th,td):first-child { text-align: left; padding-right: 12px }
+.reading th { font-weight: 600 }
+.reading thead th { color: var(--rust); vertical-align: bottom }
+.reading caption { text-align: left; font-size: 14px; padding-block: 8px }
+.exercise { border-radius: 16px; padding: 26px; background: #f6edd9; margin: 26px 0 }
+.exercise fieldset { margin: 0 }
+.exercise h3 { margin-top: 24px; font-size: 20px }
+.exercise ul { padding-left: 20px; margin-block: 6px }
+.exercise li { font-size: 16px }
+.exercise button { cursor: pointer; font-family: inherit; margin-top: 12px; font-size: 15px }
+.exercise .summary { font-size: 16px; margin-top: 20px }
+@media (max-width: 800px) {
+  .opening .wrap { display: flex; padding-block: 34px 18px; gap: 22px; flex-direction: column; align-items: start }
+  .opening h1 { font-size: clamp(46px,11vw,70px); text-wrap: pretty }
+  .opening .label { margin-bottom: 16px }
+  .dek { font-size: 18px }
+  .print { width: min(58vw,235px); align-self: center }
+  .reading { display: block; padding-block: 40px 58px }
+  .contents { position: static; display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 34px }
+  .contents .label { width: 100%; margin: 0 }
+  .contents a { padding-block: 8px }
+  .reading table { font-size: 14px }
+  .reading :is(th,td):first-child { padding-right: 4px }
+  .reading p:not(.label), .reading li { font-size: 17px }
+  .exercise { padding: 18px }
+  .reading pre { padding: 16px; font-size: 14px }
+  .page .github { padding-inline: 12px }
+}

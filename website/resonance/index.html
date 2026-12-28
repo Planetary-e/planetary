@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff6e6">
+  <title>Resonance — Planetary</title>
+  <meta name="description" content="Planetary keeps track of the work. Resonance is the independent open-source project that helps two nodes discover each other and communicate privately.">
+  <link rel="icon" href="../planet.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="../pages.css">
+  <script defer src="../site.js"></script>
+</head>
+<body class="page">
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <a class="brand" href="../"><img src="../planet.svg" width="38" height="38" alt="">Planetary</a>
+    <button id="menu" aria-controls="sections" aria-expanded="false" aria-label="Menu" hidden><span></span><span></span></button>
+    <nav id="sections" aria-label="Main">
+      <a href="../#story">How it works</a>
+      <a href="../mission/">Mission</a>
+      <a href="../research/">Research</a>
+      <a href="../developers/">Developers</a>
+    </nav>
+    <a class="pill github" href="../try/">Try it <span aria-hidden="true">→</span></a>
+  </header>
+  <main id="content">
+    <div class="opening">
+      <div class="wrap">
+        <div>
+          <p class="label">Resonance</p>
+          <h1>How two people <em>connect</em><span>.</span></h1>
+          <p class="dek">Planetary keeps track of the work. Resonance is the independent open-source project that helps two nodes discover each other and communicate privately.</p>
+        </div>
+        <svg aria-hidden="true" class="print" viewBox="0 0 360 260" stroke-linecap="round" stroke-linejoin="round">
+          <g class="line">
+            <circle cx="78" cy="130" r="47"/><circle cx="78" cy="130" r="71"/>
+            <circle cx="282" cy="130" r="47"/><circle cx="282" cy="130" r="71"/>
+          </g>
+          <circle cx="78" cy="130" r="29" class="sun"/><circle cx="282" cy="130" r="29" class="sea"/>
+          <path d="M78 130Q180 -68 282 130Q180 328 78 130" class="line"/>
+          <circle cx="180" cy="31" r="12" class="gold"/><circle cx="180" cy="229" r="12" class="gold"/>
+        </svg>
+      </div>
+    </div>
+    <div class="wrap reading">
+      <nav class="contents" aria-label="On this page">
+        <p class="label">On this page</p>
+        <a href="#match">From an offer to a task</a>
+        <a href="#exchange">Sharing a blank tool</a>
+        <a href="#integration">Try the integration</a>
+      </nav>
+      <article>
+        <section id="match">
+          <h2>From an offer to a task</h2>
+          <p>In the local rehearsal, Lee has a venue to offer and Alex needs a space. Each has a separate workspace. They can make a connection without handing over their private notebooks.</p>
+          <ol>
+            <li><strong>Offer.</strong> Lee approves a short summary. The optional Resonance adapter makes the offer discoverable for a limited time.</li>
+            <li><strong>Match.</strong> Alex sees an offer in a matching category. The rehearsal uses a fixed venue category. It cannot judge whether Lee is the best person for an unfamiliar task.</li>
+            <li><strong>Connect.</strong> Alex invites Lee, who can accept or decline. After acceptance, Alex reviews the actual request separately before sharing it.</li>
+          </ol>
+          <p>The basic demo runs on one computer with its own local communication. The optional discovery adapter uses Resonance for matching. A separate channel mode carries the exchanges through Resonance too.</p>
+        </section>
+        <section id="exchange">
+          <h2>Sharing a blank tool</h2>
+          <p>Imagine two groups tracking unanswered requests. One has a useful way to distinguish a progress update from a completed promise. The other wants to try the same method.</p>
+          <p>In the Alpha 10 trial, two isolated processes on one computer exchanged a blank rule over a real Resonance connection. The sender approved the definition. It excluded records, credentials, permissions and private examples.</p>
+          <p>The receiver tested the rule on six local examples. A conflicting policy blocked adoption. A separate approval was needed to activate a compatible copy. Either owner could then retire their own copy independently.</p>
+          <p>The participants, examples and decisions were synthetic. The test covered one prepared pair. It leaves discovery among strangers and use across physical devices unproven.</p>
+        </section>
+        <section id="integration">
+          <h2>Try the integration</h2>
+          <p>First <a href="../developers/">set up the local demo</a>. For signed discovery, use a separate trusted Resonance checkout with its dependencies installed at the <a href="https://github.com/Planetary-e/resonance/tree/bfa248da85b1784ba3713c9a0b7d2c5bbe7143be">tested revision on GitHub ↗</a>. Keep it alongside the Planetary folder. Stop the basic demo, then run this from Planetary.</p>
+          <pre><code>npm run demo:resonance -- ../resonance</code></pre>
+          <p>Use the private launcher and repeat the venue exercise. A missing dependency or mismatched version can stop this mode. For the separate tool exchange, see the <a href="https://github.com/Planetary-e/planetary/blob/main/docs/alpha-10-transfer.md">Mac test instructions on GitHub ↗</a>.</p>
+        </section>
+      </article>
+    </div>
+    <div class="turn"><a href="../privacy/">What stays private <span aria-hidden="true">→</span></a></div>
+  </main>
+  <footer>
+    <a class="brand" href="../"><img src="../planet.svg" alt="" width="34" height="34">Planetary</a>
+    <a href="../mission/">Mission</a>
+    <a href="../developers/#contribute">Contribute</a>
+    <a href="../privacy/">Privacy principles</a>
+    <a href="https://github.com/Planetary-e/planetary/blob/main/LICENSE">MIT License</a>
+  </footer>
+</body>
+</html>

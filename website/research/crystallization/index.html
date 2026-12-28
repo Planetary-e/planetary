@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff6e6">
+  <title>Crystallization of intelligence — Planetary Research</title>
+  <meta name="description" content="When does turning a repeated judgment into software repay the work of building and checking it?">
+  <link rel="icon" href="../../planet.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../pages.css">
+  <link rel="stylesheet" href="../research.css">
+  <script defer src="../../site.js"></script>
+</head>
+<body class="page programme">
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <a class="brand" href="../../"><img src="../../planet.svg" width="38" height="38" alt="">Planetary</a>
+    <button id="menu" aria-controls="sections" aria-expanded="false" aria-label="Menu" hidden><span></span><span></span></button>
+    <nav id="sections" aria-label="Main">
+      <a href="../../#story">How it works</a>
+      <a href="../../mission/">Mission</a>
+      <a href="../../research/" aria-current="page">Research</a>
+      <a href="../../developers/">Developers</a>
+    </nav>
+    <a class="pill github" href="../../try/">Try it <span aria-hidden="true">→</span></a>
+  </header>
+  <main id="content">
+    <div class="opening">
+      <div class="wrap">
+        <div>
+          <p class="label"><a href="../">← Research</a> &nbsp; / &nbsp; Programme 03</p>
+          <h1>Crystallization of intelligence<span>.</span></h1>
+          <p class="dek">When does turning a repeated judgment into software repay the work of building and checking it?</p>
+        </div>
+        <svg aria-hidden="true" class="print" viewBox="0 0 360 260"><path class="sea" d="M180 11 310 73 180 141 50 73Z"/><path class="gold" d="M50 73 180 141V250L50 178Z"/><path class="sun" d="M310 73 180 141V250L310 178Z"/><path d="M180 11V119L50 178M180 119 310 178M50 73 180 250 310 73Z" class="line"/></svg>
+      </div>
+    </div>
+    <div class="wrap reading">
+      <nav class="contents" aria-label="On this page">
+        <p class="label">On this page</p>
+        <a href="#hypothesis">Hypothesis</a>
+        <a href="#discovery">What emerged unprompted</a>
+        <a href="#reuse">The economics of reuse</a>
+        <a href="#limits">When to keep a tool</a>
+        <a href="#records">Study records</a>
+      </nav>
+      <article>
+        <section id="hypothesis">
+          <h2>Hypothesis</h2>
+          <p>A repeated decision can sometimes be expressed as a small, testable operation. If that operation remains correct when the records change, a person can run it again without asking a model to reason from scratch.</p>
+          <p>Three things must go right. The agent has to recognize an opportunity, create a method that works on new inputs and keep it useful when the owner’s circumstances change. We score each step separately.</p>
+        </section>
+        <section id="discovery">
+          <h2>What emerged unprompted</h2>
+          <p>In EXP-163, an evaluator supplied three professional conversations and one unrelated control, each with three messages. None asked for software. The direct Astra condition and Planetary each passed the content checks on all 12 turns. Direct answers used 12 model calls. Planetary used 48.</p>
+          <p>Planetary proposed one tool across the three professional conversations. A museum needed to manage caption assignments. The agent composed a filter for Welsh captions from existing operations. The host validated it. The agent wrote no new execution engine.</p>
+          <figure class="specimen">
+            <figcaption>Observed behaviour · Museum caption filter</figcaption>
+            <ol>
+              <li><strong>New records.</strong> The Welsh clock appeared in the filtered list. The French sextant stayed in the full collection.</li>
+              <li><strong>Reassignment.</strong> Changing the language changed the list. Reversing the edit restored the original result.</li>
+              <li><strong>Withdrawal.</strong> Taking the clock off display left it in the Welsh queue. The rule ignored display status.</li>
+            </ol>
+          </figure>
+          <p>The withdrawal check was added after inspecting the output. A human-authored rule corrected the defect. Undoing that change restored it. This separates the agent’s contribution from the repair.</p>
+        </section>
+        <section id="reuse">
+          <h2>The economics of reuse</h2>
+          <p>EXP-159 tested three previously composed filters on six new tables containing 33 rows. A separate evaluator supplied expected results. The 12 repeated queries included boundary values and empty results. Direct Astra answered every query. The available filters covered only half.</p>
+          <table>
+            <caption>EXP-159 · Replay on new records</caption>
+            <thead><tr><th scope="col">Measure</th><th scope="col">Direct</th><th scope="col">Saved filters</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Exact across all queries</th><td>12/12</td><td>6/12</td></tr>
+              <tr><th scope="row">Exact where applicable</th><td>12/12</td><td>6/6</td></tr>
+              <tr><th scope="row">Calls on six shared queries</th><td>6</td><td>0</td></tr>
+              <tr><th scope="row">Time on those six</th><td>31.38 s</td><td>2.09 ms</td></tr>
+            </tbody>
+          </table>
+          <p>The timing covers execution on the shared subset. It excludes preparing the tables, authoring, checking and approving the rules. The assisted creation route used 24 calls including setup and failures. Six avoided calls did not recover that investment.</p>
+          <p>One selected shortage filter also worked in a separate process after independent validation and scripted approval. That single transfer tells us little about the likelihood of another owner adopting a tool.</p>
+        </section>
+        <section id="limits">
+          <h2>When to keep a tool</h2>
+          <p>The earlier spreadsheet comparison also achieved six exact results in six cases when supplied with the rule. A fair comparison must count the time a person needs to formulate that rule and maintain it.</p>
+          <p><strong>Next test.</strong> Compare a spreadsheet, direct answers and a generated tool across repeated work. Introduce a change in policy as well as a change in records. Count correction effort and false positives after withdrawal before estimating a break-even point.</p>
+        </section>
+        <section id="records">
+          <h2>Study records</h2>
+          <p>Original protocols, measurements and reproduction instructions on GitHub.</p>
+          <ul class="records"><li><a href="https://github.com/Planetary-e/planetary/blob/main/docs/experiments/EXP-163.md"><span>EXP-163</span> Independent prose replication ↗</a></li><li><a href="https://github.com/Planetary-e/planetary/blob/main/docs/experiments/EXP-159.md"><span>EXP-159</span> Discovery and reuse of working views ↗</a></li><li><a href="https://github.com/Planetary-e/planetary/blob/main/docs/experiments/EXP-158.md"><span>EXP-158</span> Inputs and spreadsheet comparison ↗</a></li></ul>
+        </section>
+      </article>
+    </div>
+    <div class="turn"><p class="label">Next programme · 04</p><a href="../adaptive-architectures/">Adaptive agent architectures <span aria-hidden="true">→</span></a></div>
+  </main>
+  <footer>
+    <a class="brand" href="../../"><img src="../../planet.svg" alt="" width="34" height="34">Planetary</a>
+    <a href="../../mission/">Mission</a>
+    <a href="../../developers/#contribute">Contribute</a>
+    <a href="../../privacy/">Privacy principles</a>
+    <a href="https://github.com/Planetary-e/planetary/blob/main/LICENSE">MIT License</a>
+  </footer>
+</body>
+</html>

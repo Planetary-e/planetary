@@ -1,0 +1,168 @@
+:root {
+  --ink: #1b231f;
+  --paper: #fffcf5;
+  --sky: #fff6e6;
+  --line: #d7d4c7;
+  --rust: #a03512;
+  --serif: "Times New Roman", Times, serif;
+  color: var(--ink);
+  background: var(--paper);
+  font: 17px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  scroll-behavior: smooth;
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, p, fieldset { margin: 0 }
+[hidden], .symbols { display: none !important }
+a { color: inherit; text-decoration: none }
+a:focus-visible, button:focus-visible, label:has(:focus-visible) {
+  outline: 3px solid #3476cf; outline-offset: 4px;
+}
+a:hover { text-decoration: underline; text-underline-offset: .25em }
+a svg {
+  width: 1.15em; height: 1.15em; fill: none; stroke: currentColor;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+a svg, .pill, label { transition: transform .18s, background-color .18s, color .18s }
+.skip { position: absolute; z-index: 3; background: white; padding: 1rem; top: -8rem }
+.skip:focus { top: .5rem }
+header, footer {
+  display: flex; padding: 0 5%; align-items: center; justify-content: space-between;
+  font-size: 15px; font-weight: 500; gap: 2rem;
+}
+header {
+  height: 96px; position: absolute; inset: 0 0 auto; z-index: 2;
+  display: grid; grid-template-columns: 1fr auto 1fr;
+}
+.brand {
+  display: inline-flex; gap: 9px; align-items: center; font-weight: 650;
+  letter-spacing: -.06em; font-size: 26px; line-height: 1.2; width: fit-content;
+}
+.brand:hover { text-decoration: none }
+nav { display: flex; align-items: center; gap: clamp(20px, 3vw, 52px) }
+nav a { padding-block: 10px }
+.pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: .75em; border-radius: 100px;
+  min-height: 44px; padding: 0 20px; font-weight: 500; border: 1px solid currentColor; line-height: 1.3;
+}
+.github { justify-self: end; gap: 10px }
+.github:hover, .primary { color: white; background: var(--ink); border-color: var(--ink); text-decoration: none }
+.hero {
+  position: relative; isolation: isolate; overflow: hidden; text-align: center;
+  height: clamp(max(700px, 59vw), 100svh, max(780px, 69vw));
+  background: linear-gradient(var(--sky) 0%, #ffebcb 60%);
+}
+.garden {
+  position: absolute; z-index: -1; width: 100%; height: auto; bottom: 0; left: 0;
+  mask-image: linear-gradient(transparent, black 14%);
+}
+.intro { padding-top: clamp(145px, 18svh, 15vw); margin: auto }
+h1, h2 { font-family: var(--serif); font-weight: 400; line-height: .99; letter-spacing: -.058em }
+h1 { font-size: 8.6vw }
+h1 span { color: #e8481c }
+h1 em { font-weight: 400; letter-spacing: -.068em }
+.intro p {
+  max-width: 30em; margin: 1.1em auto 1.4em; text-wrap: balance;
+  font-size: clamp(19px, 1.48vw, 30px); line-height: 1.44; letter-spacing: -.022em;
+}
+.primary { padding: .92em 1.65em; font-size: clamp(16px, 1.12vw, 24px) }
+.primary:hover { background: #354d40; text-decoration: none }
+.primary:hover svg { transform: translateY(3px) }
+.wrap { width: min(1120px, 86%); margin: auto; padding-block: clamp(80px, 9.5vw, 160px) }
+.story, .research { display: grid; align-items: center; grid-template-columns: 1fr 1.08fr; gap: 10% }
+.label { color: var(--rust); font-size: 12px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 24px }
+h2 { font-size: clamp(50px, 5vw, 74px); text-wrap: balance; margin-bottom: 27px }
+h3 { font-size: 24px; font-weight: 550; letter-spacing: -.04em; line-height: 1.2 }
+p { text-wrap: pretty; letter-spacing: -.012em }
+p + p, h3 + p { margin-top: 15px }
+.lead { font: italic 27px/1.2 var(--serif); letter-spacing: -.025em; margin-bottom: 25px }
+.example { background: #f5eedb; border-radius: 20px; padding: clamp(24px, 3.2vw, 48px) }
+.mast { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 20px; border-bottom: 1px solid #ccc5b3 }
+.mast span:first-child { font: 28px/1.1 var(--serif); letter-spacing: -.04em }
+.mast span:last-child, small { color: #595c4f; font-size: 13px; line-height: 1.4 }
+.mast span:last-child { text-align: right }
+fieldset { display: grid; gap: 8px; min-width: 0; padding: 0; border: 0; margin-top: 26px }
+legend { font-size: 16px; font-weight: 600; margin-bottom: 12px; padding: 0 }
+label { display: flex; align-items: center; padding: 14px; gap: 10px; font-size: 16px; line-height: 1.4; background: var(--paper); border-radius: 10px; border: 1px solid transparent; cursor: pointer }
+label:hover { border-color: #928876 }
+label:has(:checked) { background: #ffe1c1; border-color: var(--rust) }
+input { width: 18px; height: 18px; margin: 0; accent-color: var(--rust); flex: none }
+.outcome { margin: 30px 0 16px; min-height: 9rem }
+.outcome p { font-size: 16px; margin-top: 9px }
+small { display: block }
+.principles { background: #f5efdf; text-align: center }
+.columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6%; margin: 62px 0 42px }
+.columns svg { width: 72px; height: 56px; stroke: var(--ink); stroke-width: 1.7; fill: none; margin-bottom: 16px }
+.spot { stroke: none; fill: #de5027 }
+.link { display: inline-flex; align-items: center; font-size: 15px; font-weight: 550; gap: 6px; border-bottom: 1px solid; padding-bottom: 2px }
+.link svg { width: 16px; height: 16px }
+.link:hover { text-decoration: none }
+.link:hover svg { transform: translate(2px,-2px) }
+.research { align-items: start; grid-template-columns: .82fr 1.18fr }
+.research .link { margin-top: 20px }
+.evidence article + article { border-top: 1px solid var(--line); padding-top: 32px; margin-top: 32px }
+.dev { background: #172f30; color: var(--paper) }
+.dev .label { color: #ffc088 }
+.dev p:not(.label) { color: #e0e5db }
+.dev h2 { margin-bottom: 16px }
+.repos { display: grid; grid-template-columns: 1fr 1fr; gap: 8%; margin-top: 54px }
+.repos article { border-top: 1px solid #718481; padding-top: 28px }
+.repos h3 { font: 38px/1.1 var(--serif) }
+.repos p { max-width: 26em; margin-block: 15px 26px }
+.repos .pill { font-size: 15px; margin: 0 1.3em 14px 0; background: var(--paper); color: var(--ink); border: none }
+.repos .pill:hover { background: #ffcc99; text-decoration: none }
+footer { min-height: 120px }
+footer .brand { margin-right: auto }
+@media (min-width: 801px) and (max-width: 1100px) {
+  .garden { width: max(100%, 1020px); left: 50%; transform: translateX(-50%) }
+  header { gap: 10px; padding-inline: 3.5% }
+  .brand { font-size: 23px }
+  .wrap { width: 90% }
+  .story, .research { gap: 6% }
+  .columns { gap: 3% }
+}
+@media (max-width: 800px) {
+  header { display: flex; height: 76px; gap: 14px }
+  .brand { font-size: 22px; gap: 6px }
+  .brand img { width: 32px; height: 32px }
+  #menu { order: 2; background: transparent; padding: 10px; margin-right: -10px; color: inherit; border: none; width: 44px; height: 44px; cursor: pointer }
+  #menu span { display: block; height: 2px; background: currentColor; margin: 5px 0 }
+  #menu[aria-expanded=true] span:first-child { transform: translateY(3.5px) rotate(45deg) }
+  #menu[aria-expanded=true] span:last-child { transform: translateY(-3.5px) rotate(-45deg) }
+  header nav { position: absolute; left: 4%; right: 4%; top: 72px; background: var(--paper); border-radius: 16px; box-shadow: 0 12px 30px #271c1026; padding: 12px 24px; display: grid; gap: 4px }
+  .github { margin-left: auto; font-size: 14px; padding: 0 14px; gap: 6px; min-height: 39px }
+  .hero { height: clamp(740px, 100svh, 920px) }
+  .garden { height: 60%; width: auto; left: 50%; transform: translateX(-50%) }
+  .intro { padding: clamp(113px, 14svh, 140px) 5% 0 }
+  h1 { font-size: clamp(62px, 15.8vw, 96px); max-width: 6em; margin: auto; line-height: .95 }
+  .intro p { max-width: 25em; font-size: 18px; margin: 22px auto 26px; line-height: 1.45 }
+  .wrap { width: min(88%, 580px) }
+  .story, .columns, .research, .repos { grid-template-columns: 1fr; gap: 42px }
+  h2 { font-size: clamp(42px, 9.6vw, 54px) }
+  h2 br { display: none }
+  .columns { margin-top: 44px }
+  .outcome { min-height: 8.5rem }
+  footer { flex-wrap: wrap; gap: 12px 24px; padding-block: 32px; font-size: 14px }
+  footer .brand { width: 100%; margin-bottom: 10px }
+}
+@media (max-width: 600px) {
+  .garden { left: auto; right: -3%; transform: none; height: min(60%, 120vw, calc(100% - 340px)) }
+  .intro p { max-width: 21em; font-size: 17px }
+  h1 { font-size: min(16.3vw, 11svh, 96px) }
+  .example { padding: 22px 18px }
+  .outcome { min-height: 10rem }
+  .mast span:first-child { font-size: 25px }
+}
+@media (max-width: 360px) {
+  .intro { padding-top: 96px }
+  .intro p { font-size: 16px }
+  .wrap { width: 90% }
+  .hero { height: 680px }
+  header { gap: 9px }
+}
+@media (max-width: 600px) and (max-height: 580px) {
+  h1 { font-size: min(16vw, 64px) }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto }
+  * { transition: none !important }
+}
