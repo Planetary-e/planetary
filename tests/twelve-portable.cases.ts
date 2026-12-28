@@ -12,6 +12,9 @@ import {execution} from '../src/eight/execution.ts'
 import {modify,propose} from '../src/eight/software.ts'
 import {fingerprint} from '../src/eight/sheets.ts'
 import {preview} from '../src/tools/software.ts'
+import {randomUUID} from 'node:crypto'
+import {beginProcedure,observeProcedure} from '../src/objective/procedure.ts'
+import type {Action} from '../src/eight/follow.ts'
 import {hour} from '../src/policy.ts'
 
 function trial(t:import('node:test').TestContext){
@@ -128,7 +131,8 @@ test('Preview is short-lived, version-specific and rechecks expiry and tool inte
   assert.equal(occupied.executionStore().read().jobs.length,1)
   const b=open('another')
   const data=JSON.parse(JSON.stringify(openSnapshot(archive,code)))
-  for(const incompatible of [{...data,version:2},{...data,workspace:{...data.workspace,personal:false}}]){
+  assert.equal(data.version,2)
+  for(const incompatible of [{...data,version:3},{...data,version:1},{...data,books:undefined},{...data,workspace:{...data.workspace,personal:false}}]){
     const f=publicSnapshot(incompatible)
     assert.throws(()=>b.reviewBackup(f.archive,f.code))
   }
@@ -205,4 +209,174 @@ test('A direct Stage A tool survives day 30 and must pass owner-requested sandbo
   advance(365*24*hour)
   assert.equal(restored.findPrograms(project).length,0)
   await restored.close()
+})
+
+test('Public v1 migrates in memory and preserves the original encrypted file',async t=>{
+  const {snapshot,open}=trial(t)
+  const {archive,code}=await snapshot()
+  const legacy=JSON.parse(JSON.stringify(openSnapshot(archive,code)))
+  delete legacy.books
+  legacy.version=1
+  const old=publicSnapshot(legacy)
+  const destination=open('upgrade')
+  const review=destination.reviewBackup(old.archive,old.code)
+  assert('format' in review&&review.format===1&&'tools' in review&&review.tools===1&&'followUps' in review&&review.followUps===0)
+  assert(destination.recoveryState().canRestore)
+  destination.restore(old.archive,old.code,review.review)
+  const current=destination.portableBackup()
+  assert.deepEqual(openSnapshot(old.archive,old.code),legacy)
+  const migrated=JSON.parse(JSON.stringify(openSnapshot(current.archive,current.code)))
+  assert.equal(migrated.version,2)
+  assert.deepEqual(migrated.books,[])
+  assert.deepEqual(migrated.workspace,legacy.workspace)
+  assert.deepEqual(migrated.shelves,legacy.shelves)
+})
+
+test('Owner follow-ups retain source and corrections after loss. Rules require trial and adoption again',async t=>{
+  const {open,close,clock,advance}=trial(t)
+  const original=open('before')
+  const state=await change(original.workspace()!,{kind:'new',goal:'Prepare a fictional release review',criterion:''},clock(),new AbortController().signal)
+  const project=state.selected!
+  state.known=[{id:'fjord',until:clock()+hour}]
+  state.procedure=beginProcedure(clock())
+  for(const criterion of ['public milestones','release blockers']){
+    state.procedure=observeProcedure(state.procedure,{criterion,id:randomUUID(),outside:false,
+      tasks:['Check '+criterion+' against evidence'],success:true},clock())
+  }
+  assert(state.procedure.candidate)
+  state.goals[0].documents=[{id:'release',name:'Review.md',text:'Fictional review'}]
+  state.notes.push({project,id:'scope',until:clock()+hour,state:'confirmed',text:'Plan first',source:'Fictional scope'})
+  original.saveWorkspace(state)
+  const start=(store:typeof original)=>execution({daily:true,clock,state:()=>store.workspace()!,storage:store.executionStore(),
+    roles:()=>undefined,available:()=>true})
+  let queue=start(original)
+  const act=async(action:Action)=>{await queue.change({op:'follow',token:queue.snapshot().token,project,approved:true,action})}
+  const view=()=>queue.snapshot().follow!
+  await act({kind:'learn'})
+  for(const person of ['Uma','Elio']){
+    await act({kind:'add',person,item:'draft',direction:'me',signal:'update'})
+    await act({kind:'correct',id:view().rows.at(-1)!.id,signal:'update',label:'open'})
+  }
+  await act({kind:'activate',id:view().pending!.id})
+  await act({kind:'add',person:'Luca',item:'outline',direction:'them',signal:'update',source:'doc-release'})
+  await act({kind:'add',person:'Ewa',item:'milestones',direction:'them',signal:'request',source:'note-scope'})
+  assert.equal(view().rows[2].label,'open')
+  await queue.close()
+  const raw=original.executionStore().read()
+  const rows=raw.books[0].rows
+  rows[0].sample='NEVER-SHARE'
+  rows.push({...rows[2],id:'external',item:'NEVER-SHARE',link:'mail-one'})
+  rows.push({...rows[2],id:'stale',item:'NEVER-SHARE',fingerprint:'stale'})
+  original.executionStore().save(raw)
+  const {archive,code}=original.portableBackup()
+  const data=JSON.parse(JSON.stringify(openSnapshot(archive,code)))
+  assert(!JSON.stringify(data).includes('NEVER-SHARE'))
+  assert(!JSON.stringify(data).includes(state.procedure.key))
+  assert.equal(data.books[0].rows.length,4)
+  close(original)
+  const modified=open('bad')
+  data.books[0].recovered.rules[0].label='done'
+  const bad=publicSnapshot(data)
+  assert.throws(()=>modified.reviewBackup(bad.archive,bad.code))
+  assert(modified.recoveryState().canRestore)
+  const replacement=open('after')
+  const review=replacement.reviewBackup(archive,code)
+  assert('followUps' in review&&review.followUps===4&&'recoveredRules' in review&&review.recoveredRules===1&&
+    'history' in review&&review.history===2)
+  replacement.restore(archive,code,review.review)
+  assert.deepEqual(replacement.workspace()!.known,[])
+  assert.equal(replacement.workspace()!.procedure,undefined)
+  const history=replacement.recoveryState().portable!.methods!
+  assert(history.some(m=>m.text.includes('Alva'))&&history.some(m=>m.text.includes('[criterion]')))
+  queue=start(replacement)
+  assert(!view().active&&!view().enabled&&!view().learning&&!view().pending&&view().recovered)
+  assert.deepEqual(view().rows.map(r=>r.label),['open','open','review','review'])
+  assert.equal(view().rows[2].source,'Review.md')
+  await assert.rejects(act({kind:'enable'}))
+  await assert.rejects(act({kind:'activate',id:raw.books[0].active.id}))
+  await act({kind:'testRecovered'})
+  assert(!view().active&&view().pending&&view().learning&&!view().enabled)
+  assert.equal(view().pending!.checks,8)
+  await act({kind:'activate',id:view().pending!.id})
+  assert.equal(view().rows[2].label,'open')
+  advance(hour)
+  assert.equal(view().rows.length,3)
+  assert(!replacement.recoveryState().portable!.methods!.some(m=>m.text.includes('Alva')))
+  advance(168*hour)
+  assert(!view().rows.length&&!view().active)
+  await queue.close()
+  // Rewind is unnecessary. A fully expired book is omitted before any attempt to use it.
+  const ignored=modified.reviewBackup(bad.archive,bad.code)
+  assert('followUps' in ignored&&ignored.followUps===0&&'recoveredRules' in ignored&&ignored.recoveredRules===0)
+})
+
+test('An active owner formula returns as a review. No import, blocked formula, previous result or permission travels',async t=>{
+  const {open,close,clock,advance}=trial(t)
+  const before=open('source')
+  const state=await change(before.workspace()!,{kind:'new',goal:'Review fictional public unit costs',criterion:''},clock(),new AbortController().signal)
+  const project=state.selected!
+  const turn={source:'chatgpt' as const,at:clock(),message:'Calculate totals units,price 8,5 9,7',answer:'Check the totals',
+    work:{kind:'answer' as const,actions:['reviewed' as const]}}
+  state.goals[0].thread=[turn]
+  before.saveWorkspace(state)
+  const start=(book:typeof before)=>execution({daily:true,clock,state:()=>book.workspace()!,storage:book.executionStore(),roles:()=>undefined,available:()=>true})
+  let queue=start(before)
+  const command=async(sheet:import('../src/eight/sheets.ts').SheetAction)=>queue.change({op:'sheet',token:queue.snapshot().token,project,approved:true,sheet})
+  const view=()=>queue.snapshot().sheet!
+  const program={columns:['units','price'],labels:['Cost'],formulas:['$1 $2 *']}
+  queue.proposeSheet(project,turn,{program,results:[[40,63]]})
+  const id=view().offer!.id
+  await command({kind:'adopt',id})
+  await command({kind:'run',id,csv:'units,price\n111,983\n33,11'})
+  const {archive,code}=before.portableBackup()
+  assert(!JSON.stringify(openSnapshot(archive,code)).includes(String(111*983)))
+  const store=before.executionStore()
+  const owned=store.read()
+  await command({kind:'import',blank:JSON.stringify({version:1,width:2,formulas:['$1 sum']}),csv:'units,price\n4,1\n2,1'})
+  await command({kind:'adopt',id:view().offer!.id})
+  await queue.close()
+  function excluded(){
+    const file=before.portableBackup()
+    assert.deepEqual((openSnapshot(file.archive,file.code) as {shelves:unknown[]}).shelves,[])
+  }
+  excluded()
+  const {digest}=await import('../src/tools/runner.ts')
+  owned.shelves[0].guard={blocked:[{hash:digest({version:1,width:2,formulas:program.formulas}),until:clock()+hour}]}
+  store.save(owned)
+  excluded()
+  close(before)
+  const after=open('replacement')
+  after.restore(archive,code,after.reviewBackup(archive,code).review)
+  queue=start(after)
+  assert(!view().active&&view().offer?.restored)
+  assert.deepEqual(view().offer?.results,[])
+  const repeated=after.portableBackup()
+  const second=open('second-replacement')
+  const secondReview=second.reviewBackup(repeated.archive,repeated.code)
+  assert('tools' in secondReview&&secondReview.tools===1)
+  second.restore(repeated.archive,repeated.code,secondReview.review)
+  const paused=start(second)
+  assert(paused.snapshot().sheet?.offer?.restored&&!paused.snapshot().sheet?.active)
+  await paused.close()
+  close(second)
+  await assert.rejects(command({kind:'adopt',id}))
+  const csv='units,price\n2,3\n5,7'
+  await assert.rejects(command({kind:'run',id,csv}))
+  await assert.rejects(command({kind:'testRecovered',id,csv,expected:[[6,33]]}),/differs/)
+  assert(view().offer?.restored)
+  await command({kind:'testRecovered',id,csv,expected:[[6,35]]})
+  assert(!view().active&&!view().offer?.restored)
+  await assert.rejects(command({kind:'adopt',id}))
+  await command({kind:'adopt',id:view().offer!.id})
+  await command({kind:'run',id:view().active!.id,csv:'units,price\n2,5\n3,6'})
+  assert.deepEqual(view().active?.results,[[10,18]])
+  const turnless=after.workspace()!
+  delete turnless.goals[0].thread
+  after.saveWorkspace(turnless)
+  assert(!view().active)
+  await queue.close()
+  advance(168*hour)
+  const other=open('expired')
+  const review=other.reviewBackup(archive,code)
+  assert('tools' in review&&review.tools===0)
 })

@@ -4,7 +4,8 @@ import type {Briefing,BriefAction} from '../src/eight/public-brief.ts'
 
 type Report=NonNullable<Briefing['report']>
 type Props={node:NodeSession,insert?:(text:string)=>void,
-  save?:{goal:string,documents?:{text:string}[],write:(text:string,name:string)=>Promise<boolean>}}
+  save?:{goal:string,documents?:{text:string}[],write:(text:string,name:string)=>Promise<boolean>,
+    draft?:(request:string)=>void,steps?:{text:string,done:boolean}[],track?:(step:string)=>Promise<boolean>}}
 const date=(ms:number)=>new Date(ms).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
 const repository='https://github.com/Planetary-e/planetary/'
 const messages={
@@ -21,6 +22,9 @@ function Activity({report,insert,save}:{report:Report}&Omit<Props,'node'>){
   const open=pulls.filter(p=>p.status==='open')
   const target=open.find(p=>changes.includes('#'+p.number))??open[0]
   const lead=target?'Review #'+target.number:'Check main at '+commits[0].sha.slice(0,8)
+  const task=target?'Review Planetary #'+target.number+' · '+repository+'pull/'+target.number:
+    'Check Planetary main · '+repository+'commit/'+commits[0].sha
+  const tracked=save?.steps?.find(s=>s.text===task)
   const rows=[
     ...pulls.map(p=>({id:'#'+p.number,label:p.status,title:p.title,url:repository+'pull/'+p.number})),
     ...commits.map(c=>({id:c.sha,label:'main',title:c.title,url:repository+'commit/'+c.sha}))
@@ -43,7 +47,8 @@ function Activity({report,insert,save}:{report:Report}&Omit<Props,'node'>){
   // and status go into the editable draft. The owner must send it separately.
   function draft(){
     const refs=pulls.map(p=>'#'+p.number+' '+p.status).join(', ')
-    insert?.('Plan my Planetary development review. '+lead+' first. Public snapshot of Planetary-e/planetary on '+
+    const write=save?save.draft:insert
+    write?.('Plan my Planetary development review. '+lead+' first. Public snapshot of Planetary-e/planetary on '+
       new Date(checked).toISOString()+'. Main at '+commits[0].sha+'. Recent pull requests: '+(refs||'none returned')+
       '. Give me a short review checklist and identify missing evidence. Don’t assume you have seen the code or take action.')
   }
@@ -55,15 +60,21 @@ function Activity({report,insert,save}:{report:Report}&Omit<Props,'node'>){
       <h3>{lead}</h3>
       <p><bdi>{target?.title??commits[0].title}</bdi></p>
       {target&&<p className="small">Latest on main · <bdi>{commits[0].title}</bdi></p>}
-      {insert&&<button type="button" className="suggest" onClick={draft}>Draft a review in chat</button>}
+      {!save&&insert&&<button type="button" className="suggest" onClick={draft}>Draft a review in chat</button>}
       {save&&<>
+        {save.draft&&<button type="button" className="suggest" onClick={draft}>Draft in this project</button>}
+        {tracked?<small>{tracked.done?'Review completed':'On your list'}</small>:save.track&&
+          <button type="button" className="suggest" disabled={saving} onClick={async()=>{
+            setSaving(true)
+            try{warn(!await save.track!(task))}finally{setSaving(false)}
+          }}>Add to next steps</button>}
         {!saved&&<button type="button" className="suggest" disabled={saving}
           aria-describedby="brief-project" onClick={store}>{saving?'Saving…':'Save snapshot to project'}</button>}
         <p id="brief-project" role="status" className="small" style={{marginTop:8}}>
           {saved?'Snapshot saved in ': 'Save unverified titles, dates and links in '}<bdi>{save.goal}</bdi>.
           {saved&&' Clearing the briefing keeps the project copy.'}
         </p>
-        {problem&&<p role="alert">Couldn’t save the snapshot. Check your project documents and try again.</p>}
+        {problem&&<p role="alert">Couldn’t save to this project. Check its limits and try again.</p>}
       </>}
     </div>
     <details className="brief"><summary>Recent work and sources</summary>

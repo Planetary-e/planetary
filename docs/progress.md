@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 12 · Carry decisions into the next morning
+
+[Build 1203](alpha-12.md) shows owner steps across projects, saves local decisions and keeps a GitHub review draft in the selected project. [Public recovery v2](decisions/142-public-workspace.md) migrates public v1 in memory and requires new tests before adopting restored sorting rules and formulas. A signed disposable Mac copy reopened a project saved by build 1202. The installer rejected a damaged copy, an occupied destination and a linked Applications folder. Browser tests used a scripted provider for tool changes and offline checks for continuity. No private release or live account validation follows from these checks.
+
 ## Alpha 12 · Search the saved project
 
 The public release rehearsal saved a live GitHub sample and retained all 14 source references after restarting the bundled node and clearing the briefing. Review exposed a gap in build 1201. Questions could miss both saved snapshots and unconfirmed updates. Build 1202 adds local keyword excerpts and pull request number matching for these sources. Browser checks cover a recovered document, the previous observation, project isolation and a saved reference after clearing the cache. Excerpts do not become confirmed facts or model inputs.

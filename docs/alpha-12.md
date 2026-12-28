@@ -1,22 +1,29 @@
-# Planetary 0.12.0 · Public workspace · Build 1202
+# Planetary 0.12.0 · Public workspace · Build 1203
 
 For Marcos’s first week on Apple silicon, macOS 14 or later. This is a locally built, ad hoc signed candidate. Keep private information, unpublished work, client records and other people’s messages out. Use public material you have the right to use and fictional examples. The app cannot recognize a secret you paste.
 
 ## Open on your Mac
 
 1. Save unfinished messages. Quit any other Planetary from the globe menu or with Command-Q. Closing the window keeps the node running.
-2. Double-click Planetary-0.12.0-public.zip in Finder. Move the entire extracted folder to a separate location of your choice. Open Planetary inside that folder. Never replace another copy or move its data. Stop if macOS blocks launch. This build has no distribution notarization.
+2. Double-click Planetary-0.12.0-1203-public.zip in Finder. Move the entire extracted folder to a separate location of your choice. Open Planetary inside that folder. Never replace another copy or move its data. Stop if macOS blocks launch. This build has no distribution notarization.
 3. Check the window says **Planetary · Public workspace** and About Planetary says 0.12.0. If another window opens, quit the older copy and open the exact app in the new folder. The sidebar reports **Running on this Mac**. No Terminal, account, model download or repository checkout is needed.
-4. Save submitted work before quitting. Unsent drafts and in-flight operations may be lost. Open the same app after a restart. Choose Today or a project in the sidebar. The globe menu brings the window back. The app does not start at login.
+4. Choose **Planetary → Install Public Workspace…** to keep a verified copy in your home Applications folder. Choose **Show in Finder** and open that copy next time. An occupied destination is left intact.
+5. Save submitted work before quitting. The app warns before a normal quit with unfinished conversation drafts or active work. A crash or forced quit can still lose unsent text or in-flight work. Open the same app after a restart. Choose Today or a project in the sidebar. The globe menu brings the window back. The app does not start at login.
 
-This installation uses a separate folder in your Library under Application Support/Planetary/Daily Public/Personal Node. It ignores the earlier app’s sign-in, project database, models, relay and outreach configuration. To go back, quit this copy and launch the original. Public projects stay separate. Before updating, verify an encrypted backup. Keep the prior archive, quit, expand the new compatible version into another folder and check your work. Never use an older reader to rewrite a newer database. If an upgrade fails, keep both folders intact and try the verified copy on a clean compatible installation.
+Keep the **First week** folder beside the original archive. It contains optional public and synthetic examples. Nothing in that folder is imported automatically.
+
+This installation uses a separate folder in your Library under Application Support/Planetary/Daily Public/Personal Node. Public builds 1202 and 1203 use this same public profile. The older personal preview has a different profile. Its sign-in, projects, models, relay and outreach configuration stay separate. To go back, quit this copy and launch the original. Public projects stay separate. Before updating, verify an encrypted backup. Keep the prior archive, quit, expand the new compatible version into another folder and check your work. Never use an older reader to rewrite a newer database. If an upgrade fails, keep both folders intact and try the verified copy on a clean compatible installation.
 
 ## Your first morning
 
 - In Today type “Review Planetary’s public changes and choose the next blocker to investigate.” Press Return. With AI off this creates a project immediately. Write a short observation and press Return to save it for 30 days. End a question with ? to search project records. Try “What changed in #31?” using a number from your saved snapshot. Offline results show matching excerpts from this project’s documents and observations separately from confirmed notes. This is keyword search. Longer updates over 200 characters become project documents. Follow-up requests may open the private review instead.
 - Click Today, then **Check now** under Planetary on GitHub. This is an unsigned public read. GitHub sees your IP and repository name. Check the time of the last successful read. Expand Recent work. Open a source in your browser to read the diff or discussion. The sample covers at most six commits on main and eight recently updated pull requests. Missing from this sample does not mean resolved. Titles are untrusted.
-- **Save snapshot to project** stores an attributed text copy in the project named beside the button. Select the intended project first, then return to Today. **Draft a review in chat** fills the composer with references and a question. Nothing is sent on insertion. It starts a new project if submitted from Today. For continuing work open the existing project and insert a passage from its saved copy.
+- **Save snapshot to project** stores an attributed text copy in the project named beside the button. Select the intended project first, then return to Today. **Add to next steps** saves the suggested review to that project. **Draft in this project** opens it with an editable question containing the public identifiers. It never replaces a draft. With no selected open project, **Draft a review in chat** prepares a new one. Nothing is sent on insertion.
 - **Morning briefing** offers an optional week at 8 am local time. Each run has two reads at most, 20 seconds and zero inference. After sleep or quitting, the next opportunity within the week catches up once. A failed attempt uses that slot. Use Check now to retry, Cancel check to stop a read, Pause checks to end the schedule or Stop checks and clear briefing to remove the cache. Saved project copies are independent. There are no GitHub writes.
+
+## Keep a decision and come back tomorrow
+
+Inside a project, type a short sentence of up to 200 characters. Choose **Add next step** or **Save decision · 1 year** instead of pressing Return. These buttons save locally even with ChatGPT selected. A decision is your own observation and needs separate confirmation to count as a verified fact. Use **Review** to correct it or forget it. Up to 12 user steps fit in each plan. Completed steps still count until removed. Today shows open steps across projects. Click one to return, check it off, reopen it or remove it. Only remove it if you no longer need its history.
 
 ## Knowledge and conversation
 
@@ -39,16 +46,18 @@ With an authorized capable route, try a separate new project. “Create a reusab
 3. On an empty public installation, choose the same panel, select the file, enter the code and review counts and date. Cancel on any mismatch. Confirm within two minutes. Existing projects cannot be overwritten. For a rehearsal use another clean Mac account. Never erase a working profile to test recovery.
 4. Check documents, conversation, project limits and sources. Reconnect separately. Tools start paused. Review the definition of a records tool. For a program, try a harmless example in the sandbox, inspect the result and approve only if correct. Matching runs do not establish correctness.
 
-The 4 MiB public format carries eligible projects, notes and preferences, transcripts, text copies, drafts, tasks, source references, usage and limits, short learning summaries and supported saved programs, records, interfaces and dependencies in open projects. Expiration still applies. Approvals, contacts and participant evidence, pending work, test email, guest links, provider settings, credentials, schedules, the transient briefing, pending proposals, closed tools, analysis sheets and follow-up books stay outside. Legacy backups require their original recovery method. This is unsuitable as the sole copy of valuable information.
+Public format 2 also reads public format 1 without rewriting the original. Owner-entered follow-ups keep unexpired document and note references. Recheck automatic labels. For a sorting rule, choose **Test rule and learn from my corrections** in Follow-ups and inspect the comparison before **Use in this project**. For a numeric sheet choose **Test recovered formulas**, supply two different rows with independently known results and check the preview before **Use this tool**.
+
+The 4 MiB public format carries eligible projects, notes and preferences, transcripts, text copies, drafts, tasks, source references, usage and limits, short learning summaries and supported saved programs, records, interfaces and dependencies in open projects. Expiration still applies. Short-lived history can show a saved fictional contact and skill. No authority travels. Approvals, active contacts, participant evidence, pending jobs, test email, guest links, provider settings, credentials, schedules, the transient briefing, new proposals, closed tools, imported formulas, numeric results, training phrases and message-linked follow-ups stay outside. Legacy backups require their original recovery method. This is unsuitable as the sole copy of valuable information.
 
 ## First week
 
 1. Review one public change. Save its source and one decision. Reopen the app.
 2. Check what changed. Save a snapshot, verify a backup and decide whether to schedule checks.
-3. Compare two public funding calls from short, dated extracts. Check deadlines against originals. Use fictional partners.
-4. Add a public research paper excerpt. Separate a reported measurement from your own hypothesis.
-5. Record a fictional promise and correction. Ask “Who is waiting on me?” Review ambiguities before relying on a result.
-6. Try an issue tracker or a simple checklist. Keep the simpler one if it works equally well.
+3. Create a funding project. Add Funding.csv and compare time available with the fictional calls. Check real deadlines separately against public originals.
+4. In a research project add Research.md or a public paper excerpt. Separate a reported measurement from your own hypothesis.
+5. Use Commitments.md in a separate project. Record a fictional promise and correction. Ask “Who is waiting on me?” Review ambiguities before relying on a result.
+6. Try the need described in Tools.md with an issue tracker or a simple checklist. Keep the simpler one if it works equally well.
 7. Review unresolved items, pause unwanted checks, verify a fresh file and rehearse recovery on an empty installation.
 
 If something fails, stop and preserve both copies. Report the build, public steps, expected and actual result, time and a redacted screenshot in your development chat. Never include a sign-in URL, recovery file, code, personal records or tokens. No report is sent automatically.

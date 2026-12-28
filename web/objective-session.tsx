@@ -79,7 +79,9 @@ export function ObjectiveSession({token}:{token:string|null}){
         const changes=data.edited?'\nYou edited the original after this backup. '+
           (data.progress?'Task updates through '+new Date(data.updated).toLocaleString()+' are included for earlier open projects.':'This is a fixed snapshot.')+
           ' Later notes and projects will be left behind.':''
-        const report=summary+'\nMessages and replies: '+data.turns+' · Documents: '+data.documents+' · Paused tools: '+data.tools
+        const report=summary+'\nMessages and replies: '+data.turns+' · Documents: '+data.documents+' · Paused tools: '+data.tools+
+          (data.portable?'\nFollow-ups: '+data.followUps+' · Rules to retest: '+data.recoveredRules+' · History entries: '+data.history+
+            (data.format===1?'\nEarlier format. Your original file stays unchanged.':''):'')
         if(data.portable&&data.verifyOnly){
           show(current=>current&&{...current,notice:'Backup verified. '+report+'. Your workspace is unchanged.',delivery:undefined})
           return

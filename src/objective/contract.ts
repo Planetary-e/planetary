@@ -40,7 +40,7 @@ export type ObjectiveView={
   proposal?:{input:Excerpt,claim?:Omit<Claim,'status'>},
   review?:{result:import('./review.ts').Inspection,action:Extract<ObjectiveAction,{kind:'fit'|'inspect'}>},
   resources:Assignment,spent:{calls:number,input:number,output:number,ms:number},
-  procedure?:ProcedureView,now:number,relationships:{id:string,name:string,until:number}[],expires?:number,goals:{id:string,goal:string,closed:boolean}[],notes:Note[],learning?:LearningView,
+  procedure?:ProcedureView,now:number,relationships:{id:string,name:string,until:number}[],expires?:number,goals:{id:string,goal:string,closed:boolean,steps?:{text:string,done:boolean}[]}[],notes:Note[],learning?:LearningView,
   current?:{
     documents?:ProjectDocument[],planTurn?:number,thread?:import('../eight/mac-roles.ts').ProjectTurn[],localDraft?:LocalDraft,reason:ResumeReason,
     approach:string,offers:Record<string,{role:string,why:string}>,
@@ -67,6 +67,7 @@ export type ObjectiveAction=
   | {kind:'reason'|'example',approved:true,context:string[]}
   | {kind:'task',at:number,done:boolean}
   | {kind:'addTask',text:string}
+  | {kind:'removeTask',project:string,text:string}
   | {kind:'order',checks:Check[]}
   | {kind:'invite',review?:true,id:string,message:string,approved:true}
   | {kind:'remember',id:string,approved:true}

@@ -27,6 +27,12 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     #endif
 
     static func main() {
+        #if SMOKE && DAILY
+        if CommandLine.arguments[2].hasPrefix("install-") {
+            smokeInstall()
+            return
+        }
+        #endif
         #if !SMOKE
         // Finder normally reopens the existing instance. Direct launches
         // should also bring it forward before starting another node.
@@ -95,6 +101,9 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         statusItem = status
         status.button?.image = NSImage(systemSymbolName: "globe", accessibilityDescription: "Planetary")
         status.button?.toolTip = personal ? "Planetary · Personal node" : "Planetary · Rehearsal"
+        #if DAILY
+        status.button?.toolTip = "Planetary · Public workspace · Build \(PublicInstall.build)"
+        #endif
         let quick = NSMenu()
         status.menu = quick
         for items in [app,quick] {
@@ -116,6 +125,9 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
             return item
         }
         shortcut(app, "Settings…", ",", "settings")
+        #if DAILY && !SMOKE
+        app.addItem(withTitle: "Install Public Workspace…", action: #selector(installPublic(_:)), keyEquivalent: "").target = self
+        #endif
         app.addItem(.separator())
         app.addItem(withTitle: "Hide Planetary", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         app.addItem(withTitle: "Quit Planetary", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
@@ -257,6 +269,34 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         return true
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+    #if DAILY
+    // Ask only about work that can be lost. Never copy a draft or tokens
+    // across the WebKit bridge or into the system restoration database.
+    private var quitCheck: UUID?
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard !stopping, let web, local(web.url) else { return .terminateNow }
+        if quitCheck != nil { return .terminateLater }
+        let token = UUID()
+        quitCheck = token
+        func finish(_ unfinished: Bool?) {
+            guard self.quitCheck == token else { return }
+            self.quitCheck = nil
+            if unfinished == false { sender.reply(toApplicationShouldTerminate: true); return }
+            self.showNode()
+            let alert = NSAlert()
+            alert.messageText = unfinished == true ? "Quit with unfinished work?" : "Planetary couldn’t check for unfinished work."
+            alert.informativeText = "Unsent messages and work in progress may be lost. Closing the window instead keeps this workspace running."
+            alert.addButton(withTitle: "Keep working")
+            alert.addButton(withTitle: "Quit anyway")
+            sender.reply(toApplicationShouldTerminate: alert.runModal() == .alertSecondButtonReturn)
+        }
+        web.evaluateJavaScript("document.getElementById('shell')?.dataset.unfinished === 'yes'") { result, _ in
+            finish(result as? Bool)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { finish(nil) }
+        return .terminateLater
+    }
+    #endif
     func applicationWillTerminate(_ notification: Notification) {
         rehearsal?.shutdown()
         shutdown()

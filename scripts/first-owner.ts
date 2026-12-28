@@ -48,7 +48,8 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
     const {device,config,unavailable}=eight.status()
     if(unavailable)return
     if(config.macChat&&config.routes.planning)return allRoles(config.routes.planning.id)
-    if(!(config.localAgent??!config.ready))return
+    // Detecting a runtime does not opt a daily workspace in to inference.
+    if(!(config.localAgent??(!daily&&!config.ready)))return
     const roles=config.custom?config.assignments:allLocal('gemma')
     if(!roles||macRoles.some(key=>{
       const id=roles[key]
@@ -106,9 +107,16 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
   const seven=!eight&&!!connections&&process.env.PLANETARY_SEVEN==='1'
   // The transcript is only projected into the personal desktop session.
   // Shared goals, invitations, companion projections and reports use display().
-  function desktop(view:ObjectiveView){
+  function desktop(view:ObjectiveView,ownerScreen=false){
     if(personal&&view.current){
-      const row=workspace()?.goals.find(g=>g.id===view.current!.id)
+      const state=workspace()
+      const row=state?.goals.find(g=>g.id===view.current!.id)
+      // Only project the owner's own steps into Today on this desktop.
+      // Never pass a cross-project list to the agent, peers or companion.
+      if(ownerScreen&&daily&&state)for(const goal of view.goals){
+        const g=state.goals.find(item=>item.id===goal.id)
+        if(g&&!goal.closed)goal.steps=g.extra.filter(t=>t!==g.acceptedStep).map(text=>({text,done:g.completed.includes(text)}))
+      }
       if(row){
         view.current.thread=row.thread??[]
         view.current.documents=row.documents
@@ -139,7 +147,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
     return {job,agentModel:eight?.status().config.agentModel,thread:row?.thread??[]}
   }
   function snapshot(view:ObjectiveView){
-    desktop(view)
+    desktop(view,true)
     const work=view.current
     const canThink=seven&&connections?.state().mode==='off'&&view.resources.draft==='gemma'&&
       view.resources.dependency==='gemma'&&work?.confirmed&&!work.closed&&!work.grounding?.blocked&&
