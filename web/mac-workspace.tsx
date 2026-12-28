@@ -12,7 +12,7 @@ import {resumeOrder,type ObjectiveAction} from '../src/objective/contract.ts'
 import {Conversation,onHold} from './mac-conversation.tsx'
 import type {ObjectiveProps} from './objective.tsx'
 import {prompts} from './personal.tsx'
-import {Mark,SymbolIcon as Icon,type Glyph} from './mac-art.tsx'
+import {Mark,SymbolIcon as Icon} from './mac-art.tsx'
 import {MacPanel,Status,type Panel} from './mac-panels.tsx'
 import './mac.css'
 
@@ -22,22 +22,20 @@ type Props=Omit<ObjectiveProps,'send'>&{
   send:(action:ObjectiveAction|AssistAction)=>Promise<boolean|undefined>
 }
 type Page='tools'|'createTool'|'today'|'new'|'project'
-const icons:Glyph[]=['sun','leaf','box','flower','file']
-const scene=new URL('./landscape.svg',import.meta.url).href
 const portrait=new URL('./ines.svg',import.meta.url).href
 // Reserve bare numeric tables for local use even if the last tool
 // expired or the view is refreshing. Only a separate question uses chat.
 const numericTable=(s:string)=>/^[a-zA-Z]\w*(?: *, *[a-zA-Z]\w*)+ *\r?\n[\d+.-]/.test(s.trim())
 const oneLine=(s:string)=>s.trim().replace(/\s*\n\s*/g,' ')
 
-function ProjectIcon({index}:{index:number}){
-  return <span className={'project-icon tone'+index%icons.length}><Icon name={icons[index%icons.length]}/></span>
+function ProjectIcon({closed}:{closed:boolean}){
+  return <span className="project-icon"><Icon name={closed?'check':'file'}/></span>
 }
 
 export function MacWorkspace(props:Props){
   const {view,send,busy,info,connected,clearTemporary,node,simulator}=props
   const {current:w,goals}=view
-  const [page,go]=useState<Page>(node&&!node.daily&&w?'project':'today')
+  const [page,go]=useState<Page>(node&&w&&(!node.daily||simulator?.codes)?'project':'today')
   const [entry,showTool]=useState<ToolEntry>()
   const [panel,setPanel]=useState<Panel>()
   const [collapsed,collapse]=useState(false)
@@ -102,6 +100,8 @@ export function MacWorkspace(props:Props){
     else if(!submitted.cloud&&useLocal)void local.ask(work.id,submitted.goal)
   },[submitted,busy,work?.id])
   const chatting=!!job&&local.canTalk
+  const stop=job&&job.ms===undefined&&!job.waiting?
+    <button className="stop" type="button" onClick={local.dismiss} title="Stop work on this project">Stop</button>:null
   const [normal,setNormal]=useState<{project:string,text:string}>()
   useEffect(()=>setNormal(undefined),[key,text])
   const bypass=normal?.project===key&&normal.text===text
@@ -110,7 +110,7 @@ export function MacWorkspace(props:Props){
   const offlineUpdate=node?.daily&&work&&!custom&&!cloud&&!useLocal&&!ask&&!intent&&!privateTable
   const saveUpdate=offlineUpdate&&!text.trim().endsWith('?')
   const action=saveUpdate?'Save update':offlineUpdate?'Search this project':privateTable?'Run table on this Mac':intent?'Review follow-ups on this Mac':usingPlan?direct.ready?'Send to ChatGPT':work?'Use ChatGPT':'Start project':chatting?'Ask the Talker':useLocal?custom?'Ask with Custom':'Ask Gemma on this Mac':!work?'Start project':ask?'Review request':'Continue'
-  const placeholder=offlineUpdate?'Add a short update or ask about project records…':chatting?'Ask about progress or a term…':!work?'What would you like to accomplish?':useLocal?'Message Planetary…':ask?'What would you like help with?':'Ask about your records or add a next step…'
+  const placeholder=offlineUpdate?'Add a short update or ask about project records…':chatting?'Ask about progress or a term…':!work?today?'What would you like to accomplish?':'Describe a project or ask a question…':useLocal||usingPlan?'Message Planetary…':ask?'What would you like help with?':'Ask about your records or add a next step…'
 
   async function chatGPT(){
     if(!info||local.running||busy||connected)return
@@ -326,7 +326,10 @@ export function MacWorkspace(props:Props){
       <button className="privacy" title="Assistance & privacy" aria-label="Assistance & privacy" onClick={()=>open('access')}>
         <Icon name="lock"/>{!node&&<span>{ask?'Review before sharing':'Private on this Mac'}</span>}
       </button>
-      <button className="send end"  aria-label={action} title={action} disabled={!text.trim()||!intent&&(direct.reviewing||local.running&&!chatting)} onClick={submit}><Icon name="up"/></button>
+      <div className="end send-actions">
+        {stop}
+        {(!stop||chatting||intent)&&<button className="send" aria-label={action} title={action} disabled={!text.trim()||!intent&&(direct.reviewing||local.running&&!chatting)} onClick={submit}><Icon name="up"/></button>}
+      </div>
     </div>
     {!node&&extras&&roles.length>0&&<div className="btns">
       <button className="quiet" onClick={()=>{choose('records');more(false)}}>My records</button>
@@ -355,7 +358,7 @@ export function MacWorkspace(props:Props){
           const label=localModel(id)?localNames[id].split(' ')[0]:info?.candidates.find(r=>r.id===id)?.name??'External'
           return key[0].toUpperCase()+key.slice(1)+' · '+label
         }).join('   /   ')}{mixed&&' · Review each external step.'}</>:'Custom paused. Check the models in Custom.':
-        useLocal?work?'Gemma uses this goal, up to two recent exchanges and available project notes and drafts.':'Gemma works on this Mac.':'AI is off. You can still work on your projects.'}</small>}
+        useLocal?work?'Gemma uses this goal, up to two recent exchanges and available project notes and drafts.':'Gemma works on this Mac.':'AI is off. Choose an available service for replies, or keep working with local records.'}</small>}
     {!node&&ask&&<small>Only this message goes to {ask.current?.name} after approval.</small>}
   </div>
   const brand=<button className="brand" onClick={()=>navigate('today')}><Mark/>Planetary</button>
@@ -373,7 +376,7 @@ export function MacWorkspace(props:Props){
           <aside id="rail">
             <div className="top">{brand}<button className="icon end" aria-label="Hide sidebar" title="Hide sidebar (⌃⌘S)" onClick={rail}><Icon name="rail"/></button></div>
             <nav aria-label="Workspace">
-              <button className="create" onClick={()=>{navigate('new');requestAnimationFrame(()=>field.current?.focus())}}><Icon name="plus"/>New project</button>
+              <button className="create" onClick={()=>{navigate('new');requestAnimationFrame(()=>field.current?.focus())}}><Icon name="note"/>New project</button>
               <button onClick={()=>open('search')}><Icon name="search"/>Search <kbd className="end">⌘ K</kbd></button>
               <button className={page==='today'?'active':''} onClick={()=>navigate('today')}><Icon name="home"/>Today
                 {!!(pending.length+steps.length)&&<span className="count end">{pending.length+steps.length}</span>}</button>
@@ -383,9 +386,9 @@ export function MacWorkspace(props:Props){
               <button onClick={()=>open('memory')}><Icon name="book"/>Memory</button>
               <div className="navhead">Projects</div>
               {first&&<span className="no-projects">Your projects will appear here.</span>}
-              {projects.map((g,i)=><button key={g.id} title={g.goal} onClick={()=>select(g.id)}
-                className={'project'+(g.id===work?.id?' active':'')}>
-                <ProjectIcon index={projects.length-i-1}/><span className="ell">{g.closed?'Closed · ':''}{g.goal}</span>
+              {projects.map(g=><button key={g.id} title={g.goal} onClick={()=>select(g.id)}
+                aria-current={g.id===work?.id?'page':undefined} className={'project'+(g.id===work?.id?' active':'')}>
+                <ProjectIcon closed={!!g.closed}/><span className="ell">{g.closed?'Closed · ':''}{g.goal}</span>
                 {pending.some(p=>p.id===g.id)&&g.id!==work?.id&&<span className="dot"/>}
               </button>)}
             </nav>
@@ -399,9 +402,12 @@ export function MacWorkspace(props:Props){
               {brand}<button className="icon" aria-label="Settings" onClick={()=>open('settings')}><Icon name="gear"/></button></div>
             {simulator&&w?<section className="session phone-trial" aria-label="iPhone control">
               <div className="grow">
-                <strong>{connected?'iPhone controls “'+w.goal+'”':'Temporary iPhone trial'} · ends at {new Date(simulator.until).toLocaleTimeString()}</strong>
+                <strong>{connected?'iPhone controls “'+w.goal+'”':'Connect your iPhone'} · ends at {new Date(simulator.until).toLocaleTimeString()}</strong>
                 <div>{simulator.codes?<div>
-                  <div>iPhone <code>{simulator.codes.phone}</code> · Mac <code>{simulator.codes.mac}</code></div>
+                  <div className="pair-codes">
+                    <span>iPhone <code>{simulator.codes.phone}</code></span>
+                    <span>Mac <code>{simulator.codes.mac}</code></span>
+                  </div>
                   {connected?'Check the Mac code on your iPhone and open the project. Editing here ends control.':
                     phoneReady?'Check the iPhone code here before allowing control. Only use fictional messages on trusted Wi-Fi.':
                     'Choose ChatGPT and send a fictional message here with continuing conversation enabled. Finish that reply first.'}
@@ -431,7 +437,7 @@ export function MacWorkspace(props:Props){
                   requestAnimationFrame(()=>field.current?.focus())
                 }:undefined}/>}
             </>:work?<><header className="bar">
-              <ProjectIcon index={goals.findIndex(g=>g.id===work.id)}/><h2 className="grow ell" title={work.goal}>{work.goal}</h2>
+              <ProjectIcon closed={!!work.closed}/><h2 className="grow ell" title={work.goal}>{work.goal}</h2>
               {node&&!connected&&!simulator&&!work.closed&&<ProjectActions openTable={table} showWording={showWording} openFollow={follow} key={work.id} node={node} project={work.id}
                 seed={work.thread?.at(-1)?.answer??''} insert={!text&&!local.running?resume:undefined}/>}
               <button className="icon" aria-label="Project people"  onClick={()=>open('people')}><Icon name="people"/></button>
@@ -439,16 +445,16 @@ export function MacWorkspace(props:Props){
             </header>
               <Conversation daily={node?.daily} local={useLocal||usingPlan} agent={query?undefined:job&&<AgentThread key={job.id} job={job} hasDraft={!!work.localDraft} goal={work.goal} edit={resume} dismiss={local.dismiss} approve={local.approve} people={()=>open('people')} act={act}/>} activity={[job?.id,job?.talker,job?.aside?.message,job?.aside?.ms,job?.waiting?.preview.ticket,job?.ms].join('/')} key={work.id} work={work} view={view} query={query} activeTurn={job?.started} open={open} result={props.reply?.result} act={act}
                 edit={resume} dismiss={()=>{search('');clearTemporary()}} request={ask&&!node?request:undefined} provider={usingPlan?'ChatGPT':ask?.current?.name}/>
-              <div className="writer">{work.closed?<button className="light" onClick={()=>open('outcome')}>Review outcome</button>:
+              <div className="writer">{(work.closed||onHold(work))&&stop}{work.closed?<button className="light" onClick={()=>open('outcome')}>Review outcome</button>:
                 onHold(work)?<p className="small">This project is on hold. Review it before continuing.</p>:composer}</div>
             </>:<div className="scroll" key={page}>
               <div className={'wrap '+(welcome?'empty first':today?'home':'empty')}>
-                <div className="hero"><img className="scene" alt="" src={scene}/><div className="intro">
-                  <div className="date">{welcome?'Welcome to Planetary':today?now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}):'New project'}</div>
+                <header className="greeting">
+                  {today?<div>{now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div>:<Mark/>}
                   <h1>{heading}</h1>
-                </div></div>
-                {node?.daily&&<p className="small" style={{marginBlock:14}}>Public or fictional information only. Projects stay on this Mac. Outreach is off.</p>}
+                </header>
                 {composer}
+                {node?.daily&&<p className="scope-note"><Icon name="lock"/>Public or fictional information only. Projects stay on this Mac. Outreach is off.</p>}
                 {today&&steps.length>0&&<section className="group feed" aria-label="Your next steps">
                   <h2>Next steps</h2>
                   {steps.map(({project,text})=><button type="button" key={project.id+':'+text} className="list" onClick={()=>select(project.id)}>
@@ -457,6 +463,15 @@ export function MacWorkspace(props:Props){
                       <span className="sub ell">{project.goal}</span></span><Icon name="right"/>
                   </button>)}
                 </section>}
+                {today&&<section className="group feed">
+                    <div className="row"><h2>Recent projects</h2><button className="quiet end" onClick={()=>open('search')}>View all</button></div>
+                    {projects.slice(0,5).map(g=><button key={g.id} className="list" onClick={()=>select(g.id)}>
+                      <ProjectIcon closed={!!g.closed}/><span className="grow"><span className="headline ell">{g.goal}</span>
+                        <span className="sub">{g.closed?'Closed':g.steps?.length?
+                          g.steps.filter(s=>s.done).length+' of '+g.steps.length+' complete':
+                          prompts[pending.find(a=>a.id===g.id)?.reason??'tasks']}</span></span><Icon name="right"/>
+                    </button>)}
+                  </section>}
                 {node?.daily&&!simulator&&!connected&&(today||welcome)&&<PublicBrief key={node.revision} node={node} handingOff={handingOff}
                   save={w&&!w.closed?{project:w.id,goal:w.goal,documents:w.documents,steps:selectedSteps,
                     draft:!local.running&&!drafts[w.id]&&!onHold(w)?value=>{
@@ -470,13 +485,12 @@ export function MacWorkspace(props:Props){
                   insert={!text&&!local.running?resume:undefined}/>}
                 {!today?<>
                   {!node?.daily&&<p className="small">{node?'Press Return to start a project.':'Start privately, without an account or AI. Use fictional details in this preview.'}</p>}</>:<>
-                  <section className="group"><h2>Needs your attention</h2>
+                  {!!pending.length&&<section className="group"><h2>Needs your attention</h2>
                     {pending.map(({id,reason},i)=><button key={id} className="list" onClick={()=>select(id)}>
                       <span className={'tile tone'+(i%2)}><Icon name={reason==='commitment'?'people':reason==='source'?'cal':'plan'}/></span>
                       <span className="grow"><span className="headline">{prompts[reason]}</span><span className="sub ell">{goals.find(g=>g.id===id)?.goal}</span></span>
                       <span className={i?'light':'cta'}>Review</span></button>)}
-                    {!pending.length&&<p className="small">{steps.length?'No other decisions waiting.':'You’re caught up. No decisions waiting.'}</p>}
-                  </section>
+                  </section>}
                   {!!updates.length&&<section className="group feed">
                     <h2>Recent updates</h2>
                     {updates.map(n=><button key={n.id} className="list" onClick={()=>select(n.project!)}>
@@ -486,13 +500,6 @@ export function MacWorkspace(props:Props){
                       <time>{new Date(n.at!).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</time>
                     </button>)}
                   </section>}
-                  <section className="group feed">
-                    <div className="row"><h2>Recent projects</h2><button className="quiet end" onClick={()=>open('search')}>View all</button></div>
-                    {projects.slice(0,5).map((g,i)=><button key={g.id} className="list" onClick={()=>select(g.id)}>
-                      <ProjectIcon index={projects.length-i-1}/><span className="grow"><span className="headline ell">{g.goal}</span>
-                        <span className="sub">{g.closed?'Closed':prompts[actions.find(a=>a.id===g.id&&a.reason!=='criterion')?.reason??'tasks']}</span></span><Icon name="right"/>
-                    </button>)}
-                  </section>
                 </>}
               </div>
             </div>}

@@ -89,6 +89,8 @@ test('Mac trial · qualify from scratch and grant a single project without reloa
     }
     await page.goto(app.url)
     const button=(name:string)=>page.getByRole('button',{name,exact:true})
+    await page.getByRole('textbox',{name:'Project message'}).waitFor()
+    assert.equal(await page.locator('button.project[aria-current=page]').getAttribute('title'),goal)
     await page.locator('button.project[title="'+goal+'"]').click()
     await page.getByText('FEDCBA9876543210').waitFor()
     assert.equal(await button('Allow iPhone control').count(),0)
@@ -106,6 +108,7 @@ test('Mac trial · qualify from scratch and grant a single project without reloa
     await button('Use ChatGPT and send').click()
     await page.getByText('Guide ready.',{exact:true}).first().waitFor()
     assert.equal(agent,undefined)
+    if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'Pair.png')})
     await grant.click()
     await button('End control').waitFor()
     assert.equal((agent as PhoneAgent|undefined)?.view().phase,'ready')

@@ -148,6 +148,8 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
   const requests:string[]=[]
   const boxes=JSON.parse(readFileSync(new URL('./fixtures/alpha10-discover-results.json',import.meta.url),'utf8'))[0].tool
+  let finish!:()=>void
+  const pendingReply=new Promise<void>(resolve=>{finish=resolve})
   const answers=['Check opening times.','Leave at nine.','Bring a notebook.','Start with the trail.',
     'Invite everyone.', 'Invite five organizers to try Planetary together on Friday and report how many respond.']
   let linked=false
@@ -160,6 +162,7 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
         async generate(input){
           assert.equal(input.includedOnly,true)
           requests.push(input.text)
+          if(requests.length===2)await pendingReply
           const prompt=input.text
           if(prompt.includes('Optional sixth field commitment')){
             const {objective}=JSON.parse(prompt.split('\n').at(-1)!)
@@ -311,6 +314,12 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     assert.equal(await page.locator('dialog[open],.compose input[type=checkbox]').count(),0)
     if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'inline.png')})
     await checkPlan.click()
+    const stop=page.locator('.writer').getByRole('button',{name:'Stop',exact:true})
+    try{
+      await stop.waitFor({timeout:5000})
+      assert(await stop.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))
+    }finally{finish()}
+    await stop.waitFor({state:'detached'})
     await page.getByText('Check opening times.',{exact:true}).first().waitFor()
     await page.getByRole('button',{name:'Send to ChatGPT'}).waitFor()
     assert.equal(await field.inputValue(),'')
@@ -370,6 +379,11 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     assert.equal(await page.locator('dialog[open],.chat-check').count(),0)
     assert(!requests[14].includes('Private trail map'))
     if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'history.png')})
+    const thread=page.locator('#thread')
+    await thread.evaluate(el=>{el.scrollTop=0})
+    await press('Jump to latest')
+    assert(await thread.evaluate(el=>el.scrollHeight-el.scrollTop-el.clientHeight<2))
+    await page.getByRole('button',{name:'Jump to latest'}).waitFor({state:'hidden'})
     await press('New project')
     await field.fill('Choose a hiking path')
     await field.press('Enter')

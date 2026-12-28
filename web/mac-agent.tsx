@@ -95,7 +95,7 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
       {job.aside&&<><div className="bubble">{job.aside.message}</div><p>{job.aside.reply??'Reading your question…'}</p></>}
       {job.waiting?<Review key={job.waiting.preview.ticket} preview={job.waiting.preview} publicOnly={job.waiting.publicOnly}
         ask={cmd=>cmd.op==='approve'?approve(cmd):dismiss()}/>:ms===undefined?<>{!job.talker&&ms===undefined&&<p data-receipt="local">{job.subscription?'I’ve got your message.':job.hybrid?'Message received on this Mac. I’ll ask before each external step.':'I’ve got your message. You can close the window while I work.'}</p>}
-        <p className="small" role="status">{job.specialist?'Consulting a specialist · '+job.specialist.goal:job.stage==='intake'&&job.loadMs===undefined&&!job.hybrid?'Getting your local model ready…':job.operation==='build'?'Testing the tool…':job.operation==='read'?'Checking project notes…':job.operation==='compare'?'Checking terms…':job.operation==='calculate'?'Calculating…':stages[job.stage]}{(job.externalCalls+usage.completed)>0&&<> · {job.externalCalls+usage.completed} model calls</>}</p><button className="suggest" onClick={dismiss}>Stop</button></>:
+        <p className="small" role="status">{job.specialist?'Consulting a specialist · '+job.specialist.goal:job.stage==='intake'&&job.loadMs===undefined&&!job.hybrid?'Getting your local model ready…':job.operation==='build'?'Testing the tool…':job.operation==='read'?'Checking project notes…':job.operation==='compare'?'Checking terms…':job.operation==='calculate'?'Calculating…':stages[job.stage]}{(job.externalCalls+usage.completed)>0&&<> · {job.externalCalls+usage.completed} model calls</>}</p></>:
         <>{job.error?<><p role="alert">{job.error} No fallback was tried.</p>
           {job.uncheckedDraft&&<details className="brief">
             <summary>Inspect unverified draft</summary>
@@ -105,7 +105,8 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
         </>:outcome&&<>
           <WorkResult key={job.id} work={outcome.work} text={outcome.text}/>
           {outcome.question&&<p><strong>{outcome.question}</strong></p>}
-          <details className="brief"><summary>{tool?'Calculator':job.subscription?'ChatGPT':job.hybrid?'Custom':'On this Mac'} · {Math.round(ms/1000)}s</summary>
+          <details className="brief response-info"><summary>{tool?'Calculator':job.subscription?'ChatGPT':job.hybrid?'Custom':'On this Mac'} · {Math.round(ms/1000)}s</summary>
+            {(!job.hybrid||job.subscription)&&<p>Saved in this project on your Mac.</p>}
             {job.strategy&&!tool&&<p>{outcome.route==='talk'?'Answered in the first step, without a separate review.':paused?'Waiting for a decision.':outcome.work?.actions.includes('reviewed')?'Checked in a separate review.':'Passed to the work loop.'}</p>}
             {job.effort==='short'&&<p>{outcome.route==='talk'?'Quick reply using just this message. No separate review.':'The quick reply was deferred for more work.'}</p>}
             {job.effort==='correction'&&<p>A recent correction brought back review for similar requests.</p>}
@@ -129,7 +130,8 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
         </>}
         <button className="quiet" onClick={()=>edit(job.message)}>Edit request</button>
         <button className="quiet" onClick={dismiss}>{job.hybrid&&!job.subscription?'Clear chat':'Hide details'}</button>
-        <p className="small">{job.error?'No result saved.':job.hybrid&&!job.subscription?'Temporary · Approved requests may have reached their provider.':'Saved in this project on your Mac.'}</p></>}
+        {job.error?<p className="small">No result saved.</p>:job.hybrid&&!job.subscription&&
+          <p className="small">Temporary · Approved requests may have reached their provider.</p>}</>}
     </div></div>
   </section>
 }

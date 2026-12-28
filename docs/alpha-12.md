@@ -1,18 +1,24 @@
-# Planetary 0.12.0 · Public workspace · Build 1204
+# Planetary 0.12.0 · Public workspace · Build 1205
 
 For Marcos’s first week on Apple silicon, macOS 14 or later. This is a locally built, ad hoc signed candidate. Keep private information, unpublished work, client records and other people’s messages out. Use public material you have the right to use and fictional examples. The app cannot recognize a secret you paste.
 
 ## Open on your Mac
 
 1. Save unfinished messages. Quit any other Planetary from the globe menu or with Command-Q. Closing the window keeps the node running.
-2. Double-click Planetary-0.12.0-1204-public.zip in Finder. Move the entire extracted folder to a separate location of your choice. Open Planetary inside that folder. Never replace another copy or move its data. Stop if macOS blocks launch. This build has no distribution notarization.
+2. Double-click Planetary-0.12.0-1205-public.zip in Finder. Move the entire extracted folder to a separate location of your choice. Open Planetary inside that folder. Never replace another copy or move its data. Stop if macOS blocks launch. This build has no distribution notarization.
 3. Check the window says **Planetary · Public workspace** and About Planetary says 0.12.0. If another window opens, quit the older copy and open the exact app in the new folder. The sidebar reports **Running on this Mac**. No Terminal, account, model download or repository checkout is needed.
 4. Choose **Planetary → Install Public Workspace…** to keep a verified copy in your home Applications folder. Choose **Show in Finder** and open that copy next time. An occupied destination is left intact.
 5. Save submitted work before quitting. The app warns before a normal quit with unfinished conversation drafts or active work. A crash or forced quit can still lose unsent text or in-flight work. Open the same app after a restart. Choose Today or a project in the sidebar. The globe menu brings the window back. The app does not start at login.
 
 Keep the **First week** folder beside the original archive. It contains optional public and synthetic examples. Nothing in that folder is imported automatically.
 
-This installation uses a separate folder in your Library under Application Support/Planetary/Daily Public/Personal Node. Public builds 1202, 1203 and 1204 use this same public profile. The older personal preview has a different profile. Its sign-in, projects, models, relay and outreach configuration stay separate. To go back, quit this copy and launch the original. Public projects stay separate. Before updating, verify an encrypted backup. Keep the prior archive, quit, expand the new compatible version into another folder and check your work. Never use an older reader to rewrite a newer database. If an upgrade fails, keep both folders intact and try the verified copy on a clean compatible installation.
+This installation uses a separate folder in your Library under Application Support/Planetary/Daily Public/Personal Node. Public builds 1202, 1203, 1204 and 1205 use this same public profile. The older personal preview has a different profile. Its sign-in, projects, models, relay and outreach configuration stay separate. To go back, quit this copy and launch the original. Public projects stay separate. Before updating, verify an encrypted backup. Keep the prior archive, quit, expand the new compatible version into another folder and check your work. Never use an older reader to rewrite a newer database. If an upgrade fails, keep both folders intact and try the verified copy on a clean compatible installation.
+
+## Finding your way around
+
+Start a project from Today or the pencil in the sidebar. Return to it from Recent projects or Search (⌘K). The plus beside the message opens context. Pick an available service for replies or keep working with local records. The arrow submits your message. During work, Stop stays by the message field. Stopping cannot undo usage already incurred.
+
+Scroll up to read older replies. The down arrow takes you back to the latest message. Copy places a reply on your system clipboard. Only copy material you are comfortable putting there. Expand the service name below a result for processing details.
 
 ## Your first morning
 
@@ -25,7 +31,7 @@ This installation uses a separate folder in your Library under Application Suppo
 
 The [two-device trial](project-homes.md) adds projects that live on the phone and one separately controlled Mac project in the same list. This is a separate development build.
 
-The goal is to start development inside Planetary on iPhone, follow the work on the Mac node, steer it, stop it and review proposed changes in the same conversation. [Native development rehearsal](alpha-7-mobile.md#development-rehearsal) covers just a source search and reversible label change in Simulator. Build 1204 has no physical phone access.
+The goal is to start development inside Planetary on iPhone, follow the work on the Mac node, steer it, stop it and review proposed changes in the same conversation. [Native development rehearsal](alpha-7-mobile.md#development-rehearsal) covers just a source search and reversible label change in Simulator. Build 1205 has no physical phone access.
 
 The following optional Mac handoff requires a separate coding session. It cannot satisfy the phone workflow. The feedback draft is also manual.
 

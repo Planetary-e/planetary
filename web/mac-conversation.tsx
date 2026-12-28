@@ -1,5 +1,5 @@
 import {WorkResult} from './mac-result.tsx'
-import {useEffect,useMemo,useRef} from 'react'
+import {useLayoutEffect,useMemo,useRef,useState} from 'react'
 import type {Reply} from '../src/eight/assistant.ts'
 import type {ObjectiveAction,ObjectiveView} from '../src/objective/contract.ts'
 import {focus} from '../src/objective/selection.ts'
@@ -103,11 +103,22 @@ export function Conversation({daily,activeTurn,agent,activity,local,work:w,view,
     <input type="checkbox" checked={item.done} onChange={()=>act({kind:'task',at:w.tasks.indexOf(item),done:!item.done})}/>
     <span>{item.text}</span>
   </label>
-  useEffect(()=>{
+  // Stay at the latest reply unless the owner scrolled up to read.
+  const [reading,setReading]=useState(false)
+  const atEnd=useRef(true)
+  function latest(){
     const node=scroll.current!
-    node.scrollTop=saved.length||agent||query||result||updates.length||added.length?node.scrollHeight:0
+    node.scrollTop=node.scrollHeight
+    atEnd.current=true
+    setReading(false)
+  }
+  useLayoutEffect(()=>{
+    if(atEnd.current&&(saved.length||agent||query||result||updates.length||added.length))latest()
   },[w.id,activity,saved.length,updates.length,query,result?.at,added.length])
-  return <div ref={scroll} className="scroll" id="thread">
+  return <div ref={scroll} className="scroll" id="thread" onScroll={({currentTarget:node})=>{
+    atEnd.current=node.scrollHeight-node.clientHeight-node.scrollTop<48
+    setReading(!atEnd.current)
+  }}>
     <div className="thread">
       <div className="bubble">{w.goal}</div>
       {w.confirmed&&w.criterion!==w.goal&&<p className="note-line">Your target · {w.criterion}</p>}
@@ -187,5 +198,8 @@ export function Conversation({daily,activeTurn,agent,activity,local,work:w,view,
         </>}
       </div></div>)}
     </div>
+    {reading&&<button className="jump" aria-label="Jump to latest" title="Jump to latest" onClick={latest}>
+      <SymbolIcon name="up"/>
+    </button>}
   </div>
 }

@@ -14,7 +14,12 @@ export function WorkResult({text,work}:{text:string,work?:WorkReceipt}){
     {work?.followHint&&<button className="quiet" onClick={()=>window.dispatchEvent(new Event('planetary-follow-review'))}>
       Review possible follow-ups</button>}
   </>
-  if(work?.kind!=='draft')return <><p className="work-text">{text}</p>{check}{specialists}</>
+  const copyButton=<button onClick={async()=>{
+    try{await navigator.clipboard.writeText(text);setCopy('Copied')}
+    catch{setCopy('Select the text to copy')}
+  }}>{copy}</button>
+  if(work?.kind!=='draft')return <><p className="work-text">{text}</p>{check}{specialists}
+    <div className="work-buttons">{copyButton}</div></>
   const revisions=work.actions.filter(a=>a==='reviewed').length-1
   const actions=[work.actions.includes('searched')&&'Searched project notes',
     work.actions.includes('built')&&'Tested example',work.actions.includes('calculated')&&'Used calculator',revisions>0&&'Revised','Reviewed'].filter(Boolean)
@@ -23,15 +28,12 @@ export function WorkResult({text,work}:{text:string,work?:WorkReceipt}){
     <p className="work-text">{text}</p>
     {check}
     {specialists}
+    {work.next&&<div className="next-action"><strong>Next step</strong> {work.next}</div>}
     <div className="work-buttons">
       {work.propose&&<button onClick={()=>window.dispatchEvent(new CustomEvent('planetary-proposal',{detail:{kind:work.propose,value:text}}))}>
         {{research:'Review search',outreach:'Review email',schedule:'Schedule work'}[work.propose]}</button>}
-      <button onClick={async()=>{
-        try{await navigator.clipboard.writeText(text);setCopy('Copied')}
-        catch{setCopy('Select the text to copy')}
-      }}>{copy}</button>
+      {copyButton}
       <button title="Save an unencrypted text file outside Planetary" onClick={()=>downloadBrief(text)}>Save as text…</button>
     </div>
-    {work.next&&<div className="next-action"><strong>Next step</strong> {work.next}</div>}
   </section>
 }
