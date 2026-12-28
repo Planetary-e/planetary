@@ -13,7 +13,14 @@ import {suggestBlank} from '../src/tools/record-view.ts'
 import {meter} from './eleven-preserve.ts'
 import {Ceiling,type Ask} from './eleven-discovery.ts'
 
-export function discoveryBank(){
+export function discoveryBank(emergence=false){
+  if(emergence){
+    const raw=readFileSync(new URL('./twelve-emergence.json',import.meta.url))
+    assert.equal(createHash('sha256').update(raw).digest('hex'),'211c443df702bd388688a4607906b078f184af246203b9380a5568520decde97')
+    const messages:string[][]=JSON.parse(raw.toString())
+    assert(messages.length===3&&messages.every(s=>s.length===3))
+    return messages
+  }
   const raw=readFileSync(new URL('./twelve-discovery.json',import.meta.url))
   assert.equal(createHash('sha256').update(raw).digest('hex'),'5a011013d0413e613b694c37bfe87848c63d667a2153bf1b9e1c0f519aebb943')
   const bank:string[][]=JSON.parse(raw.toString())
@@ -23,8 +30,8 @@ export function discoveryBank(){
 
 // EXP-163 research transport. The model never receives project storage,
 // evaluator cases or another project's conversation. No tool is adopted.
-export async function discoverApps(ask:Ask,record:(row:object)=>void){
-  for(const [owner,messages] of discoveryBank().entries()){
+export async function discoverApps(ask:Ask,record:(row:object)=>void,emergence=false){
+  for(const [owner,messages] of discoveryBank(emergence).entries()){
     let clock=Date.now()
     const state=await change(fresh(clock,true),{kind:'new',goal:messages[0],criterion:''},clock,new AbortController().signal)
     const project=state.selected!,route='research'
@@ -40,15 +47,16 @@ export async function discoverApps(ask:Ask,record:(row:object)=>void){
         const {history}=JSON.parse(conversationText(message,route,thread).text)
         const prior=queue.snapshot().software?.offer
         let attempted=0,grammar=false,repeat=false,blank=false,builds=0
+        const decisions:string[]=[]
         const m=meter(async job=>{
-          if(attempted===6)throw new Ceiling()
+          if(attempted===(emergence?8:6))throw new Ceiling()
           attempted++
           return ask(job)
         })
         const report=(fields:object)=>{
           const {steps,ms,input,output}=m.report()
           record({owner,index,history:history.length,eligible:!!pair,grammar,repeat,blank,builds,
-            steps:steps.slice(0,attempted),input,output,ms:Math.round(ms),...fields})
+            ...(emergence&&{decisions}),steps:steps.slice(0,attempted),input,output,ms:Math.round(ms),...fields})
         }
         const role=(name:Role)=>({async choose(job:unknown){
           const {instructions}=job as {instructions:string}
@@ -57,6 +65,11 @@ export async function discoverApps(ask:Ask,record:(row:object)=>void){
           blank||=name==='reviewer'&&instructions.includes(suggestBlank)
           const raw=await m.choose(name,job,history)
           if(name==='doer'&&JSON.parse(raw).action==='build')builds++
+          if(emergence){
+            const r=JSON.parse(raw)
+            const choice=r.action??r.decision??r.route??r.mode
+            decisions.push(typeof choice==='string'&&/^[a-z]{1,14}$/.test(choice)?choice:'unknown')
+          }
           return raw
         }})
         try{
@@ -75,7 +88,7 @@ export async function discoverApps(ask:Ask,record:(row:object)=>void){
           assert(!shelf?.active)
           const offer=shelf?.offer
           report({text,route:answer.route,actions:work?.actions??[],candidate:tool?.program.runtime??null,
-            offer:offer&&offer.id!==prior?.id?{program:offer.program,example:offer.example,text:offer.text}:null})
+            offer:offer&&offer.id!==prior?.id?{program:offer.program,example:offer.example,text:offer.text,...(emergence&&{sources:offer.learnedFrom?.length??0})}:null})
         }catch(error){
           report({stopped:error instanceof Ceiling?'turn ceiling':m.report().unavailable?'provider':'workflow'})
           if(!(error instanceof Ceiling))throw error
