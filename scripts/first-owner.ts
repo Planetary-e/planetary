@@ -307,7 +307,12 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
           requireThat(connections?.state().mode==='off'&&config.macChat&&config.agentModel&&auth.state==='authorized')
           shape(command.request,'op')
         }
-        if(options?.simulator)requireThat(trialControl||checkModels||objectives&&
+        // Setup is Mac-only. No sign-in, provider changes, external
+        // actions, file import or inference from a generic simulator trial.
+        const phoneSetup=options?.simulator?.codes&&connections?.state().mode==='off'&&(
+          assisting&&['macChatGPT','approve','status','pauseChat'].includes(command.request?.op)||
+          local&&(command.kind==='ask'&&command.chat||command.kind==='cancel'))
+        if(options?.simulator)requireThat(trialControl||checkModels||phoneSetup||objectives&&
           ['new','open','confirm','addTask','task','record','saveDocument'].includes(command.kind),
           'This temporary iPhone trial supports project selection and local project changes only.')
         if(brief){

@@ -253,7 +253,7 @@ export function ObjectiveSession({token}:{token:string|null}){
   return <PreflightContext.Provider value={advice}><Screen node={mac&&state.node&&token?{...state.node,token,revision:state.revision,expires:state.view.expires}:undefined} info={state.eight} reply={state.reply}
     connected={!!state.connections&&state.connections.mode!=='off'}
     simulator={state.connections?.simulatorUntil&&state.view.current?
-      {until:state.connections.simulatorUntil,grant:state.connections.grant,agentReady:state.connections.agentReady,send}:undefined}
+      {codes:state.connections.codes,until:state.connections.simulatorUntil,grant:state.connections.grant,agentReady:state.connections.agentReady,send}:undefined}
     clearTemporary={()=>show(current=>current&&(current.reply?.result||current.delivery||current.letter||current.reply?.message)
       ?{...current,reply:current.reply?.link?current.reply:undefined,delivery:undefined,letter:undefined}:current)}
     notice={state.notice} letter={state.letter} dismiss={()=>show({...state,letter:undefined})} view={state.view} send={send} busy={busy} cancel={()=>running.current?.abort()} error={error}

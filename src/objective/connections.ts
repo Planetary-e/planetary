@@ -1,5 +1,5 @@
 export type ConnectionState={
-  peer:boolean, workshop:boolean, disableCompanion?:boolean, simulatorUntil?:number, agentReady?:true,
+  peer:boolean, workshop:boolean, disableCompanion?:boolean, codes?:{phone:string,mac:string}, simulatorUntil?:number, agentReady?:true,
   mode:'off'|'pairing'|'companion'|'contributor'|'workshop',
   until?:number,grant?:string
 }

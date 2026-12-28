@@ -187,6 +187,14 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         #if PHONE_TRIAL
+        #if !PHONE_TEST
+        for event in [NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification,
+                      NSWorkspace.sessionDidResignActiveNotification] {
+            NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(endPhoneTrial(_:)), name: event, object: nil)
+        }
+        DistributedNotificationCenter.default().addObserver(self, selector: #selector(endPhoneTrial(_:)),
+            name: Notification.Name("com.apple.screenIsLocked"), object: nil)
+        #endif
         // The temporary launcher owns the node. Never open Application
         // Support or pass a workspace credential in a command argument.
         guard let line = readLine(strippingNewline: false) else { exit(1) }
@@ -204,6 +212,10 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         do { try start() } catch { failed() }
         #endif
     }
+
+    #if PHONE_TRIAL && !PHONE_TEST
+    @objc private func endPhoneTrial(_ notification: Notification) { NSApp.terminate(nil) }
+    #endif
 
     private var workspaceFolder: String {
         #if DAILY

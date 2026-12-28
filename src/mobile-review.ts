@@ -3,7 +3,7 @@ import { once } from 'node:events'
 import type { firstStore } from './first-store.ts'
 import type { Identity } from './identity.ts'
 import { authenticated, peerListener } from './peer-tls.ts'
-import { loopback } from './peer-route.ts'
+import { loopback, peerHost } from './peer-route.ts'
 import { change, display, type Workspace } from './objective/workspace.ts'
 import type { ObjectiveAction } from './objective/contract.ts'
 import { line, requireThat } from './policy.ts'
@@ -74,8 +74,10 @@ export function mobileReview(book:Book,project:string,active:()=>boolean,clock=D
   }
   function present(snapshot:ReturnType<typeof inspect>){
     const now=check()
-    const expires=Math.min(now+approvalMs,deadline,snapshot.expires??Infinity)
-    const end=Math.min(lastTick+approvalMs,endTick)
+    // Leave clock-skew margin inside the companion’s 60 second ceiling.
+    const window=book.agent?45000:approvalMs
+    const expires=Math.min(now+window,deadline,snapshot.expires??Infinity)
+    const end=Math.min(lastTick+window,endTick)
     requireThat(expires>now)
     if(source&&snapshot.stamp!==sourceStamp){
       if(sourceStamp)source.discard()
@@ -199,7 +201,24 @@ export function mobileReview(book:Book,project:string,active:()=>boolean,clock=D
 // across sockets and local to this one client certificate and project.
 export async function listenMobile(book:Book,project:string,identity:Identity,source?:SourceSession,controls?:ProjectCheck){
   requireThat(identity.role==='b'&&identity.address===undefined&&identity.active())
-  const session=mobileReview(book,project,identity.active,Date.now,()=>performance.now(),source,controls)
+  return startMobile(book,project,identity,loopback,0,source,controls)
+}
+
+// Only the separate owner-approved development host can open a private
+// listener. The ordinary mobile listener above remains loopback-only.
+export function listenPrivateMobile(book:Book,project:string,identity:Identity,until:number){
+  const host=peerHost(identity.address)
+  requireThat(book.agent&&identity.role==='b'&&identity.allowed&&identity.protection==='enclave'&&identity.active())
+  requireThat(host!==loopback&&identity.port&&identity.port>=49152&&Number.isSafeInteger(until)&&
+    until>Date.now()&&until<=Date.now()+sessionMs)
+  return startMobile(book,project,identity,host,identity.port,undefined,undefined,until)
+}
+
+async function startMobile(book:Book,project:string,identity:Identity,host:string,port:number,
+  source?:SourceSession,controls?:ProjectCheck,until=Date.now()+sessionMs){
+  const expires=performance.now()+Math.min(until-Date.now(),sessionMs)
+  const valid=()=>Date.now()<until&&performance.now()<expires&&identity.active()
+  const session=mobileReview(book,project,valid,Date.now,()=>performance.now(),source,controls)
   const server=peerListener(identity,async(req,res)=>{
     const control=new AbortController()
     res.once('close',()=>control.abort())
@@ -223,12 +242,12 @@ export async function listenMobile(book:Book,project:string,identity:Identity,so
       res.end(body)
     }catch{res.destroy()}
   })
-  server.listen(0,loopback)
+  server.listen(port,host)
   await once(server,'listening')
   const address=server.address()
-  requireThat(address&&typeof address!=='string'&&address.address===loopback)
+  requireThat(address&&typeof address!=='string'&&address.address===host)
   let closed=false
-  const timeout=setTimeout(close,sessionMs).unref()
+  const timeout=setTimeout(close,Math.max(0,expires-performance.now())).unref()
   function close(){
     if(closed)return
     closed=true

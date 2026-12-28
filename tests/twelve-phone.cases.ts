@@ -24,7 +24,8 @@ test('A phone agent grant is request-only, cannot be replayed and stops with its
     await assert.rejects(submit((await read()).revision,body))
   }
   const stale=await read()
-  now+=60001
+  assert.equal(stale.expires-now,45000)
+  now+=45001
   await assert.rejects(submit(stale.revision,ask))
   const changed=await read()
   state.goals[0].criterion='Another objective'

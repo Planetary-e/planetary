@@ -17,7 +17,7 @@ import {MacPanel,Status,type Panel} from './mac-panels.tsx'
 import './mac.css'
 
 type Props=Omit<ObjectiveProps,'send'>&{
-  simulator?:{until:number,grant?:string,agentReady?:true,send:(action:import('../src/objective/connections.ts').ConnectionAction)=>void}
+  simulator?:{codes?:{phone:string,mac:string},until:number,grant?:string,agentReady?:true,send:(action:import('../src/objective/connections.ts').ConnectionAction)=>void}
   node?:NodeSession,info?:Assistance,reply?:Reply,connected:boolean,clearTemporary:()=>void,
   send:(action:ObjectiveAction|AssistAction)=>Promise<boolean|undefined>
 }
@@ -76,6 +76,10 @@ export function MacWorkspace(props:Props){
   const planning=info?.roles.find(r=>r.role==='planning')
   const usingPlan=cloud&&!connected&&info?.auth.state==='authorized'&&!!planning?.selected&&
     (!info.auth.models.length||planning.current?.source==='chatgpt'&&planning.current.usable)
+  // The agent endpoint updates the continuing conversation choice without
+  // reloading the desktop. The Mac rechecks the route on every grant.
+  const phoneReady=simulator?.agentReady||!!(simulator?.codes&&usingPlan&&local.agentModel&&
+    local.agentModel===planning?.selected?.id&&!local.running&&!local.error)
   const useLocal=!cloud&&!connected&&!!node?.enabled&&(!work||!onHold(work)&&!work.answer?.held)
   const [submitted,setSubmitted]=useState<{goal:string,cloud:boolean}>()
   const job=work&&work.id===local.job?.project?local.job:undefined
@@ -308,7 +312,8 @@ export function MacWorkspace(props:Props){
       }}/>
     <div className="row">
       <button className="icon" aria-label="Add context" title="Add context" onClick={()=>open(work?'context':'memory')}><Icon name="plus"/></button>
-      {node&&!connected&&!simulator&&<div role="group" aria-label="Use for replies" className="provider-choice">
+      {simulator?.codes&&!connected&&!usingPlan&&<button disabled={busy||info?.auth.state!=='authorized'} onClick={chatGPT}>Use this Mac’s ChatGPT plan</button>}
+      {node&&!connected&&!simulator&&<div role="group"  aria-label="Use for replies" className="provider-choice">
         <button aria-pressed={useLocal&&!custom} disabled={local.running||!available}
           title={available?'Keep messages on this Mac':'Gemma is unavailable on this Mac'}
           onClick={()=>!(useLocal&&!custom)&&send({kind:'assist',request:{op:'nodeAgent',enabled:true}})}>Local AI</button>
@@ -395,22 +400,27 @@ export function MacWorkspace(props:Props){
             {simulator&&w?<section className="session phone-trial" aria-label="iPhone control">
               <div className="grow">
                 <strong>{connected?'iPhone controls “'+w.goal+'”':'Temporary iPhone trial'} · ends at {new Date(simulator.until).toLocaleTimeString()}</strong>
-                <div>{connected?'Open Mac project on the simulator. Editing here ends control.':
+                <div>{simulator.codes?<div>
+                  <div>iPhone <code>{simulator.codes.phone}</code> · Mac <code>{simulator.codes.mac}</code></div>
+                  {connected?'Check the Mac code on your iPhone and open the project. Editing here ends control.':
+                    phoneReady?'Check the iPhone code here before allowing control. Only use fictional messages on trusted Wi-Fi.':
+                    'Choose ChatGPT and send a fictional message here with continuing conversation enabled. Finish that reply first.'}
+                </div>:connected?'Open Mac project on the simulator. Editing here ends control.':
                   work&&!work.closed?'Allow the simulator to edit this goal’s outcome and steps, add updates and test a disposable public source copy.':
                   'Choose an open project in the sidebar. Use fictional information only.'}</div>
                 {connected&&!!selectedSteps?.length&&<div role="status">{selectedSteps.filter(s=>s.done).length} of {selectedSteps.length} {selectedSteps.length===1?'step':'steps'} complete</div>}
               </div>
-              {!connected&&!simulator.agentReady&&info?.config.macChat&&info.config.agentModel&&info.auth.state==='authorized'&&
+              {!connected&&!phoneReady&&info?.config.macChat&&info.config.agentModel&&info.auth.state==='authorized'&&
                 <div>
                   <p>Check that your approved model is available. This sends no project text.</p>
                   <button disabled={busy} onClick={()=>send({kind:'assist',request:{op:'models'}})}>Check ChatGPT on this Mac</button>
                 </div>}
-              {!connected&&work&&!work.closed&&simulator.agentReady&&<div>
-                <p>Simulator test with scripted replies. The agent can read this project’s eligible conversation and answer requests. No ChatGPT usage.</p>
+              {!connected&&work&&!work.closed&&phoneReady&&<div>
+                <p>{simulator.codes?'The phone can see the goal, request replies and stop work. ChatGPT receives messages and eligible recent conversation. Uses your included allowance. Confirm app credits are off and the app limit is below 100%.':'Simulator test with scripted replies. The agent can read this project’s eligible conversation and answer requests. No ChatGPT usage.'}</p>
                 <button onClick={()=>simulator.send({kind:'connect',project:w.id,approved:true,via:'macAgent',chatGPT:true})}>Allow Mac agent with ChatGPT</button>
               </div>}
               {connected&&simulator.grant?<button className="light" onClick={()=>simulator.send({kind:'disconnect',project:w.id,grant:simulator.grant!})}>End control</button>:
-                work&&!work.closed&&<button onClick={()=>simulator.send({kind:'connect',project:w.id,approved:true,via:'simulator'})}>Allow iPhone control</button>}
+                !simulator.codes&&work&&!work.closed&&<button onClick={()=>simulator.send({kind:'connect',project:w.id,approved:true,via:'simulator'})}>Allow iPhone control</button>}
             </section>:connected&&<button className="session" onClick={()=>open('people')}>Active collaboration · Review or end session <Icon name="right"/></button>}
             {page==='tools'&&node&&!connected?<><ToolLibrary key={node.revision} node={node} goals={goals} create={createTool} open={launch} opened={entry?.id}/>
               {entry&&entry.project===w?.id&&!w.closed&&<ProjectActions key={entry.id} entry={entry} closeTool={()=>showTool(undefined)}

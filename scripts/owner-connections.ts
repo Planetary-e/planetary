@@ -12,7 +12,7 @@ import { localChannel } from './local-channel.ts'
 type Companion=typeof import('./live-companion.ts').beginCompanion
 type Workshop=typeof import('./live-workshop.ts').beginWorkshop
 type Book=Parameters<Companion>[0]
-type Trial={until:number,begin:(book:Book,project:string)=>Promise<{active():boolean,close():Promise<void>}>}
+type Trial={codes?:ConnectionState["codes"],until:number,begin:(book:Book,project:string)=>Promise<{active():boolean,close():Promise<void>}>}
 export type Options={disableCompanion?:true,connect?:Connect,workshop?:Workshop,companion?:Companion,developmentRoot?:string,simulator?:Trial}
 
 export function localOptions():Options{
@@ -40,7 +40,7 @@ export function ownerConnections(options:Options,book:Book,route?:{
   let generation=0
   function state():ConnectionState{
     const available={grant,...(options.disableCompanion&&{disableCompanion:true}),peer:!!options.connect,workshop:!!options.workshop,
-      ...(options.simulator&&{simulatorUntil:options.simulator.until,...(route?.available()?{agentReady:true as const}:{})})}
+      ...(options.simulator&&{codes:options.simulator.codes,simulatorUntil:options.simulator.until,...(route?.available()?{agentReady:true as const}:{})})}
     if(simulator?.active()&&Date.now()<options.simulator!.until)return {...available,mode:'companion'}
     if(peer)return {...available,mode:'contributor'}
     if(device?.active())return {...available,mode:paired?'companion':'pairing'}
@@ -87,6 +87,7 @@ export function ownerConnections(options:Options,book:Book,route?:{
     try{
       if(action.via==='simulator'||action.via==='macAgent'){
         requireThat(options.disableCompanion&&options.simulator&&Date.now()<options.simulator.until)
+        requireThat(!options.simulator.codes||action.via==='macAgent')
         const {until}=options.simulator
         const valid=()=>ticket===generation&&Date.now()<until
         let agent:Book['agent']
