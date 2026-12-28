@@ -11,6 +11,68 @@ import SwiftUI
 func traceStep(_ value: String) {}
 #endif
 
+// The mark and composer are shared by both homes. Only a verified
+// Mac session gets a send action. A local note always has a save action.
+struct PlanetMark: View {
+    var size: CGFloat = 34
+    var body: some View {
+        ZStack {
+            Circle().stroke(lineWidth: size * 0.065).padding(size * 0.16)
+            Ellipse().stroke(lineWidth: size * 0.055)
+                .frame(width: size, height: size * 0.34).rotationEffect(.degrees(-36))
+            Circle().frame(width: size * 0.16).offset(x: size * 0.31, y: -size * 0.3)
+        }.frame(width: size, height: size).accessibilityHidden(true)
+    }
+}
+
+struct ProjectComposer: View {
+    @Binding var text: String
+    let placeholder: String
+    let action: String
+    let symbol: String
+    let enabled: Bool
+    var readOnly = false
+    var stopping = false
+    var limit = 200
+    let submit: () -> Void
+    var body: some View {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !readOnly && !trimmed.isEmpty {
+            if trimmed.utf16.count > limit || trimmed.utf8.count > 1500 {
+                Text("Shorten this message (up to \(limit) characters).").font(.footnote).foregroundStyle(.secondary)
+            } else if !valid(trimmed, limit: limit) {
+                Text("Use a single line of plain text.").font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        HStack(alignment: .bottom, spacing: 6) {
+            TextField(placeholder, text: $text, axis: .vertical)
+                .lineLimit(1...5).disabled(readOnly).autocorrectionDisabled()
+                .accessibilityLabel(placeholder).padding(.leading, 14).padding(.vertical, 11)
+            Button(action: submit) {
+                Image(systemName: stopping ? "stop.fill" : symbol)
+                    .font(.system(size: 17, weight: .bold)).foregroundStyle(.white)
+                    .frame(width: 36, height: 36).background(stopping ? Color.red : Color.planet, in: Circle())
+                    .opacity(enabled ? 1 : 0.44).frame(width: 44, height: 44)
+            }.disabled(!enabled).accessibilityLabel(action)
+        }
+        .padding(4).background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 26))
+        .padding(.horizontal, 16).padding(.vertical, 8).background(.background)
+    }
+}
+
+extension Color {
+    static let planet = Color(red: 0.03, green: 0.46, blue: 0.34)
+}
+
+struct OwnerMessage: View {
+    let text: String
+    var body: some View {
+        Text(text).padding(.horizontal, 16).padding(.vertical, 11)
+            .background(Color.planet.opacity(0.13), in: RoundedRectangle(cornerRadius: 21))
+            .padding(.leading, 36).frame(maxWidth: .infinity, alignment: .trailing)
+    }
+}
+
 private enum Location: Hashable {
     case phone(UUID)
     #if targetEnvironment(simulator) || PHONE_CONTROLLER
@@ -22,6 +84,7 @@ struct Projects: View {
     @Environment(\.scenePhase) private var phase
     @State private var rows: [PhoneProject] = []
     @State private var selected: Location?
+    @State private var query = ""
     @State private var creating = false
     @State private var goal = ""
     @State private var failed = false
@@ -46,6 +109,7 @@ struct Projects: View {
     }
 
     var body: some View {
+        // Keep selection explicit. A bound navigation path reset during the opening Mac read.
         ZStack {
             if let selected {
                 NavigationStack {
@@ -72,16 +136,26 @@ struct Projects: View {
                 projectList
             }
         }
-        .tint(Color(red: 0.1, green: 0.41, blue: 0.29))
+        .tint(Color.planet)
         .privacySensitive()
         .overlay { if phase != .active { Color(uiColor: .systemBackground).ignoresSafeArea() } }
         .onChange(of: phase) { _, value in
             traceStep("phase \(value)")
             if value == .active { reload() }
-            else if value == .background { rows = []; creating = false; goal = ""; selected = nil }
+            else if value == .background { rows = []; query = ""; creating = false; goal = ""; selected = nil }
         }
+        #if targetEnvironment(simulator) && (!PHONE_CONTROLLER || AGENT_TEST)
+        .task(id: phase) { [phase] in
+            guard phase == .active else { macReady = false; return }
+            let marker = URL(filePath: NSHomeDirectory()).appending(path: "tmp/visible-scope")
+            while !Task.isCancelled {
+                macReady = FileManager.default.fileExists(atPath: marker.path)
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+        }
+        #endif
         #if PROJECT_EXERCISE && targetEnvironment(simulator)
-        .task(id: phase) {
+        .task(id: phase) { [phase] in
             guard phase == .active, !started else { return }
             do {
                 if CommandLine.arguments.contains("--seed-phone"), try store.read().isEmpty {
@@ -99,6 +173,11 @@ struct Projects: View {
                 let ready = URL(filePath: NSHomeDirectory()).appending(path: "tmp/continue-test")
                 while !FileManager.default.fileExists(atPath: ready.path) {
                     try await Task.sleep(for: .milliseconds(100))
+                }
+                // On relaunch the test signal already exists. Allow the initial
+                // list to mount before driving a selection, as on first launch.
+                if CommandLine.arguments.contains("--return-phone") {
+                    try await Task.sleep(for: .milliseconds(500))
                 }
                 try Task.checkCancellation()
                 started = true
@@ -121,90 +200,129 @@ struct Projects: View {
         #endif
     }
 
+    #if targetEnvironment(simulator) || PHONE_CONTROLLER
+    private func macCard(ready: Bool, title: String, subtitle: String) -> some View {
+        Button { selected = .mac } label: {
+            HStack(spacing: 16) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("Mac", systemImage: "macbook").font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color(red: 0.75, green: 0.98, blue: 0.85))
+                    Text(title).font(.title3.bold())
+                    Text(subtitle).font(.subheadline).foregroundStyle(.white.opacity(0.9))
+                }.fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: "arrow.up.right").font(.headline)
+                    .frame(width: 36, height: 36).background(.white.opacity(0.17), in: Circle())
+            }
+            .foregroundStyle(.white).padding(20)
+            .background(alignment: .trailing) {
+                PlanetMark(size: 162).foregroundStyle(.white.opacity(0.07)).offset(x: 34, y: -14)
+            }
+            .background(LinearGradient(colors: [Color(red: 0.03, green: 0.24, blue: 0.21), .planet],
+                startPoint: .leading, endPoint: .bottomTrailing))
+            .clipShape(RoundedRectangle(cornerRadius: 24))
+        }.buttonStyle(.plain).disabled(!ready)
+    }
+    #endif
+
     private var projectList: some View {
-        NavigationStack {
-            List {
-                Section {
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let matches = rows.filter { row in
+            term.isEmpty || ([row.goal, row.criterion] + row.journal + row.tasks.map(\.text)).contains {
+                $0.localizedCaseInsensitiveContains(term)
+            }
+        }
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 9) {
+                    PlanetMark().foregroundStyle(Color.planet)
+                    Text("Planetary").font(.title.bold()).tracking(-1)
+                    Spacer()
                     Button { creating = true } label: {
-                        Label("New project on iPhone", systemImage: "plus.circle.fill").font(.headline)
-                    }.disabled(failed || rows.count >= 64)
-                } header: {
-                    Text("Projects").font(.title2.bold()).textCase(nil).foregroundStyle(.primary)
-                } footer: {
-                    Text("Use public or fictional material only. Projects on this iPhone have no backup.")
+                        Image(systemName: "square.and.pencil").font(.title3.weight(.medium))
+                            .frame(width: 44, height: 44).background(Color(.secondarySystemBackground), in: Circle())
+                    }.accessibilityLabel("New project on iPhone").disabled(failed || rows.count >= 64)
+                }.padding(.bottom, 18)
+                if !rows.isEmpty {
+                    HStack {
+                        Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                        TextField("Search iPhone projects", text: $query).autocorrectionDisabled()
+                        if !query.isEmpty {
+                            Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }
+                                .accessibilityLabel("Clear search")
+                        }
+                    }.padding(.horizontal, 14).frame(minHeight: 44)
+                        .background(Color(.secondarySystemBackground), in: Capsule()).padding(.bottom, 20)
                 }
                 #if PHONE_CONTROLLER && !AGENT_TEST
-                Section("On your Mac") {
-                    Button { selected = .mac } label: {
-                        Label("Connect to a Mac project", systemImage: "macbook")
-                    }
-                    Text("Your Mac runs the agent and keeps the conversation.").font(.footnote)
-                }
+                macCard(ready: true, title: "Connect to a Mac project", subtitle: "Chat with your agent. Work stays on your Mac.")
                 #elseif targetEnvironment(simulator)
                 if CommandLine.arguments.contains("--workspace") {
-                    Section {
-                        Button { selected = .mac } label: {
-                            Label {
-                                Text("Open Mac project").font(.headline)
-                                Text(macReady ? "Ready on your Mac" : "Choose a project and allow control on your Mac")
-                                    .font(.subheadline).foregroundStyle(Color(uiColor: .label).opacity(0.7))
-                            } icon: { Image(systemName: "macbook") }
-                        }
-                        .disabled(!macReady)
-                        .task(id: phase) {
-                            guard phase == .active else { macReady = false; return }
-                            let marker = URL(filePath: NSHomeDirectory()).appending(path: "tmp/visible-scope")
-                            while !Task.isCancelled {
-                                macReady = FileManager.default.fileExists(atPath: marker.path)
-                                try? await Task.sleep(for: .milliseconds(500))
-                            }
-                        }
-                    } header: { Text("On your Mac") }
+                    macCard(ready: macReady, title: "Open Mac project",
+                            subtitle: macReady ? "Ready on your Mac" : "Choose a project and allow control on your Mac")
                 }
                 #endif
-                Section("On this iPhone") {
-                    if failed {
-                        Text("Couldn’t open local projects. Existing files are unchanged.")
-                        Button("Try again") { reload() }
-                    } else if rows.isEmpty {
-                        Text("Your local projects work even when your Mac is offline.").foregroundStyle(.secondary)
-                    }
-                    ForEach(rows) { row in
-                        Button { selected = .phone(row.id) } label: {
-                            Label {
-                                Text(row.goal).font(.headline).lineLimit(3)
-                                Text(row.tasks.first(where: { !$0.done })?.text ?? row.journal.last ?? (row.criterion.isEmpty ? "Goal saved · No steps yet" : row.criterion))
-                                    .font(.subheadline).foregroundStyle(Color(uiColor: .label).opacity(0.7)).lineLimit(2)
-                            } icon: { Image(systemName: "iphone") }
-                        }
-                    }
+                Text("On this iPhone").font(.title3.bold()).padding(.top, 28).padding(.bottom, 6)
+                if failed {
+                    Text("Couldn’t open local projects. Existing files are unchanged.")
+                    Button("Try again") { reload() }
+                } else if rows.isEmpty {
+                    Text("Keep notes and next steps here, even offline. The Mac agent can’t see these projects.")
+                        .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Button { creating = true } label: {
+                        Label("New project on iPhone", systemImage: "plus").font(.headline)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .background(Color.planet.opacity(0.1), in: RoundedRectangle(cornerRadius: 16))
+                    }.padding(.top, 16)
+                } else if matches.isEmpty {
+                    Text("No matching projects").foregroundStyle(.secondary).padding(.vertical, 16)
                 }
-            }
-            .navigationTitle("Planetary")
-            .onAppear { traceStep("list"); reload() }
-            .sheet(isPresented: $creating) {
-                NavigationStack {
-                    Form {
-                        Section("What would you like to accomplish?") {
-                            TextField("Describe your goal", text: $goal, axis: .vertical).lineLimit(3...8)
-                        }
-                        Section {
-                            Label("This iPhone", systemImage: "iphone")
-                        } footer: {
-                            Text("This project stays on your iPhone. Saving a goal here won’t start the Mac agent or send it to ChatGPT.")
-                        }
+                ForEach(matches) { row in
+                    Button { selected = .phone(row.id) } label: {
+                        HStack(spacing: 14) {
+                            Image(systemName: row.tasks.isEmpty ? "note.text" : "checklist")
+                                .font(.title3).foregroundStyle(Color.planet)
+                                .frame(width: 46, height: 46).background(Color.planet.opacity(0.10), in: Circle())
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(row.goal).font(.body.weight(.semibold)).lineLimit(2)
+                                Text(row.tasks.first(where: { !$0.done })?.text ?? row.journal.last ??
+                                    (row.criterion.isEmpty ? "Add a note or next step" : row.criterion))
+                                    .font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
+                        }.padding(.vertical, 16).contentShape(Rectangle())
+                    }.buttonStyle(.plain)
+                    Divider().padding(.leading, 60)
+                }
+                Label("Public or fictional work only. Local notes have no backup.", systemImage: "lock")
+                    .font(.footnote).foregroundStyle(.secondary).padding(.vertical, 20)
+            }.padding(.horizontal, 20).padding(.top, 12)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .onAppear { traceStep("list"); reload() }
+        .sheet(isPresented: $creating) {
+            NavigationStack {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Label("On this iPhone", systemImage: "iphone").foregroundStyle(Color.planet)
+                        TextField("What are you working on?", text: $goal, axis: .vertical)
+                            .font(.title2.weight(.medium)).lineLimit(2...8)
+                        Divider()
+                        Text("Notes and steps only. This project has no backup. To use ChatGPT, connect to your Mac instead.")
+                            .foregroundStyle(.secondary)
                         if failed { Text("Couldn’t save. Check the available space and reopen your projects.") }
-                    }
-                    .navigationTitle("New project").navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) { Button("Cancel") { creating = false } }
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("Save goal") { create() }
-                                .disabled(!valid(goal.trimmingCharacters(in: .whitespacesAndNewlines), limit: 600))
-                        }
+                    }.padding(20)
+                }
+                .navigationTitle("New project").navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { creating = false } }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Create") { create() }
+                            .disabled(!valid(goal.trimmingCharacters(in: .whitespacesAndNewlines), limit: 600))
                     }
                 }
-            }
+            }.presentationDetents([.medium, .large])
         }
     }
 }
@@ -223,11 +341,8 @@ private struct LocalProject: View {
                     do { item = try store.edit(row, action); return true }
                     catch { failed = true; return false }
                 } extras: {
-                    Section {
-                        Label("Saved on this iPhone", systemImage: "iphone")
-                        Text("No agent is working on this goal. Updates are saved as notes.")
-                            .font(.subheadline).foregroundStyle(.secondary)
-                    }
+                    Label("Local notes only · No AI or backup", systemImage: "iphone")
+                        .font(.footnote).foregroundStyle(.secondary)
                 }
             } else {
                 ContentUnavailableView("Project unavailable", systemImage: "lock")
@@ -272,50 +387,63 @@ struct ProjectPage<Extras: View>: View {
     }
 
     var body: some View {
-        List {
-            Section {
-                Text(goal).font(.title2.bold())
-                if criterion.isEmpty || editing {
-                    HStack {
-                        TextField("What would count as success?", text: $outcome, axis: .vertical)
-                        Button("Save") { submit(.outcome(outcome)) }.disabled(!editable || !valid(outcome))
-                    }
-                } else {
-                    Text(criterion).foregroundStyle(.secondary)
-                    if editable { Button("Edit outcome") { outcome = criterion; editing = true } }
-                }
-            }
-            extras()
-            if !criterion.isEmpty {
-                Section("Next steps") {
-                    ForEach(tasks, id: \.text) { task in
-                        Button { submit(.toggle(task)) } label: {
-                            Label(task.text, systemImage: task.done ? "checkmark.circle.fill" : "circle")
-                                .strikethrough(task.done)
-                        }.accessibilityValue(task.done ? "Complete" : "Open")
-                    }
-                    if tasks.count < 12 {
+        ScrollViewReader { reader in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text(goal).font(.title2.bold()).tracking(-0.4)
+                    extras()
+                    if editing {
+                        TextField("Describe the outcome", text: $outcome, axis: .vertical)
+                            .padding(12).background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
                         HStack {
-                            TextField("Add a step", text: $step, axis: .vertical)
-                            Button("Add") { submit(.add(step)) }
-                                .disabled(!valid(step) || tasks.contains { $0.text == step })
+                            Button("Cancel") { editing = false }
+                            Spacer()
+                            Button("Save outcome") { submit(.outcome(outcome)) }
+                                .disabled(!editable || !valid(outcome))
+                        }
+                    } else {
+                        if !criterion.isEmpty { Text(criterion).foregroundStyle(.secondary) }
+                        if editable {
+                            Button(criterion.isEmpty ? "Add an outcome" : "Edit outcome", systemImage: "scope") {
+                                outcome = criterion
+                                editing = true
+                            }.font(.subheadline.weight(.medium))
                         }
                     }
-                }
+                    if !criterion.isEmpty {
+                        Divider()
+                        Text("Next steps").font(.headline)
+                        ForEach(tasks, id: \.text) { task in
+                            Button { submit(.toggle(task)) } label: {
+                                Label(task.text, systemImage: task.done ? "checkmark.circle.fill" : "circle")
+                                    .strikethrough(task.done).multilineTextAlignment(.leading)
+                                    .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
+                            }.accessibilityValue(task.done ? "Complete" : "Open")
+                        }
+                        if tasks.count < 12 {
+                            HStack {
+                                TextField("Add a step", text: $step, axis: .vertical)
+                                Button("Add") { submit(.add(step)) }
+                                    .disabled(!valid(step) || tasks.contains { $0.text == step })
+                            }
+                        }
+                    }
+                    Divider()
+                    Text("Notes").font(.headline)
+                    if entries.isEmpty { Text("Save a decision or an update below.").foregroundStyle(.secondary) }
+                    ForEach(entries.indices, id: \.self) { i in OwnerMessage(text: entries[i]).id(i) }
+                }.frame(maxWidth: .infinity, alignment: .leading).padding(20)
             }
-            Section("Project updates") {
-                if entries.isEmpty { Text("Record a decision or a change.").foregroundStyle(.secondary) }
-                ForEach(entries.indices, id: \.self) { Text(entries[$0]) }
+            .onChange(of: entries.count) { _, count in
+                if count > 0 { withAnimation { reader.scrollTo(count - 1, anchor: .bottom) } }
             }
         }
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) {
-            HStack {
-                TextField(entries.count < 12 ? "Add a project note" : "Update limit reached", text: $entry, axis: .vertical)
-                    .textFieldStyle(.roundedBorder).lineLimit(1...4).disabled(entries.count >= 12)
-                Button("Save note") { submit(.record(entry)) }
-                    .disabled(!valid(entry) || entries.count >= 12)
-            }.padding().background(.bar)
+            let note = entry.trimmingCharacters(in: .whitespacesAndNewlines)
+            ProjectComposer(text: $entry, placeholder: entries.count < 12 ? "Write a note" : "Note limit reached",
+                action: "Save note", symbol: "checkmark", enabled: valid(note) && entries.count < 12,
+                readOnly: entries.count >= 12) { submit(.record(note)) }
         }
         .disabled(sending)
     }
@@ -342,40 +470,50 @@ private struct MacEnrollment: View {
             if connected {
                 HostedProject()
             } else {
-                List {
-                    Section {
-                        Label("Work on your Mac", systemImage: "macbook").font(.title2.bold())
-                        Text("Use the same trusted Wi-Fi. Only the Mac project you approve will open. Your iPhone projects stay here.")
-                        Text("Five-minute development trial · Fictional information only").font(.footnote)
-                    }
-                    if offer.isEmpty {
-                        Button("Start pairing") {
-                            do {
-                                problem = ""
-                                offer = try channel.offer()
-                            } catch { problem = "Couldn't create protected keys. Unlock your phone and check that it has a passcode." }
-                        }
-                    } else {
-                        Section("iPhone code") {
-                            Text(offer).monospaced().bold()
-                            Text("Check this code on your Mac before allowing the connection. Keep Planetary open.")
-                        }
-                        if !code.isEmpty {
-                            Section("Mac code") {
-                                Text(code).monospaced().bold()
-                                Text("Only continue if this matches the Mac. Sending a message uses the Mac’s ChatGPT plan and recent conversation in this project.")
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 20) {
+                        PlanetMark(size: 54).foregroundStyle(Color.planet)
+                        Text(offer.isEmpty ? "Chat through your Mac" : code.isEmpty ? "Check your Mac" : "Compare the codes")
+                            .font(.largeTitle.bold()).tracking(-0.9)
+                        if offer.isEmpty {
+                            Text("Your Mac runs the agent and keeps the conversation. Your iPhone notes stay here.")
+                            Label("Keep both devices on the same trusted Wi-Fi.", systemImage: "wifi")
+                            Label("Use fictional messages only for this five-minute trial.", systemImage: "clock")
+                            Button("Start pairing") {
+                                do {
+                                    problem = ""
+                                    offer = try channel.offer()
+                                } catch { problem = "Couldn't create protected keys. Unlock your phone and check that it has a passcode." }
+                            }.buttonStyle(.borderedProminent).controlSize(.large)
+                        } else {
+                            Text("On your Mac, open Connect iPhone.command and select your project. Check the iPhone code before allowing access.")
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("iPhone code").font(.subheadline).foregroundStyle(.secondary)
+                                Text(offer).font(.title3.monospaced().bold()).minimumScaleFactor(0.7).lineLimit(1)
+                                if !code.isEmpty {
+                                    Divider()
+                                    Text("Mac code").font(.subheadline).foregroundStyle(.secondary)
+                                    Text(code).font(.title3.monospaced().bold()).minimumScaleFactor(0.7).lineLimit(1)
+                                }
+                            }.frame(maxWidth: .infinity, alignment: .leading).padding(18)
+                                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20))
+                            if !code.isEmpty {
+                                Text("Check both codes before continuing. ChatGPT receives messages and eligible recent conversation.")
                                 Button("Codes match · Open project") {
                                     channel.confirm()
                                     if channel.valid { connected = true }
                                     else { end(); problem = "Pairing expired." }
-                                }
+                                }.buttonStyle(.borderedProminent).controlSize(.large)
+                            } else {
+                                HStack { ProgressView(); Text("Waiting for your Mac…") }
+                                Text("Keep Planetary open on this screen.").foregroundStyle(.secondary)
                             }
-                        } else { ProgressView("Waiting for your Mac…") }
-                        Button("Cancel pairing", role: .cancel) { end() }
-                    }
-                    if !problem.isEmpty { Text(problem).foregroundStyle(.secondary) }
+                            Button("Cancel pairing", role: .cancel) { end() }
+                        }
+                        if !problem.isEmpty { Text(problem).foregroundStyle(.secondary) }
+                    }.frame(maxWidth: .infinity, alignment: .leading).padding(24)
                 }
-                .navigationTitle("Connect to Mac")
+                .navigationTitle("Connect to Mac").navigationBarTitleDisplayMode(.inline)
             }
         }
         .task(id: offer) {

@@ -29,7 +29,7 @@
   000000000000000000000029 = { isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 6.0; SWIFT_OPTIMIZATION_LEVEL = "-O"; }; name = Release; };
   00000000000000000000001F = { isa = XCConfigurationList; buildConfigurations = (00000000000000000000002A, 00000000000000000000002B); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
   00000000000000000000002A = { isa = XCBuildConfiguration; buildSettings = {
-      CURRENT_PROJECT_VERSION = 2;
+      CURRENT_PROJECT_VERSION = 3;
       INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to the Mac you approve to work on a single project.";
       GENERATE_INFOPLIST_FILE = YES;
       INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -42,7 +42,7 @@
       TARGETED_DEVICE_FAMILY = 1;
       SWIFT_ACTIVE_COMPILATION_CONDITIONS = PHONE_LOCAL_ONLY; }; name = Debug; };
   00000000000000000000002B = { isa = XCBuildConfiguration; buildSettings = {
-      CURRENT_PROJECT_VERSION = 2;
+      CURRENT_PROJECT_VERSION = 3;
       INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to the Mac you approve to work on a single project.";
       GENERATE_INFOPLIST_FILE = YES;
       INFOPLIST_KEY_UILaunchScreen_Generation = YES;

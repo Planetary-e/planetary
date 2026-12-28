@@ -206,8 +206,13 @@ struct HostedProject: View {
     @State private var failed = false
     @State private var generation = UUID()
 
+    // Only keep completed exchanges that this screen has actually shown.
+    // Never ask the host for older messages or extend a projection’s lifetime.
+    @State private var previous: [VisibleReply] = []
+
     private func hide() {
         question = ""
+        previous.removeAll()
         client.lock()
         generation = UUID()
         display = nil
@@ -215,12 +220,13 @@ struct HostedProject: View {
     }
 
     @discardableResult private func send(_ choice: OwnerChoice) async -> Bool {
-        guard visible, phase == .active, !busy else { return false }
+        guard !Task.isCancelled, visible, phase == .active, !busy else { return false }
         let current = generation
         busy = true
         failed = false
         defer { if current == generation { busy = false } }
         do {
+            let last = client.completedReply
             let (id, packet) = try client.begin(choice)
             let data = try await exchange(id, packet)
             guard visible, phase == .active, generation == current else { return false }
@@ -229,6 +235,9 @@ struct HostedProject: View {
             guard client.project?.agent != nil else { throw ReviewFailure.unavailable }
             #endif
             guard let project = client.project, stillVisible(project) else { throw ReviewFailure.unavailable }
+            if case .ask = choice, let last, !last.expired() {
+                previous = Array((previous + [last]).suffix(8))
+            }
             traceStep("display response")
             display = client.project
             return true
@@ -248,49 +257,73 @@ struct HostedProject: View {
         }
     }
 
+    @ViewBuilder private func messages(_ agent: MacAgentView) -> some View {
+        if !agent.message.isEmpty { OwnerMessage(text: agent.message) }
+        if !agent.answer.isEmpty {
+            HStack(alignment: .top, spacing: 10) {
+                PlanetMark(size: 26).foregroundStyle(Color.planet)
+                Text(agent.answer).lineSpacing(4).frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    private func conversation(_ row: ProjectView, _ agent: MacAgentView) -> some View {
+        let working = agent.phase == "working"
+        let text = question.trimmingCharacters(in: .whitespacesAndNewlines)
+        return ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        if (previous.first?.agent.message ?? agent.message) != row.goal {
+                            Text(row.goal).font(.title3.bold())
+                        }
+                        #if PROJECT_EXERCISE
+                        Label("Test replies · No ChatGPT usage", systemImage: "lock")
+                            .font(.footnote).foregroundStyle(.secondary)
+                        #else
+                        Text("ChatGPT receives messages and recent context. Fictional work only.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                        #endif
+                    }
+                    Divider()
+                    ForEach(previous) { turn in messages(turn.agent) }
+                    messages(agent)
+                    switch agent.phase {
+                    case "working":
+                        HStack { ProgressView(); Text("Working on your Mac…").foregroundStyle(.secondary) }
+                    case "ready":
+                        Button("Send this goal to ChatGPT", systemImage: "arrow.up.circle") {
+                            Task { await send(.ask(row.goal)) }
+                        }.buttonStyle(.bordered).disabled(busy || row.goal.utf8.count > 1500)
+                    case "stopped": Text("Stopped. Check the Mac before sending again.")
+                    case "failed": Text("No reply available. Check the project and ChatGPT connection on your Mac.")
+                    case "paused": Text("Review the next step on your Mac.")
+                    default: EmptyView()
+                    }
+                    Color.clear.frame(height: 1).id("end")
+                }.frame(maxWidth: .infinity, alignment: .leading).padding(20)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .onChange(of: agent.message) { _, _ in proxy.scrollTo("end", anchor: .bottom) }
+            .onChange(of: agent.answer) { _, _ in proxy.scrollTo("end", anchor: .bottom) }
+        }
+        .safeAreaInset(edge: .bottom) {
+            ProjectComposer(text: $question, placeholder: "Message Planetary", action: working ? "Stop" : "Send",
+                symbol: "arrow.up", enabled: !busy && (working || valid(text, limit: 600) && text.utf8.count <= 1500),
+                stopping: working, limit: 600) {
+                let draft = question
+                Task {
+                    if working { await send(.stopAgent) }
+                    else if await send(.ask(text)), question == draft { question = "" }
+                }
+            }
+        }
+    }
+
     var body: some View {
         ZStack {
             if let row = display, let agent = row.agent {
-                List {
-                    Section("On your Mac · ChatGPT") {
-                        Text(row.goal).font(.headline)
-                        Text("Your Mac sends your messages and recent conversation to ChatGPT. Use fictional information only. Stop work here or end access on your Mac.")
-                            .font(.footnote).foregroundStyle(.secondary)
-                        #if PROJECT_EXERCISE
-                        Text("Test replies · No ChatGPT usage").font(.footnote.bold())
-                        #endif
-                    }
-                    if !agent.message.isEmpty || !agent.answer.isEmpty {
-                        Section("Latest exchange") {
-                            if !agent.message.isEmpty { Text(agent.message).foregroundStyle(.secondary) }
-                            if !agent.answer.isEmpty { Text(agent.answer) }
-                        }
-                    }
-                    Section {
-                        switch agent.phase {
-                        case "working":
-                            ProgressView("Working on your Mac…")
-                            Button("Stop", role: .destructive) { Task { await send(.stopAgent) } }
-                        case "ready":
-                            Button("Send this goal to ChatGPT") { Task { await send(.ask(row.goal)) } }
-                                .disabled(row.goal.utf8.count > 1500)
-                        case "stopped": Text("Stopped. Check the Mac before sending again.")
-                        case "failed": Text("No reply available. Check the project and ChatGPT connection on your Mac.")
-                        case "paused": Text("Review the next step on your Mac.")
-                        default: EmptyView()
-                        }
-                    }
-                    .disabled(busy)
-                    if agent.phase != "working" {
-                        let text = question.trimmingCharacters(in: .whitespacesAndNewlines)
-                        Section {
-                            TextField("Ask your Mac agent", text: $question)
-                                .autocorrectionDisabled().textInputAutocapitalization(.never)
-                            Button("Send") { Task { if await send(.ask(text)) { question = "" } } }
-                                .disabled(busy || !valid(text, limit: 600) || text.utf8.count > 1500)
-                        }
-                    }
-                }
+                conversation(row, agent)
             } else if let row = display, let check = row.check, let journal = row.journal {
                 ProjectPage(goal: row.goal, criterion: row.criterion, editable: row.editable,
                             tasks: row.tasks, entries: journal, save: edit) {
@@ -315,7 +348,7 @@ struct HostedProject: View {
                 } actions: { Button("Reconnect") { Task { await send(.refresh) } } }
             }
         }
-        .navigationTitle("On your Mac").navigationBarTitleDisplayMode(.inline)
+        .navigationTitle(display?.agent == nil ? "On your Mac" : "Mac · ChatGPT").navigationBarTitleDisplayMode(.inline)
         .toolbar { Button("Refresh", systemImage: "arrow.clockwise") { Task { await send(.refresh) } }.disabled(busy) }
         .sheet(isPresented: $reviewing, onDismiss: {
             Task { await send(.refresh) }
@@ -326,8 +359,8 @@ struct HostedProject: View {
         }
         .onDisappear { traceStep("host left"); visible = false; hide() }
         .onChange(of: phase) { _, value in if value != .active { hide() } }
-        .task(id: phase) {
-            guard phase == .active else { return }
+        .task(id: phase) { [phase] in
+            guard !Task.isCancelled, phase == .active else { return }
             traceStep("host opens")
             visible = true
             await send(.refresh)
@@ -341,7 +374,8 @@ struct HostedProject: View {
                     }
                     guard display?.agent?.phase == "complete", display?.agent?.message == text else { return }
                 }
-                guard display?.agent?.answer.contains("install steps") == true else { return }
+                guard display?.agent?.answer.contains("install steps") == true,
+                      previous.count == 1, previous.first?.agent.message == row.goal else { return }
                 traceStep("follow-up received")
                 try? await Task.sleep(for: .seconds(2))
                 guard await send(.ask("Stop this one.")), await send(.stopAgent),
@@ -365,10 +399,11 @@ struct HostedProject: View {
             while visible && !Task.isCancelled {
                 do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
                 ticks += 1
+                if !previous.isEmpty { previous.removeAll { $0.expired() } }
                 if let row = display, !stillVisible(row) {
                     hide()
                     failed = true
-                    traceStep("scope cleared")
+                    if previous.isEmpty && display == nil && question.isEmpty { traceStep("scope cleared") }
                     #if AGENT_TEST
                     do {
                         _ = try await PhoneChannel.shared.request(JSONEncoder().encode(ReviewPacket(kind: "refresh")))

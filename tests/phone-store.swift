@@ -24,6 +24,13 @@ struct ExerciseStore {
         }
         reject { try refresh("ready", extra: true) }
         reject { try refresh("unknown") }
+        try refresh("complete")
+        guard let visible = client.completedReply else { fatalError("missing completed reply") }
+        precondition(!visible.expired())
+        precondition(visible.expired(at: milliseconds() + 31_000))
+        precondition(visible.expired(tick: .now.advanced(by: .seconds(31))))
+        client.lock()
+        precondition(client.completedReply == nil)
         try refresh("ready")
         reject { _ = try client.begin(.develop("Find a label")) }
         try refresh("ready")
@@ -32,6 +39,7 @@ struct ExerciseStore {
         try client.receive(payload("working"), ticket: id)
         reject { _ = try client.begin(.ask("Another one")) }
         try refresh("working")
+        precondition(client.completedReply == nil)
         let (stop, request) = try client.begin(.stopAgent)
         precondition(request.kind == "stopAgent")
         client.lock()

@@ -196,6 +196,7 @@ try{
       assert.doesNotMatch(JSON.stringify(result),new RegExp(other))
       assert.equal(result?.goal,state.goals[0].goal)
       console.log(packet.kind,result?.check?.phase)
+      if(packet.kind!==commands[n])console.log(readFileSync(join(directory,'events'),'utf8'))
       assert.equal(packet.kind,commands[n++])
       assert(result?.check)
       assert.doesNotMatch(local(),/Mac-only|Improve the public|Check syntax|revision of the public/)

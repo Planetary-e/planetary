@@ -29,6 +29,19 @@ struct MacAgentView: Codable {
     let answer: String
 }
 
+// A display-only copy cannot supply an action revision, refresh itself or
+// outlive the original authorized view, even if the device clock changes.
+struct VisibleReply: Identifiable {
+    let id = UUID()
+    let agent: MacAgentView
+    fileprivate let expires: Int64
+    fileprivate let deadline: ContinuousClock.Instant
+
+    func expired(at wall: Int64 = milliseconds(), tick: ContinuousClock.Instant = .now) -> Bool {
+        wall >= expires || tick >= deadline
+    }
+}
+
 struct ProjectView: Codable {
     let scope: UUID
     let goal: String
@@ -99,6 +112,11 @@ struct Companion {
     private var consumed = Set<UUID>()
     private var deadline: ContinuousClock.Instant?
     private var lastWall: Int64 = 0
+
+    var completedReply: VisibleReply? {
+        guard let project, let agent = project.agent, agent.phase == "complete", let deadline else { return nil }
+        return VisibleReply(agent: agent, expires: project.expires, deadline: deadline)
+    }
 
     mutating func lock() {
         project = nil
