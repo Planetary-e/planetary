@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-174](EXP-174.md) verifies two live Astra-generated apps through independent local execution, the Mac interface and encrypted recovery.
+
 [EXP-173](EXP-173.md) repeats the month with isolated encrypted nodes, actual local Resonance, test email and interruption recovery. Matched information gave the same result.
 
 [EXP-172](EXP-172.md) replays 30 fictional days with and without a learned wording rule, generated view and extra reports. A conventional filter handled an unknown missed by the tool.

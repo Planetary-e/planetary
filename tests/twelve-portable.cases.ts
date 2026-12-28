@@ -9,7 +9,7 @@ import {firstStore} from '../src/first-store.ts'
 import {change,fresh} from '../src/objective/workspace.ts'
 import {openSnapshot,publicSnapshot} from '../src/owner-recovery.ts'
 import {execution} from '../src/eight/execution.ts'
-import {modify,propose} from '../src/eight/software.ts'
+import {modify,propose,slots} from '../src/eight/software.ts'
 import {fingerprint} from '../src/eight/sheets.ts'
 import {preview} from '../src/tools/software.ts'
 import {randomUUID} from 'node:crypto'
@@ -463,4 +463,74 @@ test('Interactive app · restore a pending step, test in isolation and continue 
   assert.equal(queue.snapshot().software!.active!.result!.text,'1 open, 0 due')
   await assert.rejects(send({kind:'launchApp',id,timed:true}))
   await queue.close()
+})
+
+test('EXP-174 · unfinished Astra apps resume after a full store restart and encrypted recovery',async t=>{
+  const {replayApp}=await import('./astra-applications.ts')
+  const {startInput}=await import('../src/tools/application.ts')
+  const {open,close,clock,advance}=trial(t)
+  const b=open('original')
+  const state=await change(b.workspace()!,{kind:'new',goal:'Fictional workshop',criterion:''},clock(),new AbortController().signal)
+  const project=state.selected!
+  state.goals[0].thread=[]
+  b.saveWorkspace(state)
+  const node=(store:typeof b)=>execution({daily:true,clock,state:()=>store.workspace()!,storage:store.executionStore(),roles:()=>undefined,available:()=>true})
+  let queue=node(b)
+  const send=async(software:import('../src/eight/software.ts').SoftwareAction)=>queue.change(
+    {op:'software',token:queue.snapshot().token,project,approved:true,software})
+  const result=(id:string)=>slots(queue.snapshot().software).find(s=>s.active!.id===id)!.active!.result!
+  const run=async(id:string,action:string,values:Record<string,string|number|boolean>={})=>{
+    await send({kind:'run',id,input:{action,values:JSON.stringify(values)}})
+    return result(id)
+  }
+  async function install(index:0|1){
+    advance(10)
+    const tool=await replayApp(index)
+    const turn={source:'chatgpt' as const,at:clock(),message:'Make '+tool.program.name,answer:'Review this example.',
+      work:{kind:'answer' as const,actions:['built' as const,'reviewed' as const]}}
+    state.goals[0].thread!.push(turn)
+    b.saveWorkspace(state)
+    queue.proposeTool(project,turn,tool)
+    const id=queue.snapshot().software!.offer!.id
+    await send({kind:'adopt',id})
+    await send({kind:'run',id,input:startInput})
+    return id
+  }
+  const first=await install(0),second=await install(1)
+  const draft=await run(first,'preview',{issue:'PX-413',minutes:4})
+  assert.match(draft.text,/CHECK ENTRY\s+PX-413 · 4 min/)
+  assert.match((await run(second,'review',{size:'Large',rush:true})).text,/Estimate — 44/)
+  assert.match((await run(second,'accept')).text,/Running total — 44/)
+  await assert.rejects(run(second,'accept'))
+  assert.match((await run(second,'review',{size:'Small',rush:true})).text,/Estimate — 27/)
+  assert.match((await run(second,'discard')).text,/Running total — 44/)
+  assert.match((await run(second,'review',{size:'Small',rush:false})).text,/Estimate — 18/)
+  const ids=[first,second]
+  const before=ids.map(result)
+  await queue.close()
+  close(b)
+  const reopened=open('original')
+  queue=node(reopened)
+  assert.deepEqual(ids.map(result),before)
+  const {archive,code}=reopened.portableBackup()
+  await queue.close()
+  close(reopened)
+  const c=open('replacement')
+  c.restore(archive,code,c.reviewBackup(archive,code).review)
+  queue=node(c)
+  try{
+    for(const id of ids){
+      await assert.rejects(send({kind:'toggle',id}))
+      await send({kind:'replay',id,input:startInput})
+      await send({kind:'toggle',id})
+      await assert.rejects(send({kind:'launchApp',id,timed:true}))
+    }
+    assert.deepEqual(ids.map(result),before)
+    assert.match((await run(first,'confirm')).text,/UPCOMING \(1\)\s+• PX-413 · 4 min/)
+    assert.match((await run(second,'accept')).text,/Running total — 62/)
+    await assert.rejects(run(second,'review',{size:'Other',rush:true}))
+    assert.equal(result(second).state.total,62)
+    assert.match((await run(first,'preview',{issue:'px-413',minutes:2})).text,/already in the queue/)
+    assert.equal(result(first).state.pending,null)
+  }finally{await queue.close()}
 })

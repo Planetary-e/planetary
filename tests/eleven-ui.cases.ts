@@ -1,3 +1,5 @@
+import {authoredApp} from './astra-applications.ts'
+import {objectives as appRequests} from '../scripts/twelve-applications.ts'
 import {queueCode} from './application-fixture.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -21,9 +23,16 @@ const notes=[
   'The umbrella was collected. A hat just arrived. What is still here?'
 ]
 const original='Make a tool to collect weekly answers.'
-const requests=[original,'Give me a second tool to find unavailable rooms.','Group weekly answers by urgency.',guestObjective,'Create a tool to compare delivery totals.','Make a tool to count the urgent answers.','Build an app to review and queue work with a background countdown.']
+const requests=[original,'Give me a second tool to find unavailable rooms.','Group weekly answers by urgency.',guestObjective,'Create a tool to compare delivery totals.','Make a tool to count the urgent answers.','Build an app to review and queue work with a background countdown.',...appRequests]
 const names=['Weekly answers','Room availability','Weekly answers']
 function proposal(i:number,feedback?:string){
+  if(i===7||i===8){
+    // Replay the live definition through the Mac proposal path. Only the
+    // surrounding conversation and provider transport are scripted here.
+    assert.equal(feedback,undefined)
+    const {program,example}=authoredApp(i===7?0:1)
+    return {action:'build',question:'app',next:program.name,proposal:program.code,evidence:JSON.stringify(example)}
+  }
   if(i===6){
     if(feedback)assert.match(feedback,/first action failed/)
     return {action:'build',question:'app',next:'Queue',evidence:'{"action":"start","values":"{}"}',
@@ -822,4 +831,61 @@ test('Mac · repair an app after a failed action, keep a draft, start an isolate
       await copy.close()
     }
   },6)
+})
+
+test('EXP-174 · Mac replay of the Astra review queue, discard and confirm',{timeout:45000},async()=>{
+  await rehearsal(async(page,_,count)=>{
+    const calls=count()
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    await press('Project actions')
+    await press('Open app')
+    async function enter(issue:string,minutes:number){
+      await page.getByLabel('Issue reference').fill(issue)
+      await page.getByLabel('Minutes remaining').fill(String(minutes))
+      await press('Check entry')
+    }
+    await enter('SKIP-24',9)
+    await press('Discard entry')
+    const output=page.getByRole('region',{name:'Saved tool'}).locator('p.tool-output')
+    await output.filter({hasText:'Entry discarded.'}).waitFor()
+    assert.doesNotMatch(await output.innerText(),/SKIP-24/)
+    await enter('DUE-72',0)
+    await press('Add to queue')
+    await output.filter({hasText:'Added DUE-72.'}).waitFor()
+    await page.reload()
+    await press('Project actions')
+    await output.filter({hasText:'DUE NOW (1)'}).waitFor()
+    assert.match(await output.innerText(),/• DUE-72/)
+    assert.equal(count(),calls)
+  },7)
+})
+
+test('EXP-174 · Mac replay of the Astra print workshop, preserve total after reload',{timeout:45000},async()=>{
+  await rehearsal(async(page,_,count)=>{
+    const calls=count()
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    const output=page.getByRole('region',{name:'Saved tool'}).locator('p.tool-output')
+    await press('Project actions')
+    await press('Open app')
+    async function quote(size:string,rush:boolean,expected:number){
+      await page.getByLabel('Batch size').selectOption({label:size})
+      await page.getByLabel('Rush order').setChecked(rush)
+      await press('Review estimate')
+      await output.filter({hasText:'Estimate — '+expected}).waitFor()
+    }
+    await quote('Large',true,44)
+    await press('Accept estimate')
+    await quote('Large',false,35)
+    await press('Discard and try again')
+    await output.filter({hasText:'Estimate discarded.'}).waitFor()
+    assert.match(await output.innerText(),/Running total — 44/)
+    await page.reload()
+    // The public workspace reopens on Today.
+    await press('Tools & apps')
+    await page.locator('.instrument').filter({hasText:/^Print Workshop/}).click()
+    await quote('Small',false,18)
+    await press('Accept estimate')
+    await output.filter({hasText:'Running total — 62'}).waitFor()
+    assert.equal(count(),calls)
+  },8,true)
 })

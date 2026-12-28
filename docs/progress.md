@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 12 · Live application creation
+
+[EXP-174](experiments/EXP-174.md) completed the live authoring check for build 1209. Astra generated Review Queue and Print Workshop in six included-usage calls. The original programs passed through the Mac browser interface, store restart and clean recovery with no more inference. A separate process counted down one real minute after its launcher exited. The live part used the research CLI. The interface replay used a provider double. The installed Mac app and owner projects were untouched.
+
 ## Alpha 12 · Interactive programs and independent copies
 
 Build 1209 extends the [owner workflow](alpha-12.md#run-an-interactive-app) under [Decision 145](decisions/145-interactive-applications.md). The Mac browser test used a scripted author. An invalid action failed in isolation before review. A repaired queue kept a draft across closing and reopening the panel, accepted it and started a separate browser copy without the saved reference. Additional actions used zero model calls. The code-only export omitted the saved reference. The second example checked a fictitious quote of 44 for a 35-unit batch with a 9-unit surcharge.
@@ -8,7 +12,7 @@ The [independent host trial](../tests/twelve-applications.cases.ts) exited the l
 
 All 272 cases passed across Alpha 8 and 10–12 with model flags off, including the existing Resonance and test SMTP scenario. All five sovereignty steps and the channel and objective regressions passed separately. Both native Mac smoke runs passed on disposable profiles with sandbox extension warnings. ZIP integrity and the 14 checked runtime and web files matched for each package. No installation was changed.
 
-The [two-request study](../scripts/twelve-applications.ts) is separate. Only its protocol was exercised offline. It needs its own included-usage authorization and a passing availability check before each call. Score the generated queue on discard, confirmation and a minute crossing zero. Score the workshop on retaining an accepted 44, discarding another estimate and accepting an 18 for a total of 62. Check saved data across reopening and reject any claim of deployment. A trace of self-selected examples cannot establish correctness or autonomous authoring quality.
+Before EXP-174, only the protocol of the [two-request study](../scripts/twelve-applications.ts) had been exercised offline. The original acceptance criteria follow. Score the generated queue on discard, confirmation and a minute crossing zero. Score the workshop on retaining an accepted 44, discarding another estimate and accepting an 18 for a total of 62. Check saved data across reopening and reject any claim of deployment. A trace of self-selected examples cannot establish correctness or autonomous authoring quality.
 
 ## Alpha 12 · Tools in the conversation
 
