@@ -163,7 +163,7 @@ if(import.meta.main){
   const language=ordinary||set==='ten-parity'||set==='ten-language'||set==='ten-replication'
   const selective=set==='eleven-faults'||set==='eleven-target'||set==='eleven-practice'||set==='eleven-scrutiny'
   const matrix=['eleven-levels-practice','eleven-levels-design','eleven-levels'].includes(set)
-  const strategy=matrix||selective||set==='eleven-training'||set==='eleven-strategy'||set==='twelve-direct'
+  const strategy=matrix||selective||set==='eleven-training'||set==='eleven-strategy'||set==='twelve-direct'||set==='twelve-applications'
   if((language||strategy||set==='eleven-handoffs'||set==='eleven-updates'||set==='eleven-fresh'||set==='eleven-prose'||set==='eleven-personal'||set==='eleven-controls'||set==='eleven-guest'||set==='eleven-next'||set==='eleven-compare'||set==='eleven-discovery'||set==='ten-software'||set==='ten-python'||set==='ten-discover'||set==='ten-numbers'||set==='ten-design'||Object.hasOwn(studies,set))&&process.argv.length===4&&['--check-allowance','--send-synthetic-only'].includes(permission)){
     const root=mkdtempSync(join(tmpdir(),'planetary-astra-'))
     try{
@@ -172,11 +172,12 @@ if(import.meta.main){
       if(permission==='--check-allowance'){
         await check(root)
         console.log('ChatGPT allowance check passed. No inference.')
-      }else if(set==='twelve-direct'){
-        const {directly}=await import('./twelve-direct.ts')
+      }else if(set==='twelve-direct'||set==='twelve-applications'){
+        const apps=set==='twelve-applications'
+        const directly=apps?(await import('./twelve-applications.ts')).applications:(await import('./twelve-direct.ts')).directly
         let attempts=0
         await directly(async job=>{
-          requireThat(++attempts<=30)
+          requireThat(++attempts<=(apps?10:30))
           await check(root)
           return isolated(root,job,AbortSignal.timeout(120000))
         },row=>console.log(JSON.stringify(row)))

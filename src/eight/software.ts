@@ -3,7 +3,7 @@ import {randomUUID} from 'node:crypto'
 import {hour,requireThat} from '../policy.ts'
 import {shape} from '../tools/contract.ts'
 import {digest} from '../tools/runner.ts'
-import {checkStored,execute,type Definition,type Inputs,type Preview,type Result} from '../tools/software.ts'
+import {checkStored,execute,transition,type Definition,type Inputs,type Preview,type Result} from '../tools/software.ts'
 import {layout,records,checkedInput,sameFields} from '../tools/record-view.ts'
 import {summarize} from '../tools/records.ts'
 import type {Shelf} from './sheets.ts'
@@ -13,7 +13,7 @@ export type Instance={conflict?:true,service?:import('./tool-service.ts').Servic
 type Slot={active?:Instance,previous?:Instance}
 export type SoftwareBook=Slot&{replay?:{id:string,text:string},chat?:import('./record-assist.ts').AssistView,targets?:{id:string,goal:string}[],offer?:(Instance&{year?:number,repairOf?:string,example:Inputs,text:string}),others?:Slot[]}
 export type GuestAction={kind:'invite',id:string,to:string,question:string,blank:boolean}|{kind:'reply',id:string,raw:string}|{kind:'revoke',id:string}
-export type SoftwareAction={kind:'blankForm',id:string,labels:string[]}|{kind:'bind',id:string,message:string}|{kind:'connectView',id:string,source:string,view:number}|{kind:'disconnectView',id:string}|{kind:'repeat'|'range',id:string,message:string}|{kind:'automate'|'manual',id:string}|import('./record-assist.ts').AssistAction|GuestAction|{kind:'reuse',id:string,target:string}|{kind:'link',id:string,query:string,first:number,second:number}|{kind:'unlink',id:string}|{kind:'keepYear'|'adopt'|'undo'|'forget'|'dismiss'|'reset'|'toggle',id:string}|
+export type SoftwareAction={kind:'exportApp',id:string}|{kind:'launchApp',id:string,timed:boolean}|{kind:'blankForm',id:string,labels:string[]}|{kind:'bind',id:string,message:string}|{kind:'connectView',id:string,source:string,view:number}|{kind:'disconnectView',id:string}|{kind:'repeat'|'range',id:string,message:string}|{kind:'automate'|'manual',id:string}|import('./record-assist.ts').AssistAction|GuestAction|{kind:'reuse',id:string,target:string}|{kind:'link',id:string,query:string,first:number,second:number}|{kind:'unlink',id:string}|{kind:'keepYear'|'adopt'|'undo'|'forget'|'dismiss'|'reset'|'toggle',id:string}|
   {kind:'replay'|'run',id:string,input:Inputs}|{kind:'edit',id:string,index:number,input:Inputs}|{kind:'remove',id:string,index:number}
 
 // The primary slot stays readable by Alpha 10. Only the book has a pending review.
@@ -30,7 +30,18 @@ export function propose(prior:Shelf|undefined,project:string,source:string,at:nu
   return {...prior,project,software:{...prior?.software,offer:{...structuredClone(tool),id:randomUUID(),fingerprint:digest(tool.program),
     source,runs:0,until:Math.min(at+168*hour,until)}}}
 }
-function moveRecords(from:Instance,to:Instance){
+async function moveData(from:Instance,to:Instance){
+  if(from.program.runtime==='app-1'||to.program.runtime==='app-1'){
+    requireThat(!from.disabled&&!to.disabled&&from.program.runtime===to.program.runtime,
+      'Keep the same app type and resume before updating, or choose another name.')
+    if(from.result)to.result=await transition(to.program,from.result.state,'resume')
+    else delete to.result
+    to.until=Math.min(from.until,to.until)
+    to.learnedFrom=[...new Set([from.source,...from.learnedFrom??[],...to.learnedFrom??[]])].filter(s=>s!==to.source)
+    // Keep a single live copy. Undo must redraw the latest data too.
+    delete from.result
+    return
+  }
   if(from.program.runtime!=='records-1'&&to.program.runtime!=='records-1')return
   requireThat(!from.disabled,'Resume the tool before updating its view.')
   requireThat(sameFields(from.program,to.program),
@@ -61,7 +72,7 @@ export async function modify(prior:Shelf|undefined,project:string,action:Softwar
         requireThat(!fresh.origin,'Choose a distinct name for this copy.')
         requireThat(old.fingerprint===digest(old.program))
         requireThat(!old.origin||old.program.runtime==='records-1','Use a different name for an independent calculation.')
-        moveRecords(old,fresh)
+        await moveData(old,fresh)
         if(fresh.program.runtime==='records-1'){
           fresh.origin=old.origin
           fresh.ancestors=[...old.ancestors??[],old.id]
@@ -104,7 +115,7 @@ export async function modify(prior:Shelf|undefined,project:string,action:Softwar
     }else if(action.kind==='undo'){
       if(slot.previous){
         requireThat(slot.previous.fingerprint===digest(slot.previous.program))
-        moveRecords(active,slot.previous)
+        await moveData(active,slot.previous)
       }
       if(slot.previous)delete slot.previous.automatic
       slot.active=slot.previous
@@ -146,7 +157,7 @@ export async function modify(prior:Shelf|undefined,project:string,action:Softwar
       }else{
         requireThat(action.kind==='run')
         const result=await execute(active.program,action.input,active.result?.state??{})
-        requireThat(active.program.runtime==='records-1'||!active.learnedFrom||!Object.keys(result.state).length,
+        requireThat(['records-1','app-1'].includes(active.program.runtime)||!active.learnedFrom||!Object.keys(result.state).length,
           'This tool tried to retain unexpected data. Nothing was saved.')
         if(active.program.runtime==='records-1')active.rowSources?.push([])
         active.result=result

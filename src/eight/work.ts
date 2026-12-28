@@ -2,6 +2,7 @@ import {checks,focusFor} from './strategy.ts'
 import type {UpdateChannel} from './conversation-update.ts'
 import {updatePrompt,suggestBlank,suggestView} from '../tools/record-view.ts'
 import {blankView,discovery,replay,recurringRows,reviewView} from './tool-discovery.ts'
+import {ApplicationFailure} from '../tools/application.ts'
 import {PythonFailure} from '../tools/software-host.ts'
 import {author,preview,runtimeFor,type Preview} from '../tools/software.ts'
 import {tableIn,sheetInstruction,sheetFor,type Analysis} from '../tools/sheet.ts'
@@ -168,12 +169,14 @@ export function projectWork(message:string,activity:(op:Operation)=>void,search?
           try{
             software=await preview(build.code,build.name,JSON.parse(build.example),signal,runtimeFor(build.language))
             actions.push('built')
-            feedback=software.program.runtime==='records-1'?
+            feedback=software.program.runtime==='app-1'?
+              'Preview only. Check the example action trace. Fix incorrect results or explain how to open the app in Tools & apps.':
+              software.program.runtime==='records-1'?
               'Preview only. Review in Actions. A new tool starts empty. A compatible view revision retains existing entries.':
               'Preview only. Explain how to review the tool in Actions. It starts empty after approval.'
           }catch(error){
             signal.throwIfAborted()
-            feedback='The example failed in isolation. '+(error instanceof PythonFailure?error.message+' ':'')+
+            feedback='The example failed in isolation. '+(error instanceof PythonFailure||error instanceof ApplicationFailure?error.message+' ':'')+
               'Fix the function or report the limitation. No tool was saved.'
           }
         }else if(op==='compare'){

@@ -1,5 +1,7 @@
 # Architecture and privacy
 
+[Interactive apps](docs/decisions/145-interactive-applications.md) add typed events and validated screens to the same sandbox and project ledger. The personal preview can start a separate local host with only a reviewed definition and a temporary lease. Only the trusted host schedules events. It has no project or provider connection.
+
 [Local tool reuse](docs/decisions/144-reuse.md) connects completed project turns to Toolsmith, the existing sandbox, ledger and Mac composer. The host checks a proposed phrase or projected view at execution. Generated programs may describe computed records using the existing declarative views. They receive no scheduling, networking or permission API.
 
 [Project homes](docs/decisions/143-project-homes.md) separate durable ownership, execution and interaction. A phone can be a home node, a controller of a particular Mac project, or both. Route by home and project identity. Commit at the home after checking current authority. The active screen owns neither a duplicate database nor a running job on the other node. [Current coverage](docs/project-homes.md) distinguishes offline storage, simulated device pairing and actual Mac operations.

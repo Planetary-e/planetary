@@ -33,6 +33,14 @@ export function ProjectActions({showChoices,entry,closeTool,openTable,showWordin
   const [list,set]=useState<List>()
   const [mode,choose]=useState<Proposal>()
   const [error,warn]=useState('')
+  const [access,showAccess]=useState<{project:string,url:string}>()
+  const launch=access?.project===project&&<section className="project-sheet" role="status">
+    <strong>Independent copy running</strong>
+    <label>Open this private link in a browser on this Mac. Anyone with the link on this Mac can control the copy.
+      <input readOnly value={access.url} onFocus={e=>e.target.select()}/>
+    </label>
+    <button onClick={()=>showAccess(undefined)}>Hide link</button>
+  </section>
   const [busy,wait]=useState(false)
   const [text,write]=useState('')
   const [to,address]=useState('')
@@ -85,6 +93,9 @@ export function ProjectActions({showChoices,entry,closeTool,openTable,showWordin
   }
   async function runSoftware(software:SoftwareAction,token:string){
     const data=await load({op:'software',software,approved:true},token)
+    if(software.kind==='exportApp'&&data?.blank&&dialog.current?.open)
+      download('planetary-app.json',new Blob([data.blank],{type:'application/json'}))
+    if(software.kind==='launchApp'&&data?.blank)showAccess({project,url:data.blank})
     if(software.kind!=='blankForm'||!data?.blank||!dialog.current?.open)return
     try{
       download('planetary-tool.html',new Blob([offlineForm(data.blank)],{type:'text/html;charset=utf-8'}))
@@ -255,6 +266,7 @@ export function ProjectActions({showChoices,entry,closeTool,openTable,showWordin
         <div className="mac-heading"><h2>{entry.name}</h2>
           <button disabled={busy} aria-label="Close tool" onClick={()=>dialog.current?.close()}><SymbolIcon name="close"/></button>
         </div>
+        {launch}
         {error?<p role="alert">{error}</p>:!list?<p>Opening tool…</p>:!current?<p>This version is no longer available.</p>:
           <fieldset disabled={busy} className="interaction ob ob-column">
             {entry.kind==='software'&&list.software&&<SoftwarePanel daily={node.daily} key={list.token} book={list.software} selected={entry.id} guest={list.guest} draft={insert?useResult:undefined}
@@ -274,6 +286,7 @@ export function ProjectActions({showChoices,entry,closeTool,openTable,showWordin
         <div className="mac-heading"><h2>{followView?'Follow-ups':mode?names[mode]:'Project actions'}</h2>
           <button disabled={busy} aria-label="Close actions" onClick={()=>dialog.current?.close()}><SymbolIcon name="close"/></button>
         </div>
+        {launch}
         {error&&<p role="alert">{error}</p>}
         <fieldset disabled={busy||!list} className="interaction ob ob-column">
           {followView?list?.follow?<Follow key={list.token} view={list.follow} intent={followView.intent}

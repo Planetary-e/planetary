@@ -1,3 +1,5 @@
+import {Application} from './mac-application.tsx'
+import {startInput} from '../src/tools/application.ts'
 import {useRef,useState} from 'react'
 import {blankPurpose,layout,sameFields} from '../src/tools/record-view.ts'
 import {CopyTool,RelatedTools} from './mac-related.tsx'
@@ -6,7 +8,7 @@ import type {SoftwareBook,SoftwareAction} from '../src/eight/software.ts'
 import type {Inputs} from '../src/tools/software.ts'
 
 function language(runtime:string){
-  return runtime==='records-1'?'Interactive view':runtime==='monty-1'?'Python · Monty':runtime==='quickjs-1'?'JavaScript · QuickJS':'Unavailable runtime'
+  return runtime==='app-1'?'Interactive app':runtime==='records-1'?'Interactive view':runtime==='monty-1'?'Python · Monty':runtime==='quickjs-1'?'JavaScript · QuickJS':'Unavailable runtime'
 }
 
 function ToolForm({active,act}:{active:NonNullable<SoftwareBook['active']>,act:(action:SoftwareAction)=>void}){
@@ -130,7 +132,7 @@ export function SoftwarePanel({daily,book,act,guest,selected,draft}:Props){
       <small>Example output · Unverified</small><p className="tool-output">{offer.text}</p>
       {offer.year?<small>The example ran twice. Keep for a year only for your own public work. The short trial lasts up to seven days. Removing the project or source message removes this tool and its entries.</small>:<small>The example ran twice. Check the result before relying on it. This project keeps data on this Mac until {new Date(offer.until).toLocaleString()} at the latest.</small>}
       {blocked&&<strong role="alert">{blocked}</strong>}
-      {previous&&!blocked&&<small>Updates {previous.program.name}. {offer.program.runtime==='records-1'?'Keep the same fields to carry your entries forward.':'The new version starts with empty data.'} You can restore the previous version.</small>}
+      {previous&&!blocked&&<small>Updates {previous.program.name}. {offer.program.runtime==='app-1'?'Saved data must survive the update.':offer.program.runtime==='records-1'?'Keep the same fields to carry your entries forward.':'The new version starts with empty data.'} You can restore the previous version.</small>}
       {previous&&!previous.origin&&previous.program.runtime==='records-1'&&
         <strong>Existing copies in other projects keep their own layout and entries.</strong>}
       <div className="exec-buttons">
@@ -144,13 +146,15 @@ export function SoftwarePanel({daily,book,act,guest,selected,draft}:Props){
         {!selected&&<strong>{active.program.name}</strong>}
         {active.disabled?<div className="exec-status"><strong>Paused</strong>
           {active.restored&&active.program.runtime!=='records-1'?<div>
-            <ToolForm key={active.id} active={active} act={act}/>
+            {active.program.runtime==='app-1'?<button onClick={()=>act({kind:'replay',id:active.id,input:startInput})}>Test a blank copy</button>:
+              <ToolForm key={active.id} active={active} act={act}/>}
             {book.replay?.id===active.id&&<>
               <p className="tool-output">{book.replay.text}</p>
               <small>Matching results do not prove correctness. Check the answer before approving.</small>
               <button onClick={()=>act({kind:'toggle',id:active.id})}>Approve tested tool</button>
             </>}
           </div>:<button onClick={()=>act({kind:'toggle',id:active.id})}>{active.restored?'Review definition below, then approve this tool':'Resume tool'}</button>}</div>:
+          active.program.runtime==='app-1'?<Application active={active} act={act} daily={daily}/>:
           active.program.runtime==='records-1'?
             <>
               <Records daily={daily} chat={book.chat} active={active} act={act} guest={guest} draft={draft}/>
@@ -190,7 +194,7 @@ export function SoftwarePanel({daily,book,act,guest,selected,draft}:Props){
         <details>
           <summary>Saved data and code</summary>
           <small>Version {active.edition??1}{active.ms!==undefined&&' · '+Math.ceil(active.ms)+' ms total processing time'}</small>
-          {active.learnedFrom&&active.program.runtime!=='records-1'&&<small>Suggested after two matching earlier results in this project.</small>}
+          {active.learnedFrom&&!['records-1','app-1'].includes(active.program.runtime)&&<small>Suggested after two matching earlier results in this project.</small>}
           <pre>{JSON.stringify(active.result?.state??{},null,2)}</pre>
           <pre>{active.program.code}</pre>
           <small>Only these inputs and this tool’s saved data are used. Removing a tool leaves the conversation in place.</small>

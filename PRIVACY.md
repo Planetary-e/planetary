@@ -1,5 +1,7 @@
 # Privacy, anonymity and owner control
 
+[Independent copies](docs/decisions/145-interactive-applications.md) start empty. The private link controls all entries in that copy. Keep it out of messages, screenshots, logs and clipboard history. Stop and erase the copy in the hosting browser before leaving the machine. Closing a tab or deleting the original project does not revoke a separate copy. Code exports are unencrypted, can contain sensitive literals and cannot be recalled. Use fictional data only.
+
 [Tool shortcuts](docs/decisions/144-reuse.md) keep local results out of the model transcript. A phrase stores wording and field order on its home node. Only a visible match uses that shortcut. Other messages follow the selected chat policy. A connected tool sees only projected rows, and its latest local result clears when the source changes or access ends. Portable recovery excludes these grants and bindings.
 
 In the personal preview, a blank offline form carries owner-selected public labels and guest field types. A saved file can be copied indefinitely. It cannot reach the project or return answers automatically. The public workspace has no guest export. Keep the separate restrictions on real contact, private data and publication.

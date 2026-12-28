@@ -1,5 +1,15 @@
 # Engineering progress
 
+## Alpha 12 · Interactive programs and independent copies
+
+Build 1209 extends the [owner workflow](alpha-12.md#run-an-interactive-app) under [Decision 145](decisions/145-interactive-applications.md). The Mac browser test used a scripted author. An invalid action failed in isolation before review. A repaired queue kept a draft across closing and reopening the panel, accepted it and started a separate browser copy without the saved reference. Additional actions used zero model calls. The code-only export omitted the saved reference. The second example checked a fictitious quote of 44 for a 35-unit batch with a 9-unit surcharge.
+
+The [independent host trial](../tests/twelve-applications.cases.ts) exited the launcher before adding a fictional item. After a real minute the copy changed its due count from zero to one. Stop then denied further requests. The checks covered expiry, duplicate submissions, wrong origin, invalid control inputs, rollback, rejection of destructive updates, failed timer pause and approval of the exact source in another process with an empty working directory. One computer, loopback only. No public deployment, durable hosting, independent physical device or real recipient. The [recovery test](../tests/twelve-portable.cases.ts) restored a pending item in a fresh profile with execution paused. It resumed after a blank trial and owner approval.
+
+All 272 cases passed across Alpha 8 and 10–12 with model flags off, including the existing Resonance and test SMTP scenario. All five sovereignty steps and the channel and objective regressions passed separately. Both native Mac smoke runs passed on disposable profiles with sandbox extension warnings. ZIP integrity and the 14 checked runtime and web files matched for each package. No installation was changed.
+
+The [two-request study](../scripts/twelve-applications.ts) is separate. Only its protocol was exercised offline. It needs its own included-usage authorization and a passing availability check before each call. Score the generated queue on discard, confirmation and a minute crossing zero. Score the workshop on retaining an accepted 44, discarding another estimate and accepting an 18 for a total of 62. Check saved data across reopening and reject any claim of deployment. A trace of self-selected examples cannot establish correctness or autonomous authoring quality.
+
 ## Alpha 12 · Tools in the conversation
 
 Build 1208 passed 263 offline checks across Alpha 8 and 10–12, including the loopback Resonance and test SMTP scenario. Both native Mac rehearsals passed on disposable profiles. Archive integrity checks passed and the 15 checked runtime and web files in each archive matched the development tree. Native tests emitted sandbox extension warnings during temporary launches. The app opened and completed recovery. The founder’s installation was unchanged.

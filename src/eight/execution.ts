@@ -1,3 +1,6 @@
+import {applicationPackage} from '../tools/application-package.ts'
+import {launchApp} from '../tools/application-launch.ts'
+import {screen,startInput} from '../tools/application.ts'
 import {blankForm} from '../tools/blank-form.ts'
 import {checkServices,connectService,pendingService,refreshService} from './tool-service.ts'
 import {eligibleSeries,inferCalculation,inferView,recentSeries} from './induction.ts'
@@ -497,6 +500,19 @@ export function execution(host:Host){
     requireThat(current()&&cmd.approved===true&&scope&&time<scope.until)
     const prior=ledger.shelves?.find(x=>x.project===cmd.project)
     const action=cmd.op==='software'?cmd.software:undefined
+    if(action?.kind==='launchApp'||action?.kind==='exportApp'){
+      shape(action,action.kind==='launchApp'?'id,kind,timed':'id,kind')
+      const tool=slots(prior?.software).find(s=>s.active?.id===action.id)?.active
+      requireThat(!host.daily&&!guest&&tool&&!tool.origin&&!tool.disabled&&!tool.restored&&
+        tool.until>time&&tool.program.runtime==='app-1'&&tool.fingerprint===digest(tool.program))
+      if(action.kind==='exportApp')return {...snapshot(),blank:JSON.stringify(applicationPackage(tool.program.code))}
+      requireThat(typeof action.timed==='boolean')
+      const until=Math.min(time+hour,scope.until,tool.until)
+      const valid=()=>!closed&&current()&&snapshot().token===cmd.token&&now()>=time&&now()<until
+      requireThat(tool.result&&(!action.timed||screen(tool.result.state).timed))
+      const blank=await launchApp(tool.program.code,action.timed,until-time,valid)
+      return {...snapshot(),blank}
+    }
     if(action?.kind==='blankForm'){
       shape(action,'id,kind,labels')
       const tool=slots(prior?.software).find(s=>s.active?.id===action.id)?.active
@@ -558,11 +574,13 @@ export function execution(host:Host){
       const target=slots(prior?.software).find(s=>s.active?.id===action.id)?.active
       requireThat(target?.restored&&target.disabled&&target.program.runtime!=='records-1'&&target.fingerprint===digest(target.program))
       replay=undefined
-      const state=target.result?.state??{}
+      const app=target.program.runtime==='app-1'
+      if(app)await previewBlank(target.program.code,target.program.name,startInput,undefined,'app-1')
+      const state=app?{}:target.result?.state??{}
       const a=await execute(target.program,action.input,state)
       const b=await execute(target.program,action.input,state)
       requireThat(!closed&&current()&&snapshot().token===cmd.token&&now()>=time&&now()<scope.until&&now()<target.until)
-      requireThat(digest(a)===digest(b)&&(!target.learnedFrom||!Object.keys(a.state).length),
+      requireThat(digest(a)===digest(b)&&(app||!target.learnedFrom||!Object.keys(a.state).length),
         'The two test results did not agree or tried to save unexpected state. This tool is still paused.')
       replay={project:cmd.project,id:target.id,text:a.text,hash:digest(target),until:Math.min(target.until,time+120000)}
       version=randomUUID()

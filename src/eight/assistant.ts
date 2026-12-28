@@ -302,7 +302,7 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
       talker:'Return only JSON with exactly two string fields mode (chat or delegate) and reply (at most 240 characters).',
       judge:'Return only JSON with exactly two string fields route (local, memory, owner, peer, compute, permission or stop) and question (at most 240 characters).',
       doer:(input as {work?:boolean}).work?
-        (instructions.includes(author)?'For build use the five fields as specified above. Otherwise ':'')+'Return only JSON with five string fields action (answer, draft, calculate, compare, read, research, outreach or schedule), proposal (finished work under 3000 UTF-8 bytes or just the tool argument), evidence (under 300 bytes), question (under 200 characters or none), next (under 160 characters or none).':
+        (instructions.includes(author)?'For build use the five fields as specified above. Otherwise ':'')+'Return only JSON with five string fields action (answer, draft, '+(instructions.includes(author)?'build, ':'')+'calculate, compare, read, research, outreach or schedule), proposal (finished work under 3000 UTF-8 bytes or just the tool argument), evidence (under 300 bytes), question (under 200 characters or none), next (under 160 characters or none).':
         'Return only JSON with string fields proposal, evidence and question (none if absent). Each field must be under 600 UTF-8 bytes.',
       reviewer:'Return only JSON with decision (accept, revise or ask) and feedback (a short string under 280 UTF-8 bytes, or none).'
     }

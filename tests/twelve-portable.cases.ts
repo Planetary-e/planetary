@@ -428,3 +428,39 @@ test('Mac · portable recovery keeps programs and entries but drops on-change pr
   assert.deepEqual(book.others?.[1].active?.result?.state.rows,[{count:7}])
   await restored.close()
 })
+
+test('Interactive app · restore a pending step, test in isolation and continue without granting a service',async t=>{
+  const {queueCode}=await import('./application-fixture.ts')
+  const {startInput}=await import('../src/tools/application.ts')
+  const {open,close,clock}=trial(t)
+  const b=open('initial')
+  const state=await change(b.workspace()!,{kind:'new',goal:'Queue public changes',criterion:''},clock(),new AbortController().signal)
+  const project=state.selected!
+  const turn={source:'chatgpt' as const,at:clock(),message:'Make an app',answer:'Check the queue.',
+    work:{kind:'answer' as const,actions:['built' as const,'reviewed' as const]}}
+  state.goals[0].thread=[turn]
+  b.saveWorkspace(state)
+  const node=(store:typeof b)=>execution({daily:true,clock,state:()=>store.workspace()!,storage:store.executionStore(),roles:()=>undefined,available:()=>true})
+  let queue=node(b)
+  const send=async(software:import('../src/eight/software.ts').SoftwareAction)=>queue.change(
+    {op:'software',token:queue.snapshot().token,project,approved:true,software})
+  queue.proposeTool(project,turn,await preview(queueCode,'Queue',startInput,undefined,'app-1'))
+  const id=queue.snapshot().software!.offer!.id
+  await send({kind:'adopt',id})
+  await send({kind:'run',id,input:startInput})
+  await send({kind:'run',id,input:{action:'prepare',values:'{"reference":"PX-12","minutes":8}'}})
+  const {archive,code}=b.portableBackup()
+  await queue.close()
+  close(b)
+  const c=open('replacement')
+  c.restore(archive,code,c.reviewBackup(archive,code).review)
+  queue=node(c)
+  await assert.rejects(send({kind:'toggle',id}))
+  await send({kind:'replay',id,input:startInput})
+  assert.equal(queue.snapshot().software!.active!.result!.text,'PX-12 for 8 minutes')
+  await send({kind:'toggle',id})
+  await send({kind:'run',id,input:{action:'confirm',values:'{}'}})
+  assert.equal(queue.snapshot().software!.active!.result!.text,'1 open, 0 due')
+  await assert.rejects(send({kind:'launchApp',id,timed:true}))
+  await queue.close()
+})

@@ -1,3 +1,4 @@
+import {queueCode} from './application-fixture.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {mkdtempSync,readFileSync,realpathSync,rmSync} from 'node:fs'
@@ -20,9 +21,14 @@ const notes=[
   'The umbrella was collected. A hat just arrived. What is still here?'
 ]
 const original='Make a tool to collect weekly answers.'
-const requests=[original,'Give me a second tool to find unavailable rooms.','Group weekly answers by urgency.',guestObjective,'Create a tool to compare delivery totals.','Make a tool to count the urgent answers.']
+const requests=[original,'Give me a second tool to find unavailable rooms.','Group weekly answers by urgency.',guestObjective,'Create a tool to compare delivery totals.','Make a tool to count the urgent answers.','Build an app to review and queue work with a background countdown.']
 const names=['Weekly answers','Room availability','Weekly answers']
-function proposal(i:number){
+function proposal(i:number,feedback?:string){
+  if(i===6){
+    if(feedback)assert.match(feedback,/first action failed/)
+    return {action:'build',question:'app',next:'Queue',evidence:'{"action":"start","values":"{}"}',
+      proposal:feedback?queueCode:queueCode.replace('let {items','if(data.action==="prepare")throw Error();let {items')}
+  }
   if(i===4)return {action:'build',question:'javascript',next:'Order totals',evidence:'{"item":"Sample","quantity":2,"price":5}',
     proposal:'(data,state)=>{const rows=[...(state.planetaryView?.rows||[]),{item:data.item,total:data.quantity*data.price}];return {text:"Purchase history",state:{planetaryView:{rows,views:[{title:"Orders",show:["item","total"]},{title:"Over budget",show:["item","total"],where:{field:"total",op:"atLeast",value:100}}]}}}}'}
   if(i===5)return {action:'build',question:'javascript',next:'Inbox size',evidence:'{"items":"[]"}',
@@ -135,7 +141,7 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
           prompt.includes('route (local')?'{"route":"local","question":""}':
           prompt.includes('Return only JSON with decision')?'{"decision":"accept","feedback":"none"}':''
         if(fixed)return {text:fixed,input:20,output:12}
-        const {objective,software}=JSON.parse(prompt.split('\n').at(-1)!)
+        const {objective,software,feedback}=JSON.parse(prompt.split('\n').at(-1)!)
         if(initial===-8){
           assert.equal(objective,'Write a title for a neighbourhood plant swap.')
           assert(prompt.includes('repeat one deterministic'))
@@ -166,7 +172,7 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
         assert(index>=0)
         const text=JSON.stringify(software?
           {action:'answer',proposal:'Ready to review '+index+'.',question:'none',next:'none',evidence:'Example checked'}:
-          proposal(index))
+          proposal(index,feedback))
         return {text,input:20,output:12}
       },async disconnect(){throw Error()},forget(){throw Error()},close(){}})
   const app=await firstOwner(undefined,true,{},undefined,daily?{disableCompanion:true}:{},undefined,{
@@ -765,4 +771,55 @@ test('Mac · connect two approved tools and stop automatic updates',{timeout:450
     await panel.waitFor({state:'hidden'})
     assert.equal(calls,count())
   })
+})
+
+test('Mac · repair an app after a failed action, keep a draft, start an isolated browser service',{timeout:45000},async()=>{
+  await rehearsal(async(page,_,count)=>{
+    const press=(name:string)=>page.getByRole('button',{name,exact:true}).click()
+    const before=count()
+    await press('Project actions')
+    await press('Open app')
+    await page.getByLabel('Issue reference').fill('PX-51')
+    await page.getByLabel('Minutes left').fill('9')
+    await press('Review item')
+    await page.getByText('PX-51 for 9 minutes').waitFor()
+    await press('Close actions')
+    await press('Project actions')
+    await press('Add to queue')
+    await page.getByText('1 open, 0 due').waitFor()
+    await page.getByText('Run separately on this Mac').click()
+    await page.getByText('Use on another computer').click()
+    const download=page.waitForEvent('download')
+    await press('Save code for independent review')
+    const file=await download
+    assert.equal(file.suggestedFilename(),'planetary-app.json')
+    const {inspectPackage}=await import('../src/tools/application-package.ts')
+    const raw=readFileSync(await file.path(),'utf8')
+    assert(!raw.includes('PX-51'))
+    assert.equal(inspectPackage(raw).code,queueCode)
+    assert.throws(()=>inspectPackage(raw.replace('Work queue','Other queue')))
+    assert.throws(()=>inspectPackage(JSON.stringify({...JSON.parse(raw),authority:true})))
+    await press('Start and update every minute')
+    const link=await page.getByLabel(/Open this private link/).inputValue()
+    const copy=await page.context().browser()!.newPage()
+    try{
+      await copy.goto(link)
+      await copy.getByText('0 open, 0 due').waitFor({timeout:5000})
+      assert(!copy.url().includes('#'))
+      assert(!(await copy.content()).includes('PX-51'))
+      await copy.getByLabel('Issue reference').fill('ZX-23')
+      await copy.getByLabel('Minutes left').fill('2')
+      await copy.getByText('Review item',{exact:true}).click()
+      await copy.getByText('Add to queue',{exact:true}).click()
+      await copy.getByText('1 open, 0 due').waitFor()
+      assert(!(await page.content()).includes('ZX-23'))
+      await copy.getByText('Stop and erase copy').click()
+      await copy.getByText('Copy stopped and erased.').waitFor()
+      assert.equal(count(),before)
+    }finally{
+      const url=new URL(link)
+      await fetch(url.origin+'/stop',{method:'POST',headers:{authorization:'Bearer '+url.hash.slice(1),'content-type':'application/json'},body:'{}'}).catch(()=>{})
+      await copy.close()
+    }
+  },6)
 })

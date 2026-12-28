@@ -11,7 +11,7 @@ const test = process.argv.includes('--test')
 const run = (bin,args,options={})=>execFileSync(bin,args,{stdio:'inherit',...options})
 const scratch = mkdtempSync(join(tmpdir(),'planetary-mac-'))
 const daily = process.argv.includes('--daily')
-const version = '0.12.0', build = '1208'
+const version = '0.12.0', build = '1209'
 const folder = 'Planetary Public '+version+' ('+build+').noindex'
 const output = resolve(daily||process.argv.includes('--versioned')?
   'macos/dist/Planetary-'+version+'-'+build+(daily?'-public.zip':'-personal.zip'):'macos/dist/Planetary.app.zip')
@@ -74,6 +74,9 @@ try {
       "if(tool.text!=='OK')throw Error('Packaged tool failed')",
       "const py=await preview('def tool(data,state): return {\"text\":data[\"key\"],\"state\":state}','Demo',{key:'OK'},undefined,'monty-1')",
       "if(py.text!=='OK')throw Error('Packaged Python tool failed')",
+      "const queueCode="+JSON.stringify((await import('../tests/application-fixture.ts')).queueCode),
+      "const application=await preview(queueCode,'Queue',{action:'start',values:'{}'},undefined,'app-1')",
+      "if(!application.text.includes('Add to queue → 1 open, 0 due'))throw Error('Packaged app failed')",
       "console.log('PASS packaged tools')"
     ].join('\n')],{cwd:root,timeout:10000})
     if(daily){
