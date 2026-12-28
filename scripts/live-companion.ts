@@ -61,7 +61,8 @@ export async function beginCompanion(book:Book,project:string,headless=false){
 }
 
 // The disposable Simulator launcher owns both halves of this rehearsal.
-export async function simulatorSession(book:Book,project:string,source:SourceSession,controls?:ProjectCheck){
+export async function simulatorSession(book:Book,project:string,source?:SourceSession,controls?:ProjectCheck){
+  requireThat(book.agent||source)
   const session=await startSession(book,project,true,source,controls)
   await session.approve(session.syntheticCode())
   return {request:session.request,close:session.close,active:session.active}
@@ -86,6 +87,11 @@ async function startSession(book:Book,project:string,headless:boolean,source?:So
   let timer:NodeJS.Timeout
   function close(){
     if(closing)return closing
+    // Agent cancellation can consult active() again during teardown.
+    // Publish the closing state before invalidating the project scope.
+    closing=Promise.all([gone,ui?.close().catch(()=>undefined)]).then(()=>{
+      rmSync(root,{recursive:true,force:true})
+    })
     connected=false
     code=''
     lock()
@@ -93,9 +99,6 @@ async function startSession(book:Book,project:string,headless:boolean,source?:So
     scope.stop()
     socket?.close()
     if(child.connected)child.disconnect()
-    closing=Promise.all([gone,ui?.close().catch(()=>undefined)]).then(()=>{
-      rmSync(root,{recursive:true,force:true})
-    })
     return closing
   }
   void gone.then(close)
@@ -134,7 +137,7 @@ async function startSession(book:Book,project:string,headless:boolean,source?:So
       revision=result.revision
       return result
     }
-    if(!source)ui=await mobilePage({get code(){return code},lock,request},headless)
+    if(!source&&!book.agent)ui=await mobilePage({get code(){return code},lock,request},headless)
     // The device worker may disappear during Chromium startup.
     if(closing)await ui?.close()
     requireThat(active())

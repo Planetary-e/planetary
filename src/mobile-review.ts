@@ -9,7 +9,12 @@ import type { ObjectiveAction } from './objective/contract.ts'
 import { line, requireThat } from './policy.ts'
 import { shape } from './tools/contract.ts'
 
-type Book=Pick<ReturnType<typeof firstStore>,'workspace'|'saveWorkspace'>
+export type PhoneAgent={
+  view():{phase:'ready'|'working'|'complete'|'paused'|'stopped'|'failed',message:string,answer:string}
+  ask(text:string):void
+  stop():void
+}
+type Book=Pick<ReturnType<typeof firstStore>,'workspace'|'saveWorkspace'>&{agent?:PhoneAgent}
 const sessionMs=5*60_000, approvalMs=60_000
 const fingerprint=(state:Workspace)=>createHash('sha256').update(JSON.stringify(state)).digest('hex')
 
@@ -32,6 +37,7 @@ export function mobileReview(book:Book,project:string,active:()=>boolean,clock=D
   // A project-control grant is only constructed by the disposable launcher.
   // Keep the older task-only and source-only grants narrow.
   requireThat(!controls||source)
+  requireThat(!book.agent||!controls&&!source)
   const updates=new Set<string>()
   let last=clock(), lastTick=tick(), stopped=false, busy=false
   // Bind successive reads to this one project session, without exposing a stable project ID.
@@ -39,7 +45,7 @@ export function mobileReview(book:Book,project:string,active:()=>boolean,clock=D
   const deadline=last+sessionMs, endTick=lastTick+sessionMs
   let pending:{revision:string,stamp:string,expires:number,end:number,review?:string}|undefined
   let sourceStamp:string|undefined
-  function stop(){stopped=true; pending=undefined; source?.discard(); controls?.stop()}
+  function stop(){stopped=true; pending=undefined; source?.discard(); controls?.stop(); book.agent?.stop()}
   function check(){
     const now=clock(),time=tick()
     if(!active()||now<last||time<lastTick||now>=deadline||time>=endTick)stop()
@@ -76,8 +82,14 @@ export function mobileReview(book:Book,project:string,active:()=>boolean,clock=D
       sourceStamp=snapshot.stamp
     }
     const development=source?.view()
-    pending={revision:randomUUID(),stamp:snapshot.stamp,expires,end,review:JSON.stringify([development,snapshot.data.check])}
-    return {...snapshot.data,scope,revision:pending.revision,expires,...(development?{development}:{})}
+    const agent=book.agent?.view()
+    // Streaming progress may change while a stop command is in flight.
+    pending={revision:randomUUID(),stamp:snapshot.stamp,expires,end,review:agent?.phase??JSON.stringify([development,snapshot.data.check])}
+    const data:typeof snapshot.data & {agent?:ReturnType<PhoneAgent['view']>}=agent?
+      {goal:snapshot.data.goal,criterion:'',tasks:[],editable:false,agent}:snapshot.data
+    const result={...data,scope,revision:pending.revision,expires,...(development?{development}:{})}
+    requireThat(!agent||Buffer.byteLength(JSON.stringify(result))<=16384)
+    return result
   }
   async function handle(request:unknown,signal:AbortSignal){
     signal.throwIfAborted()
@@ -98,6 +110,21 @@ export function mobileReview(book:Book,project:string,active:()=>boolean,clock=D
         const now=check()
         requireThat(now<grant.expires&&lastTick<grant.end&&snapshot.stamp===grant.stamp)
         return now
+      }
+      if(book.agent){
+        valid()
+        const view=book.agent.view()
+        requireThat(grant.review===view.phase)
+        if(data.kind==='ask'){
+          shape(data,'approved,kind,revision,text')
+          requireThat(view.phase!=='working')
+          book.agent.ask(line(data.text,600))
+        }else{
+          shape(data,'approved,kind,revision')
+          requireThat(data.kind==='stopAgent'&&view.phase==='working')
+          book.agent.stop()
+        }
+        return present(inspect())
       }
       if(controls&&(data.kind==='checkSource'||data.kind==='stopCheck')){
         shape(data,'approved,kind,revision')
@@ -191,8 +218,9 @@ export async function listenMobile(book:Book,project:string,identity:Identity,so
       const packet=JSON.parse(Buffer.concat(chunks).toString('utf8'))
       const view=await session.handle(packet,control.signal)
       requireThat(authenticated(req.socket,identity))
-      res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'})
-      res.end(JSON.stringify(view))
+      const body=JSON.stringify(view)
+      res.writeHead(200,{'Content-Type':'application/json','Content-Length':Buffer.byteLength(body),'Cache-Control':'no-store'})
+      res.end(body)
     }catch{res.destroy()}
   })
   server.listen(0,loopback)

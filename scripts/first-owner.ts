@@ -1,7 +1,7 @@
 import {recurringRows} from '../src/eight/tool-discovery.ts'
 import {execution} from '../src/eight/execution.ts'
 import type {Meter} from '../src/eight/project-budget.ts'
-import {allRoles,allLocal,localModel,macRoles,type ProjectTurn} from '../src/eight/mac-roles.ts'
+import {conversationText,isHandoff,type Assignments,allRoles,allLocal,localModel,macRoles,type ProjectTurn} from '../src/eight/mac-roles.ts'
 import {nodeAgent} from '../src/eight/node-agent.ts'
 import {assistant,type Setup} from '../src/eight/assistant.ts'
 import { draftSources } from '../src/objective/draft-source.ts'
@@ -92,7 +92,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
       clearPending()
       revision=randomUUID()
     }
-  })
+  },{available:()=>!!approvedChat(),forProject:phoneAgent})
   const queue=personal?execution({...actions,daily:!!daily,chatRoute:()=>{
     // EXP-166 missed the quality gate. Only the injected browser rehearsal
     // enables this setting. No HTTP, environment or saved preference switch.
@@ -145,6 +145,74 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
     thread.push(turn)
     store.saveWorkspace(state)
     if(analysis)queue?.proposeTool(project,turn,analysis)
+  }
+  // The Mac and its scoped controller use the exact same dispatcher,
+  // conversation store, budget, learning and tool proposal path.
+  function submitProject(command:Parameters<ReturnType<typeof nodeAgent>['submit']>[0],
+    view:ObjectiveView,current:()=>boolean,roles:Assignments){
+    requireThat(agent)
+    if(command.kind==='ask')requireThat(!!command.chat===!!eight?.status().config.macChat)
+    const repeating=command.kind==='ask'&&typeof command.message==='string'&&
+      recurringRows(view.current?.thread?.slice(-2)??[],command.message)
+    const updates=command.kind==='ask'&&command.chat?.mode!=='once'&&!command.chat?.publicOnly?
+      queue?.chatChannel(command.project,command.chat?.id??'local'):undefined
+    agent.submit(command,view,current,roles,(project,turn)=>{
+      record(project,turn)
+      updates?.finish(turn)
+    },meter,command.kind==='ask'?queue?.negotiation(command.project):undefined,
+      'project',command.kind==='ask'&&queue?.occupied(command.project,repeating),
+      command.kind==='ask'?queue?.findPrograms(command.project):undefined,updates?.updates,
+      command.kind==='ask'&&command.chat&&queue?.quickReplies(command.project,command.chat.id),
+      setup?.macConnection?actions.rehearseStrategy:undefined)
+  }
+  function approvedChat(){
+    const status=eight?.status()
+    if(!status||status.unavailable||status.auth.state!=='authorized'||!status.auth.profile)return
+    const {macChat,agentModel,routes,prefs}=status.config
+    if(macChat&&agentModel&&routes.planning?.id===agentModel&&prefs.share!=='public'&&
+      status.resources.some(r=>r.source==='chatgpt'&&r.id===agentModel))return agentModel
+  }
+  function phoneAgent(project:string,live:()=>boolean):import('../src/mobile-review.ts').PhoneAgent{
+    const id=approvedChat()
+    requireThat(agent&&id)
+    const worker=agent
+    const issued=revision
+    let task:string|undefined,stopped=false,invalid=false
+    function current(){
+      if(!invalid&&(closed||active||issued!==revision||!live()||approvedChat()!==id))invalid=true
+      return !invalid
+    }
+    return {
+      view(){
+        requireThat(current())
+        const job=task&&worker.status()
+        if(!task)return {phase:stopped?'stopped':'ready',message:'',answer:''}
+        if(!job||job.id!==task||job.project!==project||job.error)
+          return {phase:'failed',message:'',answer:''}
+        const done=job.ms!==undefined
+        const answer=done&&job.outcome?[job.outcome.text,job.outcome.question,job.outcome.work?.next].filter(Boolean).join('\n'):job.talker??''
+        return {phase:done?job.outcome&&isHandoff(job.outcome.route)?'paused':'complete':'working',
+          message:job.message,answer:Buffer.byteLength(JSON.stringify(answer))<=8000?answer:'Open this project on the Mac to read the full reply.'}
+      },
+      ask(message){
+        const state=workspace()
+        const prior=worker.status()
+        requireThat(current()&&state?.selected===project&&(!prior||prior.id===task&&prior.ms!==undefined))
+        const view=desktop(display(state,Date.now()))
+        const text=conversationText(message,id,view.current?.thread??[]).text
+        submitProject({kind:'ask',project,message,approved:true,previous:prior?.id??null,
+          chat:{project,id,text,mode:'continue',brief:message,approved:true,own:true}},view,current,allRoles(id))
+        task=worker.status()?.id
+        requireThat(task)
+        stopped=false
+      },
+      stop(){
+        const previous=task
+        stopped=true
+        task=undefined
+        if(previous&&worker.status()?.id===previous)worker.discard()
+      }
+    }
   }
   function localStatus(){
     const job=agent?.status()
@@ -228,10 +296,18 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         // exact session the owner saw, never for a replacement device.
         const revoke=managing&&command.kind==='disconnect'&&typeof command.grant==='string'&&command.grant===connections.state().grant
         requireThat(!closed&&(expected===revision||revoke),'This view has changed. Reload before continuing.')
-        // Only the disposable launcher can inject this transport. Constrain
-        // the rehearsal to project work, with no inference or online actions.
-        const trialControl=!!options?.simulator&&managing&&(revoke||command.kind==='connect'&&command.via==='simulator')
-        if(options?.simulator)requireThat(trialControl||objectives&&
+        // Only the disposable launcher can inject this transport. No
+        // enrollment, provider configuration or direct model calls via WebKit.
+        const trialControl=!!options?.simulator&&managing&&(revoke||command.kind==='connect'&&(command.via==='simulator'||command.via==='macAgent'))
+        // A restart empties the model catalog. Only the Mac owner can
+        // request discovery again, and only for an existing chat setup.
+        const checkModels=options?.simulator&&assisting&&command.request?.op==='models'
+        if(checkModels){
+          const {auth,config}=eight.status()
+          requireThat(connections?.state().mode==='off'&&config.macChat&&config.agentModel&&auth.state==='authorized')
+          shape(command.request,'op')
+        }
+        if(options?.simulator)requireThat(trialControl||checkModels||objectives&&
           ['new','open','confirm','addTask','task','record','saveDocument'].includes(command.kind),
           'This temporary iPhone trial supports project selection and local project changes only.')
         if(brief){
@@ -292,24 +368,15 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
             shape(command,'kind')
             prepare()
           }else{
-            if(command.kind==='ask')requireThat(!!command.chat===!!eight?.status().config.macChat)
-            const view=desktop(display(state,now))
-            const repeating=command.kind==='ask'&&typeof command.message==='string'&&
-              recurringRows(view.current?.thread?.slice(-2)??[],command.message)
-            const updates=command.kind==='ask'&&command.chat?.mode!=='once'&&!command.chat?.publicOnly?
-              queue?.chatChannel(command.project,command.chat?.id??'local'):undefined
-            agent.submit(command,view,current,roles,(project,turn)=>{
-              record(project,turn)
-              updates?.finish(turn)
-            },meter,command.kind==='ask'?queue?.negotiation(command.project):undefined,
-              'project',command.kind==='ask'&&queue?.occupied(command.project,repeating),
-              command.kind==='ask'?queue?.findPrograms(command.project):undefined,updates?.updates,
-              command.kind==='ask'&&command.chat&&queue?.quickReplies(command.project,command.chat.id),
-              setup?.macConnection?actions.rehearseStrategy:undefined)
+            submitProject(command,desktop(display(state,now)),current,roles)
           }
           res.setHeader('Content-Type','application/json')
           res.end(JSON.stringify(localStatus()))
           return
+        }
+        if(managing&&!revoke){
+          const current=agent?.status()
+          requireThat(!current||current.ms!==undefined,'Stop the current request before connecting.')
         }
         // No temporary answer survives an edit, permission change or new session.
         agent?.discard(objectives&&command.kind==='new')

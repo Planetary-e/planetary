@@ -26,7 +26,10 @@ export function localOptions():Options{
 
 // A single, disposable grant per owner. The desktop credential never
 // travels to a companion, a contributor or either workshop participant.
-export function ownerConnections(options:Options,book:Book){
+export function ownerConnections(options:Options,book:Book,route?:{
+  available():boolean
+  forProject(project:string,active:()=>boolean):NonNullable<Book['agent']>
+}){
   let peer:{session:ReturnType<typeof consultation>,retire:()=>Promise<void>}|undefined
   let device:Awaited<ReturnType<Companion>>|undefined
   let simulator:Awaited<ReturnType<Trial['begin']>>|undefined
@@ -37,7 +40,7 @@ export function ownerConnections(options:Options,book:Book){
   let generation=0
   function state():ConnectionState{
     const available={grant,...(options.disableCompanion&&{disableCompanion:true}),peer:!!options.connect,workshop:!!options.workshop,
-      ...(options.simulator&&{simulatorUntil:options.simulator.until})}
+      ...(options.simulator&&{simulatorUntil:options.simulator.until,...(route?.available()?{agentReady:true as const}:{})})}
     if(simulator?.active()&&Date.now()<options.simulator!.until)return {...available,mode:'companion'}
     if(peer)return {...available,mode:'contributor'}
     if(device?.active())return {...available,mode:paired?'companion':'pairing'}
@@ -76,21 +79,28 @@ export function ownerConnections(options:Options,book:Book){
       return
     }
     requireThat(action.kind==='connect'&&state().mode==='off')
-    shape(action,action.via==='workshop'?'approved,goal,kind,project,via':'approved,kind,project,via')
+    shape(action,action.via==='workshop'?'approved,goal,kind,project,via':
+      action.via==='macAgent'?'approved,chatGPT,kind,project,via':'approved,kind,project,via')
     await close()
     const ticket=generation
     signal.throwIfAborted()
     try{
-      if(action.via==='simulator'){
+      if(action.via==='simulator'||action.via==='macAgent'){
         requireThat(options.disableCompanion&&options.simulator&&Date.now()<options.simulator.until)
         const {until}=options.simulator
         const valid=()=>ticket===generation&&Date.now()<until
+        let agent:Book['agent']
+        if(action.via==='macAgent'){
+          requireThat(action.chatGPT===true&&route&&route.available())
+          agent=route.forProject(current.id,()=>valid()&&!!simulator?.active())
+        }
         // A late worker must not inherit a later grant, even if the owner
         // reconnects to the very same project.
         const next=await options.simulator.begin({
+          agent,
           workspace(){requireThat(valid());return book.workspace()},
           saveWorkspace(value){
-            requireThat(valid()&&simulator?.active()&&value.selected===current.id)
+            requireThat(!agent&&valid()&&simulator?.active()&&value.selected===current.id)
             book.saveWorkspace(value)
           }
         },current.id)

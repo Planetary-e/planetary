@@ -17,7 +17,7 @@ import {MacPanel,Status,type Panel} from './mac-panels.tsx'
 import './mac.css'
 
 type Props=Omit<ObjectiveProps,'send'>&{
-  simulator?:{until:number,grant?:string,send:(action:import('../src/objective/connections.ts').ConnectionAction)=>void}
+  simulator?:{until:number,grant?:string,agentReady?:true,send:(action:import('../src/objective/connections.ts').ConnectionAction)=>void}
   node?:NodeSession,info?:Assistance,reply?:Reply,connected:boolean,clearTemporary:()=>void,
   send:(action:ObjectiveAction|AssistAction)=>Promise<boolean|undefined>
 }
@@ -400,6 +400,15 @@ export function MacWorkspace(props:Props){
                   'Choose an open project in the sidebar. Use fictional information only.'}</div>
                 {connected&&!!selectedSteps?.length&&<div role="status">{selectedSteps.filter(s=>s.done).length} of {selectedSteps.length} {selectedSteps.length===1?'step':'steps'} complete</div>}
               </div>
+              {!connected&&!simulator.agentReady&&info?.config.macChat&&info.config.agentModel&&info.auth.state==='authorized'&&
+                <div>
+                  <p>Check that your approved model is available. This sends no project text.</p>
+                  <button disabled={busy} onClick={()=>send({kind:'assist',request:{op:'models'}})}>Check ChatGPT on this Mac</button>
+                </div>}
+              {!connected&&work&&!work.closed&&simulator.agentReady&&<div>
+                <p>Simulator test with scripted replies. The agent can read this project’s eligible conversation and answer requests. No ChatGPT usage.</p>
+                <button onClick={()=>simulator.send({kind:'connect',project:w.id,approved:true,via:'macAgent',chatGPT:true})}>Allow Mac agent with ChatGPT</button>
+              </div>}
               {connected&&simulator.grant?<button className="light" onClick={()=>simulator.send({kind:'disconnect',project:w.id,grant:simulator.grant!})}>End control</button>:
                 work&&!work.closed&&<button onClick={()=>simulator.send({kind:'connect',project:w.id,approved:true,via:'simulator'})}>Allow iPhone control</button>}
             </section>:connected&&<button className="session" onClick={()=>open('people')}>Active collaboration · Review or end session <Icon name="right"/></button>}
