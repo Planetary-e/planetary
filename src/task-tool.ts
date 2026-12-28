@@ -1,3 +1,5 @@
+export const arithmetic='Use calculate only for two integers and a single operator (+ - * /), with exact integer result. For multi-step arithmetic show concise working in your answer. '
+
 // The entire message must be one exact arithmetic expression. No model-generated
 // operands, evaluation of arbitrary code or implicit rounding.
 export function calculate(text:string){
