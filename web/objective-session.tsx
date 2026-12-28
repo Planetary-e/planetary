@@ -217,8 +217,8 @@ export function ObjectiveSession({token}:{token:string|null}){
     if(!state?.connections||(!state.result&&state.connections.mode==='off')||state.connections.mode==='contributor')return
     const control=new AbortController()
     let polling=false
-    async function check(){
-      if(document.hidden||polling||running.current)return
+    async function check(reopened=false){
+      if((!reopened&&document.hidden)||polling||running.current)return
       polling=true
       try{
         const response=await fetch('/api/connections',{headers:{authorization:'Bearer '+token},
@@ -236,14 +236,24 @@ export function ObjectiveSession({token}:{token:string|null}){
       }
       finally{polling=false}
     }
-    const timer=setInterval(check,1500)
-    document.addEventListener('visibilitychange',check)
-    return ()=>{clearInterval(timer);control.abort();document.removeEventListener('visibilitychange',check)}
+    const visible=()=>void check()
+    const reopen=()=>void check(true)
+    const timer=setInterval(visible,1500)
+    document.addEventListener('visibilitychange',visible)
+    window.addEventListener('planetary-reopen',reopen)
+    return ()=>{
+      clearInterval(timer)
+      control.abort()
+      window.removeEventListener('planetary-reopen',reopen)
+      document.removeEventListener('visibilitychange',visible)
+    }
   },[state])
   if(!state)return <main className="loading-screen">{error?<div role="alert">{error} <button type="button" onClick={()=>location.reload()}>Reload</button></div>:'Opening your objectives…'}</main>
   const Screen=mac&&state.eight?MacWorkspace:Objectives
   return <PreflightContext.Provider value={advice}><Screen node={mac&&state.node&&token?{...state.node,token,revision:state.revision,expires:state.view.expires}:undefined} info={state.eight} reply={state.reply}
     connected={!!state.connections&&state.connections.mode!=='off'}
+    simulator={state.connections?.simulatorUntil&&state.view.current?
+      {codes:state.connections.codes,until:state.connections.simulatorUntil,grant:state.connections.grant,agentReady:state.connections.agentReady,send}:undefined}
     clearTemporary={()=>show(current=>current&&(current.reply?.result||current.delivery||current.letter||current.reply?.message)
       ?{...current,reply:current.reply?.link?current.reply:undefined,delivery:undefined,letter:undefined}:current)}
     notice={state.notice} letter={state.letter} dismiss={()=>show({...state,letter:undefined})} view={state.view} send={send} busy={busy} cancel={()=>running.current?.abort()} error={error}

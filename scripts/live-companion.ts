@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { initialize, loadIdentity, pin, type PeerRole } from '../src/identity.ts'
-import { listenMobile, mobileReview } from '../src/mobile-review.ts'
+import { listenMobile, mobileReview, type ProjectCheck, type SourceSession } from '../src/mobile-review.ts'
 import { postPeer } from '../src/peer-tls.ts'
 import { requireThat } from '../src/policy.ts'
 import { mobilePage } from './alpha-six-mobile.ts'
@@ -55,6 +55,20 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
 }
 
 export async function beginCompanion(book:Book,project:string,headless=false){
+  const {approve,close,active,page}=await startSession(book,project,headless)
+  requireThat(page)
+  return {approve,close,active,page}
+}
+
+// The disposable Simulator launcher owns both halves of this rehearsal.
+export async function simulatorSession(book:Book,project:string,source?:SourceSession,controls?:ProjectCheck){
+  requireThat(book.agent||source)
+  const session=await startSession(book,project,true,source,controls)
+  await session.approve(session.syntheticCode())
+  return {request:session.request,close:session.close,active:session.active}
+}
+
+async function startSession(book:Book,project:string,headless:boolean,source?:SourceSession,controls?:ProjectCheck){
   const scope=mobileReview(book,project,()=>true)
   const stamp=scope.checkScope()
   const root=mkdtempSync(join(tmpdir(),'planetary-live-companion-'))
@@ -73,6 +87,11 @@ export async function beginCompanion(book:Book,project:string,headless=false){
   let timer:NodeJS.Timeout
   function close(){
     if(closing)return closing
+    // Agent cancellation can consult active() again during teardown.
+    // Publish the closing state before invalidating the project scope.
+    closing=Promise.all([gone,ui?.close().catch(()=>undefined)]).then(()=>{
+      rmSync(root,{recursive:true,force:true})
+    })
     connected=false
     code=''
     lock()
@@ -80,9 +99,6 @@ export async function beginCompanion(book:Book,project:string,headless=false){
     scope.stop()
     socket?.close()
     if(child.connected)child.disconnect()
-    closing=Promise.all([gone,ui?.close().catch(()=>undefined)]).then(()=>{
-      rmSync(root,{recursive:true,force:true})
-    })
     return closing
   }
   void gone.then(close)
@@ -121,19 +137,19 @@ export async function beginCompanion(book:Book,project:string,headless=false){
       revision=result.revision
       return result
     }
-    ui=await mobilePage({get code(){return code},lock,request},headless)
+    if(!source&&!book.agent)ui=await mobilePage({get code(){return code},lock,request},headless)
     // The device worker may disappear during Chromium startup.
-    if(closing)await ui.close()
+    if(closing)await ui?.close()
     requireThat(active())
     timer=setTimeout(()=>void close(),deadline-last).unref()
-    ui.page.once('close',()=>void close())
-    ui.page.once('crash',()=>void close())
+    ui?.page.once('close',()=>void close())
+    ui?.page.once('crash',()=>void close())
     async function approve(input:string){
       try{
         requireThat(active()&&code&&input===code&&scope.checkScope()===stamp)
         code=''
         const node=inRuntime(local,()=>enroll('b',remote))
-        const listener=await listenMobile(book,project,node)
+        const listener=await listenMobile(book,project,node,source,controls)
         if(!active()){listener.close();requireThat(false)}
         socket=listener
         requireThat((await receive({card,port:socket.port})).ready===true)
@@ -144,6 +160,6 @@ export async function beginCompanion(book:Book,project:string,headless=false){
         connected=true
       }catch(error){await close();throw error}
     }
-    return {approve,close,active,page:ui.page}
+    return {approve,close,active,page:ui?.page,request,syntheticCode:()=>code}
   }catch(error){await close();throw error}
 }

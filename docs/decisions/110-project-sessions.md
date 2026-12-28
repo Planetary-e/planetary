@@ -2,6 +2,8 @@
 
 21 December 2026 · Accepted for synthetic local use
 
+[Decision 143](143-project-homes.md) extends this boundary to an owner with multiple home nodes. A control session remains scoped to one project.
+
 ## Context
 
 The [owner workspace](../alpha-6.md), paired question and companion used different launch paths. Restarting to ask for help broke continuity. Reusing the desktop login across roles would give participants access to unrelated projects, private records and learning controls.

@@ -5,7 +5,15 @@ struct Planetary: App {
     var body: some Scene {
         WindowGroup {
             #if targetEnvironment(simulator)
-            WorkshopPreview()
+            if CommandLine.arguments.contains("--development") {
+                DevelopmentView()
+            } else if CommandLine.arguments.contains("--workshop") {
+                WorkshopPreview()
+            } else {
+                Projects()
+            }
+            #elseif PHONE_LOCAL_ONLY
+            Projects()
             #else
             ContentUnavailableView("Device access is off", systemImage: "lock.shield",
                 description: Text("Physical pairing requires a separate security review and owner authorization."))

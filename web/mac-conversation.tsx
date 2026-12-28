@@ -1,10 +1,10 @@
 import {WorkResult} from './mac-result.tsx'
-import {useEffect,useMemo,useRef} from 'react'
+import {useLayoutEffect,useMemo,useRef,useState} from 'react'
 import type {Reply} from '../src/eight/assistant.ts'
 import type {ObjectiveAction,ObjectiveView} from '../src/objective/contract.ts'
 import {focus} from '../src/objective/selection.ts'
 import {words} from '../src/objective/owner.ts'
-import {Mark,SymbolIcon} from './mac-art.tsx'
+import {SymbolIcon} from './mac-art.tsx'
 import type {Panel} from './mac-panels.tsx'
 import {focusToday} from './personal.tsx'
 import {downloadBrief} from './objective.tsx'
@@ -103,11 +103,22 @@ export function Conversation({daily,activeTurn,agent,activity,local,work:w,view,
     <input type="checkbox" checked={item.done} onChange={()=>act({kind:'task',at:w.tasks.indexOf(item),done:!item.done})}/>
     <span>{item.text}</span>
   </label>
-  useEffect(()=>{
+  // Stay at the latest reply unless the owner scrolled up to read.
+  const [reading,setReading]=useState(false)
+  const atEnd=useRef(true)
+  function latest(){
     const node=scroll.current!
-    node.scrollTop=saved.length||agent||query||result||updates.length||added.length?node.scrollHeight:0
+    node.scrollTop=node.scrollHeight
+    atEnd.current=true
+    setReading(false)
+  }
+  useLayoutEffect(()=>{
+    if(atEnd.current&&(saved.length||agent||query||result||updates.length||added.length))latest()
   },[w.id,activity,saved.length,updates.length,query,result?.at,added.length])
-  return <div ref={scroll} className="scroll" id="thread">
+  return <div ref={scroll} className="scroll" id="thread" onScroll={({currentTarget:node})=>{
+    atEnd.current=node.scrollHeight-node.clientHeight-node.scrollTop<48
+    setReading(!atEnd.current)
+  }}>
     <div className="thread">
       <div className="bubble">{w.goal}</div>
       {w.confirmed&&w.criterion!==w.goal&&<p className="note-line">Your target · {w.criterion}</p>}
@@ -124,9 +135,10 @@ export function Conversation({daily,activeTurn,agent,activity,local,work:w,view,
       {saved.map((turn,i)=>turn.at===activeTurn?null:
         <div className="exchange" key={turn.at+'-'+i}>
           {(i>0||turn.message!==w.goal)&&<div className="bubble">{turn.message}</div>}
-          <div className="answer"><Mark/><div className="grow">
-            <WorkResult work={turn.work} text={turn.answer}/>
-            <small>{turn.source==='chatgpt'?'ChatGPT':'On this Mac'}</small>{!turn.paused&&pin(turn.at)}
+          <div className="answer"><div className="grow">
+            <WorkResult work={turn.work} text={turn.answer}>
+              {!turn.paused&&pin(turn.at)}<small>{turn.source==='chatgpt'?'ChatGPT':'On this Mac'}</small>
+            </WorkResult>
           </div></div>
         </div>)}
       {steps&&steps.length>0&&<section aria-label="Project steps" className="daily-steps">
@@ -141,7 +153,7 @@ export function Conversation({daily,activeTurn,agent,activity,local,work:w,view,
         })}
       </section>}
       {query&&<div className="bubble">{query}</div>}
-      {agent??(w.thread&&!w.closed&&!held&&!query&&!result?null:<div className="answer"  aria-live="polite"><Mark/><div className="grow">
+      {agent??(w.thread&&!w.closed&&!held&&!query&&!result?null:<div className="answer"  aria-live="polite"><div className="grow">
         {w.closed?<p>{w.closed.outcome}</p>:held?<><p>{w.verdict}</p>
           <button className="suggest" onClick={()=>open(w.catchUp.conflicts.length?'context':'plan')}>Review the hold</button></>:result?<>
           <p className="temporary">{result.text}</p>
@@ -187,5 +199,8 @@ export function Conversation({daily,activeTurn,agent,activity,local,work:w,view,
         </>}
       </div></div>)}
     </div>
+    {reading&&<button className="jump" aria-label="Jump to latest" title="Jump to latest" onClick={latest}>
+      <SymbolIcon name="up"/>
+    </button>}
   </div>
 }

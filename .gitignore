@@ -6,6 +6,8 @@
 __pycache__/
 *.pyc
 .DS_Store
+ios/Planetary.xcodeproj/xcuserdata/
+ios/Planetary.xcodeproj/project.xcworkspace/
 local-data/
 runs/
 *.sqlite*

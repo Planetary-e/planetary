@@ -1,5 +1,7 @@
 # Planetary
 
+**[One workspace across devices](docs/project-homes.md)** · A phone can own projects and control a separate project on a Mac. The current development trial uses public and synthetic data in iOS Simulator. Physical remote access is disabled.
+
 **[Alpha 12 · Public Mac workspace](docs/alpha-12.md)** · Review the latest public changes in Planetary, save a dated copy in a project and verify a portable backup. Use public or fictional material only. This candidate keeps earlier installations separate.
 
 **[Alpha 10 preview](docs/alpha-10.md)** · Ask who is waiting, review corrections and reuse a private rule. Start with fictional entries and no AI.

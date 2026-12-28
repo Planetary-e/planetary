@@ -1,5 +1,7 @@
 # Does Planetary help people cooperate?
 
+**Device continuity.** Compare a [phone-owned project and a Mac-hosted project](docs/decisions/143-project-homes.md) on matched tasks. Disconnect the Mac, interrupt the viewer and change a project concurrently. Measure lost edits, duplicate execution, stale approvals, unapproved copies, recovery time and completion without another app. Report simulator actions separately from physical phone use.
+
 **Product question.** Can people complete worthwhile work they would otherwise miss, or achieve equivalent quality with less coordination effort and acceptable demands on every participant? Start with the [shared goal comparison](docs/shared-goal.md). Count setup, supervision, reminders, rejected offers and recovery time. Record who benefited and who did extra work.
 
 **Learning question.** On an unfamiliar challenge, which gains come from better task routing, corrected personal memory, a revised harness or experience with collaborators? Vary one factor at a time under matched conditions. Repeat after changing roles and rolling back the change. A successful introduction, a completed task and a transferable skill are three different observations.

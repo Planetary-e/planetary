@@ -21,6 +21,8 @@ Today receives only public commit subjects, identifiers, times and pull request 
 
 ## Recovery boundary
 
+The [phone project trial](143-project-homes.md) does not inherit Mac recovery. The phone-local store has a separate format and no portable recovery yet.
+
 Use the existing authenticated encryption and owner database. Public v1 is a separate, owner-held format. An offline reader on a new computer cannot know the newest valid snapshot or what was deleted elsewhere. A file and its independent random code can recover old public text forever. Treat both as sensitive. Keep the witnessed recovery path and stale-archive rejection for the older workspace. Never convert between these trust models implicitly.
 
 A strict projection includes eligible owner material, up to two inert summaries and a subset of the execution ledger. Include saved software and prior versions, compatible references, usage and restrictive project limits. Prune expired records and missing dependencies. Drop jobs, invitations, approvals, routing, provider context, suggestions, guest contributions and contact identifiers. The [owner guide](../alpha-12.md) lists exclusions. The destination keeps its own briefing and provider choices. The preview binds the reviewed bytes and current projection to a short-lived ticket. Reject incompatible formats without writing. Commit projects and ledger in one transaction at an empty destination. Import cannot activate a tool. Records require validated structure and explicit approval. Executable programs need an explicit sandbox trial with two matching results and separate acceptance. The owner still judges the example.

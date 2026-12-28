@@ -148,6 +148,8 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
   const requests:string[]=[]
   const boxes=JSON.parse(readFileSync(new URL('./fixtures/alpha10-discover-results.json',import.meta.url),'utf8'))[0].tool
+  let finish!:()=>void
+  const pendingReply=new Promise<void>(resolve=>{finish=resolve})
   const answers=['Check opening times.','Leave at nine.','Bring a notebook.','Start with the trail.',
     'Invite everyone.', 'Invite five organizers to try Planetary together on Friday and report how many respond.']
   let linked=false
@@ -160,6 +162,7 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
         async generate(input){
           assert.equal(input.includedOnly,true)
           requests.push(input.text)
+          if(requests.length===2)await pendingReply
           const prompt=input.text
           if(prompt.includes('Optional sixth field commitment')){
             const {objective}=JSON.parse(prompt.split('\n').at(-1)!)
@@ -230,7 +233,14 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     await page.addInitScript(()=>Object.defineProperty(window,'webkit',{value:{messageHandlers:{planetarySignIn:{postMessage(){throw Error()}}}}}))
     const press=async(name:string)=>page.getByRole('button',{name,exact:true}).click()
     await page.goto(app.url)
-    const selected=(name:string)=>page.getByRole('button',{name,pressed:true,exact:true}).waitFor()
+    const choice=page.getByRole('button',{name:'Choose AI',exact:true})
+    const selected=async(name:string)=>{
+      await choice.filter({hasText:name}).waitFor()
+      await choice.click()
+      await page.getByRole('button',{name,pressed:true,exact:true}).waitFor()
+      await choice.press('Escape')
+      await page.getByRole('group',{name:'Use for replies'}).waitFor({state:'hidden'})
+    }
     await selected('Local AI')
     const sidebar=page.getByRole('navigation',{name:'Workspace'})
     await sidebar.waitFor()
@@ -276,6 +286,7 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     await page.setViewportSize({width:1120,height:800})
     await sidebar.waitFor()
     assert.equal(await composer.inputValue(),'Draft before my first project')
+    await choice.click()
     assert.deepEqual(await page.getByRole('group',{name:'Use for replies'}).getByRole('button').allTextContents(),['Local AI','ChatGPT','Custom'])
     await press('ChatGPT')
     assert(!linked)
@@ -291,8 +302,10 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     const field=page.locator('.compose textarea')
     const goal='Plan a morning visit to a museum'
     await field.fill(goal)
+    await choice.click()
     await press('Local AI')
     await selected('Local AI')
+    await choice.click()
     await press('ChatGPT')
     await selected('ChatGPT')
     assert.equal(await field.inputValue(),goal)
@@ -311,6 +324,12 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     assert.equal(await page.locator('dialog[open],.compose input[type=checkbox]').count(),0)
     if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'inline.png')})
     await checkPlan.click()
+    const stop=page.locator('.writer').getByRole('button',{name:'Stop',exact:true})
+    try{
+      await stop.waitFor({timeout:5000})
+      assert(await stop.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))
+    }finally{finish()}
+    await stop.waitFor({state:'detached'})
     await page.getByText('Check opening times.',{exact:true}).first().waitFor()
     await page.getByRole('button',{name:'Send to ChatGPT'}).waitFor()
     assert.equal(await field.inputValue(),'')
@@ -343,7 +362,7 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     const artifact=page.getByRole('region',{name:'Project draft'}).filter({hasText:'Leave at nine.'})
     await artifact.getByText(/Verify the schedule/).waitFor()
     const download=page.waitForEvent('download')
-    await artifact.getByText('Save as text…').click()
+    await artifact.getByRole('button',{name:'Save as text…'}).click()
     const result=await download
     assert.equal((await import('node:fs')).readFileSync(await result.path(),'utf8'),'Leave at nine.')
     await result.delete()
@@ -370,6 +389,11 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     assert.equal(await page.locator('dialog[open],.chat-check').count(),0)
     assert(!requests[14].includes('Private trail map'))
     if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'history.png')})
+    const thread=page.locator('#thread')
+    await thread.evaluate(el=>{el.scrollTop=0})
+    await press('Jump to latest')
+    assert(await thread.evaluate(el=>el.scrollHeight-el.scrollTop-el.clientHeight<2))
+    await page.getByRole('button',{name:'Jump to latest'}).waitFor({state:'hidden'})
     await press('New project')
     await field.fill('Choose a hiking path')
     await field.press('Enter')
@@ -405,7 +429,9 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     assert(requests[24].includes('Specify a group')&&requests[24].includes('Invite everyone.'))
     assert(!requests.slice(20).some(r=>r.includes('trail')||r.includes('museum')||r.includes('391')))
     assert.equal(await page.locator('.eight-review,.chat-check').count(),0)
-    await page.locator('.node-thread summary').click()
+    assert.equal(await page.locator('.response-info').count(),0)
+    await press('More options')
+    await page.locator('.node-thread .response-info summary').click()
     await page.getByText(/6 external calls/).waitFor()
     await press('Project actions')
     const learning=page.locator('.negotiation summary')
@@ -626,6 +652,7 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
       await press('New project')
       await field.fill('')
     }
+    await choice.click()
     await press('Custom')
     const model=(name:string)=>page.getByRole('combobox',{name,exact:true})
     await model('Judge').selectOption('qwen')
@@ -639,13 +666,16 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     await selected('Custom')
     await page.reload()
     await selected('Custom')
+    await choice.click()
     await press('Custom')
     assert.equal(await model('Judge').inputValue(),'qwen')
     assert.equal(await model('Doer').inputValue(),await model('Reviewer').inputValue())
     await model('Judge').selectOption('gemma')
     await press('Cancel')
+    await choice.click()
     await press('Local AI')
     await selected('Local AI')
+    await choice.click()
     await press('Custom')
     assert.equal(await model('Judge').inputValue(),'qwen')
     if(process.env.PLANETARY_TEST_MODELS){
@@ -719,6 +749,7 @@ test('Custom without local weights · four different models, four separate relea
     await page.addInitScript(()=>Object.defineProperty(window,'webkit',{value:{messageHandlers:{planetarySignIn:{postMessage(){throw Error()}}}}}))
     const button=(name:string)=>page.getByRole('button',{name,exact:true})
     await page.goto(app.url)
+    await button('Choose AI').click()
     assert(await button('Local AI').isDisabled())
     await button('Custom').click()
     for(const [i,role] of roles.entries()){
@@ -736,9 +767,12 @@ test('Custom without local weights · four different models, four separate relea
     if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'four-roles.png')})
     await button('Use Custom').click()
     const selected=page.getByRole('button',{name:'Custom',pressed:true,exact:true})
-    await selected.waitFor()
-    await page.reload()
-    await selected.waitFor()
+    for(const reload of [false,true]){
+      if(reload)await page.reload()
+      await button('Choose AI').filter({hasText:'Custom'}).click()
+      await selected.waitFor()
+      await button('Choose AI').press('Escape')
+    }
     const message='Propose a schedule for a short rehearsal.'
     const field=page.locator('.compose textarea')
     async function ask(text:string){

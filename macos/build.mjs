@@ -11,7 +11,7 @@ const test = process.argv.includes('--test')
 const run = (bin,args,options={})=>execFileSync(bin,args,{stdio:'inherit',...options})
 const scratch = mkdtempSync(join(tmpdir(),'planetary-mac-'))
 const daily = process.argv.includes('--daily')
-const version = '0.12.0', build = '1203'
+const version = '0.12.0', build = '1206'
 const folder = 'Planetary Public '+version+' ('+build+').noindex'
 const output = resolve(daily?'macos/dist/Planetary-'+version+'-'+build+'-public.zip':'macos/dist/Planetary.app.zip')
 const app = join(scratch,'Planetary.app')
@@ -27,10 +27,10 @@ const copy = (src,dest=join(root,src))=>{
 try {
   mkdirSync(join(app,'Contents/MacOS'),{recursive:true})
   copy('macos/Info.plist',join(app,'Contents/Info.plist'))
-  if(daily){
-    for(const [key,value] of [['CFBundleVersion',build],['CFBundleShortVersionString',version]]){
-      run('/usr/libexec/PlistBuddy',['-c','Set :'+key+' '+value,join(app,'Contents/Info.plist')])
-    }
+  // The personal and public packages share the release version, but keep
+  // separate workspace locations and startup policies.
+  for(const [key,value] of [['CFBundleVersion',build],['CFBundleShortVersionString',version]]){
+    run('/usr/libexec/PlistBuddy',['-c','Set :'+key+' '+value,join(app,'Contents/Info.plist')])
   }
   const icons = join(scratch,'Planetary.iconset')
   mkdirSync(icons)

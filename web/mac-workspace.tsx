@@ -3,7 +3,7 @@ import {followIntent,type FollowOpen} from './mac-follow.tsx'
 import {ProjectActions,type ToolEntry,type TableOpen,type Wording} from './mac-actions.tsx'
 import {useMacChat} from './mac-chat.tsx'
 import {ModelChoices} from './mac-models.tsx'
-import {hybrid,localNames,localModel,macRoles} from '../src/eight/mac-roles.ts'
+import {hybrid} from '../src/eight/mac-roles.ts'
 import {useNodeAgent,AgentThread,type NodeSession} from './mac-agent.tsx'
 import {useEffect,useRef,useState} from 'react'
 import type {Assistance,AssistAction,Reply} from '../src/eight/assistant.ts'
@@ -12,37 +12,62 @@ import {resumeOrder,type ObjectiveAction} from '../src/objective/contract.ts'
 import {Conversation,onHold} from './mac-conversation.tsx'
 import type {ObjectiveProps} from './objective.tsx'
 import {prompts} from './personal.tsx'
-import {Mark,SymbolIcon as Icon,type Glyph} from './mac-art.tsx'
+import {SymbolIcon as Icon} from './mac-art.tsx'
 import {MacPanel,Status,type Panel} from './mac-panels.tsx'
 import './mac.css'
 
+function ReplyChoice({label,children}:{label:string,children:React.ReactNode}){
+  const [expanded,show]=useState(false)
+  const picker=useRef<HTMLDivElement>(null)
+  const toggle=useRef<HTMLButtonElement>(null)
+  useEffect(()=>{
+    if(!expanded)return
+    function outside(e:Event){if(!picker.current?.contains(e.target as Node))show(false)}
+    document.addEventListener('pointerdown',outside)
+    document.addEventListener('focusin',outside)
+    return ()=>{
+      document.removeEventListener('pointerdown',outside)
+      document.removeEventListener('focusin',outside)
+    }
+  },[expanded])
+  return <div ref={picker} className="reply-choice" onKeyDown={e=>{
+    if(e.key==='Escape'){e.stopPropagation();show(false);toggle.current?.focus()}
+  }}>
+    <button ref={toggle} aria-label="Choose AI" aria-expanded={expanded} onClick={()=>show(!expanded)}>
+      {label}<Icon name="down"/>
+    </button>
+    {expanded&&<div role="group" aria-label="Use for replies" className="provider-choice"
+      onClick={e=>{if((e.target as Element).closest('button'))show(false)}}>{children}</div>}
+  </div>
+}
+
 type Props=Omit<ObjectiveProps,'send'>&{
+  simulator?:{codes?:{phone:string,mac:string},until:number,grant?:string,agentReady?:true,send:(action:import('../src/objective/connections.ts').ConnectionAction)=>void}
   node?:NodeSession,info?:Assistance,reply?:Reply,connected:boolean,clearTemporary:()=>void,
   send:(action:ObjectiveAction|AssistAction)=>Promise<boolean|undefined>
 }
 type Page='tools'|'createTool'|'today'|'new'|'project'
-const icons:Glyph[]=['sun','leaf','box','flower','file']
-const scene=new URL('./landscape.svg',import.meta.url).href
 const portrait=new URL('./ines.svg',import.meta.url).href
 // Reserve bare numeric tables for local use even if the last tool
 // expired or the view is refreshing. Only a separate question uses chat.
 const numericTable=(s:string)=>/^[a-zA-Z]\w*(?: *, *[a-zA-Z]\w*)+ *\r?\n[\d+.-]/.test(s.trim())
 const oneLine=(s:string)=>s.trim().replace(/\s*\n\s*/g,' ')
 
-function ProjectIcon({index}:{index:number}){
-  return <span className={'project-icon tone'+index%icons.length}><Icon name={icons[index%icons.length]}/></span>
+function ProjectIcon({closed}:{closed:boolean}){
+  return <span className="project-icon"><Icon name={closed?'check':'file'}/></span>
 }
 
 export function MacWorkspace(props:Props){
-  const {view,send,busy,info,connected,clearTemporary,node}=props
+  const {view,send,busy,info,connected,clearTemporary,node,simulator}=props
   const {current:w,goals}=view
-  const [page,go]=useState<Page>(node&&!node.daily&&w?'project':'today')
+  const [page,go]=useState<Page>(node&&w&&(!node.daily||simulator?.codes)?'project':'today')
   const [entry,showTool]=useState<ToolEntry>()
   const [panel,setPanel]=useState<Panel>()
   const [collapsed,collapse]=useState(false)
   const [menu,toggle]=useState(false)
   const [query,search]=useState('')
   const [drafts,setDrafts]=useState<Record<string,string>>({})
+  const [handoff,handingOff]=useState(false)
   const [choice,choose]=useState('')
   const [extras,more]=useState(false)
   const [wording,showWording]=useState<Wording>()
@@ -74,6 +99,10 @@ export function MacWorkspace(props:Props){
   const planning=info?.roles.find(r=>r.role==='planning')
   const usingPlan=cloud&&!connected&&info?.auth.state==='authorized'&&!!planning?.selected&&
     (!info.auth.models.length||planning.current?.source==='chatgpt'&&planning.current.usable)
+  // The agent endpoint updates the continuing conversation choice without
+  // reloading the desktop. The Mac rechecks the route on every grant.
+  const phoneReady=simulator?.agentReady||!!(simulator?.codes&&usingPlan&&local.agentModel&&
+    local.agentModel===planning?.selected?.id&&!local.running&&!local.error)
   const useLocal=!cloud&&!connected&&!!node?.enabled&&(!work||!onHold(work)&&!work.answer?.held)
   const [submitted,setSubmitted]=useState<{goal:string,cloud:boolean}>()
   const job=work&&work.id===local.job?.project?local.job:undefined
@@ -96,6 +125,8 @@ export function MacWorkspace(props:Props){
     else if(!submitted.cloud&&useLocal)void local.ask(work.id,submitted.goal)
   },[submitted,busy,work?.id])
   const chatting=!!job&&local.canTalk
+  const stop=job&&job.ms===undefined&&!job.waiting?
+    <button className="stop" type="button" onClick={local.dismiss} title="Stop work on this project">Stop</button>:null
   const [normal,setNormal]=useState<{project:string,text:string}>()
   useEffect(()=>setNormal(undefined),[key,text])
   const bypass=normal?.project===key&&normal.text===text
@@ -104,7 +135,7 @@ export function MacWorkspace(props:Props){
   const offlineUpdate=node?.daily&&work&&!custom&&!cloud&&!useLocal&&!ask&&!intent&&!privateTable
   const saveUpdate=offlineUpdate&&!text.trim().endsWith('?')
   const action=saveUpdate?'Save update':offlineUpdate?'Search this project':privateTable?'Run table on this Mac':intent?'Review follow-ups on this Mac':usingPlan?direct.ready?'Send to ChatGPT':work?'Use ChatGPT':'Start project':chatting?'Ask the Talker':useLocal?custom?'Ask with Custom':'Ask Gemma on this Mac':!work?'Start project':ask?'Review request':'Continue'
-  const placeholder=offlineUpdate?'Add a short update or ask about project records…':chatting?'Ask about progress or a term…':!work?'What would you like to accomplish?':useLocal?'Message Planetary…':ask?'What would you like help with?':'Ask about your records or add a next step…'
+  const placeholder=offlineUpdate?'Add a short update or ask about project records…':chatting?'Ask about progress or a term…':!work?today?'What are we working on?':'Message Planetary…':useLocal||usingPlan?'Message Planetary…':ask?'What would you like help with?':'Ask about your records or add a next step…'
 
   async function chatGPT(){
     if(!info||local.running||busy||connected)return
@@ -306,20 +337,24 @@ export function MacWorkspace(props:Props){
       }}/>
     <div className="row">
       <button className="icon" aria-label="Add context" title="Add context" onClick={()=>open(work?'context':'memory')}><Icon name="plus"/></button>
-      {node&&!connected&&<div role="group" aria-label="Use for replies" className="provider-choice">
+      {simulator?.codes&&!connected&&!usingPlan&&<button disabled={busy||info?.auth.state!=='authorized'} onClick={chatGPT}>Use this Mac’s ChatGPT plan</button>}
+      {node&&!connected&&!simulator&&<ReplyChoice label={cloud?'ChatGPT':custom?'Custom':useLocal?'Local AI':'AI is off.'}>
         <button aria-pressed={useLocal&&!custom} disabled={local.running||!available}
           title={available?'Keep messages on this Mac':'Gemma is unavailable on this Mac'}
           onClick={()=>!(useLocal&&!custom)&&send({kind:'assist',request:{op:'nodeAgent',enabled:true}})}>Local AI</button>
         <button aria-pressed={cloud} disabled={local.running||info?.unavailable}
-          title="Run Planetary’s agent with your ChatGPT subscription."
+          title="Use your ChatGPT subscription"
           onClick={()=>!usingPlan&&chatGPT()}>ChatGPT</button>
         <button aria-pressed={custom} disabled={local.running} title="Choose a model for each role" onClick={()=>open('custom')}>Custom</button>
-      </div>}
+      </ReplyChoice>}
       {!node&&roles.length>0&&<button className="quiet" aria-expanded={extras} onClick={()=>more(!extras)}>{ask?.label??'My records'}</button>}
       <button className="privacy" title="Assistance & privacy" aria-label="Assistance & privacy" onClick={()=>open('access')}>
         <Icon name="lock"/>{!node&&<span>{ask?'Review before sharing':'Private on this Mac'}</span>}
       </button>
-      <button className="send end"  aria-label={action} title={action} disabled={!text.trim()||!intent&&(direct.reviewing||local.running&&!chatting)} onClick={submit}><Icon name="up"/></button>
+      <div className="end send-actions">
+        {stop}
+        {(!stop||chatting||intent)&&<button className="send" aria-label={action} title={action} disabled={!text.trim()||!intent&&(direct.reviewing||local.running&&!chatting)} onClick={submit}><Icon name="up"/></button>}
+      </div>
     </div>
     {!node&&extras&&roles.length>0&&<div className="btns">
       <button className="quiet" onClick={()=>{choose('records');more(false)}}>My records</button>
@@ -342,55 +377,78 @@ export function MacWorkspace(props:Props){
       {(usingPlan||useLocal)&&!local.running&&<button className="quiet" onClick={()=>setNormal({project:key,text})}>
         {usingPlan?'Use ChatGPT instead':'Use chat instead'}</button>}
     </small>:intent?<small>Follow-ups · Private on this Mac. No AI or messages to others.</small>:usingPlan?direct.footer:chatting?<small>Quick replies leave the current task unchanged. Stop to change the request.</small>:
-      node&&!connected&&<small>{cloud?'ChatGPT paused. Select it again to check access.':
-        custom&&assigned?node.enabled?<>{macRoles.map(key=>{
-          const id=assigned[key]
-          const label=localModel(id)?localNames[id].split(' ')[0]:info?.candidates.find(r=>r.id===id)?.name??'External'
-          return key[0].toUpperCase()+key.slice(1)+' · '+label
-        }).join('   /   ')}{mixed&&' · Review each external step.'}</>:'Custom paused. Check the models in Custom.':
-        useLocal?work?'Gemma uses this goal, up to two recent exchanges and available project notes and drafts.':'Gemma works on this Mac.':'AI is off. You can still work on your projects.'}</small>}
+      node&&!connected&&(cloud?<small>ChatGPT paused. Select it to reconnect.</small>:
+        custom&&assigned&&!node.enabled?<small>Custom paused. Check your choices.</small>:
+        custom&&mixed?<small>You’ll review each request before it leaves this Mac.</small>:null)}
     {!node&&ask&&<small>Only this message goes to {ask.current?.name} after approval.</small>}
   </div>
-  const brand=<button className="brand" onClick={()=>navigate('today')}><Mark/>Planetary</button>
+  const brand=<button className="brand" onClick={()=>navigate('today')}>Planetary</button>
   const now=new Date()
   const greeting=now.getHours()<12?'morning':now.getHours()<18?'afternoon':'evening'
-  const heading=page==='createTool'?'What should your tool do?':welcome?'What would you like to accomplish?':today?'Good '+greeting+(node?'':', Inés'):'What’s your next goal?'
+  const heading=page==='createTool'?'What should your tool do?':welcome?'What are we working on?':today?'Good '+greeting+(node?'':', Inés'):'What’s your next goal?'
   return <>
     <div className="mac-ui">
       {!panel&&<Status {...props}/>}
       <fieldset disabled={busy} className="interaction">
         <div id="shell" className={menu?'menu':collapsed?'closed':''}
-          data-unfinished={node?.daily&&(busy||local.running||Object.entries(drafts).some(([name,value])=>
+          data-unfinished={node?.daily&&(busy||local.running||handoff||Object.entries(drafts).some(([name,value])=>
             value.trim()&&!(name==='createTool'&&value.trim()==='Build a reusable tool that')))?'yes':undefined}>
           <div id="shield" onClick={rail}/>
           <aside id="rail">
             <div className="top">{brand}<button className="icon end" aria-label="Hide sidebar" title="Hide sidebar (⌃⌘S)" onClick={rail}><Icon name="rail"/></button></div>
             <nav aria-label="Workspace">
-              <button className="create" onClick={()=>{navigate('new');requestAnimationFrame(()=>field.current?.focus())}}><Icon name="plus"/>New project</button>
+              <button className="create" onClick={()=>{navigate('new');requestAnimationFrame(()=>field.current?.focus())}}><Icon name="note"/>New project</button>
               <button onClick={()=>open('search')}><Icon name="search"/>Search <kbd className="end">⌘ K</kbd></button>
               <button className={page==='today'?'active':''} onClick={()=>navigate('today')}><Icon name="home"/>Today
                 {!!(pending.length+steps.length)&&<span className="count end">{pending.length+steps.length}</span>}</button>
-              {node&&!connected&&<button className={page==='tools'?'active':''} onClick={()=>navigate('tools')}><Icon name="apps"/>Tools &amp; apps</button>}
+              {node&&!connected&&!simulator&&<button className={page==='tools'?'active':''} onClick={()=>navigate('tools')}><Icon name="apps"/>Tools &amp; apps</button>}
               <button onClick={()=>open('people')}><Icon name="people"/>People</button>
-              {node?.daily&&<button onClick={()=>open('backup')}><Icon name="lock"/>Backup & recovery</button>}
+              {node?.daily&&!simulator&&<button onClick={()=>open('backup')}><Icon name="lock"/>Backup & recovery</button>}
               <button onClick={()=>open('memory')}><Icon name="book"/>Memory</button>
               <div className="navhead">Projects</div>
               {first&&<span className="no-projects">Your projects will appear here.</span>}
-              {projects.map((g,i)=><button key={g.id} title={g.goal} onClick={()=>select(g.id)}
-                className={'project'+(g.id===work?.id?' active':'')}>
-                <ProjectIcon index={projects.length-i-1}/><span className="ell">{g.closed?'Closed · ':''}{g.goal}</span>
+              {projects.map(g=><button key={g.id} title={g.goal} onClick={()=>select(g.id)}
+                aria-current={g.id===work?.id?'page':undefined} className={'project'+(g.id===work?.id?' active':'')}>
+                <ProjectIcon closed={!!g.closed}/><span className="ell">{g.closed?'Closed · ':''}{g.goal}</span>
                 {pending.some(p=>p.id===g.id)&&g.id!==work?.id&&<span className="dot"/>}
               </button>)}
             </nav>
             <button className="user" aria-label="Settings" onClick={()=>open('settings')}>
-              {node?<><Mark/><span className="grow"><strong>{node.daily?'Public workspace':'Personal node'}</strong><small>{node.daily?'Running on this Mac':'On this Mac'}</small></span></>:<><img alt="" className="avatar" src={portrait}/><span className="grow"><strong>Inés Vidal</strong><small>Fictional workspace</small></span></>}<Icon name="sliders"/>
+              {node?<><Icon name="gear"/><span className="grow"><strong>Settings</strong>{node.daily&&<small>Public workspace</small>}</span></>:<><img alt="" className="avatar" src={portrait}/><span className="grow"><strong>Inés Vidal</strong><small>Fictional workspace</small></span></>}{node?<span className="online" title="Running on this Mac" aria-label="Running on this Mac" role="img"/>:<Icon name="sliders"/>}
             </button>
           </aside>
           <main id="main" inert={menu}>
             <button className="icon" id="railOpen" aria-label="Show sidebar" title="Show sidebar (⌃⌘S)" aria-controls="rail" onClick={rail}><Icon name="rail"/></button>
             <div id="mobile"><button className="icon" aria-label="Show sidebar" title="Show sidebar (⌃⌘S)" aria-controls="rail" onClick={rail}><Icon name="menu"/></button>
               {brand}<button className="icon" aria-label="Settings" onClick={()=>open('settings')}><Icon name="gear"/></button></div>
-            {connected&&<button className="session" onClick={()=>open('people')}>Active collaboration · Review or end session <Icon name="right"/></button>}
+            {simulator&&w?<section className="session phone-trial" aria-label="iPhone control">
+              <div className="grow">
+                <strong>{connected?'iPhone controls “'+w.goal+'”':'Connect your iPhone'} · ends at {new Date(simulator.until).toLocaleTimeString()}</strong>
+                <div>{simulator.codes?<div>
+                  <div className="pair-codes">
+                    <span>iPhone <code>{simulator.codes.phone}</code></span>
+                    <span>Mac <code>{simulator.codes.mac}</code></span>
+                  </div>
+                  {connected?'Check the Mac code on your iPhone and open the project. Editing here ends control.':
+                    phoneReady?'Check the iPhone code here before allowing control. Only use fictional messages on trusted Wi-Fi.':
+                    'Choose ChatGPT and send a fictional message here with continuing conversation enabled. Finish that reply first.'}
+                </div>:connected?'Open Mac project on the simulator. Editing here ends control.':
+                  work&&!work.closed?'Allow the simulator to edit this goal’s outcome and steps, add updates and test a disposable public source copy.':
+                  'Choose an open project in the sidebar. Use fictional information only.'}</div>
+                {connected&&!!selectedSteps?.length&&<div role="status">{selectedSteps.filter(s=>s.done).length} of {selectedSteps.length} {selectedSteps.length===1?'step':'steps'} complete</div>}
+              </div>
+              {!connected&&!phoneReady&&info?.config.macChat&&info.config.agentModel&&info.auth.state==='authorized'&&
+                <div>
+                  <p>Check that your approved model is available. This sends no project text.</p>
+                  <button disabled={busy} onClick={()=>send({kind:'assist',request:{op:'models'}})}>Check ChatGPT on this Mac</button>
+                </div>}
+              {!connected&&work&&!work.closed&&phoneReady&&<div>
+                <p>{simulator.codes?'The phone can see the goal, request replies and stop work. ChatGPT receives messages and eligible recent conversation. Uses your included allowance. Confirm app credits are off and the app limit is below 100%.':'Simulator test with scripted replies. The agent can read this project’s eligible conversation and answer requests. No ChatGPT usage.'}</p>
+                <button onClick={()=>simulator.send({kind:'connect',project:w.id,approved:true,via:'macAgent',chatGPT:true})}>Allow Mac agent with ChatGPT</button>
+              </div>}
+              {connected&&simulator.grant?<button className="light" onClick={()=>simulator.send({kind:'disconnect',project:w.id,grant:simulator.grant!})}>End control</button>:
+                !simulator.codes&&work&&!work.closed&&<button onClick={()=>simulator.send({kind:'connect',project:w.id,approved:true,via:'simulator'})}>Allow iPhone control</button>}
+            </section>:connected&&<button className="session" onClick={()=>open('people')}>Active collaboration · Review or end session <Icon name="right"/></button>}
             {page==='tools'&&node&&!connected?<><ToolLibrary key={node.revision} node={node} goals={goals} create={createTool} open={launch} opened={entry?.id}/>
               {entry&&entry.project===w?.id&&!w.closed&&<ProjectActions key={entry.id} entry={entry} closeTool={()=>showTool(undefined)}
                 openTable={table} openFollow={follow} showWording={showWording} node={node} project={w.id} seed=""
@@ -400,24 +458,24 @@ export function MacWorkspace(props:Props){
                   requestAnimationFrame(()=>field.current?.focus())
                 }:undefined}/>}
             </>:work?<><header className="bar">
-              <ProjectIcon index={goals.findIndex(g=>g.id===work.id)}/><h2 className="grow ell" title={work.goal}>{work.goal}</h2>
-              {node&&!connected&&!work.closed&&<ProjectActions openTable={table} showWording={showWording} openFollow={follow} key={work.id} node={node} project={work.id}
+              <h2 className="grow ell" title={work.goal}>{work.goal}</h2>
+              {node&&!connected&&!simulator&&!work.closed&&<ProjectActions openTable={table} showWording={showWording} openFollow={follow} key={work.id} node={node} project={work.id}
                 seed={work.thread?.at(-1)?.answer??''} insert={!text&&!local.running?resume:undefined}/>}
               <button className="icon" aria-label="Project people"  onClick={()=>open('people')}><Icon name="people"/></button>
               <button className="light" onClick={()=>open('plan')}><Icon name="plan"/>Plan</button>
             </header>
               <Conversation daily={node?.daily} local={useLocal||usingPlan} agent={query?undefined:job&&<AgentThread key={job.id} job={job} hasDraft={!!work.localDraft} goal={work.goal} edit={resume} dismiss={local.dismiss} approve={local.approve} people={()=>open('people')} act={act}/>} activity={[job?.id,job?.talker,job?.aside?.message,job?.aside?.ms,job?.waiting?.preview.ticket,job?.ms].join('/')} key={work.id} work={work} view={view} query={query} activeTurn={job?.started} open={open} result={props.reply?.result} act={act}
                 edit={resume} dismiss={()=>{search('');clearTemporary()}} request={ask&&!node?request:undefined} provider={usingPlan?'ChatGPT':ask?.current?.name}/>
-              <div className="writer">{work.closed?<button className="light" onClick={()=>open('outcome')}>Review outcome</button>:
+              <div className="writer">{(work.closed||onHold(work))&&stop}{work.closed?<button className="light" onClick={()=>open('outcome')}>Review outcome</button>:
                 onHold(work)?<p className="small">This project is on hold. Review it before continuing.</p>:composer}</div>
             </>:<div className="scroll" key={page}>
               <div className={'wrap '+(welcome?'empty first':today?'home':'empty')}>
-                <div className="hero"><img className="scene" alt="" src={scene}/><div className="intro">
-                  <div className="date">{welcome?'Welcome to Planetary':today?now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}):'New project'}</div>
+                <header className="greeting">
+                  {today?<div>{now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div>:null}
                   <h1>{heading}</h1>
-                </div></div>
-                {node?.daily&&<p className="small" style={{marginBlock:14}}>Public or fictional information only. Projects stay on this Mac. Outreach is off.</p>}
+                </header>
                 {composer}
+                {node?.daily&&<p className="scope-note"><Icon name="lock"/>Public or fictional only · Saved on this Mac · Outreach off</p>}
                 {today&&steps.length>0&&<section className="group feed" aria-label="Your next steps">
                   <h2>Next steps</h2>
                   {steps.map(({project,text})=><button type="button" key={project.id+':'+text} className="list" onClick={()=>select(project.id)}>
@@ -426,8 +484,17 @@ export function MacWorkspace(props:Props){
                       <span className="sub ell">{project.goal}</span></span><Icon name="right"/>
                   </button>)}
                 </section>}
-                {node?.daily&&!connected&&(today||welcome)&&<PublicBrief key={node.revision} node={node}
-                  save={w&&!w.closed?{goal:w.goal,documents:w.documents,steps:selectedSteps,
+                {today&&<section className="group feed">
+                    <div className="row"><h2>Recent projects</h2><button className="quiet end" onClick={()=>open('search')}>View all</button></div>
+                    {projects.slice(0,5).map(g=><button key={g.id} className="list" onClick={()=>select(g.id)}>
+                      <ProjectIcon closed={!!g.closed}/><span className="grow"><span className="headline ell">{g.goal}</span>
+                        <span className="sub">{g.closed?'Closed':g.steps?.length?
+                          g.steps.filter(s=>s.done).length+' of '+g.steps.length+' complete':
+                          prompts[pending.find(a=>a.id===g.id)?.reason??'tasks']}</span></span><Icon name="right"/>
+                    </button>)}
+                  </section>}
+                {node?.daily&&!simulator&&!connected&&(today||welcome)&&<PublicBrief key={node.revision} node={node} handingOff={handingOff}
+                  save={w&&!w.closed?{project:w.id,goal:w.goal,documents:w.documents,steps:selectedSteps,
                     draft:!local.running&&!drafts[w.id]&&!onHold(w)?value=>{
                       navigate('project')
                       setDrafts(d=>({...d,[w.id]:d[w.id]||value}))
@@ -438,14 +505,13 @@ export function MacWorkspace(props:Props){
                     write:async(text,name)=>!!await send({kind:'saveDocument',project:w.id,name,text})}:undefined}
                   insert={!text&&!local.running?resume:undefined}/>}
                 {!today?<>
-                  {!node?.daily&&<p className="small">{node?'Press Return to start a project.':'Start privately, without an account or AI. Use fictional details in this preview.'}</p>}</>:<>
-                  <section className="group"><h2>Needs your attention</h2>
+                  {!node&&<p className="small">Fictional details only.</p>}</>:<>
+                  {!!pending.length&&<section className="group"><h2>Needs your attention</h2>
                     {pending.map(({id,reason},i)=><button key={id} className="list" onClick={()=>select(id)}>
                       <span className={'tile tone'+(i%2)}><Icon name={reason==='commitment'?'people':reason==='source'?'cal':'plan'}/></span>
                       <span className="grow"><span className="headline">{prompts[reason]}</span><span className="sub ell">{goals.find(g=>g.id===id)?.goal}</span></span>
                       <span className={i?'light':'cta'}>Review</span></button>)}
-                    {!pending.length&&<p className="small">{steps.length?'No other decisions waiting.':'You’re caught up. No decisions waiting.'}</p>}
-                  </section>
+                  </section>}
                   {!!updates.length&&<section className="group feed">
                     <h2>Recent updates</h2>
                     {updates.map(n=><button key={n.id} className="list" onClick={()=>select(n.project!)}>
@@ -455,13 +521,6 @@ export function MacWorkspace(props:Props){
                       <time>{new Date(n.at!).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</time>
                     </button>)}
                   </section>}
-                  <section className="group feed">
-                    <div className="row"><h2>Recent projects</h2><button className="quiet end" onClick={()=>open('search')}>View all</button></div>
-                    {projects.slice(0,5).map((g,i)=><button key={g.id} className="list" onClick={()=>select(g.id)}>
-                      <ProjectIcon index={projects.length-i-1}/><span className="grow"><span className="headline ell">{g.goal}</span>
-                        <span className="sub">{g.closed?'Closed':prompts[actions.find(a=>a.id===g.id&&a.reason!=='criterion')?.reason??'tasks']}</span></span><Icon name="right"/>
-                    </button>)}
-                  </section>
                 </>}
               </div>
             </div>}
