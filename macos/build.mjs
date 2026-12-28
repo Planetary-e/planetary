@@ -27,10 +27,10 @@ const copy = (src,dest=join(root,src))=>{
 try {
   mkdirSync(join(app,'Contents/MacOS'),{recursive:true})
   copy('macos/Info.plist',join(app,'Contents/Info.plist'))
-  if(daily){
-    for(const [key,value] of [['CFBundleVersion',build],['CFBundleShortVersionString',version]]){
-      run('/usr/libexec/PlistBuddy',['-c','Set :'+key+' '+value,join(app,'Contents/Info.plist')])
-    }
+  // The personal and public packages share the release version, but keep
+  // separate workspace locations and startup policies.
+  for(const [key,value] of [['CFBundleVersion',build],['CFBundleShortVersionString',version]]){
+    run('/usr/libexec/PlistBuddy',['-c','Set :'+key+' '+value,join(app,'Contents/Info.plist')])
   }
   const icons = join(scratch,'Planetary.iconset')
   mkdirSync(icons)
