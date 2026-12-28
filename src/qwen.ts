@@ -279,7 +279,7 @@ function format(input:unknown, config:Reasoning,collaboration=false) {
   const consult=key&&instructions.includes(' For a distinct expert question you may set ')
   const choices=consult||authoring?
     {...fields,[key]:{...lookup[key],enum:[...lookup[key].enum!,...(consult?['consult']:[]),...(authoring?['build']:[])]}}:fields
-  const extended=suggest?{...choices,feedback:string('On accept give the optional view as a JSON string or none. Otherwise give one correction, question or authorized specialist brief.')} :choices
+  const extended=suggest?{...choices,feedback:string('On accept give the optional view'+(suggest===suggestBlank?' or app request':'')+' as a JSON string or none. Otherwise give one correction, question or authorized specialist brief.')} :choices
   const schema = { type:'object',properties:extended,required:Object.keys(fields),additionalProperties:false }
   return {
     messages:[{role:'system',content:instructions+' Return only JSON matching this schema. '+JSON.stringify(schema)},

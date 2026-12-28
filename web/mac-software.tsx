@@ -119,7 +119,9 @@ export function SoftwarePanel({daily,book,act,guest,selected,draft}:Props){
       {offer.routine?.combined&&<strong>Both sets of examples passed. The tool will stop outside the two ranges shown.</strong>}
       {!!offer.routine?.changed&&<strong role="alert">This would change {offer.routine.changed} of 3 earlier answers. Replace the rule only if those examples are obsolete.</strong>}
       {offer.repairOf&&!offer.routine&&<p>An entry marked inactive still appeared. Check who enters and leaves the view before changing its rule.</p>}
-      {offer.learnedFrom&&!offer.routine&&<p>{offer.program.runtime==='records-1'?
+      {offer.learnedFrom&&!offer.routine&&<p>{offer.program.runtime==='app-1'?
+        'Suggested from recent work. Check the sample steps before keeping it. You’ll start with a blank app.':
+        offer.program.runtime==='records-1'?
         layout(offer.program).purpose===blankPurpose?'Suggested from this conversation. Check the fields and try an example before relying on it.':
         'This filter matched three answers in this conversation. Check the rule before keeping it. No entries are copied.':
         'You’ve done similar work three times. This version matched two earlier answers. Check the example before keeping it.'}</p>}
