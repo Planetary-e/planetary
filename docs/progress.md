@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 12 · Build 1210 · Apps suggested during ordinary work
+
+[EXP-176](experiments/EXP-176.md) found two working unsolicited apps on two fictional projects, up from zero on the same messages. Correct answers rose from six to nine out of nine. Discovery still waits for two earlier turns and relies on a model judgment. The creation turns took roughly a minute each. The public Mac candidate exposes the same owner approval and pause controls. Its [owner guide](alpha-12.md#suggestions-from-your-work) explains the seven-day source limit.
+
 ## Alpha 12 · Unsolicited application discovery
 
 [EXP-175](experiments/EXP-175.md) found one unsolicited status view and zero working apps in two recurring projects with live Astra. The print view passed offline filtering, correction and pause checks but could not calculate commitments. The hall stopped twice. The unrelated control received no offer. Build 1209 is unchanged.
