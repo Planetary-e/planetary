@@ -1,13 +1,13 @@
-// Compatibility check only. No app entry point, keychain write, phone
-// enrollment, remote destination or access to a Planetary installation.
+#if PHONE_CONTROLLER
 import Foundation
 import Network
 import Security
 import CryptoKit
 
-struct TestPair: Decodable {
+struct MacPair: Decodable {
     let port: UInt16
-    let identity: Data
+    let address: String
+    let expires: Int64
     let client: String
     let server: String
     let peerSigningKey: Data
@@ -18,13 +18,8 @@ private func fingerprint(_ certificate: SecCertificate) -> String {
         .map { String(format: "%02X", $0) }.joined(separator: ":")
 }
 
-private func connect(_ pair: TestPair) throws -> NWConnection {
-    var contents: CFArray?
-    let options = [kSecImportExportPassphrase as String: "fixture", kSecImportToMemoryOnly as String: true] as CFDictionary
-    guard SecPKCS12Import(pair.identity as CFData, options, &contents) == errSecSuccess,
-          let items = contents as? [[String:Any]], items.count == 1,
-          let item = items.first?[kSecImportItemIdentity as String], CFGetTypeID(item as CFTypeRef) == SecIdentityGetTypeID(),
-          let identity = sec_identity_create(item as! SecIdentity) else { throw ReviewFailure.unavailable }
+private func connect(_ pair: MacPair, _ key: DeviceIdentity) throws -> NWConnection {
+    let identity = try key.identity()
     let tls = NWProtocolTLS.Options()
     let parameters = tls.securityProtocolOptions
     sec_protocol_options_set_local_identity(parameters, identity)
@@ -43,7 +38,12 @@ private func connect(_ pair: TestPair) throws -> NWConnection {
         finish(SecTrustEvaluateWithError(value, nil))
     }, .global())
     guard let port = NWEndpoint.Port(rawValue: pair.port), pair.port > 0 else { throw ReviewFailure.unavailable }
-    return NWConnection(host: "127.0.0.1", port: port, using: NWParameters(tls: tls))
+    guard let address = IPv4Address(pair.address) else { throw ReviewFailure.unavailable }
+    let network = NWParameters(tls: tls)
+    #if !targetEnvironment(simulator)
+    network.requiredInterfaceType = .wifi
+    #endif
+    return NWConnection(host: .ipv4(address), port: port, using: network)
 }
 
 private func start(_ connection: NWConnection) async throws {
@@ -101,7 +101,7 @@ private func post(_ connection: NWConnection, proof: Bool, body: Data) async thr
     throw ReviewFailure.unavailable
 }
 
-private func prove(_ connection: NWConnection, _ pair: TestPair, _ key: MLDSA65.PrivateKey) async throws {
+private func prove(_ connection: NWConnection, _ pair: MacPair, _ key: DeviceIdentity) async throws {
     let label = "EXPORTER-Channel-Binding"
     guard let tls = connection.metadata(definition: NWProtocolTLS.definition) as? NWProtocolTLS.Metadata,
           let bytes = sec_protocol_metadata_create_secret(tls.securityProtocolMetadata, label.utf8.count, label, 32),
@@ -111,44 +111,101 @@ private func prove(_ connection: NWConnection, _ pair: TestPair, _ key: MLDSA65.
         let text = "Planetary/peer-identity/ml-dsa-65/v1\0\(role)\0\(pair.client)\0\(pair.server)\0"
         return Data(SHA256.hash(data: Data(text.utf8) + binding))
     }
-    let proof = try key.publicKey.rawRepresentation + key.signature(for: challenge("organizer"))
+    let proof = try key.publicKey + key.sign(challenge("organizer"))
     let data = try await post(connection, proof: true, body: proof)
     guard data.prefix(1952) == pair.peerSigningKey,
           let peer = try? MLDSA65.PublicKey(rawRepresentation: pair.peerSigningKey),
           peer.isValidSignature(data.suffix(3309), for: challenge("adviser")) else { throw ReviewFailure.unavailable }
 }
 
-// Only linked into the isolated --agent simulator. The key is ephemeral.
-// This bootstrap assumes a trusted test runner with access to this container.
-actor NativeTrial {
-    static let shared = NativeTrial()
-    private var key: MLDSA65.PrivateKey?
-    private var pair: TestPair?
-    private let folder = URL(filePath: NSHomeDirectory()).appending(path: "tmp")
+private func matchesRoute(_ value: String) -> Bool {
+    #if targetEnvironment(simulator)
+    return value == "127.0.0.1"
+    #else
+    let parts = value.split(separator: ".", omittingEmptySubsequences: false).compactMap { UInt8($0) }
+    guard parts.count == 4, parts.map(String.init).joined(separator: ".") == value else { return false }
+    return parts[0] == 10 || (parts[0] == 192 && parts[1] == 168) ||
+        (parts[0] == 172 && (16...31).contains(parts[1]))
+    #endif
+}
 
-    func offer() throws {
-        if key != nil { return }
-        let signer = try MLDSA65.PrivateKey()
-        try signer.publicKey.rawRepresentation.write(to: folder.appending(path: "agent-public"), options: .atomic)
+// The offer and response contain public pins only. Each launch creates
+// independent, ephemeral signing and TLS keys. Never resume from files.
+@MainActor final class PhoneChannel {
+    static let shared = PhoneChannel()
+    private var key: DeviceIdentity?
+    private var pair: MacPair?
+    private var active: NWConnection?
+    private var until: ContinuousClock.Instant?
+    private let folder = URL(filePath: NSHomeDirectory()).appending(path: "tmp")
+    private var offerPath: URL { folder.appending(path: "agent-public") }
+    private var responsePath: URL { folder.appending(path: "agent-pair") }
+    private var approved = false
+
+    func close() {
+        active?.cancel()
+        active = nil
+        pair = nil
+        key = nil
+        approved = false
+        until = nil
+        try? FileManager.default.removeItem(at: offerPath)
+        try? FileManager.default.removeItem(at: responsePath)
+    }
+
+    func offer() throws -> String {
+        close()
+        let signer = try DeviceIdentity()
+        try signer.certificate.write(to: offerPath, options: [.atomic, .completeFileProtection])
         key = signer
+        until = .now.advanced(by: .seconds(300))
+        return SHA256.hash(data: signer.certificate).prefix(8).map { String(format: "%02X", $0) }.joined()
+    }
+
+    func review() throws -> String {
+        guard let key, let until, ContinuousClock.now < until else { throw ReviewFailure.unavailable }
+        let file = try FileHandle(forReadingFrom: responsePath)
+        defer { try? file.close() }
+        guard let data = try file.read(upToCount: 4097), data.count <= 4096,
+              let certificate = SecCertificateCreateWithData(nil, key.certificate as CFData) else { throw ReviewFailure.unavailable }
+        let candidate = try JSONDecoder().decode(MacPair.self, from: data)
+        let now = milliseconds()
+        guard candidate.expires > now else { throw ReviewFailure.unavailable }
+        let remaining = candidate.expires - now
+        guard matchesRoute(candidate.address), candidate.client == fingerprint(certificate),
+              candidate.peerSigningKey.count == 1952, candidate.port >= 1024,
+              (1...300000).contains(remaining), candidate.server.count == 95,
+              candidate.server.allSatisfy({ $0.isHexDigit || $0 == ":" }) else { throw ReviewFailure.unavailable }
+        self.until = min(until, ContinuousClock.now.advanced(by: .milliseconds(remaining)))
+        pair = candidate
+        try? FileManager.default.removeItem(at: responsePath)
+        return String(candidate.server.filter { $0 != ":" }.prefix(16))
+    }
+
+    func confirm() { approved = pair != nil }
+
+    var valid: Bool {
+        guard approved, let until, let pair else { return false }
+        return ContinuousClock.now < until && milliseconds() < pair.expires
     }
 
     func request(_ body: Data) async throws -> Data {
-        guard let key, body.count <= 2048 else { throw ReviewFailure.unavailable }
-        if pair == nil {
-            let file = folder.appending(path: "agent-pair")
-            let data = try Data(contentsOf: file)
-            try FileManager.default.removeItem(at: file)
-            pair = try JSONDecoder().decode(TestPair.self, from: data)
+        guard let key, let pair, valid, active == nil, body.count <= 2048 else { throw ReviewFailure.unavailable }
+        let connection = try connect(pair, key)
+        active = connection
+        defer {
+            connection.cancel()
+            if active === connection { active = nil }
         }
-        guard let pair else { throw ReviewFailure.unavailable }
-        let connection = try connect(pair)
-        defer { connection.cancel() }
         DispatchQueue.global().asyncAfter(deadline: .now()+8) { connection.cancel() }
         return try await withTaskCancellationHandler {
             try await start(connection)
             try await prove(connection, pair, key)
-            return try await post(connection, proof: false, body: body)
+            guard active === connection, valid else { throw ReviewFailure.unavailable }
+            let answer = try await post(connection, proof: false, body: body)
+            guard active === connection, valid else { throw ReviewFailure.unavailable }
+            return answer
         } onCancel: { connection.cancel() }
     }
 }
+#endif

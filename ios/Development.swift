@@ -1,16 +1,21 @@
-#if targetEnvironment(simulator)
+#if targetEnvironment(simulator) || PHONE_CONTROLLER
 import SwiftUI
 
 // The older source and project trials use a Mac signing worker and a
-// container bridge. The agent trial uses a native client with test keys.
+// container bridge. The agent trial uses device-generated keys and native TLS.
+#if !PHONE_CONTROLLER
 private struct Transmission: Encodable {
     let id: UUID
     let packet: ReviewPacket
 }
+#endif
 
 // Invalidation hint for the temporary container bridge. This can only hide
 // a view. The Mac rechecks permission and revision for every request.
-private func stillVisible(_ project: ProjectView) -> Bool {
+@MainActor private func stillVisible(_ project: ProjectView) -> Bool {
+    #if PHONE_CONTROLLER && !AGENT_TEST
+    return PhoneChannel.shared.valid
+    #else
     let path = URL(filePath: NSHomeDirectory()).appending(path: "tmp/visible-scope")
     guard let value = try? String(contentsOf: path, encoding: .utf8) else { return false }
     #if AGENT_TEST
@@ -20,11 +25,12 @@ private func stillVisible(_ project: ProjectView) -> Bool {
     #else
     return UUID(uuidString: value) == project.scope
     #endif
+    #endif
 }
 
-private func exchange(_ id: UUID, _ packet: ReviewPacket) async throws -> Data {
-        #if AGENT_TEST
-        return try await NativeTrial.shared.request(JSONEncoder().encode(packet))
+@MainActor private func exchange(_ id: UUID, _ packet: ReviewPacket) async throws -> Data {
+        #if PHONE_CONTROLLER
+        return try await PhoneChannel.shared.request(JSONEncoder().encode(packet))
         #else
         let folder = URL(filePath: NSHomeDirectory()).appending(path: "tmp")
         let input = folder.appending(path: "request.json")
@@ -42,6 +48,7 @@ private func exchange(_ id: UUID, _ packet: ReviewPacket) async throws -> Data {
         #endif
 }
 
+#if targetEnvironment(simulator)
 struct DevelopmentView: View {
     @Environment(\.scenePhase) private var phase
     @State private var client = Companion(development: true)
@@ -66,6 +73,9 @@ struct DevelopmentView: View {
             let data = try await exchange(id, packet)
             guard phase == .active else { throw ReviewFailure.unavailable }
             try client.receive(data, ticket: id)
+            #if PHONE_CONTROLLER
+            guard client.project?.agent != nil else { throw ReviewFailure.unavailable }
+            #endif
             guard let project = client.project, stillVisible(project) else { throw ReviewFailure.unavailable }
             if case .develop = action { draft = "" }
         } catch {
@@ -183,7 +193,8 @@ struct DevelopmentView: View {
 }
 #endif
 
-#if targetEnvironment(simulator)
+#endif
+#if targetEnvironment(simulator) || PHONE_CONTROLLER
 struct HostedProject: View {
     @Environment(\.scenePhase) private var phase
     @State private var client = Companion(workspace: true)
@@ -214,6 +225,9 @@ struct HostedProject: View {
             let data = try await exchange(id, packet)
             guard visible, phase == .active, generation == current else { return false }
             try client.receive(data, ticket: id)
+            #if PHONE_CONTROLLER
+            guard client.project?.agent != nil else { throw ReviewFailure.unavailable }
+            #endif
             guard let project = client.project, stillVisible(project) else { throw ReviewFailure.unavailable }
             traceStep("display response")
             display = client.project
@@ -240,7 +254,7 @@ struct HostedProject: View {
                 List {
                     Section("On your Mac · ChatGPT") {
                         Text(row.goal).font(.headline)
-                        Text("Your Mac uses ChatGPT for your messages and recent conversation in this project. Use only your own public or fictional text.")
+                        Text("Your Mac sends your messages and recent conversation to ChatGPT. Use fictional information only. Stop work here or end access on your Mac.")
                             .font(.footnote).foregroundStyle(.secondary)
                         #if PROJECT_EXERCISE
                         Text("Test replies · No ChatGPT usage").font(.footnote.bold())
@@ -266,16 +280,17 @@ struct HostedProject: View {
                         default: EmptyView()
                         }
                     }
+                    .disabled(busy)
                     if agent.phase != "working" {
                         let text = question.trimmingCharacters(in: .whitespacesAndNewlines)
                         Section {
                             TextField("Ask your Mac agent", text: $question)
                                 .autocorrectionDisabled().textInputAutocapitalization(.never)
                             Button("Send") { Task { if await send(.ask(text)) { question = "" } } }
-                                .disabled(!valid(text, limit: 600) || text.utf8.count > 1500)
+                                .disabled(busy || !valid(text, limit: 600) || text.utf8.count > 1500)
                         }
                     }
-                }.disabled(busy)
+                }
             } else if let row = display, let check = row.check, let journal = row.journal {
                 ProjectPage(goal: row.goal, criterion: row.criterion, editable: row.editable,
                             tasks: row.tasks, entries: journal, save: edit) {
@@ -305,7 +320,9 @@ struct HostedProject: View {
         .sheet(isPresented: $reviewing, onDismiss: {
             Task { await send(.refresh) }
         }) {
+            #if targetEnvironment(simulator)
             DevelopmentView(workspace: true)
+            #endif
         }
         .onDisappear { traceStep("host left"); visible = false; hide() }
         .onChange(of: phase) { _, value in if value != .active { hide() } }
@@ -354,7 +371,7 @@ struct HostedProject: View {
                     traceStep("scope cleared")
                     #if AGENT_TEST
                     do {
-                        _ = try await NativeTrial.shared.request(JSONEncoder().encode(ReviewPacket(kind: "refresh")))
+                        _ = try await PhoneChannel.shared.request(JSONEncoder().encode(ReviewPacket(kind: "refresh")))
                         traceStep("unexpected read")
                     } catch { traceStep("revoked read denied") }
                     #endif
@@ -362,10 +379,14 @@ struct HostedProject: View {
                 if busy || reviewing { continue }
                 client.expire()
                 if client.project == nil && display != nil { hide() }
+                #if PHONE_CONTROLLER && !AGENT_TEST
+                if display?.agent != nil && ticks % 16 == 0 { await send(.refresh); continue }
+                #else
                 if let row = display, let agent = row.agent, ticks % 12 == 0,
                    agent.phase == "working" || row.expires - milliseconds() < 12_000 {
                     await send(.refresh)
                 }
+                #endif
                 if display?.check?.phase == "running" && ticks % 4 == 0 { await send(.refresh) }
             }
         }

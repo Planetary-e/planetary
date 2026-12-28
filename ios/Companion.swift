@@ -10,7 +10,7 @@ enum ProjectEdit {
     case outcome(String), add(String), toggle(PersonalTask), record(String)
 }
 
-#if targetEnvironment(simulator) || os(macOS)
+#if targetEnvironment(simulator) || os(macOS) || PHONE_CONTROLLER
 struct MacCheck: Codable {
     let phase: String
     let message: String
@@ -81,7 +81,7 @@ func valid(_ text: String, limit: Int = 200) -> Bool {
     }
 }
 
-#if targetEnvironment(simulator) || os(macOS)
+#if targetEnvironment(simulator) || os(macOS) || PHONE_CONTROLLER
 struct Companion {
     private let development: Bool
     private let workspace: Bool

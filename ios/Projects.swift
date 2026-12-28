@@ -13,7 +13,7 @@ func traceStep(_ value: String) {}
 
 private enum Location: Hashable {
     case phone(UUID)
-    #if targetEnvironment(simulator)
+    #if targetEnvironment(simulator) || PHONE_CONTROLLER
     case mac
     #endif
 }
@@ -52,7 +52,9 @@ struct Projects: View {
                     Group {
                         switch selected {
                         case .phone(let id): LocalProject(id: id)
-                        #if targetEnvironment(simulator)
+                        #if PHONE_CONTROLLER && !AGENT_TEST
+                        case .mac: MacEnrollment()
+                        #elseif targetEnvironment(simulator)
                         case .mac: HostedProject()
                         #endif
                         }
@@ -84,7 +86,7 @@ struct Projects: View {
             do {
                 if CommandLine.arguments.contains("--seed-phone"), try store.read().isEmpty {
                     #if AGENT_TEST
-                    try await NativeTrial.shared.offer()
+                    _ = try PhoneChannel.shared.offer()
                     #endif
                     let one = try store.create("Prepare developer outreach")
                     let two = try store.edit(one, .outcome("A helpful public example"))
@@ -108,6 +110,10 @@ struct Projects: View {
                     for _ in 0..<20 where !macReady { try await Task.sleep(for: .milliseconds(100)) }
                     guard macReady else { traceStep("no Mac grant"); return }
                     traceStep("opening mac")
+                    #if AGENT_TEST
+                    _ = try PhoneChannel.shared.review()
+                    PhoneChannel.shared.confirm()
+                    #endif
                     selected = .mac
                 }
             } catch is CancellationError {} catch { failed = true }
@@ -127,7 +133,14 @@ struct Projects: View {
                 } footer: {
                     Text("Use public or fictional material only. Projects on this iPhone have no backup.")
                 }
-                #if targetEnvironment(simulator)
+                #if PHONE_CONTROLLER && !AGENT_TEST
+                Section("On your Mac") {
+                    Button { selected = .mac } label: {
+                        Label("Connect to a Mac project", systemImage: "macbook")
+                    }
+                    Text("Your Mac runs the agent and keeps the conversation.").font(.footnote)
+                }
+                #elseif targetEnvironment(simulator)
                 if CommandLine.arguments.contains("--workspace") {
                     Section {
                         Button { selected = .mac } label: {
@@ -307,3 +320,76 @@ struct ProjectPage<Extras: View>: View {
         .disabled(sending)
     }
 }
+
+#if PHONE_CONTROLLER && !AGENT_TEST
+private struct MacEnrollment: View {
+    @Environment(\.scenePhase) private var phase
+    @State private var offer = ""
+    @State private var code = ""
+    @State private var connected = false
+    @State private var problem = ""
+    private let channel = PhoneChannel.shared
+
+    private func end() {
+        channel.close()
+        offer = ""
+        code = ""
+        connected = false
+    }
+
+    var body: some View {
+        Group {
+            if connected {
+                HostedProject()
+            } else {
+                List {
+                    Section {
+                        Label("Work on your Mac", systemImage: "macbook").font(.title2.bold())
+                        Text("Use the same trusted Wi-Fi. Only the Mac project you approve will open. Your iPhone projects stay here.")
+                        Text("Five-minute development trial · Fictional information only").font(.footnote)
+                    }
+                    if offer.isEmpty {
+                        Button("Start pairing") {
+                            do {
+                                problem = ""
+                                offer = try channel.offer()
+                            } catch { problem = "Couldn't create protected keys. Unlock your phone and check that it has a passcode." }
+                        }
+                    } else {
+                        Section("iPhone code") {
+                            Text(offer).monospaced().bold()
+                            Text("Check this code on your Mac before allowing the connection. Keep Planetary open.")
+                        }
+                        if !code.isEmpty {
+                            Section("Mac code") {
+                                Text(code).monospaced().bold()
+                                Text("Only continue if this matches the Mac. Sending a message uses the Mac’s ChatGPT plan and recent conversation in this project.")
+                                Button("Codes match · Open project") {
+                                    channel.confirm()
+                                    if channel.valid { connected = true }
+                                    else { end(); problem = "Pairing expired." }
+                                }
+                            }
+                        } else { ProgressView("Waiting for your Mac…") }
+                        Button("Cancel pairing", role: .cancel) { end() }
+                    }
+                    if !problem.isEmpty { Text(problem).foregroundStyle(.secondary) }
+                }
+                .navigationTitle("Connect to Mac")
+            }
+        }
+        .task(id: offer) {
+            guard !offer.isEmpty else { return }
+            for _ in 0..<600 {
+                do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
+                if connected || offer.isEmpty { return }
+                if code.isEmpty, let value = try? channel.review() { code = value }
+            }
+            if !connected { end(); problem = "Pairing expired." }
+        }
+        .onChange(of: phase) { _, value in if value == .background { end() } }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataWillBecomeUnavailableNotification)) { _ in end() }
+        .onDisappear { end() }
+    }
+}
+#endif

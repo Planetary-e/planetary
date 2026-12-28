@@ -67,13 +67,22 @@ if grep -E 'NativeTrial|MacAgentView|HostedProject|DevelopmentView|SourceReview|
   echo "Remote control in local build" >&2
   exit 1
 fi
+if [[ "$1" == --compile ]]; then
+  compile iphoneos arm64-apple-ios26.0 "$root/controller" -D PHONE_LOCAL_ONLY -D PHONE_CONTROLLER ios/PhoneChannel.swift ios/DeviceIdentity.swift -Xlinker -no_adhoc_codesign
+  xcrun nm "$root/controller" > "$root/controller-symbols"
+  grep -q PhoneChannel "$root/controller-symbols"
+  if grep -E 'DevelopmentView|WorkshopFixture|WorkshopPreview|Transmission' "$root/controller-symbols"; then
+    echo "Simulator fixture in controller build" >&2
+    exit 1
+  fi
+fi
 app="$root/Planetary.app"
 mkdir "$app"
 cp ios/Simulator.plist "$app/Info.plist"
 if [[ "$1" == --development ]]; then
   compile iphonesimulator "$(uname -m)-apple-ios17.0-simulator" "$app/Planetary" -D PHONE_EXERCISE
 elif [[ "$1" == --agent ]]; then
-  compile iphonesimulator "$(uname -m)-apple-ios26.0-simulator" "$app/Planetary" -D PROJECT_EXERCISE -D AGENT_TEST tests/phone-native.swift
+  compile iphonesimulator "$(uname -m)-apple-ios26.0-simulator" "$app/Planetary" -D PROJECT_EXERCISE -D AGENT_TEST -D PHONE_CONTROLLER ios/PhoneChannel.swift ios/DeviceIdentity.swift
 elif [[ "$1" == --projects ]]; then
   compile iphonesimulator "$(uname -m)-apple-ios17.0-simulator" "$app/Planetary" -D PROJECT_EXERCISE
 else
