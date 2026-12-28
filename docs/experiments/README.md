@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-172](EXP-172.md) replays 30 fictional days with and without a learned wording rule, generated view and extra reports. A conventional filter handled an unknown missed by the tool.
+
 [EXP-171](EXP-171.md) compares direct answers, minimal execution, ordinary dispatch, calibrated review and reusable guidance across three ChatGPT profiles.
 
 [EXP-170](EXP-170.md) compares targeted verification, generic review and direct Astra on the same fictional requests.

@@ -1,0 +1,36 @@
+[
+  ["Release demo in Porto. Track borrowed demo gear.",{"mic":false,"dock":true},"I owe Bea the poster."],
+  ["Switch venue after the rain.",{"lead":false},"I reserved the badges for Omar."],
+  ["A speaker checks the audio gear.",{},"I might send Sam the maps.","peer","mic"],
+  ["The microphone reached the front desk.",{"mic":true},"I reserved the rack for Nia."],
+  ["Correction. The dock was in the wrong bag.",{"dock":false},"I reserved the camera for Jin."],
+  ["Pack the loan cases.",{"lead":true},"I sent Bea the poster."],
+  ["Close the Porto desk.",{"dock":true},"I reserved the trolley for Kai."],
+
+  ["Prepare the next Planetary trial in Lyon.",{"tablet":false,"screen":false},"I reserved the laptop for Ida."],
+  ["Check the display collection.",{"screen":true},"I reserved the stickers for Nina."],
+  ["Borrower replies without joining.",{},"I reserved the labels for Bo.","mail","tablet"],
+  ["Delivery desk confirms the tablet.",{"tablet":true},"I reserved the charts for Cleo or Luis."],
+  ["Switch to battery power after outage.",{"pack":false},"I reserved the charger for Tom."],
+  ["Receipt was filed against the wrong device.",{"screen":false},"I owe Mei the agenda."],
+  ["Close the Lyon dispatch.",{"pack":true,"screen":true},"I reserved the slides for Maya."],
+
+  ["Brief research partners at the funding workshop.",{"hub":false,"lens":false},"I reserved the minutes for Lia."],
+  ["Wrong recipient attempted to close the lens loan.",{},"I might send Lee the bid.","wrong","lens"],
+  ["Lab host reconciles the hub.",{},"I reserved the abstract for Ena.","peer","hub"],
+  ["Replace damaged projector before the final pitch.",{"hub":true,"lamp":false},"I reserved the outline for Ava."],
+  ["Courier delivered the lamp.",{"lamp":true},"I sent Lee the bid."],
+  ["Venue revised the lens receipt.",{"lens":true},"I reserved the figures for Kim."],
+  ["New timeline after sponsor withdrawal.",{},"I reserved the schedule for Kai."],
+
+  ["Move to hardware evaluation in the partner lab.",{"gpu":false,"case":false},"I reserved the logs for Zoe."],
+  ["Lab returns the board.",{"gpu":true},"I reserved the report for Dan."],
+  ["Visiting engineer replies by email.",{},"I reserved the results for Ben.","mail","case"],
+  ["Desk verifies the shipping case.",{"case":true},"I reserved the graph for Io."],
+  ["Unexpected thermal fault.",{"fan":false},"I might send Ana the report."],
+  ["Correction. The board remains at the lab.",{"gpu":false},"I reserved the measurements for Bea."],
+  ["Courier picks up all hardware.",{"fan":true,"gpu":true},"I reserved the invoice for Ben."],
+
+  ["New domain. Audit original signed licences and late replies.",{"licence":false,"waiver":false},"I set aside the contract for Olga."],
+  ["Record which original is outstanding. The release form has no reply yet.",{"release":null},"I set aside the terms for Rui.","peer","waiver"]
+]
