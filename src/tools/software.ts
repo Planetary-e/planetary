@@ -77,3 +77,17 @@ export async function preview(code:string,name:string,example:Inputs,signal?:Abo
   requireThat(JSON.stringify(a)===JSON.stringify(b))
   return {program,example,text:a.text}
 }
+
+// Structural inspection only. Never invoke imported code as a side effect
+// of opening a backup, viewing a paused tool or inspecting its saved data.
+export function checkStored(program:Definition,result?:Result){
+  requireThat(['quickjs-1','monty-1','records-1'].includes(program.runtime))
+  const sample=Object.fromEntries(Object.entries(program.fields).map(([field,type])=>
+    [field,type==='number'?0:type==='boolean'?false:'Example']))
+  validate(program,sample)
+  if(result){
+    shape(result,'state,text')
+    validState(result.state)
+    requireThat(typeof result.text==='string'&&bytes(result.text)<=4096)
+  }
+}

@@ -3,18 +3,18 @@ import {randomUUID} from 'node:crypto'
 import {hour,requireThat} from '../policy.ts'
 import {shape} from '../tools/contract.ts'
 import {digest} from '../tools/runner.ts'
-import {execute,type Definition,type Inputs,type Preview,type Result} from '../tools/software.ts'
-import {records,checkedInput,sameFields} from '../tools/record-view.ts'
+import {checkStored,execute,type Definition,type Inputs,type Preview,type Result} from '../tools/software.ts'
+import {layout,records,checkedInput,sameFields} from '../tools/record-view.ts'
 import {summarize} from '../tools/records.ts'
 import type {Shelf} from './sheets.ts'
 
 export type Instance={rowSources?:string[][],learnedFrom?:string[],id:string,fingerprint:string,program:Definition,source:string,until:number,runs:number,result?:Result,
-  disabled?:boolean,ms?:number,edition?:number,ancestors?:string[],link?:Link,origin?:string}
+  kept?:true,restored?:true,disabled?:boolean,ms?:number,edition?:number,ancestors?:string[],link?:Link,origin?:string}
 type Slot={active?:Instance,previous?:Instance}
-export type SoftwareBook=Slot&{chat?:import('./record-assist.ts').AssistView,targets?:{id:string,goal:string}[],offer?:(Instance&{repairOf?:string,example:Inputs,text:string}),others?:Slot[]}
+export type SoftwareBook=Slot&{replay?:{id:string,text:string},chat?:import('./record-assist.ts').AssistView,targets?:{id:string,goal:string}[],offer?:(Instance&{year?:number,repairOf?:string,example:Inputs,text:string}),others?:Slot[]}
 export type GuestAction={kind:'invite',id:string,to:string,question:string,blank:boolean}|{kind:'reply',id:string,raw:string}|{kind:'revoke',id:string}
-export type SoftwareAction=import('./record-assist.ts').AssistAction|GuestAction|{kind:'reuse',id:string,target:string}|{kind:'link',id:string,query:string,first:number,second:number}|{kind:'unlink',id:string}|{kind:'adopt'|'undo'|'forget'|'dismiss'|'reset'|'toggle',id:string}|
-  {kind:'run',id:string,input:Inputs}|{kind:'edit',id:string,index:number,input:Inputs}|{kind:'remove',id:string,index:number}
+export type SoftwareAction=import('./record-assist.ts').AssistAction|GuestAction|{kind:'reuse',id:string,target:string}|{kind:'link',id:string,query:string,first:number,second:number}|{kind:'unlink',id:string}|{kind:'keepYear'|'adopt'|'undo'|'forget'|'dismiss'|'reset'|'toggle',id:string}|
+  {kind:'replay'|'run',id:string,input:Inputs}|{kind:'edit',id:string,index:number,input:Inputs}|{kind:'remove',id:string,index:number}
 
 // The primary slot stays readable by Alpha 10. Only the book has a pending review.
 export function slots(book?:SoftwareBook):Slot[]{
@@ -42,7 +42,7 @@ function moveRecords(from:Instance,to:Instance){
   to.until=Math.min(from.until,to.until)
   if(from.learnedFrom?.length)to.learnedFrom=[...new Set([...to.learnedFrom??[],...from.learnedFrom])]
 }
-export async function modify(prior:Shelf|undefined,project:string,action:SoftwareAction):Promise<{next?:Shelf,blank?:never}>{
+export async function modify(prior:Shelf|undefined,project:string,action:SoftwareAction,replayed?:string):Promise<{next?:Shelf,blank?:never}>{
   requireThat(prior&&prior.project===project&&action)
   shape(action,action.kind==='link'?'first,id,kind,query,second':action.kind==='edit'?'id,index,input,kind':action.kind==='remove'?'id,index,kind':action.kind==='run'?'id,input,kind':'id,kind')
   const next=structuredClone(prior),book=next.software
@@ -53,7 +53,7 @@ export async function modify(prior:Shelf|undefined,project:string,action:Softwar
     requireThat(offer&&offer.id===action.id)
     if(action.kind==='adopt'){
       requireThat(offer.fingerprint===digest(offer.program))
-      const {example,text,repairOf,...fresh}=offer
+      const {example,text,repairOf,year,...fresh}=offer
       const slot=list.find(s=>toolKey(s.active!.program.name)===toolKey(fresh.program.name))
       if(repairOf)requireThat(slot?.active&&digest(slot.active)===repairOf,'These entries changed. Review the rule again.')
       if(slot?.active){
@@ -100,6 +100,16 @@ export async function modify(prior:Shelf|undefined,project:string,action:Softwar
       slot.active=slot.previous
       delete slot.previous
     }else if(action.kind==='toggle'){
+      if(active.restored){
+        requireThat(active.disabled)
+        checkStored(active.program,active.result)
+        if(active.program.runtime!=='records-1')requireThat(replayed===digest(active),'Test the restored tool first.')
+        else{
+          layout(active.program)
+          records(active.program,active.result?.state??{})
+        }
+        delete active.restored
+      }
       active.disabled=!active.disabled
     }else if(action.kind==='reset'){
       delete active.result

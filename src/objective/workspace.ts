@@ -36,6 +36,7 @@ type Goal={
   answers:{id:string,at:number,until:number,status:Reply['status'],expired?:boolean,reviewUntil?:number,outcome?:{result:Observation,at:number}}[]
 }
 export type Workspace={
+  methods?:{text:string,until:number}[],
   personal?:true,
   headings?:Record<string,string>,
   guestAsked?:true,resources?:Assignment,spent?:ObjectiveView['spent'],
@@ -152,6 +153,10 @@ function prune(s:Workspace,now:number){
     delete s.procedure
     for(const g of s.goals){resetPlan(g);for(const a of g.answers)if(a.status==='committed')retire(s,g,a)}
   }
+  if(s.methods){
+    s.methods=s.methods.filter(m=>now>=s.created&&now<m.until)
+    if(!s.methods.length)delete s.methods
+  }
   s.learning=live(s.learning,now)
   s.procedure=liveProcedure(s.procedure,now)
   s.known=s.known.filter(x=>now<x.until&&x.until<=now+7*day)
@@ -200,6 +205,7 @@ export function expiration(s:Workspace){
   for(const g of s.goals)if(g.answer)times.push(g.answer.until)
   for(const g of s.goals)if(g.localDraft)times.push(g.localDraft.until)
   for(const g of s.goals)if(g.study)times.push(g.study.until)
+  if(s.methods)times.push(...s.methods.map(m=>m.until))
   if(s.procedure)times.push(s.procedure.until)
   if(s.learning)times.push(s.learning.until)
   return times.length?Math.min(...times):undefined

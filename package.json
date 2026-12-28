@@ -8,6 +8,7 @@
     "node": ">=24.15"
   },
   "scripts": {
+    "test:alpha:12": "vite build web && node --experimental-transform-types --test tests/twelve-*.cases.ts",
     "build:mac": "npm run build && node macos/build.mjs",
     "install:mac": "npm run build:mac && swift macos/install.swift",
     "test:alpha:11": "vite build web && node --experimental-transform-types --test tests/eleven-*.cases.ts",
@@ -63,7 +64,7 @@
     "demo": "npm run dev",
     "reset": "node scripts/reset.ts",
     "test": "node --test tests/*.test.ts tests/*.test.mjs",
-    "integration": "node --test tests/*.integration.ts",
+    "integration": "node --experimental-transform-types --test tests/*.integration.ts",
     "test:hardware": "node --test tests/hardware.local.ts",
     "e2e:collaboration": "vite build web && node --test tests/collaboration.local.ts",
     "e2e:async": "vite build web && PLANETARY_TEST_CHANNEL=async node --test --test-name-pattern='deferred advice' tests/visit.e2e.ts",

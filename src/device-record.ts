@@ -1,7 +1,7 @@
 import {createCipheriv,createDecipheriv,randomBytes} from 'node:crypto'
 import type {DatabaseSync} from 'node:sqlite'
 
-export function deviceRecord(db:DatabaseSync,key:Buffer,name:string,table:'inference_choices'|'execution_queue'|'network_experience',domain:string){
+export function deviceRecord(db:DatabaseSync,key:Buffer,name:string,table:'inference_choices'|'execution_queue'|'network_experience'|'public_brief'|'portable_state',domain:string){
   const purpose=Buffer.from('planetary/'+domain+'/v1/'+name)
   db.exec('CREATE TABLE IF NOT EXISTS '+table+'(id INTEGER PRIMARY KEY CHECK(id=1), body BLOB NOT NULL) STRICT')
   function read(){

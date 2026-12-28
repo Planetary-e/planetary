@@ -1,6 +1,6 @@
 import {recordAssist} from './record-assist.ts'
 import {sameFields,layout} from '../tools/record-view.ts'
-import {preview as previewBlank} from '../tools/software.ts'
+import {execute,preview as previewBlank} from '../tools/software.ts'
 import {blankProgram} from './related.ts'
 import {digest} from '../tools/runner.ts'
 import {invite} from './record-guest.ts'
@@ -31,7 +31,7 @@ type Job={id:string,project:string,task:Task,phase:Phase,at:number,due:number,un
 type Ledger=Accounts & {quick?:{project:string,route:string,until:number}[],stamp:number,jobs:Job[],shelves?:Shelf[],books?:Book[],learning?:Learning[],holds?:{key:string,until:number}[]}
 type Command={op:string,enabled?:boolean,token:string,project:string,approved?:true,limits?:Limits,task?:Task,due?:number,id?:string,
   software?:SoftwareAction,sheet?:SheetAction,target?:string,draft?:string,action?:Action,mode?:Mode,version?:string,raw?:string,decision?:'record'|'followup'|'declined'|'withdrawn',attachment?:boolean}
-type Host={chatRoute?:()=>string|undefined,state:()=>Workspace,roles:()=>Assignments|undefined,available:()=>boolean,
+type Host={daily?:boolean,chatRoute?:()=>string|undefined,state:()=>Workspace,roles:()=>Assignments|undefined,available:()=>boolean,
   storage:{read:()=>Ledger|undefined,save:(ledger:Ledger)=>void},clock?:()=>number,
   lookup?:Lookup,outbox?:()=>Outbox|undefined,worker?:()=>ReturnType<typeof nodeAgent>}
 const hash=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).digest('hex')
@@ -67,6 +67,7 @@ function taskSpec(task:Task,box?:Outbox):Task{
 export function execution(host:Host){
   const now=host.clock??Date.now,ledger:Ledger=host.storage.read()??{stamp:now(),jobs:[]}
   const lookup=host.lookup??searchIndex()
+  let replay:{project:string,id:string,hash:string,text:string,until:number}|undefined
   let busy:Promise<void>|undefined,active:{id:string,control:AbortController}|undefined
   let closed=false,version=randomUUID(),timer:NodeJS.Timeout|undefined
   const resources=budget(ledger,now,()=>host.storage.save(ledger))
@@ -78,6 +79,7 @@ export function execution(host:Host){
     version=randomUUID()
   }
   function save(){
+    replay=undefined
     ledger.stamp=now()
     host.storage.save(ledger)
     version=randomUUID()
@@ -220,6 +222,11 @@ export function execution(host:Host){
     if(guest&&!guest.valid())revokeGuest()
     const software=scope?structuredClone(ledger.shelves?.find(x=>x.project===project)?.software):undefined
     const chat=assist.inspect(project,roles,software,scope?scope.view.current?.thread??[]:[],now())
+    if(replay){
+      const target=slots(software).find(s=>s.active?.id===replay?.id)?.active
+      if(!software||!target||project!==replay.project||now()>=replay.until||digest(target)!==replay.hash)replay=undefined
+      else software.replay={id:replay.id,text:replay.text}
+    }
     if(software&&chat.view.eligible.length)software.chat=chat.view
     if(software&&slots(software).some(s=>s.active?.program.runtime==='records-1')){
       software.targets=state.goals.filter(g=>g.id!==project&&!g.closed).map(({id,goal})=>({id,goal}))
@@ -387,8 +394,21 @@ export function execution(host:Host){
           until=Math.min(until,t.at+168*hour)
         }
       }
-      storeShelf(project,propose(prior,project,fingerprint(turn),turn.at,analysis,until))
+      const shelf=propose(prior,project,fingerprint(turn),turn.at,analysis,until)
+      const offer=shelf.software!.offer!
+      if(canKeep(state,project,shelf))offer.year=turn.at+365*24*hour
+      storeShelf(project,shelf)
     }else storeShelf(project,stage(prior,project,turn,analysis,scope.until))
+  }
+  // The longer retention choice applies exclusively to owner-created public
+  // work. A copied, inferred or source-limited offer keeps its original cap.
+  function canKeep(state:Workspace,project:string,shelf:Shelf){
+    const goal=state.goals.find(g=>g.id===project),offer=shelf.software?.offer
+    if(!host.daily||!state.personal||!goal||!offer||offer.learnedFrom||offer.origin||offer.repairOf||
+      goal.localDraft||goal.answers.length||state.notes.some(n=>!n.project||n.project===project))return false
+    const turn=goal.thread?.find(t=>fingerprint(t)===offer.source)
+    const previous=matching(shelf.software!,offer.program.name)?.active
+    return !!turn&&!turn.sources?.length&&turn.draftAt===undefined&&(!previous||previous.kept&&!previous.origin)
   }
   async function sheet(cmd:Command,current:()=>boolean){
     shape(cmd,cmd.op==='software'?'approved,op,project,software,token':'approved,op,project,sheet,token')
@@ -396,6 +416,33 @@ export function execution(host:Host){
     requireThat(current()&&cmd.approved===true&&scope&&time<scope.until)
     const prior=ledger.shelves?.find(x=>x.project===cmd.project)
     const action=cmd.op==='software'?cmd.software:undefined
+    if(action?.kind==='replay'){
+      shape(action,'id,input,kind')
+      const target=slots(prior?.software).find(s=>s.active?.id===action.id)?.active
+      requireThat(target?.restored&&target.disabled&&target.program.runtime!=='records-1'&&target.fingerprint===digest(target.program))
+      replay=undefined
+      const state=target.result?.state??{}
+      const a=await execute(target.program,action.input,state)
+      const b=await execute(target.program,action.input,state)
+      requireThat(!closed&&current()&&snapshot().token===cmd.token&&now()>=time&&now()<scope.until&&now()<target.until)
+      requireThat(digest(a)===digest(b)&&(!target.learnedFrom||!Object.keys(a.state).length),
+        'The two test results did not agree or tried to save unexpected state. This tool is still paused.')
+      replay={project:cmd.project,id:target.id,text:a.text,hash:digest(target),until:Math.min(target.until,time+120000)}
+      version=randomUUID()
+      return snapshot()
+    }
+    if(action?.kind==='keepYear'){
+      shape(action,'id,kind')
+      requireThat(prior&&canKeep(host.state(),cmd.project,prior))
+      const copy=structuredClone(prior),offer=copy.software?.offer
+      requireThat(offer?.year&&offer.id===action.id&&offer.year<=time+365*24*hour)
+      offer.until=offer.year
+      offer.kept=true
+      const {next}=await modify(copy,cmd.project,{kind:'adopt',id:action.id})
+      requireThat(!closed&&current()&&snapshot().token===cmd.token&&now()>=time&&now()<scope.until)
+      storeShelf(cmd.project,next)
+      return snapshot()
+    }
     if(action&&['watch','unwatch','ignoreUpdate','applyUpdate'].includes(action.kind)){
       shape(action,'id,kind')
       const chat=assist.inspect(cmd.project,host.roles(),prior?.software,scope.view.current?.thread??[],time)
@@ -471,7 +518,7 @@ export function execution(host:Host){
       else await guest.mail(action.raw,()=>current()&&snapshot().token===cmd.token)
       return snapshot()
     }
-    const {next,blank}=cmd.op==='software'?await modify(prior,cmd.project,cmd.software!):
+    const {next,blank}=cmd.op==='software'?await modify(prior,cmd.project,cmd.software!,replay?.hash):
       await sheetChange(prior,cmd.project,cmd.sheet!,scope.until,time)
     const live=snapshot()
     requireThat(!closed&&current()&&live.token===cmd.token&&live.project===cmd.project&&
@@ -682,6 +729,16 @@ export function execution(host:Host){
       if(!ledger.learning?.some(e=>e.project===project))return
       ledger.learning=ledger.learning.filter(e=>e.project!==project)
       save()
+    },
+    reloadRestored(){
+      const replacement=host.storage.read()
+      requireThat(replacement&&!replacement.jobs.length&&!busy)
+      assist.stop()
+      revokeGuest()
+      for(const field of Object.keys(ledger))Reflect.deleteProperty(ledger,field)
+      Object.assign(ledger,replacement)
+      version=randomUUID()
+      reconcile()
     },
     clear(){assist.stop();revokeGuest();active?.control.abort();ledger.jobs=[];delete ledger.quick;delete ledger.holds;delete ledger.shelves;delete ledger.books;delete ledger.learning;delete ledger.budgets;save()},
     async close(){assist.stop();revokeGuest();closed=true;clearInterval(timer);active?.control.abort();await busy}}
