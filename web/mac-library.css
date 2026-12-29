@@ -20,3 +20,7 @@
 .mac-ui .library-start h2{margin-top:18px}
 .mac-ui .library-start p{max-width:48ch}
 @media(max-width:600px){.mac-ui .wrap.library{padding-block:22px}.mac-ui .library h1{font-size:32px}.mac-ui .library .make-tool{padding:9px 11px;font-size:14px}}
+
+.mac-ui .library-views{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.mac-ui .library-views button{padding:9px 14px;border:1px solid var(--hair);border-radius:20px;font-size:14px;color:var(--ink)}
+.mac-ui .library-views button[aria-pressed=true]{background:var(--action-ink);color:white}

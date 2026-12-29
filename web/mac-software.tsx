@@ -369,6 +369,10 @@ function ProjectSkill({active,book,act}:{active:NonNullable<SoftwareBook['active
   const others=[book,...book.others??[]].flatMap(({active:t})=>t&&!t.personal&&!t.origin&&t.id!==id&&
     t.program.runtime==='app-1'?[t]:[])
   const partner=others.find(t=>t.id===skill?.partner)
+  // Opening the app counts as a run. Repeated use justifies a suggestion
+  // only. Never copy a value, a field label or a prior message into it.
+  const proposal=!skill&&active.runs>=3&&/^[\p{L}][\p{L} -]{1,55}$/u.test(active.program.name)?
+    'Show my '+active.program.name+' report':undefined
   const ready=!!active.result&&!active.disabled&&(!skill?.partner||partner?.result&&!partner.disabled)
   return <details>
     <summary>{skill?'Report skill · '+(active.reportUntil?'On':'Off'):'Ask for a report in chat'}</summary>
@@ -382,13 +386,14 @@ function ProjectSkill({active,book,act}:{active:NonNullable<SoftwareBook['active
           <small>Open each app and check its saved records to enable reports.</small>}
         <button onClick={()=>act({kind:'forgetSkill',id})}>Forget skill and keep entries</button>
       </>}
-      {active.result&&!active.disabled&&<form className="exec-form" onSubmit={event=>{
+      {active.result&&!active.disabled&&<form key={skill?.version??0} className="exec-form" onSubmit={event=>{
         event.preventDefault()
         const data=new FormData(event.currentTarget)
         act({kind:'describeReport',id,phrase:String(data.get('phrase')),partner:String(data.get('partner')??'')})
       }}>
         <p>Read the current app report on this Mac without changing entries. Saving or editing a question leaves it off until you approve it.</p>
-        <label>Report question<input required name="phrase" defaultValue={skill?.phrase} maxLength={100} placeholder="What is still open?"/></label>
+        {proposal&&<small>You've run this app {active.runs} times. Try this shortcut or choose your own wording.</small>}
+        <label>Report question<input required name="phrase" defaultValue={skill?.phrase??proposal} maxLength={100} placeholder="What is still open?"/></label>
         {!!others.length&&<label>Second report<select name="partner" defaultValue={skill?.partner??''}>
           <option value="">Just this app</option>
           {others.map(t=><option key={t.id} value={t.id} disabled={t.disabled||!t.result}>{t.program.name}</option>)}

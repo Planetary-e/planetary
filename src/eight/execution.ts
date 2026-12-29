@@ -349,7 +349,8 @@ export function execution(host:Host){
   function library(){
     reconcile()
     const time=now(),state=host.state()
-    const entries:{id:string,project:string,kind:'software'|'sheet',personal?:boolean,name:string,review:boolean,learned:boolean,runs:number,until:number,disabled?:boolean}[]=[]
+    const entries:{id:string,project:string,kind:'software'|'sheet',personal?:boolean,name:string,review:boolean,learned:boolean,runs:number,until:number,disabled?:boolean,
+      app?:boolean,skill?:boolean,attention?:boolean,retired?:boolean,automated?:boolean}[]=[]
     for(const shelf of ledger.shelves??[]){
       const project=shelf.project
       const scope=inspect(state,project,time)
@@ -358,6 +359,10 @@ export function execution(host:Host){
         const sheet=shelf[slot],review=slot==='offer'
         for(const software of review?[shelf.software?.offer]:slots(shelf.software).map(s=>s.active))
         if(software)entries.push({project,review,kind:'software',id:software.id,name:software.program.name,
+          ...(software.program.runtime==='app-1'&&{app:true}),
+          ...(!review&&(software.skill||software.routine)&&{skill:true}),
+          ...(!review&&(software.automatic||software.service&&!software.service.failed)&&{automated:true}),
+          ...((software.restored||software.skill?.failed||software.service?.failed||software.conflict)&&{attention:true}),
           ...(software.disabled&&{disabled:true}),learned:!!software.learnedFrom,runs:software.runs,until:software.until})
         if(sheet)entries.push({project,review,kind:'sheet',id:sheet.id,name:sheet.program.labels[0]||'Table analysis',
           learned:false,runs:sheet.runs,until:sheet.until})
@@ -366,7 +371,9 @@ export function execution(host:Host){
     for(const a of ledger.assets??[])for(const c of a.copies){
       const scope=inspect(state,c.project,time)
       if(scope&&scope.until>time)entries.push({project:c.project,review:false,kind:'software',personal:true,
-        id:c.id,name:a.program.name,disabled:a.status!=='ready',learned:false,runs:c.runs,until:Number.MAX_SAFE_INTEGER})
+        id:c.id,name:a.program.name,app:true,skill:true,
+        ...(a.status==='retired'?{retired:true}:a.failed||a.status==='restored'||time-(a.used??a.created)>30*24*hour?{attention:true}:{}),
+        disabled:a.status!=='ready',learned:false,runs:c.runs,until:Number.MAX_SAFE_INTEGER})
     }
     return entries
   }
