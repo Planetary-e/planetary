@@ -172,8 +172,10 @@ extension Planetary {
             await click('Close')
           }
           if(phase==='daily'){
-            fill(await wait(()=>document.querySelector('.compose textarea')),project)
-            await click('Start project')
+            const composer=await wait(()=>document.querySelector('.compose textarea'))
+            fill(composer,project)
+            await wait(()=>document.querySelector('.compose button.send:enabled'))
+            composer.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))
           }else await click(project)
           await wait(()=>document.querySelector('.bar h2')?.textContent===project)
           if(phase==='daily'){

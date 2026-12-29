@@ -248,7 +248,16 @@ test('Mac sign-in stays pinned across restart, selectors require a checked plan 
   assert(!app.status().config.macChat)
   assert(app.status().config.localAgent)
   await run({op:'configure',prefs:{...prefs,share:'nothing'}})
-  assert(!(await run(pick)).preview)
+  const offered=await run(pick)
+  assert(!offered.preview)
+  assert.equal(offered.offerConversation,id)
+  assert(!app.status().config.agentModel)
+  const remember={op:'allowConversation',approved:true,own:true,allowance:true,id} as const
+  await assert.rejects(run({...remember,id:'another model'}))
+  assert((await run(remember)).conversationReady)
+  assert.equal(app.status().config.agentModel,id)
+  assert.equal(calls,1)
+  await run({op:'pauseChat'})
   assert.equal(app.status().config.prefs.share,'nothing')
   assert(app.status().roles.find(x=>x.role==='planning')?.current?.usable)
   await assert.rejects(run({op:'preview',role:'verification',id,phase:'onboarding'}))
@@ -415,4 +424,36 @@ test('ChatGPT agent uses an explicit saved choice and exact context for each sen
   h.auth.profile='new'
   await assert.rejects(check({...once,text:conversationText(brief,id,[]).text}))
   assert.equal(h.calls.length,1)
+})
+
+test('Mac setup saves conversation consent only for the exact passing ChatGPT check',async t=>{
+  const h=await harness(t,studio,true)
+  await h.run({op:'configure',prefs})
+  const setup=async()=>{
+    const probe=(await h.run({op:'macChatGPT',approved:true})).preview!
+    return {op:'approve',ticket:probe.ticket,approved:true,allowance:true,own:true,conversation:probe.resource.id} as const
+  }
+  await assert.rejects(h.run({...await setup(),conversation:'another model'}))
+  await assert.rejects(h.run({...await setup(),allowance:undefined}))
+  await assert.rejects(h.run({...await setup(),own:undefined}))
+  const id=h.status().resources.find(r=>r.source==='chatgpt')!.id
+  await assert.rejects(h.run({op:'approve',ticket:await h.preview(id),approved:true,own:true,allowance:true,conversation:id}))
+  assert.equal(h.calls.length,0)
+  h.respond('Incorrect.')
+  await h.run(await setup())
+  assert(!h.status().config.agentModel)
+  h.respond('{"answer":"10:20","evidence":["A","B","C"]}')
+  const approval=await setup()
+  assert.equal((await h.run(approval)).conversationReady,true)
+  assert.equal(h.status().config.agentModel,id)
+  await h.run({op:'pauseChat'})
+  await assert.rejects(h.run(approval))
+  assert(!h.status().config.agentModel)
+  assert.equal(h.calls.length,2)
+  const other=await harness(t,studio,true)
+  await other.run({op:'configure',prefs:{...prefs,share:'public'}})
+  const test=(await other.run({op:'macChatGPT',approved:true})).preview!
+  await assert.rejects(other.run({...approval,ticket:test.ticket,conversation:test.resource.id}))
+  assert(!other.status().config.agentModel)
+  assert.equal(other.calls.length,0)
 })

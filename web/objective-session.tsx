@@ -254,7 +254,7 @@ export function ObjectiveSession({token}:{token:string|null}){
     connected={!!state.connections&&state.connections.mode!=='off'}
     simulator={state.connections?.simulatorUntil&&state.view.current?
       {codes:state.connections.codes,until:state.connections.simulatorUntil,grant:state.connections.grant,agentReady:state.connections.agentReady,send}:undefined}
-    clearTemporary={()=>show(current=>current&&(current.reply?.result||current.delivery||current.letter||current.reply?.message)
+    clearTemporary={()=>show(current=>current&&(current.reply?.offerConversation||current.reply?.conversationReady||current.reply?.result||current.delivery||current.letter||current.reply?.message)
       ?{...current,reply:current.reply?.link?current.reply:undefined,delivery:undefined,letter:undefined}:current)}
     notice={state.notice} letter={state.letter} dismiss={()=>show({...state,letter:undefined})} view={state.view} send={send} busy={busy} cancel={()=>running.current?.abort()} error={error}
     welcome={state.eight&&<Welcome personal={!!mac&&!!state.node} compact={!!mac} key={state.view.current?.id} info={state.eight} reply={state.reply} work={state.view.current} send={send} connected={state.connections?.mode!=='off'}/>}

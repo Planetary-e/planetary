@@ -8,7 +8,7 @@ import {ModelChoices} from './mac-models.tsx'
 import {hybrid} from '../src/eight/mac-roles.ts'
 import {useNodeAgent,AgentThread,type NodeSession} from './mac-agent.tsx'
 import {useEffect,useRef,useState} from 'react'
-import type {Assistance,AssistAction,Reply} from '../src/eight/assistant.ts'
+import type {Assistance,AssistAction,ChatSend,Reply} from '../src/eight/assistant.ts'
 import {PublicBrief} from './public-brief.tsx'
 import {resumeOrder,type ObjectiveAction} from '../src/objective/contract.ts'
 import {Conversation,onHold} from './mac-conversation.tsx'
@@ -46,7 +46,7 @@ function ReplyChoice({label,children}:{label:string,children:React.ReactNode}){
 type Props=Omit<ObjectiveProps,'send'>&{
   simulator?:{codes?:{phone:string,mac:string},until:number,grant?:string,agentReady?:true,send:(action:import('../src/objective/connections.ts').ConnectionAction)=>void}
   node?:NodeSession,info?:Assistance,reply?:Reply,connected:boolean,clearTemporary:()=>void,
-  send:(action:ObjectiveAction|AssistAction)=>Promise<boolean|undefined>
+  send:(action?:ObjectiveAction|AssistAction)=>Promise<boolean|undefined>
 }
 type Page='tools'|'createTool'|'today'|'new'|'project'
 const portrait=new URL('./ines.svg',import.meta.url).href
@@ -106,7 +106,7 @@ export function MacWorkspace(props:Props){
   const phoneReady=simulator?.agentReady||!!(simulator?.codes&&usingPlan&&local.agentModel&&
     local.agentModel===planning?.selected?.id&&!local.running&&!local.error)
   const useLocal=!cloud&&!connected&&!!node?.enabled&&(!work||!onHold(work)&&!work.answer?.held)
-  const [submitted,setSubmitted]=useState<{goal:string,cloud:boolean}>()
+  const [submitted,setSubmitted]=useState<{goal:string,chat?:{id:string,mode:ChatSend['mode']}}>()
   const job=work&&work.id===local.job?.project?local.job:undefined
   const ask=node?usingPlan?planning:undefined:roles.find(r=>r.role===(choice||'planning'))
   const key=work?.id??(page==='createTool'?'createTool':'home')
@@ -115,17 +115,32 @@ export function MacWorkspace(props:Props){
   const direct=useMacChat({id:usingPlan?planning?.selected?.id:undefined,project:work?.id,
     name:planning?.current?.name??info?.config.log.find(x=>x.id===planning?.selected?.id)?.name,
     ask:local.ask,model:local.agentModel??info?.config.agentModel,thread:work?.thread,publicOnly:info?.config.prefs.share==='public',
-    text,reply:panel?undefined:props.reply,edit,send,busy:busy||local.running})
+    text,reply:panel||simulator?undefined:props.reply,send,busy:busy||local.running||!!local.error,
+    confirm:mode=>void submit(mode),cancel:()=>{clearTemporary();field.current?.focus()},settings:()=>open('access')})
+  // Create the project only after the owner has chosen to send. Bind the
+  // first turn to that choice. Never retry a write on a changed route.
   useEffect(()=>{
     if(!submitted||busy)return
     setSubmitted(undefined)
     if(work?.goal!==submitted.goal)return
-    if(submitted.cloud&&usingPlan){
-      edit(submitted.goal)
-      void direct.submit(submitted.goal)
+    const {goal,chat}=submitted
+    async function start(){
+      const accepted=!document.hidden&&(chat?
+        usingPlan&&chat.id===planning?.selected?.id&&await direct.submit(goal,chat.mode):
+        useLocal&&await local.ask(key,goal))
+      if(!accepted)setDrafts(d=>({...d,[key]:d[key]||goal}))
     }
-    else if(!submitted.cloud&&useLocal)void local.ask(work.id,submitted.goal)
+    void start()
   },[submitted,busy,work?.id])
+  useEffect(()=>{
+    if(props.reply?.conversationReady&&!busy){
+      setPanel(undefined)
+      clearTemporary()
+    }
+  },[props.reply?.conversationReady,busy])
+  useEffect(()=>{
+    if(!panel&&!menu&&node&&document.activeElement===document.body)field.current?.focus()
+  },[key,page,panel,usingPlan,busy])
   const chatting=!!job&&local.canTalk
   const stop=job&&job.ms===undefined&&!job.waiting?
     <button className="stop" type="button" onClick={local.dismiss} title="Stop work on this project">Stop</button>:null
@@ -143,8 +158,8 @@ export function MacWorkspace(props:Props){
   const heldRange=work&&node&&!connected&&!simulator&&!bypass&&!shortcut&&!privateTable&&text.includes('\t')&&text.includes('\n')
   const offlineUpdate=node?.daily&&work&&!custom&&!cloud&&!useLocal&&!ask&&!intent&&!privateTable
   const saveUpdate=offlineUpdate&&!text.trim().endsWith('?')
-  const action=shortcut?'Run on this Mac':saveUpdate?'Save update':offlineUpdate?'Search this project':privateTable?'Run table on this Mac':intent?'Review follow-ups on this Mac':usingPlan?direct.ready?'Send to ChatGPT':work?'Use ChatGPT':'Start project':chatting?'Ask the Talker':useLocal?custom?'Ask with Custom':'Ask Gemma on this Mac':!work?'Start project':ask?'Review request':'Continue'
-  const placeholder=offlineUpdate?'Add a short update or ask about project records…':chatting?'Ask about progress or a term…':!work?today?'What are we working on?':'Message Planetary…':useLocal||usingPlan?'Message Planetary…':ask?'What would you like help with?':'Ask about your records or add a next step…'
+  const action=shortcut?'Run on this Mac':saveUpdate?'Save update':offlineUpdate?'Search this project':privateTable?'Run table on this Mac':intent?'Review follow-ups on this Mac':usingPlan?direct.ready?'Send to ChatGPT':'Review sharing':chatting?'Ask about progress':useLocal?custom?'Ask with Custom':'Ask Gemma on this Mac':!work?'Start project':ask?'Review request':'Continue'
+  const placeholder=offlineUpdate?'Add a short update or ask about project records…':chatting?'Ask about progress or a term…':!work||useLocal||usingPlan?'Message Planetary…':ask?'What would you like help with?':'Ask about your records or add a next step…'
 
   async function chatGPT(){
     if(!info||local.running||busy||connected)return
@@ -277,9 +292,9 @@ export function MacWorkspace(props:Props){
       setDrafts(d=>d[key]===text?{...d,[key]:''}:d)
     }
   }
-  async function submit(){
+  async function submit(mode:ChatSend['mode']='continue'){
     const value=oneLine(text)
-    if(!value||busy||page==='createTool'&&value==='Build a reusable tool that')return
+    if(!value||busy||submitted||document.hidden||page==='createTool'&&value==='Build a reusable tool that')return
     if(repeat.pending||heldRange)return
     if(shortcut){
       await repeat.run(shortcut,text,()=>setDrafts(d=>d[key]===text?{...d,[key]:''}:d))
@@ -297,24 +312,30 @@ export function MacWorkspace(props:Props){
       if(await local.talk(value))edit('')
       return
     }
-    if(local.running)return
+    if(local.running||local.error)return
     more(false)
     if(custom&&!node?.enabled&&!connected){open('custom');return}
     if(cloud&&!usingPlan&&!connected){await chatGPT();return}
-    if(useLocal||usingPlan&&!work){
+    if(usingPlan&&mode==='continue'&&!direct.ready){direct.request();return}
+    if(useLocal||usingPlan){
       search('')
       clearTemporary()
       if(!work){
         if(await send({kind:'new',goal:value,criterion:''})){
           edit('')
           navigate('project')
-          setSubmitted({goal:value,cloud:!!usingPlan})
+          setSubmitted({goal:value,chat:usingPlan?{id:planning!.selected!.id,mode}:undefined})
         }
-      }else if(await local.ask(work.id,value))edit('')
+      }else{
+        const accepted=usingPlan?await direct.submit(value,mode):await local.ask(work.id,value)
+        if(accepted){
+          setDrafts(d=>d[key]===text?{...d,[key]:''}:d)
+          if(document.activeElement===document.body)field.current?.focus()
+        }
+      }
       return
     }
     if(!work)return act({kind:'new',goal:value,criterion:''})
-    if(usingPlan)return direct.submit()
     if(ask)return request(text.trim())
     if(saveUpdate){
       if(value.length>200){
@@ -348,7 +369,7 @@ export function MacWorkspace(props:Props){
         }
       }} autoComplete="off" spellCheck={false}
       maxLength={chatting?400:work?1200:600} onKeyDown={e=>{
-        if(e.key==='Enter'&&!e.nativeEvent.isComposing&&!e.shiftKey){e.preventDefault();void submit()}
+        if(e.key==='Enter'&&!e.nativeEvent.isComposing&&!e.shiftKey){e.preventDefault();if(!e.repeat)void submit()}
       }}/>
     <div className="row">
       <button className="icon" aria-label="Add context" title="Add context" onClick={()=>open(work?'context':'memory')}><Icon name="plus"/></button>
@@ -363,12 +384,13 @@ export function MacWorkspace(props:Props){
         <button aria-pressed={custom} disabled={local.running} title="Choose a model for each role" onClick={()=>open('custom')}>Custom</button>
       </ReplyChoice>}
       {!node&&roles.length>0&&<button className="quiet" aria-expanded={extras} onClick={()=>more(!extras)}>{ask?.label??'My records'}</button>}
-      <button className="privacy" title="Assistance & privacy" aria-label="Assistance & privacy" onClick={()=>open('access')}>
-        <Icon name="lock"/>{!node&&<span>{ask?'Review before sharing':'Private on this Mac'}</span>}
-      </button>
+      {usingPlan&&!shortcut&&!heldRange&&!privateTable&&!intent?direct.details:
+        <button className="privacy" title="Assistance & privacy" aria-label="Assistance & privacy" onClick={()=>open('access')}>
+          <Icon name="lock"/>{!node&&<span>{ask?'Review before sharing':'Private on this Mac'}</span>}
+        </button>}
       <div className="end send-actions">
         {stop}
-        {(!stop||chatting||intent)&&<button className="send" aria-label={action} title={action} disabled={!!heldRange||repeat.pending||!text.trim()||!intent&&(direct.reviewing||local.running&&!chatting)} onClick={submit}><Icon name="up"/></button>}
+        {(!stop||chatting||intent)&&<button className="send" aria-label={action} title={action} disabled={!!heldRange||repeat.pending||!!local.error&&!intent&&!shortcut&&!privateTable||!text.trim()||!intent&&(direct.reviewing||local.running&&!chatting)} onClick={()=>void submit()}><Icon name="up"/></button>}
       </div>
     </div>
     {!node&&extras&&roles.length>0&&<div className="btns">
@@ -390,7 +412,8 @@ export function MacWorkspace(props:Props){
     }}>Read {suggested.program.name} on this Mac</button></small>}
     {offlineUpdate&&!shortcut&&<small>{saveUpdate?oneLine(text).length>200?'Return saves this as a project document.':'Return saves a project note for 30 days. End with ? to search.':
       'Return searches your records.'}</small>}
-    {local.error&&<small role="alert">{local.error}</small>}
+    {local.error&&<small role="alert">{local.error} <button type="button" className="quiet"
+      onClick={async()=>{if(await send())local.reset()}}>Refresh conversation</button></small>}
     {pasteWarning&&<small role="alert">That paste would be cut off. Nothing was pasted. Use a smaller sample or run an approved tool in Actions.</small>}
     {heldRange?<small>No single active tool matches this range. Check the columns or open Tools &amp; apps. Nothing was sent.
       {(usingPlan||useLocal)&&<button className="quiet" onClick={()=>setNormal({project:key,text})}>{usingPlan?'Use ChatGPT instead':'Use chat instead'}</button>}
@@ -409,7 +432,7 @@ export function MacWorkspace(props:Props){
   const brand=<button className="brand" onClick={()=>navigate('today')}>Planetary</button>
   const now=new Date()
   const greeting=now.getHours()<12?'morning':now.getHours()<18?'afternoon':'evening'
-  const heading=page==='createTool'?'What should your tool do?':welcome?'What are we working on?':today?'Good '+greeting+(node?'':', Inés'):'What’s your next goal?'
+  const heading=page==='createTool'?'What should your tool do?':today?'Good '+greeting+(node?'':', Inés'):'What are we working on?'
   return <>
     <div className="mac-ui">
       {!panel&&<Status {...props}/>}

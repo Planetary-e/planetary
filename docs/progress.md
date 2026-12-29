@@ -1,5 +1,11 @@
 # Engineering progress
 
+## Alpha 12.1 · Build 1212 · Sending a message
+
+[ChatGPT setup](mac-app.md#optional-assistance) can now include the choice to continue conversations. A returning owner with a current check can enable it beside the message box without another sample. Only Send submits the draft. The lock opens sharing details. Cancelling first-use review no longer creates a project.
+
+The [composer rehearsal](../tests/eight-mac.cases.ts) used a scripted provider with the real project service. One Return started a new conversation after setup. A follow-up used the saved conversation after restart. Dropping the acknowledgement of an accepted request produced one submission and one visible answer. A rejected submission kept the draft through refresh. [Permission tests](../tests/eight-routing.cases.ts) rejected unrelated checks, unavailable approval and mismatched models. Live provider behavior and perceived effort on this build remain unmeasured.
+
 ## Alpha 12.1 · Finding a saved skill
 
 The Mac library separates ready, paused and retired installations. Filters use local status and counts. In the [browser rehearsal](../tests/eleven-ui.cases.ts) a repeated Print Workshop operation led to a suggested report question. Saving, enabling and forgetting the skill left the running total of 62 intact. The suggestion uses a name and a count. It does not infer a procedure from the owner's messages.

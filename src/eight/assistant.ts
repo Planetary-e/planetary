@@ -40,13 +40,14 @@ export type Command=
   | {op:'select',role:Responsibility,id:string}
   | {op:'undo'|'remove',role:Responsibility}
   | {op:'preview',role:Responsibility,id:string,phase:Phase|'project',brief?:string}
-  | {op:'approve',ticket:string,approved:true,own?:true,publicOnly?:true,allowance?:true}
+  | {op:'approve',ticket:string,approved:true,conversation?:string,own?:true,publicOnly?:true,allowance?:true}
+  | {op:'allowConversation',id:string,approved:true,own:true,allowance:true}
   | {op:'pauseChat'}
   | {op:'feedback',at:number,outcome:'helped'|'wrong'}
 export type AssistAction={kind:'assist',request:Command}
 export type Preview={project?:string,agent?:keyof typeof roleTasks,roleCheck?:keyof typeof roleTasks,enableChat?:true,resource:Resource,role:Responsibility,phase:Trial['phase'],text:string,ticket:string,until:number}
 export type Approval=Extract<Command,{op:'approve'}>
-export type Reply={message?:string,link?:string,preview?:Preview,result?:{text:string,at:number,source:Source}}
+export type Reply={offerConversation?:string,conversationReady?:true,message?:string,link?:string,preview?:Preview,result?:{text:string,at:number,source:Source}}
 const duration=120000
 function resource(source:Source,model:string,scope:string,name:string):Resource{
   const id=createHash('sha256').update(JSON.stringify([qualificationVersion,source,model,scope])).digest('hex')
@@ -175,12 +176,16 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
       canAttach:!!setup.macConnection&&chat===own&&auth.state==='disconnected'&&!auth.accounts?.length,
       device,server:server?.address,auth,resources:all,roles}
   }
-  function enableChat(r:Resource){
+  function canRemember(){
+    const {share,categories}=config.prefs
+    return !unavailable&&share!=='public'&&(share!=='categories'||Object.values(roleTasks).every(task=>categories.includes(task)))
+  }
+  function enableChat(r:Resource,remember=false){
     const prefs=planningPreferences()
     requireThat(r.source==='chatgpt'&&evidence(r,'planning',prefs).usable)
     const before=config.routes.planning
     const planning=before?.id===r.id?before:{id:r.id,previous:before?.id,version:(before?.version??0)+1}
-    save({...config,localAgent:false,custom:undefined,macChat:true,ready:true,routes:{...config.routes,planning}})
+    save({...config,localAgent:false,custom:undefined,macChat:true,ready:true,...(remember&&{agentModel:r.id}),routes:{...config.routes,planning}})
   }
   function preview(resource:Resource,role:Responsibility,phase:Trial['phase'],text:string,view:ObjectiveView,enableChat?:true){
     requireThat(Buffer.byteLength(text)<=(config.macChat&&phase==='project'&&resource.source==='chatgpt'?24576:4096))
@@ -447,7 +452,7 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
         const best=checked.find(r=>r.id===routes.planning?.id)??checked[0]
         if(best){
           enableChat(best)
-          return {}
+          return !config.agentModel&&canRemember()?{offerConversation:best.id}:{}
         }
         // Never run a qualification request on selection. Show a single
         // fictional check with the same one-use approval as a project brief.
@@ -468,6 +473,13 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
         const next=id?{id,previous:cmd.op==='select'?before?.id:undefined,version:(before?.version??0)+1}:undefined
         save({...config,macChat:cmd.role==='planning'?undefined:config.macChat,ready:true,routes:{...routes,[cmd.role]:next}})
         return {}
+      }
+      case 'allowConversation':{
+        requireThat(cmd.approved===true&&cmd.own===true&&cmd.allowance===true&&canRemember()&&
+          config.macChat&&routes.planning?.id===cmd.id&&resources().some(r=>r.id===cmd.id&&
+          r.source==='chatgpt'&&evidence(r,'planning').usable),'Choose ChatGPT again to check your connection.')
+        save({...config,agentModel:cmd.id})
+        return {conversationReady:true}
       }
       case 'pauseChat':
         save({...config,agentModel:undefined})
@@ -496,6 +508,12 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
       case 'approve':{
         requireThat(prior&&prior.ticket===cmd.ticket&&cmd.approved===true&&Date.now()>=issued&&performance.now()<deadline&&Date.now()<prior.until,'Review this request again.')
         const {resource:r,role,phase,text}=prior
+        // Explicit opt-in during the Mac's fictional check. Never apply a test
+        // approval, role check or public-only request to future conversations.
+        const remember=cmd.conversation!==undefined
+        if(remember)requireThat(canRemember()&&prior.enableChat===true&&phase==='onboarding'&&
+          role==='planning'&&r.source==='chatgpt'&&cmd.conversation===r.id&&cmd.own===true&&
+          cmd.allowance===true)
         const active=resources().find(x=>x.id===r.id)
         if(phase==='project'||projectCheck)requireThat(view.current&&!view.current.closed&&
           (phase!=='project'||prior.project===view.current.id),'Open the original project and review this request again.')
@@ -524,7 +542,7 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
           if(phase!=='project')item.grade=grade(role,answer.text,phase)
           else result={text:answer.text,at,source:r.source}
         }catch(error){if(error instanceof ProjectLimit)throw error;item.failed=true}
-        if(prior.agent||prior.roleCheck)signal.throwIfAborted()
+        if(remember||prior.agent||prior.roleCheck)signal.throwIfAborted()
         item.ms=Date.now()-at
         // The size of the activity list must not decide when a long run
         // loses its current model checks or forgets owner feedback.
@@ -542,8 +560,8 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
         }
         save({...config,log:recent})
         if(prior.enableChat&&item.grade?.pass&&evidence(r,role,planningPreferences()).usable){
-          enableChat(r)
-          return {message:'ChatGPT subscription is ready.'}
+          enableChat(r,remember)
+          return remember?{conversationReady:true}:{message:'ChatGPT subscription is ready.'}
         }
         if(prior.enableChat&&!item.failed)return {message:'ChatGPT did not pass the required checks. Your previous choice is unchanged.'}
         return {result,message:item.failed?'No usable reply. Check access and allowance, retry or continue manually. No other service was tried.':

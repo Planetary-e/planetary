@@ -1,5 +1,7 @@
 # Reproducible evaluation
 
+**Mac conversation setup.** With model flags unset, run `npm run build` then `node --experimental-transform-types --test tests/eight-mac.cases.ts tests/eight-routing.cases.ts`. Check one Return per ordinary turn after setup, zero drafts sent during setup, no new project on cancellation, zero duplicate sends on a lost acknowledgement and no continuing grant from a failed, unrelated or public-only check. Fixtures measure interaction steps and requests. Human effort and live latency remain unmeasured.
+
 **Personal skills v1.** Run `node --experimental-transform-types --test tests/twelve-{personal-abuse,qualified,portable}.cases.ts` and the [Mac journey](../tests/eleven-ui.cases.ts) in `npm run test:alpha:11`. Check independent answers, rejected inputs, loss of project state, mistaken grants and recovery after reversal. [Decision 146](../docs/decisions/146-personal-skills.md) describes the scope. Human effort remains unmeasured.
 
 For [Native companion v3](../docs/project-homes.md) run `bash scripts/seven-mobile-check.sh --projects` and `node --test tests/twelve-phone*.cases.ts` after building the web workspace. Check Mac selection and revocation, cancellation and resumed host results, independent offline writes, stale revisions, cross-store disclosure and refusal of implicit upgrades. Distinguish synthetic pairing from physical access.

@@ -30,23 +30,37 @@ export function useNodeAgent(node?:NodeSession){
       body:JSON.stringify({revision:node.revision,expires:node.expires??null,command:{kind:'prepare'}})
     }).catch(()=>{})
   }
-  async function update(command?:object){
+  async function update(command?:{kind:string,project?:string,message?:string,[key:string]:unknown}){
     if(!node||posting)return false
     const {revision,token,expires}=node
     const id=++generation.current
     if(command)post(true)
+    const headers={authorization:'Bearer '+token,'x-planetary-revision':revision,'content-type':'application/json'}
+    async function read(write?:typeof command){
+      const response=await fetch('/api/agent',{method:write?'POST':'GET',cache:'no-store',credentials:'omit',
+        redirect:'error',signal:AbortSignal.timeout(6000),headers,
+        body:write?JSON.stringify({revision,expires:expires??null,command:write}):undefined})
+      if(!response.ok)return undefined
+      return response.json()
+    }
     try{
-      const response=await fetch('/api/agent',{method:command?'POST':'GET',cache:'no-store',credentials:'omit',
-        redirect:'error',signal:AbortSignal.timeout(6000),
-        headers:{authorization:'Bearer '+token,'x-planetary-revision':revision,'content-type':'application/json'},
-        body:command?JSON.stringify({revision,expires:expires??null,command}):undefined})
-      if(!response.ok)throw Error()
-      const data=await response.json()
+      let data
+      try{data=await read(command)}
+      catch{
+        // A dropped acknowledgement can hide a successful send. Check once
+        // using the same revision. Do not replay a possibly billable request.
+        if(command?.kind!=='ask'||id!==generation.current)throw Error()
+        data=await read()
+        if(!data?.job||data.job.id===job?.id||data.job.project!==command.project||
+           data.job.message!==command.message)throw Error()
+      }
+      if(!data)throw Error()
       if(id!==generation.current)return false
       show({revision,agentModel:data.agentModel,job:data.job,thread:data.thread})
       return true
     }catch{
-      if(id===generation.current)show({revision,job:command?job:undefined,error:'Couldn’t confirm the node’s state. Refresh before trying again.'})
+      if(id===generation.current)show({revision,job:command?job:undefined,
+        error:command?.kind==='ask'?'Couldn’t confirm delivery. Check the conversation before sending again.':'Couldn’t update the conversation.'})
       return false
     }finally{if(command)post(false)}
   }
@@ -67,7 +81,7 @@ export function useNodeAgent(node?:NodeSession){
     document.addEventListener('visibilitychange',visibility)
     return ()=>{clearInterval(poll);clearTimeout(timer);window.removeEventListener('planetary-reopen',reopen);document.removeEventListener('visibilitychange',visibility)}
   },[node?.revision,job?.id,job?.until,job?.talkerMs,sideBusy,running,posting])
-  return {job,prepare,agentModel:latest&&'agentModel' in latest?latest.agentModel:undefined,thread:latest&&'thread' in latest?latest.thread:undefined,running:running||posting,canTalk:canTalk&&!posting,
+  return {job,prepare,reset:()=>{generation.current++;show(undefined)},agentModel:latest&&'agentModel' in latest?latest.agentModel:undefined,thread:latest&&'thread' in latest?latest.thread:undefined,running:running||posting,canTalk:canTalk&&!posting,
     talk:(message:string)=>update({kind:'aside',approved:true,id:job?.id,message}),error:latest&&'error' in latest?latest.error:undefined,
     ask:(project:string,message:string,chat?:ChatSend)=>update({kind:'ask',chat,approved:true,project,message,previous:job?.id??null}),
     approve:(approval:Approval)=>update({kind:'release',id:job?.id,approval}),

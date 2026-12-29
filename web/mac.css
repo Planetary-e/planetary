@@ -264,10 +264,16 @@
   .role-choice{grid-template-columns:minmax(0,1fr)}
   .mac-ui .provider-choice button{font-size:12px;gap:4px;padding-inline:3px}
 }
-.mac-ui .chat-send{font-size:13px;color:var(--quiet);margin:10px 4px 1px;line-height:1.45;overflow-wrap:anywhere}
+.mac-ui .chat-detail,.mac-ui .chat-check{font-size:13px;color:var(--quiet);line-height:1.45;overflow-wrap:anywhere}
+.mac-ui .chat-detail>summary{list-style:none;padding:6px;cursor:pointer;display:flex;align-items:center;gap:8px;border-radius:8px}
+.mac-ui .chat-detail>summary .i{width:15px;height:15px}
+.mac-ui .chat-detail[open]>summary:after{content:"What’s shared?"}
+.mac-ui .chat-detail>summary::-webkit-details-marker{display:none}
+.mac-ui .chat-detail[open]{order:4;flex-basis:100%;padding:8px;border-top:1px solid var(--hair)}
+.mac-ui .chat-detail[open] p,.mac-ui .chat-detail[open] button{margin:5px 0}
+.mac-ui .chat-detail>summary:hover{background:var(--mist)}
 .mac-ui .chat-line{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
-.mac-ui .chat-detail[open]{width:100%}
-.mac-ui .chat-detail summary,.mac-ui .chat-send a,.mac-ui .chat-send button:not(.cta){color:var(--action-ink);font-weight:550;cursor:pointer}
+.mac-ui .chat-detail[open] summary,.mac-ui .chat-check a,.mac-ui .chat-detail button{color:var(--action-ink);font-weight:550;cursor:pointer}
 .mac-ui .chat-detail pre{font:inherit;white-space:pre-wrap;max-height:14vh;overflow:auto;background:var(--mist);padding:10px;border-radius:10px}
 .mac-ui .chat-check{border-top:1px solid var(--hair);margin-top:10px;padding-top:10px;color:var(--ink)}
 .mac-ui .chat-check p{margin-bottom:6px}

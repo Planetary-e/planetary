@@ -9,13 +9,27 @@ const primary='button button-primary',secondary='button button-secondary'
 type Send=(action:AssistAction|{kind:'addTask',text:string})=>void
 type Props={personal?:boolean,compact?:boolean,info:Assistance,reply?:Reply,send:Send,work?:ObjectiveView['current'],connected:boolean}
 const place={device:'This computer',server:'Personal server',chatgpt:'Using ChatGPT plan'}
-export function Review({preview:p,ask,publicOnly}:{preview:NonNullable<Reply['preview']>,ask:(c:Command)=>void,publicOnly:boolean}){
+export function Review({preview:p,ask,publicOnly,offerChat}:{offerChat?:boolean,preview:NonNullable<Reply['preview']>,ask:(c:Command)=>void,publicOnly:boolean}){
   const [rights,setRights]=useState(false),[limit,setLimit]=useState(false)
   const {source,name}=p.resource
+  if(p.enableChat)return <section className="eight-review">
+    <h3>Connect {name}</h3>
+    <p>Check ChatGPT with one sample using your allowance. Your draft stays here.</p>
+    <details><summary>See the sample</summary><pre>{p.text}</pre></details>
+    {offerChat&&<p>For future messages on this Mac, ChatGPT receives your own text and recent replies from the same project. Each message can use several requests. You can turn this off anytime.</p>}
+    <label><input type="checkbox" checked={limit} onChange={e=>setLimit(e.target.checked)}/>
+      I use a personal plan with app credits off and Planetary’s limit below 100%. <Usage/></label>
+    <div className="eight-actions">
+      {offerChat&&<button className={primary} disabled={!limit} onClick={()=>ask({op:'approve',ticket:p.ticket,
+        approved:true,own:true,allowance:true,conversation:p.resource.id})}>Check and use ChatGPT</button>}
+      <button className={offerChat?secondary:primary} disabled={!limit}
+        onClick={()=>ask({op:'approve',ticket:p.ticket,approved:true,allowance:true})}>Approve once</button>
+      <button className={secondary} onClick={()=>ask({op:'status'})}>Cancel</button>
+    </div>
+  </section>
   return <section className="eight-review">
     <h3>{p.agent?roleNames[p.agent]:p.roleCheck?'Fictional test for '+roleNames[p.roleCheck]:p.phase==='project'?'Your request':'Fictional test'} · {name}</h3>
     {p.roleCheck&&<p>Test this model with a fictional example before assigning it. This uses allowance and sends no project information.</p>}
-    {p.enableChat&&<p>Planetary needs one fictional check before using this subscription. This uses allowance. Your project stays here. If it passes, each project message will still need your approval.</p>}
     {source==='chatgpt'&&<small>Keep this window open until the reply arrives. Closing it can discard the answer and still use your allowance.</small>}
     <p>{place[source]} · One response. {source!=='device'?'The service receives the text below and connection metadata. Removing names may still leave clues.':'No text leaves this computer.'}</p>
     <pre>{p.text}</pre>
@@ -74,7 +88,7 @@ export function Welcome({personal,compact,info,reply,work,send,connected}:Props)
       <button className={secondary} onClick={()=>{open(!settings);set(config.prefs);choose('');if(reply)ask({op:'status'})}}>{settings?'Back to my work':'Assistance & privacy'}</button></div>}
     {info.unavailable&&<p role="alert">Your saved assistance settings could not be opened. AI is off. Saving replaces these settings.</p>}
     {reply?.message&&<p role="status">{reply.message}</p>}
-    {reply?.preview?<Review key={reply.preview.ticket} preview={reply.preview} ask={ask} publicOnly={config.prefs.share==='public'&&reply.preview.resource.source!=='device'}/>:
+    {reply?.preview?<Review offerChat={personal&&config.prefs.share!=='public'&&config.prefs.share!=='categories'} key={reply.preview.ticket} preview={reply.preview} ask={ask} publicOnly={config.prefs.share==='public'&&reply.preview.resource.source!=='device'}/>:
     reply?.result?<Proposal key={reply.result.at} result={reply.result} send={send}/>:setup?<>
       {simple?<section>
         <h3>{config.custom?'Custom':config.macChat?'ChatGPT':(config.localAgent??!config.ready)&&device.local.includes('gemma')?'Local AI':'AI is off'}</h3>
