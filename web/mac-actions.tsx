@@ -1,5 +1,5 @@
 import type {Choices} from './mac-repeat.tsx'
-import {SoftwarePanel} from './mac-software.tsx'
+import {download,ReviewedAppFile,SoftwarePanel} from './mac-software.tsx'
 import type {PersonalRule} from '../src/eight/designed-reader.ts'
 import {useEffect,useImperativeHandle,useRef,useState,type Ref} from 'react'
 import {createPortal} from 'react-dom'
@@ -33,6 +33,8 @@ export function ProjectActions({showChoices,entry,closeTool,openTable,showWordin
   const [list,set]=useState<List>()
   const [mode,choose]=useState<Proposal>()
   const [error,warn]=useState('')
+  const [notice,notify]=useState<{token:string,message:string}>()
+  const result=notice&&notice.token===list?.token&&<p role="status">{notice.message}</p>
   const [access,showAccess]=useState<{project:string,url:string}>()
   const launch=access?.project===project&&<section className="project-sheet" role="status">
     <strong>Independent copy running</strong>
@@ -56,7 +58,7 @@ export function ProjectActions({showChoices,entry,closeTool,openTable,showWordin
   const headers={authorization:'Bearer '+node.token,'x-planetary-revision':node.revision,'content-type':'application/json'}
   async function load(command?:object,token=mode?consent.current:list?.token){
     const seq=++stamp.current
-    if(command){wait(true);warn('')}
+    if(command){wait(true);warn('');notify(undefined)}
     try{
       const response=await fetch('/api/execution',{method:command?'POST':'GET',headers,credentials:'omit',
         redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6000),
@@ -83,16 +85,14 @@ export function ProjectActions({showChoices,entry,closeTool,openTable,showWordin
       }
     }finally{if(command)wait(false)}
   }
-  function download(name:string,blob:Blob){
-    const a=document.createElement('a')
-    a.download=name
-    const url=URL.createObjectURL(blob)
-    a.href=url
-    a.click()
-    setTimeout(()=>URL.revokeObjectURL(url),30000)
-  }
   async function runSoftware(software:SoftwareAction,token:string){
     const data=await load({op:'software',software,approved:true},token)
+    if(data&&dialog.current?.open){
+      const message=software.kind==='preserve'?'Personal app saved. Open the blank copy in Project actions.':
+        software.kind==='check'?'The app passed all local checks.':
+        software.kind==='teachReport'?(software.phrase?'Question saved.':'Question removed.')+' Reports are off until you allow them again.':''
+      if(message)notify({token:data.current.token,message})
+    }
     if(software.kind==='exportApp'&&data?.blank&&dialog.current?.open)
       download('planetary-app.json',new Blob([data.blank],{type:'application/json'}))
     if(software.kind==='launchApp'&&data?.blank)showAccess({project,url:data.blank})
@@ -148,6 +148,7 @@ export function ProjectActions({showChoices,entry,closeTool,openTable,showWordin
   function openActions(){
     set(undefined)
     warn('')
+    notify(undefined)
     consent.current=undefined
     dialog.current?.showModal()
     return load()
@@ -267,6 +268,7 @@ export function ProjectActions({showChoices,entry,closeTool,openTable,showWordin
           <button disabled={busy} aria-label="Close tool" onClick={()=>dialog.current?.close()}><SymbolIcon name="close"/></button>
         </div>
         {launch}
+        {result}
         {error?<p role="alert">{error}</p>:!list?<p>Opening tool…</p>:!current?<p>This version is no longer available.</p>:
           <fieldset disabled={busy} className="interaction ob ob-column">
             {entry.kind==='software'&&list.software&&<SoftwarePanel daily={node.daily} key={list.token} book={list.software} selected={entry.id} guest={list.guest} draft={insert?useResult:undefined}
@@ -287,6 +289,7 @@ export function ProjectActions({showChoices,entry,closeTool,openTable,showWordin
           <button disabled={busy} aria-label="Close actions" onClick={()=>dialog.current?.close()}><SymbolIcon name="close"/></button>
         </div>
         {launch}
+        {result}
         {error&&<p role="alert">{error}</p>}
         <fieldset disabled={busy||!list} className="interaction ob ob-column">
           {followView?list?.follow?<Follow key={list.token} view={list.follow} intent={followView.intent}
@@ -325,6 +328,7 @@ export function ProjectActions({showChoices,entry,closeTool,openTable,showWordin
               <button onClick={()=>select(kind,kind==='outreach'?seed:'')} key={kind}>{names[kind]}</button>)}</div>
             {list?.software&&<SoftwarePanel daily={node.daily} key={'software-'+list.token} book={list.software} guest={list.guest} draft={insert?useResult:undefined}
               act={software=>void runSoftware(software,list.token)}/>}
+            {list&&<ReviewedAppFile key={'reviewed-'+list.token} act={software=>void runSoftware(software,list.token)}/>}
             {list?.sheet&&<SheetPanel key={list.token} view={list.sheet} act={sheet=>void analyze(sheet,list.token)}/>}
             {!node.daily&&!jobs.length&&!list?.software&&!list?.sheet?.offer&&!list?.sheet?.active&&<p>Look up public sources, send an approved message or set work aside for later. Results stay on this Mac for up to seven days.</p>}
             {list?.quick&&<details className="project-limits">

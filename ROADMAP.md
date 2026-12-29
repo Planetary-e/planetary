@@ -1,5 +1,7 @@
 # Product roadmap · Network first
 
+**Alpha 12.1.** Test [personal software](docs/alpha-12-1.md) across ordinary use, repair, withdrawal and clean recovery. Expand independent qualification beyond the public examples only with evidence for safe detachment and useful selection.
+
 **One application across devices.** Deliver [independent phone projects and remote project control](docs/decisions/143-project-homes.md) together. First prove an interrupted Mac task can be resumed inside Planetary and a local project remains usable with its host disconnected. Then validate real enrollment, revocation and phone recovery before personal deployment. Extend conversations, knowledge, tools and agents against shared behavior tests. Track gaps in [project coverage](docs/project-homes.md).
 
 **First daily outcomes.** Prioritize directing development from the owner's phone and working with developers through useful public contributions to Planetary and Resonance. Measure one task completed from a real phone with a reviewed change and reproducible test, then one developer receiving a useful request and returning feedback without registration. Neither is established by a draft or local helper. Keep real outreach and physical remote access off pending their respective approvals. See the [Mac handoff](docs/alpha-12.md#work-with-developers).

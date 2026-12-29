@@ -277,7 +277,7 @@ export function firstStore(name:string,clock=Date.now,personalNode=false,daily=f
           db.exec('BEGIN IMMEDIATE')
           try{
             write(owner,notes,tools,study,next.workspace,null)
-            execution.save({jobs:[],stamp:clock(),shelves:next.shelves,...(next.books.length&&{books:next.books}),...localAccounts(next.limits)})
+            execution.save({jobs:[],stamp:clock(),shelves:next.shelves,...(next.assets&&{assets:next.assets}),...(next.books.length&&{books:next.books}),...localAccounts(next.limits)})
             stamps.save({})
             db.exec('COMMIT')
           }catch(error){db.exec('ROLLBACK');throw error}

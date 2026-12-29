@@ -1,5 +1,7 @@
 # Planetary vocabulary
 
+[Personal skills v1 and Maintainer v1](decisions/146-personal-skills.md) live on the owner node. A skill describes how and when to use a tool. An app presents operations. A protocol coordinates independent parties. The Maintainer tests, measures and flags problems. It cannot grant access, rewrite software or delete data autonomously. Track correct report selection, unauthorized runs, check latency and records lost on revision.
+
 [Toolsmith discovery v1 and Tools & apps v1](decisions/130-tool-library.md) connect recurring requests to reviewed programs. The Doer proposes, the host replays and the owner decides. Measure useful proposals, unnecessary ones, performance on new inputs and disclosure between projects.
 
 [Monty adapter v1](decisions/129-python-tools.md) executes owner-only Python tools in WebAssembly. Toolsmith can propose them. The host enforces input, storage, resource and project limits. Measure complete tools, replay time, failed runs and disclosures in [EXP-156](experiments/EXP-156.md).

@@ -75,7 +75,7 @@ function trial(t:import('node:test').TestContext){
     rmSync(join(root,'lost'),{recursive:true})
     return {archive,code,id,project:row.id}
   }
-  return {clock,advance:(ms:number)=>now+=ms,open,close,snapshot}
+  return {loseFirst:()=>rmSync(join(root,'first-machine'),{recursive:true}),clock,advance:(ms:number)=>now+=ms,open,close,snapshot}
 }
 
 test('Lost device · file and separate code restore only eligible public data into an empty installation',async t=>{
@@ -533,4 +533,81 @@ test('EXP-174 · unfinished Astra apps resume after a full store restart and enc
     assert.match((await run(first,'preview',{issue:'px-413',minutes:2})).text,/already in the queue/)
     assert.equal(result(first).state.pending,null)
   }finally{await queue.close()}
+})
+
+test('Personal skill · remove source, lose the whole computer, revalidate and undo against the latest records',async t=>{
+  const {open,close,advance,clock,loseFirst}=trial(t)
+  const {emergentApp}=await import('./emergent-app.ts')
+  const {startInput}=await import('../src/tools/application.ts')
+  const book=open('first-machine')
+  const state=await change(book.workspace()!,{kind:'new',goal:'Fictional studio hours',criterion:''},clock(),new AbortController().signal)
+  const project=state.selected!
+  const thread=[0,1,2].map(n=>({source:'chatgpt' as const,at:clock(),message:'Only in original '+n,answer:'Receipt '+n,route:'no-transfer'}))
+  const last=Object.assign(thread[2],{work:{kind:'answer' as const,actions:['reviewed','built','reviewed'] as ('reviewed'|'built')[]}})
+  state.goals[0].thread=thread
+  book.saveWorkspace(state)
+  const start=(store:typeof book)=>execution({daily:true,clock,state:()=>store.workspace()!,storage:store.executionStore(),
+    roles:()=>undefined,available:()=>true})
+  let q=start(book)
+  t.after(()=>q.close())
+  const send=async(software:import('../src/eight/software.ts').SoftwareAction)=>q.change({
+    project,token:q.snapshot().token,op:'software',software,approved:true})
+  const app=()=>q.snapshot().software!.personal![0]
+  q.proposeTool(project,last,{...emergentApp(0),learnedFrom:thread.slice(0,2).map(fingerprint)})
+  const original=q.snapshot().software!.offer!.id
+  await send({kind:'adopt',id:original})
+  await send({kind:'run',id:original,input:startInput})
+  const entry=(id:string,shifts:number,used:number)=>send({kind:'run',id,input:{action:'add',values:JSON.stringify({shifts,used})}})
+  await entry(original,21,0)
+  await send({kind:'preserve',id:original})
+  const {id,installed:copy}=app()
+  assert(copy&&copy!==original)
+  state.goals[0].thread=[]
+  book.saveWorkspace(state)
+  advance(9*24*hour)
+  const active=()=>q.snapshot().software!.active!
+  assert.equal(active().id,copy)
+  assert(!active().result)
+  assert.equal(q.library().length,1)
+  await send({kind:'run',id:copy,input:startInput})
+  await entry(copy,4,3)
+  await send({kind:'repair',id})
+  assert.match(active().result!.text,/Shifts to clear overdraft: 5/)
+  await send({kind:'teachReport',id,phrase:'What is left for me?'})
+  await send({kind:'allowReport',id})
+  const ask=()=>send({kind:'report',id:copy,message:'What is left for me?'})
+  await ask()
+  const {archive,code}=book.portableBackup()
+  assert.equal(book.recoveryState().portable?.edited,false)
+  const data=openSnapshot(archive,code) as {version:number,assets:import('../src/eight/personal.ts').Asset[]}
+  assert.equal(data.version,3)
+  assert(!/Only in original|no-transfer|reportUntil/.test(JSON.stringify(data)))
+  await q.close()
+  close(book)
+  loseFirst()
+  const clean=open('replacement-machine')
+  const changed=structuredClone(data)
+  changed.assets[0].program.code+=' '
+  const bad=publicSnapshot(changed)
+  assert.throws(()=>clean.reviewBackup(bad.archive,bad.code))
+  const review=clean.reviewBackup(archive,code)
+  assert('tools' in review&&review.tools===1)
+  clean.restore(archive,code,review.review)
+  q=start(clean)
+  assert(app().restored&&app().rollback&&app().id===id&&!active().reportUntil)
+  await assert.rejects(ask())
+  await assert.rejects(entry(copy,1,0))
+  await send({kind:'check',id})
+  assert(app().restored)
+  await send({kind:'resumePersonal',id})
+  await assert.rejects(ask())
+  await entry(copy,2,0)
+  assert.match(active().result!.text,/Shifts to clear overdraft: 3/)
+  await send({kind:'rollbackPersonal',id})
+  assert.equal(app().version,1)
+  assert.match(active().result!.text,/Full shifts: 6/)
+  assert.doesNotMatch(active().result!.text,/Shifts to clear overdraft/)
+  await send({kind:'allowReport',id})
+  const response=await ask()
+  assert(response&&'localResult' in response&&String(response.localResult).includes('Hours overdrawn: 1'))
 })

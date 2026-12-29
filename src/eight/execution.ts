@@ -1,3 +1,4 @@
+import {maintain,personalAction,personalView,prunePersonal,type Asset} from './personal.ts'
 import {applicationPackage} from '../tools/application-package.ts'
 import {launchApp} from '../tools/application-launch.ts'
 import {screen,startInput} from '../tools/application.ts'
@@ -35,7 +36,7 @@ export type Task=
 type Phase='queued'|'running'|'paused'|'done'|'accepted'|'uncertain'|'failed'|'attention'|'cancelled'|'expired'
 type Job={id:string,project:string,task:Task,phase:Phase,at:number,due:number,until:number,deadline:number,reason?:string,
   seal:string,roles?:Assignments,mail?:string,receipt?:Receipt,steps:ProjectTurn[],sources?:Source[],calls:number,threadSize:number}
-type Ledger=Accounts & {quick?:{project:string,route:string,until:number}[],stamp:number,jobs:Job[],shelves?:Shelf[],books?:Book[],learning?:Learning[],holds?:{key:string,until:number}[]}
+type Ledger=Accounts & {assets?:Asset[],quick?:{project:string,route:string,until:number}[],stamp:number,jobs:Job[],shelves?:Shelf[],books?:Book[],learning?:Learning[],holds?:{key:string,until:number}[]}
 type Command={op:string,enabled?:boolean,token:string,project:string,approved?:true,limits?:Limits,task?:Task,due?:number,id?:string,
   software?:SoftwareAction,sheet?:SheetAction,target?:string,draft?:string,action?:Action,mode?:Mode,version?:string,raw?:string,decision?:'record'|'followup'|'declined'|'withdrawn',attachment?:boolean}
 type Host={daily?:boolean,chatRoute?:()=>string|undefined,state:()=>Workspace,roles:()=>Assignments|undefined,available:()=>boolean,
@@ -99,11 +100,15 @@ export function execution(host:Host){
   // Remove inputs and outputs if their project scope changes. Keep only a
   // non-content receipt for potentially dispatched mail.
   function reconcile(){
-    if(!ledger.quick?.length&&!ledger.shelves?.length&&!ledger.books?.length&&!ledger.learning?.length&&!ledger.jobs.length&&!ledger.holds?.length&&!ledger.budgets?.length)return
+    if(!ledger.assets?.length&&!ledger.quick?.length&&!ledger.shelves?.length&&!ledger.books?.length&&!ledger.learning?.length&&!ledger.jobs.length&&!ledger.holds?.length&&!ledger.budgets?.length)return
     const time=now(),state=host.state()
     let changed=resources.prune(state.goals.map(g=>g.id))
     const rollback=time<ledger.stamp
     if(guest&&(rollback||state.selected!==guest.project||inspect(state,guest.project,time)?.seal!==guest.seal))revokeGuest()
+    if(ledger.assets?.length){
+      if(!state.personal){delete ledger.assets;changed=true}
+      else if(prunePersonal(ledger.assets,new Set(state.goals.filter(g=>!g.closed).map(g=>g.id)),time,rollback))changed=true
+    }
     if(ledger.quick?.length){
       const size=ledger.quick.length
       ledger.quick=ledger.quick.filter(e=>state.personal&&!rollback&&time<e.until&&
@@ -243,7 +248,7 @@ export function execution(host:Host){
     return {project,local,sender,
       quick:route&&scope?{enabled:quick?.route===route,until:quick?.route===route?quick.until:undefined}:undefined,
       guest:guest&&structuredClone(guest.view),
-      software,
+      software:scope?personalView(ledger.assets??[],project!,software,now()):undefined,
       sheet:scope?sheetView(ledger.shelves?.find(x=>x.project===project)):undefined,
       follow:project&&(scope||book)?panel(book,sources,!scope):undefined,
       negotiation:scope||learned?{...review(learned),paused:!scope}:undefined,
@@ -341,7 +346,7 @@ export function execution(host:Host){
   function library(){
     reconcile()
     const time=now(),state=host.state()
-    const entries:{id:string,project:string,kind:'software'|'sheet',name:string,review:boolean,learned:boolean,runs:number,until:number,disabled?:boolean}[]=[]
+    const entries:{id:string,project:string,kind:'software'|'sheet',personal?:boolean,name:string,review:boolean,learned:boolean,runs:number,until:number,disabled?:boolean}[]=[]
     for(const shelf of ledger.shelves??[]){
       const project=shelf.project
       const scope=inspect(state,project,time)
@@ -355,6 +360,11 @@ export function execution(host:Host){
           learned:false,runs:sheet.runs,until:sheet.until})
       }
     }
+    for(const a of ledger.assets??[])for(const c of a.copies){
+      const scope=inspect(state,c.project,time)
+      if(scope&&scope.until>time)entries.push({project:c.project,review:false,kind:'software',personal:true,
+        id:c.id,name:a.program.name,disabled:a.status!=='ready',learned:false,runs:c.runs,until:Number.MAX_SAFE_INTEGER})
+    }
     return entries
   }
   // Local index only. No project names, stored rows, programs or prior
@@ -363,7 +373,7 @@ export function execution(host:Host){
     reconcile()
     const state=host.state()
     if(project!==state.selected||!inspect(state,project,now()))return []
-    return slots(ledger.shelves?.find(s=>s.project===project)?.software).flatMap(({active})=>
+    return slots(personalView(ledger.assets??[],project,structuredClone(ledger.shelves?.find(s=>s.project===project)?.software),now())).flatMap(({active})=>
       active&&!active.disabled?[{name:active.program.name,fields:active.program.fields,runtime:active.program.runtime}]:[])
   }
   function occupied(project:string,records=false){
@@ -500,6 +510,26 @@ export function execution(host:Host){
     requireThat(current()&&cmd.approved===true&&scope&&time<scope.until)
     const prior=ledger.shelves?.find(x=>x.project===cmd.project)
     const action=cmd.op==='software'?cmd.software:undefined
+    if(action&&personalAction(ledger.assets??[],cmd.project,action)){
+      const scopes=new Map<string,string>()
+      const access=(id:string)=>{
+        const local=inspect(host.state(),id,time)
+        if(!local||local.until<=time)return false
+        scopes.set(id,local.seal)
+        return true
+      }
+      const result=await maintain(ledger.assets??[],cmd.project,prior?.software,action,time,scope.until,access)
+      const live=snapshot(),end=now()
+      requireThat(!closed&&current()&&live.token===cmd.token&&live.project===cmd.project&&end>=time&&
+        end<Math.min(scope.until,result.deadline??Infinity)&&[...scopes].every(([id,seal])=>{
+          const eligible=inspect(host.state(),id,end)
+          return eligible&&end<eligible.until&&eligible.seal===seal
+        }),'Review the app again. Your project or permission changed.')
+      ledger.assets=result.assets
+      save()
+      requireThat(!result.error,'A local check failed. Review the app before continuing.')
+      return result.localResult?{...snapshot(),localResult:result.localResult}:snapshot()
+    }
     if(action?.kind==='launchApp'||action?.kind==='exportApp'){
       shape(action,action.kind==='launchApp'?'id,kind,timed':'id,kind')
       const tool=slots(prior?.software).find(s=>s.active?.id===action.id)?.active
@@ -955,6 +985,6 @@ export function execution(host:Host){
       version=randomUUID()
       reconcile()
     },
-    clear(){assist.stop();revokeGuest();refreshing?.abort();active?.control.abort();ledger.jobs=[];delete ledger.quick;delete ledger.holds;delete ledger.shelves;delete ledger.books;delete ledger.learning;delete ledger.budgets;save()},
+    clear(){assist.stop();revokeGuest();refreshing?.abort();active?.control.abort();ledger.jobs=[];delete ledger.assets;delete ledger.quick;delete ledger.holds;delete ledger.shelves;delete ledger.books;delete ledger.learning;delete ledger.budgets;save()},
     async close(){assist.stop();revokeGuest();closed=true;clearInterval(timer);refreshing?.abort();active?.control.abort();await busy}}
 }
