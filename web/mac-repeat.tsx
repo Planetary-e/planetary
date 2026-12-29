@@ -1,4 +1,4 @@
-import {reportMatch} from '../src/tools/skill-query.ts'
+import {libraryQuestion,reportMatch} from '../src/tools/skill-query.ts'
 import {useEffect,useState} from 'react'
 import {matchRoutine,matchRange} from '../src/tools/repeat.ts'
 import type {SoftwareBook} from '../src/eight/software.ts'
@@ -7,11 +7,13 @@ import type {NodeSession} from './mac-agent.tsx'
 export type Choices={project:string,token:string,software:SoftwareBook}
 export function localChoice(choices:Choices|undefined,project:string,text:string){
   if(!choices||choices.project!==project||!text.trim())return
+  if(libraryQuestion(text))return {tool:{id:'library',program:{name:'Tools & apps'},until:Date.now()+60000,reportUntil:undefined},
+    token:choices.token,project,kind:'libraryAnswer'}
   const book=choices.software
   const tools=[book,...book.others??[]].flatMap(s=>s.active&&!s.active.disabled&&!s.active.restored&&
     s.active.until>Date.now()?[s.active]:[])
   const report=reportMatch(tools,text,Date.now())
-  if(report)return {tool:report,token:choices.token,project,kind:'report'}
+  if(report)return {tool:report,token:choices.token,project,kind:report.personal?'report':'readSkill'}
   const routes=tools.flatMap(t=>t.automatic&&t.routine?[{id:t.id,name:t.program.name,pattern:t.routine.pattern,until:t.until}]:[])
   const match=matchRoutine(routes,text,Date.now())
   const ranges=tools.filter(t=>matchRange(t.program,text))
@@ -44,13 +46,13 @@ export function useRepeat(node:NodeSession|undefined,key:string){
       const result=await response.json()
       if(result.project!==project||typeof result.localResult!=='string')throw Error()
       show({project,token:result.token,software:result.software})
-      set({project,id:tool.id,name:tool.program.name,reportToken:kind==='report'?result.token:undefined,until:tool.reportUntil??tool.until,text:result.localResult,outside:result.outside})
+      set({project,id:tool.id,name:tool.program.name,reportToken:kind==='report'||kind==='readSkill'||kind==='libraryAnswer'?result.token:undefined,until:tool.reportUntil??tool.until,text:result.localResult,outside:result.outside})
       clear()
     }catch{warn('Couldn’t run this tool. Check its inputs and status. Nothing was sent to AI.')}
     finally{wait(false)}
   }
-  const visible=answer&&answer.project===key&&choices?.project===key&&(!answer.reportToken||answer.reportToken===choices.token)&&[choices.software,...choices.software.others??[]]
-    .some(s=>s.active?.id===answer.id&&!s.active.disabled)
+  const visible=answer&&answer.project===key&&choices?.project===key&&(!answer.reportToken||answer.reportToken===choices.token)&&(answer.id==='library'||[choices.software,...choices.software.others??[]]
+    .some(s=>s.active?.id===answer.id&&!s.active.disabled))
   return {choices,show,run,pending,result:visible?<section className="repeat-result" role="status">
     <button className="quiet" onClick={()=>set(undefined)}>Dismiss</button>
     <small>{answer.name} · On this Mac</small><p>{answer.text}</p>

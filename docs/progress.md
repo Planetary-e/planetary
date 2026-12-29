@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 12.1 · Project report skills
+
+[EXP-177](experiments/EXP-177.md) checked two combined project reports, restored unfinished edits and stopped reads on withdrawal. Five Studio balances matched ordinary arithmetic. Two inappropriate suggestions on sixteen questions support keeping approximate matches optional. No provider or real workspace participated.
+
 ## Alpha 12.1 · Build 1211 · Personal apps
 
 The [personal app workflow](alpha-12-1.md) passed a Chromium rehearsal with a scripted provider. The Studio report after a reload used no additional model call. In a separate [encrypted disaster test](../tests/twelve-portable.cases.ts) a reviewed blank copy survived source removal and nine simulated days, restored paused, then kept entries added after the upgrade through rollback. Independent QA found a saved question that could block backup after normalization. The host now checks the normalized form before saving. Only the two public EXP-176 programs and one developer revision qualify for detachment. No installed owner profile or live provider was used.

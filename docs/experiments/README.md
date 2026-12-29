@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-177](EXP-177.md) measures local report selection, read-only composition, repair and recovery. Seven relevant suggestions and two inappropriate ones on sixteen questions.
+
 [EXP-176](EXP-176.md) compares the original and revised harnesses on two unfamiliar recurring projects and a control. Both new unsolicited apps passed fresh execution checks.
 
 [EXP-175](EXP-175.md) checks unsolicited app discovery. Astra proposed one usable print-order view and no complete app across two recurring projects.

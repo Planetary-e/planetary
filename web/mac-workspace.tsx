@@ -1,3 +1,4 @@
+import {candidateReport} from '../src/tools/skill-query.ts'
 import {useRepeat,localChoice} from './mac-repeat.tsx'
 import {ToolLibrary} from './mac-library.tsx'
 import {followIntent,type FollowOpen} from './mac-follow.tsx'
@@ -135,6 +136,8 @@ export function MacWorkspace(props:Props){
   const repeat=useRepeat(node,key)
   const shortcut=work&&node&&!connected&&!work.closed&&!onHold(work)&&!intent&&!bypass&&!simulator&&!direct.reviewing&&!local.running?
     localChoice(repeat.choices,key,text):undefined
+  const suggested=!shortcut&&!intent&&!bypass&&!connected&&!simulator&&work&&!work.closed&&!onHold(work)&&
+    !direct.reviewing&&!local.running&&repeat.choices?.project===key?candidateReport(repeat.choices.software,text,Date.now()):undefined
   const privateTable=node&&work&&!connected&&!work.closed&&numericTable(text)
   // Never reinterpret a failed or ambiguous spreadsheet match as a chat send.
   const heldRange=work&&node&&!connected&&!simulator&&!bypass&&!shortcut&&!privateTable&&text.includes('\t')&&text.includes('\n')
@@ -380,7 +383,12 @@ export function MacWorkspace(props:Props){
           onClick={()=>keep('step')}>Add next step</button>
         <button className="quiet" type="button" onClick={()=>keep('decision')}>Save decision · 1 year</button>
       </div>}
-    {offlineUpdate&&<small>{saveUpdate?oneLine(text).length>200?'Return saves this as a project document.':'Return saves a project note for 30 days. End with ? to search.':
+    {suggested&&<small><button type="button" className="quiet" disabled={repeat.pending} onClick={()=>{
+      const phrase=suggested.questions![0]
+      const choice=localChoice(repeat.choices,key,phrase)
+      if(choice?.tool.id===suggested.id)void repeat.run(choice,phrase,()=>{})
+    }}>Read {suggested.program.name} on this Mac</button></small>}
+    {offlineUpdate&&!shortcut&&<small>{saveUpdate?oneLine(text).length>200?'Return saves this as a project document.':'Return saves a project note for 30 days. End with ? to search.':
       'Return searches your records.'}</small>}
     {local.error&&<small role="alert">{local.error}</small>}
     {pasteWarning&&<small role="alert">That paste would be cut off. Nothing was pasted. Use a smaller sample or run an approved tool in Actions.</small>}

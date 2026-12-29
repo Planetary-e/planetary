@@ -3,7 +3,7 @@ import {hour,requireThat} from '../policy.ts'
 import {shape} from '../tools/contract.ts'
 import {digest} from '../tools/runner.ts'
 import {profile,qualify,repair} from '../tools/qualified-app.ts'
-import {question,reportMatch} from '../tools/skill-query.ts'
+import {question,reportMatch,libraryQuestion} from '../tools/skill-query.ts'
 import {eventInput,startInput} from '../tools/application.ts'
 import {checkStored,execute,transition,type Definition,type Result} from '../tools/software.ts'
 import {slots,type Instance,type SoftwareAction,type SoftwareBook} from './software.ts'
@@ -81,10 +81,10 @@ function attach(a:Asset,project:string){
   requireThat(a.status==='ready'&&a.copies.length<48&&!a.copies.some(c=>c.project===project))
   a.copies.push({id:randomUUID(),project,runs:0,ms:0})
 }
-function teach(phrase:string){
+export function teach(phrase:string){
   requireThat(typeof phrase==='string'&&phrase.length<=100&&/^[\p{L}][\p{L} '’\-]{5,98}\??$/u.test(phrase))
   const q=question(phrase)
-  requireThat(q.length>=6&&q.length<=99&&/^[\p{L}][\p{L} '’\-]+$/u.test(q),'Choose a question of 6 to 99 letters and spaces.')
+  requireThat(!libraryQuestion(q)&&q.length>=6&&q.length<=99&&/^[\p{L}][\p{L} '’\-]+$/u.test(q),'Choose a question of 6 to 99 letters and spaces.')
   return q
 }
 
@@ -176,6 +176,8 @@ export async function maintain(input:Asset[],project:string,book:SoftwareBook|un
     }else if(kind==='allowReport'||kind==='stopReport'){
       if(kind==='allowReport'){
         const keys=phrases(a,c)
+        requireThat(!slots(book).some(({active:t})=>t?.questions?.some(q=>keys.includes(q))),
+          'Another project skill uses that question.')
         requireThat(!assets.some(other=>other!==a&&other.copies.some(copy=>copy.project===project&&
           copy.reportUntil&&copy.reportUntil>time&&phrases(other,copy).some(q=>keys.includes(q)))),
           'That question belongs to another app. Change the question first.')

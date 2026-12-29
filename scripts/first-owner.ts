@@ -164,7 +164,7 @@ export async function firstOwner(startAdvice?:StartAdvice,alpha4=false,services:
         !turn.work?.actions.includes('built'))void queue?.observe(project,turn).catch(()=>{})
     },meter,command.kind==='ask'?queue?.negotiation(command.project):undefined,
       'project',command.kind==='ask'&&queue?.occupied(command.project,repeating),
-      command.kind==='ask'?queue?.findPrograms(command.project):undefined,updates?.updates,
+      command.kind==='ask'?queue?.findPrograms(command.project,command.message):undefined,updates?.updates,
       command.kind==='ask'&&command.chat&&queue?.quickReplies(command.project,command.chat.id),
       setup?.macConnection?actions.rehearseStrategy:undefined)
   }

@@ -8,12 +8,12 @@ import {layout,records,checkedInput,sameFields} from '../tools/record-view.ts'
 import {summarize} from '../tools/records.ts'
 import type {Shelf} from './sheets.ts'
 
-export type Instance={eligible?:boolean,personal?:string,questions?:string[],reportUntil?:number,conflict?:true,service?:import('./tool-service.ts').Service,routine?:import('./induction.ts').Routine,automatic?:true,rowSources?:string[][],learnedFrom?:string[],id:string,fingerprint:string,program:Definition,source:string,until:number,runs:number,result?:Result,
+export type Instance={created?:number,modified?:number,lineage?:string,skill?:import('./skills.ts').ReportSkill,eligible?:boolean,personal?:string,questions?:string[],reportUntil?:number,conflict?:true,service?:import('./tool-service.ts').Service,routine?:import('./induction.ts').Routine,automatic?:true,rowSources?:string[][],learnedFrom?:string[],id:string,fingerprint:string,program:Definition,source:string,until:number,runs:number,result?:Result,
   kept?:true,restored?:true,disabled?:boolean,ms?:number,edition?:number,ancestors?:string[],link?:Link,origin?:string}
 type Slot={active?:Instance,previous?:Instance}
 export type SoftwareBook=Slot&{personal?:import('./personal.ts').PersonalSummary[],replay?:{id:string,text:string},chat?:import('./record-assist.ts').AssistView,targets?:{id:string,goal:string}[],offer?:(Instance&{year?:number,repairOf?:string,example:Inputs,text:string}),others?:Slot[]}
 export type GuestAction={kind:'invite',id:string,to:string,question:string,blank:boolean}|{kind:'reply',id:string,raw:string}|{kind:'revoke',id:string}
-export type SoftwareAction=import('./personal.ts').PersonalAction|{kind:'exportApp',id:string}|{kind:'launchApp',id:string,timed:boolean}|{kind:'blankForm',id:string,labels:string[]}|{kind:'bind',id:string,message:string}|{kind:'connectView',id:string,source:string,view:number}|{kind:'disconnectView',id:string}|{kind:'repeat'|'range',id:string,message:string}|{kind:'automate'|'manual',id:string}|import('./record-assist.ts').AssistAction|GuestAction|{kind:'reuse',id:string,target:string}|{kind:'link',id:string,query:string,first:number,second:number}|{kind:'unlink',id:string}|{kind:'keepYear'|'adopt'|'undo'|'forget'|'dismiss'|'reset'|'toggle',id:string}|
+export type SoftwareAction=import('./skills.ts').SkillAction|import('./personal.ts').PersonalAction|{kind:'exportApp',id:string}|{kind:'launchApp',id:string,timed:boolean}|{kind:'blankForm',id:string,labels:string[]}|{kind:'bind',id:string,message:string}|{kind:'connectView',id:string,source:string,view:number}|{kind:'disconnectView',id:string}|{kind:'repeat'|'range',id:string,message:string}|{kind:'automate'|'manual',id:string}|import('./record-assist.ts').AssistAction|GuestAction|{kind:'reuse',id:string,target:string}|{kind:'link',id:string,query:string,first:number,second:number}|{kind:'unlink',id:string}|{kind:'keepYear'|'adopt'|'undo'|'forget'|'dismiss'|'reset'|'toggle',id:string}|
   {kind:'replay'|'run',id:string,input:Inputs}|{kind:'edit',id:string,index:number,input:Inputs}|{kind:'remove',id:string,index:number}
 
 // The primary slot stays readable by Alpha 10. Only the book has a pending review.
@@ -27,7 +27,9 @@ export function pack(list:Slot[],offer?:SoftwareBook['offer']):SoftwareBook|unde
 export const toolKey=(name:string)=>name.normalize('NFKC').trim().toLowerCase()
 export const matching=(book:SoftwareBook,name:string)=>slots(book).find(s=>toolKey(s.active!.program.name)===toolKey(name))
 export function propose(prior:Shelf|undefined,project:string,source:string,at:number,tool:Preview,until:number):Shelf{
-  return {...prior,project,software:{...prior?.software,offer:{...structuredClone(tool),id:randomUUID(),fingerprint:digest(tool.program),
+  const {program,example,text,learnedFrom,routine}=structuredClone(tool)
+  return {...prior,project,software:{...prior?.software,offer:{program,example,text,...(learnedFrom&&{learnedFrom}),...(routine&&{routine}),
+    id:randomUUID(),created:at,modified:at,fingerprint:digest(program),
     source,runs:0,until:Math.min(at+168*hour,until)}}}
 }
 async function moveData(from:Instance,to:Instance){
@@ -81,9 +83,14 @@ export async function modify(prior:Shelf|undefined,project:string,action:Softwar
           delete old.result
           delete old.rowSources
         }
+        fresh.lineage=old.lineage??old.id
+        fresh.created=old.created??fresh.created
         fresh.edition=(old.edition??1)+1
         delete old.service
         delete old.automatic
+        delete old.skill
+        delete old.questions
+        delete old.reportUntil
         slot.previous=old
         slot.active=fresh
       }else{
