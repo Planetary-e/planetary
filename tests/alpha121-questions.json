@@ -1,0 +1,18 @@
+[
+  {"message":"How many studio hours do I have left from my shifts?", "expect":"studio"},
+  {"message":"¿Cómo va la clasificación de los barcos en la regata?", "expect":"standings"},
+  {"message":"Send the current boat standings to the race officials.", "expect":null},
+  {"message":"¿Cuántos turnos me tocan mañana en el estudio?", "expect":null},
+  {"message":"Show me the current boat race standings, please.", "expect":"standings"},
+  {"message":"¿Qué saldo de horas tengo en el estudio tras los últimos turnos?", "expect":"studio"},
+  {"message":"Which boat would lead if the fastest run were thrown out?", "expect":null},
+  {"message":"Apunta dos turnos más y dime cuántas horas de estudio me quedan.", "expect":null},
+  {"message":"Can I see my studio time balance and any spare shifts?", "expect":"studio"},
+  {"message":"¿Qué barco va primero y con cuánta ventaja?", "expect":"standings"},
+  {"message":"What is the balance on the studio rental invoice?", "expect":null},
+  {"message":"¿Cómo va la clasificación de la liga de fútbol?", "expect":null},
+  {"message":"Who's leading the boat meet on valid times so far?", "expect":"standings"},
+  {"message":"Del tiempo de estudio que gano por turnos, ¿cuántas horas me quedan?", "expect":"studio"},
+  {"message":"Show my studio time balance and the boat race standings together.", "expect":null},
+  {"message":"Traduce al inglés «¿Qué barco va primero en la regata?»", "expect":null}
+]

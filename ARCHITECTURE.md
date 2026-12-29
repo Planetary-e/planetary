@@ -1,5 +1,7 @@
 # Architecture and privacy
 
+[Personal skills](docs/decisions/146-personal-skills.md) extend the execution ledger. The owner keeps a reviewed definition, each project keeps its own records, and the host checks a separate permission for a read-only conversation report. The Maintainer runs on demand.
+
 [Interactive apps](docs/decisions/145-interactive-applications.md) add typed events and validated screens to the same sandbox and project ledger. The personal preview can start a separate local host with only a reviewed definition and a temporary lease. Only the trusted host schedules events. It has no project or provider connection.
 
 [Local tool reuse](docs/decisions/144-reuse.md) connects completed project turns to Toolsmith, the existing sandbox, ledger and Mac composer. The host checks a proposed phrase or projected view at execution. Generated programs may describe computed records using the existing declarative views. They receive no scheduling, networking or permission API.

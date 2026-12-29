@@ -22,3 +22,9 @@
 .execution .project-sheet .sheet-entry .tool-file{display:inline-block;position:relative;overflow:hidden;font-size:13px;font-weight:600;color:#29292c;padding:6px 0;cursor:pointer}
 .execution .project-sheet .tool-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .execution .project-sheet .tool-file:focus-within{outline:2px solid currentColor;outline-offset:2px}
+.execution .personal-app p,.execution .personal-app ul{margin:0}
+.execution .personal-app ul{padding-inline-start:20px}
+.execution .personal-app details{border-top:1px solid #e4e4e7}
+.execution .personal-app .personal-controls{display:grid;gap:10px;min-width:0;padding:4px 0 10px}
+.execution .personal-app .exec-form{gap:6px;margin-top:8px}
+.execution .personal-app input,.execution .personal-app select{min-width:0;max-width:100%;box-sizing:border-box}

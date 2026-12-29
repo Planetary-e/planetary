@@ -147,6 +147,7 @@
 | [143](143-project-homes.md) | Accepted direction | Independent phone ownership and project-scoped control across an owner's devices |
 | [144](144-reuse.md) | Mac candidate | Derive, review, reuse and revise local tools within a project |
 | [145](145-interactive-applications.md) | Mac candidate | Test multi-step programs and run independent, temporary local copies |
+| [146](146-personal-skills.md) | Mac candidate | Keep reviewed software separately from project records and permissions |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

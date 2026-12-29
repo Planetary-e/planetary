@@ -5,7 +5,8 @@ import {blankPurpose,layout,sameFields} from '../src/tools/record-view.ts'
 import {CopyTool,RelatedTools} from './mac-related.tsx'
 import {ComputedResult,Records,RecordPreview,type Guest} from './mac-records.tsx'
 import type {SoftwareBook,SoftwareAction} from '../src/eight/software.ts'
-import type {Inputs} from '../src/tools/software.ts'
+import type {PersonalSummary} from '../src/eight/personal.ts'
+import type {Definition,Inputs} from '../src/tools/software.ts'
 
 function language(runtime:string){
   return runtime==='app-1'?'Interactive app':runtime==='records-1'?'Interactive view':runtime==='monty-1'?'Python · Monty':runtime==='quickjs-1'?'JavaScript · QuickJS':'Unavailable runtime'
@@ -70,6 +71,57 @@ function ToolForm({active,act}:{active:NonNullable<SoftwareBook['active']>,act:(
 
 type Props={daily?:boolean,book:SoftwareBook,act:(action:SoftwareAction)=>void,guest?:Guest,selected?:string,draft?:(value:string)=>void}
 
+export function download(name:string,blob:Blob){
+  const a=document.createElement('a')
+  a.download=name
+  const url=URL.createObjectURL(blob)
+  a.href=url
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+
+export function ReviewedAppFile({act}:Pick<Props,'act'>){
+  const [program,preview]=useState<Definition>()
+  const [error,warn]=useState('')
+  const [loading,wait]=useState(false)
+  async function open(file:File){
+    wait(true)
+    warn('')
+    preview(undefined)
+    try{
+      if(file.size>40960||!/[.]json$/i.test(file.name))throw Error()
+      const {program:p}=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()))
+      if(p?.version!==1||p.runtime!=='app-1'||typeof p.name!=='string'||!p.name.trim()||
+        typeof p.code!=='string'||!p.code.trim()||Object.keys(p).sort().join()!=='code,fields,name,runtime,version'||
+        p.fields?.action!=='string'||p.fields?.values!=='string'||Object.keys(p.fields).length!==2)throw Error()
+      preview(p)
+    }catch{warn('Choose a reviewed Planetary app in a UTF-8 JSON file up to 40 KB.')}
+    finally{wait(false)}
+  }
+  return <div className="project-sheet">
+    <div className="sheet-entry">
+      <label className="tool-file">Open reviewed app file
+        <input type="file" accept=".json,application/json" disabled={loading} onChange={event=>{
+          const file=event.target.files?.[0]
+          event.target.value=''
+          if(file)void open(file)
+        }}/>
+      </label>
+    </div>
+    {error&&<small role="alert">{error}</small>}
+    {program&&<section aria-label="Review app file">
+      <small>Unverified file · Nothing has run</small>
+      <strong><bdi>{program.name}</bdi></strong>
+      <pre>{program.code}</pre>
+      <small>Only reviewed versions can pass the local checks. Keep the app on this Mac and start a blank copy here. No entries or permissions are imported.</small>
+      <div className="exec-buttons">
+        <button onClick={()=>act({kind:'importReviewed',id:'blank',program})}>Check and keep blank app</button>
+        <button onClick={()=>preview(undefined)}>Cancel</button>
+      </div>
+    </section>}
+  </div>
+}
+
 function ConnectedView({active,book,act}:Pick<Props,'book'|'act'>&{active:NonNullable<SoftwareBook['active']>}){
   const [picked,pick]=useState(0)
   const fields=Object.values(active.program.fields)
@@ -102,11 +154,101 @@ function ConnectedView({active,book,act}:Pick<Props,'book'|'act'>&{active:NonNul
   </details>
 }
 
+type PersonalProps=Pick<Props,'act'>&{app:PersonalSummary,active?:SoftwareBook['active']}
+function ReportSettings({app,active,act}:Required<PersonalProps>){
+  const {id,custom}=app
+  const questions=active.questions??(custom?[...app.phrases,custom]:app.phrases)
+  return <details>
+    <summary>Local reports in chat · {active.reportUntil?'On':'Off'}</summary>
+    <div className="personal-controls">
+      <p>Allow these exact questions to read this project’s report on this Mac without AI. Other messages follow your chat settings.</p>
+      <ul>{[...new Set(questions)].map(question=><li key={question}>{question}</li>)}</ul>
+      {active.reportUntil?<>
+        <small>Allowed in this project until {new Date(active.reportUntil).toLocaleString()}.</small>
+        <button onClick={()=>act({kind:'stopReport',id})}>Stop reports</button>
+      </>:<button onClick={()=>act({kind:'allowReport',id})}>Allow reports for 7 days</button>}
+      <form className="exec-form" autoComplete="off" onSubmit={event=>{
+        event.preventDefault()
+        act({kind:'teachReport',id,phrase:String(new FormData(event.currentTarget).get('question')).trim()})
+      }}>
+        <label>Custom question
+          <input name="question" defaultValue={custom} minLength={6} maxLength={100} required
+            pattern={String.raw`\p{L}[\p{L} '’\-]{5,98}\??`} title="Start with a letter. Use letters, spaces, apostrophes or hyphens and an optional final question mark."/>
+        </label>
+        <small>Save one extra question for this project. After a change, allow reports again.</small>
+        <div className="exec-buttons">
+          <button type="submit">Save question</button>
+          {custom&&<button type="button" onClick={()=>act({kind:'teachReport',id,phrase:''})}>Remove question</button>}
+        </div>
+      </form>
+    </div>
+  </details>
+}
+
+function PersonalApp({app,active,act}:PersonalProps){
+  const {id,paused,retired,restored}=app
+  const stopped=paused||retired||restored
+  const status=retired?'Retired':restored?'Restored · Needs review':paused?'Paused':active?'Installed here':'Available'
+  return <section className="project-sheet personal-app" aria-label="Personal app">
+    <div className="exec-status"><strong>{app.name}</strong><span>{status} · Version {app.version}</span></div>
+    <p>{app.purpose}</p>
+    {app.issue&&<p role="alert">{app.issue}</p>}
+    {stopped?<>
+      <small>Review the app before resuming it in all projects. Saved entries stay in each project.</small>
+      <button onClick={()=>act({kind:'resumePersonal',id})}>Check and resume</button>
+    </>:active?<>
+      <Application active={active} act={act} daily/>
+      <ReportSettings active={active} app={app} act={act}/>
+    </>:<button onClick={()=>act({kind:'install',id})}>Install blank copy</button>}
+    {active&&<details>
+      <summary>Saved data and code</summary>
+      <pre>{JSON.stringify(active.result?.state??{},null,2)}</pre>
+      <pre>{active.program.code}</pre>
+      <small>The unencrypted file contains only the reviewed app code and labels. Anyone with the file can keep a copy.</small>
+      <button onClick={()=>download('planetary-skill.json',new Blob([JSON.stringify({program:active.program})],{type:'application/json'}))}>Save blank app</button>
+      <small>These changes affect only this project. The personal app stays available in Project actions.</small>
+      <div className="exec-buttons">
+        {!stopped&&<button onClick={()=>{if(confirm('Clear all entries and stop reports in this project’s copy?'))act({kind:'reset',id:active.id})}}>Clear entries here</button>}
+        <button className="sheet-forget" onClick={()=>{if(confirm('Remove this copy and all its entries from this project?'))act({kind:'forget',id:active.id})}}>Remove from this project</button>
+      </div>
+    </details>}
+    <details>
+      <summary>Manage personal app</summary>
+      <div className="personal-controls">
+        <p>{app.instructions}</p>
+        <small>{app.limitations}</small>
+        <small>Created {new Date(app.created).toLocaleDateString()} · Updated {new Date(app.modified).toLocaleDateString()}</small>
+        <strong>Across all projects</strong>
+        <small>{app.runs} runs · {app.failures} failures · {Math.ceil(app.ms)} ms total processing time</small>
+        <ul>{app.tests.map(test=><li key={test}>{test}</li>)}</ul>
+        <small>{app.checked?'Last checked '+new Date(app.checked).toLocaleString():'No checks recorded.'} Checks use test data only.</small>
+        <div className="exec-buttons">
+          <button onClick={()=>act({kind:'check',id})}>Run checks</button>
+          {!stopped&&<button onClick={()=>act({kind:'pausePersonal',id})}>Pause everywhere</button>}
+        </div>
+        {!stopped&&(app.change||app.rollback)&&<>
+          <p>{app.change??'Restore the previous version of this app.'}</p>
+          <small>Changes apply to all copies, keep their entries and stop reports.</small>
+          {app.rollback?<button onClick={()=>act({kind:'rollbackPersonal',id})}>Undo repair</button>:
+            <button onClick={()=>act({kind:'repair',id})}>Apply repair</button>}
+        </>}
+        {!retired&&<small>Pausing or retiring stops the app and reports everywhere. Your entries stay in each project.</small>}
+        <div className="exec-buttons">
+          {!retired&&<button onClick={()=>act({kind:'retirePersonal',id})}>Retire app</button>}
+          <button className="sheet-forget" onClick={()=>{
+            if(confirm('Permanently delete '+app.name+' and all its personal copies and entries in every project?'))act({kind:'deletePersonal',id})
+          }}>Delete personal app</button>
+        </div>
+      </div>
+    </details>
+  </section>
+}
+
 const keyOf=(name:string)=>name.normalize('NFKC').trim().toLowerCase()
 export function SoftwarePanel({daily,book,act,guest,selected,draft}:Props){
   const {offer}=book
   const tools=[book,...book.others??[]]
-  const previous=offer&&tools.find(t=>t.active&&keyOf(t.active.program.name)===keyOf(offer.program.name))?.active
+  const previous=offer&&tools.find(t=>t.active&&!t.active.personal&&keyOf(t.active.program.name)===keyOf(offer.program.name))?.active
   const recordsUpdate=offer&&previous&&(offer.program.runtime==='records-1'||previous.program.runtime==='records-1')
   const blocked=recordsUpdate&&(previous.disabled?'Resume this tool before updating it.':
     !sameFields(previous.program,offer.program)?'These fields have changed. Ask to keep the original fields or use another name for a separate tool.':undefined)
@@ -143,7 +285,10 @@ export function SoftwarePanel({daily,book,act,guest,selected,draft}:Props){
         <button onClick={()=>act({kind:'dismiss',id:offer.id})}>Dismiss tool</button>
       </div>
     </section>}
-    {tools.map(({active,previous})=>active&&(!selected||selected===active.id)&&
+    {!!book.personal?.length&&!selected&&<strong>Personal apps</strong>}
+    {book.personal?.map(app=>(!selected||selected===app.installed)&&
+      <PersonalApp key={app.id} app={app} act={act} active={tools.find(t=>t.active?.personal===app.id)?.active}/>)}
+    {tools.map(({active,previous})=>active&&!active.personal&&(!selected||selected===active.id)&&
       <section key={active.id} className="project-sheet" aria-label="Saved tool">
         {!selected&&<strong>{active.program.name}</strong>}
         {active.disabled?<div className="exec-status"><strong>Paused</strong>
@@ -192,6 +337,10 @@ export function SoftwarePanel({daily,book,act,guest,selected,draft}:Props){
             {active.automatic?'Stop using in chat':'Use for matching requests on this Mac'}</button>
         </>}
         {active.origin&&<small>Copy · Removing or replacing the original also removes this copy and its entries.</small>}
+        {active.eligible&&!active.disabled&&<>
+          <small>Keep a reviewed version on this Mac beyond this project. It starts blank here and in each project you choose. Entries and permissions stay with the original.</small>
+          <button onClick={()=>act({kind:'preserve',id:active.id})}>Keep as personal app</button>
+        </>}
         <small>{language(active.program.runtime)} · {active.runs} {active.runs===1?'run':'runs'} · Available until {new Date(active.until).toLocaleString()} at the latest</small>
         <details>
           <summary>Saved data and code</summary>

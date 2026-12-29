@@ -1,3 +1,4 @@
+import {portableAssets,type Asset} from './eight/personal.ts'
 import {randomUUID} from 'node:crypto'
 import {listingById} from './objective/owner.ts'
 import {references,type Book} from './eight/follow.ts'
@@ -15,8 +16,8 @@ import {summarize} from './tools/records.ts'
 import {portableLimits,type Accounts} from './eight/project-budget.ts'
 import {checkStored} from './tools/software.ts'
 
-type Content={workspace:Workspace,shelves:Shelf[],books:Book[],limits:ReturnType<typeof portableLimits>}
-type Ledger=Accounts&{shelves?:Shelf[],books?:Book[]}
+type Content={assets?:Asset[],workspace:Workspace,shelves:Shelf[],books:Book[],limits:ReturnType<typeof portableLimits>}
+type Ledger=Accounts&{assets?:Asset[],shelves?:Shelf[],books?:Book[]}
 type Stamp={issued:number,hash:string}
 const week=168*hour
 const id=(x:string)=>typeof x==='string'&&/^[a-z0-9_-]{1,128}$/i.test(x)&&!(x in Object.prototype)
@@ -170,7 +171,7 @@ function portableSheet(s:Shelf,g:Workspace['goals'][number],time:number,reading:
     until:card.until,rows:table.rows.length,results:[],restored:true as const}
 }
 
-function project(state:Workspace,all:Shelf[],limits:Content['limits'],time:number,books:Book[],format?:number):Content{
+function project(state:Workspace,all:Shelf[],limits:Content['limits'],time:number,books:Book[],format?:number,assets?:Asset[]):Content{
   const workspace=ownerOnly(state,time)
   const shelves:Shelf[]=[]
   const origins=new Set<string>()
@@ -182,7 +183,7 @@ function project(state:Workspace,all:Shelf[],limits:Content['limits'],time:numbe
     requireThat(list.length<=8)
     const software=pack(list.map(({active,previous})=>({active:portableTool(active!,time),
       previous:previous&&portableTool(previous,time)})))
-    const offer=format===1?undefined:portableSheet(s,g,time,format===2)
+    const offer=format===1?undefined:portableSheet(s,g,time,format!==undefined)
     if(!software&&!offer)continue
     const live=new Set(g.thread?.map(fingerprint))
     for(const {active:t} of slots(software)){
@@ -199,7 +200,9 @@ function project(state:Workspace,all:Shelf[],limits:Content['limits'],time:numbe
     const list=slots(s.software)
     for(const {active:t} of list)if(t?.link&&!list.some(({active:q})=>q?.id===t.link!.query&&q?.fingerprint===t.link!.fingerprint))delete t.link
   }
-  return {workspace,shelves:shelves.filter(s=>s.software||s.offer),books:projectBooks(books,state,workspace,time),limits:portableLimits(new Set(workspace.goals.map(g=>g.id)),limits)}
+  const occupied=new Set(shelves.flatMap(s=>slots(s.software).flatMap(slot=>[slot.active!.id,slot.previous?.id??''])))
+  const personal=assets?.length?portableAssets(assets,new Set(workspace.goals.filter(g=>!g.closed).map(g=>g.id)),time,occupied):undefined
+  return {...(personal&&{assets:personal}),workspace,shelves:shelves.filter(s=>s.software||s.offer),books:projectBooks(books,state,workspace,time),limits:portableLimits(new Set(workspace.goals.map(g=>g.id)),limits)}
 }
 
 function capture(state:Workspace,ledger:Ledger,now:number){
@@ -225,7 +228,7 @@ function capture(state:Workspace,ledger:Ledger,now:number){
   if(methods.length)copy.methods=methods.slice(-32)
   const limits=(ledger.budgets??[]).filter(row=>copy.goals.some(g=>g.id===row.project))
   requireThat(!limits.some(row=>row.model||row.active),'Finish or cancel the current operation before backing up.')
-  return project(copy,ledger.shelves??[],limits,now,ledger.books??[])
+  return project(copy,ledger.shelves??[],limits,now,ledger.books??[],undefined,ledger.assets)
 }
 
 export function portableRecovery(clock:()=>number){
@@ -236,9 +239,10 @@ export function portableRecovery(clock:()=>number){
       const data=openSnapshot(archive,code) as Content&{version:number,issued:number}
       // Public v1 never had books. Migrate the decrypted copy only and
       // reject ambiguous shapes before preview or storage.
-      requireThat((data.version===1&&data.books===undefined||data.version===2&&Array.isArray(data.books))&&
+      requireThat(((data.version===1&&data.books===undefined||data.version===2&&Array.isArray(data.books))&&data.assets===undefined||
+        data.version===3&&Array.isArray(data.books)&&Array.isArray(data.assets)&&data.assets.length>0)&&
         number(data.issued)&&data.issued<=now)
-      const content=project(data.workspace,data.shelves,data.limits,now,data.books??[],data.version)
+      const content=project(data.workspace,data.shelves,data.limits,now,data.books??[],data.version,data.assets)
       // Check the complete projection against the installed reader before
       // either the workspace or the execution ledger can become visible.
       display(content.workspace,now)
@@ -256,22 +260,22 @@ export function portableRecovery(clock:()=>number){
     },
     create(state:Workspace,all:Ledger,save:(stamp:Stamp)=>void){
       const issued=clock(),content=capture(state,all,issued)
-      const delivery=publicSnapshot({version:2,issued,...content})
+      const delivery=publicSnapshot({version:content.assets?3:2,issued,...content})
       const verified=read(delivery.archive,delivery.code)
-      requireThat(digest(content)===digest({workspace:verified.workspace,shelves:verified.shelves,books:verified.books,limits:verified.limits}),
+      requireThat(digest(content)===digest({assets:verified.assets,workspace:verified.workspace,shelves:verified.shelves,books:verified.books,limits:verified.limits}),
         'The workspace changed during verification. Try again.')
       save({issued,hash:digest(content)})
       return delivery
     },
     review(archive:string,code:string,verifyOnly=false){
       pending=undefined
-      const {issued,workspace,shelves,books,format,hash}=read(archive,code)
+      const {issued,workspace,shelves,books,format,hash,assets}=read(archive,code)
       const review=randomUUID()
       if(!verifyOnly)pending={review,hash,expires:clock()+120000}
       return {portable:true,format,verifyOnly,followUps:books.reduce((n,b)=>n+b.rows.length,0),
         recoveredRules:books.filter(b=>b.recovered).length,history:workspace.methods?.length??0,edited:false,progress:false,updated:issued,review,issued,projects:workspace.goals.length,notes:workspace.notes.length,
         documents:workspace.goals.flatMap(g=>g.documents??[]).length,turns:workspace.goals.flatMap(g=>g.thread??[]).length,
-        tools:shelves.reduce((n,s)=>n+slots(s.software).length+Number(!!s.offer),0)}
+        tools:(assets?.length??0)+shelves.reduce((n,s)=>n+slots(s.software).length+Number(!!s.offer),0)}
     },
     restore(archive:string,code:string,review?:string){
       const approved=pending
