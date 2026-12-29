@@ -59,3 +59,11 @@ Open an accepted interactive app, then **Ask for a report in chat**. Enter a sho
 Ask “What have you learned to do for me?” or “Which of my tools need maintenance?” in the Mac project. The local answer lists installed programs for this project. A related question may show a button to read an existing report. Use that button for a local answer. Sending a different question normally still follows your chosen chat settings.
 
 A project skill follows its sources. Removing a dependency removes its combined procedure. Pausing an app stops its report grant. After public recovery test and approve each restored app before enabling the question. See [EXP-177](experiments/EXP-177.md) for the two false suggestions and the arithmetic comparison.
+
+## Find a saved method
+
+In **Tools & apps**, select **Skills** to find apps with a report or a learned calculation. **Most used** orders entries by recorded runs within each section. Paused and retired tools appear separately. A restored tool may need attention even though its entries are intact. The library lists project installations. To use a personal app with no current installation, open **Project actions** in the destination project.
+
+After three runs of an eligible interactive project app, Planetary can suggest a short report question based on its name. Opening the app counts as a run. You can change the wording before testing it. This suggestion uses a fixed local rule. It has no evidence that you want the shortcut until you choose to save it. A saved question starts off. You can forget the question while keeping the app and its entries.
+
+The [two-node test](experiments/EXP-178.md) is separate. This build has no public app directory or automatic sharing.

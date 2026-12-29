@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 12.1 · Finding a saved skill
+
+The Mac library separates ready, paused and retired installations. Filters use local status and counts. In the [browser rehearsal](../tests/eleven-ui.cases.ts) a repeated Print Workshop operation led to a suggested report question. Saving, enabling and forgetting the skill left the running total of 62 intact. The suggestion uses a name and a count. It does not infer a procedure from the owner's messages.
+
 ## Alpha 12.1 · Blank app exchange
 
 [EXP-178](experiments/EXP-178.md) transferred one reviewed Studio definition over real loopback Resonance. Separate encrypted test installations kept separate records. The recipient adapted the app after sender loss and rolled back with two entries. This was an arranged test with synthetic approvals. The Mac app has no new network sharing control.
