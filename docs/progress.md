@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Alpha 12.1 · Blank app exchange
+
+[EXP-178](experiments/EXP-178.md) transferred one reviewed Studio definition over real loopback Resonance. Separate encrypted test installations kept separate records. The recipient adapted the app after sender loss and rolled back with two entries. This was an arranged test with synthetic approvals. The Mac app has no new network sharing control.
+
 ## Alpha 12.1 · Project report skills
 
 [EXP-177](experiments/EXP-177.md) checked two combined project reports, restored unfinished edits and stopped reads on withdrawal. Five Studio balances matched ordinary arithmetic. Two inappropriate suggestions on sixteen questions support keeping approximate matches optional. No provider or real workspace participated.

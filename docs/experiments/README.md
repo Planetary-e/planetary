@@ -1,5 +1,7 @@
 # Experiments
 
+[EXP-178](EXP-178.md) transfers a reviewed blank Studio app through a local Resonance pair and checks independent maintenance after sender loss.
+
 [EXP-177](EXP-177.md) measures local report selection, read-only composition, repair and recovery. Seven relevant suggestions and two inappropriate ones on sixteen questions.
 
 [EXP-176](EXP-176.md) compares the original and revised harnesses on two unfamiliar recurring projects and a control. Both new unsolicited apps passed fresh execution checks.
