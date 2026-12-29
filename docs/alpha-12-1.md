@@ -51,3 +51,11 @@ Use [build 1211](alpha-12.md) with fictional information. Download the raw [Stud
 5. Test [encrypted public recovery](alpha-12.md) before relying on a copy. Use an empty compatible installation. Check the restored data and choose **Check and resume**. Report access requires separate approval. An older reader cannot open a format 3 file. A file saved before a deletion can still contain that data. Keep its code separately. The personal preview uses a different backup system and does not back up this ledger.
 
 No owner setup, report permission or account travels in a blank app file. Both installations must recognize the exact definition. A personal app can be kept indefinitely while every project grant expires. See [Decision 146](decisions/146-personal-skills.md).
+
+## Use an existing project app
+
+Open an accepted interactive app, then **Ask for a report in chat**. Enter a short question and optionally choose a second open project app. **Test and save question** checks that each report can be read without changing its records. Turn the question on separately. A combined report displays the two current answers in order. It cannot confirm either app's pending work. Editing the question stops access. Forgetting the skill keeps the entries.
+
+Ask “What have you learned to do for me?” or “Which of my tools need maintenance?” in the Mac project. The local answer lists installed programs for this project. A related question may show a button to read an existing report. Use that button for a local answer. Sending a different question normally still follows your chosen chat settings.
+
+A project skill follows its sources. Removing a dependency removes its combined procedure. Pausing an app stops its report grant. After public recovery test and approve each restored app before enabling the question. See [EXP-177](experiments/EXP-177.md) for the two false suggestions and the arithmetic comparison.

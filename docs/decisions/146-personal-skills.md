@@ -16,7 +16,9 @@ Local report permissions are per installation and last at most seven days. The h
 
 **Maintainer v1** is an on-demand host responsibility. Track runs, failures, reports, time, checks and last use. Flag inactivity after 30 days. Pause on execution failure or clock rollback. Check the reviewed candidate with independent answers and redraw every installed copy against the current data before a single commit. Reject incompatible or concurrently changed projects. The Studio repair is hand-written. The owner can decline it or roll back the code against the latest records. Neither a repair nor rollback renews a grant.
 
-The public backup uses format 3 only when personal assets are present. Read versions 1 and 2 as before. Preserve eligible definitions, custom questions, stable IDs, usage, maintenance evidence, rollback code and entries for open projects. Reconstruct the procedure and tests from the installed reader. No grant survives. Restored apps require explicit revalidation and approval. The separate personal preview's device-bound recovery does not cover its execution ledger.
+Project skills can join two independent sandbox redraws. Store the question, version, dependency and observations separately from a revocable grant. Changes to program identity or loss of the source break the binding. A failed redraw stops the grant. The host exposes a short local list, selected details and a separate read operation. Lexical matches offer an optional action only.
+
+The public backup uses format 3 when personal assets or project report skills are present. Read versions 1 and 2 as before. Preserve eligible definitions, custom questions, stable IDs, usage, maintenance evidence, rollback code and entries for open projects. Reconstruct the procedure and tests from the installed reader. No grant survives. Restored apps require explicit revalidation and approval. The separate personal preview's device-bound recovery does not cover its execution ledger.
 
 ## Alternatives and review
 

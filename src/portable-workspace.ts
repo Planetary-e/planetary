@@ -1,3 +1,4 @@
+import {checkedSkill,normalizeSkills} from './eight/skills.ts'
 import {portableAssets,type Asset} from './eight/personal.ts'
 import {randomUUID} from 'node:crypto'
 import {listingById} from './objective/owner.ts'
@@ -99,6 +100,13 @@ function portableTool(t:Instance,time:number):Instance{
   }else requireThat(!rowSources&&!link&&(!origin||source===origin&&!t.kept&&!ancestors&&!learnedFrom&&program.runtime==='quickjs-1'))
   const copy:Instance={id:key,fingerprint:signature,program,source,until,runs,ms,edition,ancestors,learnedFrom,origin,
     result,rowSources,...(t.kept===true&&{kept:true as const}),disabled:true,restored:true}
+  if(t.created!==undefined||t.modified!==undefined){
+    requireThat(number(t.created!)&&number(t.modified!)&&t.created!<=t.modified!&&t.modified!<=time)
+    copy.created=t.created
+    copy.modified=t.modified
+  }
+  if(t.lineage!==undefined){requireThat(id(t.lineage));copy.lineage=t.lineage}
+  if(t.skill&&program.runtime==='app-1'&&!origin)copy.skill=checkedSkill(t.skill)
   if(link&&id(link.query)&&id(link.fingerprint)&&number(link.first)&&number(link.second)){
     const {query,fingerprint,first,second}=link
     copy.link={query,fingerprint,first,second}
@@ -197,11 +205,14 @@ function project(state:Workspace,all:Shelf[],limits:Content['limits'],time:numbe
   for(const s of shelves){
     const g=workspace.goals.find(g=>g.id===s.project)!
     pruneShelf(s,g.thread??[],time,origins)
+    if(s.software)normalizeSkills(s.software,time)
     const list=slots(s.software)
     for(const {active:t} of list)if(t?.link&&!list.some(({active:q})=>q?.id===t.link!.query&&q?.fingerprint===t.link!.fingerprint))delete t.link
   }
   const occupied=new Set(shelves.flatMap(s=>slots(s.software).flatMap(slot=>[slot.active!.id,slot.previous?.id??''])))
-  const personal=assets?.length?portableAssets(assets,new Set(workspace.goals.filter(g=>!g.closed).map(g=>g.id)),time,occupied):undefined
+  const hasSkills=shelves.some(s=>slots(s.software).some(slot=>slot.active?.skill))
+  requireThat(!hasSkills||format===undefined||format===3)
+  const personal=assets?.length||hasSkills?portableAssets(assets??[],new Set(workspace.goals.filter(g=>!g.closed).map(g=>g.id)),time,occupied):undefined
   return {...(personal&&{assets:personal}),workspace,shelves:shelves.filter(s=>s.software||s.offer),books:projectBooks(books,state,workspace,time),limits:portableLimits(new Set(workspace.goals.map(g=>g.id)),limits)}
 }
 
@@ -240,7 +251,7 @@ export function portableRecovery(clock:()=>number){
       // Public v1 never had books. Migrate the decrypted copy only and
       // reject ambiguous shapes before preview or storage.
       requireThat(((data.version===1&&data.books===undefined||data.version===2&&Array.isArray(data.books))&&data.assets===undefined||
-        data.version===3&&Array.isArray(data.books)&&Array.isArray(data.assets)&&data.assets.length>0)&&
+        data.version===3&&Array.isArray(data.books)&&Array.isArray(data.assets))&&
         number(data.issued)&&data.issued<=now)
       const content=project(data.workspace,data.shelves,data.limits,now,data.books??[],data.version,data.assets)
       // Check the complete projection against the installed reader before

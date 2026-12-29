@@ -505,6 +505,10 @@ test('EXP-174 · unfinished Astra apps resume after a full store restart and enc
   assert.match((await run(second,'review',{size:'Small',rush:true})).text,/Estimate — 27/)
   assert.match((await run(second,'discard')).text,/Running total — 44/)
   assert.match((await run(second,'review',{size:'Small',rush:false})).text,/Estimate — 18/)
+  const phrase='What is my workshop status?'
+  await send({kind:'describeReport',id:first,partner:second,phrase})
+  await send({kind:'enableSkill',id:first})
+  const report=()=>queue.localReport(project,phrase,()=>true)
   const ids=[first,second]
   const before=ids.map(result)
   await queue.close()
@@ -512,7 +516,9 @@ test('EXP-174 · unfinished Astra apps resume after a full store restart and enc
   const reopened=open('original')
   queue=node(reopened)
   assert.deepEqual(ids.map(result),before)
+  const priorReport=await report()
   const {archive,code}=reopened.portableBackup()
+  assert.equal((openSnapshot(archive,code) as {version:number}).version,3)
   await queue.close()
   close(reopened)
   const c=open('replacement')
@@ -525,6 +531,11 @@ test('EXP-174 · unfinished Astra apps resume after a full store restart and enc
       await send({kind:'toggle',id})
       await assert.rejects(send({kind:'launchApp',id,timed:true}))
     }
+    assert.deepEqual(ids.map(result),before)
+    assert.equal(queue.describe(project,first)?.skill?.enabled,false)
+    await assert.rejects(report())
+    await send({kind:'enableSkill',id:first})
+    assert.equal((await report()).text,priorReport.text)
     assert.deepEqual(ids.map(result),before)
     assert.match((await run(first,'confirm')).text,/UPCOMING \(1\)\s+• PX-413 · 4 min/)
     assert.match((await run(second,'accept')).text,/Running total — 62/)

@@ -313,6 +313,7 @@ export function SoftwarePanel({daily,book,act,guest,selected,draft}:Props){
               {active.result&&<><small>Tool output · Cannot approve actions</small><p role="status" className="tool-output">{active.result.text}</p></>}
               <ToolForm key={active.id} active={active} act={act}/>
             </>}
+        {active.program.runtime==='app-1'&&!active.origin&&(active.skill||active.result)&&<ProjectSkill active={active} book={book} act={act}/>}
         {!active.routine&&!active.disabled&&!active.origin&&active.program.runtime!=='records-1'&&
           !Object.keys(active.result?.state??{}).length&&Object.values(active.program.fields).every(f=>f==='number')&&
           <details><summary>Teach a phrase</summary>
@@ -361,4 +362,39 @@ export function SoftwarePanel({daily,book,act,guest,selected,draft}:Props){
         </details>
       </section>)}
   </>
+}
+
+function ProjectSkill({active,book,act}:{active:NonNullable<SoftwareBook['active']>,book:SoftwareBook,act:Props['act']}){
+  const {id,skill}=active
+  const others=[book,...book.others??[]].flatMap(({active:t})=>t&&!t.personal&&!t.origin&&t.id!==id&&
+    t.program.runtime==='app-1'?[t]:[])
+  const partner=others.find(t=>t.id===skill?.partner)
+  const ready=!!active.result&&!active.disabled&&(!skill?.partner||partner?.result&&!partner.disabled)
+  return <details>
+    <summary>{skill?'Report skill · '+(active.reportUntil?'On':'Off'):'Ask for a report in chat'}</summary>
+    <div className="personal-controls">
+      {skill&&<>
+        <strong>{skill.phrase}?</strong>
+        {skill.failed&&<p>Report paused. Check each app before enabling it again.</p>}
+        <small>Version {skill.version} · {skill.runs} local reports{partner?' · Includes '+partner.program.name:''}</small>
+        {active.reportUntil?<button onClick={()=>act({kind:'disableSkill',id})}>Stop using this question</button>:
+          ready?<button onClick={()=>act({kind:'enableSkill',id})}>Allow this question for up to 7 days</button>:
+          <small>Open each app and check its saved records to enable reports.</small>}
+        <button onClick={()=>act({kind:'forgetSkill',id})}>Forget skill and keep entries</button>
+      </>}
+      {active.result&&!active.disabled&&<form className="exec-form" onSubmit={event=>{
+        event.preventDefault()
+        const data=new FormData(event.currentTarget)
+        act({kind:'describeReport',id,phrase:String(data.get('phrase')),partner:String(data.get('partner')??'')})
+      }}>
+        <p>Read the current app report on this Mac without changing entries. Saving or editing a question leaves it off until you approve it.</p>
+        <label>Report question<input required name="phrase" defaultValue={skill?.phrase} maxLength={100} placeholder="What is still open?"/></label>
+        {!!others.length&&<label>Second report<select name="partner" defaultValue={skill?.partner??''}>
+          <option value="">Just this app</option>
+          {others.map(t=><option key={t.id} value={t.id} disabled={t.disabled||!t.result}>{t.program.name}</option>)}
+        </select></label>}
+        <button type="submit">Test and save question</button>
+      </form>}
+    </div>
+  </details>
 }

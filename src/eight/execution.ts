@@ -1,3 +1,5 @@
+import {libraryQuestion,reportMatch,lookup as skillLookup} from '../tools/skill-query.ts'
+import {describeCapability,describeLibrary,normalizeSkills,reviseSkill} from './skills.ts'
 import {maintain,personalAction,personalView,prunePersonal,type Asset} from './personal.ts'
 import {applicationPackage} from '../tools/application-package.ts'
 import {launchApp} from '../tools/application-launch.ts'
@@ -178,6 +180,7 @@ export function execution(host:Host){
           changed=true
         }
         if(pruneShelf(shelf,goal.thread??[],time,origins))changed=true
+        if(shelf.software&&normalizeSkills(shelf.software,time))changed=true
         if(shelf.software&&checkServices(shelf.software,time))changed=true
         return !!(shelf.active||shelf.previous||shelf.offer||shelf.software||shelf.guard)
       })
@@ -369,12 +372,43 @@ export function execution(host:Host){
   }
   // Local index only. No project names, stored rows, programs or prior
   // answers are attached to a provider request by this search.
-  function findPrograms(project:string){
+  function currentSoftware(project:string){
     reconcile()
-    const state=host.state()
-    if(project!==state.selected||!inspect(state,project,now()))return []
-    return slots(personalView(ledger.assets??[],project,structuredClone(ledger.shelves?.find(s=>s.project===project)?.software),now())).flatMap(({active})=>
-      active&&!active.disabled?[{name:active.program.name,fields:active.program.fields,runtime:active.program.runtime}]:[])
+    const time=now(),state=host.state()
+    const scope=state.selected===project&&inspect(state,project,time)
+    if(closed||!scope||time>=scope.until)return
+    return personalView(ledger.assets??[],project,structuredClone(ledger.shelves?.find(s=>s.project===project)?.software),time)
+  }
+  function discover(project:string,message:string){
+    const book=currentSoftware(project)
+    if(!book||typeof message!=='string'||message.length>4800)return []
+    return skillLookup(book,message,now()).map(({tool,purpose,hits,exact})=>({
+      id:tool.id,name:tool.program.name,purpose,hits,exact
+    }))
+  }
+  function describe(project:string,id:string){
+    const book=currentSoftware(project)
+    return book&&describeCapability(book,id,now())
+  }
+  function findPrograms(project:string,message?:string){
+    const book=currentSoftware(project)
+    if(!book)return []
+    const list=message?skillLookup(book,message,now()).map(item=>item.tool):slots(book).map(s=>s.active!)
+    return list.filter(t=>!t.disabled&&!t.restored).map(({program:{name,fields,runtime}})=>({name,fields,runtime}))
+  }
+  // The trusted personal harness gets the result only. It cannot attach
+  // a session, substitute another question or ask for a write through this API.
+  async function localReport(project:string,message:string,current:()=>boolean){
+    requireThat(!closed&&current()&&typeof message==='string'&&message.length<=240)
+    const view=snapshot()
+    requireThat(view.project===project&&view.software)
+    const t=reportMatch(slots(view.software).map(s=>s.active!),message,now())
+    requireThat(t&&!t.disabled&&!t.restored&&t.reportUntil)
+    const result=await change({project,token:view.token,op:'software',approved:true,
+      software:{kind:t.personal?'report':'readSkill',id:t.id,message}},current)
+    requireThat(current()&&!closed&&now()<t.reportUntil&&'localResult' in result&&typeof result.localResult==='string'&&
+      snapshot().token===result.token&&host.state().selected===project)
+    return {text:result.localResult,installation:t.id,until:t.reportUntil}
   }
   function occupied(project:string,records=false){
     reconcile()
@@ -464,6 +498,7 @@ export function execution(host:Host){
         digest([analysis.program.fields,JSON.parse(analysis.program.code)])))return
       let until=scope.until
       if(analysis.learnedFrom){
+        if(ledger.assets?.some(a=>a.program.code===analysis.program.code&&a.copies.some(c=>c.project===project)))return
         if(analysis.routine&&analysis.text.trim()!==turn.answer.trim())return
         if(prior?.software&&(matching(prior.software,analysis.program.name)||slots(prior.software).some(s=>
           s.active?.program.code===analysis.program.code||analysis.routine&&s.active?.routine&&
@@ -510,6 +545,13 @@ export function execution(host:Host){
     requireThat(current()&&cmd.approved===true&&scope&&time<scope.until)
     const prior=ledger.shelves?.find(x=>x.project===cmd.project)
     const action=cmd.op==='software'?cmd.software:undefined
+    if(action?.kind==='libraryAnswer'){
+      shape(action,'id,kind,message')
+      requireThat(action.id==='library'&&typeof action.message==='string'&&action.message.length<=160)
+      const mode=libraryQuestion(action.message),view=snapshot()
+      requireThat(mode&&view.token===cmd.token&&current())
+      return {...view,localResult:describeLibrary(view.software??{},mode)}
+    }
     if(action&&personalAction(ledger.assets??[],cmd.project,action)){
       const scopes=new Map<string,string>()
       const access=(id:string)=>{
@@ -529,6 +571,18 @@ export function execution(host:Host){
       save()
       requireThat(!result.error,'A local check failed. Review the app before continuing.')
       return result.localResult?{...snapshot(),localResult:result.localResult}:snapshot()
+    }
+    if(action&&(action.kind==='describeReport'||action.kind==='enableSkill'||action.kind==='disableSkill'||
+      action.kind==='forgetSkill'||action.kind==='readSkill')){
+      const next=structuredClone(prior)
+      requireThat(next?.software)
+      const result=await reviseSkill(next.software,action,snapshot().software,time,scope.until)
+      const live=snapshot()
+      requireThat(!closed&&current()&&live.token===cmd.token&&live.project===cmd.project&&now()>=time&&
+        now()<Math.min(scope.until,result?.deadline??Infinity))
+      storeShelf(cmd.project,next)
+      requireThat(!result?.failed,'Report paused. Check each app before enabling it again.')
+      return result?{...snapshot(),localResult:result.text}:snapshot()
     }
     if(action?.kind==='launchApp'||action?.kind==='exportApp'){
       shape(action,action.kind==='launchApp'?'id,kind,timed':'id,kind')
@@ -969,7 +1023,7 @@ export function execution(host:Host){
       save()
     }}
   }
-  return {change,library,observe,quickReplies,chatChannel,stopWatching:assist.stop,revokeGuest,findPrograms,occupied,proposeTool,proposeSheet:proposeTool,snapshot,tick,start,reconcile,meter:resources.run,negotiation,
+  return {change,library,discover,describe,localReport,observe,quickReplies,chatChannel,stopWatching:assist.stop,revokeGuest,findPrograms,occupied,proposeTool,proposeSheet:proposeTool,snapshot,tick,start,reconcile,meter:resources.run,negotiation,
     forgetNegotiation(project:string){
       if(!ledger.learning?.some(e=>e.project===project))return
       ledger.learning=ledger.learning.filter(e=>e.project!==project)
