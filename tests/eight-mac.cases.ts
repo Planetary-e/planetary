@@ -352,7 +352,7 @@ test('personal composer runs ChatGPT through the same agent, local tool, revisio
     assert.equal(await page.locator('dialog[open],.chat-check').count(),0)
     await page.getByRole('button',{name:'Send to ChatGPT'}).waitFor()
     await press('Add context')
-    await page.locator('dialog input[type=file]').setInputFiles({name:'route.md',mimeType:'text/markdown',buffer:Buffer.from('Private trail map')})
+    await page.getByLabel('Save a document on this Mac',{exact:true}).setInputFiles({name:'route.md',mimeType:'text/markdown',buffer:Buffer.from('Private trail map')})
     await page.getByText('route.md',{exact:true}).waitFor()
     await press('Close')
     await app.close()

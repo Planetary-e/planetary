@@ -371,7 +371,7 @@ test('Mac actions use the private desktop revision and loopback mail, preserve r
     await page.getByText('Accepted by mail server').waitFor()
     const eml=Buffer.from(['From: '+samAddress,'To: '+alexAddress,'Message-ID: <test-1@example.test>',
       'In-Reply-To: <'+messageId+'@example.test>','Content-Type: text/plain','','Friday works. You may save this and ask one follow-up.'].join('\r\n'))
-    await page.locator('.execution input[type=file]').setInputFiles({name:'Friday.eml',mimeType:'message/rfc822',buffer:eml})
+    await page.getByLabel('Review a reply',{exact:true}).setInputFiles({name:'Friday.eml',mimeType:'message/rfc822',buffer:eml})
     await press('They permit saving and one follow-up')
     await page.getByText('Private reply · '+samAddress).waitFor()
     await page.goto('about:blank')
