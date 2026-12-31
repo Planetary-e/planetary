@@ -517,7 +517,7 @@ export function MacWorkspace(props:Props){
                           prompts[pending.find(a=>a.id===g.id)?.reason??'tasks']}</span></span><Icon name="right"/>
                     </button>)}
                   </section>}
-                {node?.daily&&!simulator&&!connected&&(today||welcome)&&<PublicBrief key={node.revision} node={node} handingOff={handingOff}
+                {node?.daily&&!simulator&&!connected&&(today||welcome)&&<PublicBrief key={w?.id} node={node} handingOff={handingOff}
                   save={w&&!w.closed?{project:w.id,goal:w.goal,documents:w.documents,steps:selectedSteps,
                     draft:!local.running&&!drafts[w.id]&&!onHold(w)?value=>{
                       navigate('project')
