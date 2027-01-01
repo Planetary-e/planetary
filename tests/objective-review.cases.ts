@@ -178,12 +178,13 @@ test('Objective review · withdrawal interrupts startup before a channel is atta
   let aborted=false
   const session=consultation(async(_,signal)=>{
     await new Promise<void>(resolve=>signal.addEventListener('abort',()=>{aborted=true;resolve()}))
-  })
+  },()=>t)
   const {revision}=session.view('peer')
   await session.act('peer',revision,allow)
   const view=display(await run(fresh(t),{kind:'new',goal,criterion}),t)
   await assert.rejects(session.act('owner',revision,allow))
   await assert.rejects(session.act('owner',revision,allow,{revision:'private',view:display(await run(fresh(t),{kind:'new',goal,criterion:'No outreach'}),t)}))
+  await assert.rejects(session.act('owner',revision,allow,{revision:'expired',view:{...view,expires:t}}))
   await session.act('owner',revision,allow,{revision:'active',view})
   assert.equal(session.view('owner',{revision:'active',view}).phase,'connecting')
   await session.act('peer',revision,{kind:'withdraw'})
