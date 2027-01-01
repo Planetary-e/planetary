@@ -1,6 +1,7 @@
 // Private child of Planetary.app. Never print the owner link to a terminal.
 import {existsSync,fstatSync, unlinkSync, lstatSync} from 'node:fs'
 import {join} from 'node:path'
+import {github} from '../src/eight/project-change.ts'
 import {personalMail} from '../src/eight/project-tools.ts'
 import {firstOwner} from '../scripts/first-owner.ts'
 import {localOptions} from '../scripts/owner-connections.ts'
@@ -25,7 +26,7 @@ if(personal&&!daily){
   const owner=nodeDirectory('a','first-owner')
   try{setup.chat=macPlan(owner)}catch{setup.chat=occupiedPlan()}
 }
-const app = await firstOwner(undefined, true, {}, undefined, {connect,disableCompanion:true,developmentRoot:root}, undefined, setup, personal,daily?{daily:true}:{outbox:()=>personalMail(root)})
+const app = await firstOwner(undefined, true, {}, undefined, {connect,disableCompanion:true,developmentRoot:root}, undefined, setup, personal,daily?{daily:true}:{github:personal?github():undefined,outbox:()=>personalMail(root)})
 // The private pipe replaces the browser launcher. No reusable URL on disk.
 unlinkSync(app.launcher)
 let stopping = false

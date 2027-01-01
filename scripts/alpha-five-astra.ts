@@ -164,7 +164,7 @@ if(import.meta.main){
   const selective=set==='eleven-faults'||set==='eleven-target'||set==='eleven-practice'||set==='eleven-scrutiny'
   const matrix=['eleven-levels-practice','eleven-levels-design','eleven-levels'].includes(set)
   const emergence=set==='twelve-emergence'
-  const strategy=emergence||matrix||selective||set==='eleven-training'||set==='eleven-strategy'||set==='twelve-direct'||set==='twelve-applications'||set==='twelve-discovery'
+  const strategy=set==='twelve-integrated'||set==='twelve-conversation'||emergence||matrix||selective||set==='eleven-training'||set==='eleven-strategy'||set==='twelve-direct'||set==='twelve-applications'||set==='twelve-discovery'
   if((language||strategy||set==='eleven-handoffs'||set==='eleven-updates'||set==='eleven-fresh'||set==='eleven-prose'||set==='eleven-personal'||set==='eleven-controls'||set==='eleven-guest'||set==='eleven-next'||set==='eleven-compare'||set==='eleven-discovery'||set==='ten-software'||set==='ten-python'||set==='ten-discover'||set==='ten-numbers'||set==='ten-design'||Object.hasOwn(studies,set))&&process.argv.length===4&&['--check-allowance','--send-synthetic-only'].includes(permission)){
     const root=mkdtempSync(join(tmpdir(),'planetary-astra-'))
     try{
@@ -173,6 +173,24 @@ if(import.meta.main){
       if(permission==='--check-allowance'){
         await check(root)
         console.log('ChatGPT allowance check passed. No inference.')
+      }else if(set==='twelve-integrated'){
+        const {integrated}=await import('./twelve-integrated.ts')
+        let attempts=0
+        await integrated(async job=>{
+          requireThat(++attempts<=10,'Study ceiling reached')
+          await check(root)
+          job.messages[0].content='One final JSON result only. No commentary or tools. '+job.messages[0].content
+          return isolated(root,job,AbortSignal.timeout(120000))
+        },row=>console.log(JSON.stringify(row)))
+      }else if(set==='twelve-conversation'){
+        const {compare,ceiling}=await import('./twelve-conversation.ts')
+        let attempts=0
+        await compare(async job=>{
+          requireThat(++attempts<=ceiling,'Study ceiling reached')
+          await check(root)
+          job.messages[0].content='One final JSON result only. No commentary or tools. '+job.messages[0].content
+          return isolated(root,job,AbortSignal.timeout(120000))
+        },row=>console.log(JSON.stringify(row)))
       }else if(emergence||set==='twelve-discovery'){
         const {discoverApps}=await import('./twelve-discovery.ts')
         let attempts=0

@@ -19,10 +19,11 @@ function fixture(t:TestContext) {
   let query:URLSearchParams
   let grants = 0, calls = 0, lists = 0, renewals = 0, revoked = 0
   const mock = {
-    scope:full, subject:'synthetic-subject', client:'workspace1', override:{} as Record<string,unknown>,
+    expected:'Approved fiction' as unknown, scope:full, subject:'synthetic-subject', client:'workspace1', override:{} as Record<string,unknown>,
     terminal:false, invalidSignature:false, fallback:'', refreshError:'', unavailable:false, revokedError:false,
     responseOverride:{} as Record<string,unknown>,mediaType:'text/event-stream',raw:'',http:200,
-    revokeTarget:revoke, abortAtReply:()=>{}, get counts(){return {grants,calls,lists,renewals,revoked}},
+    revokeTarget:revoke, abortAtReply:()=>{}, hold:undefined as Promise<void>|undefined,
+    get counts(){return {grants,calls,lists,renewals,revoked}},
     advance(){now+=3_590_000},
   }
   function jwt() {
@@ -85,8 +86,9 @@ function fixture(t:TestContext) {
     calls++
     assert.equal(init.method,'POST')
     assert.equal(new Headers(init.headers).get('accept'),'text/event-stream')
-    assert.deepEqual(JSON.parse(String(init.body)),{model:'test-model',input:[{role:'user',content:'Approved fiction'}],store:false,stream:true})
+    assert.deepEqual(JSON.parse(String(init.body)),{model:'test-model',input:[{role:'user',content:mock.expected}],store:false,stream:true})
     mock.abortAtReply()
+    if(mock.hold)await mock.hold
     const delta = {type:'response.output_text.delta',delta:'discard'}
     const response = {type:'response.completed',response:{status:'completed',model:'test-model',output:[{type:'reasoning'},
       {type:'message',role:'assistant',content:[{type:'output_text',text:'Fictional answer'}]}],
@@ -224,6 +226,80 @@ test('only approved input and current visible model can run, private session sur
   assert.equal(f.api.status().accounts?.length,2)
   await assert.rejects(f.api.generate(request))
   assert.equal(f.mock.counts.calls,1)
+})
+
+test('conversation gets the next slot, preserving FIFO per lane and rotating the grant once',async t=>{
+  const f=fixture(t)
+  await f.login()
+  await f.api.discover()
+  f.mock.advance()
+  const order:string[]=[]
+  const submit=(name:string,priority:'foreground'|'background')=>f.api.generate({
+    ...f.approval(),priority,recheck:()=>{order.push(name)}
+  })
+  const jobs=[submit('running','background'),submit('step 2','background'),submit('hello','foreground'),
+    submit('step 3','background'),submit('follow-up','foreground')]
+  await assert.rejects(f.api.generate(f.approval())) // unprioritized still fails fast
+  await Promise.all(jobs)
+  assert.deepEqual(order,['running','hello','follow-up','step 2','step 3'])
+  assert.equal(f.mock.counts.renewals,1)
+  assert.equal(f.mock.counts.calls,5)
+})
+
+test('queued cancellation releases promptly, stale approval skips transmission without blocking later work',async t=>{
+  const f=fixture(t)
+  await f.login()
+  await f.api.discover()
+  let release!:()=>void
+  f.mock.hold=new Promise<void>(resolve=>{release=resolve})
+  const task={...f.approval(),priority:'background' as const}
+  const first=f.api.generate(task)
+  const controller=new AbortController()
+  const cancelled=assert.rejects(f.api.generate({...task,signal:controller.signal}))
+  let valid=true
+  const stale=assert.rejects(f.api.generate({...task,priority:'foreground',
+    recheck:()=>{if(!valid)throw Error('private reason')}}),{message:/^ChatGPT could not complete/})
+  const last=f.api.generate(task)
+  controller.abort()
+  valid=false
+  await cancelled
+  assert.equal(f.mock.counts.calls,1)
+  release()
+  await Promise.all([first,stale,last])
+  assert.equal(f.mock.counts.calls,2)
+  assert.equal(f.api.status().state,'authorized')
+})
+
+test('disconnect, erasure and provider failures discard scheduled prompts without retry',async t=>{
+  for(const reason of ['disconnect','forget','exhausted','unavailable']){
+    const f=fixture(t)
+    await f.login()
+    await f.api.discover()
+    if(reason==='exhausted')f.mock.fallback='subscription_sharing_usage_limit_exceeded'
+    if(reason==='unavailable')f.mock.fallback='interrupted'
+    const current=assert.rejects(f.api.generate({...f.approval(),priority:'background'}))
+    const pending=assert.rejects(f.api.generate({...f.approval(),priority:'foreground'}))
+    if(reason==='disconnect')await f.api.disconnect()
+    if(reason==='forget')f.api.forget()
+    await Promise.all([current,pending])
+    assert.equal(f.mock.counts.calls,1)
+    assert.equal(f.api.status().state,reason==='disconnect'||reason==='forget'?'disconnected':reason)
+  }
+})
+
+test('revoked plan scope during a queued renewal prevents all further dispatch',async t=>{
+  const f=fixture(t)
+  await f.login()
+  await f.api.discover()
+  const first=f.api.generate({...f.approval(),priority:'background'})
+  const jobs=['foreground','background'] as const
+  const pending=jobs.map(priority=>assert.rejects(f.api.generate({...f.approval(),priority})))
+  f.mock.advance()
+  f.mock.scope='openid profile email offline_access'
+  await Promise.all([first,...pending])
+  assert.equal(f.mock.counts.renewals,1)
+  assert.equal(f.mock.counts.calls,1)
+  assert.equal(f.api.status().state,'identity')
 })
 
 test('unavailable, interrupted and exhausted plan use cannot return partial output or retry',async t=>{
@@ -369,4 +445,20 @@ test('erasing a workspace forgets account registrations and credentials locally 
   assert.equal(f.api.status().state,'disconnected')
   assert.deepEqual(f.api.status().accounts,[])
   await assert.rejects(f.api.discover())
+})
+
+test('ChatGPT accepts only inline images on the approved call and sends no file references',async t=>{
+  const f=fixture(t)
+  await f.login()
+  await f.api.discover()
+  const image='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/wAARCAAEAAgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwACAgICAgIDAgIDBQMDAwUGBQUFBQYIBgYGBgYICggICAgICAoKCgoKCgoKDAwMDAwMDg4ODg4PDw8PDw8PDw8P/9sAQwECAgIEBAQHBAQHEAsJCxAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ/90ABAAB/9oADAMBAAIRAxEAPwD9v7TTTa31ze/a7iXzznypH3RJnsi44H41pZ9qB3pK6b6I2rpKWnkf/9k='
+  const request=f.approval()
+  for(const images of [[],['file:///example'],['https://example.invalid/x.png'],[image.repeat(2)]]){
+    await assert.rejects(f.api.generate({...request,images}))
+  }
+  assert.equal(f.mock.counts.calls,0)
+  f.mock.expected=[{type:'input_text',text:request.text},{type:'input_image',image_url:image,detail:'auto'}]
+  assert.equal((await f.api.generate({...request,images:[image]})).text,'Fictional answer')
+  assert.equal(f.mock.counts.calls,1)
+  assert(!JSON.stringify(f.api.status()).includes(image))
 })

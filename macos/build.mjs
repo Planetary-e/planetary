@@ -11,7 +11,7 @@ const test = process.argv.includes('--test')
 const run = (bin,args,options={})=>execFileSync(bin,args,{stdio:'inherit',...options})
 const scratch = mkdtempSync(join(tmpdir(),'planetary-mac-'))
 const daily = process.argv.includes('--daily')
-const version = '0.12.1', build = '1212'
+const version = '0.12.1', build = '1225'
 const folder = 'Planetary Public '+version+' ('+build+').noindex'
 const output = resolve(daily||process.argv.includes('--versioned')?
   'macos/dist/Planetary-'+version+'-'+build+(daily?'-public.zip':'-personal.zip'):'macos/dist/Planetary.app.zip')
@@ -38,7 +38,34 @@ try {
   mkdirSync(assets)
   run('/usr/bin/swift',['macos/Icon.swift',icons])
   run('/usr/bin/iconutil',['-c','icns',icons,'-o',join(assets,'Planetary.icns')])
+  const speech = 'macos/dist/voice-82df8aaa266baacd80f54f80459028dd24e55b31'
+  const runtime = 'macos/dist/speech-1222'
+  const voice = !daily && (process.argv.includes('--voice') || lstatSync(runtime,{throwIfNoEntry:false})?.isDirectory())
+  if(voice){
+    assert.equal(process.arch,'arm64')
+    const destination = join(assets,'Speech')
+    for(const dir of ['python','packages','pocket','para','English','Spanish']){
+      cpSync(join(runtime,dir),join(destination,dir),{recursive:true,filter:path=>
+        !lstatSync(path).isSymbolicLink()&&!path.endsWith('__pycache__')&&
+        !path.endsWith('packages/bin')&&(!path.includes('python/bin/')||path.endsWith('python3.12'))})
+    }
+    copy(join(runtime,'smart.onnx'),join(destination,'smart.onnx'))
+    for(const file of ['speech.py','speech-profile.sb'])copy('macos/'+file,join(destination,file))
+    run('shasum',['-c','-a','256','-'],{cwd:destination,stdio:['pipe','inherit','inherit'],input:
+      ['weights','preview_weights','turn_weights'].flatMap(n=>readFileSync('benchmarks/voice/'+n+'.sha256','utf8')
+        .split('\n').filter(line=>/  (para\/|pocket\/|English\/|Spanish\/|smart\.onnx$)/.test(line))).join('\n')+'\n'})
+
+    for(const file of ['en-ru.tzf','en-es.tzf','vad.onnx','LICENSE','vad.LICENSE','README.md'])
+      copy(join(speech,file),join(assets,'Voice',file))
+    const voiceWeights=readFileSync('benchmarks/voice/weights.sha256','utf8').split('\n')
+      .filter(line=>/  (en-ru\.tzf|en-es\.tzf|vad\.onnx)$/.test(line))
+    assert.equal(voiceWeights.length,3)
+    run('shasum',['-c','-a','256','-'],{cwd:join(assets,'Voice'),stdio:['pipe','inherit','inherit'],
+      input:voiceWeights.join('\n')+'\n'})
+    run('/usr/libexec/PlistBuddy',['-c','Add :NSMicrophoneUsageDescription string Dictate messages on this Mac. Only sent text uses your selected AI.',join(app,'Contents/Info.plist')])
+  }
   run('/usr/bin/swiftc',['-parse-as-library','-target',process.arch==='arm64'?'arm64-apple-macos14.0':'x86_64-apple-macos14.0',
+    ...(voice?['-D','VOICE','-import-objc-header',join(speech,'tinyasr.h'),'macos/Voice.swift','macos/SpeechWorker.swift','macos/SpokenReply.swift',join(speech,'libtinyasr.a')]:[]),
     ...(daily?['-D','DAILY','macos/PublicInstall.swift']:[]),...(test?['-D','SMOKE','macos/Smoke.swift']:[]),'macos/Planetary.swift','-o',exe])
   copy(process.execPath,node)
   // Only runtime modules and named public fixtures. Never recursively copy a checkout or owner directory.
@@ -49,6 +76,8 @@ try {
   const tracked = execFileSync('/usr/bin/git',['ls-files','-z','src'],{encoding:'utf8'}).split('\0')
   for (const file of tracked) if (/\.(ts|mjs)$/.test(file)) copy(file)
   cpSync('web/dist',join(root,'web/dist'),{recursive:true})
+  if(!daily)for(const file of ['package.json','lib/typescript.js','LICENSE.txt','ThirdPartyNoticeText.txt'])
+    copy('node_modules/typescript/'+file)
   const lock=JSON.parse(readFileSync('package-lock.json','utf8'))
   for (const [dir,pkg] of Object.entries(lock.packages)) {
     // The Python adapter always loads WASM. Never ship native Monty or WASI filesystem bindings.
@@ -64,10 +93,11 @@ try {
   // Only tracked modules ship. Catch missing imports before signing off a
   // release instead of discovering them through an empty launch pipe.
   run(node,['--experimental-transform-types','--input-type=module','-e',
-    "import './scripts/first-owner.ts'; import './src/eight/mac-plan.ts'"],{
+    "import './scripts/first-owner.ts'; import './src/eight/mac-plan.ts'"+(daily?'':"; await import('typescript')")],{
     cwd:root,timeout:15000,env:{HOME:scratch,PLANETARY_RUNTIME:join(scratch,'preflight')}
   })
   if(test){
+    if(voice)run('bash',['macos/test-voice.sh',join(assets,'Speech')],{timeout:180000})
     run(node,['--input-type=module','-e',[
       "import {preview} from './src/tools/software.ts'",
       "const tool=await preview('(input,state)=>({text:input.key,state})','Demo',{key:'OK'})",
@@ -143,7 +173,7 @@ try {
       for(const file of ['Development.md','Funding.csv','Research.md','Commitments.md','Tools.md'])
         copyFileSync(join('docs/first-week',file),join(examples,file))
     }
-    run('/usr/bin/ditto',['-c','-k','--sequesterRsrc','--keepParent',source,archive])
+    run('/usr/bin/ditto',['-c','-k',...(voice?['--zlibCompressionLevel','1']:[]),'--sequesterRsrc','--keepParent',source,archive])
     renameSync(archive,output)
     console.log(output)
   }

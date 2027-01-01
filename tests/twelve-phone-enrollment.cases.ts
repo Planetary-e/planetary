@@ -62,7 +62,9 @@ test('Mac trial · qualify from scratch and grant a single project without reloa
         calls++
         const text=input.text===probe('planning')?'{"answer":"10:20","evidence":["A","B","C"]}':
           input.text===probe('understanding')?'{"answer":"wording","evidence":["B"]}':
-          '{"mode":"chat","reply":"Guide ready."}'
+          input.text.includes('action (reply, verify')?
+          '{"action":"reply","proposal":"Guide ready.","evidence":"Greeting","question":"none","next":"none"}':
+          assert.fail('Unexpected provider request after enrollment')
         return {text,input:20,output:12}
       }}
   },true,{daily:true})
@@ -107,6 +109,7 @@ test('Mac trial · qualify from scratch and grant a single project without reloa
     await field.press('Enter')
     await button('Use ChatGPT and send').click()
     await page.getByText('Guide ready.',{exact:true}).first().waitFor()
+    assert.equal(calls,2) // enrollment and one reply, no extra role check
     assert.equal(agent,undefined)
     if(process.env.MAC_PREVIEW_DIR)await page.screenshot({path:join(process.env.MAC_PREVIEW_DIR,'Pair.png')})
     await grant.click()

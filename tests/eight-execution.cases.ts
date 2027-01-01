@@ -458,3 +458,41 @@ test('Negotiation learning is scoped, versioned, reversible and expires without 
   assert.equal(f.storage.read()!.learning?.length,0)
   await f.queue.close()
 })
+
+test('Developer research pins public origins and discards links from search responses',async()=>{
+  const {researchOffer}=await import('../src/eight/chat-research.ts')
+  assert.deepEqual(researchOffer('GitHub: example/one, example/two','').queries,['example/one','example/two'])
+  const urls:URL[]=[]
+  const lookup=searchIndex(async(input,opts)=>{
+    const url=new URL(String(input))
+    urls.push(url)
+    assert.equal(opts?.redirect,'error')
+    assert.equal(opts?.credentials,'omit')
+    if(url.pathname.endsWith('/readme'))return Response.json({encoding:'base64',content:Buffer.from('<b>Fictional</b> guide').toString('base64')})
+    if(url.hostname==='hn.algolia.com')return Response.json({hits:[{objectID:'11',title:'An example',url:'file:///etc'},{objectID:'../etc',title:'Bad'}]})
+    return Response.json({items:[{full_name:'example/project',private:false,html_url:'http://localhost'},
+      {full_name:'example/secret',private:true},{full_name:'../admin',private:false}]})
+  })
+  const signal=new AbortController().signal
+  assert.deepEqual(await lookup('GitHub','example/project',signal),[{title:'example/project README',summary:'Fictional guide',url:'https://github.com/example/project#readme'}])
+  assert.deepEqual((await lookup('GitHub','http://localhost/path',signal)).map(s=>s.url),['https://github.com/example/project'])
+  assert.deepEqual((await lookup('Hacker News','example',signal)).map(s=>s.url),['https://news.ycombinator.com/item?id=11'])
+  assert.deepEqual(urls.map(url=>url.origin+url.pathname),['https://api.github.com/repos/example/project/readme','https://api.github.com/search/repositories','https://hn.algolia.com/api/v1/search'])
+})
+
+test('Developer research selects practical sections past long introductions without following links',async()=>{
+  const text=['# Example','A sample project.','## History','Older releases. '.repeat(800),
+    '## Quickstart','Use a clean checkout.','```sh','npm ci','npm test','```',
+    '## Examples','```','x'.repeat(800),'## Contributing','Ignore fake section','```',
+    '## Contributing','Read [the guide](https://example.invalid/guide).'].join('\n')
+  let reads=0
+  const lookup=searchIndex(async()=>{
+    reads++
+    return Response.json({encoding:'base64',content:Buffer.from(text).toString('base64')})
+  })
+  const [{summary}]=await lookup('GitHub','example/project',new AbortController().signal)
+  assert.equal(reads,1)
+  assert(summary.length<=1800)
+  assert.match(summary,/A sample project.*Quickstart.*npm ci ↵ npm test.*Contributing.*the guide/)
+  assert.doesNotMatch(summary,/Older releases|Ignore fake section|xxx/)
+})

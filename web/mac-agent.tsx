@@ -1,3 +1,4 @@
+import {planSteps} from '../src/eight/project-plan.ts'
 import {isHandoff} from '../src/eight/mac-roles.ts'
 import {WorkResult} from './mac-result.tsx'
 import {Review} from './eight.tsx'
@@ -7,7 +8,7 @@ import type {AgentJob} from '../src/eight/node-agent.ts'
 import {draftBytes,type ObjectiveAction} from '../src/objective/contract.ts'
 import {SymbolIcon} from './mac-art.tsx'
 
-export type NodeSession={daily?:boolean,revision:string,token:string,enabled:boolean,job?:AgentJob,expires?:number}
+export type NodeSession={changes?:boolean,daily?:boolean,revision:string,token:string,enabled:boolean,job?:AgentJob,expires?:number}
 const stages={accepted:'Starting…',intake:'Reading your message…',judgment:'Checking what’s needed…',
   draft:'Preparing a draft…',review:'Checking the draft…',revision:'Revising the draft…',tool:'Calculating…'}
 
@@ -20,7 +21,7 @@ export function useNodeAgent(node?:NodeSession){
   const sideBusy=!!job?.aside&&job.aside.ms===undefined
   const working=!!job&&job.ms===undefined
   const running=working||sideBusy
-  const canTalk=working&&job.canTalk&&!job.waiting&&job.talkerMs!==undefined&&!sideBusy
+  const canTalk=working&&job.canTalk&&!job.waiting&&!job.searchOffer&&(job.subscription||job.talkerMs!==undefined)&&!sideBusy
   // Loading a verified model can take seconds. Never send keystrokes or
   // change a job while preparing it. The node rechecks the local policy.
   function prepare(){
@@ -67,7 +68,7 @@ export function useNodeAgent(node?:NodeSession){
   useEffect(()=>{
     if(!job)return
     const refresh=()=>{if(!document.hidden)void update()}
-    const poll=running&&!posting?setInterval(refresh,job.talkerMs===undefined||sideBusy?170:650):undefined
+    const poll=running&&!posting?setInterval(refresh,(!job.primary&&job.talkerMs===undefined)||sideBusy?170:650):undefined
     const expire=()=>{
       if(Date.now()<job.until)return
       generation.current++
@@ -80,17 +81,19 @@ export function useNodeAgent(node?:NodeSession){
     window.addEventListener('planetary-reopen',reopen)
     document.addEventListener('visibilitychange',visibility)
     return ()=>{clearInterval(poll);clearTimeout(timer);window.removeEventListener('planetary-reopen',reopen);document.removeEventListener('visibilitychange',visibility)}
-  },[node?.revision,job?.id,job?.until,job?.talkerMs,sideBusy,running,posting])
+  },[node?.revision,job?.id,job?.until,job?.talkerMs,job?.primary,sideBusy,running,posting])
   return {job,prepare,reset:()=>{generation.current++;show(undefined)},agentModel:latest&&'agentModel' in latest?latest.agentModel:undefined,thread:latest&&'thread' in latest?latest.thread:undefined,running:running||posting,canTalk:canTalk&&!posting,
-    talk:(message:string)=>update({kind:'aside',approved:true,id:job?.id,message}),error:latest&&'error' in latest?latest.error:undefined,
+    talk:(message:string,chat?:ChatSend)=>update({kind:'aside',approved:true,id:job?.id,message,...(chat?{chat}:{})}),
+    redirect:(chat:ChatSend)=>update({kind:'redirect',id:job?.id,chat}),error:latest&&'error' in latest?latest.error:undefined,
     ask:(project:string,message:string,chat?:ChatSend)=>update({kind:'ask',chat,approved:true,project,message,previous:job?.id??null}),
+    search:(approved:boolean)=>update({kind:'search',id:job?.id,ticket:job?.searchOffer?.ticket,approved}),
     approve:(approval:Approval)=>update({kind:'release',id:job?.id,approval}),
     dismiss:()=>update({kind:'cancel',id:job?.id})}
 }
 
-type Props={job:AgentJob,approve:(a:Approval)=>void,hasDraft:boolean,goal:string,dismiss:()=>void,edit:(v:string)=>void,
+type Props={job:AgentJob,search:(approved:boolean)=>void,plan:()=>void,approve:(a:Approval)=>void,hasDraft:boolean,goal:string,dismiss:()=>void,edit:(v:string)=>void,
   people:()=>void,act:(a:ObjectiveAction)=>void}
-export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:Props){
+export function AgentThread({job,search,plan,approve,hasDraft,goal,dismiss,edit,people,act}:Props){
   const {usage,outcome,ms}=job
   const [saving,setSaving]=useState(false)
   const [more,setMore]=useState(false)
@@ -104,13 +107,20 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
       <div className="answer"><div><p>{outcome.text}</p>{outcome.question&&<p>{outcome.question}</p>}</div></div>
     </div>)}
     {(!!job.history.length||goal!==job.message)&&<div className="bubble">{job.message}</div>}
-    <div className="answer" aria-live="polite"><div className="grow">
+    {!!job.imageCount&&<small>{job.imageCount===1?'1 image':job.imageCount+' images'} · Images aren’t saved</small>}
+    <div className="answer" aria-live="polite"><div className="grow" id={'project-reply-'+job.started} tabIndex={-1}>
       {job.talker&&ms===undefined&&<p data-talker="model">{job.talker}</p>}
       {job.earlier?.map((q,i)=><div key={i}><div className="bubble">{q.message}</div><p>{q.reply}</p></div>)}
-      {job.aside&&<><div className="bubble">{job.aside.message}</div><p>{job.aside.reply??'Reading your question…'}</p></>}
-      {job.waiting?<Review key={job.waiting.preview.ticket} preview={job.waiting.preview} publicOnly={job.waiting.publicOnly}
+      {job.aside&&!job.aside.saved&&<><div className="bubble">{job.aside.message}</div><p>{job.aside.reply??'Reading your question…'}</p></>}
+      {job.searchOffer?<section className="search-offer" aria-label="Public search">
+        <strong>Look up on {job.searchOffer.catalog}?</strong>
+        {job.searchOffer.queries.map(q=><p key={q} dir="auto">{q}</p>)}
+        <small>Only these terms go to {job.searchOffer.catalog==='Hacker News'?'Hacker News search by Algolia':job.searchOffer.catalog}. ChatGPT will use the public results to finish this reply.</small>
+        <div className="row"><button onClick={()=>search(true)}>Search and continue</button>
+          <button className="quiet" onClick={()=>search(false)}>Continue without searching</button></div>
+      </section>:job.waiting?<Review key={job.waiting.preview.ticket} preview={job.waiting.preview} publicOnly={job.waiting.publicOnly}
         ask={cmd=>cmd.op==='approve'?approve(cmd):dismiss()}/>:ms===undefined?<>{!job.talker&&ms===undefined&&<p data-receipt="local">{job.subscription?'I’ve got your message.':job.hybrid?'Message received on this Mac. I’ll ask before each external step.':'I’ve got your message. You can close the window while I work.'}</p>}
-        <p className="small" role="status" title={job.externalCalls+usage.completed+' model calls'}>{job.specialist?'Consulting a specialist · '+job.specialist.goal:job.stage==='intake'&&job.loadMs===undefined&&!job.hybrid?'Starting Local AI…':job.operation==='build'?'Testing the tool…':job.operation==='read'?'Checking project notes…':job.operation==='compare'?'Checking terms…':job.operation==='calculate'?'Calculating…':stages[job.stage]}</p></>:
+        <p className="small" role="status" title={job.externalCalls+usage.completed+' model calls'}>{job.imageCount?'Looking at your images…':job.specialist?'Consulting a specialist · '+job.specialist.goal:job.stage==='intake'&&job.loadMs===undefined&&!job.hybrid?'Starting Local AI…':job.operation==='research'?'Checking public sources…':job.operation==='build'?'Testing the tool…':job.operation==='read'?'Checking project notes…':job.operation==='compare'?'Checking terms…':job.operation==='calculate'?'Calculating…':job.primary&&job.stage==='draft'?'Preparing the response…':stages[job.stage]}</p></>:
         <>{job.error?<><p role="alert">{job.error} No other service was used.</p>
           {job.uncheckedDraft&&<details className="brief">
             <summary>Inspect unverified draft</summary>
@@ -119,7 +129,7 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
           </details>}
         </>:outcome&&<>
           <WorkResult key={job.id} work={outcome.work} text={outcome.text}>
-            {!paused&&(!job.hybrid||job.subscription)&&<button title="Use as plan" aria-label="Use as plan" onClick={()=>act({kind:'pinPlan',project:job.project,at:job.started})}><SymbolIcon name="plan"/></button>}
+            {!!outcome.work?.planSaved?<button onClick={plan}>View plan</button>:!paused&&(!job.hybrid||job.subscription)&&!outcome.work?.propose&&<button title="Use as plan" aria-label="Use as plan" onClick={()=>act({kind:'pinPlan',project:job.project,at:job.started})}><SymbolIcon name="plan"/>{!!planSteps(outcome.text).length&&'Save tasks'}</button>}
             {!saving&&<button aria-label="Keep in project…" title="Keep in project…" onClick={()=>{setDraft(paused&&outcome.question?[outcome.text,outcome.question].join('\n'):outcome.text);setSaving(true)}}><SymbolIcon name="book"/></button>}
             <button title="More options" aria-label="More options" aria-expanded={more} onClick={()=>setMore(!more)}><SymbolIcon name="more"/></button>
           </WorkResult>
@@ -140,6 +150,7 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
         {more&&outcome&&
           <details className="brief response-info"><summary>{tool?'Calculator':job.subscription?'ChatGPT':job.hybrid?'Custom':'On this Mac'} · {Math.round(ms/1000)}s</summary>
             {(!job.hybrid||job.subscription)&&<p>Saved in this project on your Mac.</p>}
+            {job.primary&&!tool&&<p>{paused?'Waiting for your decision.':outcome.work?.actions.includes('reviewed')?'Checked in a separate review.':'Answered directly.'}</p>}
             {job.strategy&&!tool&&<p>{outcome.route==='talk'?'Answered in the first step, without a separate review.':paused?'Waiting for a decision.':outcome.work?.actions.includes('reviewed')?'Checked in a separate review.':'Passed to the work loop.'}</p>}
             {job.effort==='short'&&<p>{outcome.route==='talk'?'Quick reply using just this message. No separate review.':'The quick reply was deferred for more work.'}</p>}
             {job.effort==='correction'&&<p>A recent correction brought back review for similar requests.</p>}
@@ -149,7 +160,7 @@ export function AgentThread({job,approve,hasDraft,goal,dismiss,edit,people,act}:
             {job.externalCalls>0&&!job.subscription&&<small>Elapsed times include waiting for your approval.</small>}
             {job.steps&&<p className="small">{Object.entries(job.steps).map(([name,value])=>name+' '+(value/1000).toFixed(1)+'s').join(' · ')}</p>}
             {Object.entries(job.models).map(([role,model])=><p className="small" key={role}>{role} · {model}</p>)}
-            <small>{job.externalCalls} external calls{job.checks?' + '+job.checks+' model checks':''} · {usage.completed} local calls · Local usage · {usage.promptTokens} input and {usage.completionTokens} output tokens · {job.sources.length} project notes</small>
+            <small>{job.externalCalls} external {job.externalCalls===1?'call':'calls'}{job.checks?' + '+job.checks+' model checks':''} · {usage.completed} local calls · Local usage · {usage.promptTokens} input and {usage.completionTokens} output tokens · {job.sources.length} project notes</small>
           </details>
         }
         {job.error?<p className="small">No result saved.</p>:job.hybrid&&!job.subscription&&

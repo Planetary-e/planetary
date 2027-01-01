@@ -22,10 +22,10 @@ export function useMacChat({project,id,name,model,publicOnly,thread=[],text,repl
     review(true)
     if(reviewing)primary.current?.focus()
   }
-  async function submit(value:string,mode:ChatSend['mode']){
+  async function submit(value:string,mode:ChatSend['mode'],images?:string[]){
     if(!id||!project||!value||busy||document.hidden||mode==='continue'&&!ready)return false
     const outgoing=conversationText(value,id,mode==='once'?[]:thread)
-    const accepted=await ask(project,value,{id,project,brief:value,text:outgoing.text,mode,
+    const accepted=await ask(project,value,{id,project,brief:value,text:outgoing.text,mode,...(images?.length&&{images}),
       approved:true,own:true,...(mode!=='continue'&&{allowance:true}),...(publicOnly&&{publicOnly:true})})
     if(accepted)review(false)
     return accepted
@@ -33,14 +33,14 @@ export function useMacChat({project,id,name,model,publicOnly,thread=[],text,repl
   const details=<details key={project} className="chat-detail">
     <summary title="What’s shared?" aria-label="What’s shared?"><SymbolIcon name="lock"/></summary>
     <p>{name??'ChatGPT'}{ready&&context.count?' · '+context.count+' previous '+(context.count===1?'reply':'replies'):''}</p>
-    <p>OpenAI receives your message and connection details. Follow-ups can include up to 12 recent exchanges in this project with the same account and model.</p>
+    <p>OpenAI receives your message, any attached images and connection details. Images are sent only on that turn. Follow-ups can include up to 12 recent exchanges in this project with the same account and model.</p>
     <p>One-off messages, local replies, private notes and files stay out of future requests. Each step can use your allowance, even if you stop early.</p>
     <div className="chat-line">
       <button onClick={settings}>Assistance &amp; privacy</button>
       {ready&&<button onClick={()=>send({kind:'assist',request:{op:'pauseChat'}})}>Ask me each time</button>}
     </div>
     <details><summary>Inspect request</summary>
-      <p>The first reply uses instructions and your message. Later steps may include recent replies, calculations, specialist requests, findings, drafts and reviews. Tool suggestions may include field names and types if enabled. Saved rows stay private.</p>
+      <p>While work runs, side questions include the active request. Update task sends the original request with your changes. An ongoing conversation can use the recent exchanges shown below from the first reply. Later steps may include calculations, specialist requests, public search results you approve, drafts and reviews. Tool suggestions may include field names and types if enabled. Saved rows stay private.</p>
       <pre>{context.text}</pre>
       {!ready&&!!context.count&&<details><summary>Send once</summary><pre>{conversationText(brief,id!,[]).text}</pre></details>}
     </details>

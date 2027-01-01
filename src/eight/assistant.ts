@@ -1,3 +1,4 @@
+import {verifiedSearch} from './chat-research.ts'
 import {decisionFormat} from './strategy.ts'
 import {preview as previewSoftware,author} from '../tools/software.ts'
 import {tableIn,sheetFor} from '../tools/sheet.ts'
@@ -27,7 +28,7 @@ const initial=():Choices=>({version:qualificationVersion,ready:false,prefs:{prio
 type Store={readChoices():Choices|undefined,saveChoices(value:Choices):void}
 type Plan=ReturnType<typeof chatgpt>
 export type Setup={macConnection?:()=>Plan,device?:Device,chat?:Omit<Plan,'forget'>&{forget?:()=>void},server?:ReturnType<typeof personalServer>,local?:typeof localAssistance}
-export type ChatSend={id:string,project:string,mode:'enable'|'once'|'continue',brief:string,text:string,approved:true,own:true,allowance?:true,publicOnly?:true}
+export type ChatSend={images?:string[],id:string,project:string,mode:'enable'|'once'|'continue',brief:string,text:string,approved:true,own:true,allowance?:true,publicOnly?:true}
 export type Command=
   | {op:'manual'|'disconnect'|'models'|'server'|'status'}
   | {op:'connect',profile?:string}
@@ -238,7 +239,7 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
   // Only the dispatcher can prepare a structured agent request. The
   // browser can approve the exact ticket or cancel, never supply the job.
   async function agentRequest(key:keyof typeof roleTasks,id:string,input:unknown,message:string,view:ObjectiveView,
-    signal:AbortSignal,review:(p:Preview,publicOnly:boolean)=>Promise<Approval>,chatSend?:ChatSend){
+    signal:AbortSignal,review:(p:Preview,publicOnly:boolean)=>Promise<Approval>,chatSend?:ChatSend,source?:{path:string,text:string},activeRequest?:string){
     const role=roleTasks[key]
     const configAtStart=config
     requireThat(view.current&&!view.current.closed)
@@ -271,7 +272,8 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
       requireThat(fields.objective===message&&Array.isArray(fields.knowledge)&&!fields.knowledge.length)
       if(key==='judge')shape(fields,'knowledge,objective')
       else {
-        requireThat(Object.keys(fields).every(k=>['objective','knowledge','candidate','feedback','calculations','comparison','propose','analysis','software'].includes(k)))
+        requireThat(Object.keys(fields).every(k=>['objective','knowledge','candidate','feedback','calculations','comparison','propose','analysis','software','research'].includes(k)))
+        if(fields.research!==undefined)requireThat(chatSend&&verifiedSearch(chatSend,fields.research))
         if(fields.software!==undefined){
           requireThat(chatSend&&!fields.analysis)
           const {program,example}=fields.software
@@ -303,28 +305,50 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
       }
     }
     if(advice)fields.advice=advice
+    const primary=(input as {primary?:boolean}).primary===true
+    if(primary)requireThat(key==='doer'&&chatSend&&chatSend.mode!=='once'&&!chatSend.publicOnly&&!chatSend.images&&!specialist&&!source)
     const schema={
       talker:'Return only JSON with exactly two string fields mode (chat or delegate) and reply (at most 240 characters).',
       judge:'Return only JSON with exactly two string fields route (local, memory, owner, peer, compute, permission or stop) and question (at most 240 characters).',
       doer:(input as {work?:boolean}).work?
-        (instructions.includes(author)?'For build use the five fields as specified above. Otherwise ':'')+'Return only JSON with five string fields action (answer, draft, '+(instructions.includes(author)?'build, ':'')+'calculate, compare, read, research, outreach or schedule), proposal (finished work under 3000 UTF-8 bytes or just the tool argument), evidence (under 300 bytes), question (under 200 characters or none), next (under 160 characters or none).':
+        (instructions.includes(author)?'For build use the five fields as specified above. Otherwise ':'')+'Return only JSON with five string fields action ('+(primary?'reply, verify, owner, peer, permission, stop, ':'')+'answer, draft, '+(instructions.includes(author)?'build, ':'')+'calculate, compare, read, research, outreach or schedule), proposal (finished work under 3000 UTF-8 bytes or just the tool argument), evidence (nonempty basis for an answer or draft, for example "Owner message", under 300 bytes), question (under 200 characters or none), next (under 160 characters or none).':
         'Return only JSON with string fields proposal, evidence and question (none if absent). Each field must be under 600 UTF-8 bytes.',
-      reviewer:'Return only JSON with decision (accept, revise or ask) and feedback (a short string under 280 UTF-8 bytes, or none).'
+      reviewer:'Return only JSON with decision and feedback. Both keys are required, both values must be strings. No other keys. Use "accept", "revise" or "ask" for decision. Use a short reason or question under 280 UTF-8 bytes for feedback. When there is no feedback use the literal string "none", never null. Example of a complete acceptance: {"decision":"accept","feedback":"none"}.'
     }
-    // Projected history is data for the existing agents. The Talker
-    // always sees only the latest message, just as on the local route.
-    if(!specialist&&chatSend&&key!=='talker'&&chatSend.mode!=='once'){
+    // Continuing dialogue uses exactly the route-specific history reviewed
+    // by the owner. Never include it in consultations or one-off messages.
+    if(source){
+      requireThat(key==='doer'&&chatSend?.mode==='continue'&&!specialist&&!advice)
+      shape(fields,'knowledge,objective')
+      fields.source=source
+    }
+    if(!source&&!specialist&&chatSend&&chatSend.mode!=='once'&&(key!=='talker'||(input as {contextual?:boolean}).contextual===true)){
       const {history}=JSON.parse(chatSend.text)
       if(history.length)fields.history=history
     }
+    if(activeRequest!==undefined){
+      requireThat(key==='talker'&&chatSend?.mode==='continue'&&!specialist&&!source&&!advice&&
+        activeRequest.length<=1200&&!mentionsParticipant(activeRequest))
+      fields.activeRequest=activeRequest
+    }
     const directed=(input as {strategy?:boolean}).strategy===true
     if(directed)requireThat(key==='judge'&&!specialist&&chatSend&&chatSend.mode!=='once'&&!chatSend.publicOnly)
-    const format=directed?decisionFormat:specialist?'Return only JSON with a single string field finding.':schema[key]+
+    const images=chatSend?.images
+    if(images)requireThat(key==='doer'&&!source&&!specialist&&!advice&&!directed)
+    const format=images?'Return a direct text answer. Never issue actions or tool calls. Keep the answer under 3000 UTF-8 bytes.':source?
+      'Return only JSON with exactly three strings. title is a concise public commit title (100 characters maximum). before is one unique contiguous block of complete lines copied exactly. after replaces those lines. Preserve indentation. No trailing newline in either block. No Markdown. Stay under 8000 bytes. Return {} if unsafe or infeasible.':
+      directed?decisionFormat:specialist?'Return only JSON with a single string field finding.':schema[key]+
       (instructions.includes(' For a distinct expert question you may set ')?' The consult option described above is also valid.':'')
-    const base=[instructions,format,JSON.stringify(fields)].join('\n')
+    let base=[instructions,format,JSON.stringify(fields)].join('\n')
+    // Make room for a bounded result and its review without broadening the
+    // approved context or dropping the current request or source evidence.
+    while(fields.research&&fields.history?.length&&Buffer.byteLength(base)>24576){
+      fields.history.shift()
+      base=[instructions,format,JSON.stringify(fields)].join('\n')
+    }
     // The existing Doer request only. Preserve the old disclosure and byte ceiling.
     const extra=' Optional sixth field commitment only for one explicit current obligation in objective. Use an object with person and item copied verbatim, direction (me if I owe, them if they owe) and signal (promise, request, update, delivered or paused). Omit if ambiguous, hypothetical, cancelled or only in history.'
-    const text=chatSend&&chatSend.mode!=='once'&&key==='doer'&&!specialist&&
+    const text=!fields.research&&chatSend&&chatSend.mode!=='once'&&key==='doer'&&!specialist&&
       (input as {work?:boolean}).work&&Buffer.byteLength(base+extra)<=24576?
       [instructions,format+extra,JSON.stringify(fields)].join('\n'):base
     requireThat(Buffer.byteLength(text)<=(chatSend?24576:4096)&&!mentionsParticipant(text)&&!view.current.replies.some(x=>x.contribution&&
@@ -359,12 +383,13 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
       const approval=chatSend?approve(p):await review(p,config.prefs.share==='public')
       signal.throwIfAborted()
       requireThat(pending===p&&config===validated)
-      const answer=await run(approval,view,signal,p)
+      const answer=await run(approval,view,signal,p,false,images)
       requireThat(answer.result,'No verified reply. Check your connection and allowance.')
       return {text:answer.result.text,usage:config.log[0],needsCheck}
     }finally{if(pending===p)discard()}
   }
-  async function run(cmd:Command,view:ObjectiveView,signal:AbortSignal,agent?:Preview,projectCheck=false):Promise<Reply>{
+  async function run(cmd:Command,view:ObjectiveView,signal:AbortSignal,agent?:Preview,projectCheck=false,images?:string[]):Promise<Reply>{
+    if(images)requireThat(agent?.agent==='doer'&&agent.resource.source==='chatgpt'&&agent.phase==='project'&&cmd.op==='approve')
     signal.throwIfAborted()
     const prior=pending
     discard()
@@ -507,7 +532,7 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
       }
       case 'approve':{
         requireThat(prior&&prior.ticket===cmd.ticket&&cmd.approved===true&&Date.now()>=issued&&performance.now()<deadline&&Date.now()<prior.until,'Review this request again.')
-        const {resource:r,role,phase,text}=prior
+        const {resource:r,role,phase,text}=prior,validUntil=deadline,approvedConfig=config
         // Explicit opt-in during the Mac's fictional check. Never apply a test
         // approval, role check or public-only request to future conversations.
         const remember=cmd.conversation!==undefined
@@ -527,7 +552,10 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
         try{
           const generate=(s:AbortSignal)=>r.source==='device'?local(r.model,text,s):
             r.source==='server'?server!.generate(r.model,text,s):
-            chat.generate({model:r.model,text,profile:chat.status().profile!,signal:s,includedOnly:true})
+            chat.generate({...(images&&{images}),model:r.model,text,profile:chat.status().profile!,signal:s,includedOnly:true,
+              ...(prior.agent&&r.source==='chatgpt'?{priority:prior.agent==='talker'?'foreground' as const:'background' as const,
+                recheck:()=>{s.throwIfAborted();requireThat(config===approvedConfig&&
+                  performance.now()<validUntil&&Date.now()<prior.until&&resources().some(x=>x.id===r.id))}}:{})})
           const charge=(phase==='project'||projectCheck)&&meter?.()
           const answer=charge&&view.current?await charge(view.current.id,r.source==='device'?'local':'external',limited,async(s,report)=>{
             const value=await generate(s)
@@ -535,7 +563,7 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
             return value
           }):await generate(limited)
           limited.throwIfAborted()
-          requireThat(Date.now()>=at&&performance.now()<deadline&&Date.now()<prior.until&&resources().some(x=>x.id===r.id)&&typeof answer.text==='string'&&
+          requireThat(Date.now()>=at&&performance.now()<validUntil&&Date.now()<prior.until&&resources().some(x=>x.id===r.id)&&typeof answer.text==='string'&&
             answer.text.trim()&&answer.text.length<=8000&&[answer.input,answer.output].every(n=>n===undefined||Number.isSafeInteger(n)&&n>=0))
           item.input=answer.input
           item.output=answer.output
@@ -546,7 +574,7 @@ export function assistant(root:string,store:Store,setup:Setup={},meter?:()=>Mete
         item.ms=Date.now()-at
         // The size of the activity list must not decide when a long run
         // loses its current model checks or forgets owner feedback.
-        const recent=[item,...log]
+        const recent=[item,...config.log]
         if(recent.length>100){
           const seen=new Set<string>()
           const disposable=recent.map(entry=>{

@@ -1,0 +1,32 @@
+teach	en	DeepSeek	Compare DeepSeek with the smaller model
+teach	en	Astra	Test Astra on the public data
+teach	en	Planetary	Show me the Planetary roadmap
+teach	en	Resonance	Look at the Resonance issues
+teach	es	DeepSeek	Evalúa DeepSeek en el proyecto
+teach	es	Astra	Revisa Astra para el equipo
+teach	es	Planetary	Resume los cambios de Planetary
+teach	es	Resonance	Estudia la licencia de Resonance
+test	en	DeepSeek	How much time did DeepSeek take yesterday
+test	en	Astra	Use Astra for the final review
+test	en	Planetary	Open the latest Planetary release
+test	en	Resonance	Who maintains the Resonance library
+test	es	DeepSeek	Dime cuánto tarda DeepSeek en responder
+test	es	Astra	Prefiero Astra para redactar el informe
+test	es	Planetary	Busca la última versión de Planetary
+test	es	Resonance	Qué falta en el diseño de Resonance
+test	en	GitHub	Check the last pull request on GitHub
+test	es	Kubernetes	Tenemos un problema con Kubernetes en el servidor
+control	en	-	Read the news about AstraZeneca
+control	en	-	I want to understand deep sea exploration
+control	en	-	Measure the resonance of a guitar string
+control	en	-	The planetary system has a small moon
+control	es	-	Compara el precio de AstraZeneca con el de ayer
+control	es	-	Necesito una explicación de la resonancia magnética
+control	es	-	No envíes el correo hasta que lo confirme
+control	en	-	Do not publish the proposal yet
+numbers	en	-	Move the meeting from fifteen to fifty minutes
+numbers	es	-	Cambia el presupuesto de quince a cincuenta euros
+repair	en	-	Call on Tuesday sorry make that Thursday instead
+repair	es	-	El viernes perdón el jueves a las cinco
+mixed	en	Planetary	Update the Planetary roadmap y revisa los cambios
+mixed	es	Resonance	Revisa Resonance and check the next release

@@ -1,3 +1,4 @@
+import {ChangeRequest} from './mac-change.tsx'
 import type {Choices} from './mac-repeat.tsx'
 import {download,ReviewedAppFile,SoftwarePanel} from './mac-software.tsx'
 import type {PersonalRule} from '../src/eight/designed-reader.ts'
@@ -26,8 +27,8 @@ const phases={queued:'Scheduled',running:'In progress',paused:'Paused',done:'Rea
 export type Wording={project:string,frames:PersonalRule[]}
 export type TableOpen=(csv:string,clear:()=>void)=>void
 export type ToolEntry=ReturnType<ReturnType<typeof execution>['library']>[number]
-type Props={showChoices?:(value?:Choices)=>void,entry?:ToolEntry,closeTool?:()=>void,openTable:Ref<TableOpen>,showWording:(x?:Wording)=>void,openFollow:Ref<FollowOpen>,node:NodeSession,project:string,seed:string,insert?:(text:string)=>void}
-export function ProjectActions({showChoices,entry,closeTool,openTable,showWording,openFollow,node,project,seed,insert}:Props){
+type Props={goal?:string,showChoices?:(value?:Choices)=>void,entry?:ToolEntry,closeTool?:()=>void,openTable:Ref<TableOpen>,showWording:(x?:Wording)=>void,openFollow:Ref<FollowOpen>,node:NodeSession,project:string,seed:string,insert?:(text:string)=>void}
+export function ProjectActions({goal,showChoices,entry,closeTool,openTable,showWording,openFollow,node,project,seed,insert}:Props){
   const [followView,showFollow]=useState<{intent:Intent,clear?:()=>void}>()
   const [reading,displayScan]=useState<{token:string,result:Scan}>()
   const [list,set]=useState<List>()
@@ -325,7 +326,8 @@ export function ProjectActions({showChoices,entry,closeTool,openTable,showWordin
                 onClick={approve}>{date?'Schedule '+names[mode].toLowerCase():action}</button></div>
           </div>:<>
             <div className="exec-buttons">{list?.follow&&<button onClick={()=>showFollow({intent:{kind:'view'}})}>{shortcut?'Review shortcut':'Follow-ups'}</button>}{!node.daily&&(['research','outreach','schedule'] as const).map(kind=>
-              <button onClick={()=>select(kind,kind==='outreach'?seed:'')} key={kind}>{names[kind]}</button>)}</div>
+              <button onClick={()=>select(kind,kind==='outreach'?seed:'')} key={kind}>{names[kind]}</button>)}
+              {node.changes&&goal&&<ChangeRequest key={node.revision} node={node} project={project} goal={goal}/>}</div>
             {list?.software&&<SoftwarePanel daily={node.daily} key={'software-'+list.token} book={list.software} guest={list.guest} draft={insert?useResult:undefined}
               act={software=>void runSoftware(software,list.token)}/>}
             {list&&<ReviewedAppFile key={'reviewed-'+list.token} act={software=>void runSoftware(software,list.token)}/>}

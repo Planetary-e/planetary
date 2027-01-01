@@ -148,6 +148,8 @@
 | [144](144-reuse.md) | Mac candidate | Derive, review, reuse and revise local tools within a project |
 | [145](145-interactive-applications.md) | Mac candidate | Test multi-step programs and run independent, temporary local copies |
 | [146](146-personal-skills.md) | Mac candidate | Keep reviewed software separately from project records and permissions |
+| [147](147-project-work.md) | Mac candidate | Carry approved lookups into the same reply and save owner-requested project steps |
+| [148](148-conversation.md) | Mac candidate | Let one primary agent answer continuing project turns and request checks as needed |
 
 For cross-cutting changes, add a numbered file with date, context, alternatives, decision, consequences and grounds for review. When superseding a decision, cross-link both records and preserve history. The production language, specific adapter, persistent permission model and coordination topology remain open.
 

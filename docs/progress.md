@@ -1,5 +1,109 @@
 # Engineering progress
 
+## Personal Mac · Build 1225
+
+[One primary agent](decisions/148-conversation.md) handles continuing ChatGPT project text and finalized voice turns. It can finish an ordinary reply directly, use existing tools or request help. The [EXP-185 follow-up](experiments/EXP-185.md#build-1225--integration-follow-up) matched both corrected answers in three Astra requests, including one contextual review after a local calculation. These two familiar cases came through an isolated research adapter. Voice detection and its known limitations are unchanged.
+
+## Personal Mac candidate · Build 1224
+
+The [conversation plan and checks](conversational-runtime.md) cover contextual replies, questions while a project runs, changing a task and resuming interrupted speech. Continuing ChatGPT conversations can use approved history at intake. The worker keeps the existing Pi loop, tool checks and approval boundaries. [EXP-185](experiments/EXP-185.md) found all four Astra routes answered both fictional questions correctly. The single agent took two calls and the contextual dispatcher took five. A separate Mac microphone test recognized the pause and follow-up. Manual interruption worked. The same-speaker interruption failed. Installed voice use with a human remains unverified.
+
+## Personal Mac voice · Build 1223
+
+The [personal conversation](mac-app.md#build-1224--voice-in-the-personal-mac-app) now uses the [EXP-184](experiments/EXP-184.md) pause and interruption rules. Pocket playback uses a short rolling buffer. Only sustained speech starts transcription and the resulting draft requires review. If the detector stops, the conversation shows **Mic off** and keeps **Interrupt** available. The chat provider and project permissions are unchanged.
+
+The packaged English and Spanish checks exercised synthetic speech through the input converter, detector, live captions and final transcription. They also checked manual fallback, player volume and offline cancellation. The browser test used a simulated bridge and provider. Personal and public Mac checks used disposable workspaces. This integration does not establish physical microphone performance, room echo rejection or live response latency.
+
+## Mac voice before packaging · EXP-184
+
+[Replaying the same pauses](experiments/EXP-184.md) reduced early decisions from nine to two on 611 turns, with longer waits. A fixed timer still won on accented speech. During Pocket playback, the local speech detector now lowers volume before stopping a reply. The new stop rule triggered on 241 of 260 sustained meeting clips and none of 23 brief utterances. These are offline decisions. The installed app is unchanged and room echo remains untested.
+
+## Public speech replay · EXP-183
+
+[Real recordings](experiments/EXP-183.md) exposed premature decisions on nine of 611 held-out general turns. A trigger based on Silero reacts faster during sustained speech and often fires on brief interjections. No change to the installed Mac app.
+
+## Personal Mac voice · Build 1222
+
+[Voice in chat](mac-app.md#build-1224--voice-in-the-personal-mac-app) now uses TinyASR for captions and Parakeet for final text. Two local turn detectors set the wait. Pocket TTS can listen for interruptions with echo cancellation. The Mac voice remains selectable. [EXP-182](experiments/EXP-182.md) found fewer word errors and mixed timing results. The microphone, acoustic echo and live provider latency still require a human trial.
+
+## Personal Mac voice · Build 1221
+
+The first voice composer prototype combines TinyASR live captions and the Mac system voice with ordinary project chat. Following [EXP-181](experiments/EXP-181.md), the completion estimate can only lengthen the wait. The prototype requires 2.5 seconds of quiet with a positive estimate and 3.5 otherwise, measured from the latest activity or transcript change. The precise combination has no human false-ending rate yet. The earlier speculative note reader remains experimental.
+
+Synthetic English and Spanish files passed conversion, partial, within-turn pause, final transcript and system voice output checks. A browser fixture exercised two linked turns, interruption, a local command held for review, permission denial, project change and cancellation. The browser used a simulated bridge and provider. Neither real microphone acoustics nor live ChatGPT voice latency is established.
+
+## Mac voice research · Cancellable local replies
+
+[EXP-181](experiments/EXP-181.md) measures local English and Spanish specialist decisions around 2 ms. With acoustic evidence and speaker guards, nine of 96 synthetic turns still ended early. Delaying local speech preparation until near the deadline reduced wasted renders. The prototype remains outside the installed app.
+
+## Mac voice research · When to reply
+
+[EXP-180](experiments/EXP-180.md) compares six timing policies on 96 synthetic turns after 24 practice turns. A hybrid with speaker-specific waits interrupted eight turns versus 46 for a 500 ms timer. Its median delay exceeded a second. A shared conservative guard interrupted only four. No production microphone, profile or provider changes.
+
+## Mac voice research · Local speech pilot
+
+[EXP-179](experiments/EXP-179.md) compares synthetic speech inputs, spoken replies and project vocabulary on one Mac. Parakeet made 18 clean word errors to Whisper’s 19 on 332 words. TinyASR offered early partials but sometimes split a paused sentence. Most learned name improvements were capitalization, with errors on ordinary words. Keep ambiguous corrections optional. This research adds no microphone access or production voice mode.
+
+## Personal Mac · Image questions
+
+[Build 1220](mac-app.md#build-1220--pictures-in-conversation) adds photo and screenshot input to the existing personal ChatGPT conversation. A [browser test](../tests/twelve-images.cases.ts) uses a scripted provider to verify a single visual request, removal before send, persistence across a node restart, text-only follow-up and a simulated local recognition action. The transport fixture checks the inline image envelope separately. These tests do not measure model accuracy.
+
+In the native Mac rehearsal, the attachment control and **Use text only** recovered the number 482 from a synthetic image via Apple Vision. In a separate live check, the installed personal app used its existing ChatGPT connection in a new project. One fictional workshop chart accompanied a question about the leader, bar color and margin over the smallest workshop. The reply correctly identified Orchid, purple, 73 registrations and a lead of 42 over Kite at 31. This is one image, one request and one model configuration. No live follow-up or other input formats were evaluated.
+
+## Personal Mac · Reviewed pull requests
+
+[Project actions](mac-app.md#prepare-a-planetary-pull-request) can prepare one public source edit, display its diff and request separate approval to publish. The [browser rehearsal](../tests/twelve-change.cases.ts) used a scripted provider and a recording GitHub adapter. It verified the outgoing edit, omitted private conversation history, and rejected changed accounts, stale revisions, mismatched source, invalid syntax and replay. In a separate live run, build 1219 used the existing ChatGPT connection to prepare [PR #124](https://github.com/Planetary-e/planetary/pull/124). Codex reviewed the diff and confirmed publication through the installed Mac app after owner approval. GitHub recorded one changed line on a new branch. No merge was requested. This demonstrates one reviewed edit, not autonomous maintenance.
+
+The live run required a manual model catalogue refresh after restarting the app. A follow-up change permits the existing agent request to refresh the catalogue when the owner prepares a change. The selected model, profile and publication checks still apply. The restart test uses a fictional provider.
+
+## Alpha 12.1 · Build 1218 · Find a section after renaming a task
+
+On the installed 1217 Mac app, selecting the second open task from Today or Plan focused the same four-issue draft, with the composer empty. Finding a specific issue still required scrolling. The exact-title shortcut also disappeared on a task rename.
+
+The [project draft list](mac-app.md) reads the current conversation and uses the same Markdown boundaries as the reply and copy controls. The [browser workflow](../tests/eight-mac.cases.ts) reopened a numbered section after a rename with zero new provider or search calls. A fenced example supplied no shortcut. A separate project with the same objective showed no drafts. After clearing the synthetic conversation and reloading, the renamed task remained and the list was empty. These checks used a scripted provider. No external publication, human time saving or new inference quality result was measured.
+
+## Alpha 12.1 · Build 1217 · Return to an existing draft
+
+On the installed 1216 Mac build, two identical goals appeared with distinct labels, the four real issue drafts reopened with readable headings, and the saved plan still had three open tasks. Choosing the already drafted task in Today offered another request. There was no shortcut back to the work and Copy operated on the entire batch.
+
+The [new workflow](mac-app.md) links a task to its latest matching reviewed reply within the current conversation. Nothing is copied into another store. No task is marked done. A changed title or edited request may require finding the answer in history instead. Numbered Markdown sections can be copied separately. Project labels now also appear in search.
+
+The [disposable browser check](../tests/eight-mac.cases.ts) used a scripted provider and an isolated clipboard. After reload, opening a matching reply from Plan and Today required zero additional provider calls. Copying a section stopped before the next repository and kept code examples intact. A separate project with the same objective did not inherit the shortcut. Renaming the task removed the shortcut and preserved the original reply. This exercise measures navigation and isolation, not draft quality.
+
+## Alpha 12.1 · Build 1216 · Reading a saved draft
+
+A [Mac workflow](mac-app.md) trial exposed raw Markdown and indistinguishable projects. Common headings, emphasis, lists and code now have a readable presentation. Checklists inside a model reply are inert. Copy and export retain original text. Repeated project names receive a local display number in the sidebar, project header and Today. This number is a display hint and never identifies a project for authorization.
+
+The [browser test](../tests/eight-mac.cases.ts) exercises a saved draft after reload, duplicate names, literal code and inert markup with a scripted provider. No further inference is required to format a stored answer.
+
+## Alpha 12.1 · Build 1215 · Pick up the chosen task
+
+The fixed-length README preview missed setup and contribution instructions. A second anonymous check with [Planetary](https://github.com/Planetary-e/planetary#readme) and [Resonance](https://github.com/Planetary-e/resonance#readme) found Planetary’s contribution guide and Resonance’s source prerequisites. The adapter samples headings within the same bounded response, with no additional fetches. Headings are a heuristic. Missing content in an excerpt proves nothing about the repository.
+
+In the [Mac workflow](mac-app.md), Today now selects the actual task. A plain numbered list appears once with the original reply expandable. Additional prose stays visible. Editing and completing steps no longer opens a dialog. The [browser rehearsal](../tests/eight-mac.cases.ts) reopened two unfinished steps, chose the last one, checked the unsent draft and then requested the next open step. It used the renamed task, left the checkbox open and issued no model requests for the local edits. A separate disposable run passed with real GitHub reads and scripted inference. Neither run measures live answer quality or outreach.
+
+The 187-case offline run passed. The personal Mac package passed the native startup and restart rehearsal. A disposable install and upgrade left a single app and a restorable signed archive. These checks used temporary data and did not update the owner’s installation.
+
+In a separate live personal Mac check using public project information, Astra selected both correct GitHub repositories without supplied URLs. One approval covered both reads. The app reported 60 seconds and seven external calls for a launch draft including a revision. A follow-up saved three steps. After a full quit and restart, Today opened the second task. Without repeating the repository names, the agent drafted starter issues for both projects in 25 seconds and four external calls. The tasks remained open. These are two turn timings from one run, not the total for the conversation. The run did not verify setup instructions, search for duplicate issues, measure adoption or publish anything.
+
+## Alpha 12.1 · Build 1214 · Research and a working project plan
+
+The [personal Mac workflow](mac-app.md) now returns an approved public lookup to the same conversation. Numbered tasks can be saved as a group, edited and checked off. [Decision 147](decisions/147-project-work.md) describes the scope and limits. No change to Resonance, publication, mail grants or the public workspace network policy.
+
+In the [browser rehearsal](../tests/eight-mac.cases.ts), one approval covered two fictional repositories. The agent received both public results. A follow-up saved three steps. After completing one and renaming another, two open steps survived a service restart and appeared in Today. The local edits required no further inference. This exercised the actual dispatcher, workspace and UI with scripted provider and lookup replies.
+
+A separate anonymous read returned 1,200-character README excerpts from each public project. The broad GitHub search “Planetary Resonance” returned four unrelated results. The app supplies its public repository identities when the request names Planetary. This assists disambiguation and does not establish that the agent can discover arbitrary repositories. No outreach was performed.
+
+The native rehearsal initially stalled on project creation when WebKit reported a hidden window. The test target now checks that a hidden submission is ignored and simulates foreground interaction for the next attempt. This does not change release behavior. Both Mac package rehearsals, the disposable upgrade and rollback check, and the public workspace recovery after loss passed. The browser and service run covered 186 cases with model tests disabled. Live ChatGPT task quality remains unverified for this build.
+
+## Alpha 12.1 · Build 1213 · Recover an incomplete review
+
+The Mac now asks explicitly for both review fields. In standard ongoing ChatGPT project work, a neutral incomplete response can trigger one metered review of the same proposal. The second check cannot delegate. Objections, provider failures and unknown shapes do not trigger recovery. The [writing path](decisions/141-writing.md) keeps its existing treatment of a first writing draft.
+
+The [scripted promotion case](../tests/eight-node.cases.ts) reproduces a missing feedback field. It checks matching draft inputs, a single additional call, a request for clarification and failure without release. No raw provider response from the reported failure was retained. The test establishes one mechanism, not the frequency of that failure.
+
+One live fictional promotion request on the installed personal Mac build produced a saved draft in 19 seconds. The app reported four ChatGPT Astra calls including one review. This run exercised the normal path. Only the scripted tests exercised recovery. No promotional message was sent.
+
 ## Alpha 12.1 · Build 1212 · Sending a message
 
 [ChatGPT setup](mac-app.md#optional-assistance) can now include the choice to continue conversations. A returning owner with a current check can enable it beside the message box without another sample. Only Send submits the draft. The lock opens sharing details. Cancelling first-use review no longer creates a project.

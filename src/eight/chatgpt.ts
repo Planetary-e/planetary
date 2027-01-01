@@ -5,6 +5,7 @@ import { lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFile
 import { createServer, type Server } from 'node:http'
 import { join, resolve } from 'node:path'
 import { _iterSSEMessages } from 'openai/core/streaming'
+import {checkImages} from './vision.ts'
 import { repo } from '../runtime.ts'
 
 const issuer = 'https://auth.openai.com'
@@ -23,7 +24,9 @@ type Identity = {profile:string, client:string, subject:string}
 type Session = {profile:string, access:string, refresh?:string, expires:number, scopes:string[], exhausted?:boolean}
 type Saved = {host:string, accounts:Identity[], active?:Session}
 type State = 'disconnected'|'pending'|'identity'|'authorized'|'exhausted'|'unavailable'
-export type ChatGPTRequest = {profile:string, includedOnly:true, model:string, text:string, signal:AbortSignal}
+type Priority = 'foreground'|'background'
+export type ChatGPTRequest = {images?:string[],profile:string, includedOnly:true, model:string, text:string, signal:AbortSignal,
+  priority?:Priority,recheck?:()=>void}
 export type ChatGPTStatus = {
   state:State, profile?:string, models:string[], displayNames:Record<string,string>,
   diagnostic?:{stage:string,http?:number,code?:string,param?:string,requestId?:string},
@@ -117,6 +120,11 @@ export function chatgpt(root:string, request:typeof fetch = fetch, now = Date.no
   let pending:Server|undefined, timeout:NodeJS.Timeout|undefined
   let lifetime = new AbortController()
   let catalog = new Map<string,string>()
+  // Only explicitly scheduled inference may wait. No replay, persistent
+  // prompts or concurrent use of the rotating subscription grant.
+  type Ticket = {priority:Priority,start:()=>void}
+  const queue:Ticket[]=[]
+  const stale=Symbol('stale approval')
   // Session only. Never return response bodies, untrusted error strings,
   // authentication headers, prompts, model output or partial stream data.
   let diagnostic:ChatGPTStatus['diagnostic']
@@ -253,6 +261,27 @@ export function chatgpt(root:string, request:typeof fetch = fetch, now = Date.no
     throw unavailable()
   }
 
+  function schedule<T>(priority:Priority|undefined,stop:AbortSignal,begin:()=>Promise<T>):Promise<T>{
+    if(!busy||!priority)return begin()
+    // Bound the lifetime of the queued projection independently of the
+    // request timeout. Owner cancellation or disconnect wins in either lane.
+    const waiting=AbortSignal.any([stop,lifetime.signal,AbortSignal.timeout(120000)])
+    check(!waiting.aborted)
+    return new Promise((resolve,reject)=>{
+      function cancel(){
+        const index=queue.indexOf(ticket)
+        if(index!==-1)queue.splice(index,1)
+        reject(unavailable())
+      }
+      const ticket:Ticket={priority,start(){
+        waiting.removeEventListener('abort',cancel)
+        try { check(!waiting.aborted); resolve(begin()) }
+        catch { reject(unavailable()) }
+      }}
+      waiting.addEventListener('abort',cancel,{once:true})
+      queue.push(ticket)
+    })
+  }
   // One owner operation at a time, including renewal of a rotating grant.
   async function run<T>(op:(headers:{authorization:string},signal:AbortSignal)=>Promise<T>,abort?:AbortSignal) {
     const current = read()
@@ -280,10 +309,19 @@ export function chatgpt(root:string, request:typeof fetch = fetch, now = Date.no
       offline=false
       diagnostic=undefined
       return result
-    } catch {
-      if (!closed && !lifetimeAtStart.aborted) { offline=true; catalog.clear() }
+    } catch (error) {
+      if(error===stale)diagnostic=undefined
+      else if (!closed && !lifetimeAtStart.aborted) { offline=true; catalog.clear() }
       throw unavailable()
-    } finally {busy=false}
+    } finally {
+      busy=false
+      // Grant the next slot synchronously. Invalidated tickets never start
+      // a provider call and must not strand the rest of the queue.
+      while(queue.length&&!busy){
+        const next=queue.findIndex(t=>t.priority==='foreground')
+        queue.splice(next<0?0:next,1)[0].start()
+      }
+    }
   }
 
   async function discover() {
@@ -303,15 +341,25 @@ export function chatgpt(root:string, request:typeof fetch = fetch, now = Date.no
     })
   }
   async function generate(input:ChatGPTRequest) {
-    const {profile,model,text,signal:stop} = input
-    check(input.includedOnly===true && stop instanceof AbortSignal && present(text) && !!text.trim() &&
-      status().state==='authorized' && read().active?.profile===profile && catalog.has(model))
-    return run(async(headers,signal)=>{
+    const {profile,model,text,signal:stop,images,priority,recheck} = input
+    if(images!==undefined)checkImages(images)
+    const content=images?[{type:'input_text',text},
+      ...images.map(image_url=>({type:'input_image',image_url,detail:'auto'}))]:text
+    const eligible=()=>status().state==='authorized' && read().active?.profile===profile && catalog.has(model)
+    check(input.includedOnly===true && stop instanceof AbortSignal && !stop.aborted && present(text) && !!text.trim() && eligible())
+    return schedule(priority,stop,()=>{
+      check(eligible()&&!stop.aborted)
+      return run(generateOnce,stop)
+    })
+    async function generateOnce(headers:{authorization:string},signal:AbortSignal){
+      // Re-read host policy even when renewal delayed the request. A stale
+      // approval stops this turn without invalidating the owner's connection.
+      try { recheck?.() } catch { throw stale }
       const controller = new AbortController()
       try {
         const response = await issue(resource+'/responses',AbortSignal.any([signal,controller.signal]),{
           method:'POST',headers:{...headers,'content-type':'application/json',accept:'text/event-stream'},
-          body:JSON.stringify({model,input:[{role:'user',content:text}],store:false,stream:true})})
+          body:JSON.stringify({model,input:[{role:'user',content}],store:false,stream:true})})
         received(response,'response headers')
         signal.throwIfAborted()
         if (!response.ok) {
@@ -368,7 +416,7 @@ export function chatgpt(root:string, request:typeof fetch = fetch, now = Date.no
         }
         throw unavailable()
       } finally { controller.abort() }
-    },stop)
+    }
   }
 
   async function disconnect() {

@@ -11,7 +11,7 @@ import type { MailReview,ObjectiveAction,ObjectiveView } from '../src/objective/
 import { Recovery,type RecoveryAction,type RecoveryState } from './owner-recovery.tsx'
 import { Objectives } from './objective.tsx'
 
-type State=RecoveryState&{node?:Pick<import('./mac-agent.tsx').NodeSession,'job'|'enabled'>&{daily?:boolean},eight?:Assistance,reply?:Reply,notice?:string,connections?:ConnectionState,letter?:MailReview,paired?:boolean,view:ObjectiveView,revision:string,
+type State=RecoveryState&{node?:Pick<import('./mac-agent.tsx').NodeSession,'job'|'enabled'|'changes'>&{daily?:boolean},eight?:Assistance,reply?:Reply,notice?:string,connections?:ConnectionState,letter?:MailReview,paired?:boolean,view:ObjectiveView,revision:string,
   canThink?:boolean,result?:DraftResult,draftSources?:DraftSource[]}
 type Action=AssistAction|RecoveryAction|ObjectiveAction|ConnectionAction|RequestDraft
 export function ObjectiveSession({token}:{token:string|null}){

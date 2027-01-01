@@ -1,3 +1,5 @@
+import {ReplyText,projectDrafts,stepReply,revealReply} from './mac-result.tsx'
+import {planSteps,stepDraft} from '../src/eight/project-plan.ts'
 import {useEffect,useRef,useState} from 'react'
 import {Checks,Learning,Memory,Notes,Outcome,People,Strategy,Tasks,type ObjectiveProps} from './objective.tsx'
 import {Dependency,Procedure,SuggestedTask} from './objective-adaptation.tsx'
@@ -9,12 +11,12 @@ import {SymbolIcon} from './mac-art.tsx'
 
 const titles={
   custom:'Choose models',search:'Search projects',settings:'Settings',access:'Assistance & privacy',backup:'Export & recovery',
-  memory:'Memory',learning:'How I learn',people:'People',plan:'Project plan',context:'Project context',
+  memory:'Memory',learning:'How I learn',people:'People',drafts:'Project drafts',plan:'Project plan',context:'Project context',
   outcome:'Review & finish',review:'Review request',email:'Test email'
 }
 export type Panel=keyof typeof titles
 type Work=NonNullable<ObjectiveProps['view']['current']>
-type Props=ObjectiveProps & {daily?:boolean,emailActions?:()=>void,room?:number,insert?:(text:string)=>void,current?:Work,suggest?:(message:string)=>void,custom?:React.ReactNode,personal?:boolean,reply?:import('../src/eight/assistant.ts').Reply,panel:Panel,open:(panel:Panel)=>void,close:()=>void,select:(id:string)=>void}
+type Props=ObjectiveProps & {label:(goal:{id:string,goal:string})=>string,daily?:boolean,emailActions?:()=>void,room?:number,insert?:(text:string)=>void,current?:Work,suggest?:(message:string)=>void,custom?:React.ReactNode,personal?:boolean,reply?:import('../src/eight/assistant.ts').Reply,panel:Panel,open:(panel:Panel)=>void,close:()=>void,select:(id:string)=>void}
 
 export function Status({error,notice,busy,cancel}:Pick<ObjectiveProps,'error'|'notice'|'busy'|'cancel'>){
   if(!busy&&!error&&!notice)return null
@@ -28,7 +30,7 @@ export function MacPanel(props:Props){
   const w=props.current??view.current
   const dialog=useRef<HTMLDialogElement>(null)
   const [query,filter]=useState('')
-  const results=view.goals.filter(g=>g.goal.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).reverse()
+  const results=view.goals.filter(g=>props.label(g).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).reverse()
   useEffect(()=>{
     const node=dialog.current!
     node.showModal()
@@ -37,7 +39,7 @@ export function MacPanel(props:Props){
   },[panel])
   const link=(to:Panel,label=titles[to])=><button className="mac-link" onClick={()=>open(to)}>{label}<SymbolIcon name="right"/></button>
   const catchUp=w&&<CatchUp key={JSON.stringify([w.id,view.notes.map(n=>n.id),Object.keys(view.headings??{})])} view={view} send={send}/>
-  const project=['people','plan','context','outcome','review','email'].includes(panel)
+  const project=['people','drafts','plan','context','outcome','review','email'].includes(panel)
   return <dialog ref={dialog} className="mac-panel" aria-labelledby="panel-title"
     onCancel={e=>{e.preventDefault();if(!busy)close()}} onClick={e=>{if(e.target===dialog.current&&!busy)close()}}>
     <div className="mac-content">
@@ -47,11 +49,11 @@ export function MacPanel(props:Props){
       </div>
       <Status {...props}/>
       <fieldset className="interaction ob ob-column" disabled={busy}>
-        {project&&w&&<strong className="mac-caption">{w.goal}</strong>}
+        {project&&w&&<strong className="mac-caption">{props.label(w)}</strong>}
         {panel==='search'&&<>
           <input type="search" value={query} onChange={e=>filter(e.target.value)} placeholder="Search by objective" aria-label="Search by objective" spellCheck={false} autoComplete="off"
             onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing&&results.length)select(results[0].id)}}/>
-          {results.map(g=><button key={g.id} className="mac-link" onClick={()=>select(g.id)}>{g.closed?'Closed · ':''}{g.goal}<SymbolIcon name="right"/></button>)}
+          {results.map(g=><button key={g.id} className="mac-link" onClick={()=>select(g.id)}>{g.closed?'Closed · ':''}{props.label(g)}<SymbolIcon name="right"/></button>)}
           {!results.length&&<p>No matching projects.</p>}
         </>}
         {panel==='settings'&&<>
@@ -78,9 +80,10 @@ export function MacPanel(props:Props){
         {panel==='learning'&&<><Procedure view={view} send={send}/><Learning view={view} send={send}/></>}
         {panel==='people'&&!w&&<p>Start a project to see who could help.</p>}
         {w&&<>
+          {panel==='drafts'&&props.personal&&<Drafts work={w} close={close} standalone/>}
           {panel==='plan'&&<>
             <div className="mac-tabs">{link('context','Context')}{link('people')}{link('outcome','Outcome')}</div>
-            {props.personal?<ProjectPlan view={view} work={w} send={send} suggest={props.suggest}/>:<>
+            {props.personal?<ProjectPlan close={close} view={view} work={w} send={send} suggest={props.suggest}/>:<>
             <Strategy work={w} send={send}/>
             <Tasks work={w} send={send}/>
             <SuggestedTask work={w} view={view} send={send}/>
@@ -121,8 +124,28 @@ export function MacPanel(props:Props){
   </dialog>
 }
 
-function ProjectPlan({work:w,view,send,suggest}:{work:Work,view:Props['view'],send:Props['send'],suggest:Props['suggest']}){
-  const steps=w.tasks.map((t,at)=>({...t,at})).filter(t=>t.done||!w.plan.tasks.includes(t.text))
+function Drafts({work,close,standalone=false}:{work:Work,close:()=>void,standalone?:boolean}){
+  const drafts=projectDrafts(work.thread)
+  if(!drafts.length)return standalone?<p>No reviewed drafts in this conversation yet.</p>:null
+  function jump(at:number,row?:number){
+    close()
+    requestAnimationFrame(()=>revealReply(at,row))
+  }
+  return <section className="draft-index" aria-label="Drafts">
+    {!standalone&&<h3>Drafts</h3>}
+    {drafts.map(({title,at,sections})=><div key={at}>
+      <button type="button" className="mac-link" onClick={()=>jump(at)}>
+        <SymbolIcon name="doc"/><span className="grow">{title}</span>
+        <small>{new Date(at).toLocaleDateString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small>
+      </button>
+      {sections.map(({row,name})=><button type="button" key={row} onClick={()=>jump(at,row)}>{name}</button>)}
+    </div>)}
+  </section>
+}
+
+function ProjectPlan({work:w,view,send,suggest,close}:{work:Work,close:()=>void,view:Props['view'],send:Props['send'],suggest:Props['suggest']}){
+  const own=view.goals.find(g=>g.id===w.id)?.steps
+  const steps=w.tasks.map((t,at)=>({...t,at})).filter(t=>own?own.some(s=>s.text===t.text):!w.plan.tasks.includes(t.text))
   const pinned=w.thread?.find(t=>t.at===w.planTurn)
   const selected=pinned??w.thread?.findLast(t=>t.work?.kind==='draft')??w.thread?.at(-1)
   const latest=selected?.answer
@@ -131,18 +154,28 @@ function ProjectPlan({work:w,view,send,suggest}:{work:Work,view:Props['view'],se
     .filter(text=>text.length>0&&text.length<=200&&!w.tasks.some(t=>t.text===text)))].slice(0,6)
   const canEdit=!w.closed&&!w.grounding?.blocked&&w.plan.mode!=='reconsider'
   return <div className="project-actions">
-    {steps.map(t=><label key={t.at} className="thread-task">
+    {steps.map((t,i)=>{
+      const reply=stepReply(w.thread,t.text)
+      return <div className="row" key={t.at}><label className="thread-task grow">
       <input type="checkbox" checked={t.done} disabled={!canEdit} onChange={()=>send({kind:'task',at:t.at,done:!t.done})}/>
-      <span>{t.text}</span>
-    </label>)}
-    {latest&&<section><h3>{pinned?'Current plan':selected?.work?.kind==='draft'?'Latest draft':'Latest reply'}</h3><p className="project-reply">{latest}</p>
+      <span>{i+1}. {t.text}</span>
+    </label>
+      {reply&&<button className="quiet" onClick={()=>{close();requestAnimationFrame(()=>revealReply(reply.at))}}>View draft</button>}
+      {canEdit&&suggest&&!t.done&&<button className="quiet" onClick={()=>suggest(stepDraft(t.text))}>{reply?'Draft again':'Work on this'}</button>}</div>
+    })}
+    <Drafts work={w} close={close}/>
+    {latest&&pinned&&planSteps(latest).length>0?<details>
+      <summary>Original reply</summary>
+      <div className="project-reply"><ReplyText text={latest}/></div>
+      <button className="quiet" onClick={()=>send({kind:'pinPlan',at:null,project:w.id})}>Unpin</button>
+    </details>:latest&&<section><h3>{pinned?'Current plan':selected?.work?.kind==='draft'?'Latest draft':'Latest reply'}</h3><div className="project-reply"><ReplyText text={latest}/></div>
       {pinned&&<button className="quiet" onClick={()=>send({kind:'pinPlan',at:null,project:w.id})}>Unpin</button>}
     </section>}
-    {canEdit&&!!suggestions.length&&<section><h3>Add to tasks</h3>
+    {canEdit&&!pinned&&!!suggestions.length&&<section><h3>Add to tasks</h3>
       {suggestions.map(text=><button key={text} className="mac-link" onClick={()=>send({kind:'addTask',text})}><SymbolIcon name="plus"/>{text}</button>)}
     </section>}
     {!steps.length&&!latest&&<p>Tasks you save in the conversation will appear here.</p>}
-    {canEdit&&suggest&&<button className="mac-link" onClick={()=>suggest('Turn our discussion into a practical plan. Give me the next actions in order, identify dependencies and start the first piece of work.')}>
+    {canEdit&&suggest&&<button className="mac-link" onClick={()=>suggest('Create concrete tasks for the next steps in this project. Put them in order and include the first deliverable in your reply. Avoid repeating earlier steps.')}>
       {steps.length||pinned?'Update the plan':'Draft a plan'} <SymbolIcon name="right"/></button>}
     <details><summary>Tasks and project settings</summary>
       <Tasks work={w} send={send}/>

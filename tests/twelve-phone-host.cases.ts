@@ -132,8 +132,8 @@ test('Phone control requires a launcher, exact Mac selection and a current owner
     assert.equal(row.agent.message,message)
     assert.doesNotMatch(JSON.stringify(row),/Review the public repository|profile|credential/)
   }
-  assert.equal(calls.length,8)
-  assert.match(calls.slice(4).join(' '),/Try the public guide first/)
+  assert.equal(calls.length,4)
+  assert.match(calls.slice(2).join(' '),/Try the public guide first/)
   assert.doesNotMatch(calls.join(' '),/Review the public repository/)
   row=await ask('Stop this one.')
   row=await client.request({kind:'stopAgent',revision:row.revision,approved:true})

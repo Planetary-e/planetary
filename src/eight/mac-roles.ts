@@ -26,7 +26,7 @@ export function reviewedBrief(label:string,brief:string){
 // and model are eligible. Never attach the project record to a cloud request.
 export type Consultation={id:string,role:Role,goal:string}
 export type Proposal='research'|'outreach'|'schedule'
-export type WorkReceipt={software?:import('../tools/software.ts').Preview,sheet?:import('../tools/sheet.ts').Analysis,followHint?:import('./language.ts').Hint,negotiation?:import('./negotiation.ts').Estimate,consultations?:Consultation[],propose?:Proposal,kind:'answer'|'draft',next?:string,actions:('built'|'searched'|'calculated'|'reviewed')[]}
+export type WorkReceipt={planSaved?:number,research?:import('./chat-research.ts').Findings,software?:import('../tools/software.ts').Preview,sheet?:import('../tools/sheet.ts').Analysis,followHint?:import('./language.ts').Hint,negotiation?:import('./negotiation.ts').Estimate,consultations?:Consultation[],propose?:Proposal,kind:'answer'|'draft',next?:string,actions:('built'|'searched'|'calculated'|'reviewed')[]}
 export const isHandoff=(route:string)=>route==='owner'||route==='peer'||route==='permission'
 export type ProjectTurn={
   paused?:true,

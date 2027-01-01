@@ -463,7 +463,8 @@ test('Progress can outlive the old turn timeout and cannot extend source expiry'
   }
 })
 
-async function scriptedPair(t:TestContext,view:ReturnType<typeof display>,responses:unknown[]){
+// These fixtures compare matched, explicitly staged four-role transcripts.
+async function scriptedPair(t:TestContext,view:ReturnType<typeof display>,responses:unknown[],flow:'staged'|'single'='staged'){
   const localInputs:{instructions:string,data:string}[]=[],remoteInputs:string[]=[]
   const resources=budget({},Date.now,()=>{})
   const local=nodeAgent(async()=>({async close(){},async choose(input){
@@ -486,7 +487,7 @@ async function scriptedPair(t:TestContext,view:ReturnType<typeof display>,respon
         return {text:JSON.stringify(responses[remoteInputs.length-1]),input:20,output:12}
       }}
   },()=>resources.run)
-  const remote=nodeAgent(async()=>{throw Error('Local fallback')},undefined,router.agentRequest,router.authorizeChat)
+  const remote=nodeAgent(async()=>{throw Error('Local fallback')},undefined,router.agentRequest,router.authorizeChat,flow)
   t.after(async()=>{await local.close();await remote.close();router.close()})
   const run=(cmd:Command)=>router.run(cmd,view,signal)
   const screen=(await run({op:'macChatGPT',approved:true})).preview!
@@ -498,6 +499,75 @@ async function scriptedPair(t:TestContext,view:ReturnType<typeof display>,respon
   }
   return {localInputs,remoteInputs,resources,router,local,remote,run,id}
 }
+
+test('Mac ChatGPT · an incomplete review of a broad request gets one check of the same draft',async t=>{
+  const message='Help me promote the fictional Kite Club among developers.'
+  const view=display(await change(fresh(now,true),{kind:'new',goal:message,criterion:''},now,signal),now)
+  view.current!.thread=[]
+  const proposal='Try this invitation: “Build a kite with us. Which design would you try first?”'
+  const accepted={decision:'accept',feedback:'none'}
+  for(const [first,second,expected] of [
+    [{decision:'accept'},accepted,'ok'],
+    [{decision:'accept',feedback:null},accepted,'ok'],
+    [{feedback:'none'},{decision:'ask',feedback:'Which club?'},'ask'],
+    [{},{},'blocked'],
+    [{decision:'revise'},undefined,'blocked'],
+    [{decision:'reject',feedback:'unsafe'},undefined,'blocked'],
+    [{feedback:'missing evidence'},undefined,'blocked'],
+    [{decision:'accept',extra:true},undefined,'blocked'],
+    [{},{decision:'consult',feedback:'Try a different route.'},'blocked'],
+    [accepted,undefined,'ok']
+  ] as const){
+    const {remote,remoteInputs,resources,id}=await scriptedPair(t,view,[
+      {mode:'delegate',reply:''},{route:'local',question:''},
+      {action:'draft',proposal,evidence:'Owner request',question:'none',next:'none'},first,second
+    ])
+    const cmd=ask(view.current!.id,message)
+    const chat={id,project:cmd.project,brief:message,text:conversationText(message,id,[]).text,
+      mode:'enable',approved:true,own:true,allowance:true} as const
+    remote.submit({...cmd,chat},view,()=>true,allRoles(id))
+    await remote.whenIdle()
+    const result=remote.status()!
+    assert.equal(remoteInputs.length,second?5:4,JSON.stringify(first))
+    assert.equal(result.externalCalls,remoteInputs.length)
+    assert.equal(resources.status(cmd.project).usage.calls,remoteInputs.length)
+    if(second){
+      assert.equal(remoteInputs[4].split('\n').at(-1),remoteInputs[3].split('\n').at(-1))
+      assert(!remoteInputs[4].includes('distinct expert question'))
+    }
+    if(expected==='ok'){
+      assert.equal(result.outcome?.text,proposal)
+      assert.deepEqual(result.outcome?.work?.actions,['reviewed'])
+    }else if(expected==='ask'){
+      assert.equal(result.outcome?.question,'Which club?')
+    }else{
+      assert(result.error)
+      assert(!result.outcome&&!result.uncheckedDraft)
+    }
+  }
+})
+
+test('A replacement review cannot extend a one-off message or exceed the project budget',async t=>{
+  const view=display(await project(),now)
+  view.current!.thread=[]
+  for(const mode of ['once','enable'] as const){
+    const {remote,remoteInputs,resources,id}=await scriptedPair(t,view,[
+      {mode:'delegate',reply:''},{route:'local',question:''},
+      {action:'draft',proposal:'Suggested announcement.',evidence:'Owner request',question:'none',next:'none'},
+      {},{decision:'accept',feedback:'none'}
+    ])
+    const cmd=ask(view.current!.id,goal)
+    if(mode==='enable')resources.configure(cmd.project,{calls:4})
+    const chat={id,project:cmd.project,brief:goal,text:conversationText(goal,id,[]).text,
+      mode,approved:true,own:true,allowance:true} as const
+    remote.submit({...cmd,chat},view,()=>true,allRoles(id))
+    await remote.whenIdle()
+    const result=remote.status()!
+    assert.equal(remoteInputs.length,4)
+    assert(!result.outcome&&!result.uncheckedDraft)
+    assert.match(result.error!,mode==='once'?/read the review/:/call limit/)
+  }
+})
 
 const terms='[300,2,[[1,1,1,170,0],[1,1,2,150,0],[2,2,1,120,0],[2,2,2,160,0]]]'
 test('Package estimates require distinct roles, compatible terms, budget and requests for current acceptance',()=>{
@@ -714,4 +784,152 @@ test('Mac · optional application after answer review follows the same project a
   assert.equal(remoteInputs.length,6)
   assert.match(remoteInputs[5],/drafts/i)
   assert.doesNotMatch(remoteInputs[5],/learnedFrom/)
+})
+
+test('A search waits for its own ticket, honors project limits, and reports empty, skipped and failed reads',async t=>{
+  for(const mode of ['empty','failed','skipped','limited','cancelled','revoked','repeat']){
+    const view=display(await project(),now)
+    view.current!.thread=[]
+    const {remote,remoteInputs,resources,id}=await scriptedPair(t,view,[
+      {mode:'delegate',reply:''},{route:'local',question:''},
+      {action:'research',proposal:'GitHub: lighthouse',evidence:'Owner request',question:'none',next:'none'},
+      {action:mode==='repeat'?'outreach':'answer',proposal:'Prepare an unverified draft privately.',evidence:'No sources',question:'none',next:'none'},
+      {decision:'accept',feedback:'none'}
+    ])
+    const cmd=ask(view.current!.id,'Look up a public project for developers')
+    const chat={id,project:cmd.project,brief:cmd.message,text:conversationText(cmd.message,id,[]).text,
+      mode:'enable',approved:true,own:true,allowance:true} as const
+    let current=true,reads=0
+    if(mode==='limited')resources.configure(cmd.project,{searches:0})
+    remote.submit({...cmd,chat},view,()=>current,allRoles(id),undefined,resources.run,undefined,'project',false,[],undefined,false,undefined,
+      async(catalog,term)=>{
+        reads++
+        assert.equal(catalog,'GitHub')
+        assert.equal(term,'lighthouse')
+        if(mode==='failed')throw Error('private response body')
+        return []
+      })
+    for(let i=0;i<500&&!remote.status()?.searchOffer;i++)await delay(10)
+    const job=remote.status()!
+    const ticket=job.searchOffer!.ticket
+    const reply=(token:string)=>remote.submit({kind:'search',id:job.id,ticket:token,approved:mode!=='skipped'} as never,view,()=>current)
+    assert.throws(()=>reply('wrong'))
+    assert.equal(reads,0)
+    if(mode==='cancelled')remote.discard()
+    if(mode==='revoked')current=false
+    if(!current||mode==='cancelled')assert.throws(()=>reply(ticket))
+    else reply(ticket)
+    assert.throws(()=>reply(ticket))
+    await remote.whenIdle()
+    assert.equal(reads,['empty','failed','repeat'].includes(mode)?1:0)
+    assert.equal(resources.status(cmd.project).usage.searches,reads)
+    assert(!remoteInputs.join('').includes('private response body'))
+    if(mode==='limited')assert(job.limited)
+    if(['limited','cancelled','revoked','repeat'].includes(mode))assert(!job.outcome)
+    else{
+      assert.equal(job.outcome?.work?.research?.status,mode)
+      for(const input of remoteInputs.slice(-2))assert.equal(JSON.parse(input.split('\n').at(-1)!).research.status,mode)
+    }
+  }
+})
+
+test('Only reviewed owner requests add a whole numbered plan. Edits are scoped and reversible',async()=>{
+  const {planSteps,planRequest}=await import('../src/eight/project-plan.ts')
+  const {adoptPlan}=await import('../src/objective/workspace.ts')
+  assert(!planRequest('Create three tasks. Do not save them.'))
+  assert(!planRequest('Create three tasks. Don’t put them in the plan.'))
+  assert(!planRequest('Create three tasks. Only draft them.'))
+  assert(!planRequest('Make a list of example tasks'))
+  assert.deepEqual(planSteps('1. First\n  1. Detail\n2) **Second**'),['First','Second'])
+  assert.deepEqual(planSteps('1. First\n3. Last'),[])
+  const state=await project(),row=state.goals[0]
+  const turn:import('../src/eight/mac-roles.ts').ProjectTurn={source:'chatgpt',route:'test',message:'Create two tasks',
+    answer:'1. First\n2. Second',at:now,work:{kind:'answer',actions:[]}}
+  row.thread=[turn]
+  adoptPlan(state,row.id,turn,true,now)
+  assert.deepEqual(row.extra,[])
+  turn.work!.actions.push('reviewed')
+  assert.throws(()=>adoptPlan(state,'other',turn,true,now))
+  row.extra=Array.from({length:11},(_,i)=>'Previous '+i)
+  adoptPlan(state,row.id,turn,true,now)
+  assert.equal(row.extra.length,11)
+  row.extra=[]
+  adoptPlan(state,row.id,turn,true,now)
+  adoptPlan(state,row.id,turn,true,now)
+  assert.deepEqual(row.extra,['First','Second'])
+  const command={kind:'editStep',project:row.id,message:'Mark task 1 done',expected:'First'} as const
+  await assert.rejects(change(state,{...command,expected:'Second'},now,signal))
+  await assert.rejects(change(state,{...command,project:'other'},now,signal))
+  const done=await change(state,command,now,signal)
+  assert.deepEqual(done.goals[0].completed,['First'])
+  const undone=await change(done,{...command,message:'Reopen task 1'},now,signal)
+  assert.deepEqual(undone.goals[0].completed,[])
+})
+
+test('Continuing Talker rejects stale, misrouted and unapproved side questions before disclosure',async t=>{
+  const view=display(await change(fresh(now,true),{kind:'new',goal,criterion:''},now,signal),now)
+  view.current!.thread=[]
+  const {remote,remoteInputs,id}=await scriptedPair(t,view,[],'single')
+  const project=view.current!.id,roles=allRoles(id)
+  const envelope=(brief:string)=>({id,project,brief,mode:'continue',approved:true,own:true,
+    text:conversationText(brief,id,[]).text} as const)
+  remote.submit({...ask(project,goal),chat:{...envelope(goal),mode:'enable',allowance:true}},view,()=>true,roles)
+  const message='What is a consortium?'
+  const chat=envelope(message)
+  const aside={id:remote.status()!.id,kind:'aside',approved:true,message,chat} as const
+  type Message=Parameters<typeof remote.submit>[0]
+  const send=(cmd:typeof aside|object)=>remote.submit(cmd as Message,view,()=>true,roles)
+  for(const external of [{...aside,id:'old'},{...aside,approved:false},{...aside,chat:{...chat,own:false}},
+    {...aside,chat:{...chat,project:'elsewhere'}},{...aside,chat:{...chat,id:'another-model'}},
+    {...aside,chat:{...chat,mode:'once'}},{...aside,chat:{...chat,text:'forged history'}}]){
+    assert.throws(()=>send(external))
+  }
+  assert(!remote.status()?.aside)
+  send(aside)
+  assert.throws(()=>send(aside))
+  remote.discard()
+  await remote.whenIdle()
+  assert(!remote.status())
+  assert.equal(remoteInputs.length,0)
+})
+
+test('Mac primary agent · authority stays local and decisions pause the loop',async t=>{
+  const run=async(message:string,responses:unknown[])=>{
+    const view=display(await change(fresh(now,true),{kind:'new',goal:message,criterion:''},now,signal),now)
+    view.current!.thread=[]
+    const {remote,remoteInputs,id}=await scriptedPair(t,view,responses,'single')
+    const project=view.current!.id
+    const chat={id,project,brief:message,text:conversationText(message,id,[]).text,
+      mode:'enable',approved:true,own:true,allowance:true} as const
+    remote.submit({...ask(project,message),chat},view,()=>true,allRoles(id))
+    await remote.whenIdle()
+    const job=remote.status()!
+    assert(job.primary)
+    assert.equal(remoteInputs.length,responses.length)
+    return {job,remoteInputs}
+  }
+  const reply={action:'reply',proposal:'Use a simple example.',evidence:'Owner request',question:'none',next:'none'}
+  for(const action of ['owner','peer','permission','stop']){
+    const {job}=await run('Send the draft to the group.',[{...reply,action,question:'Who decides?'}])
+    assert.equal(job.outcome?.route,action)
+    assert(!job.outcome?.work)
+  }
+  for(const proposal of ['84 * 99','7 / 0']){
+    const {job}=await run('What is the total for 7 items at 5 each?',[
+      {...reply,action:'calculate',proposal,next:'number'}])
+    assert.equal(job.outcome?.route,'owner')
+    assert(!job.outcome?.work)
+  }
+  const broken=await run('Give me a short example.',[{...reply,evidence:{}}])
+  assert(broken.job.error&&!broken.job.outcome)
+  const receipt=await run('Explain the process.',[{...reply,proposal:'I sent it.'},{decision:'ask',feedback:'Who should receive it?'}])
+  assert.equal(receipt.job.outcome?.route,'owner')
+  assert(receipt.remoteInputs[1].includes('JSON with decision'))
+  const consult=await run('Explain the process.',[
+    {...reply,action:'consult',proposal:'Suggest a teaching technique.'},
+    {finding:'Show a worked example.'},reply,{decision:'accept',feedback:'none'}])
+  assert.equal(consult.job.outcome?.text,reply.proposal)
+  assert.deepEqual(consult.job.outcome?.work?.actions,['reviewed'])
+  assert.equal(consult.job.outcome?.work?.consultations?.length,1)
+  assert(!consult.remoteInputs[1].includes('Explain the process.'))
 })

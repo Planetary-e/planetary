@@ -39,3 +39,36 @@ export function conversation(deliver:Delivery,signal:AbortSignal,task:string=ran
     return reply.output
   }
 }
+
+// A provider turn includes validation, the credential operation and accounting.
+// Reserve that entire section for one role. Foreground questions go next, never
+// interrupt an in-flight call or reuse an earlier task's authorization.
+export function roleMailbox(signal:AbortSignal){
+  const front:(()=>void)[]=[],work:(()=>void)[]=[]
+  let running=false
+  function drain(){
+    if(running)return
+    const next=front.shift()??work.shift()
+    if(next)next()
+  }
+  return function schedule<T>(role:Role,call:()=>Promise<T>){
+    return new Promise<T>((resolve,reject)=>{
+      const queue=role==='talker'?front:work
+      function cancel(){
+        const i=queue.indexOf(start)
+        if(i>=0)queue.splice(i,1)
+        reject(signal.reason)
+      }
+      function start(){
+        running=true
+        signal.removeEventListener('abort',cancel)
+        void Promise.resolve().then(()=>{signal.throwIfAborted();return call()})
+          .then(resolve,reject).finally(()=>{running=false;drain()})
+      }
+      signal.throwIfAborted()
+      signal.addEventListener('abort',cancel,{once:true})
+      queue.push(start)
+      drain()
+    })
+  }
+}

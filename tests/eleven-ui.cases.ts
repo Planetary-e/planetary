@@ -113,7 +113,7 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
           const feedback=third?JSON.stringify({name:'Light parcels',id:'parcel',field:'mass',op:'before',value:4}):'none'
           return {text:JSON.stringify({decision:'accept',feedback}),input:20,output:12}
         }
-        if(initial===-8&&prompt.includes('Return exactly three JSON string fields')){
+        if(initial===-8&&prompt.includes('action (reply, verify')&&!prompt.includes('repeat one deterministic')){
           const {objective,history}=JSON.parse(prompt.split('\n').at(-1)!)
           const first=objective==='Write a title for a neighbourhood book swap.'
           if(first)assert(!history)
@@ -121,7 +121,7 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
             assert(['Translate the title to Spanish.','Translate the title into French.'].includes(objective))
             assert.deepEqual(history,[{user:'Write a title for a neighbourhood book swap.',assistant:'Pass the Page'}])
           }
-          return {text:JSON.stringify({route:first?'compose':'edit',answer:first?'Pass the Page':objective.endsWith('French.')?'Tourne la page':'Pasa la página',question:''}),input:20,output:12}
+          return {text:JSON.stringify({action:first?'reply':'verify',next:'none',evidence:'Owner request',proposal:first?'Pass the Page':objective.endsWith('French.')?'Tourne la page':'Pasa la página',question:''}),input:20,output:12}
         }
         if(initial===-8&&prompt.includes('Return only JSON with decision')){
           if(prompt.includes('Pasa la página'))return {text:'{"feedback":"none"}',input:20,output:12}
@@ -145,14 +145,14 @@ async function rehearsal(run:(page:Page,make:(index:number)=>Promise<void>,count
           assert.deepEqual(fields,{message:'Translate to Spanish: apple'})
           return {text:JSON.stringify({mode:'chat',reply:'Manzana.'}),input:20,output:12}
         }
-        if(initial===-4&&prompt.includes('route (local')){
+        if(initial===-4&&prompt.includes('action (reply, verify')){
           const {objective,history}=JSON.parse(prompt.split('\n').at(-1)!)
           if(objective==='Which supplies?'){
             assert.equal(history.length,1)
             assert.match(history[0].assistant,/No message went to a recipient/)
             assert.match(history[0].assistant,/Which service and destination/)
           }else assert.equal(objective,'Arrange a pickup.')
-          return {text:JSON.stringify({route:'owner',question:history?'Which parcel?':'Which service and destination?'}),input:20,output:12}
+          return {text:JSON.stringify({action:'owner',proposal:'none',evidence:'Owner request',next:'none',question:history?'Which parcel?':'Which service and destination?'}),input:20,output:12}
         }
         if(initial===-7&&prompt.includes('Return only JSON with decision')&&prompt.includes('Silent area')&&!prompt.includes('Reading space'))
           assert(prompt.includes('Preserve what is established and what is unresolved.'))
@@ -482,7 +482,7 @@ test('Unsolicited view · the third answer arrives unchanged and the optional fi
       await page.getByText('PX'+(index+1),{exact:true}).first().waitFor()
     }
     await page.getByText(/Actions.*Review suggestion/).first().waitFor()
-    assert.equal(count()-before,12)
+    assert.equal(count()-before,6)
     await press('Project actions')
     const offer=page.getByRole('region',{name:'Proposed tool'})
     await offer.getByText('Light parcels',{exact:true}).first().waitFor()
@@ -503,7 +503,7 @@ test('Unsolicited view · the third answer arrives unchanged and the optional fi
     assert.equal(await range.locator('textarea').inputValue(),'')
     await page.getByText('Your first entry will appear here.').waitFor()
     await press('Close actions')
-    assert.equal(count()-before,12)
+    assert.equal(count()-before,6)
   },-1)
 })
 
@@ -534,7 +534,7 @@ test('Conversation · review a blank suggestion without importing the people or 
     await range.getByText('Awaiting collection · 1 of 2').waitFor()
     await range.getByText('Book',{exact:true}).waitFor()
     await press('Close actions')
-    assert.equal(count()-before,12)
+    assert.equal(count()-before,6)
     await press('Project actions')
     await page.getByText('Suggest updates from chat',{exact:true}).click()
     await press('Enable suggestions')
@@ -557,7 +557,7 @@ test('Conversation · review a blank suggestion without importing the people or 
     }
     await press('Stop suggestions')
     await page.getByText('Suggest updates from chat',{exact:true}).waitFor()
-    assert.equal(count()-before,20)
+    assert.equal(count()-before,10)
   },-2)
 })
 
@@ -573,7 +573,7 @@ test('Quick replies · one short edit, correction restores review, owner can rev
       await page.getByText(answer,{exact:true}).first().waitFor()
       assert.equal(count()-start,expected)
     }
-    await send('Prepare a sentence about fruit.','Pears grow on trees.',4,true)
+    await send('Prepare a sentence about fruit.','Pears grow on trees.',2,true)
     await press('Project actions')
     await page.getByText('Quick replies · Off',{exact:true}).click()
     await press('Try quick replies')
@@ -590,7 +590,7 @@ test('Quick replies · one short edit, correction restores review, owner can rev
     await press('Restore standard replies')
     await page.getByText('Quick replies · Off',{exact:true}).waitFor()
     await press('Close actions')
-    await send('Translate to Spanish: grape','Uva.',4)
+    await send('Translate to Spanish: grape','Uva.',2)
   },-3)
 })
 
@@ -605,12 +605,12 @@ test('Paused requests · a missing owner choice keeps its receipt after reload',
     await page.getByRole('button',{name:'Use ChatGPT and send',exact:true}).click()
     await page.getByText('Which service and destination?',{exact:true}).first().waitFor()
     await page.getByText(/No message went to a recipient/).first().waitFor()
-    assert.equal(count(),2)
+    assert.equal(count(),1)
     await page.reload()
     await page.getByText(/No message went to a recipient/).first().waitFor()
     await send('Which supplies?')
     await page.getByText('Which parcel?',{exact:true}).first().waitFor()
-    assert.equal(count(),4)
+    assert.equal(count(),2)
     assert.equal(await page.getByRole('button',{name:'Use as plan'}).count(),0)
     await page.getByRole('button',{name:'Keep in project…'}).click()
     const draft=page.getByLabel('Review draft',{exact:true})
@@ -623,7 +623,7 @@ test('Paused requests · a missing owner choice keeps its receipt after reload',
     assert.equal(await page.getByRole('button',{name:'Use as plan'}).count(),0)
     await saved.getByRole('button',{name:'Forget draft'}).click()
     await saved.waitFor({state:'hidden'})
-    assert.equal(count(),4)
+    assert.equal(count(),2)
   },-4)
 })
 
@@ -665,7 +665,7 @@ test('Mac writing · ordinary project keeps the first answer and isolates a fail
     await field.press('Enter')
     const failure=page.locator('[data-agent=failed]')
     await failure.getByText('Inspect unverified draft').waitFor()
-    assert.equal(count(),3)
+    assert.equal(count(),4) // One recheck for an incomplete neutral response
     const draft=page.getByText('Pasa la página',{exact:true})
     assert(!await draft.isVisible())
     await failure.getByText('Inspect unverified draft').click()
@@ -676,16 +676,16 @@ test('Mac writing · ordinary project keeps the first answer and isolates a fail
     await page.reload()
     await page.getByText('Pass the Page',{exact:true}).first().waitFor()
     assert.equal(await draft.count(),0)
-    assert.equal(count(),3)
+    assert.equal(count(),4)
     await field.fill('Translate the title into French.')
     await field.press('Enter')
     await page.getByText('Tourne la page',{exact:true}).first().waitFor()
-    assert.equal(count(),5)
+    assert.equal(count(),6)
     // Two saved turns take precedence over a fresh writing shortcut.
     await field.fill('Write a title for a neighbourhood plant swap.')
     await field.press('Enter')
     await page.getByText('Grow Together',{exact:true}).first().waitFor()
-    assert.equal(count(),9)
+    assert.equal(count(),8)
   },-8)
 })
 

@@ -1,5 +1,17 @@
 # Reproducible evaluation
 
+**Mac voice conversation.** Run `bash macos/test-voice.sh` after [pack preparation](../docs/mac-app.md#build-and-verify-voice) and the [paired replay](../docs/experiments/EXP-182.md). Measure word edits, drafts held, premature endings, delay and playback cancellation. Neither a microphone nor a provider is needed for these checks.
+
+**Cancellable spoken previews.** Run `node --test benchmarks/voice/preview.test.mjs` for revocation, project isolation and late responses. [Replay instructions](voice/README.md#cancellable-local-replies) cover premature starts, discarded buffers, classifier quality and onset delay.
+
+**Local turn timing.** Run `python3 -B benchmarks/voice/test_turns.py` without models. The [separate authorized replay](voice/README.md#local-turn-timing) measures early endings, missed turns, delay, model overhead and profile reset.
+
+**Speech pilot.** [Reproduce local speech and vocabulary checks](voice/README.md). Score word errors, names, number changes, unrelated edits, endpoint delay, missed turns, synthesis speed and round-trip errors. No live owner speech, local reasoning model or subscription use.
+
+**Mac public research and plans.** Leave model test flags unset. With Playwright Chromium available, run `npm run build` then `node --experimental-transform-types --test --test-name-pattern='A search waits|Only reviewed owner|Developer research|one conversation from' tests/eight-{node,mac,execution}.cases.ts`. Check one approval for two exact public repository reads, zero prior reads, findings in proposal and review, three real saved actions, two remaining after completion and restart, and zero extra provider calls for plan edits. Provider and search responses are fixtures. The model's choice of search and factual quality require separate measurement.
+
+**Incomplete Mac review.** Run `node --experimental-transform-types --test tests/eight-node.cases.ts tests/eleven-writing.cases.ts`. Check one saved outcome after a corrected verdict, zero additional calls for normal acceptance or objections, at most one extra review per ongoing request and no bypass of project limits or one-off sharing. This uses a scripted provider.
+
 **Mac conversation setup.** With model flags unset, run `npm run build` then `node --experimental-transform-types --test tests/eight-mac.cases.ts tests/eight-routing.cases.ts`. Check one Return per ordinary turn after setup, zero drafts sent during setup, no new project on cancellation, zero duplicate sends on a lost acknowledgement and no continuing grant from a failed, unrelated or public-only check. Fixtures measure interaction steps and requests. Human effort and live latency remain unmeasured.
 
 **Personal skills v1.** Run `node --experimental-transform-types --test tests/twelve-{personal-abuse,qualified,portable}.cases.ts` and the [Mac journey](../tests/eleven-ui.cases.ts) in `npm run test:alpha:11`. Check independent answers, rejected inputs, loss of project state, mistaken grants and recovery after reversal. [Decision 146](../docs/decisions/146-personal-skills.md) describes the scope. Human effort remains unmeasured.

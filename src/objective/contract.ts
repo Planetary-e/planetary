@@ -66,6 +66,7 @@ export type ObjectiveAction=
   | {kind:'confirm',criterion:string}
   | {kind:'reason'|'example',approved:true,context:string[]}
   | {kind:'task',at:number,done:boolean}
+  | {kind:'editStep',project:string,message:string,expected:string}
   | {kind:'addTask',text:string}
   | {kind:'removeTask',project:string,text:string}
   | {kind:'order',checks:Check[]}
