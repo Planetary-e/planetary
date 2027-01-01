@@ -1,3 +1,4 @@
+import {planSteps,planRequest,requestedCount,stepCommand} from '../eight/project-plan.ts'
 import { approach,evidence as roleEvidence,explanation,priority,reviewRequest,type Observation,type RoleNote } from './relationships.ts'
 import { conditionJob,labels,fitsCheck,type Judgments } from './conditions.ts'
 import { emptyQualification,exactFinding,observe as observeReader,trialScope,trialVerdict as readerVerdict } from './qualification.ts'
@@ -407,6 +408,32 @@ export function display(state:Workspace,now:number):ObjectiveView{
     procedure:s.procedure&&describeProcedure(s.procedure,now),learning:s.learning&&describe(s.learning,now),current:g&&prepare(s,g,now).view}
 }
 
+// Atomic with the reviewed turn. Only add inert, reversible owner steps.
+// Never infer completion, overwrite another task or schedule work from prose.
+export function adoptPlan(state:Workspace,project:string,turn:import('../eight/mac-roles.ts').ProjectTurn,automatic:boolean,now:number){
+  const row=state.goals.find(g=>g.id===project)
+  requireThat(state.personal&&state.selected===project&&row&&!row.closed&&row.thread?.includes(turn)&&!turn.paused)
+  const work=turn.work
+  const steps=planSteps(turn.answer)
+  if(automatic&&(!planRequest(turn.message)||turn.source!=='chatgpt'||!turn.route||!work?.actions.includes('reviewed')||
+    work.propose||work.research||work.actions.includes('built')))return
+  const v=prepare(state,row,now).view
+  const newSteps=steps.filter(t=>!v.tasks.some(old=>old.text===t))
+  const allowed=!v.grounding?.blocked&&!v.answer?.held&&v.plan.mode!=='reconsider'&&!v.catchUp.conflicts.length&&
+    row.extra.length+newSteps.length<=12&&!steps.some(t=>v.plan.tasks.includes(t))
+  const count=requestedCount(turn.message)
+  if(automatic&&(!allowed||!steps.length||count!==undefined&&count!==steps.length)){
+    if(work)work.planSaved=0
+    return
+  }
+  if(steps.length){
+    requireThat(allowed,'Couldn’t add the full list. Check the project and make room in the plan first.')
+    row.extra.push(...newSteps)
+    if(work)work.planSaved=steps.length
+  }
+  row.planTurn=turn.at
+}
+
 export type Services={onConditions?:(result?:Judgments)=>void,readMemory?:typeof memoryCall,onFinding?:(finding:Finding)=>void,
   proposeClaim?:typeof proposeClaim,onProposal?:(claim?:Omit<Claim,'status'>)=>void,inspect?:typeof inspect,onReview?:(review:Inspection)=>void,reviewNeed?:typeof reviewDependency,reason?:typeof reason,exchange?:Exchange,clock?:()=>number}
 // This is the only mutation entry point. The browser supplies intent and
@@ -555,8 +582,9 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
         shape(cmd,'at,kind,project')
         if(cmd.at===null)delete row.planTurn
         else{
-          requireThat(!row.closed&&row.thread?.some(t=>t.at===cmd.at&&!t.paused))
-          row.planTurn=cmd.at
+          const turn=row.thread?.find(t=>t.at===cmd.at)
+          requireThat(turn)
+          adoptPlan(s,row.id,turn,false,now)
         }
       }
       return s
@@ -1006,6 +1034,24 @@ export async function change(state:Workspace,cmd:ObjectiveAction,now:number,sign
       const text=v.tasks[cmd.at].text
       g.completed=g.completed.filter(t=>t!==text)
       if(cmd.done)g.completed.push(text)
+      break
+    }
+    case 'editStep':{
+      shape(cmd,'expected,kind,message,project')
+      const intent=stepCommand(clean(cmd.message,480))
+      const steps=g.extra.filter(t=>t!==g.acceptedStep)
+      requireThat(s.personal&&cmd.project===g.id&&intent&&(intent.kind==='rename'||intent.kind==='status')&&
+        typeof cmd.expected==='string'&&steps[intent.index]===cmd.expected&&!v.plan.tasks.includes(cmd.expected)&&
+        !v.grounding?.blocked&&!v.answer?.held&&v.plan.mode!=='reconsider'&&!v.catchUp.conflicts.length)
+      if(intent.kind==='status'){
+        g.completed=g.completed.filter(t=>t!==cmd.expected)
+        if(intent.done)g.completed.push(cmd.expected)
+      }else{
+        const text=clean(intent.text,200)
+        requireThat(!v.tasks.some(t=>t.text===text))
+        g.extra[g.extra.indexOf(cmd.expected)]=text
+        g.completed=g.completed.map(t=>t===cmd.expected?text:t)
+      }
       break
     }
     case 'removeTask':{

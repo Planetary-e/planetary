@@ -1,6 +1,7 @@
 import AppKit
 import WebKit
 import PDFKit
+import Vision
 
 @main @MainActor
 final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKDownloadDelegate {
@@ -18,6 +19,13 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     private var personal: Bool { primary == nil && !CommandLine.arguments.contains("--rehearsal") }
     #endif
     var window: NSWindow!
+    #if VOICE
+    private let voice = MacVoice()
+    @objc private func endVoice(_ notification: Notification) { voice.stop() }
+    func windowDidResignKey(_ notification: Notification) { voice.stop() }
+    func windowWillClose(_ notification: Notification) { voice.stop() }
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) { voice.stop() }
+    #endif
     var web: WKWebView!
     private var contributor: URL?
     private var port: Int?
@@ -157,11 +165,24 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     private func openWindow() {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
+        #if SMOKE
+        // A disposable test window can be fully occluded on a build host.
+        // Keep its test timers running without changing the shipped app.
+        config.preferences.inactiveSchedulingPolicy = .none
+        #endif
         #if DAILY && SMOKE
         config.userContentController.add(self, name: "testFilePicker")
         #endif
         #if DAILY && !PHONE_TRIAL
         config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "planetaryPDF")
+        #endif
+        #if !DAILY && !PHONE_TRIAL
+        if personal {
+            #if VOICE
+            config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "planetaryVoice")
+            #endif
+            config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "planetaryOCR")
+        }
         #endif
         config.userContentController.add(self, name: "planetarySignIn")
         config.userContentController.add(self, name: "planetaryContributor")
@@ -175,6 +196,14 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         window.title = "Planetary · Temporary iPhone trial · Fictional only"
         #elseif DAILY
         window.title = "Planetary · Public workspace"
+        #endif
+        #if VOICE
+        if personal {
+            for event in [NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification,
+                          NSWorkspace.sessionDidResignActiveNotification] {
+                NSWorkspace.shared.notificationCenter.addObserver(self,selector:#selector(endVoice(_:)),name:event,object:nil)
+            }
+        }
         #endif
         window.delegate = self
         window.isReleasedWhenClosed = false
@@ -293,6 +322,9 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
+        #if VOICE
+        voice.stop()
+        #endif
         #if PHONE_TRIAL
         NSApp.terminate(nil)
         return false
@@ -349,6 +381,9 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         shutdown()
     }
     private func shutdown() {
+        #if VOICE
+        voice.stop()
+        #endif
         stopping = true
         web.configuration.userContentController.removeAllScriptMessageHandlers()
         lifetime.fileHandleForWriting.closeFile()
@@ -464,14 +499,12 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         } else {
             decisionHandler(.cancel)
             if action.navigationType == .linkActivated, action.sourceFrame.isMainFrame, local(view.url) {
-                #if DAILY
-                if Self.repositorySource(url) {
+                if personal && Self.repositorySource(url) {
                     #if !SMOKE
                     NSWorkspace.shared.open(url)
                     #endif
                     return
                 }
-                #endif
                 if url.scheme == "http" {
                     Task { await self.openGuest(url) }
                 } else {
@@ -513,6 +546,7 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         }
         #endif
         let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = parameters.allowsMultipleSelection
         panel.beginSheetModal(for: window) { answer in completionHandler(answer == .OK ? panel.urls : nil) }
         #endif
     }
@@ -533,6 +567,9 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
         alert.beginSheetModal(for: window) { result in completionHandler(result == .alertSecondButtonReturn) }
     }
     func webViewWebContentProcessDidTerminate(_ view: WKWebView) {
+        #if VOICE
+        voice.stop()
+        #endif
         guard !stopping, child.isRunning, let entry else { return }
         view.load(URLRequest(url: entry, cachePolicy: .reloadIgnoringLocalCacheData))
     }
@@ -559,10 +596,26 @@ final class Planetary: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavi
     }
 }
 
-#if DAILY
 // Accept bytes selected in the owner's window. Never accept a path or URL
 // from the web view. Only the text layer is examined, without following links.
 extension Planetary: WKScriptMessageHandlerWithReply {
+    nonisolated static func recognize(_ bytes: Data) -> String? {
+        guard bytes.count <= 4_200_000, bytes.starts(with: [0xff, 0xd8, 0xff]),
+              let source = CGImageSourceCreateWithData(bytes as CFData, nil),
+              CGImageSourceGetCount(source) == 1,
+              let info = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let w = info[kCGImagePropertyPixelWidth] as? Int, (1...1600).contains(w),
+              let h = info[kCGImagePropertyPixelHeight] as? Int, (1...1600).contains(h) else { return nil }
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.automaticallyDetectsLanguage = true
+        do {
+            try VNImageRequestHandler(data: bytes, options: [:]).perform([request])
+            let text = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: "\n")
+            return text.isEmpty ? nil : text
+        } catch { return nil }
+    }
+
     nonisolated static func extractPDF(_ bytes: Data) -> String? {
         guard bytes.count <= 4 * 1024 * 1024, bytes.starts(with: "%PDF-".utf8),
               let document = PDFDocument(data: bytes), !document.isLocked,
@@ -579,14 +632,28 @@ extension Planetary: WKScriptMessageHandlerWithReply {
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage,
                                replyHandler: @escaping (Any?, String?) -> Void) {
-        guard message.name == "planetaryPDF", message.frameInfo.isMainFrame,
+        #if VOICE
+        if message.name == "planetaryVoice" {
+            guard personal, !stopping, message.webView === web, message.frameInfo.isMainFrame,
+                  local(message.frameInfo.request.url), local(web.url),
+                  let command = message.body as? [String:String] else { replyHandler(nil,"Inactive window"); return }
+            guard window.isKeyWindow, NSApp.isActive else {
+                voice.stop()
+                replyHandler(["state":"idle"],nil)
+                return
+            }
+            replyHandler(voice.command(command),nil)
+            return
+        }
+        #endif
+        let image = message.name == "planetaryOCR"
+        guard (image || message.name == "planetaryPDF"), message.frameInfo.isMainFrame,
               local(message.frameInfo.request.url), local(web.url),
               let encoded = message.body as? String, encoded.utf8.count <= 5600000,
               let bytes = Data(base64Encoded: encoded) else { replyHandler(nil,"Invalid file"); return }
         Task {
-            let text = await Task.detached { Self.extractPDF(bytes) }.value
+            let text = await Task.detached { image ? Self.recognize(bytes) : Self.extractPDF(bytes) }.value
             replyHandler(text, text == nil ? "No usable text layer" : nil)
         }
     }
 }
-#endif

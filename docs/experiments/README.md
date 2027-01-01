@@ -1,5 +1,19 @@
 # Experiments
 
+[EXP-185](EXP-185.md) compares four Astra conversation routes and reports a separate acoustic interruption failure on the Mac.
+
+[EXP-184](EXP-184.md) compares pause handling with build 1222 and tests lowering the reply volume before interrupting it.
+
+[EXP-183](EXP-183.md) replays public English and Spanish conversations and probes interruptions in two natural meetings.
+
+[EXP-182](EXP-182.md) checks the personal Mac speech package on paired synthetic clips and replays its timing rule.
+
+[EXP-181](EXP-181.md) compares compact semantic turn detectors and cancellable local speech preparation against the saved EXP-180 timings.
+
+[EXP-180](EXP-180.md) tests silence thresholds, local acoustic and semantic decisions, and reversible pause adaptation on synthetic bilingual turns.
+
+[EXP-179](EXP-179.md) compares local speech recognition, turn timing, spoken responses and vocabulary corrections on synthetic English and Spanish.
+
 [EXP-178](EXP-178.md) transfers a reviewed blank Studio app through a local Resonance pair and checks independent maintenance after sender loss.
 
 [EXP-177](EXP-177.md) measures local report selection, read-only composition, repair and recovery. Seven relevant suggestions and two inappropriate ones on sixteen questions.

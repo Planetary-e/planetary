@@ -17,7 +17,6 @@ export async function phoneFixture(book:ReturnType<typeof firstStore>){
   ]
   const calls:string[]=[]
   const responses=['Try the public guide first.','Review the guide with the install steps.'].flatMap(proposal=>[
-    {mode:'delegate',reply:'Checking the wording.'},{route:'local',question:''},
     {action:'draft',proposal,evidence:'Owner request',question:'none',next:'none'},
     {decision:'accept',feedback:'none'}
   ])

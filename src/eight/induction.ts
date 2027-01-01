@@ -54,7 +54,7 @@ export function recentSeries(history:ProjectTurn[]){
 export function eligibleSeries(turns:ProjectTurn[],time:number){
   const last=turns.at(-1)
   return turns.length===3&&!!last&&turns.every((t,i)=>!t.paused&&t.at<=time&&t.at+168*hour>time&&
-    (!i||t.at>turns[i-1].at)&&!t.draftAt&&!t.sources?.length&&!t.work?.propose&&t.work?.kind!=='draft'&&
+    (!i||t.at>turns[i-1].at)&&!t.draftAt&&!t.sources?.length&&!t.work?.propose&&!t.work?.research&&t.work?.kind!=='draft'&&
     t.source===last.source&&(t.source==='local'||!!last.route&&t.route===last.route))&&
     new Set(turns.map(t=>t.message)).size===3
 }

@@ -130,8 +130,21 @@ extension Planetary {
         #endif
         print("Starting native checks",phase)
         fflush(stdout)
+        DispatchQueue.main.asyncAfter(deadline: .now()+5) { [weak self] in
+            self?.web?.evaluateJavaScript("JSON.stringify({hidden:document.hidden,step:window.fixtureStep})") { value, _ in
+                print("Smoke progress", value as? String ?? "unavailable")
+                fflush(stdout)
+            }
+        }
+        #if VOICE
+        let expectVoice = phase.hasPrefix("negotiation") || phase.hasPrefix("personal")
+        #else
+        let expectVoice = false
+        #endif
         let exercise = """
+        window.fixtureStep=0
         const wait = async fn => {
+          window.fixtureStep++
           for (let i=0;i<180;i++) {
             const found = fn()
             if (found) return found
@@ -144,6 +157,32 @@ extension Planetary {
         const fill = (field,value) => {
           Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field),'value').set.call(field,value)
           field.dispatchEvent(new Event('input',{bubbles:true}))
+        }
+        if(!!window.webkit?.messageHandlers?.planetaryVoice!==expectVoice)throw Error('Voice isolation')
+        if(expectVoice&&phase==='negotiation'){
+          await wait(()=>document.querySelector('.compose button.mic'))
+          const voice=window.webkit.messageHandlers.planetaryVoice
+          const poll=await voice.postMessage({id:crypto.randomUUID(),op:'poll'})
+          if(poll.state!=='idle')throw Error('Unexpected microphone state')
+        }
+        if(phase==='negotiation'){
+          const canvas=document.createElement('canvas')
+          canvas.width=720
+          canvas.height=120
+          const ctx=canvas.getContext('2d')
+          ctx.fillStyle='white'
+          ctx.fillRect(0,0,720,120)
+          ctx.font='bold 54px Helvetica'
+          ctx.fillStyle='black'
+          ctx.fillText('Planetary 482',42,82)
+          const field=await wait(()=>document.querySelector('.compose input[type=file]'))
+          const bytes=Uint8Array.from(atob(canvas.toDataURL().split(',')[1]),x=>x.charCodeAt(0))
+          const transfer=new DataTransfer()
+          transfer.items.add(new File([bytes],'sample.png',{type:'image/png'}))
+          field.files=transfer.files
+          field.dispatchEvent(new Event('change',{bubbles:true}))
+          await click('Use text only')
+          await wait(()=>document.querySelector('.compose textarea')?.value.includes('482'))
         }
         if(phase.startsWith('daily')){
           // Simulate foreground and background in the disposable WebKit session.
@@ -172,8 +211,10 @@ extension Planetary {
             await click('Close')
           }
           if(phase==='daily'){
-            fill(await wait(()=>document.querySelector('.compose textarea')),project)
-            await click('Start project')
+            const composer=await wait(()=>document.querySelector('.compose textarea'))
+            fill(composer,project)
+            await wait(()=>document.querySelector('.compose button.send:enabled'))
+            composer.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))
           }else await click(project)
           await wait(()=>document.querySelector('.bar h2')?.textContent===project)
           if(phase==='daily'){
@@ -198,6 +239,7 @@ extension Planetary {
           return !location.hash
         }
         if(phase.startsWith('negotiation')){
+          Object.defineProperty(document,'hidden',{value:false,configurable:true})
           if(phase==='negotiation'){
             fill(await wait(()=>document.querySelector('.compose textarea')),goal)
             await click('Start project')
@@ -281,6 +323,13 @@ extension Planetary {
           await click('Continue without AI')
           await click('Close')
           fill(await wait(()=>document.querySelector('.compose textarea')),goal)
+          // Test both states explicitly. A locked build host can keep a
+          // disposable WebKit window hidden for the whole rehearsal.
+          Object.defineProperty(document,'hidden',{value:true,configurable:true})
+          await click('Start project')
+          const before=await (await fetch('/api/objectives',{headers:{authorization:'Bearer '+sessionStorage.getItem('planetary.first-owner')}})).json()
+          if(before.view.goals.length||document.querySelector('.compose textarea')?.value!==goal)return false
+          Object.defineProperty(document,'hidden',{value:false,configurable:true})
           await click('Start project')
           await wait(()=>document.querySelector('.brief'))
           if (document.querySelector('.compose select,dialog[open]')) return false
@@ -303,7 +352,7 @@ extension Planetary {
         return !location.hash && eight.config.ready && eight.config.prefs.share==='nothing' &&
           eight.auth.state==='disconnected' && !eight.config.log.length && !eight.config.prefs.euros
         """
-        web.callAsyncJavaScript(exercise, arguments: ["start": start,"phase": phase,"samplePDF": samplePDF,"recovery":recovery], in: nil, in: .page) { result in
+        web.callAsyncJavaScript(exercise, arguments: ["start": start,"phase": phase,"samplePDF": samplePDF,"recovery":recovery,"expectVoice":expectVoice], in: nil, in: .page) { result in
             #if DAILY
             if phase == "daily", case .success(let value) = result, let code = value as? String, code.count == 43 {
                 precondition(self.handoffs == 0)

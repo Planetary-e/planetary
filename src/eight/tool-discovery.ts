@@ -15,8 +15,8 @@ export const discovery=' If the last two exchanges and this request repeat one d
 
 export function recent(thread:ProjectTurn[],message:string,now:number,route?:string){
   const pair=thread.slice(-2)
-  if(pair.length!==2||pair.some(t=>t.at>now||t.at+168*hour<=now||!t.answer.trim()||
-    t.work?.actions.includes('built')||t.work?.propose||t.work?.kind==='draft'||
+  if(pair.length!==2||pair.some(t=>t.paused||t.at>now||t.at+168*hour<=now||!t.answer.trim()||
+    t.work?.actions.includes('built')||t.work?.propose||t.work?.research||t.work?.kind==='draft'||
     (route?t.source!=='chatgpt'||t.route!==route:t.source!=='local')))return
   if(route&&conversationText(message,route,thread).count<2)return
   if(!route&&Buffer.byteLength(JSON.stringify(pair))>1600)return

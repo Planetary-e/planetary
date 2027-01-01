@@ -69,6 +69,9 @@ test('Public Mac workspace · add selected sources, verify a download, lose the 
     await page.getByText('Public workspace',{exact:true}).waitFor()
     const headers={authorization:'Bearer '+url.hash.slice(1),origin,'content-type':'application/json'}
     const {revision}=await (await fetch(origin+'/api/objectives',{headers})).json()
+    const denied=await fetch(origin+'/api/project-change',{headers,method:'POST',
+      body:JSON.stringify({command:{op:'prepare',approved:true},revision,expires:null})})
+    assert.equal(denied.status,403)
     for(const [api,command] of Object.entries({
       connections:{kind:'connect'},execution:{op:'add',task:{kind:'research'}},
       objectives:{kind:'letter'},assist:{kind:'assist',request:{op:'server'}}

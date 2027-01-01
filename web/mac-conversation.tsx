@@ -1,4 +1,5 @@
-import {WorkResult} from './mac-result.tsx'
+import {planSteps,stepDraft} from '../src/eight/project-plan.ts'
+import {WorkResult,stepReply,revealReply} from './mac-result.tsx'
 import {useLayoutEffect,useMemo,useRef,useState} from 'react'
 import type {Reply} from '../src/eight/assistant.ts'
 import type {ObjectiveAction,ObjectiveView} from '../src/objective/contract.ts'
@@ -11,7 +12,7 @@ import {downloadBrief} from './objective.tsx'
 
 type Work=NonNullable<ObjectiveView['current']>
 type Props={
-  daily?:boolean,activeTurn?:number,agent?:React.ReactNode,local?:boolean,activity?:string,work:Work,view:ObjectiveView,query:string,open:(p:Panel)=>void,
+  chosen?:string,canStartStep?:boolean,canEditSteps?:boolean,daily?:boolean,activeTurn?:number,agent?:React.ReactNode,local?:boolean,activity?:string,work:Work,view:ObjectiveView,query:string,open:(p:Panel)=>void,
   result?:Reply['result'],dismiss:()=>void,edit:(text:string)=>void,
   act:(action:ObjectiveAction)=>void,request?:(text:string)=>void,provider?:string
 }
@@ -66,7 +67,7 @@ function ProjectMatches({work,notes,query}:{work:Work,notes:ObjectiveView['notes
 
 // Never turn a question, a suggested criterion or a quoted instruction into
 // a decision. A click records only the text shown, in the current revision.
-export function Conversation({daily,activeTurn,agent,activity,local,work:w,view,query,open,result,dismiss,edit,act,request,provider}:Props){
+export function Conversation({chosen,canStartStep,canEditSteps,daily,activeTurn,agent,activity,local,work:w,view,query,open,result,dismiss,edit,act,request,provider}:Props){
   const scroll=useRef<HTMLDivElement>(null)
   const updates=view.notes.filter(n=>n.project===w.id&&n.at&&n.state!=='outdated').reverse()
   const held=onHold(w)
@@ -87,22 +88,44 @@ export function Conversation({daily,activeTurn,agent,activity,local,work:w,view,
   const people=w.dependency.need==='outside'?w.contacts.filter(c=>
     overlaps(c.skill+' '+w.offers[c.id]?.role)>0).slice(0,2):[]
   const added=w.tasks.filter(t=>!w.plan.tasks.includes(t.text))
-  const steps=daily&&view.goals.find(g=>g.id===w.id)?.steps
+  const steps=view.goals.find(g=>g.id===w.id)?.steps
+  const selected=steps?.find(s=>!s.done&&s.text===chosen)
+  const next=selected??steps?.find(s=>!s.done)
   const saved=w.thread??[]
-  function pin(at:number){
+  const selectedReply=selected&&stepReply(saved,selected.text)
+  function pin(at:number,answer:string){
     const pinned=w.planTurn===at
     const name=pinned?'View plan':'Use as plan'
     return available&&<button className="reply-action" title={name} aria-label={name}
       onClick={()=>pinned?open('plan'):act({kind:'pinPlan',project:w.id,at})}>
-      <SymbolIcon name="plan"/>{pinned&&'View plan'}
+      <SymbolIcon name="plan"/>{pinned?'View plan':!!planSteps(answer).length&&'Save tasks'}
     </button>
   }
   const step=result?.text.trim().split('\n').at(-1)?.trim()
   const canKeep=(text:string)=>available&&text.length<=200&&!w.tasks.some(t=>t.text===text)
   const task=(item:Work['tasks'][number])=><label key={item.text} className="thread-task">
-    <input type="checkbox" checked={item.done} onChange={()=>act({kind:'task',at:w.tasks.indexOf(item),done:!item.done})}/>
+    <input type="checkbox" disabled={canEditSteps===false} checked={item.done} onChange={()=>act({kind:'task',at:w.tasks.indexOf(item),done:!item.done})}/>
     <span>{item.text}</span>
   </label>
+  const afterReply=!query&&(!!selected||!agent||activeTurn===w.planTurn&&w.planTurn!==undefined)
+  const checklist=steps&&steps.length>0&&<section aria-label="Project steps" className="daily-steps">
+        <div className="row"><h3 className="grow">Tasks · {steps.filter(s=>s.done).length} of {steps.length} done</h3>
+
+        </div>
+        {steps.map((s,i)=>{
+          const item=w.tasks.find(t=>t.text===s.text)
+          const reply=stepReply(saved,s.text)
+          return <div key={s.text} className="row task-line" aria-current={selected===s||undefined}>
+            <span aria-hidden="true">{i+1}.</span><div className="grow">{available&&item?task(item):s.text}</div>
+            {reply?<button type="button" className="suggest" onClick={()=>revealReply(reply.at)}>View draft</button>:
+              available&&canEditSteps&&canStartStep&&s===next&&<button className="suggest" onClick={()=>edit(stepDraft(s.text))}>{selected?'Work on this':'Work on next step'}</button>}
+            {available&&canEditSteps&&!w.plan.tasks.includes(s.text)&&<button type="button" className="quiet remove-step"
+              onClick={()=>{if(confirm('Remove this step from the project?\n\n'+s.text))act({kind:'removeTask',project:w.id,text:s.text})}}>Remove</button>}
+          </div>
+        })}
+      </section>
+  const first=saved[0]
+  const imageGoal=first?.message.match(/^\[[1-3] images?\] (.*)$/s)?.[1]===w.goal
   // Stay at the latest reply unless the owner scrolled up to read.
   const [reading,setReading]=useState(false)
   const atEnd=useRef(true)
@@ -115,12 +138,16 @@ export function Conversation({daily,activeTurn,agent,activity,local,work:w,view,
   useLayoutEffect(()=>{
     if(atEnd.current&&(saved.length||agent||query||result||updates.length||added.length))latest()
   },[w.id,activity,saved.length,updates.length,query,result?.at,added.length])
+  useLayoutEffect(()=>{
+    if(selectedReply&&revealReply(selectedReply.at))return
+    if(selected)scroll.current?.querySelector('.task-line[aria-current]')?.scrollIntoView({block:'nearest'})
+  },[selected?.text,selectedReply?.at])
   return <div ref={scroll} className="scroll" id="thread" onScroll={({currentTarget:node})=>{
     atEnd.current=node.scrollHeight-node.clientHeight-node.scrollTop<48
     setReading(!atEnd.current)
   }}>
     <div className="thread">
-      <div className="bubble">{w.goal}</div>
+      <div className="bubble">{imageGoal&&first.at!==activeTurn?first.message:w.goal}</div>
       {w.confirmed&&w.criterion!==w.goal&&<p className="note-line">Your target · {w.criterion}</p>}
       {w.localDraft&&<div className="thread-source">
         <small>Saved draft · Unverified · Until {new Date(w.localDraft.until).toLocaleDateString()}</small>
@@ -134,24 +161,14 @@ export function Conversation({daily,activeTurn,agent,activity,local,work:w,view,
       </div>)}
       {saved.map((turn,i)=>turn.at===activeTurn?null:
         <div className="exchange" key={turn.at+'-'+i}>
-          {(i>0||turn.message!==w.goal)&&<div className="bubble">{turn.message}</div>}
-          <div className="answer"><div className="grow">
+          {(i>0||!imageGoal&&turn.message!==w.goal)&&<div className="bubble">{turn.message}</div>}
+          <div className="answer"><div className="grow" id={'project-reply-'+turn.at} tabIndex={-1}>
             <WorkResult work={turn.work} text={turn.answer}>
-              {!turn.paused&&pin(turn.at)}<small>{turn.source==='chatgpt'?'ChatGPT':'On this Mac'}</small>
+              {!turn.paused&&!turn.work?.propose&&pin(turn.at,turn.answer)}<small>{turn.source==='chatgpt'?'ChatGPT':'On this Mac'}</small>
             </WorkResult>
           </div></div>
         </div>)}
-      {steps&&steps.length>0&&<section aria-label="Project steps" className="daily-steps">
-        <h3>Next steps · {steps.filter(s=>s.done).length} of {steps.length} done</h3>
-        {steps.map(s=>{
-          const item=w.tasks.find(t=>t.text===s.text)
-          return <div key={s.text} className="row">
-            <div className="grow">{available&&item?task(item):s.text}</div>
-            {available&&!w.plan.tasks.includes(s.text)&&<button type="button" className="quiet"
-              onClick={()=>{if(confirm('Remove this step from the project?\n\n'+s.text))act({kind:'removeTask',project:w.id,text:s.text})}}>Remove</button>}
-          </div>
-        })}
-      </section>}
+      {!afterReply&&checklist}
       {query&&<div className="bubble">{query}</div>}
       {agent??(w.thread&&!w.closed&&!held&&!query&&!result?null:<div className="answer"  aria-live="polite"><div className="grow">
         {w.closed?<p>{w.closed.outcome}</p>:held?<><p>{w.verdict}</p>
@@ -198,6 +215,7 @@ export function Conversation({daily,activeTurn,agent,activity,local,work:w,view,
           </details>
         </>}
       </div></div>)}
+      {afterReply&&checklist}
     </div>
     {reading&&<button className="jump" aria-label="Jump to latest" title="Jump to latest" onClick={latest}>
       <SymbolIcon name="up"/>

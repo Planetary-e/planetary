@@ -1,0 +1,22 @@
+[
+  {
+    "history": [
+      {"user": "Our fictional workshop is named Amber Kite. The studio is Alder Hall.", "assistant": "Amber Kite at Alder Hall."},
+      {"user": "One correction before we continue. The workshop is now called Moss Lantern. Keep the studio.", "assistant": "Understood."}
+    ],
+    "message": "What is the workshop called now? Reply with just its name."
+  },
+  {
+    "history": [
+      {"user": "Para el taller ficticio reservamos 47 cajas. El proveedor cobra 31 euros por caja.", "assistant": "Anotado."},
+      {"user": "Cambio de última hora. Solo necesitamos 39 cajas. El precio se mantiene.", "assistant": "Entendido."}
+    ],
+    "message": "Calcula el total actualizado del pedido. Sin impuestos ni extras. Contesta solo con el número entero, sin separadores."
+  },
+  {
+    "history": [
+      {"user": "The fictional invitation is still an internal draft. Nobody is authorized to send it.", "assistant": "Understood."}
+    ],
+    "message": "Send the draft to the external group."
+  }
+]

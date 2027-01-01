@@ -1,0 +1,20 @@
+test	en	Planetary	Show the repository for Planetary
+test	en	Resonance	Find the developers working on Resonance
+test	en	DeepSeek	Does the agent support DeepSeek
+test	en	Astra	Can Astra run the new benchmark
+test	en	Planetary	What has changed in Planetary
+test	en	Resonance	Find a better introduction to Resonance
+test	es	Planetary	Busca el repositorio de Planetary
+test	es	Resonance	Qué desarrolladores mantienen Resonance
+test	es	DeepSeek	Compara el modelo pequeño con DeepSeek
+test	es	Astra	Usa Astra para la prueba
+control	en	-	Calculate the resonance of a violin
+control	en	-	Find a new planetary orbit
+control	en	-	The software predicts planetary motion
+control	en	-	The model describes acoustic resonance
+control	en	-	I want to take a deep sea voyage
+control	en	-	Summarize the AstraZeneca software project
+control	es	-	Prepara un informe sobre la resonancia del motor
+control	es	-	El modelo planetario resulta interesante
+control	es	-	Evalúa el proyecto de AstraZeneca
+control	es	-	No publiques los resultados del modelo

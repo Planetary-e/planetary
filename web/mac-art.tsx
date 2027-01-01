@@ -1,4 +1,7 @@
 const paths={
+ photo:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2Zm-2 14 5-5 4 4 4-5 5 5M15 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
+ audio:'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14',
+ silence:'M6 6h12v12H6z',
  copy:'M9 9h11v12H9zM5 15H3V3h11v2',
  download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
  more:'M5 12h.2M12 12h.2M19 12h.2',

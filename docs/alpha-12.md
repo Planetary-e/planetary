@@ -1,4 +1,4 @@
-# Planetary 0.12.1 · Public workspace · Build 1211
+# Planetary 0.12.1 · Public workspace · Build 1214
 
 For Marcos’s first week on Apple silicon, macOS 14 or later. This is a locally built, ad hoc signed candidate. Keep private information, unpublished work, client records and other people’s messages out. Use public material you have the right to use and fictional examples. The app cannot recognize a secret you paste.
 
@@ -7,18 +7,18 @@ For Marcos’s first week on Apple silicon, macOS 14 or later. This is a locally
 ## Open on your Mac
 
 1. Save unfinished messages. Quit any other Planetary from the globe menu or with Command-Q. Closing the window keeps the node running.
-2. Double-click Planetary-0.12.1-1211-public.zip in Finder. Move the entire extracted folder to a separate location of your choice. Open Planetary inside that folder. Never replace another copy or move its data. Stop if macOS blocks launch. This build has no distribution notarization.
+2. Double-click Planetary-0.12.1-1214-public.zip in Finder. Move the entire extracted folder to a separate location of your choice. Open Planetary inside that folder. Never replace another copy or move its data. Stop if macOS blocks launch. This build has no distribution notarization.
 3. Check the window says **Planetary · Public workspace** and About Planetary says 0.12.1. If another window opens, quit the older copy and open the exact app in the new folder. The sidebar reports **Running on this Mac**. No Terminal, account, model download or repository checkout is needed.
 4. Choose **Planetary → Install Public Workspace…** to keep a verified copy in your home Applications folder. Choose **Show in Finder** and open that copy next time. An occupied destination is left intact.
 5. Save submitted work before quitting. The app warns before a normal quit with unfinished conversation drafts or active work. A crash or forced quit can still lose unsent text or in-flight work. Open the same app after a restart. Choose Today or a project in the sidebar. The globe menu brings the window back. The app does not start at login.
 
 Keep the **First week** folder beside the original archive. It contains optional public and synthetic examples. Nothing in that folder is imported automatically.
 
-This installation uses a separate folder in your Library under Application Support/Planetary/Daily Public/Personal Node. Public builds 1202, 1203, 1204, 1205, 1206, 1207, 1208, 1209, 1210 and 1211 use this same public profile. The older personal preview has a different profile. Its sign-in, projects, models, relay and outreach configuration stay separate. To go back, quit this copy and launch the original. Public projects stay separate. Before updating, verify an encrypted backup. Keep the prior archive, quit, expand the new compatible version into another folder and check your work. Never use an older reader to rewrite a newer database. If an upgrade fails, keep both folders intact and try the verified copy on a clean compatible installation.
+This installation uses a separate folder in your Library under Application Support/Planetary/Daily Public/Personal Node. Public builds 1202, 1203, 1204, 1205, 1206, 1207, 1208, 1209, 1210, 1211, 1212, 1213 and 1214 use this same public profile. The older personal preview has a different profile. Its sign-in, projects, models, relay and outreach configuration stay separate. To go back, quit this copy and launch the original. Public projects stay separate. Before updating, verify an encrypted backup. Keep the prior archive, quit, expand the new compatible version into another folder and check your work. Never use an older reader to rewrite a newer database. If an upgrade fails, keep both folders intact and try the verified copy on a clean compatible installation.
 
 ## Finding your way around
 
-Start a project from Today or the pencil in the sidebar. Return to it from Recent projects or Search (⌘K). The plus beside the message opens context. Click the current service or **AI is off.** beside the plus to choose **Local AI**, **ChatGPT** or **Custom**. Escape closes the choices without switching. The arrow submits your message. During work, Stop stays by the message field. Stopping cannot undo usage already incurred.
+Start a project from Today or the pencil in the sidebar. Return to it from Recent projects or Search (⌘K). The plus beside the message opens context. Click the current service or **AI is off.** beside the plus to choose **Local AI**, **ChatGPT** or **Custom**. Escape closes the choices without switching. Press Return or click the arrow to send. Shift-Return adds a line in the editor. During work, Stop stays by the message field. Stopping cannot undo usage already incurred.
 
 Scroll up to read older replies. The down arrow takes you back to the latest message. Copy places a reply on your system clipboard. Only copy material you are comfortable putting there. Hover over a reply icon to see its action. Select **More options** (…) beneath the latest reply to edit the request or inspect processing details.
 
@@ -33,7 +33,7 @@ Scroll up to read older replies. The down arrow takes you back to the latest mes
 
 The [two-device trial](project-homes.md) adds projects that live on the phone and one separately controlled Mac project in the same list. This is a separate development build.
 
-The goal is to start development inside Planetary on iPhone, follow the work on the Mac node, steer it, stop it and review proposed changes in the same conversation. [Native development rehearsal](alpha-7-mobile.md#development-rehearsal) covers just a source search and reversible label change in Simulator. Build 1211 has no physical phone access.
+The goal is to start development inside Planetary on iPhone, follow the work on the Mac node, steer it, stop it and review proposed changes in the same conversation. [Native development rehearsal](alpha-7-mobile.md#development-rehearsal) covers just a source search and reversible label change in Simulator. Build 1214 has no physical phone access.
 
 The following optional Mac handoff requires a separate coding session. It cannot satisfy the phone workflow. The feedback draft is also manual.
 
@@ -55,7 +55,7 @@ Open a project, choose **+** (Add context) and select one file. Text and Markdow
 
 Expand the saved document. Select text and insert it with the source name if it fits. Check the composer before sending. Removing a document leaves passages copied into messages. Review or correct observations in project context or Memory. Choose project scope for a local note. Check source, validity and conflicting accounts before confirming a fact. Use fictional names and permissions in People. No one can receive a message from this workspace.
 
-AI is optional. **ChatGPT** opens the official sign-in in your browser. Use your own eligible account only. Check plan access, app credit use off and Planetary’s limit below 100% in ChatGPT Settings → Usage before sending. Complete any model check and review the first disclosure. Choose Send once or ongoing chat where available. **What’s shared?** shows context and lets you return to asking each time. Same-project history is bounded. Restored transcripts remain readable and do not silently rejoin cloud prompts. Stop work from the conversation. Cancellation cannot recall sent data or consumption.
+AI is optional. **ChatGPT** opens the official sign-in in your browser. Use your own eligible account only. Check plan access, app credit use off and Planetary’s limit below 100% in ChatGPT Settings → Usage before sending. Choose [one-time setup](mac-app.md#optional-assistance) or send once where available. Click the lock for **What’s shared?** and **Ask me each time**. Same-project history is bounded. Restored transcripts remain readable and do not silently rejoin cloud prompts. Stop work from the conversation. Cancellation cannot recall sent data or consumption.
 
 Use Settings → Assistance & privacy for availability, manual operation and advanced preferences. Local AI needs compatible resources in this installation. Custom remains optional. There is no paid fallback. Use Actions → Project limits for time, calls, token thresholds, serial execution and device-only use. A final request may cross a token threshold. A euro preference cannot control a provider’s billing. If disconnected, stay offline or reconnect explicitly. No live subscription request was needed to test this build.
 
