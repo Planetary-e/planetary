@@ -7,7 +7,7 @@ type Report=NonNullable<Briefing['report']>
 type Props={node:NodeSession,insert?:(text:string)=>void,handingOff?:(pending:boolean)=>void,
   save?:{project:string,goal:string,documents?:{text:string}[],write:(text:string,name:string)=>Promise<boolean>,
     draft?:(request:string)=>void,steps?:{text:string,done:boolean}[],track?:(step:string)=>Promise<boolean>}}
-const date=(ms:number)=>new Date(ms).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
+const date=(ms:number)=>new Date(ms).toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})
 const repository='https://github.com/Planetary-e/planetary/'
 const messages={
   checking:'Checking GitHub…',cancelled:'Check cancelled.',expired:'Daily checks ended.',
