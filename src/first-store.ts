@@ -1,3 +1,4 @@
+import {windowsKey} from './windows-key.ts'
 import {localAccounts} from './eight/project-budget.ts'
 import {portableRecovery} from './portable-workspace.ts'
 import {deviceRecord} from './device-record.ts'
@@ -35,7 +36,7 @@ export function firstStore(name:string,clock=Date.now,personalNode=false,daily=f
     registry.settle()
     const row=db.prepare('SELECT body FROM projects WHERE id=1').get()
     requireThat(row||fresh,'Project data missing. Restore your original workspace.')
-    const key=memoryKey('a',name,'software',!!row)
+    const key=daily&&process.platform==='win32'?windowsKey(dirname(file),!!row):memoryKey('a',name,'software',!!row)
     // A previous build would export unknown fields in the owner record.
     // Builds without minimum reach (v3), evidence holds (v4) or learning controls (v5–16) or separate validity (v17) or attributed claims (v18) or memory processing and trials (v19) or context trials (v20) or separate headings (v21) or reader qualification (v22), role outcomes and conversation (v23) or an outstanding backup (v24, witnessed from v25, hardware station from v26) or personal workspaces (v27) must fail closed.
     const aad=(version:1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27)=>Buffer.from('planetary/first-owner/v'+version+'/'+name)
