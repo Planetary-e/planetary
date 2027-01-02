@@ -4,13 +4,22 @@ import {tmpdir} from 'node:os'
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 const test=process.argv.includes('--smoke')
-const root=test?mkdtempSync(join(tmpdir(),'planetary-')):join(process.env.LOCALAPPDATA,'Planetary','Personal Node')
+const desktop=process.argv.includes('--desktop')
+const synthetic=test||process.argv.includes('--disposable')
+if(desktop && (process.stdin.isTTY||process.stdout.isTTY||!process.env.PLANETARY_HOME))process.exit(1)
+const root=test?mkdtempSync(join(tmpdir(),'planetary-')):desktop?process.env.PLANETARY_HOME:join(process.env.LOCALAPPDATA,'Planetary','Personal Node')
+if(desktop||test)process.env.PLANETARY_MODELS=join(root,'models')
 process.env.PLANETARY_RUNTIME=join(root,'workspace')
 process.env.PLANETARY_RECOVERY_DIR=join(root,'recovery')
 process.env.PLANETARY_RECOVERY_WITNESS_DIR=join(root,'witness')
 const {firstOwner}=await import('../../scripts/first-owner.ts')
 async function start(){
-  const app=await firstOwner(undefined,true,{},undefined,{disableCompanion:true},undefined,{},true,{})
+  const {localOptions}=await import('../../scripts/owner-connections.ts')
+  const {github}=await import('../../src/eight/project-change.ts')
+  const {personalMail}=await import('../../src/eight/project-tools.ts')
+  const connect=synthetic?undefined:localOptions().connect
+  const actions=synthetic?{}:{github:github(),outbox:()=>personalMail(root)}
+  const app=await firstOwner(undefined,true,{},undefined,{connect,disableCompanion:true,developmentRoot:root},undefined,{},true,actions)
   unlinkSync(app.launcher)
   return app
 }
@@ -52,6 +61,19 @@ if(test){
   }
   rmSync(root,{recursive:true,force:true})
   console.log('Project saved and reopened')
+}else if(desktop){
+  const app=await start()
+  let closing=false
+  async function stop(){
+    if(closing)return
+    closing=true
+    await app.close()
+    process.exit(0)
+  }
+  process.stdin.once('end',stop).resume()
+  process.once('SIGTERM',stop)
+  process.stdout.once('error',stop)
+  process.stdout.write(app.url+'\n')
 }else{
   const app=await start()
   console.log('Planetary - use fictional or public data only. Keep the browser link private. Press Enter to quit.')

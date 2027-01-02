@@ -42,5 +42,9 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npm run windows -- --smoke --browser
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - run: ./packaging/windows/check.ps1
       - run: node --experimental-transform-types --test tests/eight-chatgpt.cases.ts
       - run: node --experimental-transform-types --test --test-name-pattern="Personal DGX profile" tests/eight-routing.cases.ts
