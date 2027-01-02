@@ -52,6 +52,7 @@ jobs:
           set -euo pipefail
           read -r tag build < <(bash packaging/mac/version.sh)
           grep -Fq "<Version>${tag#v}.$build</Version>" packaging/windows/desktop/Planetary.csproj
+          python tests/voice-config.py
           bash -n packaging/windows/speech.sh
           bash -n packaging/speech-assets.sh
           grep -q '  smart.onnx$' benchmarks/voice/turn_weights.sha256
