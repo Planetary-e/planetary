@@ -1,5 +1,11 @@
 # Engineering progress
 
+## Windows x64 desktop candidate
+
+The [Windows personal workspace](windows.md) shares the desktop modules and first-owner node with the Mac. Windows Server 2025 CI opened the native WebView2 composer, exercised the private bridge, parsed a synthetic PDF, checked turn timing and rejected altered relay settings. Separate Windows checks covered project persistence, DPAPI, recovery into an empty profile, revoked and consumed backups, a shared directory and loopback process identity. Authentication tests used a synthetic provider. The Mac disposable public profile still updated and restored. A PowerShell timeout on one early native launch led to native DPAPI for the installed node with the same per-user key format.
+
+[Release-only validation](releases.md) still needs a published version to exercise the actual speech bundle, installer, reinstall and removal. Physical audio, OCR language packs, account access, local inference, real communications, signed distribution and Windows device control remain unverified.
+
 ## Personal Mac · Build 1225
 
 [One primary agent](decisions/148-conversation.md) handles continuing ChatGPT project text and finalized voice turns. It can finish an ordinary reply directly, use existing tools or request help. The [EXP-185 follow-up](experiments/EXP-185.md#build-1225--integration-follow-up) matched both corrected answers in three Astra requests, including one contextual review after a local calculation. These two familiar cases came through an isolated research adapter. Voice detection and its known limitations are unchanged.

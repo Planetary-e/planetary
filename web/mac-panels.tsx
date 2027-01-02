@@ -199,12 +199,13 @@ function Documents({work,send,room=0,insert,daily}:{daily?:boolean,work:Work,sen
   const generation=useRef(0)
   useEffect(()=>()=>{generation.current++},[])
   useEffect(()=>{review(undefined)},[work.documents?.length])
+  const richFiles=daily||!!pdfReader
   const size=copy?new TextEncoder().encode(copy.text).length:0
   async function save(file:File){
     warn('')
     review(undefined)
     const key=++generation.current
-    if(daily){
+    if(richFiles){
       try{
         const text=await publicDocument(file)
         if(key!==generation.current)return
@@ -224,7 +225,7 @@ function Documents({work,send,room=0,insert,daily}:{daily?:boolean,work:Work,sen
   }
   return <section className="project-actions">
     {!work.closed&&<label>Save a document on this {computer}
-      <input type="file" accept={daily?'.txt,.md,.csv,.tsv,.docx,.xlsx'+(pdfReader?',.pdf':''):'.txt,.md'} onChange={e=>{
+      <input type="file" accept={richFiles?'.txt,.md,.csv,.tsv,.docx,.xlsx'+(pdfReader?',.pdf':''):'.txt,.md'} onChange={e=>{
         const file=e.target.files?.[0]
         e.target.value=''
         if(file)void save(file)
@@ -232,7 +233,7 @@ function Documents({work,send,room=0,insert,daily}:{daily?:boolean,work:Work,sen
     </label>}
     <small>{daily&&'Public documents only. '}Only text you insert into a message goes to chat.</small>
     <details><summary>Supported files</summary>
-      {daily?<p>Text, Markdown, CSV or TSV up to 256 KB. Preview text from DOCX, simple single-sheet XLSX{pdfReader?' or searchable PDF':''} up to 4 MB.</p>:
+      {richFiles?<p>Text, Markdown, CSV or TSV up to 256 KB. Preview text from DOCX, simple single-sheet XLSX{pdfReader?' or searchable PDF':''} up to 4 MB.</p>:
         <p>Text and Markdown up to 32 KB.</p>}
     </details>
     {daily&&!work.closed&&!copy&&<button className="quiet" onClick={()=>review({name:'Reference.txt',text:''})}>Add a public reference or excerpt</button>}

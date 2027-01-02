@@ -1,6 +1,6 @@
 # Planetary
 
-**[Windows development trial](docs/windows.md)** · Run a personal node from source with a Windows account. Installer pending.
+**[Windows desktop candidate](docs/windows.md)** · Test the personal workspace from source on Windows x64. Installer validation is pending.
 
 **[One workspace across devices](docs/project-homes.md)** · A phone can own projects and control a separate project on a Mac. The current development trial uses public and synthetic data in iOS Simulator. Physical remote access is disabled.
 

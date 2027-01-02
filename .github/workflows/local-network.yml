@@ -48,5 +48,9 @@ jobs:
       - run: node --experimental-transform-types --test tests/windows-recovery.local.ts tests/windows-loopback.local.ts
       - run: ./packaging/windows/check.ps1
         if: success() || failure()
+      - name: Shared conversation, media and review workflows on Edge
+        run: |
+          $env:CHROMIUM_PATH = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft\Edge\Application\msedge.exe'
+          node --experimental-transform-types --test --test-concurrency=1 tests/twelve-talk.cases.ts tests/twelve-images.cases.ts tests/twelve-change.cases.ts
       - run: node --experimental-transform-types --test tests/eight-chatgpt.cases.ts
       - run: node --experimental-transform-types --test --test-name-pattern="Personal DGX profile" tests/eight-routing.cases.ts

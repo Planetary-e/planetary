@@ -37,7 +37,7 @@ test('Mac continuing conversation · recall, side questions, amendment, interrup
   const prompts:string[]=[]
   let pause=gate()
   const launch=()=>firstOwner(undefined,true,{},undefined,{},undefined,{
-    device:{os:'darwin',arch:'arm64',cpu:'fixture',ram:16,free:8,accelerator:'test',local:['gemma']},
+    device:{...(process.platform==='win32'?{os:'win32',arch:'x64'}:{os:'darwin',arch:'arm64'}),cpu:'fixture',ram:16,free:8,accelerator:'test',local:['gemma']},
     macConnection:()=>({status:()=>({state:'authorized',profile:'fictional',models:['sample'],displayNames:{sample:'Test'}}),
       async start(){throw Error()},async discover(){return ['sample']},
       async generate(input){
@@ -73,7 +73,7 @@ test('Mac continuing conversation · recall, side questions, amendment, interrup
     rmSync(root,{recursive:true,force:true})
   })
   const page=await browser.newPage()
-  await page.addInitScript(()=>Object.defineProperty(window,'webkit',{value:{messageHandlers:{planetarySignIn:{postMessage(){throw Error()}}}}}))
+  await page.addInitScript(()=>Object.defineProperty(window,'webkit',{value:{messageHandlers:{planetaryPDF:{postMessage(){throw Error()}},planetarySignIn:{postMessage(){throw Error()}}}}}))
   page.setDefaultTimeout(5500)
   await page.route('**/*',route=>new URL(route.request().url()).origin===new URL(app.url).origin?route.continue():route.abort())
   const button=(name:string)=>page.getByRole('button',{name,exact:true})
@@ -89,6 +89,13 @@ test('Mac continuing conversation · recall, side questions, amendment, interrup
   await button('Send to ChatGPT').waitFor()
   await ask('Our fictional workshop is Silver Kite. Reply with the name.')
   await see('Silver Kite.')
+  assert.equal(prompts.length,1)
+  await button('Add context').click()
+  const file=page.locator('dialog input[type=file]').first()
+  await file.setInputFiles({name:'sample.csv',mimeType:'text/csv',buffer:Buffer.from('name,version\nExample,12')})
+  assert.equal(await page.getByLabel('Text to keep').inputValue(),'name,version\nExample,12')
+  await button('Save project copy').click()
+  await see('sample.csv.txt')
   assert.equal(prompts.length,1)
   await app.close()
   app=await launch()

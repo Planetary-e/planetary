@@ -17,3 +17,9 @@ Without credentials the app retains its ad hoc signature and lacks notarization.
 - `ASC_KEY_BASE64`, `ASC_KEY_ID` and `ASC_ISSUER` hold the base64 App Store Connect team API private key, key ID and issuer ID.
 
 Partial configuration or failed signing stops publication of the ZIP. Keep credentials outside Git. Test the first signed prerelease on a clean Mac before announcing it.
+
+## Windows x64 candidate
+
+Keep the four-part version in packaging/windows/desktop/Planetary.csproj synchronized with the Mac version and build. Only a published release runs the Windows packaging job. It publishes the self-contained runtime to staging, prepares pinned speech assets, builds a per-user Inno Setup installer and checks a clean install, reinstall, disposable launch, English and Spanish synthesized speech round trips and uninstall with a preservation sentinel. No microphone or external account is used. Expect separate data volumes because the speech runtime is large.
+
+The first candidate stays a seven-day workflow artifact. Keep PUBLISH_WINDOWS unset until the full artifact passes a clean Windows PC review. The current candidate is unsigned. Verify publisher and license requirements before distribution. On the clean PC test the complete checks in [Windows first use](windows.md) with synthetic projects, including a real version-to-version upgrade, optional model downloads, sleep, quit, reopen and uninstall. Reinstalling the same build in CI does not prove upgrade compatibility. Only after approval, set PUBLISH_WINDOWS=true for a subsequent published release to attach the EXE, data volumes and windows-sha256.txt. Windows failure does not block Mac delivery.

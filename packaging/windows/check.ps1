@@ -25,4 +25,5 @@ if ($proc.ExitCode -ne 0) {
   throw "Desktop check failed ($($proc.ExitCode))"
 }
 Remove-Item "$Target/smoke.log"
+Write-Output "Desktop staging directory $Target"
 Write-Output 'Disposable WebView2 workspace opened, native bridge checked and node stopped'
