@@ -1,0 +1,40 @@
+name: Platform previews
+on:
+  push:
+    branches: [build/platform-previews-1225]
+    paths: ['.github/workflows/platform-previews.yml', 'packaging/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24.19.0'
+      - run: test "$(uname -m)" = arm64 && npm ci --ignore-scripts
+      - run: npm run test:daily
+      - run: npm run build:daily
+      - run: |
+          cd macos/dist
+          unzip -tq *-public.zip
+          shasum -a 256 *-public.zip > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macOS-arm64-public-preview
+          path: macos/dist/
+          if-no-files-found: error
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+          xcodebuild -project ios/Planetary.xcodeproj -target Planetary -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO build
