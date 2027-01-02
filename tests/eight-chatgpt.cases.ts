@@ -1,7 +1,7 @@
 import { test, type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash, generateKeyPairSync, sign } from 'node:crypto'
-import { chmodSync, lstatSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync } from 'node:fs'
+import { writeFileSync, chmodSync, lstatSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chatgpt, type ChatGPTRequest } from '../src/eight/chatgpt.ts'
@@ -206,7 +206,7 @@ test('only approved input and current visible model can run, private session sur
   assert.deepEqual(await f.api.generate(request),{text:'Fictional answer',input:30,output:8})
   assert.doesNotMatch(JSON.stringify(f.api.status()),/fixture|workspace1|synthetic-subject|Approved fiction/)
   const file=join(f.root,'chatgpt','session')
-  assert.equal(lstatSync(file).mode&0o777,0o600)
+  if(process.platform!=='win32')assert.equal(lstatSync(file).mode&0o777,0o600)
   assert.doesNotMatch(readFileSync(file).toString(),/fixture|workspace1|synthetic-subject|Approved fiction/)
   f.restart()
   assert.equal(f.api.status().state,'authorized')
@@ -427,12 +427,13 @@ test('terminal refresh and model discovery failures discard credentials, preserv
 
 test('linked or broadly readable credential files fail closed',async t=>{
   const f=fixture(t)
-  symlinkSync(f.root,join(f.root,'chatgpt'))
+  symlinkSync(f.root,join(f.root,'chatgpt'),process.platform==='win32'?'junction':'dir')
   assert.equal(f.api.status().state,'unavailable')
   await assert.rejects(f.api.start())
   const g=fixture(t)
   await g.login()
-  chmodSync(join(g.root,'chatgpt','key'),0o644)
+  if(process.platform==='win32')writeFileSync(join(g.root,'chatgpt','key'),'invalid')
+  else chmodSync(join(g.root,'chatgpt','key'),0o644)
   g.restart()
   assert.equal(g.api.status().state,'unavailable')
 })
