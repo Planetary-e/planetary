@@ -19,6 +19,7 @@ internal sealed class Desktop : Form {
 
     [STAThread]
     static int Main(string[] args) {
+        if(args.Length==3&&args[0]=="--key")return Key.Run(args[1],args[2]);
         ApplicationConfiguration.Initialize();
         bool test=args.SequenceEqual(new[]{"--smoke"});
         if(args.Length>0&&!test) return 2;
@@ -26,6 +27,7 @@ internal sealed class Desktop : Form {
         using var mutex=new Mutex(true,name,out var first);
         using var show=new EventWaitHandle(false,EventResetMode.AutoReset,name+"-show");
         if(!first){show.Set();return test?1:0;}
+        using var updating=new Mutex(false,@"Local\Planetary.Personal.Desktop");
         using var app=new Desktop(test);
         using var timer=new System.Windows.Forms.Timer{Interval=300};
         timer.Tick+=(_,_)=>{if(show.WaitOne(0))app.Restore();app.voice.Expire();};

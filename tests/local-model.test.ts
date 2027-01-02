@@ -152,7 +152,7 @@ test('missing or altered artifacts fail privately, with no automatic fallback',a
   t.after(()=>rmSync(root,{recursive:true,force:true}))
   const folder = join(root,'project','src')
   mkdirSync(join(folder,'tools'),{recursive:true})
-  for (const name of ['qwen','runtime','effort','connection','policy','venue','relevance','seven',
+  for (const name of ['qwen','windows-loopback','windows-private','runtime','effort','connection','policy','venue','relevance','seven',
     'task-tool','tools/application','tools/record-view','tools/contract']) {
     copyFileSync(new URL('../src/'+name+'.ts',import.meta.url),join(folder,name+'.ts'))
   }

@@ -21,7 +21,7 @@ export const docker = ['--context', 'desktop-linux', 'run', '--pull=never', '--r
 // filesystem. No package installation, personal profile or host mount.
 export function serverFixture(extra: string[] = []) {
   return fixture([
-    'src/qwen.ts', 'src/reason.ts',
+    'src/qwen.ts', 'src/windows-loopback.ts', 'src/windows-private.ts', 'src/reason.ts',
     ...['memory', 'understanding', 'personal-reasoning', 'server', 'workspace', 'storage', 'mailbox', 'mail', 'agent', 'workflow', 'transport'].map(name => 'src/' + name + '.ts'),
     ...['owner', 'link', 'preload'].map(name => 'tests/visit-' + name + '.ts'),
     ...['nodemailer', 'postal-mime', 'smtp-server'].flatMap(name => [
