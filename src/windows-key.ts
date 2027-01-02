@@ -1,6 +1,6 @@
 import {execFileSync} from 'node:child_process'
 import {lstatSync,readFileSync,writeFileSync} from 'node:fs'
-import {join} from 'node:path'
+import {dirname,join} from 'node:path'
 import {randomBytes} from 'node:crypto'
 import {requireThat} from './policy.ts'
 
@@ -11,6 +11,12 @@ export function windowsKey(directory:string, existing:boolean, purpose:'workspac
   const file=join(directory,purpose==='workspace'?'memory-key.json':'key')
   const shell=join(process.env.SystemRoot!,'System32','WindowsPowerShell','v1.0','powershell.exe')
   const transform=(op:'Protect'|'Unprotect',bytes:Buffer)=>{
+    if(process.argv.includes('--desktop')){
+      const helper=join(dirname(process.execPath),'..','Planetary.exe')
+      const result=execFileSync(helper,['--key',op,purpose],{input:bytes,stdio:'pipe',timeout:15000,windowsHide:true})
+      requireThat(result.length>=32&&result.length<32769)
+      return result
+    }
     const code=`$ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Security
 $b=[Convert]::FromBase64String([Console]::In.ReadToEnd())

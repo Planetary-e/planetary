@@ -1,3 +1,7 @@
+import {sendToWorker,type WorkerPort} from './windows-loopback.ts'
+import {privateWindowsFiles} from './windows-private.ts'
+import {tmpdir} from 'node:os'
+import {randomInt} from 'node:crypto'
 import {arithmetic} from './task-tool.ts'
 import {updatePrompt,recordInstructions,suggestBlank,suggestView} from './tools/record-view.ts'
 import { limits,outputs,prompt,type Job } from './seven.ts'
@@ -329,9 +333,11 @@ async function verified(name:string,sha:string,signal:AbortSignal) {
   return path
 }
 
-function call(socketPath:string, signal:AbortSignal, body?:object,tokenize=false,key?:string,slots=false):Promise<any> {
+function call(socketPath:string|WorkerPort, signal:AbortSignal, body?:object,tokenize=false,key?:string,slots=false):Promise<any> {
   return new Promise((resolve,reject)=>{
-    const req = request({socketPath,signal,agent:false,method:body?'POST':'GET',
+    const transport=typeof socketPath==='string'?{socketPath}:{host:'127.0.0.1',port:socketPath.port}
+    if(typeof socketPath!=='string')key=socketPath.key
+    const req = request({...transport,signal,agent:false,method:body?'POST':'GET',
       path:slots?'/slots':tokenize?'/tokenize':body?'/v1/chat/completions':'/health',headers:{'content-type':'application/json',...(key&&{authorization:'Bearer '+key})}},res=>{
       let value = ''
       res.setEncoding('utf8')
@@ -346,7 +352,8 @@ function call(socketPath:string, signal:AbortSignal, body?:object,tokenize=false
       })
     })
     req.on('error',reject)
-    req.end(body && JSON.stringify(body))
+    if(typeof socketPath==='string')req.end(body && JSON.stringify(body))
+    else sendToWorker(req,socketPath,body&&JSON.stringify(body))
   })
 }
 
@@ -483,31 +490,39 @@ async function isolatedGemma(signal:AbortSignal,config:Reasoning,usage?:Usage){
 
 async function launch(signal:AbortSignal, usage:Usage|undefined, config:Reasoning,
   pinned={file:model,sha:'00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4'},windowSize:number=contextTokens,study?:StudyMeter,isolated?:{dir:string,ready:(e:Endpoint)=>void},cpu=false,monitor?:(v:AgentUsage)=>void,scheduling?:1|2) {
-  requireThat(process.platform==='darwin' && process.arch==='arm64')
+  const win=process.platform==='win32'&&process.arch==='x64'&&!isolated&&!study&&(scheduling===2||windowSize===8192&&!!monitor)
+  requireThat(win||process.platform==='darwin'&&process.arch==='arm64')
   const slots=scheduling??1
   const weights = await verified(pinned.file,pinned.sha,signal)
-  const archive = await verified('runtime.tgz','70f1232461e26b002b1fe414e355fb4e5da89aac935632df3f035c683294881b',signal)
+  const archive = win?await verified('runtime.zip','0bd6766ed70482cdc66a5cf51353df63129fdf85d85e963289ad05fcf413ff2f',signal):
+    await verified('runtime.tgz','70f1232461e26b002b1fe414e355fb4e5da89aac935632df3f035c683294881b',signal)
   signal.throwIfAborted()
-  const root = mkdtempSync(isolated?join(isolated.dir,'job-'):'/private/tmp/planetary-inference-')
-  const key=isolated?randomBytes(32).toString('hex'):undefined
-  const socket = join(root,'model.sock')
-  const env = { PATH:'/usr/bin:/bin',HOME:root,TMPDIR:root }
+  const root = win?join(tmpdir(),'planetary-'+randomUUID()):mkdtempSync(isolated?join(isolated.dir,'job-'):'/private/tmp/planetary-inference-')
+  if(win)privateWindowsFiles([root],true)
+  const port=win?randomInt(49152,65536):0
+  const key=isolated||win?randomBytes(32).toString('hex'):undefined
+  const socketName = join(root,'model.sock')
+  const system=win?join(process.env.SystemRoot!,'System32'):''
+  const env = win?{PATH:system,SystemRoot:process.env.SystemRoot,TEMP:root,TMP:root,HOME:root}:{ PATH:'/usr/bin:/bin',HOME:root,TMPDIR:root }
   try {
     if(key)writeFileSync(join(root,'auth'),key+'\n',{flag:'wx',mode:0o600})
-    execFileSync('/usr/bin/tar',['-xzf',archive,'-C',root],{env,stdio:'ignore',timeout:5000})
+    if(win)execFileSync(join(system,'tar.exe'),['-xf',archive,'-C',root],{env,stdio:'ignore',timeout:30000,windowsHide:true})
+    else execFileSync('/usr/bin/tar',['-xzf',archive,'-C',root],{env,stdio:'ignore',timeout:5000})
   } catch (e) { rmSync(root,{recursive:true,force:true}); throw e }
   const budget = study?.thinking??thinkingTokens[config.effort]
   const maximum = monitor?limits.deliver+budget:(study?.margin??192)+budget
-  const child = spawn('/usr/bin/sandbox-exec',['-p',sandbox(root,weights),join(root,'llama-b13331','llama-server'),
+  const child = spawn(win?join(root,'llama-server.exe'):'/usr/bin/sandbox-exec',[
+    ...(win?['--port',String(port)]:['-p',sandbox(root,weights),join(root,'llama-b13331','llama-server')]),
     ...(key?['--api-key-file',join(root,'auth')]:[]),
-    ...(cpu?['--device','none','--n-gpu-layers','0','--threads','5','--no-repack','--batch-size','256','--ubatch-size','128']:[]),
-    '--host',socket,'--offline','--no-webui','--model',weights,'--ctx-size',String(windowSize*slots),'--parallel',String(slots),
+    ...(cpu||win?['--device','none','--n-gpu-layers','0','--threads','5','--no-repack','--batch-size','256','--ubatch-size','128']:[]),
+    '--host',win?'127.0.0.1':socketName,'--offline','--no-webui','--model',weights,'--ctx-size',String(windowSize*slots),'--parallel',String(slots),
     ...(scheduling?['--slots']:[]),
     '--cache-ram',(study?.cache??config.loop)?'256':'0','--no-context-shift','--no-warmup','--n-predict',String(maximum),
     '--reasoning',budget?'auto':'off','--reasoning-format','deepseek','--reasoning-budget',String(budget),
     '--no-reasoning-preserve'],
-    {env,cwd:root,stdio:'ignore'})
+    {env,cwd:root,stdio:'ignore',windowsHide:true})
   let closed = false
+  const socket=win?{port,pid:child.pid!,key:key!,alive:()=>!closed&&child.exitCode===null&&!child.killed}:socketName
   const cleanup = () => {
     child.kill('SIGKILL')
     rmSync(root,{recursive:true,force:true})
@@ -542,7 +557,7 @@ async function launch(signal:AbortSignal, usage:Usage|undefined, config:Reasonin
       requireThat(Array.isArray(pool)&&pool.length===slots&&pool.every(s=>s.n_ctx===windowSize),
         'Unable to verify the requested slot capacity.')
     }
-    if(key)isolated!.ready({socket,key})
+    if(key&&isolated)isolated.ready({socket:socketName,key})
   } catch (e) { stop(); await exit; throw e }
   let busy = 0
   return {

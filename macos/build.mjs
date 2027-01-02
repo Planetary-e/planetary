@@ -1,3 +1,4 @@
+import {modules} from '../packaging/desktop.mjs'
 import {execFileSync} from 'node:child_process'
 import {copyFileSync,cpSync,lstatSync,readdirSync,mkdirSync,mkdtempSync,readFileSync,renameSync,rmSync,symlinkSync} from 'node:fs'
 import {tmpdir} from 'node:os'
@@ -11,7 +12,7 @@ const test = process.argv.includes('--test')
 const run = (bin,args,options={})=>execFileSync(bin,args,{stdio:'inherit',...options})
 const scratch = mkdtempSync(join(tmpdir(),'planetary-mac-'))
 const daily = process.argv.includes('--daily')
-const version = '0.12.1', build = '1225'
+const version = '0.13.0', build = '1226'
 const folder = 'Planetary Public '+version+' ('+build+').noindex'
 const output = resolve(daily||process.argv.includes('--versioned')?
   'macos/dist/Planetary-'+version+'-'+build+(daily?'-public.zip':'-personal.zip'):'macos/dist/Planetary.app.zip')
@@ -68,25 +69,8 @@ try {
     ...(voice?['-D','VOICE','-import-objc-header',join(speech,'tinyasr.h'),'macos/Voice.swift','macos/SpeechWorker.swift','macos/SpokenReply.swift',join(speech,'libtinyasr.a')]:[]),
     ...(daily?['-D','DAILY','macos/PublicInstall.swift']:[]),...(test?['-D','SMOKE','macos/Smoke.swift']:[]),'macos/Planetary.swift','-o',exe])
   copy(process.execPath,node)
-  // Only runtime modules and named public fixtures. Never recursively copy a checkout or owner directory.
-  for(const file of ['LICENSE','package.json','macos/owner.mjs','tests/resonance-fixture.mjs',
-    ...['first-owner','seven-owner','owner-connections','contribution','local-channel'].map(n=>'scripts/'+n+'.ts'),
-    ...['toolsmith-v1','toolsmith-v2','toolsmith-transfer-v2','dialogue-procedure-v2','alpha-8-probes',
-      'alpha-8-rubric','alpha-8-comparison'].map(n=>'benchmarks/'+n+'.json')]) copy(file)
-  const tracked = execFileSync('/usr/bin/git',['ls-files','-z','src'],{encoding:'utf8'}).split('\0')
-  for (const file of tracked) if (/\.(ts|mjs)$/.test(file)) copy(file)
-  cpSync('web/dist',join(root,'web/dist'),{recursive:true})
-  if(!daily)for(const file of ['package.json','lib/typescript.js','LICENSE.txt','ThirdPartyNoticeText.txt'])
-    copy('node_modules/typescript/'+file)
-  const lock=JSON.parse(readFileSync('package-lock.json','utf8'))
-  for (const [dir,pkg] of Object.entries(lock.packages)) {
-    // The Python adapter always loads WASM. Never ship native Monty or WASI filesystem bindings.
-    if (!dir || pkg.dev || dir.startsWith('node_modules/@pydantic/monty-') ||
-        dir.startsWith('node_modules/@bytecodealliance/jco-node-fs')) continue
-    assert(dir.startsWith('node_modules/')&&!dir.includes('..'))
-    assert.equal(JSON.parse(readFileSync(join(dir,'package.json'),'utf8')).version,pkg.version)
-    cpSync(dir,join(root,dir),{recursive:true,filter:path=>!lstatSync(path).isSymbolicLink()})
-  }
+  copy('macos/owner.mjs')
+  modules(root,daily)
   run('/usr/bin/codesign',['--force','--sign','-',node])
   run('/usr/bin/codesign',['--force','--sign','-',app])
   run('/usr/bin/codesign',['--verify','--deep','--strict',app])

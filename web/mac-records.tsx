@@ -1,3 +1,4 @@
+import {computer} from './desktop.ts'
 import {captions} from '../src/tools/blank-form.ts'
 import {useEffect,useState} from 'react'
 import type {Invitation as Guest} from '../src/eight/record-guest.ts'
@@ -94,7 +95,7 @@ function Invitation({active,act,guest,fields,review}:{fields:string[],review:()=
       const data=new FormData(event.currentTarget)
       act({kind:'invite',id,to:String(data.get('to')),question:String(data.get('question')).trim(),blank:data.has('blank')})
     }}>
-      <small>Local rehearsal only. No email will be sent. Your guest can respond by test email or fill out a form on this Mac.</small>
+      <small>Local rehearsal only. No email will be sent. Your guest can respond by test email or fill out a form on this {computer}.</small>
       <label>Test recipient<input type="email" placeholder="person@example.test" name="to" required pattern="[A-Za-z0-9._+\-]{1,48}@example\.test" title="Use a fictional address ending in @example.test"/></label>
       <label>Question<input name="question" placeholder="What would you like to ask?" required pattern=".*\S.*" maxLength={240}/></label>
       <small>The form shows your question and asks for {disclosure(active.program.fields,fields)}. Your records stay private.</small>
@@ -270,7 +271,7 @@ function ConversationUpdates({active,act,chat}:Props){
         <button className="primary" onClick={()=>act({kind:'applyUpdate',id})}>Save suggested entry</button>
       </div>
       <small>Another message will clear this suggestion. Removing a source message removes its entry. Removing a message that defines the tool or its rule can remove the whole tool.</small>
-    </div>:<strong>Chat suggestions on · {chat.cloud?'ChatGPT':'This Mac'}</strong>}
+    </div>:<strong>Chat suggestions on · {chat.cloud?'ChatGPT':`This ${computer}`}</strong>}
     <button onClick={()=>act({kind:'unwatch',id})}>Stop suggestions</button>
   </section>
 }

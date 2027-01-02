@@ -1,3 +1,4 @@
+import {computer} from './desktop.ts'
 import {useEffect,useState} from 'react'
 import {SymbolIcon as Icon} from './mac-art.tsx'
 import type {NodeSession} from './mac-agent.tsx'
@@ -55,7 +56,7 @@ export function ToolLibrary({node,goals,open,create,opened}:Props){
   return <div className="scroll"><div className="wrap library">
     <div className="row"><h1>Tools &amp; apps</h1>
       <button className="end make-tool" onClick={create}><Icon name="plus"/>New tool</button></div>
-    <p>Run your tools on this Mac. Each keeps its data in its own project.</p>
+    <p>Run your tools on this {computer}. Each keeps its data in its own project.</p>
     {!!entries?.length&&<label className="library-search"><Icon name="search"/>
       <input type="search" aria-label="Find a tool or project" placeholder="Find a tool or project" value={query} onChange={e=>search(e.target.value)}/></label>}
     {!!entries?.length&&<div className="library-views" role="group" aria-label="Show tools">

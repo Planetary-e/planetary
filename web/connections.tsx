@@ -28,7 +28,7 @@ export function Connections({state,work,send}:Props){
     </details>
     {state.workshop&&<details className="ob-inset">
       <summary>Plan a workshop with a team and an email guest</summary>
-      <p>Copy just this goal to the organizer’s temporary private notebook on this Mac for up to twenty minutes.</p>
+      <p>Copy just this goal to the organizer’s temporary private notebook on this computer for up to twenty minutes.</p>
       <p className="ob-tint">{work.goal}</p>
       <p>Each person decides what to share. The team’s messages and decision stay out of your personal history.</p>
       {work.goal.length>240?<small>This notebook only accepts goals up to 240 characters.</small>:

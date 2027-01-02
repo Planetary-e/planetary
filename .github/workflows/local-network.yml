@@ -42,5 +42,25 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npm run windows -- --smoke --browser
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - run: node --experimental-transform-types --test tests/windows-recovery.local.ts tests/windows-loopback.local.ts
+      - name: Check release inputs without downloading models
+        shell: bash
+        run: |
+          set -euo pipefail
+          read -r tag build < <(bash packaging/mac/version.sh)
+          grep -Fq "<Version>${tag#v}.$build</Version>" packaging/windows/desktop/Planetary.csproj
+          bash -n packaging/windows/speech.sh
+          bash -n packaging/speech-assets.sh
+          grep -q '  smart.onnx$' benchmarks/voice/turn_weights.sha256
+      - run: ./packaging/windows/check.ps1
+        if: success() || failure()
+      - name: Shared conversation, media and review workflows on Edge
+        if: success() || failure()
+        run: |
+          $env:CHROMIUM_PATH = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft\Edge\Application\msedge.exe'
+          node --experimental-transform-types --test --test-concurrency=1 tests/twelve-talk.cases.ts tests/twelve-images.cases.ts tests/twelve-change.cases.ts
       - run: node --experimental-transform-types --test tests/eight-chatgpt.cases.ts
       - run: node --experimental-transform-types --test --test-name-pattern="Personal DGX profile" tests/eight-routing.cases.ts

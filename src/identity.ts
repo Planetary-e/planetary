@@ -1,3 +1,4 @@
+import { privateWindowsFiles } from './windows-private.ts'
 import { spawnSync } from 'node:child_process'
 import { createHash, createPrivateKey, generateKeyPairSync, randomUUID, X509Certificate } from 'node:crypto'
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
@@ -16,8 +17,13 @@ const privateFile = { flag: 'wx', mode: 0o600 } as const
 function paths(role: PeerRole, name: string) {
   requireThat(role === 'a' || role === 'b')
   const dir = join(nodeDirectory(role, name), 'identity')
-  mkdirSync(dir, { mode: 0o700, recursive: true })
-  requireThat(realpathSync(dir) === dir && (lstatSync(dir).mode & 0o077) === 0, 'Protect the identity directory.')
+  if(process.platform==='win32'){
+    privateWindowsFiles([dir],!existsSync(dir))
+    requireThat(realpathSync(dir)===dir&&lstatSync(dir).isDirectory())
+  }else{
+    mkdirSync(dir, { mode: 0o700, recursive: true })
+    requireThat(realpathSync(dir) === dir && (lstatSync(dir).mode & 0o077) === 0, 'Protect the identity directory.')
+  }
   return { dir, tpm: join(dir, 'tpm-required'), hardware: join(dir, 'enclave-required'), loss: join(dir, 'key-lost'), legacy: join(dir, 'private.pem'), key: join(dir, 'private.json'), cert: join(dir, 'public.pem'), trust: join(dir, 'trust.json') }
 }
 
@@ -33,7 +39,8 @@ function lost(files: ReturnType<typeof paths>) {
 
 function read(path: string, privateOnly = false) {
   const stat = lstatSync(path)
-  requireThat(stat.isFile() && stat.nlink === 1 && stat.size <= 16384 && (!privateOnly || (stat.mode & 0o077) === 0),
+  if(privateOnly&&process.platform==='win32')privateWindowsFiles([path])
+  requireThat(stat.isFile() && stat.nlink === 1 && stat.size <= 16384 && (!privateOnly || process.platform==='win32' || (stat.mode & 0o077) === 0),
     'Invalid identity file or permissions.')
   return readFileSync(path, 'utf8')
 }
@@ -140,7 +147,24 @@ subjectAltName=DNS:${serverName}
     // anonymous pipe for OpenSSL. Only fixed code reaches the shell.
     const args = ['req', '-new', '-x509', '-sha256', '-days', '90', '-key', '/dev/stdin', '-config', config]
     const options = { input: tls, encoding: 'utf8' as const, timeout: 10000, env: { PATH: '/usr/bin:/bin' } }
-    const result = process.platform === 'linux'
+    function windowsCertificate(){
+      // Software-only loopback rehearsal. Git for Windows req cannot open
+      // /dev/stdin. The same key already exists in this private staging
+      // directory in private.json. Remove the PEM before installing the pair.
+      requireThat(protection==='software')
+      const git=join(process.env.ProgramFiles!,'Git')
+      const bin=['mingw64','usr'].map(d=>join(git,d,'bin','openssl.exe')).find(path=>existsSync(path))
+      requireThat(bin,'Install Git for Windows with OpenSSL to rehearse local pairing.')
+      privateWindowsFiles([temp,key])
+      const pem=join(temp,'local.pem')
+      writeFileSync(pem,tls,privateFile)
+      try{
+        return spawnSync(bin,args.map(arg=>arg==='/dev/stdin'?'local.pem':arg===config?'request.cnf':arg),
+          {cwd:temp,encoding:'utf8',timeout:10000,windowsHide:true,env:{SystemRoot:process.env.SystemRoot,
+            PATH:join(process.env.SystemRoot!,'System32'),OPENSSL_CONF:'NUL'}})
+      }finally{unlinkSync(pem)}
+    }
+    const result = process.platform==='win32'?windowsCertificate():process.platform === 'linux'
       ? spawnSync('/bin/sh', ['-c', '/usr/bin/cat | /usr/bin/openssl "$@"', 'planetary', ...args], options)
       : spawnSync('/usr/bin/openssl', args, options)
     requireThat(result.status === 0, 'Certificate generation requires a working OpenSSL installation.')

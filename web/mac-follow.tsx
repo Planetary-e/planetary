@@ -1,3 +1,4 @@
+import {computer} from './desktop.ts'
 import {followQuestion} from '../src/eight/follow-intent.ts'
 import {useState} from 'react'
 import {localReading,type PersonalRule} from '../src/eight/designed-reader.ts'
@@ -191,7 +192,7 @@ function Shortcut({view,act}:{view:Panel,act:Act}){
   const {shortcut,observing,usingShortcut,withdrawn}=view
   if(!observing)return <details className="follow-discovery">
     <summary>Find shortcuts in my messages</summary>
-    <p>Look for repeated commitments in my recent project messages using suggestions already made in chat. Check up to 40 messages from the last seven days on this Mac. No extra AI requests. I’ll review each shortcut before use.</p>
+    <p>Look for repeated commitments in my recent project messages using suggestions already made in chat. Check up to 40 messages from the last seven days on this {computer}. No extra AI requests. I’ll review each shortcut before use.</p>
     <button onClick={()=>act({kind:'observeMessages'})}>Look for shortcuts here</button>
   </details>
   const f=shortcut?.rule
@@ -200,7 +201,7 @@ function Shortcut({view,act}:{view:Panel,act:Act}){
     {shortcut&&f?<>
       <strong>{usingShortcut?'Your shortcut':'I noticed a pattern in three messages'}</strong>
       <p>{f.before}{f.first==='person'?'[Name]':'[item]'}{f.between}{f.first==='person'?'[item]':'[Name]'}{f.after}</p>
-      <p>{f.direction==='me'?'Your turn':'Their turn'} · {signals[f.signal]}. Matching messages open a private suggestion on this Mac. Nothing gets saved or sent automatically.</p>
+      <p>{f.direction==='me'?'Your turn':'Their turn'} · {signals[f.signal]}. Matching messages open a private suggestion on this {computer}. Nothing gets saved or sent automatically.</p>
       <small>{shortcut.tested?'In a test of seven messages, this shortcut matched ChatGPT on three and left four to ChatGPT. You choose what to send.':
         'Private review only. This shortcut has not passed the comparison with direct AI. It won’t interpret saved messages automatically.'}</small>
       <details>
@@ -231,7 +232,7 @@ function Reader({view,scan,find,open}:{view:Panel,scan?:Scan,find:(target:string
       <button onClick={()=>find(target)}>Find follow-ups</button>
     </div>
     {scan&&<section aria-label="Possible follow-ups">
-      <small>{scan.examined} sentences checked on this Mac · Review suggestions before saving. I may miss changes or misunderstand who wrote a document.</small>
+      <small>{scan.examined} sentences checked on this {computer} · Review suggestions before saving. I may miss changes or misunderstand who wrote a document.</small>
       {scan.omitted&&<small role="alert">Some text exceeded the local review limit. Check the original.</small>}
       {!scan.candidates.length&&<p>No suggestions. Check the source for anything missed.</p>}
       {scan.candidates.map((c,i)=>{

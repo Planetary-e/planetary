@@ -92,7 +92,7 @@ test('Mac owner reviews an isolated file through the existing ChatGPT route and 
   const requests:string[]=[]
   let models=['sample'],discoveries=0,available='sample'
   const launch=()=>firstOwner(undefined,true,{},undefined,{disableCompanion:true},undefined,{
-    device:{os:'darwin',arch:'arm64',cpu:'fixture',ram:16,free:8,accelerator:'test',local:[]},
+    device:{...(process.platform==='win32'?{os:'win32',arch:'x64'}:{os:'darwin',arch:'arm64'}),cpu:'fixture',ram:16,free:8,accelerator:'test',local:[]},
     macConnection:()=>({status:()=>({state:'authorized',profile:'fixture',models,displayNames:{sample:'Synthetic'}}),
       async start(){throw Error()},async discover(){discoveries++;return models=[available]},async disconnect(){throw Error()},forget(){throw Error()},close(){},
       async generate(input){

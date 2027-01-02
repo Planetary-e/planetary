@@ -27,3 +27,7 @@ tpm-required
 memory-key.json
 memory-key.json.*.tmp
 *.planetary
+
+packaging/windows/desktop/bin/
+packaging/windows/desktop/obj/
+packaging/windows/out/

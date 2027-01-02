@@ -1,3 +1,4 @@
+import {privateWindowsFiles} from './windows-private.ts'
 import {createCipheriv,createDecipheriv,createHash,hkdfSync,randomBytes,randomUUID} from 'node:crypto'
 import {closeSync,lstatSync,mkdirSync,openSync,realpathSync} from 'node:fs'
 import {homedir} from 'node:os'
@@ -119,6 +120,7 @@ function recoverFile(format:string,encoded:string,code:string,secret:Uint8Array,
 
 function location(root:string,id:string,create:boolean){
   requireThat(isAbsolute(root)&&/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id))
+  const windows=process.platform==='win32'
   const dir=resolve(root)
   for(const path of [resolve(repo),resolve(repo,'../resonance')])
     requireThat(!(dir+sep).startsWith(path+sep))
@@ -126,17 +128,22 @@ function location(root:string,id:string,create:boolean){
     let ancestor=dir
     while(!lstatSync(ancestor,{throwIfNoEntry:false}))ancestor=dirname(ancestor)
     requireThat(realpathSync(ancestor)===ancestor,'Use a private recovery folder without symbolic links.')
-    mkdirSync(dir,{recursive:true,mode:0o700})
+    if(windows&&dir!==ancestor)privateWindowsFiles([dir],true)
+    else mkdirSync(dir,{recursive:true,mode:0o700})
   }
   const stat=lstatSync(dir)
-  requireThat(realpathSync(dir)===dir&&stat.isDirectory()&&!(stat.mode&0o077)&&stat.uid===process.getuid?.())
+  requireThat(realpathSync(dir)===dir&&stat.isDirectory()&&(windows||!(stat.mode&0o077)&&stat.uid===process.getuid?.()))
+  if(windows)privateWindowsFiles([dir])
+  const files:string[]=[]
   const path=join(dir,id+'.sqlite')
   if(create)closeSync(openSync(path,'wx',0o600))
   for(const suffix of ['','-journal','-wal','-shm']){
     const entry=lstatSync(path+suffix,{throwIfNoEntry:false})
     if(!entry&&suffix)continue
-    requireThat(entry?.isFile()&&entry.nlink===1&&entry.uid===stat.uid&&!(entry.mode&0o077))
+    requireThat(entry?.isFile()&&entry.nlink===1&&(windows||entry.uid===stat.uid&&!(entry.mode&0o077)))
+    files.push(path+suffix)
   }
+  if(windows)privateWindowsFiles(files)
   return path
 }
 

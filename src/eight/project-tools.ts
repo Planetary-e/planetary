@@ -1,10 +1,10 @@
-import {readFileSync,openSync,fstatSync,closeSync,constants} from 'node:fs'
+import {lstatSync,readFileSync,openSync,fstatSync,closeSync,constants} from 'node:fs'
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
 import {shape} from '../tools/contract.ts'
 import {isMessageId,isMessageBody} from '../mail.ts'
 import {mailId,wireId} from './mail-reply.ts'
-import {join} from 'node:path'
+import {dirname,join} from 'node:path'
 import {createHash} from 'node:crypto'
 import nodemailer from 'nodemailer'
 import {requireThat,line} from '../policy.ts'
@@ -145,15 +145,19 @@ export class BeforeHandoff extends Error {}
 // after any Keychain prompt, immediately before starting the mail transport.
 export function personalMail(root:string,credential:Credential=keychain):Outbox|undefined{
   try{
-    if(credential===keychain&&process.platform!=='darwin')return
-    const fd=openSync(join(root,'outreach.json'),constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK)
+    const windows=process.platform==='win32'&&process.argv.includes('--desktop')&&credential===keychain
+    if(credential===keychain&&process.platform!=='darwin'&&!windows)return
+    const path=join(root,windows?'outreach.windows.json':'outreach.json')
+    if(windows&&!lstatSync(path,{throwIfNoEntry:false})?.isFile())return
+    const fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK)
     let raw:string
     try{
       const stat=fstatSync(fd)
-      requireThat(stat.isFile()&&stat.nlink===1&&stat.size<=16384&&!(stat.mode&0o077)&&stat.uid===process.getuid?.())
+      requireThat(stat.isFile()&&stat.nlink===1&&stat.size<=(windows?32768:16384)&&
+        (windows||!(stat.mode&0o077)&&stat.uid===process.getuid?.()))
       raw=readFileSync(fd,'utf8')
     }finally{closeSync(fd)}
-    const settings=JSON.parse(raw)
+    const settings=JSON.parse(windows?JSON.parse(raw).settings:raw)
     shape(settings,'from,host,recipients,user')
     const {host,from,user,recipients}=settings
     requireThat(typeof host==='string'&&host.length<=253&&/^(?:[a-z0-9-]+\.)+[a-z]{2,63}$/.test(host)&&
@@ -167,7 +171,14 @@ export function personalMail(root:string,credential:Credential=keychain):Outbox|
           signal.throwIfAborted()
           requireThat(isMessageId(id)&&allowed.includes(address(letter.to))&&isMessageBody(letter.body))
           if(letter.thread)requireThat(letter.thread.length&&letter.thread.every(mid=>mailId.test(mid)))
-          pass=await credential('org.planetary-e.owner.preview.smtp.'+host,user,signal)
+          if(windows){
+            const helper=join(dirname(process.execPath),'..','Planetary.exe')
+            pass=await new Promise<string>((resolve,reject)=>{
+              const child=execFile(helper,['--mail'],{signal,windowsHide:true,timeout:12000,maxBuffer:4096},
+                (error,stdout)=>error?reject(new Error('Email unavailable')):resolve(stdout))
+              child.stdin?.on('error',reject).end(raw)
+            })
+          }else pass=await credential('org.planetary-e.owner.preview.smtp.'+host,user,signal)
           signal.throwIfAborted()
           requireThat(pass&&!/[\x00-\x1f\x7f]/u.test(pass)&&personalMail(root,credential)?.version===version&&current())
         }catch{throw new BeforeHandoff('Mail settings or Keychain access unavailable.')}

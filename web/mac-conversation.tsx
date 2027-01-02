@@ -1,3 +1,4 @@
+import {computer} from './desktop.ts'
 import {planSteps,stepDraft} from '../src/eight/project-plan.ts'
 import {WorkResult,stepReply,revealReply} from './mac-result.tsx'
 import {useLayoutEffect,useMemo,useRef,useState} from 'react'
@@ -164,7 +165,7 @@ export function Conversation({chosen,canStartStep,canEditSteps,daily,activeTurn,
           {(i>0||!imageGoal&&turn.message!==w.goal)&&<div className="bubble">{turn.message}</div>}
           <div className="answer"><div className="grow" id={'project-reply-'+turn.at} tabIndex={-1}>
             <WorkResult work={turn.work} text={turn.answer}>
-              {!turn.paused&&!turn.work?.propose&&pin(turn.at,turn.answer)}<small>{turn.source==='chatgpt'?'ChatGPT':'On this Mac'}</small>
+              {!turn.paused&&!turn.work?.propose&&pin(turn.at,turn.answer)}<small>{turn.source==='chatgpt'?'ChatGPT':`On this ${computer}`}</small>
             </WorkResult>
           </div></div>
         </div>)}

@@ -1,4 +1,4 @@
-"""Private, offline Mac speech worker. One language, one function, one voice session."""
+"""Private, offline desktop speech worker. One language, one function, one voice session."""
 import base64
 import json
 import os
@@ -78,6 +78,11 @@ def listen(lang):
     final = onnx_asr.load_model("nemo-parakeet-tdt-0.6b-v3", "para", quantization="int8",
                                 providers=cpu, sess_options=opts)
 
+    captions = None
+    if sys.platform == 'win32':
+        sys.path.insert(0, str(root))
+        from captions import Captions
+        captions = Captions(lang)
     activity = None
 
     def handle(req):
@@ -93,10 +98,22 @@ def listen(lang):
                 activity = VoiceActivity()
             if req["op"] == "beginActivity":
                 activity.reset()
-            say(frames=activity.push(pcm))
+            frames = activity.push(pcm)
+            if captions and req.get('captions'):
+                say(frames=frames, text=captions.decode(pcm, req['op'] == 'beginActivity'))
+            else:
+                say(frames=frames)
             return
         if req["op"] == "final":
-            say(text=final.recognize(pcm, sample_rate=16000))
+            if captions and req.get('captions'):
+                original = captions.decode(None)
+                try:
+                    value = final.recognize(pcm, sample_rate=16000)
+                except Exception:
+                    value = ""
+                say(text=value, original=original)
+            else:
+                say(text=final.recognize(pcm, sample_rate=16000))
         elif req["op"] == "turn" and 0 < len(req["text"]) <= 4096:
             window = np.pad(pcm[-128000:], (max(0, 128000-len(pcm)), 0))
             features = extract(window, sampling_rate=16000, do_normalize=True,

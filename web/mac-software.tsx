@@ -1,3 +1,4 @@
+import {computer} from './desktop.ts'
 import {Application} from './mac-application.tsx'
 import {startInput} from '../src/tools/application.ts'
 import {useRef,useState} from 'react'
@@ -62,9 +63,9 @@ function ToolForm({active,act}:{active:NonNullable<SoftwareBook['active']>,act:(
       </div>
     })}
     {notice&&<small role="alert">{notice}</small>}
-    {active.restored?<><small>Check an example twice on this Mac. The test discards changes to your saved data.</small>
+    {active.restored?<><small>Check an example twice on this {computer}. The test discards changes to your saved data.</small>
       <button type="submit" disabled={loading}>Test without saving</button></>:<>
-    <small>Runs on this Mac without AI. The tool can save data from these inputs in this project.</small>
+    <small>Runs on this {computer} without AI. The tool can save data from these inputs in this project.</small>
     <button type="submit" disabled={loading}>Run and save locally</button></>}
   </form>
 }
@@ -113,7 +114,7 @@ export function ReviewedAppFile({act}:Pick<Props,'act'>){
       <small>Unverified file · Nothing has run</small>
       <strong><bdi>{program.name}</bdi></strong>
       <pre>{program.code}</pre>
-      <small>Only reviewed versions can pass the local checks. Keep the app on this Mac and start a blank copy here. No entries or permissions are imported.</small>
+      <small>Only reviewed versions can pass the local checks. Keep the app on this {computer} and start a blank copy here. No entries or permissions are imported.</small>
       <div className="exec-buttons">
         <button onClick={()=>act({kind:'importReviewed',id:'blank',program})}>Check and keep blank app</button>
         <button onClick={()=>preview(undefined)}>Cancel</button>
@@ -149,7 +150,7 @@ function ConnectedView({active,book,act}:Pick<Props,'book'|'act'>&{active:NonNul
       {options.map((o,i)=><option key={i} value={i}>{o.label}</option>)}
     </select></label>
     <p>Use only these fields · {option.fields}</p>
-    <small>Processes visible rows now and when they change while Planetary runs. Only the latest result stays here. On this Mac for up to 7 days or 100 updates. No messages or AI.</small>
+    <small>Processes visible rows now and when they change while Planetary runs. Only the latest result stays here. On this {computer} for up to 7 days or 100 updates. No messages or AI.</small>
     <button onClick={()=>act({kind:'connectView',id,source:option.source,view:option.view})}>Start automatic updates</button>
   </details>
 }
@@ -161,7 +162,7 @@ function ReportSettings({app,active,act}:Required<PersonalProps>){
   return <details>
     <summary>Local reports in chat · {active.reportUntil?'On':'Off'}</summary>
     <div className="personal-controls">
-      <p>Allow these exact questions to read this project’s report on this Mac without AI. Other messages follow your chat settings.</p>
+      <p>Allow these exact questions to read this project’s report on this {computer} without AI. Other messages follow your chat settings.</p>
       <ul>{[...new Set(questions)].map(question=><li key={question}>{question}</li>)}</ul>
       {active.reportUntil?<>
         <small>Allowed in this project until {new Date(active.reportUntil).toLocaleString()}.</small>
@@ -274,7 +275,7 @@ export function SoftwarePanel({daily,book,act,guest,selected,draft}:Props){
         <pre>{offer.program.code}</pre>
       </details>
       <small>Example output · Unverified</small><p className="tool-output">{offer.text}</p>
-      {offer.year?<small>The example ran twice. Keep for a year only for your own public work. The short trial lasts up to seven days. Removing the project or source message removes this tool and its entries.</small>:<small>The example ran twice. Check the result before relying on it. This project keeps data on this Mac until {new Date(offer.until).toLocaleString()} at the latest.</small>}
+      {offer.year?<small>The example ran twice. Keep for a year only for your own public work. The short trial lasts up to seven days. Removing the project or source message removes this tool and its entries.</small>:<small>The example ran twice. Check the result before relying on it. This project keeps data on this {computer} until {new Date(offer.until).toLocaleString()} at the latest.</small>}
       {blocked&&<strong role="alert">{blocked}</strong>}
       {previous&&!blocked&&<small>Updates {previous.program.name}. {offer.program.runtime==='app-1'?'Saved data must survive the update.':offer.program.runtime==='records-1'?'Keep the same fields to carry your entries forward.':'The new version starts with empty data.'} You can restore the previous version.</small>}
       {previous&&!previous.origin&&previous.program.runtime==='records-1'&&
@@ -335,11 +336,11 @@ export function SoftwarePanel({daily,book,act,guest,selected,draft}:Props){
           {active.conflict&&<strong role="alert">Another answer disagreed. Automatic use stopped. Check the calculation before enabling it again.</strong>}
           <small>{active.routine.formula} · {active.routine.pattern.parts.map((s,i)=>s+(active.routine!.pattern.keys[i]??'')).join('')}</small>
           <button onClick={()=>act({kind:active.automatic?'manual':'automate',id:active.id})}>
-            {active.automatic?'Stop using in chat':'Use for matching requests on this Mac'}</button>
+            {active.automatic?'Stop using in chat':`Use for matching requests on this ${computer}`}</button>
         </>}
         {active.origin&&<small>Copy · Removing or replacing the original also removes this copy and its entries.</small>}
         {active.eligible&&!active.disabled&&<>
-          <small>Keep a reviewed version on this Mac beyond this project. It starts blank here and in each project you choose. Entries and permissions stay with the original.</small>
+          <small>Keep a reviewed version on this {computer} beyond this project. It starts blank here and in each project you choose. Entries and permissions stay with the original.</small>
           <button onClick={()=>act({kind:'preserve',id:active.id})}>Keep as personal app</button>
         </>}
         <small>{language(active.program.runtime)} · {active.runs} {active.runs===1?'run':'runs'} · Available until {new Date(active.until).toLocaleString()} at the latest</small>
@@ -391,7 +392,7 @@ function ProjectSkill({active,book,act}:{active:NonNullable<SoftwareBook['active
         const data=new FormData(event.currentTarget)
         act({kind:'describeReport',id,phrase:String(data.get('phrase')),partner:String(data.get('partner')??'')})
       }}>
-        <p>Read the current app report on this Mac without changing entries. Saving or editing a question leaves it off until you approve it.</p>
+        <p>Read the current app report on this {computer} without changing entries. Saving or editing a question leaves it off until you approve it.</p>
         {proposal&&<small>You've run this app {active.runs} times. Try this shortcut or choose your own wording.</small>}
         <label>Report question<input required name="phrase" defaultValue={skill?.phrase??proposal} maxLength={100} placeholder="What is still open?"/></label>
         {!!others.length&&<label>Second report<select name="partner" defaultValue={skill?.partner??''}>

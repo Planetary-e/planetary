@@ -10,7 +10,8 @@ export function inspectDevice(root:string):Device{
   const gib=(n:number)=>Math.floor(n/2**30*10)/10
   const installed=(path:string)=>existsSync(join(modelDirectory,path))
   const local:string[]=[]
-  if(apple&&totalmem()>=12*2**30&&installed('exp030/runtime.tgz')){
+  const verifiedRuntime=apple&&installed('exp030/runtime.tgz')||os==='win32'&&chip==='x64'&&installed('exp030/runtime.zip')
+  if(totalmem()>=12*2**30&&verifiedRuntime){
     if(installed('exp041/gemma-4-E4B-it.gguf'))local.push('gemma')
     if(installed('exp030/Qwen3.5-4B-Q4_K_M.gguf'))local.push('qwen')
   }

@@ -1,3 +1,4 @@
+import {computer} from './desktop.ts'
 import {planSteps} from '../src/eight/project-plan.ts'
 import {isHandoff} from '../src/eight/mac-roles.ts'
 import {WorkResult} from './mac-result.tsx'
@@ -119,7 +120,7 @@ export function AgentThread({job,search,plan,approve,hasDraft,goal,dismiss,edit,
         <div className="row"><button onClick={()=>search(true)}>Search and continue</button>
           <button className="quiet" onClick={()=>search(false)}>Continue without searching</button></div>
       </section>:job.waiting?<Review key={job.waiting.preview.ticket} preview={job.waiting.preview} publicOnly={job.waiting.publicOnly}
-        ask={cmd=>cmd.op==='approve'?approve(cmd):dismiss()}/>:ms===undefined?<>{!job.talker&&ms===undefined&&<p data-receipt="local">{job.subscription?'I’ve got your message.':job.hybrid?'Message received on this Mac. I’ll ask before each external step.':'I’ve got your message. You can close the window while I work.'}</p>}
+        ask={cmd=>cmd.op==='approve'?approve(cmd):dismiss()}/>:ms===undefined?<>{!job.talker&&ms===undefined&&<p data-receipt="local">{job.subscription?'I’ve got your message.':job.hybrid?`Message received on this ${computer}. I’ll ask before each external step.`:'I’ve got your message. You can close the window while I work.'}</p>}
         <p className="small" role="status" title={job.externalCalls+usage.completed+' model calls'}>{job.imageCount?'Looking at your images…':job.specialist?'Consulting a specialist · '+job.specialist.goal:job.stage==='intake'&&job.loadMs===undefined&&!job.hybrid?'Starting Local AI…':job.operation==='research'?'Checking public sources…':job.operation==='build'?'Testing the tool…':job.operation==='read'?'Checking project notes…':job.operation==='compare'?'Checking terms…':job.operation==='calculate'?'Calculating…':job.primary&&job.stage==='draft'?'Preparing the response…':stages[job.stage]}</p></>:
         <>{job.error?<><p role="alert">{job.error} No other service was used.</p>
           {job.uncheckedDraft&&<details className="brief">
@@ -148,8 +149,8 @@ export function AgentThread({job,search,plan,approve,hasDraft,goal,dismiss,edit,
           <button className="quiet" onClick={dismiss}>{job.hybrid&&!job.subscription?'Clear chat':'Hide details'}</button>
         </>}
         {more&&outcome&&
-          <details className="brief response-info"><summary>{tool?'Calculator':job.subscription?'ChatGPT':job.hybrid?'Custom':'On this Mac'} · {Math.round(ms/1000)}s</summary>
-            {(!job.hybrid||job.subscription)&&<p>Saved in this project on your Mac.</p>}
+          <details className="brief response-info"><summary>{tool?'Calculator':job.subscription?'ChatGPT':job.hybrid?'Custom':`On this ${computer}`} · {Math.round(ms/1000)}s</summary>
+            {(!job.hybrid||job.subscription)&&<p>Saved in this project on your {computer}.</p>}
             {job.primary&&!tool&&<p>{paused?'Waiting for your decision.':outcome.work?.actions.includes('reviewed')?'Checked in a separate review.':'Answered directly.'}</p>}
             {job.strategy&&!tool&&<p>{outcome.route==='talk'?'Answered in the first step, without a separate review.':paused?'Waiting for a decision.':outcome.work?.actions.includes('reviewed')?'Checked in a separate review.':'Passed to the work loop.'}</p>}
             {job.effort==='short'&&<p>{outcome.route==='talk'?'Quick reply using just this message. No separate review.':'The quick reply was deferred for more work.'}</p>}

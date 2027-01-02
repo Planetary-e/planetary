@@ -1,3 +1,4 @@
+import {computer} from './desktop.ts'
 import {ReceiveTable} from './mac-guardian.tsx'
 import {useState} from 'react'
 import type {SheetAction,SheetView} from '../src/eight/sheets.ts'
@@ -73,7 +74,7 @@ function Numbers({act,active}:Pick<Props,'act'>&{active?:Card}){
       <label>{active?'New CSV':'Your CSV'}<textarea spellCheck={false} rows={4} value={csv}
         placeholder={active?.program.columns.join(',')??'units,price\n8,15\n9,14'} onChange={e=>{warn('');data(e.target.value)}}/></label>
       {error&&<small role="alert">{error}</small>}
-      <button disabled={!active&&!blank.trim()||!csv.trim()} onClick={apply}>{active?'Calculate on this Mac':'Preview tool'}</button>
+      <button disabled={!active&&!blank.trim()||!csv.trim()} onClick={apply}>{active?`Calculate on this ${computer}`:'Preview tool'}</button>
     </div>
   </details>
 }
@@ -81,7 +82,7 @@ function Numbers({act,active}:Pick<Props,'act'>&{active?:Card}){
 export function SheetPanel({view:{active,offer,previous,publisher,signedUntil,blockedUntil},act}:Props){
   const card=offer??active
   const protections=<>
-    {signedUntil&&<small>Signed imports only until {new Date(signedUntil).toLocaleString()}. This Mac keeps signing codes and edition numbers to stop replays, even after forgetting the tool.</small>}
+    {signedUntil&&<small>Signed imports only until {new Date(signedUntil).toLocaleString()}. This {computer} keeps signing codes and edition numbers to stop replays, even after forgetting the tool.</small>}
     {blockedUntil&&<small>Blocked formula fingerprints stay here until {new Date(blockedUntil).toLocaleString()} at the latest, even after forgetting the tool.</small>}
   </>
   if(!card)return <details className="project-sheet">
@@ -104,7 +105,7 @@ export function SheetPanel({view:{active,offer,previous,publisher,signedUntil,bl
       <small>{card.seal?'Signed · edition '+card.seal.edition:card.origin==='import'?'Unsigned':'Created by your agent'} · {offer?'Preview':card.runs+(card.runs===1?' run':' runs')}</small>
     </div>
     {card.seal&&<>
-      <small>Signing code matched. Your sample passed. Only numeric calculations on this Mac. Check the formulas before relying on them.</small>
+      <small>Signing code matched. Your sample passed. Only numeric calculations on this {computer}. Check the formulas before relying on them.</small>
       <details><summary>Source and version</summary><code>{card.seal.pin}</code>
         <p>Formula fingerprint</p><code>{card.seal.hash}</code>
         <p>Expires by {new Date(card.until).toLocaleString()}</p>

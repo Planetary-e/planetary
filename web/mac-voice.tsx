@@ -1,3 +1,4 @@
+import {computer,windows} from './desktop.ts'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import type {AgentJob} from '../src/eight/node-agent.ts'
 
@@ -13,9 +14,9 @@ type Session={
   reading?:string,remainder?:string,aside?:boolean,priorAside?:number,command?:string,pending?:boolean,listening?:boolean,voice:string,previous?:string,message?:string,job?:string,deadline:number
 }
 const failures:Record<string,string>={
-  denied:'Allow Planetary in System Settings → Privacy & Security → Microphone.',
+  denied:windows?'Allow desktop apps to use your microphone in Windows privacy settings.':'Allow Planetary in System Settings → Privacy & Security → Microphone.',
   permission:'Allow microphone access, then tap the mic again.',
-  failed:'Can’t hear you. Check the Mac’s sound input and try again.',
+  failed:`Can’t hear you. Check the ${computer}’s sound input and try again.`,
   noVoice:'No system voice available. Your reply is in the chat.'
 }
 
@@ -202,7 +203,7 @@ export function useVoice(props:Props){
           if(!e.isTrusted)return
           s.voice=e.target.value;chooseVoice(s.voice);s.command='warm'
         }}>
-          <option value="pocket">Pocket voice</option><option value="system">Mac voice</option>
+          <option value="pocket">Pocket voice</option><option value="system">{windows?'Windows':'Mac'} voice</option>
         </select>}
         <button type="button" onClick={e=>{if(e.isTrusted)s.command='finish'}}>{s.auto?'Send now':'Done'}</button>
       </>}

@@ -1,3 +1,4 @@
+import {computer} from './desktop.ts'
 import type {execution} from '../src/eight/execution.ts'
 import type {WorkReceipt} from '../src/eight/mac-roles.ts'
 
@@ -20,12 +21,12 @@ export function Negotiation({settings,insert,change}:{
           <button onClick={()=>insert(request)}>Compare options</button>
           <small>Edit the request in chat before sending.</small>
         </div>}
-        <small>For up to 7 days, this Mac can count plans checked in this project and how often agreement could take all remaining requests or more. Advice options also turn on counting. Your chat keeps its usual history.</small>
+        <small>For up to 7 days, this {computer} can count plans checked in this project and how often agreement could take all remaining requests or more. Advice options also turn on counting. Your chat keeps its usual history.</small>
         {mode!=='off'&&<div className="exec-status" role="status">
           <strong>{checks} {checks===1?'plan':'plans'} checked · {risks} with no requests to spare</strong>
           {until!==undefined&&<small>Expires {new Date(until).toLocaleString()}</small>}
         </div>}
-        <small>Your selected AI receives the advice after a check. Counts stay on this Mac. This gives no permission to contact anyone or spend money.</small>
+        <small>Your selected AI receives the advice after a check. Counts stay on this {computer}. This gives no permission to contact anyone or spend money.</small>
         <div className="negotiation-options" key={version}>
           {mode==='off'&&<button onClick={()=>change('observe')}>Remember counts</button>}
           <div>

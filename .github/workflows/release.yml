@@ -87,6 +87,69 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  windows:
+    needs: validate
+    runs-on: windows-2025
+    timeout-minutes: 75
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24.19.0'
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false
+      - name: Require matching desktop versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          read -r tag build < <(bash packaging/mac/version.sh "$TAG")
+          echo "DESKTOP_VERSION=$(echo "$tag" | cut -d- -f1 | cut -c2-).$build" >> "$GITHUB_ENV"
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: ./packaging/windows/package.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/windows-release/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+
+  # Verify the first candidate on a clean Windows PC before opting in.
+  publish-windows:
+    needs: windows
+    if: vars.PUBLISH_WINDOWS == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: windows-${{ github.run_id }}-*
+          path: verified
+      - name: Attach the validated Windows installer and all data volumes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+          RELEASE_ID: ${{ github.event.release.id }}
+        run: |
+          set -euo pipefail
+          cd "$(find verified -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          test -f "Planetary-$TAG-Windows-x64.exe"
+          sha256sum --strict -c windows-sha256.txt
+          test "$(gh api "repos/$GH_REPO/releases/tags/$TAG" --jq .id)" = "$RELEASE_ID"
+          test "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
+          gh release upload "$TAG" Planetary-* windows-sha256.txt
+
   publish:
     needs: [mac, models]
     runs-on: ubuntu-latest

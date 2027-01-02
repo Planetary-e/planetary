@@ -1,3 +1,4 @@
+import {computer} from './desktop.ts'
 import {libraryQuestion,reportMatch} from '../src/tools/skill-query.ts'
 import {useEffect,useState} from 'react'
 import {matchRoutine,matchRange} from '../src/tools/repeat.ts'
@@ -55,7 +56,7 @@ export function useRepeat(node:NodeSession|undefined,key:string){
     .some(s=>s.active?.id===answer.id&&!s.active.disabled))
   return {choices,show,run,pending,result:visible?<section className="repeat-result" role="status">
     <button className="quiet" onClick={()=>set(undefined)}>Dismiss</button>
-    <small>{answer.name} · On this Mac</small><p>{answer.text}</p>
+    <small>{answer.name} · On this {computer}</small><p>{answer.text}</p>
     {answer.outside&&<strong>Outside the examples used to learn this rule. Check the result.</strong>}
   </section>:error?<p role="alert">{error}</p>:null}
 }

@@ -1,3 +1,4 @@
+import {computer} from './desktop.ts'
 import {useState} from 'react'
 import {allLocal,hybrid,localModel,localNames,macRoles,roleNames,roleTasks,type Assignments} from '../src/eight/mac-roles.ts'
 import type {Assistance,AssistAction,Reply} from '../src/eight/assistant.ts'
@@ -39,7 +40,7 @@ export function ModelChoices({info,send,reply,welcome,close,access}:Props){
     </div>}
   })
   return <section className="role-editor">
-    <p>Choose a model for each role. Your Mac controls permissions, sharing and contact with other people.</p>
+    <p>Choose a model for each role. Your {computer} controls permissions, sharing and contact with other people.</p>
     {options.map(x=>x.field)}
     {!local.length&&!candidates.length&&<p role="status">Connect or load a service to choose models.</p>}
     <div className="mac-tabs">

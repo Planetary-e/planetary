@@ -1,0 +1,4 @@
+# Git Bash reads these directly on Windows, including anchored version and digest checks.
+*.sh text eol=lf
+macos/build.mjs text eol=lf
+benchmarks/voice/*.sha256 text eol=lf
