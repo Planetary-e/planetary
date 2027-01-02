@@ -2,6 +2,10 @@
 
 Follow [Decision 143](docs/decisions/143-project-homes.md) for multi-device work. Keep project authority, execution and presentation separate. Test phone-only continuity and the bounded Mac session independently. Never assume pairing grants a workspace, mirror a remote project into local storage, activate a real device or treat an external coding session as the Planetary workflow. Follow [the project tests](docs/project-homes.md).
 
+## Distribution
+
+Follow [Publishing Planetary](docs/releases.md). Only publishing a GitHub Release starts full application packaging. Keep PR and main checks free of installers and model downloads. The public workspace below is an isolated test profile. Distribute only the full application with voice and local model setup.
+
 ## Development handoffs from Planetary
 
 Only when the owner asks to read a Planetary handoff, run `node scripts/planetary-work.mjs read` from a trusted checkout on the same Mac. Use the helper alone. Never inspect a personal installation, a credential, or a project database to recover a missing task. If the helper is unavailable, explain what failed.

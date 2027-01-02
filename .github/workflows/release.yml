@@ -1,0 +1,114 @@
+name: Planetary release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.event.release.id }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a versioned release from main
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main
+          bash packaging/mac/version.sh "$TAG"
+          test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$GITHUB_SHA"
+
+  validate:
+    needs: source
+    uses: ./.github/workflows/local-network.yml
+
+  models:
+    needs: validate
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify the optional model downloads in a disposable profile
+        run: |
+          export HOME="$(mktemp -d "$RUNNER_TEMP/planetary.XXXXXXXX")"
+          bash packaging/mac/install-models.command --verify-download Gemma
+          bash packaging/mac/install-models.command --verify-download Qwen
+
+  mac:
+    needs: validate
+    runs-on: macos-15
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24.19.0'
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false
+      - name: Prepare pinned sources and speech
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          sed -i '' 's/cargo build --offline/cargo build/' macos/prepare-voice.sh
+          bash macos/prepare-voice.sh & tiny=$!
+          bash macos/prepare-speech.sh & speech=$!
+          npm ci --ignore-scripts
+          npm run build
+          wait "$tiny"
+          wait "$speech"
+      - run: node macos/build.mjs --test --voice
+      - run: node macos/build.mjs --versioned --voice
+      - name: Assemble and verify the full application
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          CERT_P12: ${{ secrets.MAC_CERT_P12_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          ASC_KEY: ${{ secrets.ASC_KEY_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER: ${{ secrets.ASC_ISSUER }}
+          REQUIRE_SIGNING: ${{ vars.REQUIRE_MAC_SIGNING }}
+        run: bash packaging/mac/assemble.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-${{ github.run_id }}-${{ github.run_attempt }}
+          path: delivery/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: [mac, models]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: mac-${{ github.run_id }}-*
+          path: verified
+      - name: Attach verified files to the originating release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+          RELEASE_ID: ${{ github.event.release.id }}
+        run: |
+          set -euo pipefail
+          cd "$(find verified -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          file="Planetary-$TAG-macOS-arm64.zip"
+          test -f "$file"
+          test "$(sha256sum "$file")" = "$(cat SHA256SUMS.txt)"
+          test "$(gh api "repos/$GH_REPO/releases/tags/$TAG" --jq .id)" = "$RELEASE_ID"
+          test "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
+          gh release upload "$TAG" "$file" SHA256SUMS.txt

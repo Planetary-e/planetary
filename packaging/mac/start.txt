@@ -1,0 +1,46 @@
+
+Quit Planetary before installing. Back up any existing work. Extract the ZIP and open Planetary.app from a separate folder. Never replace another bundle without a backup. If your system blocks launch, stop. Do not disable system protections. Start with fictional data.
+
+Use the menu beside the composer to choose ChatGPT, Local AI or Custom. For ChatGPT, sign in through your browser, return to Planetary and check account permissions and model access. Your plan and administrator policies apply. No credentials are included.
+
+For local inference on an Apple silicon Mac with at least 12 GiB of memory, quit Planetary and double-click Install Local AI.command. Choose Gemma for Local AI, or Qwen for Custom. Reopen Planetary after installation. The helper downloads llama.cpp and the chosen model from their publishers. Review terms first:
+https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF
+https://huggingface.co/unsloth/Qwen3.5-4B-GGUF
+https://github.com/ggml-org/llama.cpp
+
+Speech processing is local. Sent transcripts, pictures and authorized project context may reach your selected provider. Review drafts and recipients. External services require their own configuration and approval. The previous Public Workspace uses separate storage. This app does not import it automatically.
+
+Voice credits (original weights as distributed by the named sources, local paths and configuration adjusted for offline use):
+TinyASR by dkaraush, Apache 2.0, https://github.com/dkaraush/tinyasr
+Silero VAD by Silero Team, MIT, https://github.com/snakers4/silero-vad
+Parakeet TDT 0.6B v3 by NVIDIA, quantized ONNX conversion by istupakov, CC BY 4.0, https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx
+Pocket TTS without voice cloning by Kyutai, CC BY 4.0, https://huggingface.co/kyutai/pocket-tts-without-voice-cloning
+CC BY 4.0 terms https://creativecommons.org/licenses/by/4.0/
+Namo Turn Detector v1 English and Spanish by VideoSDK, Apache 2.0, https://huggingface.co/videosdk-live
+Smart Turn v3 by Pipecat, BSD-2-Clause, https://huggingface.co/pipecat-ai/smart-turn-v3
+See bundled licenses and source notices for additional attribution. No endorsement implied.
+
+BSD 2-Clause License
+
+Copyright (c) 2024–2025, Daily
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
