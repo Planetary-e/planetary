@@ -1,5 +1,7 @@
 # Planetary
 
+**[Download the desktop preview for Mac or Windows](https://github.com/Planetary-e/planetary/releases/tag/v0.12.1-preview.1225)** · For public or fictional data only. The Apple silicon app lacks notarization and the Windows x64 installer is unsigned. Your system may block installation. See [platform requirements and checks](packaging/README.md).
+
 **[One workspace across devices](docs/project-homes.md)** · A phone can own projects and control a separate project on a Mac. The current development trial uses public and synthetic data in iOS Simulator. Physical remote access is disabled.
 
 **[Alpha 12 · Public Mac workspace](docs/alpha-12.md)** · Review the latest public changes in Planetary, save a dated copy in a project and verify a portable backup. Use public or fictional material only. This candidate keeps earlier installations separate.
