@@ -77,10 +77,10 @@ internal sealed class Desktop : Form {
         var root=Path.Combine(AppContext.BaseDirectory,"local");
         var info=new ProcessStartInfo(Path.Combine(root,"node.exe")){
             WorkingDirectory=root,UseShellExecute=false,CreateNoWindow=true,
-            RedirectStandardInput=true,RedirectStandardOutput=true
+            RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true
         };
         info.Environment.Clear();
-        foreach(var key in new[]{"SystemRoot","LOCALAPPDATA","APPDATA","USERPROFILE","TEMP","TMP","ProgramFiles","ProgramData","PATH"})
+        foreach(var key in new[]{"SystemRoot","LOCALAPPDATA","APPDATA","USERPROFILE","TEMP","TMP","ProgramFiles","ProgramData","PATH","COMSPEC","WINDIR","PSModulePath","ProgramFiles(x86)","CommonProgramFiles","SystemDrive","USERNAME","USERDOMAIN","HOMEDRIVE","HOMEPATH","PATHEXT"})
             info.Environment[key]=Environment.GetEnvironmentVariable(key);
         if(!smoke)foreach(var key in new[]{"PLANETARY_PERSONAL_SERVER","RESONANCE_CHECKOUT","RESONANCE_DEPENDENCIES"})
             if(Environment.GetEnvironmentVariable(key) is string s)info.Environment[key]=s;
@@ -90,10 +90,19 @@ internal sealed class Desktop : Form {
         info.ArgumentList.Add("--desktop");
         if(smoke) info.ArgumentList.Add("--disposable");
         node=Process.Start(info)!;
+        node.ErrorDataReceived+=(_,args)=>{
+            // Only fixed diagnostic identifiers, even in a disposable profile.
+            if(smoke&&args.Data is string line){
+                var match=Regex.Match(line,@"\b(ERR_[A-Z_]+|E[A-Z]{3,15}|[A-Za-z]+Error|[a-z-]+\.ts:\d+|[a-z-]+\.mjs:\d+)\b");
+                if(match.Success)Console.Error.WriteLine("Node diagnostic "+match.Value);
+            }
+        };
+        node.BeginErrorReadLine();
         node.EnableRaisingEvents=true;
         node.Exited+=(_,_)=>{if(!quitting&&IsHandleCreated)BeginInvoke(()=>Fail("service"));};
         var entry=await node.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(45));
-        if(entry==null||!Regex.IsMatch(entry,@"\Ahttp://127\.0\.0\.1:[0-9]{1,5}/objectives#[a-f0-9]{64}\z"))throw new InvalidDataException();
+        if(entry==null){node.WaitForExit(2000);throw new EndOfStreamException();}
+        if(!Regex.IsMatch(entry,@"\Ahttp://127\.0\.0\.1:[0-9]{1,5}/objectives#[a-f0-9]{64}\z"))throw new InvalidDataException();
         var url=new Uri(entry);
         var origin=url.GetLeftPart(UriPartial.Authority);
         page=origin+"/objectives";

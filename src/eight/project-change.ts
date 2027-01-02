@@ -1,6 +1,7 @@
 import {randomUUID,createHash} from 'node:crypto'
 import {execFile} from 'node:child_process'
 import {existsSync} from 'node:fs'
+import {join} from 'node:path'
 import {homedir} from 'node:os'
 import {Blocked,line,requireThat} from '../policy.ts'
 import {shape} from '../tools/contract.ts'
@@ -44,12 +45,15 @@ async function get(resource:string,signal:AbortSignal){
 }
 // Only fixed REST operations. No checkout, shell, inherited GitHub environment or model-supplied commands.
 function cli(resource:string,signal:AbortSignal,data?:object){
-  const bin=['/opt/homebrew/bin/gh','/usr/local/bin/gh'].find(p=>existsSync(p))
+  const windows=process.platform==='win32'
+  const {SystemRoot,ProgramFiles,APPDATA,LOCALAPPDATA}=process.env
+  const bin=(windows?[join(ProgramFiles!,'GitHub CLI','gh.exe')]:['/opt/homebrew/bin/gh','/usr/local/bin/gh']).find(p=>existsSync(p))
   requireThat(bin,'GitHub CLI is required. Install it and sign in to github.com first.')
   const args=['api','--hostname','github.com',resource,...(data?['--method','POST','--input','-']:['--jq','.login'])]
   return new Promise<string>((resolve,reject)=>{
-    const child=execFile(bin,args,{cwd:'/',signal,timeout:15000,maxBuffer:512000,
-      env:{HOME:homedir(),PATH:'/usr/bin:/bin',GH_PROMPT_DISABLED:'1',GH_NO_UPDATE_NOTIFIER:'1'}},
+    const child=execFile(bin,args,{cwd:windows?SystemRoot:'/',windowsHide:true,signal,timeout:15000,maxBuffer:512000,
+      env:{...(windows?{SystemRoot,APPDATA,LOCALAPPDATA,USERPROFILE:homedir(),PATH:join(SystemRoot!,'System32')}:
+        {HOME:homedir(),PATH:'/usr/bin:/bin'}),GH_PROMPT_DISABLED:'1',GH_NO_UPDATE_NOTIFIER:'1'}},
       (err,out)=>err?reject(new Error('GitHub unavailable')):resolve(out.trim()))
     child.stdin?.on('error',reject).end(data?JSON.stringify(data):'')
   })

@@ -17,7 +17,7 @@ Copy-Item (Get-Command node.exe).Source "$local/node.exe"
 $proc = Start-Process "$Target/Planetary.exe" -ArgumentList '--smoke' -PassThru -RedirectStandardError "$Target/smoke.log"
 if (!$proc.WaitForExit(95000)) { $proc.Kill($true); throw 'Desktop launch timed out' }
 if ($proc.ExitCode -ne 0) {
-  Get-Content "$Target/smoke.log" | Select-String '^Desktop smoke failed at [A-Za-z0-9]+$'
+  Get-Content "$Target/smoke.log" | Select-String '^(Desktop smoke failed at |Node diagnostic )[A-Za-z0-9_.:-]+$'
   throw "Desktop check failed ($($proc.ExitCode))"
 }
 Remove-Item "$Target/smoke.log"
