@@ -12,7 +12,7 @@ const test = process.argv.includes('--test')
 const run = (bin,args,options={})=>execFileSync(bin,args,{stdio:'inherit',...options})
 const scratch = mkdtempSync(join(tmpdir(),'planetary-mac-'))
 const daily = process.argv.includes('--daily')
-const version = '0.13.0', build = '1227'
+const version = '0.13.0', build = '1228'
 const folder = 'Planetary Public '+version+' ('+build+').noindex'
 const output = resolve(daily||process.argv.includes('--versioned')?
   'macos/dist/Planetary-'+version+'-'+build+(daily?'-public.zip':'-personal.zip'):'macos/dist/Planetary.app.zip')
