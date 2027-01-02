@@ -37,4 +37,5 @@ jobs:
         with:
           persist-credentials: false
       - run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer"
           xcodebuild -project ios/Planetary.xcodeproj -target Planetary -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO build
