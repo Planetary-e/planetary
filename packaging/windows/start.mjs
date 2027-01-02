@@ -32,7 +32,8 @@ if(test){
           await page.route('**/*',route=>new URL(route.request().url()).origin===url.origin?route.continue():route.abort())
           await page.goto(app.url)
           await page.getByRole('button',{name:'Choose AI',exact:true}).click()
-          await page.getByRole('button',{name:'ChatGPT',exact:true}).waitFor()
+          await page.getByRole('button',{name:'ChatGPT',exact:true}).click()
+          await page.getByRole('button',{name:'Sign in with ChatGPT',exact:true}).waitFor()
         } finally {await browser.close()}
       }
       const endpoint=url.origin+'/api/objectives'

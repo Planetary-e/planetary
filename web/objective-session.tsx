@@ -249,15 +249,16 @@ export function ObjectiveSession({token}:{token:string|null}){
     }
   },[state])
   if(!state)return <main className="loading-screen">{error?<div role="alert">{error} <button type="button" onClick={()=>location.reload()}>Reload</button></div>:'Opening your objectives…'}</main>
-  const Screen=mac&&state.eight?MacWorkspace:Objectives
-  return <PreflightContext.Provider value={advice}><Screen node={mac&&state.node&&token?{...state.node,token,revision:state.revision,expires:state.view.expires}:undefined} info={state.eight} reply={state.reply}
+  const desktop=!!mac||!!state.node&&!state.node.daily&&state.eight?.device.os==='win32'
+  const Screen=desktop&&state.eight?MacWorkspace:Objectives
+  return <PreflightContext.Provider value={advice}><Screen node={desktop&&state.node&&token?{...state.node,token,revision:state.revision,expires:state.view.expires}:undefined} info={state.eight} reply={state.reply}
     connected={!!state.connections&&state.connections.mode!=='off'}
     simulator={state.connections?.simulatorUntil&&state.view.current?
       {codes:state.connections.codes,until:state.connections.simulatorUntil,grant:state.connections.grant,agentReady:state.connections.agentReady,send}:undefined}
     clearTemporary={()=>show(current=>current&&(current.reply?.offerConversation||current.reply?.conversationReady||current.reply?.result||current.delivery||current.letter||current.reply?.message)
       ?{...current,reply:current.reply?.link?current.reply:undefined,delivery:undefined,letter:undefined}:current)}
     notice={state.notice} letter={state.letter} dismiss={()=>show({...state,letter:undefined})} view={state.view} send={send} busy={busy} cancel={()=>running.current?.abort()} error={error}
-    welcome={state.eight&&<Welcome personal={!!mac&&!!state.node} compact={!!mac} key={state.view.current?.id} info={state.eight} reply={state.reply} work={state.view.current} send={send} connected={state.connections?.mode!=='off'}/>}
+    welcome={state.eight&&<Welcome personal={desktop&&!!state.node} compact={desktop} key={state.view.current?.id} info={state.eight} reply={state.reply} work={state.view.current} send={send} connected={state.connections?.mode!=='off'}/>}
     onboarding={!!state.eight&&!state.eight.config.ready}
     connections={state.connections&&state.view.current&&<>
       {state.canThink&&<Seven key={state.revision} sources={state.draftSources} work={state.view.current} expires={state.view.expires} result={state.result} send={send}

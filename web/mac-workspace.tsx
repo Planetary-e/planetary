@@ -467,7 +467,7 @@ export function MacWorkspace(props:Props){
       {simulator?.codes&&!connected&&!usingPlan&&<button disabled={busy||info?.auth.state!=='authorized'} onClick={chatGPT}>Use this Mac’s ChatGPT plan</button>}
       {node&&!connected&&!simulator&&<ReplyChoice label={cloud?'ChatGPT':custom?'Custom':useLocal?'Local AI':'AI is off.'}>
         <button aria-pressed={useLocal&&!custom} disabled={local.running||!available}
-          title={available?'Keep messages on this Mac':'Gemma is unavailable on this Mac'}
+          title={info?.device.os==='win32'?'Built-in Gemma setup is unavailable on Windows':available?'Keep messages on this Mac':'Gemma is unavailable on this Mac'}
           onClick={()=>!(useLocal&&!custom)&&send({kind:'assist',request:{op:'nodeAgent',enabled:true}})}>Local AI</button>
         <button aria-pressed={cloud} disabled={local.running||info?.unavailable}
           title="Use your ChatGPT subscription"

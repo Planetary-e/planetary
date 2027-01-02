@@ -43,3 +43,4 @@ jobs:
       - run: npm run build
       - run: npm run windows -- --smoke --browser
       - run: node --experimental-transform-types --test tests/eight-chatgpt.cases.ts
+      - run: node --experimental-transform-types --test --test-name-pattern="Personal DGX profile" tests/eight-routing.cases.ts
