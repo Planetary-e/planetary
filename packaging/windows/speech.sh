@@ -33,3 +33,13 @@ gzip -dc "$scratch/tiny/models/en-ru-uk.tzf.gz" > en-ru.tzf
 gzip -dc "$scratch/tiny/models/en-es-it-pt.tzf.gz" > en-es.tzf
 gzip -dc "$scratch/tiny/models/silero_vad.onnx.gz" > vad.onnx
 head -3 "$bench/weights.sha256" | verify_weights
+# The per-user installer is not MSIX. Bundle offline recognition instead of
+# relying on Windows.Media.Ocr, which needs package identity.
+mkdir ../tessdata
+cd ../tessdata
+ocr=https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/88169441a5a6de8aa40939d709b3db1ab4270774
+get "$ocr/LICENSE" LICENSE
+get "$ocr/eng.traineddata" eng.traineddata
+get "$ocr/spa.traineddata" spa.traineddata
+test "$(git hash-object --no-filters eng.traineddata)" = bbef4675053b5b468cdb477053e28b1c698ba08e
+test "$(git hash-object --no-filters spa.traineddata)" = 72e901f13ca52cfe34cf239a368b9ed3c0ddaf26

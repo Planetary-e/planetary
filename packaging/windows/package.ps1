@@ -13,6 +13,7 @@ New-Item $output -ItemType Directory | Out-Null
 & ./packaging/windows/check.ps1 -Distribution -Target $stage
 & 'C:\Program Files\Git\bin\bash.exe' packaging/windows/speech.sh $stage
 if ($LASTEXITCODE) {throw 'Speech assets failed'}
+if (!(Test-Path "$stage\tessdata\eng.traineddata") -or !(Test-Path "$stage\tessdata\spa.traineddata")) {throw 'OCR data unavailable'}
 Copy-Item docs/windows.md "$stage/Start Here.txt"
 $compiler = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Inno Setup 6\ISCC.exe'
 & $compiler /Qp "/DVersion=$version" "/DStage=$stage" "/DOutput=$output" "/DName=$name" packaging/windows/desktop.iss

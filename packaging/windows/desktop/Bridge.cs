@@ -1,6 +1,5 @@
-using Windows.Graphics.Imaging;
-using Windows.Media.Ocr;
-using Windows.Storage.Streams;
+using TesseractEngine=Tesseract.TesseractEngine;
+using Pix=Tesseract.Pix;
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.DocumentLayoutAnalysis.TextExtractor;
 using System.Text;
@@ -43,13 +42,16 @@ internal static class Bridge {
         return redirects.Length==1 && redirects[0].Length==2 &&
             Regex.IsMatch(Uri.UnescapeDataString(redirects[0][1]),@"\Ahttp://127\.0\.0\.1:[0-9]{1,5}/auth/callback\z");
     }
-    static async Task<string> OCR(IRandomAccessStream input) {
-        input.Seek(0);
-        var decoder=await BitmapDecoder.CreateAsync(input);
-        if ((long)decoder.PixelWidth*decoder.PixelHeight>16000000) throw new InvalidDataException();
-        using var bitmap=await decoder.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied);
-        var engine=OcrEngine.TryCreateFromUserProfileLanguages() ?? throw new InvalidOperationException();
-        return (await engine.RecognizeAsync(bitmap)).Text;
+    static string OCR(byte[] bytes) {
+        // Only the fresh JPEG rendered by the local attachment picker.
+        if(bytes.Length<3||bytes[0]!=255||bytes[1]!=216||bytes[2]!=255)throw new InvalidDataException();
+        using var input=new MemoryStream(bytes);
+        using var frame=System.Drawing.Image.FromStream(input);
+        if((long)frame.Width*frame.Height>16000000)throw new InvalidDataException();
+        using var image=Pix.LoadFromMemory(bytes);
+        using var engine=new TesseractEngine(Path.Combine(AppContext.BaseDirectory,"tessdata"),"eng+spa",Tesseract.EngineMode.LstmOnly);
+        using var page=engine.Process(image);
+        return page.GetText();
     }
     internal static bool Guest(string link,Uri owner){
         if(!Regex.IsMatch(link,@"\Ahttp://127\.0\.0\.1:[0-9]{1,5}/#[a-f0-9]{64}\z")||
@@ -66,6 +68,17 @@ internal static class Bridge {
     internal static bool Source(string link)=>Regex.IsMatch(link,
         @"\Ahttps://github\.com/Planetary-e/planetary/(pull/[1-9][0-9]{0,15}|commit/[0-9a-f]{40})\z");
     internal static async Task Check(){
+        if(Directory.Exists(Path.Combine(AppContext.BaseDirectory,"tessdata"))){
+            using var card=new Bitmap(700,150);
+            using var fontSample=new Font("Arial",42);
+            using(var g=Graphics.FromImage(card)){
+                g.Clear(Color.White);
+                g.DrawString("Fictional 482",fontSample,Brushes.Black,20,20);
+            }
+            using var file=new MemoryStream();
+            card.Save(file,System.Drawing.Imaging.ImageFormat.Jpeg);
+            if(!(await Read(Convert.ToBase64String(file.ToArray()),false)).Contains("482"))throw new InvalidDataException();
+        }
         using var sample=new UglyToad.PdfPig.Writer.PdfDocumentBuilder();
         var font=sample.AddStandard14Font(UglyToad.PdfPig.Fonts.Standard14Fonts.Standard14Font.Helvetica);
         var page=sample.AddPage(300,300);
@@ -92,14 +105,7 @@ internal static class Bridge {
         byte[] bytes=Convert.FromBase64String(encoded);
         if(bytes.Length>4194304)throw new InvalidDataException();
         if(pdf)return await Task.Run(()=>Extract(bytes));
-        using var input=new InMemoryRandomAccessStream();
-        using (var writer=new DataWriter(input)) {
-            writer.WriteBytes(bytes);
-            await writer.StoreAsync();
-            writer.DetachStream();
-        }
-        input.Seek(0);
-        var result=await OCR(input);
+        var result=await Task.Run(()=>OCR(bytes));
         if(string.IsNullOrWhiteSpace(result)||Encoding.UTF8.GetByteCount(result)>262144)throw new InvalidDataException();
         return result;
     }

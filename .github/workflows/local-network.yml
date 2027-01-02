@@ -49,6 +49,7 @@ jobs:
       - run: ./packaging/windows/check.ps1
         if: success() || failure()
       - name: Shared conversation, media and review workflows on Edge
+        if: success() || failure()
         run: |
           $env:CHROMIUM_PATH = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft\Edge\Application\msedge.exe'
           node --experimental-transform-types --test --test-concurrency=1 tests/twelve-talk.cases.ts tests/twelve-images.cases.ts tests/twelve-change.cases.ts

@@ -9,7 +9,7 @@ On a supported 64-bit Windows 11 PC, install the [WebView2 Evergreen Runtime](ht
 - Open Planetary from Start. Closing the window keeps the node running. Click the tray icon twice to reopen it. Choose **Quit Planetary** to stop background work. Start it again after restarting Windows.
 - Start a project in your own words. Use Ctrl+K for search, Ctrl+N for a new conversation, Ctrl+T for Today, Ctrl+Shift+S for the sidebar and Ctrl+, for settings.
 - Use **Add context** for selected files. Short text and Markdown save directly. Check extracted text from CSV, TSV, DOCX, simple single-sheet XLSX or searchable PDF. Keep at most 32 KB per document. Scans, protected PDFs, formulas and multiple sheets are unsupported. Saving a document does not send its text to a model.
-- The microphone starts a draft. Hands-free mode sends finalized text through the chosen AI route. Review uncertain wording. Interrupt playback or end the session at any time. Switching away stops voice. English and Spanish are the release targets. Windows voice and image text recognition depend on installed Windows language components.
+- The microphone starts a draft. Hands-free mode sends finalized text through the chosen AI route. Review uncertain wording. Interrupt playback or end the session at any time. Switching away stops voice. English and Spanish are the release targets. The system voice depends on installed Windows languages. Image text extraction uses the packaged English and Spanish Tesseract files offline.
 - Review work in the conversation, **Tools & apps**, and **Actions**. Cancel work from its project. AI access never grants permission to contact another person or change a repository.
 
 ## Choose AI
@@ -26,7 +26,7 @@ The current Windows account owns %LOCALAPPDATA%\Planetary\Personal Node. The pub
 
 Use **Export & recovery**. Keep the archive and code separately. The personal profile requires both local recovery records and rejects shared or redirected recovery locations, revoked archives and reuse. Restore into an empty compatible workspace. This workflow does not recover from loss of the complete Windows device. Copying the profile or installer is insufficient.
 
-GitHub review uses the optional GitHub CLI in Program Files and your own authenticated GitHub session. No command strings supplied by a model are run. Outgoing mail is off by default. The tray’s **Outgoing email** command binds the relay password to its configuration and recipient list under DPAPI. Disconnect there to remove the relay. Each project must still authorize delivery. The optional local Resonance adapter needs a trusted checkout and dependencies. Windows device enrollment and Mac public-profile coding handoff are outside this build.
+GitHub review uses the optional GitHub CLI in Program Files and your own authenticated GitHub session. No command strings supplied by a model are run. Outgoing mail is off by default. The tray’s **Outgoing email** command binds the relay password to its configuration and recipient list under DPAPI. Disconnect there to remove the relay. Each project must still authorize delivery. The optional synthetic loopback Resonance adapter needs Git for Windows with OpenSSL in Program Files, a trusted pinned checkout and its dependencies. The peer identities are temporary software identities. Windows device enrollment and Mac public-profile coding handoff are outside this build.
 
 ## Verify from source
 

@@ -29,7 +29,7 @@ export async function exerciseVoice(page:Page,sent:{text:string}[]){
   assert.equal(await mic.count(),0)
   await field.fill('')
   await press('Voice input')
-  await page.getByText(/Allow Planetary in System Settings/).waitFor()
+  await page.getByText(process.platform==='win32'?/Allow desktop apps to use your microphone in Windows privacy settings/:/Allow Planetary in System Settings/).waitFor()
   await page.evaluate(()=>{(window as any).audio.deny=false})
   await press('Voice input')
   await press('Done')
