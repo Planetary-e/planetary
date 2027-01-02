@@ -1,3 +1,4 @@
+import {computer} from './desktop.ts'
 import {ReplyText,projectDrafts,stepReply,revealReply} from './mac-result.tsx'
 import {planSteps,stepDraft} from '../src/eight/project-plan.ts'
 import {useEffect,useRef,useState} from 'react'
@@ -57,7 +58,7 @@ export function MacPanel(props:Props){
           {!results.length&&<p>No matching projects.</p>}
         </>}
         {panel==='settings'&&<>
-          <p>{props.personal?'Running on this Mac. Quit Planetary to stop background work.':'Inés Vidal · Fictional workspace'}<br/>Projects and keys stay here. Keep sensitive information out.</p>
+          <p>{props.personal?`Running on this ${computer}. Quit Planetary to stop background work.`:'Inés Vidal · Fictional workspace'}<br/>Projects and keys stay here. Keep sensitive information out.</p>
           {link('access')}{link('memory')}{link('learning')}{link('backup')}
         </>}
         {panel==='custom'&&props.custom}
@@ -185,7 +186,7 @@ function ProjectPlan({work:w,view,send,suggest,close}:{work:Work,close:()=>void,
       <Dependency work={w} send={send}/>
     </details>
     {!!w.thread?.length&&<button className="quiet" onClick={()=>{
-      if(confirm('Delete this conversation on your Mac? The project goal, saved notes and tasks remain. This cannot remove data already sent to a provider.'))
+      if(confirm(`Delete this conversation on your ${computer}? The project goal, saved notes and tasks remain. This cannot remove data already sent to a provider.`))
         send({kind:'clearThread',project:w.id})
     }}>Clear conversation</button>}
   </div>
@@ -222,7 +223,7 @@ function Documents({work,send,room=0,insert,daily}:{daily?:boolean,work:Work,sen
     }catch{warn('Choose a nonempty UTF-8 text or Markdown file up to 32 KB.')}
   }
   return <section className="project-actions">
-    {!work.closed&&<label>Save a document on this Mac
+    {!work.closed&&<label>Save a document on this {computer}
       <input type="file" accept={daily?'.txt,.md,.csv,.tsv,.docx,.xlsx'+(pdfReader?',.pdf':''):'.txt,.md'} onChange={e=>{
         const file=e.target.files?.[0]
         e.target.value=''

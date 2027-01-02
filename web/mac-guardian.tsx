@@ -1,3 +1,4 @@
+import {computer} from './desktop.ts'
 import {useState} from 'react'
 import {parseCSV} from '../src/tools/sheet.ts'
 import type {SheetAction} from '../src/eight/sheets.ts'
@@ -31,7 +32,7 @@ export function ReceiveTable({act,recovered}:{recovered?:string,act:(action:Shee
       <small>Get the code separately from someone you know. A match checks the source. It cannot tell you if the calculation is right.</small></>}
       <label>Your own test CSV<textarea name="csv" spellCheck={false} rows={3} required placeholder={'units,price\n2,3\n5,7'}/></label>
       <label>Expected results<textarea name="expected" required rows={2} spellCheck={false} placeholder={'6,35\n41'}/></label>
-      <small>Use two different fictional rows with known answers. Use one line per output, with all its values separated by commas. Use full precision. This check stays on this Mac.</small>
+      <small>Use two different fictional rows with known answers. Use one line per output, with all its values separated by commas. Use full precision. This check stays on this {computer}.</small>
       {error&&<small role="alert">{error}</small>}
       <button type="submit">Check before adding</button>
     </form>}

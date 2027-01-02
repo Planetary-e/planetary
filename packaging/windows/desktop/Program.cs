@@ -19,6 +19,7 @@ internal sealed class Desktop : Form {
 
     [STAThread]
     static int Main(string[] args) {
+        if(args.SequenceEqual(new[]{"--mail"}))return Mail.Read();
         if(args.Length==3&&args[0]=="--key")return Key.Run(args[1],args[2]);
         ApplicationConfiguration.Initialize();
         bool test=args.SequenceEqual(new[]{"--smoke"});
@@ -46,6 +47,7 @@ internal sealed class Desktop : Form {
         tray.ContextMenuStrip=new ContextMenuStrip();
         tray.ContextMenuStrip.Items.Add("Open Planetary",null,(_,_)=>Restore());
         tray.ContextMenuStrip.Items.Add("Set up local AI…",null,(_,_)=>{Restore();Models.Show(this,profile);});
+        tray.ContextMenuStrip.Items.Add("Outgoing email…",null,(_,_)=>{Restore();Mail.Show(this,profile);});
         tray.ContextMenuStrip.Items.Add("Quit Planetary",null,(_,_)=>{quitting=true;Close();});
         tray.DoubleClick+=(_,_)=>Restore();
         Deactivate+=(_,_)=>voice.Stop();
@@ -135,16 +137,25 @@ internal sealed class Desktop : Form {
                 e.Response=env.CreateWebResourceResponse(null,403,"Blocked","");
         };
         core.DownloadStarting+=(_,e)=>{
-            if(!e.DownloadOperation.Uri.StartsWith("blob:"+origin+"/",StringComparison.Ordinal)){e.Cancel=true;return;}
-            using var save=new SaveFileDialog {FileName=Path.GetFileName(e.ResultFilePath),Filter="Planetary files|*.planetary;*.json;*.txt;*.md;*.csv"};
+            if(web.CoreWebView2.Source!=page||!e.DownloadOperation.Uri.StartsWith("blob:"+origin+"/",StringComparison.Ordinal)){e.Cancel=true;return;}
+            var deferral=e.GetDeferral();
+            BeginInvoke(()=>{
+              try{
+                using var save=new SaveFileDialog {FileName=Path.GetFileName(e.ResultFilePath),Filter="Planetary files|*.planetary;*.json;*.txt;*.md;*.csv"};
             if(save.ShowDialog(this)!=DialogResult.OK){e.Cancel=true;return;}
-            e.ResultFilePath=save.FileName;e.Handled=true;
+                e.ResultFilePath=save.FileName;e.Handled=true;
+              }finally{deferral.Complete();}
+            });
         };
         core.WebMessageReceived+=Receive;
         await core.AddScriptToExecuteOnDocumentCreatedAsync(Bridge.Script.Replace("ORIGIN",origin));
         core.Navigate(entry);
         tray.Visible=!smoke;
         if(smoke){
+            string sealedMail=Mail.Seal("fictional","test");
+            if(System.Text.Encoding.UTF8.GetString(Mail.Open(sealedMail))!="test")throw new InvalidOperationException();
+            try{Mail.Open(sealedMail.Replace("fictional","changed"));throw new InvalidOperationException();}
+            catch(System.Security.Cryptography.CryptographicException){}
             if(Bridge.Allowed("https://example.org/")||Bridge.Allowed("https://auth.openai.com/api/accounts/authorize?redirect_uri=https://example.org"))throw new InvalidOperationException();
             for(int i=0;i<180;i++){
                 await Task.Delay(200);
@@ -162,7 +173,7 @@ internal sealed class Desktop : Form {
         }
     }
     void External(string address){
-        if(!smoke&&Bridge.Allowed(address))
+        if(!smoke&&(Bridge.Allowed(address)||Bridge.Source(address)))
             try{Process.Start(new ProcessStartInfo(address){UseShellExecute=true});}catch(System.ComponentModel.Win32Exception){}
     }
     async void Receive(object? sender,CoreWebView2WebMessageReceivedEventArgs e) {

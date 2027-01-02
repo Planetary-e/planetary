@@ -1,3 +1,4 @@
+import {computer} from './desktop.ts'
 import {SymbolIcon} from './mac-art.tsx'
 import {useEffect,useRef,useState} from 'react'
 import type {AssistAction,Reply,ChatSend} from '../src/eight/assistant.ts'
@@ -49,7 +50,7 @@ export function useMacChat({project,id,name,model,publicOnly,thread=[],text,repl
   // Choosing a provider alone never sends a draft or authorizes future turns.
   const offer=!!id&&reply?.offerConversation===id&&!publicOnly
   const footer=(reviewing||offer)&&!ready?<div className="chat-check">
-    <p>{publicOnly?'Send only your own public text.':'Use ChatGPT for future messages on this Mac? It receives your own text and recent replies from the same project.'}</p>
+    <p>{publicOnly?'Send only your own public text.':`Use ChatGPT for future messages on this ${computer}? It receives your own text and recent replies from the same project.`}</p>
     <p>Only continue with a personal plan, app credits off and Planetary’s limit below 100% in <a target="_blank" rel="noopener noreferrer" href="https://chatgpt.com/settings/usage">ChatGPT Usage</a>. Uses your allowance.</p>
     <div className="chat-line" onKeyDown={e=>{if(e.key==='Enter'&&e.repeat)e.preventDefault()}}>
       {offer&&!brief?<button className="cta" disabled={busy}

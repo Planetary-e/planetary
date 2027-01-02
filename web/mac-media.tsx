@@ -1,3 +1,4 @@
+import {computer} from './desktop.ts'
 import {useEffect,useRef,useState} from 'react'
 import {SymbolIcon as Icon} from './mac-art.tsx'
 
@@ -117,9 +118,9 @@ export function usePhotos(scope:string,cloud:boolean,locked:boolean,draft:string
       </div>)}
       {reader()&&<button className="quiet" type="button" disabled={busy||locked} onClick={extract}>Use text only</button>}
     </div>}
-    {busy?<small role="status">Reading on this Mac…</small>:items.length>0&&<small>{cloud?
+    {busy?<small role="status">Reading on this {computer}…</small>:items.length>0&&<small>{cloud?
       'ChatGPT will see these images once. Only the conversation text is saved.':
-      'Use text only to extract the words on this Mac.'}</small>}
+      `Use text only to extract the words on this ${computer}.`}</small>}
     {error&&<small role="alert">{error}</small>}
   </>
   return {items,busy,add,button,tray,clear,drag,hover}

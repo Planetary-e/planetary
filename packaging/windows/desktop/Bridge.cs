@@ -1,7 +1,8 @@
 using Windows.Graphics.Imaging;
 using Windows.Media.Ocr;
 using Windows.Storage.Streams;
-using Windows.Data.Pdf;
+using UglyToad.PdfPig;
+using UglyToad.PdfPig.DocumentLayoutAnalysis.TextExtractor;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -50,32 +51,36 @@ internal static class Bridge {
         var engine=OcrEngine.TryCreateFromUserProfileLanguages() ?? throw new InvalidOperationException();
         return (await engine.RecognizeAsync(bitmap)).Text;
     }
+    internal static bool Source(string link)=>Regex.IsMatch(link,
+        @"\Ahttps://github\.com/Planetary-e/planetary/(pull/[1-9][0-9]{0,15}|commit/[0-9a-f]{40})\z");
+    static string Extract(byte[] bytes){
+        if(!bytes.AsSpan().StartsWith("%PDF-"u8))throw new InvalidDataException();
+        using var doc=PdfDocument.Open(bytes);
+        if(doc.NumberOfPages is <1 or >80||doc.IsEncrypted)throw new InvalidDataException();
+        var result=new StringBuilder();
+        foreach(var page in doc.GetPages()){
+            if(page.Letters.Count>=100000)throw new InvalidDataException();
+            var text=ContentOrderTextExtractor.GetText(page);
+            if(!string.IsNullOrWhiteSpace(text))result.AppendLine($"[Page {page.Number}]").AppendLine(text);
+            if(result.Length>262144)throw new InvalidDataException();
+        }
+        if(result.Length==0||Encoding.UTF8.GetByteCount(result.ToString())>262144)throw new InvalidDataException();
+        return result.ToString();
+    }
     internal static async Task<string> Read(string encoded,bool pdf) {
         if (encoded.Length>5600000) throw new InvalidDataException();
+        byte[] bytes=Convert.FromBase64String(encoded);
+        if(bytes.Length>4194304)throw new InvalidDataException();
+        if(pdf)return await Task.Run(()=>Extract(bytes));
         using var input=new InMemoryRandomAccessStream();
         using (var writer=new DataWriter(input)) {
-            writer.WriteBytes(Convert.FromBase64String(encoded));
+            writer.WriteBytes(bytes);
             await writer.StoreAsync();
             writer.DetachStream();
         }
         input.Seek(0);
-        var result=new StringBuilder();
-        if (pdf) {
-            var doc=await PdfDocument.LoadFromStreamAsync(input);
-            if(doc.PageCount>20) throw new InvalidDataException();
-            for(uint i=0;i<doc.PageCount;i++) {
-                using var page=doc.GetPage(i);
-                using var render=new InMemoryRandomAccessStream();
-                var size=page.Size;
-                var scale=1800/Math.Max(size.Width,size.Height);
-                var options=new PdfPageRenderOptions{DestinationWidth=(uint)Math.Clamp(size.Width*scale,1,1800),
-                    DestinationHeight=(uint)Math.Clamp(size.Height*scale,1,1800)};
-                await page.RenderToStreamAsync(render,options);
-                result.AppendLine(await OCR(render));
-                if(result.Length>262144) throw new InvalidDataException();
-            }
-        } else result.Append(await OCR(input));
-        if (string.IsNullOrWhiteSpace(result.ToString())||result.Length>262144) throw new InvalidDataException();
-        return result.ToString();
+        var result=await OCR(input);
+        if(string.IsNullOrWhiteSpace(result)||Encoding.UTF8.GetByteCount(result)>262144)throw new InvalidDataException();
+        return result;
     }
 }

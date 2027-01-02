@@ -1,3 +1,4 @@
+import {computer} from './desktop.ts'
 import {screen,startInput,type Field} from '../src/tools/application.ts'
 import type {Inputs} from '../src/tools/software.ts'
 import type {Instance,SoftwareAction} from '../src/eight/software.ts'
@@ -34,7 +35,7 @@ export function Application({active,act,daily}:{active:Instance,act:(a:SoftwareA
       <button type="submit">{a.label}</button>
     </form>)}
     {!daily&&!active.origin&&<details>
-      <summary>Run separately on this Mac</summary>
+      <summary>Run separately on this {computer}</summary>
       <p>Start a blank copy in your browser. Review the code for private details first. Saved entries stay here.</p>
       <p>The copy continues after you quit or delete the original. Stop it in the browser. It expires in at most one hour and discards all entries. No AI or outside connections.</p>
       <button onClick={()=>act({kind:'launchApp',id,timed:false})}>Start blank copy</button>

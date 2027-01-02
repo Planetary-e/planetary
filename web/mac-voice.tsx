@@ -1,3 +1,4 @@
+import {computer,windows} from './desktop.ts'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import type {AgentJob} from '../src/eight/node-agent.ts'
 
@@ -13,9 +14,9 @@ type Session={
   reading?:string,remainder?:string,aside?:boolean,priorAside?:number,command?:string,pending?:boolean,listening?:boolean,voice:string,previous?:string,message?:string,job?:string,deadline:number
 }
 const failures:Record<string,string>={
-  denied:'Allow Planetary in System Settings → Privacy & Security → Microphone.',
+  denied:windows?'Allow desktop apps to use your microphone in Windows privacy settings.':'Allow Planetary in System Settings → Privacy & Security → Microphone.',
   permission:'Allow microphone access, then tap the mic again.',
-  failed:'Can’t hear you. Check the Mac’s sound input and try again.',
+  failed:`Can’t hear you. Check the ${computer}’s sound input and try again.`,
   noVoice:'No system voice available. Your reply is in the chat.'
 }
 
@@ -202,7 +203,7 @@ export function useVoice(props:Props){
           if(!e.isTrusted)return
           s.voice=e.target.value;chooseVoice(s.voice);s.command='warm'
         }}>
-          <option value="pocket">Pocket voice</option><option value="system">Mac voice</option>
+          <option value="pocket">Pocket voice</option><option value="system">{windows?'Windows':'Mac'} voice</option>
         </select>}
         <button type="button" onClick={e=>{if(e.isTrusted)s.command='finish'}}>{s.auto?'Send now':'Done'}</button>
       </>}
@@ -214,7 +215,7 @@ export function useVoice(props:Props){
       {s.state==='speaking'&&<button type="button" onClick={()=>{s.command='interrupt'}}>Interrupt</button>}
       <button type="button" className="end" onClick={()=>stop()}>End voice</button>
       {s.state==='listening'&&s.auto&&s.remainder&&<div>{s.lang==='es'?'Di «sigue leyendo» para continuar.':'Say “continue reading” to resume.'}</div>}
-      {s.state==='listening'&&props.provider&&<div>{s.auto?'Sends to '+props.provider+' after a pause. '+(s.voice==='pocket'?'Mic stays on during replies so you can interrupt.':'Tap Interrupt to speak.'):'Hands-free sends to '+props.provider+' after a pause and reads replies aloud.'}</div>}
+      {s.state==='listening'&&props.provider&&<div>{s.auto?'Sends to '+props.provider+' after a pause. '+(!windows&&s.voice==='pocket'?'Mic stays on during replies so you can interrupt.':'Tap Interrupt to speak.'):'Hands-free sends to '+props.provider+' after a pause and reads replies aloud.'}</div>}
       {s.state==='speaking'&&<div>{s.listening?'Mic on · Speak to interrupt':'Mic off · Tap Interrupt to speak'}</div>}
     </div>:<>{notice&&<small role="status">{notice}</small>}
       {alternate&&props.scope===alternate.scope&&props.text===alternate.text&&<details className="voice-caption">
