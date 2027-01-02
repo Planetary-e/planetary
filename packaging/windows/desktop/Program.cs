@@ -14,6 +14,7 @@ internal sealed class Desktop : Form {
     Process? node;
     bool quitting;
     string page="";
+    Uri? owner;
     int pending;
     int result=1;
 
@@ -113,6 +114,7 @@ internal sealed class Desktop : Form {
         if(entry==null){node.WaitForExit(2000);throw new EndOfStreamException();}
         if(!Regex.IsMatch(entry,@"\Ahttp://127\.0\.0\.1:[0-9]{1,5}/objectives#[a-f0-9]{64}\z"))throw new InvalidDataException();
         var url=new Uri(entry);
+        owner=url;
         var origin=url.GetLeftPart(UriPartial.Authority);
         page=origin+"/objectives";
         var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(profile,"Browser"));
@@ -144,7 +146,7 @@ internal sealed class Desktop : Form {
             var deferral=e.GetDeferral();
             BeginInvoke(()=>{
               try{
-                using var save=new SaveFileDialog {FileName=Path.GetFileName(e.ResultFilePath),Filter="Planetary files|*.planetary;*.json;*.txt;*.md;*.csv"};
+                using var save=new SaveFileDialog {FileName=Bridge.Download(e.ResultFilePath),Filter="Planetary files|*.planetary;*.json;*.txt;*.md;*.csv"};
                 if(save.ShowDialog(this)!=DialogResult.OK){e.Cancel=true;return;}
                 e.ResultFilePath=save.FileName;e.Handled=true;
               }finally{deferral.Complete();}
@@ -156,6 +158,10 @@ internal sealed class Desktop : Form {
         tray.Visible=!smoke;
         if(smoke){
             Turn.Check();
+            var guest="http://127.0.0.1:"+(url.Port==32456?32457:32456)+"/#"+new string('a',64);
+            if(!Bridge.Guest(guest,url)||Bridge.Guest(guest+"0",url)||Bridge.Guest(origin+"/#"+new string('a',64),url)||
+                Bridge.Guest(guest.Split('#')[0]+url.Fragment,url)||Bridge.Download("bad.exe")=="bad.exe")
+                throw new InvalidOperationException();
             await Bridge.Check();
             if(!Bridge.Allowed("https://auth.openai.com/api/accounts/authorize?redirect_uri=http%3A%2F%2F127.0.0.1%3A3210%2Fauth%2Fcallback")||
                 !Bridge.Source("https://github.com/Planetary-e/planetary/pull/130")||
@@ -180,9 +186,23 @@ internal sealed class Desktop : Form {
             throw new TimeoutException();
         }
     }
-    void External(string address){
-        if(!smoke&&(Bridge.Allowed(address)||Bridge.Source(address)))
-            try{Process.Start(new ProcessStartInfo(address){UseShellExecute=true});}catch(System.ComponentModel.Win32Exception){}
+    async void External(string address){
+        if(smoke||quitting||owner==null||web.CoreWebView2.Source!=page)return;
+        try{
+            if(Bridge.Guest(address,owner)){
+                // Verify the exact grant with the owner node. No owner secret
+                // is ever sent to the guest URL, a proxy or a redirect.
+                using var http=new HttpClient(new HttpClientHandler{UseProxy=false,UseCookies=false,AllowAutoRedirect=false}){
+                    Timeout=TimeSpan.FromSeconds(3)
+                };
+                using var request=new HttpRequestMessage(HttpMethod.Get,new Uri(owner,"/api/guest-link"));
+                request.Headers.Add("Authorization","Bearer "+owner.Fragment[1..]);
+                request.Headers.Add("X-Planetary-Guest",address);
+                using var reply=await http.SendAsync(request,HttpCompletionOption.ResponseHeadersRead);
+                if((int)reply.StatusCode!=204||quitting||node?.HasExited!=false||web.CoreWebView2.Source!=page)return;
+            }else if(!Bridge.Allowed(address)&&!Bridge.Source(address))return;
+            Process.Start(new ProcessStartInfo(address){UseShellExecute=true});
+        }catch(Exception){return;}
     }
     async void Receive(object? sender,CoreWebView2WebMessageReceivedEventArgs e) {
         if(e.Source!=page||web.CoreWebView2.Source!=page||pending>=8)return;

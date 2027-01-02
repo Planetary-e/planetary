@@ -6,7 +6,8 @@ import { isAbsolute, join, relative, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 function verifyCheckout(checkout) {
-  const git = (...args) => execFileSync('git', ['--no-optional-locks', '-C', checkout, ...args], { encoding: 'utf8' }).trim();
+  const binary = process.platform==='win32' ? join(process.env.ProgramFiles,'Git','cmd','git.exe') : 'git';
+  const git = (...args) => execFileSync(binary, ['--no-optional-locks', '-C', checkout, ...args], { encoding: 'utf8' }).trim();
   assert(realpathSync(git('rev-parse', '--show-toplevel')) === checkout, 'Expected a Resonance checkout root');
   assert(!git('status', '--porcelain', '--untracked-files=no'), 'Use a checkout with no tracked edits');
   return git('rev-parse', 'HEAD');

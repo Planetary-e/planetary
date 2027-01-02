@@ -6,6 +6,7 @@ import {execFileSync} from 'node:child_process'
 import {tmpdir} from 'node:os'
 import {firstStore} from '../src/first-store.ts'
 import {change,fresh} from '../src/objective/workspace.ts'
+import {prepareDemo,loadIdentity,unpin} from '../src/identity.ts'
 import {privateWindowsFiles} from '../src/windows-private.ts'
 
 test('Windows personal recovery requires private ACLs and current unconsumed authority',{skip:process.platform!=='win32'},async t=>{
@@ -50,4 +51,17 @@ test('Windows personal recovery requires private ACLs and current unconsumed aut
   close(restored)
   const later=open('another')
   assert.throws(()=>later.reviewBackup(archive,code))
+})
+
+test('Windows synthetic pair can establish and revoke loopback identities',{skip:process.platform!=='win32'},t=>{
+  const root=realpathSync(mkdtempSync(join(tmpdir(),'planetary-pair-')))
+  t.after(()=>rmSync(root,{recursive:true,force:true}))
+  process.env.PLANETARY_RUNTIME=root
+  prepareDemo()
+  const a=loadIdentity('a'),b=loadIdentity('b')
+  assert(a&&b&&a.active()&&b.active())
+  assert.equal(a.fingerprint,b.localFingerprint)
+  assert.equal(a.protection,'software')
+  unpin('a')
+  assert.equal(a.active(),false)
 })

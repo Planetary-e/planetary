@@ -51,6 +51,18 @@ internal static class Bridge {
         var engine=OcrEngine.TryCreateFromUserProfileLanguages() ?? throw new InvalidOperationException();
         return (await engine.RecognizeAsync(bitmap)).Text;
     }
+    internal static bool Guest(string link,Uri owner){
+        if(!Regex.IsMatch(link,@"\Ahttp://127\.0\.0\.1:[0-9]{1,5}/#[a-f0-9]{64}\z")||
+            !Uri.TryCreate(link,UriKind.Absolute,out var guest))return false;
+        return guest.Port>=1024&&guest.Port!=owner.Port&&guest.Fragment!=owner.Fragment;
+    }
+    internal static string Download(string path){
+        string name=Path.GetFileName(path);
+        if(Regex.IsMatch(name,@"\Aplanetary-[0-9T.Z-]{10,32}\.planetary\z")||
+            name is "follow-up-method.json" or "planetary-tool.html" or "planetary-app.json" or "planetary-skill.json" or "test-request.eml")
+            return name;
+        return name.EndsWith(".txt",StringComparison.Ordinal)?"planetary-objective.txt":"backup.planetary";
+    }
     internal static bool Source(string link)=>Regex.IsMatch(link,
         @"\Ahttps://github\.com/Planetary-e/planetary/(pull/[1-9][0-9]{0,15}|commit/[0-9a-f]{40})\z");
     internal static async Task Check(){
