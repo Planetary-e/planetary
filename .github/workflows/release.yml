@@ -143,7 +143,9 @@ jobs:
           RELEASE_ID: ${{ github.event.release.id }}
         run: |
           set -euo pipefail
-          cd "$(find verified -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          # A single match unpacks directly. Multiple attempts get one directory each.
+          latest=$(find verified -mindepth 1 -maxdepth 1 -type d -name "windows-$GITHUB_RUN_ID-*" | sort -V | tail -1)
+          cd "${latest:-verified}"
           test -f "Planetary-$TAG-Windows-x64.exe"
           sha256sum --strict -c windows-sha256.txt
           test "$(gh api "repos/$GH_REPO/releases/tags/$TAG" --jq .id)" = "$RELEASE_ID"
@@ -168,7 +170,9 @@ jobs:
           RELEASE_ID: ${{ github.event.release.id }}
         run: |
           set -euo pipefail
-          cd "$(find verified -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          # A single match unpacks directly. Multiple attempts get one directory each.
+          latest=$(find verified -mindepth 1 -maxdepth 1 -type d -name "mac-$GITHUB_RUN_ID-*" | sort -V | tail -1)
+          cd "${latest:-verified}"
           file="Planetary-$TAG-macOS-arm64.zip"
           test -f "$file"
           test "$(sha256sum "$file")" = "$(cat SHA256SUMS.txt)"
