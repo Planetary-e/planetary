@@ -1,0 +1,52 @@
+name: Replace preview downloads with Planetary
+on:
+  push:
+    branches: [build/personal-mac-1225]
+    paths: ['.github/workflows/replace-downloads.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE: f7c04a4ae318573ccaddfc67703a8157a0cccbe1
+      RUN: '53256240159'
+      TAG: v0.12.1-preview.1225
+    steps:
+      - name: Verify the full build and update the same release
+        run: |
+          set -euo pipefail
+          for i in {1..100}; do
+            state=$(gh api repos/$GH_REPO/actions/runs/$RUN --jq .status)
+            if [ "$state" = completed ]; then break; fi
+            sleep 10
+          done
+          test "$(gh api repos/$GH_REPO/actions/runs/$RUN --jq '.head_sha + ":" + .conclusion + ":" + .event')" = "$SOURCE:success:push"
+          gh run download "$RUN" -n Planetary-Mac -D app
+          cd app
+          sha256sum -c SHA256SUMS.txt
+          zip=Planetary-1225-macOS-arm64.zip
+          unzip -Z1 "$zip" > inventory
+          grep -Fx 'Install Local AI.command' inventory
+          grep -Fx 'Planetary.app/Contents/Resources/Speech/speech.py' inventory
+          grep -Fx 'Planetary.app/Contents/Resources/Voice/vad.onnx' inventory
+          cat > notes <<'END'
+          **Download Planetary-1225-macOS-arm64.zip** for Apple silicon Macs. The ZIP includes the full Mac application, English and Spanish voice, local model setup and instructions. This replaces the earlier limited downloads. Windows and iOS are unavailable until they can provide the full experience.
+
+          1. Quit Planetary, back up your projects and extract the ZIP into a new folder. Read Start Here.txt. Your earlier Public Workspace profile stays separate.
+          2. Open Planetary.app and choose **ChatGPT** beside the composer to sign in through your browser. Provider and account permissions apply.
+          3. For local inference, quit Planetary and open **Install Local AI.command**. Choose Gemma or Qwen. Allow 5 GB of free space per model and at least 12 GiB of RAM. Reopen Planetary and select **Local AI** for Gemma or **Custom** for Qwen.
+
+          Experimental, ad hoc signed, without Apple notarization. If your system blocks launch, stop. Do not disable system protections. Start with fictional data. Voice processing is local. Content you send can reach the chosen provider. Email and GitHub actions require separate setup and approval.
+
+          [Mac guide](https://github.com/Planetary-e/planetary/blob/694a154f203cb25ba0ba0455ee6311395550a406/docs/mac-app.md) · [Build and model checks](https://github.com/Planetary-e/planetary/actions/runs/53256240159)
+          END
+          test "$(gh api repos/$GH_REPO/releases/tags/$TAG --jq .id)" = 507277768
+          test "$(stat -c %s "$zip")" -lt 2147483648
+          gh release upload "$TAG" "$zip" SHA256SUMS.txt --clobber
+          gh release edit "$TAG" --title "Planetary 0.12.1 · Build 1225" --notes-file notes
+          gh release delete-asset "$TAG" Planetary-1225-Windows-x64-Preview.exe --yes
