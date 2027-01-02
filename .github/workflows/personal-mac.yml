@@ -37,3 +37,153 @@ jobs:
           unzip -tq *-personal.zip
           ls -l *-personal.zip
           shasum -a 256 *-personal.zip
+      - name: Assemble personal distribution
+        run: |
+          set -euo pipefail
+          mkdir delivery
+          cp macos/dist/*-personal.zip delivery/Planetary-1225-macOS-arm64.zip
+          cp LICENSE delivery/Planetary-LICENSE.txt
+          cd delivery
+          cat > "Install Local AI.command" <<'EOT'
+          #!/bin/bash
+          set -euo pipefail
+          umask 077
+          export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+          [[ "$(uname -m)" == arm64 && $(sysctl -n hw.memsize) -ge 12884901888 ]] || { echo "Local AI requires Apple silicon and at least 12 GiB of memory."; exit 1; }
+          choice=$(osascript -e 'button returned of (display dialog "Quit Planetary first. Choose one local model to download with llama.cpp from Hugging Face and GitHub. Allow 5 GB free. No account or personal data is sent by Planetary. Review the model terms in Start Here before continuing." buttons {"Cancel", "Qwen", "Gemma"} default button "Gemma" cancel button "Cancel" with title "Planetary local AI")')
+          root="$HOME/Library/Application Support/Planetary/Personal Node/models"
+          if [[ ! -e "$root" && -d "$HOME/Library/Application Support/Planetary/Mac Preview/models" ]]; then
+            root="$HOME/Library/Application Support/Planetary/Mac Preview/models"
+          fi
+          mkdir -p "$root/exp030" "$root/exp041"
+          cd "$root"
+          tmp=$(mktemp -d .planetary-download.XXXXXXXX)
+          trap 'rm -rf "$tmp"' EXIT
+          get(){
+            local path="$1" url="$2" hash="$3"
+            if [[ ! -e "$path" && ! -L "$path" ]]; then
+              curl -fL --retry 3 --proto '=https' --proto-redir '=https' "$url" -o "$tmp/item"
+              echo "$hash  $tmp/item" | shasum -a 256 -c -
+              ln "$tmp/item" "$path"
+              rm "$tmp/item"
+            fi
+            echo "$hash  $path" | shasum -a 256 -c -
+          }
+          get exp030/runtime.tgz https://github.com/ggml-org/llama.cpp/releases/download/b13331/llama-b13331-bin-macos-arm64.tar.gz 70f1232461e26b002b1fe414e355fb4e5da89aac935632df3f035c683294881b
+          case "$choice" in
+            Gemma) get exp041/gemma-4-E4B-it.gguf https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/bfc15c382204943c3a8fff0c750b94ae2364d7a3/gemma-4-E4B-it-Q4_K_M.gguf 85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87 ;;
+            Qwen) get exp030/Qwen3.5-4B-Q4_K_M.gguf https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf 00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4 ;;
+            *) exit 1 ;;
+          esac
+          echo "Verified $choice. Reopen Planetary. Choose Local AI for Gemma or Custom for Qwen."
+          
+          EOT
+          chmod 755 "Install Local AI.command"
+          bash -n "Install Local AI.command"
+          cat > "Start Here.txt" <<'EOT'
+          Planetary 0.12.1 · Build 1225 · Apple silicon Mac
+          
+          Quit Planetary before installing. Back up any existing work. Extract the ZIP and open Planetary.app from a separate folder. Never replace another bundle without a backup. This experimental build is ad hoc signed, without Apple notarization. If your system blocks launch, stop. Do not disable system protections. Start with fictional data.
+          
+          Use the menu beside the composer to choose ChatGPT, Local AI or Custom. For ChatGPT, sign in through your browser, return to Planetary and check account permissions and model access. Your plan and administrator policies apply. No credentials are included.
+          
+          For local inference on an Apple silicon Mac with at least 12 GiB of memory, quit Planetary and double-click Install Local AI.command. Choose Gemma for Local AI, or Qwen for Custom. Reopen Planetary after installation. The helper downloads llama.cpp and the chosen model from their publishers. Review terms first:
+          https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF
+          https://huggingface.co/unsloth/Qwen3.5-4B-GGUF
+          https://github.com/ggml-org/llama.cpp
+          
+          Speech processing is local. Sent transcripts, pictures and authorized project context may reach your selected provider. Review drafts and recipients. External services require their own configuration and approval. The previous Public Workspace uses separate storage. This app does not import it automatically.
+          
+          Voice credits (original weights as distributed by the named sources, local paths and configuration adjusted for offline use):
+          TinyASR by dkaraush, Apache 2.0, https://github.com/dkaraush/tinyasr
+          Silero VAD by Silero Team, MIT, https://github.com/snakers4/silero-vad
+          Parakeet TDT 0.6B v3 by NVIDIA, quantized ONNX conversion by istupakov, CC BY 4.0, https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx
+          Pocket TTS without voice cloning by Kyutai, CC BY 4.0, https://huggingface.co/kyutai/pocket-tts-without-voice-cloning
+          CC BY 4.0 terms https://creativecommons.org/licenses/by/4.0/
+          Namo Turn Detector v1 English and Spanish by VideoSDK, Apache 2.0, https://huggingface.co/videosdk-live
+          Smart Turn v3 by Pipecat, BSD-2-Clause, https://huggingface.co/pipecat-ai/smart-turn-v3
+          See bundled licenses and source notices for additional attribution. No endorsement implied.
+          
+          BSD 2-Clause License
+          
+          Copyright (c) 2024–2025, Daily
+          
+          Redistribution and use in source and binary forms, with or without
+          modification, are permitted provided that the following conditions are met:
+          
+          1. Redistributions of source code must retain the above copyright notice, this
+             list of conditions and the following disclaimer.
+          
+          2. Redistributions in binary form must reproduce the above copyright notice,
+             this list of conditions and the following disclaimer in the documentation
+             and/or other materials provided with the distribution.
+          
+          THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+          AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+          IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+          DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+          FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+          DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+          SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+          CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+          OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+          OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+          
+          EOT
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/nodejs/node/v24.19.0/LICENSE -o Node-LICENSE.txt
+          zip -q Planetary-1225-macOS-arm64.zip *.txt "Install Local AI.command"
+          unzip -tq Planetary-1225-macOS-arm64.zip
+          shasum -a 256 Planetary-1225-macOS-arm64.zip > SHA256SUMS.txt
+          ls -l *.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Planetary-Mac
+          path: |
+            delivery/*.zip
+            delivery/SHA256SUMS.txt
+          compression-level: 0
+          if-no-files-found: error
+  models:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - name: Check both model and runtime downloads with a temporary home
+        run: |
+          set -euo pipefail
+          export HOME=$(mktemp -d)
+          cat > test.command <<'EOT'
+          #!/bin/bash
+          set -euo pipefail
+          umask 077
+          export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+          
+          choice="$1"
+          root="$HOME/Library/Application Support/Planetary/Personal Node/models"
+          if [[ ! -e "$root" && -d "$HOME/Library/Application Support/Planetary/Mac Preview/models" ]]; then
+            root="$HOME/Library/Application Support/Planetary/Mac Preview/models"
+          fi
+          mkdir -p "$root/exp030" "$root/exp041"
+          cd "$root"
+          tmp=$(mktemp -d .planetary-download.XXXXXXXX)
+          trap 'rm -rf "$tmp"' EXIT
+          get(){
+            local path="$1" url="$2" hash="$3"
+            if [[ ! -e "$path" && ! -L "$path" ]]; then
+              curl -fL --retry 3 --proto '=https' --proto-redir '=https' "$url" -o "$tmp/item"
+              echo "$hash  $tmp/item" | shasum -a 256 -c -
+              ln "$tmp/item" "$path"
+              rm "$tmp/item"
+            fi
+            echo "$hash  $path" | shasum -a 256 -c -
+          }
+          get exp030/runtime.tgz https://github.com/ggml-org/llama.cpp/releases/download/b13331/llama-b13331-bin-macos-arm64.tar.gz 70f1232461e26b002b1fe414e355fb4e5da89aac935632df3f035c683294881b
+          case "$choice" in
+            Gemma) get exp041/gemma-4-E4B-it.gguf https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/bfc15c382204943c3a8fff0c750b94ae2364d7a3/gemma-4-E4B-it-Q4_K_M.gguf 85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87 ;;
+            Qwen) get exp030/Qwen3.5-4B-Q4_K_M.gguf https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf 00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4 ;;
+            *) exit 1 ;;
+          esac
+          echo "Verified $choice. Reopen Planetary. Choose Local AI for Gemma or Custom for Qwen."
+          
+          EOT
+          bash test.command Gemma
+          bash test.command Qwen
