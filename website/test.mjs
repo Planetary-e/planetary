@@ -21,6 +21,12 @@ try {
     const url = new URL(route + 'index.html', home).href;
     await page.goto(url);
     targets.add(url);
+    assert.equal(await page.locator('meta[name="color-scheme"]').getAttribute('content'), 'only light');
+    for (const colorScheme of ['dark', 'light']) {
+      await page.emulateMedia({ colorScheme });
+      const scheme = await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+      assert.deepEqual(scheme.split(/\s+/).sort(), ['light', 'only']);
+    }
     assert(await page.evaluate(() => [...document.images].every(img => img.naturalWidth)));
     assert.equal(await page.locator('h1').count(), 1);
     for (const id of await page.locator('[id]').evaluateAll(nodes => nodes.map(n => n.id))) targets.add(url+'#'+id);
