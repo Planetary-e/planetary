@@ -3,7 +3,8 @@
 import { createCipheriv, createDecipheriv, createHash, createPublicKey, randomBytes, randomUUID, verify } from 'node:crypto'
 import { lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
-import { join, resolve } from 'node:path'
+import {windowsKey} from '../windows-key.ts'
+import { join, resolve, sep } from 'node:path'
 import { _iterSSEMessages } from 'openai/core/streaming'
 import {checkImages} from './vision.ts'
 import { repo } from '../runtime.ts'
@@ -40,23 +41,29 @@ function credentials(root:string) {
   const file = join(dir,'session')
   const secret = join(dir,'key')
   const uid = process.getuid?.()
+  const windows=process.platform==='win32'
+  let cached:Buffer|undefined
+  function key(){
+    if(!windows)return readFileSync(secret)
+    return cached??=windowsKey(dir,true,'chat')
+  }
   function privatePath(path:string, directory=false) {
     const stat = lstatSync(path)
-    check(uid !== undefined && stat.uid === uid && !(stat.mode & 0o077) &&
+    check((windows || (uid !== undefined && stat.uid === uid && !(stat.mode & 0o077))) &&
       (directory ? stat.isDirectory() : stat.isFile() && stat.nlink === 1))
   }
   function load():Saved {
     const real = realpathSync(root)
     const stat = lstatSync(root)
-    check(stat.isDirectory() && uid !== undefined && stat.uid === uid && !(stat.mode & 0o022))
+    check(stat.isDirectory() && (windows || (uid !== undefined && stat.uid === uid && !(stat.mode & 0o022))))
     for (const project of [resolve(repo),resolve(repo,'../resonance')])
-      check(!(real + '/').startsWith(project + '/'))
+      check(!(real + sep).startsWith(project + sep))
     if (!lstatSync(dir,{throwIfNoEntry:false})) return {host:'urn:uuid:' + randomUUID(),accounts:[]}
     privatePath(dir,true)
     privatePath(secret)
     privatePath(file)
     const data = readFileSync(file)
-    const box = createDecipheriv('aes-256-gcm',readFileSync(secret),data.subarray(0,12))
+    const box = createDecipheriv('aes-256-gcm',key(),data.subarray(0,12))
     box.setAAD(Buffer.from('planetary/chatgpt/v1/' + real))
     box.setAuthTag(data.subarray(-16))
     return JSON.parse(Buffer.concat([box.update(data.subarray(12,-16)),box.final()]).toString())
@@ -64,12 +71,13 @@ function credentials(root:string) {
   function save(saved:Saved) {
     if (!lstatSync(dir,{throwIfNoEntry:false})) {
       mkdirSync(dir,{mode:0o700})
-      writeFileSync(secret,randomBytes(32),{flag:'wx',mode:0o600,flush:true})
+      if(windows)cached=windowsKey(dir,false,'chat')
+      else writeFileSync(secret,randomBytes(32),{flag:'wx',mode:0o600,flush:true})
     }
     privatePath(dir,true)
     privatePath(secret)
     const iv = randomBytes(12)
-    const box = createCipheriv('aes-256-gcm',readFileSync(secret),iv)
+    const box = createCipheriv('aes-256-gcm',key(),iv)
     box.setAAD(Buffer.from('planetary/chatgpt/v1/' + realpathSync(root)))
     const tmp = join(dir,randomUUID())
     writeFileSync(tmp,Buffer.concat([iv,box.update(JSON.stringify(saved)),box.final(),box.getAuthTag()]),

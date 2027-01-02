@@ -8,6 +8,7 @@
     "node": ">=24.15"
   },
   "scripts": {
+    "windows": "node --experimental-transform-types packaging/windows/start.mjs",
     "build:daily": "npm run build && node macos/build.mjs --daily",
     "test:daily": "npm run build && node macos/build.mjs --daily --test",
     "test:alpha:12": "vite build web && node --experimental-transform-types --test tests/twelve-*.cases.ts",
