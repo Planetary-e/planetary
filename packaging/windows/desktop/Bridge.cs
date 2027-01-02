@@ -53,6 +53,14 @@ internal static class Bridge {
     }
     internal static bool Source(string link)=>Regex.IsMatch(link,
         @"\Ahttps://github\.com/Planetary-e/planetary/(pull/[1-9][0-9]{0,15}|commit/[0-9a-f]{40})\z");
+    internal static async Task Check(){
+        using var sample=new UglyToad.PdfPig.Writer.PdfDocumentBuilder();
+        var font=sample.AddStandard14Font(UglyToad.PdfPig.Fonts.Standard14Fonts.Standard14Font.Helvetica);
+        var page=sample.AddPage(300,300);
+        page.AddText("Fictional exhibition",12,new UglyToad.PdfPig.Core.PdfPoint(25,160),font);
+        var text=await Read(Convert.ToBase64String(sample.Build()),true);
+        if(!text.Contains("[Page 1]")||!text.Contains("Fictional exhibition"))throw new InvalidDataException();
+    }
     static string Extract(byte[] bytes){
         if(!bytes.AsSpan().StartsWith("%PDF-"u8))throw new InvalidDataException();
         using var doc=PdfDocument.Open(bytes);

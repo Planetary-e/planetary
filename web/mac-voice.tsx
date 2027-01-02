@@ -215,7 +215,7 @@ export function useVoice(props:Props){
       {s.state==='speaking'&&<button type="button" onClick={()=>{s.command='interrupt'}}>Interrupt</button>}
       <button type="button" className="end" onClick={()=>stop()}>End voice</button>
       {s.state==='listening'&&s.auto&&s.remainder&&<div>{s.lang==='es'?'Di «sigue leyendo» para continuar.':'Say “continue reading” to resume.'}</div>}
-      {s.state==='listening'&&props.provider&&<div>{s.auto?'Sends to '+props.provider+' after a pause. '+(!windows&&s.voice==='pocket'?'Mic stays on during replies so you can interrupt.':'Tap Interrupt to speak.'):'Hands-free sends to '+props.provider+' after a pause and reads replies aloud.'}</div>}
+      {s.state==='listening'&&props.provider&&<div>{s.auto?'Sends to '+props.provider+' after a pause. '+(s.voice==='pocket'?'Mic stays on during replies so you can interrupt.':'Tap Interrupt to speak.'):'Hands-free sends to '+props.provider+' after a pause and reads replies aloud.'}</div>}
       {s.state==='speaking'&&<div>{s.listening?'Mic on · Speak to interrupt':'Mic off · Tap Interrupt to speak'}</div>}
     </div>:<>{notice&&<small role="status">{notice}</small>}
       {alternate&&props.scope===alternate.scope&&props.text===alternate.text&&<details className="voice-caption">

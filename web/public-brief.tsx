@@ -240,10 +240,10 @@ function BriefPanel({node,insert,save,handingOff,selected,pick}:Props&Selection)
         <small className="grow">Daily check at 8 am · Next due {date(view.schedule.next)} · Ends by {date(view.until!)}</small>
         <button type="button" className="quiet" disabled={posting} onClick={()=>update('pause')}>Pause checks</button>
       </div>:null}
-      <p className="small" style={{marginTop:10}}>GitHub sees your IP and the repo name. Results stay on this Mac for up to 7 days.</p>
+      <p className="small" style={{marginTop:10}}>GitHub sees your IP and the repo name. Results stay on this computer for up to 7 days.</p>
       {!view.schedule&&!checking&&<details style={{marginTop:8}}>
         <summary>Morning briefing</summary>
-        <p className="small">Check at 8 am on this Mac for one week. If Planetary is closed or busy, check once when available. Up to two read requests and 20 seconds per check. Pause anytime.</p>
+        <p className="small">Check at 8 am on this computer for one week. If Planetary is closed or busy, check once when available. Up to two read requests and 20 seconds per check. Pause anytime.</p>
         <button type="button" className="suggest" disabled={posting||!view.available} onClick={()=>update('enable')}>Enable daily checks for one week</button>
       </details>}
       {(view.report||view.outcome||view.schedule)&&<button type="button" className="quiet" disabled={posting}

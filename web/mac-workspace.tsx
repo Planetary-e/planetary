@@ -296,6 +296,13 @@ export function MacWorkspace(props:Props){
     const keys=(event:KeyboardEvent)=>{
       if(busy||panel)return
       if(event.key==='Escape')toggle(false)
+      if(windows&&event.ctrlKey&&!event.altKey&&!event.shiftKey){
+        const action=({'n':'new',',':'settings','t':'today'} as Record<string,string>)[event.key.toLowerCase()]
+        if(action){
+          event.preventDefault()
+          window.dispatchEvent(new CustomEvent('planetary-menu',{detail:action}))
+        }
+      }
       if(windows&&event.ctrlKey&&event.shiftKey&&event.key.toLowerCase()==='s'){
         event.preventDefault()
         rail()

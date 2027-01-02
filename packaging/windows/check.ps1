@@ -1,5 +1,9 @@
 param([string]$Target = (Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString())), [switch]$Distribution)
 $ErrorActionPreference = 'Stop'
+$parseErrors = $null
+[void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path packaging/windows/package.ps1),[ref]$null,[ref]$parseErrors)
+if ($parseErrors.Count) {throw $parseErrors[0]}
+if ($Distribution -and $env:GITHUB_EVENT_NAME -ne 'release') {throw 'Distribution requires a release'}
 if (Test-Path $Target) { throw 'Use an empty staging directory' }
 $project = 'packaging/windows/desktop/Planetary.csproj'
 if ($Distribution) {

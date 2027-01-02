@@ -375,7 +375,7 @@ function LocalComparison({ token, peer, scope, text, notes, revision, review, on
     if (!e.currentTarget.open && !plan) clear()
   }}>
     <summary>{notes.length ? 'Compare meaning on this Mac' : 'Plan privately with Gemma'}</summary>
-    <p className="small">Gemma 4 E4B running offline on this Mac can use the message below{notes.length ? ' and up to three notes you select' : ''} for one plan. Nothing is sent to a peer or saved.</p>
+    <p className="small">Gemma 4 E4B running offline on this computer can use the message below{notes.length ? ' and up to three notes you select' : ''} for one plan. Nothing is sent to a peer or saved.</p>
     {!!notes.length && <p className="small">Compare checks the message separately against each selected note. To clarify without Gemma, choose one note and select Clarify in this tab.</p>}
     <blockquote>{text}</blockquote>
     {notes.map(n => <label key={n.id} className="attest">

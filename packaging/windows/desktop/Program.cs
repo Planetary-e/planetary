@@ -42,6 +42,8 @@ internal sealed class Desktop : Form {
         profile=test?Directory.CreateTempSubdirectory("pt-desktop-").FullName:
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Planetary","Personal Node");
         Text="Planetary";
+        Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        tray.Icon=Icon;
         Width=1150;Height=830;MinimumSize=new Size(490,470);
         Controls.Add(web);
         tray.ContextMenuStrip=new ContextMenuStrip();
@@ -119,6 +121,7 @@ internal sealed class Desktop : Form {
         await web.EnsureCoreWebView2Async(env,options);
         var core=web.CoreWebView2;
         core.Settings.AreDevToolsEnabled=false;
+        core.Settings.AreBrowserAcceleratorKeysEnabled=false;
         core.Settings.AreHostObjectsAllowed=false;
         core.Settings.IsPasswordAutosaveEnabled=false;
         core.Settings.IsGeneralAutofillEnabled=false;
@@ -142,7 +145,7 @@ internal sealed class Desktop : Form {
             BeginInvoke(()=>{
               try{
                 using var save=new SaveFileDialog {FileName=Path.GetFileName(e.ResultFilePath),Filter="Planetary files|*.planetary;*.json;*.txt;*.md;*.csv"};
-            if(save.ShowDialog(this)!=DialogResult.OK){e.Cancel=true;return;}
+                if(save.ShowDialog(this)!=DialogResult.OK){e.Cancel=true;return;}
                 e.ResultFilePath=save.FileName;e.Handled=true;
               }finally{deferral.Complete();}
             });
@@ -152,6 +155,11 @@ internal sealed class Desktop : Form {
         core.Navigate(entry);
         tray.Visible=!smoke;
         if(smoke){
+            Turn.Check();
+            await Bridge.Check();
+            if(!Bridge.Allowed("https://auth.openai.com/api/accounts/authorize?redirect_uri=http%3A%2F%2F127.0.0.1%3A3210%2Fauth%2Fcallback")||
+                !Bridge.Source("https://github.com/Planetary-e/planetary/pull/130")||
+                Bridge.Source("https://github.com/Planetary-e/planetary/pull/130?x=1"))throw new InvalidOperationException();
             string sealedMail=Mail.Seal("fictional","test");
             if(System.Text.Encoding.UTF8.GetString(Mail.Open(sealedMail))!="test")throw new InvalidOperationException();
             try{Mail.Open(sealedMail.Replace("fictional","changed"));throw new InvalidOperationException();}
