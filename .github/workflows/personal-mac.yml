@@ -1,0 +1,39 @@
+name: Build Personal Mac with voice
+on:
+  push:
+    branches: [build/personal-mac-1225]
+    paths: ['.github/workflows/personal-mac.yml']
+permissions:
+  contents: read
+jobs:
+  personal:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24.19.0'
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false
+      - name: Prepare pinned sources and speech
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          sed -i '' 's/cargo build --offline/cargo build/' macos/prepare-voice.sh
+          bash macos/prepare-voice.sh & tiny=$!
+          bash macos/prepare-speech.sh & speech=$!
+          npm ci --ignore-scripts
+          npm run build
+          wait "$tiny"
+          wait "$speech"
+      - run: node macos/build.mjs --test --voice
+      - run: |
+          node macos/build.mjs --versioned --voice
+          cd macos/dist
+          unzip -tq *-personal.zip
+          ls -l *-personal.zip
+          shasum -a 256 *-personal.zip
