@@ -43,6 +43,7 @@ internal sealed class Desktop : Form {
         Controls.Add(web);
         tray.ContextMenuStrip=new ContextMenuStrip();
         tray.ContextMenuStrip.Items.Add("Open Planetary",null,(_,_)=>Restore());
+        tray.ContextMenuStrip.Items.Add("Set up local AI…",null,(_,_)=>{Restore();Models.Show(this,profile);});
         tray.ContextMenuStrip.Items.Add("Quit Planetary",null,(_,_)=>{quitting=true;Close();});
         tray.DoubleClick+=(_,_)=>Restore();
         Deactivate+=(_,_)=>voice.Stop();
@@ -80,10 +81,12 @@ internal sealed class Desktop : Form {
             RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true
         };
         info.Environment.Clear();
-        foreach(var key in new[]{"SystemRoot","LOCALAPPDATA","APPDATA","USERPROFILE","TEMP","TMP","ProgramFiles","ProgramData","PATH","COMSPEC","WINDIR","PSModulePath","ProgramFiles(x86)","CommonProgramFiles","SystemDrive","USERNAME","USERDOMAIN","HOMEDRIVE","HOMEPATH","PATHEXT"})
+        foreach(var key in new[]{"SystemRoot","LOCALAPPDATA","APPDATA","USERPROFILE","TEMP","TMP","ProgramFiles","ProgramData","COMSPEC","WINDIR","ProgramFiles(x86)","CommonProgramFiles","SystemDrive","USERNAME","USERDOMAIN","HOMEDRIVE","HOMEPATH","PATHEXT"})
             info.Environment[key]=Environment.GetEnvironmentVariable(key);
         if(!smoke)foreach(var key in new[]{"PLANETARY_PERSONAL_SERVER","RESONANCE_CHECKOUT","RESONANCE_DEPENDENCIES"})
             if(Environment.GetEnvironmentVariable(key) is string s)info.Environment[key]=s;
+        info.Environment["PSModulePath"]=Path.Combine(Environment.SystemDirectory,"WindowsPowerShell","v1.0","Modules");
+        info.Environment["PATH"]=Environment.SystemDirectory;
         info.Environment["PLANETARY_HOME"]=profile;
         info.ArgumentList.Add("--experimental-transform-types");
         info.ArgumentList.Add("packaging/windows/start.mjs");

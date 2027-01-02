@@ -20,7 +20,7 @@ foreach($p in $job.paths) {
   }
   $entry=Get-Item -LiteralPath $p -Force
   if($entry.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Indirect path'}
-  $acl=Get-Acl -LiteralPath $p
+  $acl=if($entry.PSIsContainer){[IO.Directory]::GetAccessControl($p)}else{[IO.File]::GetAccessControl($p)}
   if($trusted -notcontains $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value){throw 'Unsafe owner'}
   $rules=$acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier])
   if(!$rules.Count){throw 'Missing access rules'}
